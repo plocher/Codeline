@@ -219,7 +219,7 @@ cases.stations.forEach((s, n) => {
   const client = new FakeClient();
   const view = new FieldView(panel, client);
   const filters = client.subscriptions.map((x) => x.filter);
-  const allowed = new Set(panel.appliances.flatMap((a) => [a.topics.state, a.topics.cmd, a.topics.event]).concat([panel.topics.debug, panel.topics.plant]));
+  const allowed = new Set(panel.appliances.flatMap((a) => [a.topics.state, a.topics.cmd, a.topics.event, a.topics.lever, a.topics.closing]).concat([panel.topics.debug, panel.topics.plant]));
   const subsOk = filters.every((f) => allowed.has(f)) && !filters.includes(s.controls_topic) && !filters.includes(s.indications_topic);
   for (const a of panel.appliances) client.deliver(a.topics.state, Object.keys(a.shows)[0] || "x", true);
   for (const b of view.root.all("button")) b.click();

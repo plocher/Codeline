@@ -433,6 +433,10 @@ def main():
             base = f"{channels['appliances']}/{a['role']}/{a['id']}"
             want = {"state": base + "/state", "cmd": base + "/cmd", "event": base + "/event",
                     "simulate": f"{channels['simulation']}/{a['role']}/{a['id']}"}
+            if a["kind"] == "switch":                     # where the crew's switch lever stands (StationHost.h)
+                want["lever"] = want["simulate"] + "/lever"
+            if a["kind"] == "lock":                       # what closing it over a reversed switch does
+                want["closing"] = want["simulate"] + "/closing"
             if a["topics"] != want or a["key"] != f"{a['role']}/{a['id']}":
                 bad.append(a["key"])
         check(not bad, f"{name}: every appliance's state, cmd, event and simulation topics are its channel, role and id {bad or ''}")

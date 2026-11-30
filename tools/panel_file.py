@@ -44,7 +44,7 @@ A panel file (JSON):
                                                           (a mast has only `clear`: its lever's LEFT or RIGHT
                                                           indication; the code line has no per-mast function)
                 field  {appliance | circuit: key}                        the appliance that colours it
-    appliances  [{key, kind, name, role, id, operated?, topics {state, cmd, event, simulate},
+    appliances  [{key, kind, name, role, id, operated?, topics {state, cmd, event, simulate, lever? (a switch), closing? (a lock)},
                   shows {state term: look}, click {term, asserted, otherwise}, actions [{label,
                   payload}], power {off, on}}]
     unavailable the word an indication frame or an appliance /state reads when its source is gone
@@ -376,6 +376,8 @@ def _appliances(records: dict, channels: dict) -> list[dict]:
         add("switch", name, role, ident, operated=operated, shows=dict(TURNOUT_SHOWS),
             click={"term": STATE_WORDS["normal"], "asserted": reverse, "otherwise": normal},
             actions=[{"label": "Throw normal", "payload": normal}, {"label": "Throw reverse", "payload": reverse}])
+        # Where the crew's switch lever stands (StationHost.h): said only for a switch under a lock.
+        out[-1]["topics"]["lever"] = out[-1]["topics"]["simulate"] + "/lever"
     for r in records.get("lock", []):
         name, role, ident = r[:3]
         opts = _options(r[3:])
@@ -396,6 +398,8 @@ def _appliances(records: dict, channels: dict) -> list[dict]:
             local=local, shows={c: "open" for c in contacts},
             click={"term": contacts[0], "asserted": dropped(contacts[0]), "otherwise": contacts[0]} if contacts else None,
             actions=actions)
+        # What closing it over a switch that is not normal does, as the host says (StationHost.h).
+        out[-1]["topics"]["closing"] = out[-1]["topics"]["simulate"] + "/closing"
     for name, role, ident in (r[:3] for r in records.get("mast", [])):
         shows = {word: "stop" if rank == 0 else "clear" if rank >= station_file.PERMISSIVENESS["DIVERGING_CLEAR"] else "caution"
                  for word, rank in station_file.PERMISSIVENESS.items()}

@@ -128,9 +128,14 @@ send simulation/sensor/Corporal:827T1 (SHUNT)
 extra appliances/sensor/Corporal:827T1/state (ACTIVE)
 extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
 
-step lock 827: the crew restores 827 and 827D and closes the lock
+step lock 827: the lock does not close over a switch that is not normal (827D still reversed)
+send simulation/control/Corporal:lock:827 (SW1)
 send simulation/turnout/Corporal:827 NORMAL
 extra appliances/turnout/Corporal:827/state NORMAL (REVERSE)
+send simulation/control/Corporal:lock:827 (SW1)
+retained appliances/control/Corporal:lock:827/state SW1
+
+step lock 827: the crew restores 827D and closes the lock
 send simulation/turnout/Corporal:827D NORMAL
 extra appliances/turnout/Corporal:827D/state NORMAL (REVERSE)
 send simulation/control/Corporal:lock:827 (SW1)
@@ -147,15 +152,14 @@ quiet 1000
 # Walkthrough step 2, causally: each check, failed on its own, refuses the same CODE (830WAB
 # westward, as at step 1, 829 already normal), and nothing is commanded, then or once the
 # cause is gone. Every appliance command is watched, so any command here fails the run.
-step 2, refused: 827D found reversed (830WAB needs it normal, derailing)
+# 827D found reversed (830WAB needs it normal, derailing) cannot be staged here: with lock 827
+# closed the crew cannot lift the derail. That refusal is scenarios/engine_corporal.cpp's.
+step lock 827 closed and no release lit: the crew can neither throw 827D nor open the lock
 send simulation/turnout/Corporal:827D REVERSE
-extra appliances/turnout/Corporal:827D/state (NORMAL) REVERSE
-send codeline/Corporal/controls CHART 85973c19 829NWS (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)
-extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
+send simulation/control/Corporal:lock:827 SW1
 quiet 1000
-send simulation/turnout/Corporal:827D NORMAL
-extra appliances/turnout/Corporal:827D/state NORMAL (REVERSE)
-quiet 1000
+retained appliances/turnout/Corporal:827D/state NORMAL (REVERSE)
+retained appliances/control/Corporal:lock:827/state (SW1)
 
 step 2, refused: 827T1 occupied (830WAB clears it)
 send simulation/sensor/Corporal:827T1 SHUNT
@@ -181,17 +185,8 @@ extra appliances/sensor/Corporal:829T1/state (ACTIVE)
 extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
 quiet 1000
 
-step 2, refused: lock 827 open (the crew has the switch)
-send simulation/control/Corporal:lock:827 SW1
-extra appliances/control/Corporal:lock:827/state SW1
-extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
-send codeline/Corporal/controls CHART 85973c19 829NWS (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)
-extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
-quiet 1000
-send simulation/control/Corporal:lock:827 (SW1)
-extra appliances/control/Corporal:lock:827/state (SW1)
-extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
-quiet 1000
+# Lock 827 open with no release granted cannot be staged either (the lock opens only while its
+# release is lit); a signal over an open lock is refused in scenarios/engine_corporal.cpp.
 
 step 2, refused: opposing mast 828EA not proven at STOP (it has lost power: its /state reads UNAVAILABLE)
 send simulation/signalmast/Corporal:828EA (POWER)

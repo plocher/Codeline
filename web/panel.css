@@ -159,6 +159,8 @@ button:disabled { opacity: .4; cursor: default; }
 .local-title { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
 .local-row { display: flex; align-items: center; gap: 10px; }
 .local-switch { display: inline-flex; align-items: center; gap: 3px; }
+.local-ooc { color: #fff; background: #b3261e; border-radius: 3px; padding: 0 4px; font-size: 11px; font-weight: 700; }
+.local-ooc[hidden] { display: none; }
 .local-name { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; margin-right: 2px; }
 .local button.on { background: #2f4a3a; color: #fff; border-color: #39e36b; }
 

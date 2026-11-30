@@ -3,7 +3,7 @@
 the page.
 
     uv run python tools/run_layout.py [--stations Corporal,Gilroy,...] [--port 1883]
-                                      [--ws-port 9001] [--http-port 8080] [--time-locking-ms N]
+                                      [--ws-port 9001] [--http-port 8080] [--time-locking-ms N] [--lock-close refuse|restore]
 
 What it starts, all on 127.0.0.1, and stops again on Ctrl-C, SIGTERM or SIGHUP (the terminal closed):
 
@@ -106,7 +106,8 @@ def make(*targets: str) -> bool:
 class StationHost:
     """One build/codeline_host. Its stdout is read for the "ready" line; its stderr is ours."""
 
-    def __init__(self, station: str, broker: str, time_locking_ms: int | None, remote: list[str]):
+    def __init__(self, station: str, broker: str, time_locking_ms: int | None, remote: list[str],
+                 lock_close: str = "refuse"):
         self.station = station
         cmd = [str(ROOT / "build" / "codeline_host"), "--station", str(ROOT / "build" / f"{station}.station"),
                "--broker", broker]
@@ -114,6 +115,7 @@ class StationHost:
             cmd += ["--remote", appliance]
         if time_locking_ms:
             cmd += ["--time-locking-ms", str(time_locking_ms)]
+        cmd += ["--lock-close", lock_close]
         # Its own session: a Ctrl-C at the terminal reaches only this launcher, which stops things in order.
         self.proc = subprocess.Popen(cmd, cwd=ROOT, stdout=subprocess.PIPE, text=True, start_new_session=True)
         self.ready = threading.Event()
@@ -179,6 +181,10 @@ def main() -> int:
     ap.add_argument("--port", type=int, help="the broker's MQTT port (default 1883, or a free one if that is taken)")
     ap.add_argument("--ws-port", type=int, default=9001, help="the broker's WebSockets port, for the page")
     ap.add_argument("--http-port", type=int, default=8080, help="the page's HTTP port")
+    ap.add_argument("--lock-close", choices=["refuse", "restore"], default="refuse",
+                    help="closing an electric lock over a switch that is not normal: refuse it (the crew restores "
+                         "the switch first), or restore the switch to normal and close, leaving the crew's switch "
+                         "lever out of correspondence")
     ap.add_argument("--time-locking-ms", type=int, help="passed to every host (shorter time locking for a demo)")
     args = ap.parse_args()
 
@@ -247,7 +253,7 @@ def main() -> int:
                 break
             mine = appliances(s)
             remote = [a for a in mine if a in owner]
-            h = StationHost(s, f"{HOST}:{port}", args.time_locking_ms, remote)
+            h = StationHost(s, f"{HOST}:{port}", args.time_locking_ms, remote, args.lock_close)
             if h.wait_ready(15, stopping):
                 hosts.append(h)
                 for a in mine:

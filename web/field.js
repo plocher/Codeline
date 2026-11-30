@@ -36,6 +36,14 @@ export class FieldView {
       this.client.subscribe(t.cmd, 0, (topic, payload) => { entry.cmd = payload; this.refresh(); });
       this.client.subscribe(t.event, 0, (topic, payload) => { entry.event = payload; this.refresh(); });
     }
+    for (const local of this.locals) {
+      const topic = local.entry.appliance.topics.closing;
+      if (topic) this.client.subscribe(topic, 1, (t, payload) => { local.closing = payload; this.refresh(); });
+    }
+    for (const held of this.locals.flatMap((local) => local.switches)) {
+      const topic = held.sw.appliance.topics.lever;
+      if (topic) this.client.subscribe(topic, 1, (t, payload) => { held.lever = payload; this.refresh(); });
+    }
     this.client.subscribe(panel.topics.debug, 0, (topic, payload) => this.debugLine(payload));
     this.client.subscribe(panel.topics.plant, 1, (topic, payload) => { this.plant.textContent = payload; });
     this.client.connect();
@@ -145,7 +153,13 @@ export class FieldView {
         group.appendChild(b);
         return { b, payload: action.payload };
       });
-      local.switches.push({ sw, buttons });
+      // Where the crew's switch lever stands, said by the host: it parts from the points when a
+      // lock closes over a reversed switch and restores the points (a layout's choice).
+      const ooc = el("span", "local-ooc", "OOC");
+      ooc.hidden = true;
+      group.appendChild(ooc);
+      const held = { sw, buttons, ooc, lever: undefined };
+      local.switches.push(held);
       row.appendChild(group);
     }
     box.appendChild(row);
@@ -229,9 +243,24 @@ export class FieldView {
         const open = this.asserts(local.entry, a.local.contact);
         local.lock.textContent = open ? "Close lock" : "Open lock";
         local.lock.classList.toggle("on", open);
+        // Closing the lock over a switch that is not normal (a switch's click term is its normal
+        // word) is refused by the host, unless the host says it restores the switch.
+        const away = local.switches.filter(({ sw }) => !this.asserts(sw, sw.appliance.click.term)).map(({ sw }) => sw.appliance.name);
+        // ... and opens only while its release is lit; its switches move only while it is open.
+        const released = Boolean(local.jewel && local.jewel.classList.contains("lit"));
+        local.lock.disabled = open ? away.length > 0 && local.closing !== "restore" : !released;
+        local.lock.title = !local.lock.disabled ? ""
+          : open ? `restore ${away.join(", ")} to normal first: the lock does not close over a reversed switch`
+          : "the lock opens only while RELEASED is lit: request the unlock and wait for the dispatcher";
+        for (const { buttons } of local.switches) {
+          for (const { b } of buttons) b.disabled = !open;
+        }
       }
-      for (const { sw, buttons } of local.switches) {
-        for (const { b, payload } of buttons) b.classList.toggle("on", this.asserts(sw, payload));
+      for (const { sw, buttons, ooc, lever } of local.switches) {
+        // The buttons show the lever where the host says it; otherwise the points.
+        for (const { b, payload } of buttons) b.classList.toggle("on", lever === undefined ? this.asserts(sw, payload) : lever === payload);
+        ooc.hidden = lever === undefined || sw.state === undefined || this.asserts(sw, lever);
+        ooc.title = `the lever stands ${lever}, the points do not: the lock restored them. Put the lever to normal first.`;
       }
     }
     for (const item of this.items) {

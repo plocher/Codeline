@@ -15,10 +15,13 @@
 //   build/codeline_host --station build/Corporal.station [--broker HOST:PORT]
 //                       [--time-locking-ms N] [--initial ROLE/ID=PAYLOAD ...]
 //                       [--simulation-channel TOPIC] [--remote ROLE/ID ...]
+//                       [--lock-close refuse|restore]
 //
 // --time-locking-ms overrides the station file's time locking (a stopgap, see
 // tools/station_file.py) so a scenario need not wait 30 s. --initial applies a
 // simulation payload before power-on (--initial turnout/829=REVERSE).
+// --lock-close says what closing an electric lock over a switch that is not normal does
+// (StationHost.h; default refuse).
 // --simulation-channel overrides the station file's simulation channel.
 // --remote names an appliance another host of the layout simulates (a track
 // circuit two stations share): this host binds to it and simulates nothing
@@ -56,7 +59,7 @@ int usage() {
   std::fprintf(stderr,
                "usage: codeline_host --station FILE [--broker HOST:PORT] [--time-locking-ms N]\n"
                "                     [--initial ROLE/ID=PAYLOAD ...] [--simulation-channel TOPIC]\n"
-               "                     [--remote ROLE/ID ...]\n");
+               "                     [--remote ROLE/ID ...] [--lock-close refuse|restore]\n");
   return 2;
 }
 
@@ -77,6 +80,9 @@ int main(int argc, char** argv) {
       if (colon == std::string::npos) return usage();
       host = v.substr(0, colon);
       port = std::atoi(v.c_str() + colon + 1);
+    } else if (a == "--lock-close") {
+      if (v != "refuse" && v != "restore") return usage();
+      config.lock_restores_switch = v == "restore";
     } else if (a == "--time-locking-ms") {
       config.time_locking_ms = static_cast<uint32_t>(std::strtoul(v.c_str(), nullptr, 10));
     } else if (a == "--initial") {

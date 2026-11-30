@@ -42,7 +42,7 @@ struct Corporal {
   using Initial = std::vector<std::pair<std::string, std::string>>;
 
   explicit Corporal(uint32_t turnout_travel_ms = 1000, const Initial& initial = {{"turnout/Corporal:829", "REVERSE"}},
-                    const char* file = "build/Corporal.station") {
+                    const char* file = "build/Corporal.station", bool lock_restores_switch = false) {
     std::string error;
     ok = station::loadStationFile(file, spec, error);
     if (!ok) std::printf("    %s\n", error.c_str());
@@ -54,6 +54,7 @@ struct Corporal {
     config.time_locking_ms = 3000;
     config.turnout_travel_ms = turnout_travel_ms;
     config.initial = initial;
+    config.lock_restores_switch = lock_restores_switch;
     host = std::make_unique<station::StationHost>(spec, config, [this](const std::string& id) {
       auto c = std::make_unique<mqtt::InMemoryMockBroker::Client>(broker);
       clients[id] = c.get();
@@ -104,6 +105,15 @@ struct Corporal {
     if (p.find("\n" + line + "\n") != std::string::npos) return true;
     std::printf("    not in the snapshot: %s\n%s", line.c_str(), plant().c_str());
     return false;
+  }
+  // What the broker holds retained for an appliance's /state, or on the simulation channel.
+  std::string state(const char* appliance) const {
+    const std::string* r = broker.retained(spec.appliance_channel + "/" + appliance + "/state");
+    return r ? *r : "";
+  }
+  std::string lever(const char* appliance) const {
+    const std::string* r = broker.retained(spec.simulation_channel + "/" + appliance + "/lever");
+    return r ? *r : "";
   }
   size_t snapshots() const {
     size_t n = 0;
@@ -435,6 +445,54 @@ SCENARIO("a stop of the host leaves the plant snapshot retained UNAVAILABLE, and
   Corporal q;
   q.host->shutdown();
   CHECK(q.plant() == "UNAVAILABLE");
+}
+
+// The crew's side of the lock (StationHost.h), where the layout chose "restore".
+SCENARIO("a lock closed over a reversed switch restores it: the points go normal, the lever is left reversed, and the points follow it again only once it has been put to normal") {
+  Corporal p(1000, {{"turnout/Corporal:829", "REVERSE"}}, "build/Corporal.station", true);
+  const char* release = "CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)";
+  CHECK(p.lever("turnout/Corporal:827") == "NORMAL");
+  p.world("turnout/Corporal:827", "REVERSE");  // no release: nothing moves
+  p.world("control/Corporal:lock:827", "SW1");
+  p.run(500);
+  CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.state("control/Corporal:lock:827") == "(SW1)");
+  p.code(release);
+  p.run(500);
+  p.world("control/Corporal:lock:827", "SW1");
+  p.run(200);
+  p.world("turnout/Corporal:827", "REVERSE");
+  p.run(500);
+  CHECK(p.state("control/Corporal:lock:827") == "SW1");
+  CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.lever("turnout/Corporal:827") == "REVERSE");
+  p.world("control/Corporal:lock:827", "(SW1)");  // closed over the reversed switch
+  p.run(500);
+  CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
+  CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.lever("turnout/Corporal:827") == "REVERSE");
+  p.world("control/Corporal:lock:827", "SW1");  // the release still stands: opened again
+  p.run(200);
+  p.world("turnout/Corporal:827", "REVERSE");  // the lever is already there: the points stay
+  p.run(500);
+  CHECK(p.state("control/Corporal:lock:827") == "SW1" && p.state("turnout/Corporal:827") == "NORMAL (REVERSE)");
+  p.world("turnout/Corporal:827", "NORMAL");  // back in correspondence
+  p.run(200);
+  CHECK(p.lever("turnout/Corporal:827") == "NORMAL");
+  p.world("turnout/Corporal:827", "REVERSE");
+  p.run(500);
+  CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.lever("turnout/Corporal:827") == "REVERSE");
+}
+
+SCENARIO("a lock that refuses to close over a reversed switch (the default) leaves lock, points and lever as they were") {
+  Corporal p;
+  p.code("CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
+  p.run(500);
+  p.world("control/Corporal:lock:827", "SW1");
+  p.run(200);
+  p.world("turnout/Corporal:827", "REVERSE");
+  p.run(500);
+  p.world("control/Corporal:lock:827", "(SW1)");
+  p.run(500);
+  CHECK(p.state("control/Corporal:lock:827") == "SW1");
+  CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.lever("turnout/Corporal:827") == "REVERSE");
 }
 
 int main() { return codeline::scenario::run(); }
