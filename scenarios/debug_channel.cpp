@@ -468,7 +468,15 @@ SCENARIO("a lock closed over a reversed switch restores it: the points go normal
   p.run(500);
   CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
   CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.lever("turnout/Corporal:827") == "REVERSE");
-  p.world("control/Corporal:lock:827", "SW1");  // the release still stands: opened again
+  CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
+  p.world("control/Corporal:lock:827", "SW1");  // the release was taken back: it does not open
+  p.run(200);
+  CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
+  p.code("CHART 85973c19 (829NWS) (829RWS) (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
+  p.run(1500);
+  p.code(release);  // the lever restored, then a new release
+  p.run(500);
+  p.world("control/Corporal:lock:827", "SW1");
   p.run(200);
   p.world("turnout/Corporal:827", "REVERSE");  // the lever is already there: the points stay
   p.run(500);

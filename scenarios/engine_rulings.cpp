@@ -133,7 +133,35 @@ SCENARIO("ruling 1 a mast whose head fails faults and is never proven at STOP") 
 
 // ---- 2. Electric lock on loss of control ----------------------------------------------
 
-SCENARIO("ruling 2a the code line goes down after a release: the release stays as last accepted") {
+SCENARIO("recapture: a release unused stands; once the lock was opened and closed it is taken back, RELEASED drops under a standing RELEASE, and a new release needs the lever restored first") {
+  CorporalPlant p;
+  settle(p);
+  release827(p);
+  p.run(60000);  // not yet used: it stands
+  CHECK(p.el827.granted() && p.lock827.releaseLit() && wlk(p.cp));
+  CHECK(p.lock827.open(true));
+  p.run(1000);
+  CHECK(p.el827.granted() && !p.el827.spent());
+  p.lock827.open(false);  // the crew is clear
+  p.run(300);
+  CHECK(!p.el827.granted() && p.el827.spent());
+  CHECK(wlk(p.cp));  // not yet proven withdrawn
+  p.run(1500);
+  CHECK(!p.lock827.releaseLit() && p.el827.provenLocked() && !wlk(p.cp));
+  CHECK(!p.lock827.open(true));  // the lock stays shut
+  // The office's lever still stands at release: its frames are applied and grant nothing.
+  CHECK(frame(p.cp, {k829N, k827Release}) == ControlResult::Applied);
+  p.run(3000);
+  CHECK(!p.el827.granted() && !p.lock827.releaseLit() && p.el827.provenLocked());
+  // The lever restored, then a new release.
+  CHECK(frame(p.cp, {k829N}) == ControlResult::Applied);
+  p.run(500);
+  CHECK(!p.el827.spent());
+  release827(p);
+  CHECK(p.lock827.open(true));
+}
+
+SCENARIO("ruling 2a the code line goes down after a release: the release stays as last accepted until the crew has used it") {
   CorporalPlant p;
   settle(p);
   release827(p);
@@ -146,11 +174,11 @@ SCENARIO("ruling 2a the code line goes down after a release: the release stays a
   p.t827.handThrow(TurnoutState::Reverse);
   p.run(1000);
   p.t827.handThrow(TurnoutState::Normal);
-  p.lock827.open(false);
-  p.run(1000);
-  CHECK(wlk(p.cp));
+  p.lock827.open(false);  // closing it takes the release back, with no frame from the office
+  p.run(2000);
+  CHECK(!p.lock827.releaseLit());
+  CHECK(p.el827.provenLocked() && p.el827.spent() && !wlk(p.cp));
   CHECK(p.m830WAB.displayed() == SignalIndication::Stop);
-  CHECK(p.lock827.releaseLit());
   // The code line returns: the next frame states the lock again.
   CHECK(frame(p.cp, {k829N}) == ControlResult::Applied);
   p.run(500);

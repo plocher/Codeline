@@ -135,17 +135,17 @@ extra appliances/turnout/Corporal:827/state NORMAL (REVERSE)
 send simulation/control/Corporal:lock:827 (SW1)
 retained appliances/control/Corporal:lock:827/state SW1
 
-step lock 827: the crew restores 827D and closes the lock
+step lock 827: the crew restores 827D and closes the lock, and the field takes the release back
 send simulation/turnout/Corporal:827D NORMAL
 extra appliances/turnout/Corporal:827D/state NORMAL (REVERSE)
 send simulation/control/Corporal:lock:827 (SW1)
 expect appliances/control/Corporal:lock:827/state (SW1)
-
-step lock 827: the dispatcher locks 827 again (827WLS dropped)
-send codeline/Corporal/controls CHART 85973c19 (829NWS) (829RWS) (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)
-extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
 extra appliances/control/Corporal:lock:827/cmd (LAMP1)
-step lock 827: proven locked once the lamp has been out for the engine's withdrawal time
+step lock 827: proven locked once the lamp has been out for the engine's withdrawal time; the lever still stands at release
+extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
+
+step lock 827: the dispatcher restores the lever (827WLS dropped): nothing is left to do in the field
+send codeline/Corporal/controls CHART 85973c19 (829NWS) (829RWS) (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)
 extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
 quiet 1000
 

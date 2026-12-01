@@ -697,7 +697,8 @@ private:
     // over its switches (FieldUnit how-to 03, narrowed to the locked
     // switches so the Walkthrough's parallel move on MT2 stays possible).
     for (size_t k = 0; k < locks_.size(); ++k) {
-      if (!t.locks_[k] || locks_[k].granted()) continue;
+      // A release already standing, or used and taken back (it grants nothing), is no new release.
+      if (!t.locks_[k] || locks_[k].granted() || locks_[k].spent()) continue;
       auto what = [this, k] { return "lock " + locks_[k].name() + " release: "; };
       for (const Switch* sw : locks_[k].switches()) {
         if (!sw->WLR())

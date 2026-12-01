@@ -258,7 +258,7 @@ private:
     if (!l.healthy()) return "unhealthy";
     if (l.open()) return "open";
     if (l.granted()) return "release granted";
-    if (l.provenLocked()) return "locked";
+    if (l.provenLocked()) return l.spent() ? "locked (release used; the lever still stands at release)" : "locked";
     return l.withdrawing() ? "withdrawing" : "not proven locked";
   }
   static std::string circuitState(const engine::TrackCircuit& tc) {

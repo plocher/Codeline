@@ -274,7 +274,7 @@ SCENARIO("Corporal lock 827: release, request lamp, hand throw, and re-lock") {
   p.t827D.handThrow(TurnoutState::Normal);
   p.run(300);
   CHECK(send(p, releasedAnd830) == ControlResult::VitalIgnored);
-  p.lock827.open(false);  // closed, but the field still grants release
+  p.lock827.open(false);  // closed: the field takes the release back, not yet proven withdrawn
   p.run(300);
   CHECK(!p.el827.provenLocked());
   CHECK(send(p, releasedAnd830) == ControlResult::VitalIgnored);

@@ -10,6 +10,14 @@
 // Walkthrough move needs: routes over the locked switches require the lock
 // proven locked, and release is granted only while nothing is lined, locked,
 // or not proven at STOP over those switches (checked by the plant).
+//
+// Recapture (owner ruling): a release is good for one opening. Once the crew
+// has opened the lock under a release and closed it again, the field takes
+// the release back by itself, and the office's standing RELEASE grants
+// nothing more until it has been dropped (the lever restored) and asserted
+// anew. Closing the lock is the crew's report that it is clear: the office
+// sees RELEASED drop while its lever still stands at release. A release not
+// yet used stands. Taking a release back only ever restricts.
 #pragma once
 
 #include <cstdint>
@@ -54,6 +62,8 @@ public:
   // ApplianceHealth retry period); the docs give no CONTROL latency.
   bool provenLocked() const { return !open_ && withdrawn_; }
   bool granted() const { return granted_; }
+  // The release was used and taken back; the office's RELEASE still stands.
+  bool spent() const { return spent_; }
   bool requested() const { return request_; }
 
   // Informative (debug channel); no vital logic reads these.
@@ -85,11 +95,26 @@ public:
     const BitVector sw = control_.state();
     open_ = sw.count != 1 || sw.get(1);
     request_ = healthy && link_.buttonHeld(1);
+    // Recapture, on contacts proven by a healthy appliance only.
+    if (granted_ && healthy && sw.count == 1) {
+      if (sw.get(1)) opened_ = true;
+      else if (opened_) {
+        granted_ = false;
+        opened_ = false;
+        spent_ = true;
+      }
+    }
     withdrawn_ = withdrawal_sent_ && static_cast<uint32_t>(since_withdrawal_) >= withdrawal_ms_;
   }
 
+  // The office's RELEASE, a level: every applied frame states it.
   void grant(bool g) {
-    if (g) {
+    if (!g) {
+      spent_ = false;
+      opened_ = false;
+    } else if (spent_) {
+      return;  // the release was used: the lever is restored first
+    } else {
       withdrawal_sent_ = false;
       withdrawn_ = false;
     }
@@ -126,6 +151,8 @@ private:
   bool open_ = true;
   bool request_ = false;
   bool granted_ = false;  // restart: locks locked (README.CodeLine 5.1 rule 3)
+  bool opened_ = false;   // the lock was seen open under the standing release
+  bool spent_ = false;    // ... and closed again: recaptured, RELEASE still asserted
   bool last_sent_ = false;
   bool resend_ = false;  // set on every (re-)admission, the first included
   bool withdrawal_sent_ = false;  // lamp off sent, nothing granted or lost since
