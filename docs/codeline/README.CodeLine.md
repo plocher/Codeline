@@ -17,7 +17,7 @@ It defines only the **logical contract**: functions, charts, transactions, and t
 
 On a US&S machine each panel column was one code-line transaction, and the slots in the column (switch, signal, maintainer call, one extra) fixed what it carried. A digital code line removes the slot limit and keeps the connection:
 
-- **Controls reflect levers.** Every position of every office lever is a control function.
+- **Controls reflect levers.** Every position of a switch or signal lever is a control function. A two-position lever with one function (a lock lever, a maintainer call) asserts it in one position and drops it in the other: the lock lever's locked position is `RELEASE` dropped.
 - **Indications reflect lamps** — on the panel and on the model board. Indications are therefore a superset of what the levers imply: the model board shows track occupancy and other lamps that have no lever.
 - **A station's chart is derived** from the office description in the project file. Nobody writes it by hand, and neither end builds its own: the office, the field, and every test tool read the same derived chart.
 - **Content is functions, not spellings.** A function is an appliance and a word (switch `829` / `NORMAL`). `829NWS` is how the AAR encoding spells it; a US&S 506 encoding sends the same function as a step. Capacity limits such as the 506's seven function steps belong to an encoding, not to this contract.
@@ -74,7 +74,7 @@ The words are the ones ratified in FieldUnit-Subdivision ADR 0016 (`TIME`, `REQU
 | `signal` / `LEFT` | Demand the signal cleared for movements toward the panel's left (the lever turned left). | No demand left. |
 | `signal` / `RIGHT` | Demand the signal cleared toward the right. | No demand right. |
 | `signal` / `STOP` | Demand the signal at stop (lever centered): cancel a cleared route, starting time locking if a train approaches. | No stop demand. |
-| `lock` / `RELEASE` | Release the electric lock so a crew may operate the switch by hand. | Keep or return the lock locked. |
+| `lock` / `RELEASE` | Release the electric lock so a crew may operate the switch by hand. A release is good for **one opening** (§5.1 rule 4). | Keep or return the lock locked. |
 | `maintainer_call` / `CALL` | Light the field's maintainer call. | Extinguish it. |
 
 ### Indication Functions
@@ -85,7 +85,7 @@ The words are the ones ratified in FieldUnit-Subdivision ADR 0016 (`TIME`, `REQU
 | `switch` / `REVERSE` | Switch proven reverse and locked in correspondence. | Not proven reverse. Both dropped: in transit or out of correspondence. |
 | `signal` / `LEFT`, `RIGHT` | A healthy mast of any route **requiring** this lever and direction is confirmed displaying a proceed indication (its stop-proving relay is down)—whether this lever governs the route's mast directly or is co-required by a multi-section route. | No proceed confirmed for any route requiring this lever and direction. |
 | `signal` / `TIME` | A route **governed by** this lever is running its time-locking countdown (`TER`), or is awaiting proof of `STOP` once neither `LEFT` nor `RIGHT` is asserted (§5.2 forbids `TIME` with `LEFT`/`RIGHT`). Proof of `STOP` is a `STOP` report from the mast that **follows the `STOP` command** (never a prior or cached report). | No route governed by this lever is timing (or releasing with `GK` dropped). |
-| `lock` / `RELEASED` | The lock is **not proven locked** — release granted, physically open, or appliance unproven/unhealthy (fail-safe indication so protecting signals stay at `STOP` and the office sees why). | Proven locked (contact closed and release withheld). *(At field restart or office loss, the field withholds release so the physical lock stays locked.)* |
+| `lock` / `RELEASED` | The lock is **not proven locked** — release granted, physically open, or appliance unproven/unhealthy (fail-safe indication so protecting signals stay at `STOP` and the office sees why). | Proven locked (contact closed and release withheld). *(At field restart, the field withholds release so the physical lock stays locked. A release that the crew has used is also withheld: `RELEASED` then drops while `RELEASE` is still asserted, §5.1 rule 4.)* |
 | `lock` / `REQUEST` | A crew requests release at the field. Non-vital. | No request. |
 | `maintainer_call` / `CALL` | The maintainer call is lit at the field. | Not lit. |
 | `track_circuit` / `OCCUPIED` | The circuit is occupied — or unproven: the field reports occupied whenever it cannot prove vacancy. | Proven vacant. |
@@ -112,13 +112,14 @@ A **control transaction** is one control frame for one station, sent when the di
 An accepted transaction updates the field's non-vital control demands (held in volatile application logic / stick circuits, always subordinate to vital locking):
 
 - For a **positive-control group**, an asserted word becomes the new demand; a group with every word dropped leaves the previous demand **unchanged**.
-- A **single function** (`lock` / `RELEASE`, `maintainer_call` / `CALL`) is a level: each frame states it, asserted or dropped.
+- A **single function** (`lock` / `RELEASE`, `maintainer_call` / `CALL`) is a level: each frame states it, asserted or dropped. *(A used `RELEASE` is the one exception to "asserted means granted": rule 4.)*
 
 Following prototype US&S / GRS / microprocessor CTC practice, stored demands obey three lifecycle rules:
 
 1. **Refused or unfulfilled signal demands are dropped (no field-side route stacking).** A signal demand is held only long enough for switches commanded in the *same* atomic CODE frame to finish throwing and locking in correspondence—for example, sending `829NWS` + `830WGS` in one frame holds `830WGS` while `829` travels to Normal and clears `830WAB` once `829` locks, whereas sending `830WGS` alone while `829` is still moving from an earlier frame (or lined to no valid route) is dropped immediately. If vital locking refuses the demand (occupied block, conflicting route, time locking running), the signal demand is dropped—it does **not** clear automatically later when the hazard clears. The dispatcher must press CODE again. *(Optional route stacking/storage belongs in the office, which monitors indications and transmits a fresh CODE frame once the route is clear.)*
 2. **Stick-drop on train passage (no automatic re-clear without Fleeting).** Once a signal clears and a train accepts it (dropping the approach or OS track relay), the signal drops to `STOP` and breaks its stored signal demand. A signal never re-clears automatically for a following train unless an explicit **Fleeting** (`FL`) control function (future extension) is asserted.
 3. **Volatile fail-safe reset on field restart.** All non-vital control demands live strictly in volatile memory. After power loss or a field reboot, every stored demand clears to fail-safe: signals at `STOP`, switches left in their last locked physical position, electric locks locked, calls off. The field emits a full indication recall showing every signal at `STOP`, vital logic enforces time locking (`TER`) where an approach is occupied or unknown, and **any lined route with a train over one of its switches holds its locks—with sectional release behind the train—until its circuits are proven clear**.
+4. **A lock release is good for one opening (recapture).** When a crew opens the lock under a release and closes it again, the field takes the release back by itself: it puts the release lamp out, and once the lock is proven locked it drops `RELEASED` (`WLK`). The office's `RELEASE` (`WLS`) can still be asserted at that moment, so the lock lever stands out of correspondence with its lamp. That is the crew's report that it is clear of the switch, in place of the prototype's radio call. While the lever stays at release, the lock cannot be opened again, and each new frame that asserts `RELEASE` grants nothing; the field applies the other controls of those frames as usual. The dispatcher restores the lever (`(WLS)`) and presses CODE; a later frame that asserts `RELEASE` is then a new release, checked as in §5.3. A release that the crew has not used stands until the office drops it. Recapture state is volatile and clears at field restart (rule 3).
 
 Because unfulfilled demands are not queued across transactions, whether a control frame is **unsafe** (§5.3) is evaluated directly on the incoming frame's asserted vital demands against live vital locking (and any switch alignment commanded in that same frame).
 
@@ -149,7 +150,7 @@ A code-line control frame arrives as a simultaneous, unordered snapshot of lever
 - Two signal demands in the same frame would clear conflicting routes.
 - The frame simultaneously drops an electric lock release (`(WLS)`) and demands a signal over that lock (re-locking and clearing must be two separate transactions: restore the lock, then clear once proven locked).
 - A `LEFT` / `RIGHT` signal demand targets a route with any occupied/unhealthy circuit along the route that would line (not only the OS), or targets a lever whose route is releasing or time-locking. *(A `LEFT` / `RIGHT` demand for which no route is lined is accepted and immediately dropped per §5.1 rule 1.)*
-- An electric lock `RELEASE` (`WLS`) is demanded while any lock bit is set on that lock's switches, any route over those switches is not idle, or any mast on such a route is not proven at `STOP`. *(Checks are scoped to routes over that lock's switches, allowing simultaneous parallel moves elsewhere in the control point.)*
+- An electric lock `RELEASE` (`WLS`) is demanded while any lock bit is set on that lock's switches, any route over those switches is not idle, or any mast on such a route is not proven at `STOP`. *(Checks are scoped to routes over that lock's switches, allowing simultaneous parallel moves elsewhere in the control point. A `RELEASE` that already stands, or one that was used and taken back per §5.1 rule 4, is not a new release and is not checked.)*
 
 The field sends an indication frame after every control frame it receives (accepted or not), whenever any indication changes, and when it starts. It never acts on a control frame sent before its own start—ignoring both vital and non-vital controls (including `maintainer_call` / `CALL`): controls are intent at the moment of CODE, not state. Each binding states how it makes that checkable (for MQTT: [**Replay Protection**](../bindings/CodeLineMQTT.md#5-mqtt-transport-guarantees)).
 
@@ -162,6 +163,10 @@ The field sends an indication frame after every control frame it receives (accep
 | **Absent** because the transport reports the field unavailable | Shows the station as not current. |
 
 The office never infers a lamp from a lever, and never "corrects" a lamp it believes is wrong. Out-of-correspondence between a lever and its lamp is how the dispatcher learns that the field did not act.
+
+**Where the levers stand when an office starts.** An office sends nothing until it has a valid indication frame from the station. On the first one, it puts each lever at the position whose answering indication is asserted, or at the lever's home position if none is. After that only a person moves a lever. No lever position means "unchanged" to the dispatcher; the office builds every frame from where the levers stand.
+
+**What an office may derive for display.** The code line carries no `STOP` indication and no per-mast function. An office derives the signal lever's red STOP lamp from the lever's indications: lit steadily while neither `LEFT` nor `RIGHT` is asserted, flashing while `TIME` is asserted. A model board may draw a mast as stop or not stop from the indications of that mast's signal lever. Both are display only; neither is sent, and neither is logic.
 
 ---
 

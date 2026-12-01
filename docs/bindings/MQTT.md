@@ -22,7 +22,7 @@ Every Smart Appliance instance is uniquely addressed by its **channel**, logical
 ### Legend
 - **{channel}**: A unique per-layout MQTT Topic prefix (`/layout/SPCoast/appliances`)
 - **{role}**: The logical Appliance Role: `turnout`, `sensor`, `signalmast`, `trainorder`, `crossing`, `control`, `lamp`
-- **{id}**: The name of the appliance on the layout (`835` for a switch or `829EA` for a signal mast)
+- **{id}**: The name of the appliance on the layout (`835` for a switch or `829EA` for a signal mast). An id must be unique on its channel. A name is unique only within its interlocking (each interlocking has a `1MC`), so on a layout with more than one interlocking the id is the interlocking and the name: `Corporal:829`, `Corporal:lock:827`. The examples in these documents write the bare name.
 - **`↦`**: Appliance **subscribes** to this MQTT topic (Controller → Appliance).
 - **`⇤`**: Appliance **publishes** to this MQTT topic (Appliance → Controller).
 - **`🅁`**: MQTT topic is **Retained** by the broker and requires `Last Will and Testament` (LWT) handling.

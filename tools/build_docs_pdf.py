@@ -59,7 +59,8 @@ PARTS: list[tuple[str | None, list[str]]] = [
     (None, ["README.md"]),
     ("Part I — Overview", [
         "docs/Studio.md", "docs/Codeline.md", "docs/SmartAppliances.md",
-        "docs/BuildingAppliances.md", "docs/Walkthrough.md", "docs/Background.md"]),
+        "docs/BuildingAppliances.md", "docs/Walkthrough.md", "docs/Simulation.md",
+        "docs/Background.md"]),
     ("Part II — Reference", [
         "docs/codeline/README.CodeLine.md", "docs/clusters/README.Clusters.md",
         "docs/appliances/README.Appliances.md", "docs/bindings/Cpp.md",
