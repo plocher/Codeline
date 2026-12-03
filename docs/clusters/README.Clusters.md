@@ -62,6 +62,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 | `SHORTED_CONTACTS` | [`Cluster:TURNOUT`](#clusterturnout) | Both Normal and Reverse point contacts closed simultaneously. |
 | `FEEDBACK_UNCHANGED` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out and no supplied feedback bit changed at any time within the watchdog time. |
 | `FEEDBACK_INCOMPLETE` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out, a supplied feedback bit changed (the points were seen to move), and the commanded end was not reached within the watchdog time. |
+| `FEEDBACK_UNCOMMANDED` | [`Cluster:TURNOUT`](#clusterturnout) | A turnout with a motor, no command out: for the watchdog time the point feedback has not shown the last commanded end. |
 | `VITAL_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Catch-all for uncategorized faults that prevent safe operation. |
 | `NON_VITAL_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Diagnostic fault that does not compromise safe operation (e.g., enclosure over-temperature, low auxiliary rail). |
 
@@ -297,6 +298,7 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 | `FaultEvent` | `type: SHORTED_CONTACTS, detail?: string` | Both Normal and Reverse point contacts closed simultaneously; `state().alignment` reports `UNKNOWN` because the contacts contradict each other. Only with `turnout.feedback_bits` = `2`. |
 | `FaultEvent` | `type: FEEDBACK_UNCHANGED, detail?: string` | The transit watchdog: no supplied feedback bit changed at any time in the `turnout.watchdog_ms` after a command. Once per episode. `state().alignment` reports the end a feedback bit still shows, and `UNKNOWN` if none does. |
 | `FaultEvent` | `type: FEEDBACK_INCOMPLETE, detail?: string` | The transit watchdog: a supplied feedback bit changed after a command and the commanded end was not reached within `turnout.watchdog_ms`, also if the points came back to where they started. Once per episode. `state().alignment` reports `UNKNOWN` unless a bit still shows an end. |
+| `FaultEvent` | `type: FEEDBACK_UNCOMMANDED, detail?: string` | Only where the driver has a motor, and only after a first command: with no command out, the supplied feedback has not shown the last commanded end for `turnout.watchdog_ms`. Once per episode. `state().alignment` reports what the feedback shows. |
 
 ### ATTRIBUTES
 
@@ -309,13 +311,14 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 | `turnout.feedback_supplied` | `FeedbackSupplied` (`NONE` \| `NORMAL` \| `REVERSE` \| `BOTH`), volatile, `RO` | *(from the driver)* | Which point feedback bits the driver supplies. |
 | `turnout.motor_control` | `MotorControl` (`UNSET` \| `CONSTANT` \| `PULSED`), NV config, `VITAL` | `UNSET` | *Present only where the driver must be told how to drive its outputs.* `UNSET`: nothing is driven. `CONSTANT`: the output stays asserted until the next command (a stall motor). `PULSED`: the output is asserted for the pulse length and released (a twin-coil machine, a latching relay). See **Drive mode** below. |
 | `turnout.pulse` | `PulseLength` (`SHORT` \| `NORMAL` \| `LONG`), NV config, `VITAL` | `NORMAL` | *Present only where the driver can pulse its outputs.* `SHORT` = 50 ms, `NORMAL` = 150 ms, `LONG` = 300 ms. |
+| `turnout.last_commanded` | `TurnoutCommand`, NV state, `RO` | `UNCHANGED` | The end the turnout was last sent to; `UNCHANGED` if never. Kept through power-off so that the turnout restarts where it was left. Corrected at restart to what the feedback proves. State, not configuration: not in `EXPORT CONFIG`, not importable, written only when it changes. |
 
 **What `feedback_bits` means.** It is a contract about how much the driver supplies and how much the appliance fakes. It says nothing about how true a bit is: a contact on the throwbar, a contact inside the machine and a servo's own ramp are all acceptable sources, and none of them is the points.
 
 - **`NORMAL` is where the points go when the appliance commands `NORMAL`.** The feedback bits are relative to that. Electrical polarity is applied below the driver port, on each bit; there is no invert attribute.
 - **With one bit**, the driver states which end its bit watches (`feedback_supplied` = `NORMAL` or `REVERSE`), and the appliance fakes the other end. If the driver supplies both, the Normal bit is used.
 - **A setting that asks for more bits than the driver supplies** raises `FAULT CONFIG_ERROR` at restart, and `state().alignment` is `UNKNOWN` until the setting is corrected.
-- **With `0` bits**, the state is `UNKNOWN` from power-on until the first command.
+- **With `0` bits**, the state at power-on is the remembered end (`turnout.last_commanded`), and `UNKNOWN` on a turnout that was never commanded.
 
 **The four states.** A feedback bit that speaks always wins: `NORMAL` or `REVERSE` is what the supplied or faked feedback says. The other two states both mean "no position", and they are kept apart on purpose. "Not answered" is not a kind of answer.
 
@@ -326,8 +329,8 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 `UNKNOWN` is reported in these cases:
 
-- At start, when no feedback bit is asserted and no command is out.
-- With `0` bits, before the first command.
+- At start, when no feedback bit is asserted and the remembered end does not stand in for it (two bits; or one bit whose real end was the last command).
+- With `0` bits, before the first command ever given.
 - When `watchdog_ms` runs out and no feedback bit is asserted.
 - When both contacts are closed (`SHORTED_CONTACTS`).
 - When the driver's hardware cannot be reached (`HW_ERROR`). A stale contact proves nothing.
@@ -352,7 +355,22 @@ Reaching the commanded end ends the episode at that moment. If the points then l
 
 The state then reports the end a feedback bit still shows, and `UNKNOWN` if none does. Arrival or a new command ends the episode; `maintenance.faulted` stays set until a maintainer clears it. With `0` bits there is nothing to watch.
 
-The same timer runs when the points leave an end with no command out, as when a crew throws a monitored switch: `IN_TRANSIT` until `watchdog_ms` runs out, then `UNKNOWN`. No fault is raised. A crew that leaves a hand-thrown switch between its ends has made an operating mistake, which the next crew corrects; nothing needs a maintainer. The same feedback is also what a broken contact wire looks like, and what forced points look like on a controlled switch. The appliance cannot tell these apart, because it does not know whether anyone was allowed to move the points. It reports what it sees. The vital logic knows the authorization, treats the switch as out of correspondence, and the dispatcher sees it.
+**With no command out.** The same timer runs when the points leave an end with no command out: `IN_TRANSIT` until `watchdog_ms` runs out, then `UNKNOWN`. Whether that is a fault depends on one thing the appliance knows about itself, which is whether it has a motor:
+
+- **No motor** (a monitored hand-thrown switch): a crew moves the points, and that is the only way they move. A switch left between its ends is an operating mistake, which the next crew corrects. Nothing is raised.
+- **A motor**: only a command moves the points. A crew's pushbuttons on a dual, locked or uncontrolled power switch reach the machine as commands. So if, for `watchdog_ms`, the feedback does not show the last commanded end (between the ends, or at the other end), the cause is linkage, a contact or wiring, and the appliance raises `FEEDBACK_UNCOMMANDED` once. A contact that opens and closes again within that time raises nothing. A turnout that was never commanded has nothing to compare with.
+
+In every case the appliance reports what the feedback shows. The vital logic of the field unit deals with what `IN_TRANSIT` and `UNKNOWN` mean for routes and signals.
+
+**Restart: a turnout starts where it was left.** A turnout never moves because it restarted, and a switch left at REVERSE comes back at REVERSE. The appliance keeps the end it was last sent to in `turnout.last_commanded`, through power-off.
+
+- What the feedback proves at start wins, for the reported state and for the outputs, so nothing moves. A remembered end is corrected to it; a turnout that was never commanded stays so.
+- Where the feedback proves nothing, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
+- The driver is told that end and nothing is commanded. A driver with one held output sets it for that end, because on such a machine "not asserted" is the NORMAL drive. No other driver drives anything: the points did not move while the power was off.
+- With no feedback and nothing remembered (new from the factory), nothing is driven and the state is `UNKNOWN`.
+- One limit is electrical. Between power-on and the driver's first write, a one-output pin is not asserted, and a held machine starts toward NORMAL. A stall motor moves very little in a few milliseconds and is then pulled back. A machine that cannot tolerate this, or a processor that starts slowly, needs two outputs or a latching relay. If the power stays off long enough for the points to arrive at NORMAL, the feedback says NORMAL at start and the turnout stays there.
+
+The field unit has the matching rule: at restart it reads each switch before it commands anything, adopts the position the appliance reports, and sends nothing. A train on the switch's circuit locks it there, and a control from the office that would move it is refused by the field unit's vital logic, not by the appliance.
 
 **What a fault is.** A fault is a condition that stays until a maintainer or the layout's designer changes a provisioning setting or an electrical or mechanical connection. An operating mistake (a hand-thrown switch left unsecured, a signal passed at stop) is not a fault: it is reported as state, and judged by the logic that knows the rules.
 

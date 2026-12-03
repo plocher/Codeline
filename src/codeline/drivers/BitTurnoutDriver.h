@@ -12,7 +12,9 @@
 //   none   no motor: a monitored hand-thrown switch. Commands do nothing.
 //   one    `reverse` alone, the M bit: asserted means REVERSE, not asserted
 //          means NORMAL. A held bit cannot be de-energized, and it is not
-//          asserted at power-on, so such a machine goes to NORMAL then.
+//          asserted at power-on, so such a machine starts toward NORMAL until
+//          the core's resume() sets the bit for the remembered end. A machine
+//          that cannot tolerate that gap needs two outputs or a latching relay.
 //   two    `reverse` and `normal`, one per direction (an H-bridge, two coils).
 //
 // Drive (turnout.motor_control, set by the core through setDrive()):
@@ -125,6 +127,16 @@ public:
     }
     mode_ = mode;
     pulse_ms_ = pulseMs(pulse);
+  }
+
+  // The points are at `end` after a restart. One held output is set for it:
+  // left not asserted it would drive to NORMAL. One pulsed output remembers it,
+  // so the next command knows whether to pulse. Two outputs do nothing: with
+  // both released the points stay where they are.
+  void resume(TurnoutCommand end) override {
+    if (outputs() != 1 || end == TurnoutCommand::Unchanged) return;
+    if (mode_ == MotorControl::Constant) pins_.reverse->write(end == TurnoutCommand::Reverse);
+    if (mode_ == MotorControl::Pulsed) believed_ = end;
   }
 
   void tick(uint32_t now_ms) override {

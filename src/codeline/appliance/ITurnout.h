@@ -56,6 +56,12 @@ struct ITurnoutDriver {
   // A driver never substitutes one mode for another: a coil that must be
   // pulsed burns out when it is held.
   virtual void setDrive(MotorControl /*mode*/, PulseLength /*pulse*/) {}
+  // At restart, after setDrive(): the points are at `end` and must stay
+  // there. Not a command: nothing is to move. A driver for which doing nothing
+  // would be a drive (one held output: "not asserted" is the NORMAL drive)
+  // sets its output for `end`; a driver that keeps its own idea of where the
+  // points are takes `end` as that idea. Not called when no end is known.
+  virtual void resume(TurnoutCommand /*end*/) {}
   virtual void setIdentifyBeacon(bool on) = 0;
   // Time for what happens below the seam: a ramp, a pulse, a poll. The core
   // calls it at the start of each of its own ticks.

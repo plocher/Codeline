@@ -706,6 +706,31 @@ SCENARIO("restart with a train on 829T1 and 829 reversed leaves lock 827 free: n
   CHECK(frame(p.cp, {k829R, k827Release}) == ControlResult::Applied);
 }
 
+// Owner ruling 2026-12-03: the field unit reads the state of things before it
+// commands any change. A train standing on a switch locks it where it is, and
+// the office cannot override that: a coded NORMAL is refused in the field
+// unit's vital logic. The turnout appliance is never asked.
+SCENARIO("restart with a train standing on 829 reversed: the switch is kept there, and a coded NORMAL never reaches the turnout") {
+  CorporalPlant p;
+  p.s829T1.shunt(true);
+  settle(p);  // boot() finds 829 reversed
+  CHECK(p.sw829.provenAt(Position::Reverse));  // adopted from what the appliance reports
+  CHECK(p.t829.commands() == 0);               // and nothing was sent to get it there
+  CHECK(!p.sw829.WLR());                       // the train on the OS circuit locks the switch
+  CHECK(frame(p.cp, {k829N}) == ControlResult::VitalIgnored);
+  p.run(5000);
+  CHECK(p.t829.commands() == 0);  // refused by the field unit, not by the appliance
+  CHECK(p.t829.state() == TurnoutState::Reverse);
+  CHECK(p.cp.indications().is(FunctionClass::Switch, "829", Word::Reverse));  // and the office is told the truth
+  p.s829T1.shunt(false);  // the train leaves
+  p.run(2000);
+  CHECK(p.t829.commands() == 0);  // the refused control is not remembered and sent later
+  CHECK(frame(p.cp, {k829N}) == ControlResult::Applied);
+  p.run(5000);
+  CHECK(p.t829.commands() == 1);
+  CHECK(p.sw829.provenAt(Position::Normal));
+}
+
 SCENARIO("restart with a train waiting at 830WAB on 832T does not hold the plant: the signal clears after time locking") {
   CorporalPlant p;
   p.s832T.shunt(true);

@@ -15,5 +15,5 @@
   "defaults": {
     "maintenance.post": false
   },
-  "startup": "Read point contacts without energizing the motor and report alignment."
+  "startup": "Read point contacts, take up the remembered end where they prove nothing, and report alignment. Nothing is commanded; a driver with one held output sets it for that end."
 }

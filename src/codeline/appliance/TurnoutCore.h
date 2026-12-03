@@ -58,11 +58,29 @@
 // leave it afterwards are a new matter, with no command out.
 // A machine that moves the points also moves its feedback, so both have only
 // equipment causes (not connected, no power, jammed, burned out): someone
-// must change a connection, which is what makes a fault. Points that leave an
-// end with no command out raise nothing here: the appliance does not know
-// whether anyone was allowed to move them, and reports only what it sees.
-// Arrival, or a new command, ends the episode. With 0 bits there is nothing
-// to watch.
+// must change a connection, which is what makes a fault. Arrival, or a new
+// command, ends the episode. With 0 bits there is nothing to watch.
+//
+// With no command out, what the points do depends on whether there is a motor:
+//   no motor   a crew throws the switch. Whatever the feedback shows is
+//              reported, and nothing is a fault.
+//   a motor    only a command moves the points. If for watchdog_ms the
+//              feedback does not show the last commanded end,
+//              FEEDBACK_UNCOMMANDED is raised, once: linkage, contact or
+//              wiring. Before any command was ever given there is nothing to
+//              compare with.
+//
+// Restart (turnout.last_commanded, kept through power-off). A turnout starts
+// where it was left; it never moves because it restarted.
+//   - What the feedback proves at start wins, and the memory is corrected to it.
+//   - Where the feedback proves nothing, the remembered end stands in for the
+//     faked bits (0 bits: both; 1 bit: the faked end).
+//   - The driver is told that end (resume()), and nothing is commanded. A
+//     driver with one held output sets it for that end, because "not
+//     asserted" is a drive to NORMAL there. No other driver drives anything:
+//     the points did not move while the power was off.
+//   - With no feedback and no memory (new from the factory) nothing is driven
+//     and the state is UNKNOWN.
 //
 // Timers are read only while the thing they time is active, so a turnout
 // idle for 2^32 ms does not see a timer wrap back into range.
@@ -165,8 +183,8 @@ public:
   // Clears maintenance.faulted only if the fault condition is resolved.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || !driver_.healthy() || asksTooMuch() ||
-                           driveInvalid();
+    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || !driver_.healthy() ||
+                           asksTooMuch() || driveInvalid();
     if (!condition && nvValid()) set(TurnoutAttr::MaintenanceFaulted, 0);
   }
 
@@ -209,6 +227,7 @@ private:
   ElapsedMillis identify_timer_{clock_};  // read only while pulse_
   ElapsedMillis dwell_timer_{clock_};     // read only while cycle_.dwelling
   ElapsedMillis watchdog_timer_{clock_};  // read only while watching_
+  ElapsedMillis astray_timer_{clock_};    // read only while astray_ and not yet faulted
 
   uint32_t values_[kTurnoutAttrCount];
   bool booted_ = false;
@@ -224,6 +243,8 @@ private:
   bool stalled_ = false;     // the watchdog ran out on a command: a feedback fault raised for this episode
   TurnoutContacts at_command_{};  // what the feedback read when the last command went out
   bool fb_changed_ = false;       // it has read differently at some time since
+  bool astray_ = false;          // a motor, no command out, and the feedback does not show the last commanded end
+  bool astray_faulted_ = false;  // FEEDBACK_UNCOMMANDED raised for this episode
   bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   bool refaulting_ = false;  // restart re-verifying a fault it already had
@@ -345,15 +366,17 @@ private:
   // ---- RESTART BEHAVIOR (power-on and online()) ----
 
   void restart(bool exiting_offline) {
-    // 1. Cancel cycle and motion; leave the motor de-energized.
+    // 1. Cancel cycle and motion. The motor is dealt with in step 5.
     cycle_.throws_left = 0;
     moving_ = false;
     endWatch();
     stalled_ = false;
+    astray_ = false;
+    astray_faulted_ = false;
     forgetEmulation();
-    releaseMotor();
-    // 2. Reload NV config. What the driver is does not change while it runs,
-    //    but it is read here so a restart is the one place it takes effect.
+    // 2. Reload NV config and NV state. What the driver is does not change
+    //    while it runs, but it is read here so a restart is the one place it
+    //    takes effect.
     info_ = driver_.info();
     const bool config_ok = loadNv();
     configureDrive();
@@ -383,7 +406,8 @@ private:
     refaulting_ = false;
     // 4. POST: a TURNOUT never moves on its own (maintenance.post defaults
     //    false), and this slice defines no non-moving self-test, so none runs.
-    // 5. Startup State: report the contacts as read under the current regime.
+    // 5. Startup State: the turnout is where it was left.
+    resumePosition(c);
     alignment_ = evaluate(c);
     if (observer_) observer_->onStateChanged(alignment_);
     emitMap(EventKind::Config);
@@ -396,9 +420,47 @@ private:
     return c == TurnoutCommand::Normal ? TurnoutState::Normal : TurnoutState::Reverse;
   }
 
+  TurnoutCommand lastCommanded() const { return static_cast<TurnoutCommand>(get(TurnoutAttr::TurnoutLastCommanded)); }
+  void remember(TurnoutCommand end) {
+    if (end != lastCommanded()) store(idx(TurnoutAttr::TurnoutLastCommanded), static_cast<uint32_t>(end));  // one write per change
+  }
+
+  // The end the supplied bits alone prove (nothing faked), if they prove one.
+  bool suppliedEnd(TurnoutContacts c, TurnoutCommand& out) const {
+    if (blind(c)) return false;
+    if (feedbackBits() == 2 && c.normal != c.reverse) {
+      out = c.normal ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
+      return true;
+    }
+    if (feedbackBits() == 1) {
+      const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
+      if (reverse_bit ? c.reverse : c.normal) {
+        out = reverse_bit ? TurnoutCommand::Reverse : TurnoutCommand::Normal;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // At restart: take up the position the turnout was left in, without a move.
+  void resumePosition(TurnoutContacts c) {
+    // The feedback wins, and a memory follows it. It does not create one: a
+    // turnout that was never commanded stays "never commanded".
+    TurnoutCommand end = lastCommanded();
+    const bool remembered = end != TurnoutCommand::Unchanged;
+    if (suppliedEnd(c, end) && remembered) remember(end);
+    releaseMotor();
+    if (end == TurnoutCommand::Unchanged) return;  // nothing known
+    emulated_ = end;  // stands in for the faked bits, already arrived
+    emulating_ = false;
+    target_ = end;
+    if (canDrive()) driver_.resume(end);
+  }
+
   void command(TurnoutCommand cmd) {
     driver_.driveMotor(cmd);
     motor_on_ = true;
+    remember(cmd);
     target_ = cmd;
     moving_ = true;
     at_command_ = driver_.readContacts();
@@ -508,6 +570,8 @@ private:
       stall = moving_;
     }
 
+    updateAstray(c, at_end, end);
+
     report(evaluate(c));
     const bool shorted = contactsShorted(c);
     if (shorted && !shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
@@ -518,6 +582,27 @@ private:
         raiseFault<FaultType::FeedbackIncomplete>("the feedback changed, and the commanded end was not reached in time");
       else
         raiseFault<FaultType::FeedbackUnchanged>("no feedback bit changed after the command in time");
+    }
+  }
+
+  // A motor, no command out: only a command moves the points, so feedback that
+  // does not show the last commanded end for watchdog_ms is an equipment fault.
+  void updateAstray(TurnoutContacts c, bool at_end, TurnoutState end) {
+    const TurnoutCommand last = lastCommanded();
+    const bool expects = info_.motor && last != TurnoutCommand::Unchanged && feedbackBits() > 0 && !blind(c);
+    const bool astray = expects && !moving_ && !(at_end && end == toState(last));
+    if (!astray) {
+      astray_ = false;
+      astray_faulted_ = false;
+      return;
+    }
+    if (!astray_) {
+      astray_ = true;
+      astray_timer_ = 0;
+    }
+    if (!astray_faulted_ && astray_timer_ >= watchdogMs()) {
+      astray_faulted_ = true;  // the timer is read no more: it may wrap
+      raiseFault<FaultType::FeedbackUncommanded>("with no command out, the feedback does not show the last commanded end");
     }
   }
 

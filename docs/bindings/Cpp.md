@@ -106,7 +106,7 @@ To prevent duplicating state machines across implementations, Layer 3 splits cle
 enum class TurnoutCommand : uint8_t { Normal, Reverse, Unchanged };
 enum class TurnoutState   : uint8_t { Normal, Reverse, InTransit };
 enum class FaultType      : uint8_t {
-  HwError, ConfigError, Overcurrent, Stall, ShortedContacts, FeedbackUnchanged, FeedbackIncomplete, VitalError, NonVitalError
+  HwError, ConfigError, Overcurrent, Stall, ShortedContacts, FeedbackUnchanged, FeedbackIncomplete, FeedbackUncommanded, VitalError, NonVitalError
 };
 
 struct TurnoutContacts { bool normal; bool reverse; };
@@ -132,6 +132,7 @@ struct ITurnoutDriver {
   virtual TurnoutContacts   readContacts() const           = 0;  // the bits it supplies; the others false
   virtual TurnoutDriverInfo info() const                   = 0;  // motor? which feedback bits? needs a drive mode? can it pulse?
   virtual void              setDrive(MotorControl, PulseLength) {}  // only where info().drive; UNSET drives nothing
+  virtual void              resume(TurnoutCommand end) {}           // at restart: the points are at `end`; hold them, do not move them
   virtual void              setIdentifyBeacon(bool on)     = 0;
   virtual void              tick(uint32_t now_ms) {}             // every driver port has these two:
   virtual bool              healthy() const { return true; }     //   time below the seam, and reachability

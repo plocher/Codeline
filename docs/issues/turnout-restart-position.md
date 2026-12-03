@@ -1,13 +1,15 @@
 # Draft issue for the Codeline repository
 
-Status: draft, not filed. The owner reviews this text before it is filed.
+Status: draft, not filed. Built on 2026-12-03 (appliance side) and proven by scenario
+(field unit side); kept as the record of the rule and of what is still open. The
+current text of the rule is in `docs/clusters/README.Clusters.md`, "Restart".
 
 **Title:** A turnout must restart in its last commanded position
 
 **Owner's rule (2026-12-03).** A switch remembers its last commanded state and restarts
 in that state. Otherwise turnouts throw under trains and cause derailments.
 
-**What happens today.**
+**What happened before this was built.**
 
 - At restart (power-on, and on `ONLINE` after `OFFLINE`) `TurnoutCore` cancels any motion
   and tells the driver to stop driving. `maintenance.post` is `false` for a turnout, so
@@ -18,10 +20,10 @@ in that state. Otherwise turnouts throw under trains and cause derailments.
 - With one held output (a Tortoise behind one bit, a relay), a bit has only two values.
   "Not asserted" is the NORMAL drive. So a machine that was at REVERSE is driven to
   NORMAL:
-  - at power-on, because the pin powers up not asserted, before any code runs;
-  - at every restart, because the core de-asserts the output.
-
-  This is the throw under a train.
+  at power-on, because the pin powers up not asserted, before any code runs, and nothing
+  set it again. This is the throw under a train. (An earlier draft said the same happened
+  at every restart. That was wrong: on `ONLINE` the driver leaves one held output as it
+  is.)
 - With `feedback_bits` = `0` the turnout reports `UNKNOWN` from start until its first
   command. The engine adopts a position only when one is proven, and sends nothing by
   itself. So such a turnout stays `UNKNOWN`, and its switch is out of correspondence,
@@ -39,7 +41,14 @@ in that state. Otherwise turnouts throw under trains and cause derailments.
 4. A turnout with no stored position (new from the factory, or after a configuration
    reset) drives nothing and reports `UNKNOWN`, as it does today.
 
-**Open points.**
+**What was built.** `turnout.last_commanded` (NV state); the feedback wins at start and
+corrects it; the remembered end stands in for faked bits; the driver port `resume(end)`,
+by which a one-output held driver sets its bit and a one-output pulsed driver learns
+where the points are. Two-output machines are not driven at start. The field unit needed
+no change: `scenarios/engine_review.cpp` shows a train standing on 829 reversed through
+a restart, with a coded NORMAL refused by the field unit and never sent to the turnout.
+
+**Open points.** (The first, second and fourth are decided as built; the others remain.)
 
 - Where it is stored. It is state, not configuration: it must not appear in `EXPORT
   CONFIG`, and an imported configuration must not change it. The attribute model has

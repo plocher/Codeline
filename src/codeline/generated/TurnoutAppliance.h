@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kTurnoutRole = "turnout";
 
 // Appliance:TURNOUT attributes (MAINTENANCE, TURNOUT), indexed into kTurnoutAttributes.
-enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse };
-inline constexpr uint8_t kTurnoutAttrCount = 12;
+enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded };
+inline constexpr uint8_t kTurnoutAttrCount = 13;
 static_assert(kTurnoutAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kTurnoutAttributes[] = {
@@ -28,12 +28,13 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
     {"turnout.feedback_supplied", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* NONE */, 0u, 3u, kFeedbackSuppliedNames},
     {"turnout.motor_control", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* UNSET */, 0u, 2u, kMotorControlNames},
     {"turnout.pulse", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 1u /* NORMAL */, 0u, 2u, kPulseLengthNames},
+    {"turnout.last_commanded", AttrType::Enum, Persistence::NvState, Access::RO, false, 2u /* UNCHANGED */, 0u, 2u, kTurnoutCommandNames},
 };
 
 inline constexpr AttributeTable kTurnoutAttributeTable{kTurnoutAttributes, kTurnoutAttrCount};
 
 // Which FaultTypes Appliance:TURNOUT may raise, indexed by FaultType.
-inline constexpr bool kTurnoutFaults[] = {true, true, false, false, true, true, true, true, true};
+inline constexpr bool kTurnoutFaults[] = {true, true, false, false, true, true, true, true, true, true};
 constexpr bool turnoutRaises(FaultType t) { return kTurnoutFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:TURNOUT emits, indexed by EventKind.

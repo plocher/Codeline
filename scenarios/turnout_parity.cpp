@@ -157,7 +157,7 @@ TURNOUT_SCENARIO("OFFLINE unlocks VITAL writes and ONLINE restarts with them") {
 
   rig.turnout().online();
   // RESTART: state, then CONFIG, then ONLINE last. With no feedback bits there are no contacts
-  // to read, so the restarted turnout is UNKNOWN until commanded.
+  // to read, and this turnout was never commanded, so it remembers no end: UNKNOWN.
   CHECK(rec.timeline == "UNKNOWN Config Online ");
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 400);
   rig.turnout().exportAttributes();
@@ -223,7 +223,7 @@ TURNOUT_SCENARIO("EXPORT CONFIG and EXPORT ATTRIBUTES report every attribute onc
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 1000);
   rig.turnout().exportAttributes();
   const Recorder::Event* attrs = rec.last(EventKind::Attributes);
-  CHECK(attrs && attrs->data.count == 6);  // four of MAINTENANCE, turnout.motor, turnout.feedback_supplied
+  CHECK(attrs && attrs->data.count == 7);  // four of MAINTENANCE, turnout.motor, turnout.feedback_supplied, turnout.last_commanded
   CHECK(rec.lastValue(EventKind::Attributes, "maintenance.id") == 0);
 }
 
@@ -391,7 +391,8 @@ TURNOUT_SCENARIO("changing feedback_bits OFFLINE forgets what the old setting fa
   // With one bit (Normal), Reverse is proven only by the core's own faked throw.
   CHECK(rig.turnout().state() == TurnoutState::Unknown);
   rig.turnout().online();
-  CHECK(rig.turnout().state() == TurnoutState::Unknown);
+  // A restart takes up the remembered end for the faked bit: the Normal bit is silent, and REVERSE was the last command.
+  CHECK(rig.turnout().state() == TurnoutState::Reverse);
 }
 
 TURNOUT_SCENARIO("IMPORT is all-or-nothing: one bad entry changes nothing and emits no CONFIG") {

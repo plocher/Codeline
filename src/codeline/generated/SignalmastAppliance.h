@@ -29,7 +29,7 @@ inline constexpr AttributeInfo kSignalmastAttributes[] = {
 inline constexpr AttributeTable kSignalmastAttributeTable{kSignalmastAttributes, kSignalmastAttrCount};
 
 // Which FaultTypes Appliance:SIGNALMAST may raise, indexed by FaultType.
-inline constexpr bool kSignalmastFaults[] = {true, true, false, false, false, false, false, true, true};
+inline constexpr bool kSignalmastFaults[] = {true, true, false, false, false, false, false, false, true, true};
 constexpr bool signalmastRaises(FaultType t) { return kSignalmastFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:SIGNALMAST emits, indexed by EventKind.

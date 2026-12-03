@@ -39,6 +39,7 @@ struct Bench {
     wires.n = &bank.wire(kN);
     if (machine_r) wires.r = &bank.wire(kR);
     machine = std::make_unique<SimulatedTurnoutMachine>(kind, wires, kTravel);
+    pins_ = pins;
     driver = std::make_unique<BitTurnoutDriver>(pins);
     nv.save("turnout.feedback_bits", bits);
     // Held drive is something a person writes down: the factory setting is UNSET.
@@ -59,6 +60,21 @@ struct Bench {
     tick(0);
     rec.clear();
   }
+  // The field unit loses power at `off_ms` and its code runs again `gap_ms`
+  // later. Its output pins are not asserted in between, as hardware powers
+  // up; the machine and its points live on. What was stored (nv) survives.
+  void powerCycle(uint32_t off_ms, uint32_t gap_ms) {
+    if (pins_.reverse) pins_.reverse->write(false);
+    if (pins_.normal) pins_.normal->write(false);
+    core.reset();
+    driver.reset();
+    for (uint32_t t = off_ms; t <= off_ms + gap_ms; t += 10) machine->tick(t);
+    driver = std::make_unique<BitTurnoutDriver>(pins_);
+    core = std::make_unique<TurnoutCore>(*driver, nv);
+    core->setObserver(&rec);
+    rec.clear();
+    tick(off_ms + gap_ms);
+  }
   TurnoutState state() const { return core->state(); }
   bool drivesReverse() { return bank.wire(kRev).read(); }
   bool drivesNormal() { return bank.wire(kNorm).read(); }
@@ -73,6 +89,7 @@ struct Bench {
   void set(const char* path, AttrValue v) { core->setAttribute(path, SetOp::Assign, v); }
 
   BitBank bank;
+  BitTurnoutPins pins_;
   std::unique_ptr<SimulatedTurnoutMachine> machine;
   std::unique_ptr<BitTurnoutDriver> driver;
   InMemoryNvStore nv;
@@ -329,7 +346,7 @@ SCENARIO("points that leave their end and come back to it: the command did not w
   CHECK(b.state() == TurnoutState::Normal);
 }
 
-SCENARIO("arrival ends the command's episode: points that then leave the end are a new matter, with no fault") {
+SCENARIO("arrival ends the command's episode: points that then leave the end are a new matter, FEEDBACK_UNCOMMANDED") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.core->setAlignment(TurnoutCommand::Reverse);
@@ -339,9 +356,62 @@ SCENARIO("arrival ends the command's episode: points that then leave the end are
   b.rec.clear();
   b.tick(2 * kTravel + 10);
   CHECK(b.state() == TurnoutState::InTransit);
-  b.run(2 * kTravel + 10, 2 * kTravel + 10 + kWatchdog, 100);
+  b.run(2 * kTravel + 10, 2 * kTravel + kWatchdog - 100, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // a contact may chatter, a held motor may push the points back
+  b.run(2 * kTravel + kWatchdog - 100, 2 * kTravel + kWatchdog + 200, 100);
   CHECK(b.state() == TurnoutState::Unknown);
-  CHECK(b.rec.count(EventKind::Fault) == 0);  // no command was out: the appliance reports and does not judge
+  // A machine with a motor is moved only by a command: this is linkage, contact or wiring.
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUncommanded);
+  b.run(2 * kTravel + kWatchdog + 200, 2 * kTravel + 3 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // once
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 1);  // the contact is still open
+  b.machine->releaseContacts();
+  b.tick(2 * kTravel + 3 * kWatchdog + 100);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 0);
+}
+
+SCENARIO("a contact that opens with no command out and closes again within the watchdog time raises nothing") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.machine->forceContacts(false, false);
+  b.run(2 * kTravel, 2 * kTravel + kWatchdog / 2, 100);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.machine->releaseContacts();
+  b.run(2 * kTravel + kWatchdog / 2, 2 * kTravel + 3 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("a motor turnout found at the other end with no command out raises FEEDBACK_UNCOMMANDED and reports that end") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.machine->forceContacts(true, false);  // the feedback now says NORMAL; nobody asked for it
+  b.run(2 * kTravel, 2 * kTravel + kWatchdog + 200, 100);
+  CHECK(b.state() == TurnoutState::Normal);  // the truth, as the contacts tell it
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUncommanded);
+}
+
+SCENARIO("a motor turnout never commanded has nothing to compare with: no FEEDBACK_UNCOMMANDED") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();  // found at NORMAL: reported, but that is not a command
+  CHECK(b.state() == TurnoutState::Normal);
+  b.machine->handThrow(Points::Between);
+  b.run(0, 2 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Unknown);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.core->online();  // nor does a restart make one
+  b.run(2 * kWatchdog, 4 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Unchanged));
 }
 
 SCENARIO("at start, with neither contact closed and no command out, the state is UNKNOWN") {
@@ -420,6 +490,113 @@ SCENARIO("a turnout with no motor follows its contacts and accepts no command") 
   b.core->offline();
   b.core->cycle(2, 100);
   CHECK(b.driver->driveCount() == 0);
+}
+
+// ---- restart: a turnout starts where it was left ---------------------------------
+
+SCENARIO("one held output left at REVERSE comes back at REVERSE after a power cycle") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.powerCycle(2 * kTravel, 100);  // 100 ms with the pin not asserted: the motor starts toward NORMAL
+  CHECK(b.drivesReverse());        // the first thing the restarted turnout does: the bit is set again
+  CHECK(b.driver->driveCount() == 0);  // and that is not a command
+  bool reached_normal = false;
+  for (uint32_t t = 2 * kTravel + 110; t <= 4 * kTravel + 100; t += 10) {
+    b.tick(t);
+    reached_normal |= b.machine->points() == Points::Normal;
+  }
+  CHECK(!reached_normal);
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("one held output left at REVERSE is never released by OFFLINE and ONLINE") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.core->offline();
+  CHECK(b.drivesReverse());
+  b.core->online();
+  CHECK(b.drivesReverse());
+  b.run(2 * kTravel, 4 * kTravel);
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
+}
+
+SCENARIO("0 bits: a turnout left at REVERSE reports REVERSE after a power cycle, and holds it") {
+  Bench b(1, false, false, Kind::Stall, 0);
+  b.boot();
+  CHECK(b.state() == TurnoutState::Unknown);  // new from the factory: nothing is known
+  CHECK(!b.drivesReverse());
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.powerCycle(2 * kTravel, 100);
+  CHECK(b.rec.timeline == "REVERSE Config ");  // no better proven than any faked position, and no worse
+  CHECK(b.drivesReverse());
+  b.run(2 * kTravel + 100, 4 * kTravel + 100);
+  CHECK(b.machine->points() == Points::Reverse);
+}
+
+SCENARIO("two outputs: a power cycle drives nothing, and the points stay where they were left") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.powerCycle(2 * kTravel, 100);
+  CHECK(!b.drivesReverse() && !b.drivesNormal());
+  b.run(2 * kTravel + 100, 4 * kTravel + 100);
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
+}
+
+SCENARIO("one pulsed output: a power cycle sends no pulse, and the next command still knows where the points are") {
+  Bench b(1, false, true, Kind::Toggle, 1, true, MotorControl::Pulsed);  // a latching relay; only the R bit
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.core->setAlignment(TurnoutCommand::Normal);
+  b.run(2 * kTravel, 4 * kTravel);
+  CHECK(b.state() == TurnoutState::Normal);  // the faked end: the R bit is silent
+  b.powerCycle(4 * kTravel, 100);
+  CHECK(!b.drivesReverse() && !b.driver->pulsing());
+  CHECK(b.state() == TurnoutState::Normal);  // remembered, for the faked end
+  b.core->setAlignment(TurnoutCommand::Normal);  // already there: a pulse would throw it
+  b.run(4 * kTravel + 100, 6 * kTravel);
+  CHECK(b.machine->points() == Points::Normal);
+}
+
+SCENARIO("the feedback wins over the memory at start: nothing moves, and the memory is corrected") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
+  // The power is off for longer than the points take to travel: the machine has gone to NORMAL.
+  b.powerCycle(2 * kTravel, 2 * kTravel);
+  CHECK(b.machine->points() == Points::Normal);
+  CHECK(b.state() == TurnoutState::Normal);  // what the contacts say
+  CHECK(!b.drivesReverse());                 // read before driving: it is not thrown back
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Normal));
+  b.run(4 * kTravel, 4 * kTravel + kWatchdog + 500, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("the remembered end is state, not configuration: it is not in EXPORT CONFIG and cannot be written") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.config("turnout.last_commanded") == UINT32_MAX);
+  b.core->offline();
+  b.set("turnout.last_commanded", AttrValue::number(0));
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
 }
 
 // ---- held and pulsed drive -------------------------------------------------
