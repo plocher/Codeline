@@ -71,6 +71,12 @@ struct IControlDriver {
   // Outputs 1..lever.outputs, channel k in bit k-1.
   virtual void driveLamps(uint32_t bits) = 0;
   virtual void setIdentifyBeacon(bool on) = 0;
+  // Time for what happens below the seam: a ramp, a pulse, a poll. The core
+  // calls it at the start of each of its own ticks.
+  virtual void tick(uint32_t /*now_ms*/) {}
+  // False while the hardware below cannot be reached: an expander or node that
+  // stops answering, a missing servo. The core raises HW_ERROR once per episode.
+  virtual bool healthy() const { return true; }
 };
 
 }  // namespace codeline

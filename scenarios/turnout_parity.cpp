@@ -1,17 +1,21 @@
 // Appliance:TURNOUT functional scenarios, written once against ITurnout and
-// run twice: direct (TurnoutCore over SimulatedTurnoutDriver) and through the
-// MQTT loopback (Proxy -> MockBroker -> Adapter -> TurnoutCore).
+// run four times: direct (TurnoutCore over SimulatedTurnoutDriver), through
+// the MQTT loopback (Proxy -> MockBroker -> Adapter -> TurnoutCore), and over
+// the bit driver (TurnoutCore over BitTurnoutDriver) on an I/O expander
+// stand-in and on a C/MRI node image, with a simulated machine behind the pins.
 // Time moves only through rig.tick(now_ms).
 #include "codeline/testing/TurnoutRig.h"
 #include "scenario.h"
 
 using namespace codeline;
+using codeline::testing::BitBankRig;
+using codeline::testing::CmriRig;
 using codeline::testing::DirectRig;
 using codeline::testing::kTravelMs;
 using codeline::testing::MqttRig;
 using codeline::testing::Recorder;
 using codeline::testing::TurnoutRig;
-using Points = SimulatedTurnoutDriver::Points;
+using Points = SimPoints;
 
 #define TURNOUT_SCENARIO(name)                                                                   \
   static void SCENARIO_CAT(turnout_body_, __LINE__)(TurnoutRig & rig);                           \
@@ -23,6 +27,16 @@ using Points = SimulatedTurnoutDriver::Points;
   static codeline::scenario::Registrar SCENARIO_CAT(turnout_mqtt_, __LINE__)(                     \
       "mqtt    " name, [] {                                                                      \
         MqttRig r;                                                                               \
+        SCENARIO_CAT(turnout_body_, __LINE__)(r);                                                \
+      });                                                                                        \
+  static codeline::scenario::Registrar SCENARIO_CAT(turnout_bank_, __LINE__)(                     \
+      "bitbank " name, [] {                                                                      \
+        BitBankRig r;                                                                            \
+        SCENARIO_CAT(turnout_body_, __LINE__)(r);                                                \
+      });                                                                                        \
+  static codeline::scenario::Registrar SCENARIO_CAT(turnout_cmri_, __LINE__)(                     \
+      "cmri    " name, [] {                                                                      \
+        CmriRig r;                                                                               \
         SCENARIO_CAT(turnout_body_, __LINE__)(r);                                                \
       });                                                                                        \
   static void SCENARIO_CAT(turnout_body_, __LINE__)(TurnoutRig & rig)
@@ -120,13 +134,13 @@ TURNOUT_SCENARIO("a VITAL write while ONLINE is ignored") {
   Recorder rec;
   boot(rig, rec);
   rig.turnout().setAttribute("turnout.sim_transit_ms", SetOp::Assign, AttrValue::number(400));
-  rig.turnout().setAttribute("turnout.feedback_regime", SetOp::Assign,
-                             AttrValue::enumerator(FeedbackRegime::Simulated));
+  rig.turnout().setAttribute("turnout.feedback_bits", SetOp::Assign,
+                             AttrValue::number(0));
   CHECK(rec.events.empty());
   rig.turnout().exportConfig();
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 1000);
-  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_regime") ==
-        static_cast<uint32_t>(FeedbackRegime::TwoContact));
+  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_bits") ==
+        2u);
 }
 
 TURNOUT_SCENARIO("OFFLINE unlocks VITAL writes and ONLINE restarts with them") {
@@ -137,12 +151,12 @@ TURNOUT_SCENARIO("OFFLINE unlocks VITAL writes and ONLINE restarts with them") {
   CHECK(rec.timeline == "Offline ");
   rig.turnout().setAttribute("turnout.sim_transit_ms", SetOp::Assign, AttrValue::number(400));
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 400);
-  rig.turnout().setAttribute("turnout.feedback_regime", SetOp::Assign,
-                             AttrValue::enumerator(FeedbackRegime::Simulated));
+  rig.turnout().setAttribute("turnout.feedback_bits", SetOp::Assign,
+                             AttrValue::number(0));
   rec.clear();
 
   rig.turnout().online();
-  // RESTART: state, then CONFIG, then ONLINE last. SIMULATED has no contacts
+  // RESTART: state, then CONFIG, then ONLINE last. With no feedback bits there are no contacts
   // to read, so the restarted turnout is unproven until commanded.
   CHECK(rec.timeline == "IN_TRANSIT Config Online ");
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 400);
@@ -160,12 +174,12 @@ TURNOUT_SCENARIO("OFFLINE unlocks VITAL writes and ONLINE restarts with them") {
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 400);  // ONLINE again: locked
 }
 
-TURNOUT_SCENARIO("ONE_CONTACT reads Normal and emulates Reverse after sim_transit_ms") {
+TURNOUT_SCENARIO("one feedback bit reads Normal and fakes Reverse after sim_transit_ms") {
   Recorder rec;
   boot(rig, rec);
   rig.turnout().offline();
-  rig.turnout().setAttribute("turnout.feedback_regime", SetOp::Assign,
-                             AttrValue::enumerator(FeedbackRegime::OneContact));
+  rig.turnout().setAttribute("turnout.feedback_bits", SetOp::Assign,
+                             AttrValue::number(1));
   rig.turnout().online();
   CHECK(rig.turnout().state() == TurnoutState::Normal);
   rig.turnout().setAlignment(TurnoutCommand::Reverse);
@@ -200,14 +214,16 @@ TURNOUT_SCENARIO("EXPORT CONFIG and EXPORT ATTRIBUTES report every attribute onc
   boot(rig, rec);
   rig.turnout().exportConfig();
   const Recorder::Event* config = rec.last(EventKind::Config);
-  CHECK(config && config->data.count == 3);
+  // post, feedback_bits, sim_transit_ms, watchdog_ms; and motor_control and pulse where the driver can pulse.
+  const bool pulses = rec.lastValue(EventKind::Config, "turnout.motor_control") != UINT32_MAX;
+  CHECK(config && config->data.count == (pulses ? 6 : 4));
   CHECK(rec.lastValue(EventKind::Config, "maintenance.post") == 0);
-  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_regime") ==
-        static_cast<uint32_t>(FeedbackRegime::TwoContact));
+  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_bits") ==
+        2u);
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 1000);
   rig.turnout().exportAttributes();
   const Recorder::Event* attrs = rec.last(EventKind::Attributes);
-  CHECK(attrs && attrs->data.count == 4);
+  CHECK(attrs && attrs->data.count == 6);  // four of MAINTENANCE, turnout.motor, turnout.feedback_supplied
   CHECK(rec.lastValue(EventKind::Attributes, "maintenance.id") == 0);
 }
 
@@ -249,13 +265,13 @@ TURNOUT_SCENARIO("identify pulses the beacon and never moves the points") {
 
 TURNOUT_SCENARIO("out-of-range NV config raises CONFIG_ERROR and boots on defaults") {
   Recorder rec;
-  rig.nv().save("turnout.feedback_regime", 7);
+  rig.nv().save("turnout.feedback_bits", 7);
   rig.turnout().setObserver(&rec);
   rig.tick(0);
-  CHECK(rec.timeline == "Fault NORMAL Config ");
+  // The default is no feedback bits, so nothing is proven before the first command.
+  CHECK(rec.timeline == "Fault IN_TRANSIT Config ");
   CHECK(rec.last(EventKind::Fault)->fault == FaultType::ConfigError);
-  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_regime") ==
-        static_cast<uint32_t>(FeedbackRegime::TwoContact));
+  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_bits") == 0);
 }
 
 // ---- review findings: each of these failed before its fix ------------------
@@ -275,7 +291,7 @@ TURNOUT_SCENARIO("an operational command toward where a bench cycle is already t
 
 TURNOUT_SCENARIO("CLEAR FAULT leaves the fault while a stored NV value is still out of range") {
   Recorder rec;
-  rig.nv().save("turnout.feedback_regime", 7);
+  rig.nv().save("turnout.feedback_bits", 7);
   rig.turnout().setObserver(&rec);
   rig.tick(0);
   CHECK(rec.last(EventKind::Fault)->fault == FaultType::ConfigError);
@@ -285,9 +301,9 @@ TURNOUT_SCENARIO("CLEAR FAULT leaves the fault while a stored NV value is still 
   CHECK(rec.lastValue(EventKind::Attributes, "maintenance.faulted") == 1);
 }
 
-static void useRegime(TurnoutRig& rig, FeedbackRegime regime) {
+static void useBits(TurnoutRig& rig, uint32_t bits) {
   rig.turnout().offline();
-  rig.turnout().setAttribute("turnout.feedback_regime", SetOp::Assign, AttrValue::enumerator(regime));
+  rig.turnout().setAttribute("turnout.feedback_bits", SetOp::Assign, AttrValue::number(bits));
   rig.turnout().online();
 }
 
@@ -318,10 +334,10 @@ TURNOUT_SCENARIO("online() during a throw de-energizes the motor and reports wha
   CHECK(rig.turnout().state() == TurnoutState::InTransit);
 }
 
-TURNOUT_SCENARIO("under SIMULATED, re-sending the command does not hold the turnout IN_TRANSIT") {
+TURNOUT_SCENARIO("with no feedback bits, re-sending the command does not hold the turnout IN_TRANSIT") {
   Recorder rec;
   boot(rig, rec);
-  useRegime(rig, FeedbackRegime::Simulated);
+  useBits(rig, 0);
   rig.turnout().setAlignment(TurnoutCommand::Reverse);
   for (uint32_t t = 250; t < 1000; t += 250) {
     rig.tick(t);
@@ -331,10 +347,10 @@ TURNOUT_SCENARIO("under SIMULATED, re-sending the command does not hold the turn
   CHECK(rig.turnout().state() == TurnoutState::Reverse);
 }
 
-TURNOUT_SCENARIO("a settled SIMULATED turnout stays put while the clock wraps past 2^32") {
+TURNOUT_SCENARIO("a settled turnout with no feedback bits stays put while the clock wraps past 2^32") {
   Recorder rec;
   boot(rig, rec);
-  useRegime(rig, FeedbackRegime::Simulated);
+  useBits(rig, 0);
   rig.turnout().setAlignment(TurnoutCommand::Reverse);
   rig.tick(1000);
   CHECK(rig.turnout().state() == TurnoutState::Reverse);
@@ -362,17 +378,17 @@ TURNOUT_SCENARIO("a short that persists across restarts counts as one fault") {
   CHECK(rec.lastValue(EventKind::Attributes, "maintenance.faulted") == 1);
 }
 
-TURNOUT_SCENARIO("changing feedback_regime OFFLINE forgets what the old regime derived") {
+TURNOUT_SCENARIO("changing feedback_bits OFFLINE forgets what the old setting faked") {
   Recorder rec;
   boot(rig, rec);
   rig.turnout().setAlignment(TurnoutCommand::Reverse);
   rig.tick(kTravelMs);
   CHECK(rig.turnout().state() == TurnoutState::Reverse);
   rig.turnout().offline();
-  rig.turnout().setAttribute("turnout.feedback_regime", SetOp::Assign,
-                             AttrValue::enumerator(FeedbackRegime::OneContact));
+  rig.turnout().setAttribute("turnout.feedback_bits", SetOp::Assign,
+                             AttrValue::number(1));
   rig.tick(kTravelMs + 10);
-  // ONE_CONTACT proves Reverse only by its own emulated throw.
+  // With one bit (Normal), Reverse is proven only by the core's own faked throw.
   CHECK(rig.turnout().state() == TurnoutState::InTransit);
   rig.turnout().online();
   CHECK(rig.turnout().state() == TurnoutState::InTransit);
@@ -383,11 +399,11 @@ TURNOUT_SCENARIO("IMPORT is all-or-nothing: one bad entry changes nothing and em
   boot(rig, rec);
   rig.turnout().offline();
   const AttributeInfo* post = &kTurnoutAttributes[kTurnoutAttributeTable.indexOf("maintenance.post")];
-  const AttributeInfo* regime = &kTurnoutAttributes[kTurnoutAttributeTable.indexOf("turnout.feedback_regime")];
+  const AttributeInfo* regime = &kTurnoutAttributes[kTurnoutAttributeTable.indexOf("turnout.feedback_bits")];
   const AttributeInfo* faulted = &kTurnoutAttributes[kTurnoutAttributeTable.indexOf("maintenance.faulted")];
   AttrMap bad_enum, bad_bool, not_config;
   bad_enum.add(post, AttrValue{1});
-  bad_enum.add(regime, AttrValue{9});  // past the last FeedbackRegime
+  bad_enum.add(regime, AttrValue{9});  // more bits than there are
   bad_bool.add(post, AttrValue{1});
   bad_bool.add(post, AttrValue{2});
   not_config.add(post, AttrValue{1});

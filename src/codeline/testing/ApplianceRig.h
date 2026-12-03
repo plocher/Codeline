@@ -126,8 +126,7 @@ public:
   typename T::Driver& driver() override { return driver_; }
   InMemoryNvStore& nv() override { return nv_; }
   void tick(uint32_t now_ms) override {
-    driver_.tick(now_ms);
-    core_.tick(now_ms);
+    core_.tick(now_ms);  // the core ticks its driver
   }
   void sendRawCommand(std::string_view frame) override { T::applyRaw(core_, frame); }
   bool isMqtt() const override { return false; }
@@ -150,8 +149,7 @@ public:
   typename T::Driver& driver() override { return driver_; }
   InMemoryNvStore& nv() override { return nv_; }
   void tick(uint32_t now_ms) override {
-    driver_.tick(now_ms);
-    core_.tick(now_ms);
+    core_.tick(now_ms);  // the core ticks its driver
     adapter_.tick(now_ms);
     proxy_.tick(now_ms);
   }

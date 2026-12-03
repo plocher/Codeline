@@ -279,8 +279,7 @@ private:
     bool remote() const { return adapter == nullptr; }  // another host simulates it
     void tick(uint32_t now_ms) {
       if (remote()) return;
-      driver.tick(now_ms);
-      core.tick(now_ms);
+      core.tick(now_ms);  // the core ticks its driver
       adapter->tick(now_ms);
     }
   };
@@ -404,6 +403,8 @@ private:
     for (const SwitchSpec& s : spec_.switches) {
       if (!roleIs(s.role, kTurnoutRole, error, "switch " + s.name)) return false;
       turnouts_.push_back(std::make_unique<TurnoutUnit>(s.role, s.id, config_.turnout_travel_ms));
+      // The simulated machine supplies both point contacts, and a crew's hand throw shows only on them.
+      turnouts_.back()->nv.save("turnout.feedback_bits", 2);
       wire(*turnouts_.back());
     }
     for (const LockSpec& l : spec_.locks) {

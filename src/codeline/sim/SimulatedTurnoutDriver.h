@@ -2,20 +2,21 @@
 // travel plus fault-injection controls for scenarios. See docs/bindings/Cpp.md
 // section 3 and section 5 ("Bottom-Side Physics & Fault Injection").
 //
-// The port has no clock, so the simulator has its own tick(now_ms). Whoever
-// owns time ticks the driver before the core.
+// Time reaches it through the port's tick(now_ms), which the core calls first
+// in each of its own ticks.
 #pragma once
 
 #include <cstdint>
 
 #include "codeline/appliance/ITurnout.h"
 #include "codeline/core/TickClock.h"
+#include "codeline/sim/SimPoints.h"
 
 namespace codeline {
 
 class SimulatedTurnoutDriver final : public ITurnoutDriver {
 public:
-  enum class Points : uint8_t { Normal, Reverse, Between };
+  using Points = SimPoints;
 
   explicit SimulatedTurnoutDriver(uint32_t travel_ms = 2000, Points start = Points::Normal)
       : travel_ms_(travel_ms), points_(start) {}
@@ -43,10 +44,11 @@ public:
   }
 
   void setIdentifyBeacon(bool on) override { beacon_ = on; }
+  TurnoutDriverInfo info() const override { return TurnoutDriverInfo{}; }  // a motor and both contacts
 
   // ---- physics ----
 
-  void tick(uint32_t now_ms) {
+  void tick(uint32_t now_ms) override {
     clock_.advanceTo(now_ms);
     if (travelling_ && !jammed_ && travel_timer_ >= travel_ms_) {
       points_ = endFor(motor_);

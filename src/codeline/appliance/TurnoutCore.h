@@ -12,11 +12,31 @@
 // command that arrives before power-on is dropped (nothing reaches the
 // driver), and state() is IN_TRANSIT (unproven) until then.
 //
-// The core does not time a throw and raises no STALL: how long a motor runs,
-// whether it stays energized at the end (a Tortoise does) and what its travel
-// limits are belong to the driver. Points that never arrive simply stay
-// IN_TRANSIT, which the logic above treats as out of correspondence. The core
-// tells the driver to stop driving only on a restart.
+// Point feedback. turnout.feedback_bits says how many feedback bits the core
+// takes from the driver, and so how much it fakes. It says nothing about how
+// true a bit is: a contact on the points, a contact in the machine and a
+// servo's own ramp are all acceptable sources.
+//   0  the driver supplies nothing; the core fakes both ends after
+//      turnout.sim_transit_ms. The position is unknown until the first command.
+//   1  the driver supplies one end (Normal or Reverse, by where its sensor
+//      sits); the core fakes the other end.
+//   2  the driver supplies both ends; the core fakes nothing.
+// The driver states what it supplies (ITurnoutDriver::info()). A setting that
+// asks for more bits than that is a CONFIG_ERROR at restart, and the turnout
+// stays IN_TRANSIT (unproven) until the setting is corrected.
+//
+// How a motor is driven (held, pulsed, ramped, de-energized at the end)
+// belongs to the driver. The core tells the driver to stop driving only on a
+// restart.
+//
+// Transit watchdog. With 1 or 2 bits, a command that the supplied feedback
+// does not follow within turnout.watchdog_ms raises STALL, once per episode.
+// A machine that moves the points also moves its feedback, so this has only
+// equipment causes: not connected, no power, jammed, burned out. The state
+// stays IN_TRANSIT, which the logic above treats as out of correspondence.
+// Arrival, or a new command, ends the episode. With 0 bits there is nothing
+// to watch. A turnout whose driver has no motor (a monitored hand-thrown
+// switch) accepts no command, so its watchdog never starts.
 //
 // Timers are read only while the thing they time is active, so a turnout
 // idle for 2^32 ms does not see a timer wrap back into range.
@@ -44,7 +64,7 @@ public:
   // points are already moving toward changes nothing (a code line re-sends
   // its controls), so it cannot restart emulated transit.
   void setAlignment(TurnoutCommand cmd) override {
-    if (!booted_ || cmd == TurnoutCommand::Unchanged) return;
+    if (!booted_ || cmd == TurnoutCommand::Unchanged || !info_.motor) return;
     cycle_.throws_left = 0;  // an operational command ends a bench cycle, also one the points already move toward
     if (moving_ && cmd == target_) return;
     command(cmd);
@@ -54,6 +74,7 @@ public:
   void setObserver(ITurnoutObserver* o) override { observer_ = o; }
 
   void tick(uint32_t now_ms) override {
+    driver_.tick(now_ms);  // the driver first: what the core reads this tick is current
     clock_.advanceTo(now_ms);
     if (!booted_) {
       booted_ = true;
@@ -61,6 +82,7 @@ public:
       return;
     }
     updateIdentify();
+    updateHealth();
     updateAlignment();
     updateCycle();
   }
@@ -95,7 +117,7 @@ public:
   void setAttribute(std::string_view path, SetOp op, AttrValue value) override {
     if (!accepts(MaintenanceCommand::SetAttribute)) return;
     const int i = kTurnoutAttributeTable.indexOf(path);
-    if (i < 0 || !writable(kTurnoutAttributes[i])) return;
+    if (i < 0 || !present(i) || !writable(kTurnoutAttributes[i])) return;
     uint32_t next = 0;
     if (!applyOp(kTurnoutAttributes[i], values_[i], op, value.raw, next)) return;
     store(i, next);
@@ -105,7 +127,7 @@ public:
   void clearAttribute(std::string_view path) override {
     if (!accepts(MaintenanceCommand::ClearAttribute)) return;
     const int i = kTurnoutAttributeTable.indexOf(path);
-    if (i < 0) return;
+    if (i < 0 || !present(i)) return;
     const AttributeInfo& a = kTurnoutAttributes[i];
     // RO-but-clearable counters (fault_count) are gated like VITAL.
     const bool gate_open = a.access == Access::RW || isOffline();
@@ -117,7 +139,8 @@ public:
   // Clears maintenance.faulted only if the fault condition is resolved.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    if (!contactsShorted(driver_.readContacts()) && nvValid()) set(TurnoutAttr::MaintenanceFaulted, 0);
+    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || !driver_.healthy() || asksTooMuch();
+    if (!condition && nvValid()) set(TurnoutAttr::MaintenanceFaulted, 0);
   }
 
   // All-or-nothing: one entry that is unknown, not NV config, or out of range
@@ -126,6 +149,9 @@ public:
     if (!accepts(MaintenanceCommand::ImportConfig)) return;
     if (config.count == 0 || !importable(kTurnoutAttributeTable, config)) return;  // empty: nothing to import
     for (uint8_t e = 0; e < config.count; ++e) {
+      if (!present(kTurnoutAttributeTable.indexOf(config.entries[e].info->path))) return;  // not on this turnout
+    }
+    for (uint8_t e = 0; e < config.count; ++e) {
       store(kTurnoutAttributeTable.indexOf(config.entries[e].info->path), config.entries[e].value.raw);
     }
     emitMap(EventKind::Config);
@@ -133,7 +159,7 @@ public:
 
   // One cycle is a throw to the far end and back, dwelling at each end.
   void cycle(uint16_t count, uint32_t dwell_ms) override {
-    if (!accepts(MaintenanceCommand::Cycle) || count == 0) return;
+    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !info_.motor) return;
     cycle_.throws_left = 2u * count;
     cycle_.dwell_ms = dwell_ms;
     cycle_.dwelling = false;
@@ -155,6 +181,7 @@ private:
   ElapsedMillis emulated_timer_{clock_};  // read only while emulating_
   ElapsedMillis identify_timer_{clock_};  // read only while pulse_
   ElapsedMillis dwell_timer_{clock_};     // read only while cycle_.dwelling
+  ElapsedMillis watchdog_timer_{clock_};  // read only while watching_
 
   uint32_t values_[kTurnoutAttrCount];
   bool booted_ = false;
@@ -165,6 +192,10 @@ private:
   TurnoutCommand emulated_ = TurnoutCommand::Unchanged;  // Unchanged = nothing emulated
   bool emulating_ = false;  // emulated transit still running
   bool shorted_ = false;
+  bool watching_ = false;    // a command is out and the supplied feedback has not followed yet
+  bool stalled_ = false;     // the watchdog ran out: STALL raised for this episode
+  bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
+  TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   bool refaulting_ = false;  // restart re-verifying a fault it already had
   bool pulse_ = false;
   uint32_t pulse_ms_ = 0;
@@ -181,8 +212,28 @@ private:
   uint32_t get(TurnoutAttr a) const { return values_[idx(a)]; }
   void set(TurnoutAttr a, uint32_t v) { values_[idx(a)] = v; }
   bool isOffline() const { return get(TurnoutAttr::MaintenanceOffline) != 0; }
-  FeedbackRegime regime() const { return static_cast<FeedbackRegime>(get(TurnoutAttr::TurnoutFeedbackRegime)); }
+  uint32_t feedbackBits() const { return get(TurnoutAttr::TurnoutFeedbackBits); }
   uint32_t simTransitMs() const { return get(TurnoutAttr::TurnoutSimTransitMs); }
+  uint32_t watchdogMs() const { return get(TurnoutAttr::TurnoutWatchdogMs); }
+
+  uint32_t suppliedBits() const {
+    return info_.feedback == FeedbackSupplied::Both ? 2 : info_.feedback == FeedbackSupplied::None ? 0 : 1;
+  }
+  // The setting asks for more feedback bits than the driver supplies.
+  bool asksTooMuch() const { return feedbackBits() > suppliedBits(); }
+
+  // An attribute that exists only where the driver has the matching capability
+  // is absent otherwise: not exported, not settable, not importable.
+  bool present(int i) const {
+    if (i == idx(TurnoutAttr::TurnoutMotorControl) || i == idx(TurnoutAttr::TurnoutPulse)) return info_.pulse;
+    return true;
+  }
+
+  void configureDrive() {
+    if (!info_.pulse) return;
+    driver_.setDrive(static_cast<MotorControl>(get(TurnoutAttr::TurnoutMotorControl)),
+                     static_cast<PulseLength>(get(TurnoutAttr::TurnoutPulse)));
+  }
 
   bool writable(const AttributeInfo& a) const {
     return a.access == Access::RW || (a.access == Access::Vital && isOffline());
@@ -202,8 +253,12 @@ private:
   void store(int i, uint32_t v) {
     values_[i] = v;
     if (kTurnoutAttributes[i].persistence != Persistence::Volatile) nv_.save(kTurnoutAttributes[i].path, v);
-    // What the old regime emulated means nothing under the new one.
-    if (i == idx(TurnoutAttr::TurnoutFeedbackRegime)) forgetEmulation();
+    // What the old setting faked means nothing under the new one.
+    if (i == idx(TurnoutAttr::TurnoutFeedbackBits)) {
+      forgetEmulation();
+      watching_ = false;
+    }
+    if (i == idx(TurnoutAttr::TurnoutMotorControl) || i == idx(TurnoutAttr::TurnoutPulse)) configureDrive();
   }
 
   void announce(const AttributeInfo& a) {
@@ -245,10 +300,15 @@ private:
     // 1. Cancel cycle and motion; leave the motor de-energized.
     cycle_.throws_left = 0;
     moving_ = false;
+    watching_ = false;
+    stalled_ = false;
     forgetEmulation();
     releaseMotor();
-    // 2. Reload NV config.
+    // 2. Reload NV config. What the driver is does not change while it runs,
+    //    but it is read here so a restart is the one place it takes effect.
+    info_ = driver_.info();
     const bool config_ok = loadNv();
+    configureDrive();
     // 3. Volatile attributes back to their declared defaults; re-verify.
     //    A fault found again here was already counted: a restart is not a
     //    transition from confirmed healthy.
@@ -256,9 +316,14 @@ private:
     for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) {
       if (kTurnoutAttributes[i].persistence == Persistence::Volatile) values_[i] = kTurnoutAttributes[i].default_value;
     }
+    set(TurnoutAttr::TurnoutMotor, info_.motor ? 1 : 0);
+    set(TurnoutAttr::TurnoutFeedbackSupplied, static_cast<uint32_t>(info_.feedback));
     pulse_ = false;
     driver_.setIdentifyBeacon(get(TurnoutAttr::MaintenanceId) != 0);
     if (!config_ok) raiseFault<FaultType::ConfigError>("NV config out of range; defaults used");
+    if (asksTooMuch()) raiseFault<FaultType::ConfigError>("turnout.feedback_bits asks for more bits than the driver supplies");
+    unhealthy_ = false;
+    updateHealth();
     const TurnoutContacts c = driver_.readContacts();
     shorted_ = contactsShorted(c);
     if (shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
@@ -287,6 +352,10 @@ private:
     emulated_ = cmd;
     emulating_ = alignment_ != toState(cmd);
     emulated_timer_ = 0;
+    // The watchdog watches supplied feedback only: with none there is nothing to watch.
+    watching_ = feedbackBits() > 0 && !asksTooMuch();
+    stalled_ = false;
+    watchdog_timer_ = 0;
   }
 
   void releaseMotor() {
@@ -300,24 +369,27 @@ private:
     emulating_ = false;
   }
 
-  bool contactsShorted(TurnoutContacts c) const {
-    return regime() == FeedbackRegime::TwoContact && c.normal && c.reverse;
-  }
+  bool contactsShorted(TurnoutContacts c) const { return feedbackBits() == 2 && c.normal && c.reverse; }
 
   TurnoutState evaluate(TurnoutContacts c) const {
+    if (asksTooMuch()) return TurnoutState::InTransit;  // misconfigured: nothing is proven
     const bool emulated_done = emulated_ != TurnoutCommand::Unchanged && !emulating_;
-    switch (regime()) {
-      case FeedbackRegime::TwoContact:
+    switch (feedbackBits()) {
+      case 2:
         if (c.normal == c.reverse) return TurnoutState::InTransit;  // moving, or shorted
         return c.normal ? TurnoutState::Normal : TurnoutState::Reverse;
-      case FeedbackRegime::OneContact:
-        if (c.normal) return TurnoutState::Normal;
-        return emulated_ == TurnoutCommand::Reverse && emulated_done ? TurnoutState::Reverse
-                                                                     : TurnoutState::InTransit;
-      case FeedbackRegime::Simulated:
+      case 1: {
+        // The driver's one bit is the Reverse bit only if that is all it supplies;
+        // otherwise the Normal bit is used. The core fakes the other end.
+        const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
+        const TurnoutCommand real_end = reverse_bit ? TurnoutCommand::Reverse : TurnoutCommand::Normal;
+        const TurnoutCommand faked_end = reverse_bit ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
+        if (reverse_bit ? c.reverse : c.normal) return toState(real_end);
+        return emulated_ == faked_end && emulated_done ? toState(faked_end) : TurnoutState::InTransit;
+      }
+      default:
         return emulated_done ? toState(emulated_) : TurnoutState::InTransit;
     }
-    return TurnoutState::InTransit;
   }
 
   void updateAlignment() {
@@ -332,7 +404,23 @@ private:
     if (shorted && !shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
     shorted_ = shorted;
 
-    if (moving_ && alignment_ == toState(target_)) moving_ = false;
+    if (moving_ && alignment_ == toState(target_)) {
+      moving_ = false;
+      watching_ = false;  // arrival ends the episode
+      stalled_ = false;
+    }
+    if (watching_ && !stalled_ && watchdog_timer_ >= watchdogMs()) {
+      stalled_ = true;
+      watching_ = false;  // the timer is read no more: it may wrap
+      raiseFault<FaultType::Stall>("the points did not follow the command in time");
+    }
+  }
+
+  // The hardware below the driver cannot be reached: HW_ERROR, once per episode.
+  void updateHealth() {
+    const bool bad = !driver_.healthy();
+    if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
+    unhealthy_ = bad;
   }
 
   void updateCycle() {
@@ -385,7 +473,7 @@ private:
     AttrMap map;
     for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) {
       const bool config = kTurnoutAttributes[i].persistence == Persistence::NvConfig;
-      if (config == (kind == EventKind::Config)) map.add(&kTurnoutAttributes[i], AttrValue{values_[i]});
+      if (present(i) && config == (kind == EventKind::Config)) map.add(&kTurnoutAttributes[i], AttrValue{values_[i]});
     }
     ApplianceEvent ev = ApplianceEvent::of(kind);
     ev.data = &map;

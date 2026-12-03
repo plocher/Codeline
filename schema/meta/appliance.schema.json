@@ -17,6 +17,11 @@
         "optional": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
       }
     },
+    "additional_faults": {
+      "$comment": "Faults this appliance may raise besides those its composed clusters declare: fault type to the reason.",
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
     "defaults": { "type": "object", "additionalProperties": { "type": ["boolean", "integer", "string"] } },
     "startup": { "type": "string" }
   }

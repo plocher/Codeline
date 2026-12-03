@@ -101,6 +101,12 @@ struct IMastDriver {
   // Read like headProven() for flashing heads (lit half only).
   virtual bool headFailed(uint8_t /*head*/) const { return false; }
   virtual void setIdentifyBeacon(bool on) = 0;
+  // Time for what happens below the seam: a ramp, a pulse, a poll. The core
+  // calls it at the start of each of its own ticks.
+  virtual void tick(uint32_t /*now_ms*/) {}
+  // False while the hardware below cannot be reached: an expander or node that
+  // stops answering, a missing servo. The core raises HW_ERROR once per episode.
+  virtual bool healthy() const { return true; }
 };
 
 }  // namespace codeline

@@ -62,13 +62,31 @@ struct EnumText<TurnoutState> {
   static constexpr uint8_t count = kTurnoutStateCount;
 };
 
-enum class FeedbackRegime : uint8_t { TwoContact, OneContact, Simulated };
-inline constexpr uint8_t kFeedbackRegimeCount = 3;
-inline constexpr const char* kFeedbackRegimeNames[] = {"TWO_CONTACT", "ONE_CONTACT", "SIMULATED"};
+enum class FeedbackSupplied : uint8_t { None, Normal, Reverse, Both };
+inline constexpr uint8_t kFeedbackSuppliedCount = 4;
+inline constexpr const char* kFeedbackSuppliedNames[] = {"NONE", "NORMAL", "REVERSE", "BOTH"};
 template <>
-struct EnumText<FeedbackRegime> {
-  static constexpr const char* const* names = kFeedbackRegimeNames;
-  static constexpr uint8_t count = kFeedbackRegimeCount;
+struct EnumText<FeedbackSupplied> {
+  static constexpr const char* const* names = kFeedbackSuppliedNames;
+  static constexpr uint8_t count = kFeedbackSuppliedCount;
+};
+
+enum class MotorControl : uint8_t { Constant, Pulsed };
+inline constexpr uint8_t kMotorControlCount = 2;
+inline constexpr const char* kMotorControlNames[] = {"CONSTANT", "PULSED"};
+template <>
+struct EnumText<MotorControl> {
+  static constexpr const char* const* names = kMotorControlNames;
+  static constexpr uint8_t count = kMotorControlCount;
+};
+
+enum class PulseLength : uint8_t { Short, Normal, Long };
+inline constexpr uint8_t kPulseLengthCount = 3;
+inline constexpr const char* kPulseLengthNames[] = {"SHORT", "NORMAL", "LONG"};
+template <>
+struct EnumText<PulseLength> {
+  static constexpr const char* const* names = kPulseLengthNames;
+  static constexpr uint8_t count = kPulseLengthCount;
 };
 
 enum class Rulebook : uint8_t { Sp1990 };

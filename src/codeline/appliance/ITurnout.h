@@ -29,11 +29,33 @@ struct TurnoutContacts {
   bool reverse;
 };
 
+// What a turnout driver states about itself. The core reads it at each restart
+// and shows it as turnout.motor and turnout.feedback_supplied.
+struct TurnoutDriverInfo {
+  bool motor = true;                                   // it can move the points
+  FeedbackSupplied feedback = FeedbackSupplied::Both;  // the point feedback bits it supplies
+  bool pulse = false;                                  // it can pulse its outputs: turnout.motor_control, turnout.pulse
+};
+
+// A driver is written against NORMAL and REVERSE and turns them into whatever
+// its machine needs: a held bit, a pulse, a servo position, a bit on a remote
+// node. NORMAL is where the points go when the core says NORMAL; the feedback
+// bits are relative to that. Polarity is applied below this port, never above.
 struct ITurnoutDriver {
   virtual ~ITurnoutDriver() = default;
   virtual void driveMotor(TurnoutCommand dir) = 0;  // Unchanged = de-energize
+  // The bits the driver supplies (info().feedback); the others read false.
   virtual TurnoutContacts readContacts() const = 0;
+  virtual TurnoutDriverInfo info() const = 0;
+  // Only for a driver whose info().pulse is true: how it drives its outputs.
+  virtual void setDrive(MotorControl /*mode*/, PulseLength /*pulse*/) {}
   virtual void setIdentifyBeacon(bool on) = 0;
+  // Time for what happens below the seam: a ramp, a pulse, a poll. The core
+  // calls it at the start of each of its own ticks.
+  virtual void tick(uint32_t /*now_ms*/) {}
+  // False while the hardware below cannot be reached: an expander or node that
+  // stops answering, a missing servo. The core raises HW_ERROR once per episode.
+  virtual bool healthy() const { return true; }
 };
 
 }  // namespace codeline

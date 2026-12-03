@@ -57,6 +57,8 @@ private:
 
   void startCycle(uint16_t, uint32_t) override {}  // read-only input appliance
   void driveBeacon(bool on) override { driver_.setIdentifyBeacon(on); }
+  void tickDriver(uint32_t now_ms) override { driver_.tick(now_ms); }
+  bool driverHealthy() const override { return driver_.healthy(); }
 
   void evaluate() {
     const bool raw = driver_.readDetector();

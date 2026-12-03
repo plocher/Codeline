@@ -128,9 +128,13 @@ struct ITurnout : public IMaintenance {
 // Bottom surface: Minimal HW I/O Driver Port implemented per backend
 struct ITurnoutDriver {
   virtual ~ITurnoutDriver() = default;
-  virtual void            driveMotor(TurnoutCommand dir) = 0;  // Unchanged = de-energize
-  virtual TurnoutContacts readContacts() const           = 0;
-  virtual void            setIdentifyBeacon(bool on)     = 0;
+  virtual void              driveMotor(TurnoutCommand dir) = 0;  // Unchanged = de-energize
+  virtual TurnoutContacts   readContacts() const           = 0;  // the bits it supplies; the others false
+  virtual TurnoutDriverInfo info() const                   = 0;  // motor? which feedback bits? can it pulse?
+  virtual void              setDrive(MotorControl, PulseLength) {}  // only where info().pulse
+  virtual void              setIdentifyBeacon(bool on)     = 0;
+  virtual void              tick(uint32_t now_ms) {}             // every driver port has these two:
+  virtual bool              healthy() const { return true; }     //   time below the seam, and reachability
 };
 
 // Reference Appliance Core: production state machine shared by Simulated, Direct, & Proxy
@@ -144,8 +148,10 @@ public:
 
 Because **`TurnoutCore`** is parameterized by **`ITurnoutDriver`**:
 - **`SimulatedTurnoutDriver`** serves simultaneously as (1) the built-in **Simulator** in Studio, (2) the **reference boilerplate stub** showing every hook a new hardware or bus driver must implement, and (3) a **deterministic test & fault-injection fixture**.
-- **`DirectTurnoutDriver`** binds the exact same `TurnoutCore` to `cpNode-IOX` (`MCP23017`) / `PCA9685` / Tortoise pins.
-- **`ProxyTurnoutDriver`** binds the exact same `TurnoutCore` to a `C/MRI` `OB[]`/`IB[]` bit pair, `LocoNet` switch opcode, or `LCC` event pair—giving legacy 1-bit turnouts full `SIMULATED` transit correspondence and `OFFLINE` maintenance for free.
+- **`BitTurnoutDriver`** binds the exact same `TurnoutCore` to a machine worked by bits: a Tortoise or other stall motor, a relay, a twin-coil machine or a latching relay, with one or two output bits, held or pulsed, and zero, one or two feedback bits. It is handed bit handles (`codeline/io/Points.h`), so the same driver is a **Direct** turnout on `cpNode-IOX` (`MCP23017`) pins and a **Proxy** turnout on a `C/MRI` `OB[]`/`IB[]` bit pair. A 1-bit turnout with `turnout.feedback_bits = 0` gets transit correspondence and `OFFLINE` maintenance for free.
+- A driver is written against the functional API (`NORMAL`, `REVERSE`) and turns it into what its machine needs. Drivers come as a set of reference implementations, one per way of working a machine (bits now; a servo position next), not as one template.
+
+**Every driver port** (`ITurnoutDriver`, `ISensorDriver`, `IMastDriver`, `IControlDriver`, `ILampDriver`) has `tick(now_ms)` and `healthy()`. The core calls the driver's `tick` first in each of its own ticks, so nothing else has to know a driver's type to give it time. While `healthy()` is false (an expander or node that stops answering), the core raises `FAULT HW_ERROR` once per episode.
 
 ---
 
@@ -189,7 +195,7 @@ MqttTurnoutMirror    mirror_829(mqtt_client, "spcoast/turnout/829", turnout_829)
 Pairing the **Typed Async Logical API** with **`SimulatedDriver`** and cooperative **`tick(now_ms)`** makes comprehensive functional testing trivial and instantaneous (zero wall-clock `sleep()`):
 
 1. **Top-Side API Exercises**: A single C++ test suite drives every cluster command (`setAlignment`, `setIndication`, `setLit`, `setLamps`, `offline`, `setAttribute`, `cycle`, `online`, `exportConfig`) and asserts exact `state()`, `onStateChanged`, and `onEvent` timelines.
-2. **Bottom-Side Physics & Fault Injection**: `SimulatedDriver` exposes direct physical controls to the test harness—opening/closing point contacts, injecting `SHORTED_CONTACTS`, stalling a servo (`FAULT STALL`), shunting a track detector (`ACTIVE`) across inter-car gaps to verify `holdoff.dropout_ms`, burning out a signal lamp, or simulating a dropped transport (`UnavailableEvent`).
+2. **Bottom-Side Physics & Fault Injection**: `SimulatedDriver` exposes direct physical controls to the test harness—opening/closing point contacts, injecting `SHORTED_CONTACTS`, stalling a servo (`FAULT STALL`), shunting a track detector (`ACTIVE`) across inter-car gaps to verify `holdoff.dropout_ms`, burning out a signal lamp, or simulating a dropped transport (`UnavailableEvent`). A real driver is tested the same way with a simulated machine on the far side of its pins (`SimulatedTurnoutMachine` behind `BitTurnoutDriver`).
 3. **Zero-Drift C++ / MQTT Parity Runs**: Because `MqttClientProxy` and `MqttApplianceAdapter` implement the exact same `ITurnout` / `IMast` / `ISensor` interfaces, the **identical functional test suite** runs twice:
    - **Direct Pass**: `TestSuite → TurnoutCore(SimulatedTurnoutDriver)` *(verifies all cluster state machines & invariants)*
    - **MQTT Loopback Pass**: `TestSuite → MqttTurnoutProxy → InMemoryMockBroker → MqttTurnoutAdapter → TurnoutCore(SimulatedTurnoutDriver)` *(verifies 1:1 codec serialization, positive-control rejection, retention, LWT `UnavailableEvent`, and `EXPORT CONFIG` discovery)*

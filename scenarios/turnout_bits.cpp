@@ -1,0 +1,576 @@
+// Appliance:TURNOUT over the bit driver: what turnout.feedback_bits means,
+// what the driver states about itself, the transit watchdog, held and pulsed
+// drive, a monitored hand-thrown switch, and a source that stops answering.
+//
+// Each bench is TurnoutCore over BitTurnoutDriver on an I/O expander stand-in,
+// with a simulated machine on the far side of the pins. Time moves only
+// through tick(now_ms). The same driver on a C/MRI node image is at the end.
+#include <memory>
+
+#include "codeline/testing/TurnoutRig.h"
+#include "scenario.h"
+
+using namespace codeline;
+using codeline::io::BitBank;
+using codeline::testing::Recorder;
+using Kind = SimulatedTurnoutMachine::Kind;
+using Points = SimPoints;
+
+namespace {
+
+constexpr uint32_t kTravel = 2000;     // the machine's point travel
+constexpr uint32_t kFaked = 1000;      // turnout.sim_transit_ms default
+constexpr uint32_t kWatchdog = 30000;  // turnout.watchdog_ms default
+
+constexpr size_t kRev = BitBank::B(5), kNorm = BitBank::B(4), kN = BitBank::B(6), kR = BitBank::B(7);
+
+struct Bench {
+  // outputs: 0 (no motor), 1 (the M bit) or 2 (one per direction).
+  // machine_r false: the R contact's wire is broken; the driver still has the bit.
+  Bench(int outputs, bool n, bool r, Kind kind, uint32_t bits, bool machine_r = true) {
+    BitTurnoutPins pins;
+    SimulatedTurnoutMachine::Wires wires;
+    if (outputs >= 1) pins.reverse = &bank.pin(kRev), wires.reverse = &bank.wire(kRev);
+    if (outputs == 2) pins.normal = &bank.pin(kNorm), wires.normal = &bank.wire(kNorm);
+    if (n) pins.n = &bank.pin(kN);
+    if (r) pins.r = &bank.pin(kR);
+    wires.n = &bank.wire(kN);
+    if (machine_r) wires.r = &bank.wire(kR);
+    machine = std::make_unique<SimulatedTurnoutMachine>(kind, wires, kTravel);
+    driver = std::make_unique<BitTurnoutDriver>(pins);
+    nv.save("turnout.feedback_bits", bits);
+    core = std::make_unique<TurnoutCore>(*driver, nv);
+    core->setObserver(&rec);
+  }
+
+  void tick(uint32_t now_ms) {
+    machine->tick(now_ms);
+    core->tick(now_ms);
+  }
+  // Ticks every `step` ms from the tick after `from` up to and including `to`.
+  void run(uint32_t from, uint32_t to, uint32_t step = 10) {
+    for (uint32_t t = from + step; t <= to; t += step) tick(t);
+  }
+  void boot() {
+    tick(0);
+    rec.clear();
+  }
+  TurnoutState state() const { return core->state(); }
+  bool drivesReverse() { return bank.wire(kRev).read(); }
+  bool drivesNormal() { return bank.wire(kNorm).read(); }
+  uint32_t attribute(const char* path) {
+    core->exportAttributes();
+    return rec.lastValue(EventKind::Attributes, path);
+  }
+  uint32_t config(const char* path) {
+    core->exportConfig();
+    return rec.lastValue(EventKind::Config, path);
+  }
+  void set(const char* path, AttrValue v) { core->setAttribute(path, SetOp::Assign, v); }
+
+  BitBank bank;
+  std::unique_ptr<SimulatedTurnoutMachine> machine;
+  std::unique_ptr<BitTurnoutDriver> driver;
+  InMemoryNvStore nv;
+  std::unique_ptr<TurnoutCore> core;
+  Recorder rec;
+};
+
+}  // namespace
+
+// ---- what the driver states about itself --------------------------------
+
+SCENARIO("a turnout shows whether it has a motor and which feedback bits its driver supplies") {
+  Bench both(1, true, true, Kind::Stall, 2);
+  both.boot();
+  CHECK(both.attribute("turnout.motor") == 1);
+  CHECK(both.attribute("turnout.feedback_supplied") == static_cast<uint32_t>(FeedbackSupplied::Both));
+
+  Bench reverse_only(1, false, true, Kind::Stall, 1);
+  reverse_only.boot();
+  CHECK(reverse_only.attribute("turnout.feedback_supplied") == static_cast<uint32_t>(FeedbackSupplied::Reverse));
+
+  Bench none(1, false, false, Kind::Stall, 0);
+  none.boot();
+  CHECK(none.attribute("turnout.feedback_supplied") == static_cast<uint32_t>(FeedbackSupplied::None));
+}
+
+SCENARIO("the driver's facts are read-only") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->offline();
+  b.rec.clear();
+  b.set("turnout.motor", AttrValue::boolean(false));
+  b.set("turnout.feedback_supplied", AttrValue::enumerator(FeedbackSupplied::None));
+  CHECK(b.rec.events.empty());
+  CHECK(b.attribute("turnout.motor") == 1);
+}
+
+// ---- feedback_bits: how much the core fakes -------------------------------
+
+SCENARIO("0 bits: the core fakes both ends, and nothing is known before the first command") {
+  Bench b(1, false, false, Kind::Stall, 0);
+  b.tick(0);
+  CHECK(b.rec.timeline == "IN_TRANSIT Config ");
+  b.rec.clear();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(b.drivesReverse());  // one output: asserted means REVERSE
+  b.run(0, kFaked - 10);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.tick(kFaked);
+  CHECK(b.state() == TurnoutState::Reverse);  // faked: the points are still moving
+  CHECK(b.machine->points() == Points::Between);
+  b.core->setAlignment(TurnoutCommand::Normal);
+  CHECK(!b.drivesReverse());
+  b.run(kFaked, 2 * kFaked);
+  CHECK(b.state() == TurnoutState::Normal);
+}
+
+SCENARIO("0 bits: there is nothing to watch, so a dead machine raises no STALL") {
+  Bench b(1, false, false, Kind::Stall, 0);
+  b.boot();
+  b.machine->jam(true);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("1 bit at the Normal end: NORMAL is the bit, REVERSE is faked") {
+  Bench b(1, true, false, Kind::Stall, 1);
+  b.tick(0);
+  CHECK(b.rec.timeline == "NORMAL Config ");
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.tick(10);
+  CHECK(b.state() == TurnoutState::InTransit);  // the Normal contact opened
+  b.run(10, kFaked - 10);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.tick(kFaked);
+  CHECK(b.state() == TurnoutState::Reverse);  // faked
+  b.run(kFaked, kTravel);
+  b.core->setAlignment(TurnoutCommand::Normal);
+  b.run(kTravel, 2 * kTravel - 10);
+  CHECK(b.state() == TurnoutState::InTransit);  // not faked: it waits for the contact
+  b.tick(2 * kTravel);
+  CHECK(b.state() == TurnoutState::Normal);
+}
+
+SCENARIO("1 bit at the Reverse end: REVERSE is the bit, NORMAL is faked") {
+  Bench b(1, false, true, Kind::Stall, 1);
+  b.tick(0);
+  // The Reverse bit is not asserted, and nothing has been faked yet.
+  CHECK(b.rec.timeline == "IN_TRANSIT Config ");
+  b.core->setAlignment(TurnoutCommand::Normal);
+  b.run(0, kFaked);
+  CHECK(b.state() == TurnoutState::Normal);  // faked
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(kFaked, kFaked + kTravel - 10);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.tick(kFaked + kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);  // the contact closed
+}
+
+SCENARIO("1 bit at the Reverse end never reports NORMAL while the points leave NORMAL") {
+  Bench b(1, false, true, Kind::Stall, 1);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Normal);
+  b.run(0, kFaked);
+  b.rec.clear();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(kFaked, kFaked + kTravel);
+  // IN_TRANSIT for the whole travel, then REVERSE. An inverted Reverse contact
+  // used as a Normal bit would have said NORMAL all the way.
+  CHECK(b.rec.timeline == "IN_TRANSIT REVERSE ");
+  b.rec.clear();
+  b.core->setAlignment(TurnoutCommand::Normal);
+  b.tick(kFaked + kTravel + 10);
+  CHECK(b.state() == TurnoutState::InTransit);  // the Reverse contact opened: not NORMAL yet
+  b.run(kFaked + kTravel + 10, 2 * kFaked + kTravel);
+  CHECK(b.rec.timeline == "IN_TRANSIT NORMAL ");
+}
+
+SCENARIO("with both bits supplied, 1 bit uses the Normal bit") {
+  Bench b(1, true, true, Kind::Stall, 1);
+  b.boot();
+  CHECK(b.state() == TurnoutState::Normal);
+  b.machine->handThrow(Points::Reverse);
+  b.tick(10);
+  // The Reverse bit is asserted, but the setting takes one bit and that is Normal.
+  CHECK(b.state() == TurnoutState::InTransit);
+}
+
+SCENARIO("a setting that asks for more bits than the driver supplies is refused at restart") {
+  Bench b(1, true, false, Kind::Stall, 2);  // one bit bound, two asked for
+  b.tick(0);
+  CHECK(b.rec.timeline == "Fault IN_TRANSIT Config ");
+  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::ConfigError);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.state() == TurnoutState::InTransit);  // nothing is proven while misconfigured
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 1);  // the setting is still wrong
+  b.set("turnout.feedback_bits", AttrValue::number(1));
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 0);
+  b.rec.clear();
+  b.core->online();
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.core->setAlignment(TurnoutCommand::Normal);
+  b.run(2 * kTravel, 4 * kTravel);
+  CHECK(b.state() == TurnoutState::Normal);
+}
+
+// ---- the transit watchdog -------------------------------------------------
+
+SCENARIO("a jammed machine raises STALL once after watchdog_ms and stays IN_TRANSIT") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.machine->jam(true);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, kWatchdog - 100, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.tick(kWatchdog);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+  b.run(kWatchdog, 2 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // once per episode
+  CHECK(b.state() == TurnoutState::InTransit);
+  CHECK(b.attribute("maintenance.faulted") == 1);
+}
+
+SCENARIO("a stall is cleared only once the points have arrived") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.machine->jam(true);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, kWatchdog, 100);
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 1);  // still not arrived
+  b.machine->jam(false);
+  b.tick(kWatchdog + 100);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.attribute("maintenance.faulted") == 1);  // a fault is a maintainer's to clear
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 0);
+}
+
+SCENARIO("a new command starts a new watchdog episode") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.machine->jam(true);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  b.core->setAlignment(TurnoutCommand::Normal);  // back off the obstruction: accepted while faulted
+  b.run(kWatchdog, 2 * kWatchdog - 100, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  b.tick(2 * kWatchdog);
+  CHECK(b.rec.count(EventKind::Fault) == 2);
+  CHECK(b.attribute("maintenance.fault_count") == 1);  // counted once: it was already faulted
+}
+
+SCENARIO("a throw that arrives in time raises nothing, however long the turnout then rests") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 3 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("a feedback bit that never follows raises STALL although the points moved") {
+  Bench b(2, true, true, Kind::Stall, 2, /*machine_r=*/false);  // the R contact's wire is broken
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, kWatchdog - 100, 100);
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::InTransit);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.tick(kWatchdog);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+}
+
+SCENARIO("1 bit: the watchdog watches the supplied bit, also when the faked end is commanded") {
+  Bench b(1, true, false, Kind::Stall, 1);
+  b.boot();
+  b.machine->jam(true);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.tick(10);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.machine->handThrow(Points::Normal);  // the points never left: the Normal bit stays asserted
+  b.run(10, kWatchdog - 100, 100);
+  CHECK(b.state() == TurnoutState::Normal);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.tick(kWatchdog);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+}
+
+SCENARIO("watchdog_ms is a maintainer setting") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  CHECK(b.config("turnout.watchdog_ms") == kWatchdog);
+  b.core->offline();
+  b.set("turnout.watchdog_ms", AttrValue::number(5000));
+  b.core->online();
+  b.machine->jam(true);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 4900, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.tick(5000);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+}
+
+// ---- a monitored hand-thrown switch ---------------------------------------
+
+SCENARIO("a turnout with no motor follows its contacts and accepts no command") {
+  Bench b(0, true, true, Kind::Coil, 2);  // no outputs: nothing ever drives the machine
+  b.boot();
+  CHECK(b.state() == TurnoutState::Normal);
+  CHECK(b.attribute("turnout.motor") == 0);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(b.driver->driveCount() == 0);
+  b.run(0, 2 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Normal);
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // never commanded, so never watched
+  b.machine->handThrow(Points::Between);
+  b.tick(2 * kWatchdog + 10);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.machine->handThrow(Points::Reverse);
+  b.tick(2 * kWatchdog + 20);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.core->offline();
+  b.core->cycle(2, 100);
+  CHECK(b.driver->driveCount() == 0);
+}
+
+// ---- held and pulsed drive -------------------------------------------------
+
+SCENARIO("two outputs, held: one output per direction, both released on a restart") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  CHECK(!b.drivesReverse() && !b.drivesNormal());
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(b.drivesReverse() && !b.drivesNormal());
+  b.run(0, kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.drivesReverse());  // held after arrival, as a stall motor is
+  b.core->setAlignment(TurnoutCommand::Normal);
+  CHECK(!b.drivesReverse() && b.drivesNormal());
+  b.core->online();
+  CHECK(!b.drivesReverse() && !b.drivesNormal());
+}
+
+SCENARIO("two outputs, pulsed: the commanded output is asserted for the pulse length only") {
+  Bench b(2, true, true, Kind::Coil, 2);
+  b.boot();
+  b.core->offline();
+  b.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Pulsed));
+  b.core->online();
+  b.tick(100);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(b.drivesReverse() && !b.drivesNormal());
+  b.run(100, 240);
+  CHECK(b.drivesReverse());  // NORMAL pulse: 150 ms
+  b.tick(250);
+  CHECK(!b.drivesReverse() && !b.drivesNormal());
+  b.run(250, 100 + kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);  // the coil threw the points although the pulse ended
+  CHECK(!b.drivesReverse());
+}
+
+SCENARIO("the pulse length is SHORT 50 ms, NORMAL 150 ms or LONG 300 ms") {
+  struct Case {
+    PulseLength length;
+    uint32_t ms;
+  };
+  for (const Case& c : {Case{PulseLength::Short, 50}, Case{PulseLength::Normal, 150}, Case{PulseLength::Long, 300}}) {
+    Bench b(2, true, true, Kind::Coil, 2);
+    b.boot();
+    b.core->offline();
+    b.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Pulsed));
+    b.set("turnout.pulse", AttrValue::enumerator(c.length));
+    b.core->online();
+    b.tick(1000);
+    b.core->setAlignment(TurnoutCommand::Reverse);
+    b.run(1000, 1000 + c.ms - 10);
+    CHECK(b.drivesReverse());
+    b.tick(1000 + c.ms);
+    CHECK(!b.drivesReverse());
+  }
+}
+
+SCENARIO("a pulsed output is not left asserted across a restart") {
+  Bench b(2, true, true, Kind::Coil, 2);
+  b.boot();
+  b.core->offline();
+  b.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Pulsed));
+  b.set("turnout.pulse", AttrValue::enumerator(PulseLength::Long));
+  b.core->online();
+  b.tick(100);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.tick(110);
+  CHECK(b.drivesReverse());
+  b.core->online();  // a restart in the middle of the pulse
+  CHECK(!b.drivesReverse() && !b.drivesNormal());
+  b.run(110, 1000);
+  CHECK(!b.drivesReverse() && !b.drivesNormal());
+}
+
+SCENARIO("one output, pulsed: each pulse changes the position, so the driver pulses only when needed") {
+  Bench b(1, true, false, Kind::Toggle, 1);  // a latching relay, with a Normal feedback bit
+  b.boot();
+  b.core->offline();
+  b.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Pulsed));
+  b.core->online();
+  b.tick(100);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(b.drivesReverse());  // the points are at NORMAL: pulse
+  b.run(100, 100 + kTravel);
+  CHECK(!b.drivesReverse());
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.core->setAlignment(TurnoutCommand::Reverse);  // already there: a pulse would send them back
+  CHECK(!b.drivesReverse());
+  b.run(100 + kTravel, 100 + 2 * kTravel);
+  CHECK(b.machine->points() == Points::Reverse);
+  b.core->setAlignment(TurnoutCommand::Normal);
+  CHECK(b.drivesReverse());
+  b.run(100 + 2 * kTravel, 100 + 3 * kTravel);
+  CHECK(b.machine->points() == Points::Normal);
+  CHECK(b.state() == TurnoutState::Normal);
+}
+
+SCENARIO("one output, pulsed: a feedback bit corrects the driver's memory") {
+  Bench b(1, true, false, Kind::Toggle, 1);
+  b.boot();
+  b.core->offline();
+  b.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Pulsed));
+  b.core->online();
+  b.tick(100);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(100, 100 + kTravel);
+  CHECK(b.machine->points() == Points::Reverse);
+  b.machine->handThrow(Points::Normal);  // the relay was flipped by hand: the driver believes REVERSE
+  b.tick(100 + kTravel + 10);
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(b.drivesReverse());  // the Normal bit says NORMAL, so it pulses
+  b.run(100 + kTravel + 10, 100 + 2 * kTravel + 10);
+  CHECK(b.machine->points() == Points::Reverse);
+}
+
+SCENARIO("motor_control and pulse exist only where the driver can pulse") {
+  Bench cannot(1, false, false, Kind::Stall, 0);  // one output and no feedback bit
+  cannot.boot();
+  cannot.core->offline();
+  cannot.rec.clear();
+  cannot.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Pulsed));
+  CHECK(cannot.rec.events.empty());
+  CHECK(cannot.config("turnout.motor_control") == UINT32_MAX);
+  CHECK(cannot.config("turnout.pulse") == UINT32_MAX);
+  cannot.core->setAlignment(TurnoutCommand::Reverse);
+  cannot.run(0, 1000);
+  CHECK(cannot.drivesReverse());  // held
+
+  Bench can(2, false, false, Kind::Coil, 0);
+  can.boot();
+  CHECK(can.config("turnout.motor_control") == static_cast<uint32_t>(MotorControl::Constant));
+  CHECK(can.config("turnout.pulse") == static_cast<uint32_t>(PulseLength::Normal));
+}
+
+// ---- a source that stops answering ------------------------------------------
+
+SCENARIO("an expander that stops answering raises HW_ERROR once and reads stale") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.bank.setAnswering(false);
+  b.tick(100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::HwError);
+  b.run(100, 1000, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // once per episode
+  b.machine->handThrow(Points::Reverse);
+  b.tick(1100);
+  CHECK(b.state() == TurnoutState::Normal);  // the last value read while it answered
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 1);  // still not answering
+  b.bank.setAnswering(true);
+  b.tick(1200);
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 0);
+  b.rec.clear();
+  b.bank.setAnswering(false);
+  b.tick(1300);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // a new episode
+}
+
+SCENARIO("an expander that is not answering at power-on is found at once") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.bank.setAnswering(false);
+  b.tick(0);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::HwError);
+  CHECK(b.attribute("maintenance.faulted") == 1);
+}
+
+SCENARIO("a C/MRI node that stops answering makes its turnout unhealthy") {
+  codeline::testing::CmriRig rig;
+  Recorder rec;
+  rig.turnout().setObserver(&rec);
+  rig.tick(0);
+  rec.clear();
+  rig.source().setAnswering(false);
+  rig.tick(100);
+  CHECK(rec.count(EventKind::Fault) == 1);
+  CHECK(rec.last(EventKind::Fault)->fault == FaultType::HwError);
+  // The host cannot tell what the points do while the node is silent.
+  rig.driver().handThrow(Points::Reverse);
+  rig.tick(200);
+  CHECK(rig.turnout().state() == TurnoutState::Normal);
+}
+
+// ---- the same driver on a C/MRI node ------------------------------------------
+
+SCENARIO("on a C/MRI node the M bit is one output bit: asserted means REVERSE") {
+  io::CmriNode node(3, 6);
+  BitTurnoutPins pins;
+  pins.reverse = &node.out(1);  // OB.1, asserted-low: asserted is 0
+  BitTurnoutDriver driver(pins);
+  InMemoryNvStore nv;
+  TurnoutCore core(driver, nv);
+  core.tick(0);
+  CHECK((node.outputByte(0) & 1u) == 1u);  // idle: not asserted, NORMAL
+  core.setAlignment(TurnoutCommand::Reverse);
+  CHECK((node.outputByte(0) & 1u) == 0u);
+  core.setAlignment(TurnoutCommand::Normal);
+  CHECK((node.outputByte(0) & 1u) == 1u);
+  CHECK(node.outputByte(0) == 0xFF);  // no other bit of the byte was touched
+}
+
+SCENARIO("a remote node that runs its own machine looks like any other bit turnout") {
+  // The node reports N and R on IB.1 and IB.2; the scenario plays the node.
+  io::CmriNode node(3, 6);
+  BitTurnoutPins pins;
+  pins.reverse = &node.out(1);
+  pins.n = &node.in(1);
+  pins.r = &node.in(2);
+  BitTurnoutDriver driver(pins);
+  InMemoryNvStore nv;
+  nv.save("turnout.feedback_bits", 2);
+  TurnoutCore core(driver, nv);
+  node.setInputByte(0, 0xFE);  // IB.1 = 0: N asserted
+  core.tick(0);
+  CHECK(core.state() == TurnoutState::Normal);
+  core.setAlignment(TurnoutCommand::Reverse);
+  node.setInputByte(0, 0xFF);  // the node's servo left NORMAL
+  core.tick(100);
+  CHECK(core.state() == TurnoutState::InTransit);
+  node.setInputByte(0, 0xFD);  // IB.2 = 0: R asserted
+  core.tick(900);
+  CHECK(core.state() == TurnoutState::Reverse);
+}
+
+int main() { return codeline::scenario::run(); }

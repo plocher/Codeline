@@ -14,7 +14,6 @@ public:
   bool readDetector() const override { return detected_; }
   void setIdentifyBeacon(bool on) override { beacon_ = on; }
 
-  void tick(uint32_t) {}  // nothing timed; here so every rig ticks drivers alike
 
   // ---- physics ----
   void shunt(bool detected) { detected_ = detected; }  // a wheelset bridges (or leaves) the circuit

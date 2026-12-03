@@ -36,6 +36,7 @@ public:
   void setObserver(Observer* o) override { observer_ = o; }
 
   void tick(uint32_t now_ms) override {
+    tickDriver(now_ms);  // the driver first: what the core reads this tick is current
     clock_.advanceTo(now_ms);
     if (!booted_) {
       booted_ = true;
@@ -43,6 +44,7 @@ public:
       return;
     }
     updateIdentify();
+    updateHealth();
     tickDomain();
   }
 
@@ -99,7 +101,7 @@ public:
   // the stored NV values, and clears maintenance.faulted only if both pass.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    if (!faultConditionPresent() && nvValid()) values_[kFaulted] = 0;
+    if (!faultConditionPresent() && driverHealthy() && nvValid()) values_[kFaulted] = 0;
   }
 
   // All-or-nothing: one entry that is unknown, not NV config, or out of range
@@ -145,6 +147,9 @@ protected:
   // An attribute value changed (set, clear, import, NV reload not included).
   virtual void onStored(int /*index*/) {}
   virtual void driveBeacon(bool on) = 0;
+  // The driver port's tick() and healthy() (every driver port has both).
+  virtual void tickDriver(uint32_t now_ms) = 0;
+  virtual bool driverHealthy() const = 0;
 
   // ---- for the domain half ----
 
@@ -191,6 +196,7 @@ private:
   uint32_t values_[Schema::attr_count];
   bool booted_ = false;
   bool refaulting_ = false;  // restart re-verifying a fault it already had
+  bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
   bool pulse_ = false;
   uint32_t pulse_ms_ = 0;
   ElapsedMillis identify_timer_{clock_};  // read only while pulse_
@@ -272,6 +278,8 @@ private:
     driveBeacon(values_[kId] != 0);
     if (!config_ok) raiseFault<FaultType::ConfigError>("NV config out of range; defaults used");
     verifyHardware();
+    unhealthy_ = false;
+    updateHealth();
     refaulting_ = false;
     // 4. POST: none (see the file comment).
     // 5. Startup State, then CONFIG, then ONLINE last.
@@ -283,6 +291,13 @@ private:
   void setBeacon(bool on) {
     values_[kId] = on ? 1 : 0;
     driveBeacon(on);
+  }
+
+  // The hardware below the driver cannot be reached: HW_ERROR, once per episode.
+  void updateHealth() {
+    const bool bad = !driverHealthy();
+    if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
+    unhealthy_ = bad;
   }
 
   void updateIdentify() {

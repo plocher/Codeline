@@ -32,7 +32,7 @@ SCENARIO("mqtt    boot publishes retained state and an unretained CONFIG event")
   rig.tick(0);
   CHECK(sent(rig, rig.topic("state"), "NORMAL (REVERSE)", true));
   CHECK(sent(rig, rig.topic("event"),
-             "CONFIG maintenance.post=false turnout.feedback_regime=TWO_CONTACT turnout.sim_transit_ms=1000",
+             "CONFIG maintenance.post=false turnout.feedback_bits=2 turnout.sim_transit_ms=1000 turnout.watchdog_ms=30000",
              false));
   CHECK(rig.broker().retained(rig.topic("event")) == nullptr);
 }
@@ -166,11 +166,10 @@ SCENARIO("mqtt    /maint frames: SET with or without spaces, malformed frames dr
   tool.publish(maint, "OFFLINE", false);
   tool.publish(maint, "SET turnout.sim_transit_ms+=250", false);
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 1250);
-  tool.publish(maint, "SET turnout.feedback_regime = SIMULATED", false);
-  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_regime") ==
-        static_cast<uint32_t>(FeedbackRegime::Simulated));
+  tool.publish(maint, "SET turnout.feedback_bits = 0", false);
+  CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_bits") == 0);
   rec.clear();
-  tool.publish(maint, "SET turnout.feedback_regime = BOTH", false);
+  tool.publish(maint, "SET turnout.feedback_bits = 3", false);
   tool.publish(maint, "SET turnout.sim_transit_ms = -5", false);
   tool.publish(maint, "SET nonsense.path = 1", false);
   tool.publish(maint, "CYCLE 70000 10", false);

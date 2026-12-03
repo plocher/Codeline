@@ -132,7 +132,7 @@ If `GROUP <slug>` is present, an appliance executes `<COMMAND>` only when `<slug
 | `POSITION` | *(via parent cluster)* | *(via parent cluster)* | `FAULT OVERCURRENT [(desc)]`<br>`FAULT STALL [(desc)]` |
 | `LEVER` | `LAMP1`\|`(LAMP1)` `...` `LAMP<M>`\|`(LAMP<M>)` | `SW1`\|`(SW1)` `...` `SW<N>`\|`(SW<N>)` | — |
 | `BUTTON` | — | — | `BTN<k>` \| `(BTN<k>)` |
-| `TURNOUT` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `FAULT SHORTED_CONTACTS [(desc)]` |
+| `TURNOUT` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `FAULT SHORTED_CONTACTS [(desc)]`<br>`FAULT STALL [(desc)]` |
 | `SENSOR` | — | `ACTIVE` \| `(ACTIVE)` | — |
 | `MAST` | `<INDICATION> [LIT\|(LIT)]` \| `LIT` \| `(LIT)` | `<INDICATION>` \| `<INDICATION> (LIT)` | — |
 | `APB` | *(subscribes to `apb.next_signal` `/apb`)* | `/apb`: `HOME DISTANT` \| `HOME (DISTANT)` \| `(HOME) (DISTANT)` | `STICK SET` \| `STICK CLEAR` |

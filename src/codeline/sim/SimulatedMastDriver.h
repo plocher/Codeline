@@ -10,8 +10,8 @@
 //                is: NONE proves (no current expected), every color fails and
 //                is reported failed.
 //
-// The port has no clock, so the simulator has its own tick(now_ms). Whoever
-// owns time ticks the driver before the core.
+// Time reaches it through the port's tick(now_ms), which the core calls first
+// in each of its own ticks.
 #pragma once
 
 #include <cstdint>
@@ -57,7 +57,7 @@ public:
 
   // ---- physics ----
 
-  void tick(uint32_t now_ms) {
+  void tick(uint32_t now_ms) override {
     clock_.advanceTo(now_ms);
     for (Head& h : heads_) {
       if (h.moving && clock_.now_ms - h.move_start_ms >= move_ms_) h.moving = false;  // modulo 2^32

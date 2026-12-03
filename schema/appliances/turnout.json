@@ -12,6 +12,9 @@
       "GROUPS"
     ]
   },
+  "additional_faults": {
+    "STALL": "The transit watchdog: a command that the supplied feedback does not follow in time."
+  },
   "defaults": {
     "maintenance.post": false
   },

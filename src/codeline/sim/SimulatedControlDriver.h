@@ -19,7 +19,6 @@ public:
   }
   void setIdentifyBeacon(bool on) override { beacon_ = on; }
 
-  void tick(uint32_t) {}  // nothing timed; here so every rig ticks drivers alike
 
   // ---- manual action ----
   void setSwitch(uint8_t channel, bool closed) { put(switches_, channel, closed); }  // a lever is moved

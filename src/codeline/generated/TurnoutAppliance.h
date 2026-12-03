@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kTurnoutRole = "turnout";
 
 // Appliance:TURNOUT attributes (MAINTENANCE, TURNOUT), indexed into kTurnoutAttributes.
-enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, TurnoutFeedbackRegime, TurnoutSimTransitMs };
-inline constexpr uint8_t kTurnoutAttrCount = 7;
+enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse };
+inline constexpr uint8_t kTurnoutAttrCount = 12;
 static_assert(kTurnoutAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kTurnoutAttributes[] = {
@@ -21,14 +21,19 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
     {"maintenance.faulted", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"maintenance.fault_count", AttrType::Uint, Persistence::NvState, Access::RO, true, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"maintenance.post", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 0u /* false */, 0u, 1u, nullptr},
-    {"turnout.feedback_regime", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* TWO_CONTACT */, 0u, 2u, kFeedbackRegimeNames},
+    {"turnout.feedback_bits", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 0u /* 0 */, 0u, 2u, nullptr},
     {"turnout.sim_transit_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 1000u /* 1000 */, 0u, 4294967295u, nullptr},
+    {"turnout.watchdog_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 30000u /* 30000 */, 0u, 4294967295u, nullptr},
+    {"turnout.motor", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
+    {"turnout.feedback_supplied", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* NONE */, 0u, 3u, kFeedbackSuppliedNames},
+    {"turnout.motor_control", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* CONSTANT */, 0u, 1u, kMotorControlNames},
+    {"turnout.pulse", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 1u /* NORMAL */, 0u, 2u, kPulseLengthNames},
 };
 
 inline constexpr AttributeTable kTurnoutAttributeTable{kTurnoutAttributes, kTurnoutAttrCount};
 
 // Which FaultTypes Appliance:TURNOUT may raise, indexed by FaultType.
-inline constexpr bool kTurnoutFaults[] = {true, true, false, false, true, true, true};
+inline constexpr bool kTurnoutFaults[] = {true, true, false, true, true, true, true};
 constexpr bool turnoutRaises(FaultType t) { return kTurnoutFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:TURNOUT emits, indexed by EventKind.

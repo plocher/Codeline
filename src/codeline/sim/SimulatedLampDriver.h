@@ -17,7 +17,6 @@ public:
   }
   void setIdentifyBeacon(bool on) override { beacon_ = on; }
 
-  void tick(uint32_t) {}  // nothing timed; here so every rig ticks drivers alike
 
   // ---- observation ----
   bool lit() const { return lit_; }
