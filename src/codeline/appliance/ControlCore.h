@@ -133,11 +133,27 @@ private:
   void enterStartup() override {
     extinguish();
     buttons_ = readButtons();
+    switches_ = silent() ? BitVector{} : readSwitches();
+    if (observer_) observer_->onStateChanged(switches_);
+  }
+
+  // The levers and buttons cannot be read: no lever is proven (no channels at
+  // all), and no button event is made from stale inputs.
+  void onSilence() override {
+    cycle_.active = false;
+    switches_ = BitVector{};
+    if (observer_) observer_->onStateChanged(switches_);
+  }
+  // Read again. Buttons start from what they read now: nothing that happened
+  // unseen is reported as an edge.
+  void onSilenceEnded() override {
+    buttons_ = readButtons();
     switches_ = readSwitches();
     if (observer_) observer_->onStateChanged(switches_);
   }
 
   void tickDomain() override {
+    if (silent()) return;
     const BitVector now = readSwitches();
     if (now != switches_) {
       switches_ = now;

@@ -107,6 +107,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 | `maintenance.faulted` | `bool`, volatile, `RO` | `false` | Set immediately on boot or runtime if hardware/contact verification fails. |
 | `maintenance.fault_count` | `uint32`, NV state, `RO` *(clearable)* | `0` | Increments only on transitions from confirmed healthy to faulted. Reset only via `clearAttribute("maintenance.fault_count")`. |
 | `maintenance.post` | `bool`, NV config, `VITAL` | `true` *(non-moving)*<br>`false` *(`TURNOUT`)* | Briefly exercises attached physical hardware on boot. Defaults `false` for moving actuators that may interfere with objects on the layout (`TURNOUT`). |
+| `maintenance.remote_io` | `RemoteIo` (`OK` \| `NOT_RESPONDING`), volatile, `RO` | `OK` | *Present only on an appliance whose driver works through a remote node (a C/MRI node).* `NOT_RESPONDING` while that node does not answer. Announced with `AttributesEvent` when it changes. A controller holds the appliance as not usable while it reads `NOT_RESPONDING`, and takes it back by itself when it reads `OK`. See [when nothing answers below the driver](#clusterturnout). |
 | `maintenance.node` | `string`, volatile, `RO` | `""` | *(Post-M3; omitted from M2 schema until shared-socket nodes arrive.)* Runtime identifier of the hosting microcontroller/gateway node when multiple appliances share one networked transport session (empty `""` for in-process or dedicated per-appliance sessions). Reported in `AttributesEvent` so networked bindings can apply node-level LWT without member lists. |
 
 ### RESTART BEHAVIOR *(Power-On and Exiting `OFFLINE`)*
@@ -368,14 +369,24 @@ In every case the appliance reports what the feedback shows. The vital logic of 
 - **The feedback is reported as it reads.** If it does not show the remembered end, that is the "motor, no command out" case above, as at any other time: `FEEDBACK_UNCOMMANDED` after `watchdog_ms`, unless the points are back by then.
 - **Where the feedback proves nothing**, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
 - **A turnout that was never commanded** remembers nothing. Nothing is driven, and with no feedback the state is `UNKNOWN`.
-**When nothing answers below the driver.** The layer below has already retried and given up: a single failed bus transaction is not this case. What it is depends on two things the appliance knows: whether anything has ever responded since power-on, and whether the silent thing is hardware of its own processor or a proxy (a remote node that stands in for the hardware, such as a C/MRI node).
+**When nothing answers below the driver.** This rule is the same for every appliance. The layer below has already retried and given up: a single failed bus transaction is not this case. What it is depends on two things the appliance knows: whether anything has ever responded since power-on, and whether the silent thing is hardware of its own processor or a proxy (a remote node that stands in for the hardware, such as a C/MRI node).
 
 | | Never responded since power-on | Responded, then stopped |
 | :--- | :--- | :--- |
 | **Hardware of this processor** (an I/O chip) | `CONFIG_ERROR`: a wrong address, or nothing connected | `HW_ERROR`: unplugged or unpowered |
-| **A proxy** (a remote node) | `CONFIG_ERROR`: a wrong node id, or nothing connected | A condition, not a fault: a node switched off for maintenance. It ends by itself and leaves nothing to clear. |
+| **A proxy** (a remote node) | `CONFIG_ERROR`: a wrong node id, or nothing connected | A condition, not a fault: a node switched off for maintenance. It ends by itself and leaves nothing to clear. `maintenance.remote_io` reads `NOT_RESPONDING` while it lasts. |
 
-The appliance cannot tell a fault from a provisioning mistake inside one cell; the fault's detail names both. In every cell:
+The appliance cannot tell a fault from a provisioning mistake inside one cell; the fault's detail names both. In every cell the appliance reports its restrictive state, because it cannot see its hardware:
+
+| Appliance | State while nothing answers |
+| :--- | :--- |
+| `TURNOUT` | `UNKNOWN` |
+| `SENSOR` | active (occupied); when it answers again, as at power-on, from active under `HOLDOFF` |
+| `LAMP` | not lit; the commanded value again when it answers |
+| `CONTROL` | no lever proven; no button event is made from what happened unseen |
+| `SIGNALMAST` | the prior confirmed state is held and nothing is reported. A mast never reports `STOP` on the strength of not seeing: a controller takes proof of `STOP` from a report. |
+
+For a turnout, in every cell:
 
 - The state is `UNKNOWN` while it lasts. A stale contact proves nothing.
 - A command is still sent, and remembered. On a local I/O chip it is written to the chip, which does not respond; on a C/MRI node it is written to the host's output image, which goes out in every frame. The points move when the hardware answers. Whether a move is still safe by then is for the field unit, which sees `UNKNOWN` meanwhile.

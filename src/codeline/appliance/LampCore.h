@@ -13,6 +13,10 @@
 // was already false). So a lamp that restarts goes dark until its controller
 // states it again.
 //
+// While nothing answers below the driver the lamp cannot be said to be lit:
+// the state reads on = false. A setOn() is still sent and remembered, and the
+// state reads the commanded value again when the hardware answers.
+//
 // cycle(count, dwell_ms) (OFFLINE): `count` passes of on for dwell_ms, then
 // off for dwell_ms, each step reported as `on`; then the last commanded value
 // is restored. A setOn() (or a write of onoff.on) ends a cycle.
@@ -42,7 +46,7 @@ public:
     show(on);
   }
 
-  bool state() const override { return on_; }
+  bool state() const override { return on_; }  // false while the hardware cannot be seen
 
 private:
   struct Cycle {
@@ -52,24 +56,37 @@ private:
   };
 
   ILampDriver& driver_;
-  bool on_ = false;         // the output now
+  bool on_ = false;         // the reported state: the output, or false while nothing answers
+  bool out_ = false;        // the output as last driven
   bool commanded_ = false;  // the last setOn(); what a cycle restores
   ElapsedMillis dwell_timer_{clock_};  // read only while cycle_.active
   Cycle cycle_;
 
   // Drives the output; reports it if it changed.
   void show(bool on) {
-    const bool changed = on != on_;
-    on_ = on;
-    mirror(Attr::OnoffOn, on ? 1 : 0);
+    out_ = on;
     driver_.driveLamp(on);
+    reportOutput();
+  }
+
+  void reportOutput() {
+    const bool now = out_ && !silent();
+    const bool changed = now != on_;
+    on_ = now;
+    mirror(Attr::OnoffOn, on_ ? 1 : 0);
     if (changed && observer_) observer_->onStateChanged(on_);
   }
+
+  void onSilence() override {
+    cycle_.active = false;
+    reportOutput();
+  }
+  void onSilenceEnded() override { reportOutput(); }
 
   void updateCycle() {
     if (!cycle_.active || dwell_timer_ < cycle_.dwell_ms) return;
     dwell_timer_ = 0;
-    if (on_) {
+    if (out_) {
       show(false);
     } else if (--cycle_.passes_left > 0) {
       show(true);
@@ -92,6 +109,7 @@ private:
   void enterStartup() override {
     commanded_ = false;
     on_ = false;
+    out_ = false;
     mirror(Attr::OnoffOn, 0);
     driver_.driveLamp(false);
     if (observer_) observer_->onStateChanged(on_);

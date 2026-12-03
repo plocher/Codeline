@@ -15,6 +15,10 @@
 // HOLDOFF from there: with dropout_ms = 0 a clear detector reports false at
 // once, otherwise after dropout_ms of continuous clear.
 //
+// While nothing answers below the driver the detector cannot be read, so the
+// restrictive reading holds: active = true. When it answers again the sensor
+// starts as at power-on, from active = true under HOLDOFF.
+//
 // No commands, nothing to drive: cycle() is a no-op (accepted OFFLINE only),
 // and the driver port has no fault channel, so the only fault this core
 // raises is CONFIG_ERROR.
@@ -45,11 +49,21 @@ private:
   void enterStartup() override {
     active_ = true;
     timing_ = false;
-    evaluate();
+    if (!silent()) evaluate();
     if (observer_) observer_->onStateChanged(active_);
   }
 
+  // The detector cannot be read: occupied.
+  void onSilence() override {
+    timing_ = false;
+    if (active_) return;
+    active_ = true;
+    if (observer_) observer_->onStateChanged(active_);
+  }
+  void onSilenceEnded() override { timing_ = false; }  // from active = true, under HOLDOFF
+
   void tickDomain() override {
+    if (silent()) return;
     const bool before = active_;
     evaluate();
     if (active_ != before && observer_) observer_->onStateChanged(active_);

@@ -285,6 +285,7 @@ private:
   // Restart step 3. Reads the heads as they are (still showing the aspect
   // from before the restart).
   void verifyHardware() override {
+    if (!driver_.healthy()) return;  // the heads cannot be read
     failure_raised_ = anyHeadFailed();
     if (failure_raised_) raiseFault<FaultType::HwError>("signal head failed: aspect cannot be proven");
   }
@@ -302,12 +303,21 @@ private:
     driver_.setLamps(true);
     show(SignalIndication::Stop);
     report_due_ = true;
-    evaluate();
+    if (!silent()) evaluate();
   }
+
+  // The heads cannot be read, so nothing is proven: the mast holds its prior
+  // confirmed state, as it does while heads move, and raises nothing from
+  // stale readings. It never reports STOP on the strength of not seeing: the
+  // field unit takes proof of STOP from a report, and holds the mast as not
+  // usable meanwhile (maintenance.remote_io, or the fault).
+  void onSilence() override { cycle_.active = false; }
+  // Read again: report once proven, changed or not.
+  void onSilenceEnded() override { report_due_ = true; }
 
   void tickDomain() override {
     updateFlash();
-    evaluate();
+    if (!silent()) evaluate();
     updateCycle();
   }
 
