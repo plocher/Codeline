@@ -8,7 +8,7 @@
 //   - the appliance's will replaces /state (also raises UnavailableEvent),
 //   - the proxy's own link to the broker breaks (also raises UnavailableEvent;
 //     connect() again recovers from the retained /state),
-//   - a /state frame is empty, malformed, or contradictory (also raises
+//   - a /state frame is empty or malformed (also raises
 //     UnavailableEvent: the binding can no longer see the appliance, so
 //     health stays unproven until attributes prove it again).
 // The fallback state is reported before the UnavailableEvent, as

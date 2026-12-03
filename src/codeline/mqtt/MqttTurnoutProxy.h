@@ -7,7 +7,7 @@
 //   - the appliance's will replaces /state (also raises UnavailableEvent),
 //   - the proxy's own link to the broker breaks (also raises UnavailableEvent;
 //     connect() again recovers from the retained /state),
-//   - a /state frame is empty, malformed, or contradictory (also raises
+//   - a /state frame is empty or malformed (also raises
 //     UnavailableEvent, so health is unproven until attributes prove it).
 // A retained /event frame is stale (/event is never retained) and dropped.
 // After its own link breaks, tick() retries connect() on the

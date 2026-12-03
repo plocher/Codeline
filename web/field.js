@@ -180,6 +180,8 @@ export class FieldView {
     for (const term of entry.state.split(SEPARATORS)) {
       if (entry.appliance.shows[term]) out.push(entry.appliance.shows[term]);
     }
+    // A turnout that asserts both ends says UNKNOWN: neither end is proven.
+    if (out.includes("normal") && out.includes("reverse")) return [];
     return out;
   }
 

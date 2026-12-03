@@ -189,7 +189,7 @@ SCENARIO("turnout a bad /state reports UNKNOWN, then Unavailable, and unproves h
   InMemoryMockBroker::Client rogue(rig.broker());
   rogue.connect("rogue", nullptr);
   rec.clear();
-  rogue.publish(rig.topic("state"), "NORMAL REVERSE", false);
+  rogue.publish(rig.topic("state"), "SIDEWAYS", false);
   CHECK(rec.timeline == "UNKNOWN Unavailable ");
 }
 

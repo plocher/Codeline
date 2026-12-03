@@ -99,12 +99,12 @@ SCENARIO("mqtt    the proxy losing its own link goes unproven, then recovers fro
   CHECK(rig.turnout().state() == TurnoutState::Normal);
 }
 
-SCENARIO("mqtt    an empty, malformed or contradictory /state makes the proxy unproven") {
+SCENARIO("mqtt    an empty or malformed /state makes the proxy unproven") {
   MqttRig rig;
   rig.tick(0);
   InMemoryMockBroker::Client rogue(rig.broker());
   rogue.connect("rogue", nullptr);
-  const char* bad[] = {"NORMAL REVERSE", "", "SIDEWAYS", "NORMAL (REVERSE) EXTRA"};
+  const char* bad[] = {"", "SIDEWAYS", "UNKNOWN", "NORMAL (REVERSE) EXTRA"};
   for (const char* payload : bad) {
     rogue.publish(rig.topic("state"), "NORMAL (REVERSE)", false);
     CHECK(rig.turnout().state() == TurnoutState::Normal);
@@ -146,13 +146,13 @@ SCENARIO("mqtt    a clean disconnect does not fire the will") {
   CHECK(retainedIs(rig, "state", "NORMAL (REVERSE)"));
 }
 
-SCENARIO("mqtt    shorted contacts put UNKNOWN on /state and FAULT on /event") {
+SCENARIO("mqtt    shorted contacts put NORMAL REVERSE (UNKNOWN) on /state and FAULT on /event") {
   MqttRig rig;
   rig.tick(0);
   rig.driver().shortContacts();
   rig.tick(10);
-  CHECK(retainedIs(rig, "state", "UNKNOWN"));
-  CHECK(rig.turnout().state() == TurnoutState::Unknown);  // the office decodes the word
+  CHECK(retainedIs(rig, "state", "NORMAL REVERSE"));
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);  // the office decodes the pair
   CHECK(sent(rig, rig.topic("event"), "FAULT SHORTED_CONTACTS (both point contacts closed)", false));
 }
 

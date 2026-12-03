@@ -138,13 +138,12 @@ def load_model():
     for enum_name in ("TurnoutCommand", "TurnoutState"):
         table = turnout_wire[enum_name]
         require(list(table) == enums[enum_name], f"mqtt.json {enum_name} must list every value in order")
-        # A value is a pair of bits, or one word for a value the pair cannot say.
-        # The words come last, so the pair table is indexed by the enum.
-        kinds = [isinstance(v, str) for v in table.values()]
-        require(kinds == sorted(kinds), f"mqtt.json {enum_name}: single words come after the pairs")
-        pairs = [tuple(v) for v in table.values() if not isinstance(v, str)]
+        pairs = [tuple(v) for v in table.values()]
         require(len(pairs) == len(set(pairs)), f"mqtt.json {enum_name} pairs must be distinct")
-        require((True, True) not in pairs, f"mqtt.json {enum_name}: both asserted must stay invalid")
+        # A command for both ends at once is never valid. As a state, both asserted
+        # is the fourth thing the pair can say: UNKNOWN.
+        if enum_name == "TurnoutCommand":
+            require((True, True) not in pairs, f"mqtt.json {enum_name}: both asserted must stay invalid")
     require(list(mqtt["enums"]["SetOp"]) == enums["SetOp"], "mqtt.json SetOp must list every value in order")
     for cluster, keys in (("SENSOR", ["active"]), ("MAST", ["lit"]), ("LEVER", ["switch", "lamp"]),
                           ("ON/OFF", ["on"])):
@@ -393,13 +392,9 @@ def emit_mqtt(m):
     out.append(f"inline constexpr const char* kTurnoutPairSecond = {quoted(second)};\n")
     for enum_name in ("TurnoutCommand", "TurnoutState"):
         table = turnout[enum_name]
-        pair_values = [v for v in table.values() if not isinstance(v, str)]
-        bits = ", ".join("{%s, %s}" % (str(a).lower(), str(b).lower()) for a, b in pair_values)
-        frames = ", ".join(quoted(v) if isinstance(v, str) else quoted(frame(first, v[0]) + " " + frame(second, v[1]))
-                           for v in table.values())
-        out.append(f"\n// Indexed by {enum_name}. The pair table holds the values a pair can say; a value\n"
-                   f"// past it is sent as one word.\n")
-        out.append(f"inline constexpr uint8_t k{enum_name}PairCount = {len(pair_values)};\n")
+        bits = ", ".join("{%s, %s}" % (str(a).lower(), str(b).lower()) for a, b in table.values())
+        frames = ", ".join(quoted(frame(first, a) + " " + frame(second, b)) for a, b in table.values())
+        out.append(f"\n// Indexed by {enum_name}.\n")
         out.append(f"inline constexpr PairBits k{enum_name}Pairs[] = {{{bits}}};\n")
         out.append(f"inline constexpr const char* k{enum_name}Frames[] = {{{frames}}};\n")
     out.append("\n}  // namespace codeline::mqtt\n")

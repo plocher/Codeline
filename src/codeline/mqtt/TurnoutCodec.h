@@ -13,7 +13,8 @@ namespace codeline::mqtt {
 // ---- positive-control pair -------------------------------------------------
 
 // Exactly "<NORMAL|(NORMAL)> <REVERSE|(REVERSE)>"; returns the index into
-// `pairs` or -1 (including for the contradictory NORMAL REVERSE).
+// `pairs` or -1. NORMAL REVERSE (both asserted) is not in the command table,
+// so it is never a command; in the state table it is UNKNOWN.
 inline int decodePair(std::string_view payload, const PairBits* pairs, uint8_t count) {
   Tokens t(payload);
   std::string_view a, b, extra;
@@ -31,21 +32,14 @@ inline const char* encodeCommand(TurnoutCommand c) { return kTurnoutCommandFrame
 inline const char* encodeState(TurnoutState s) { return kTurnoutStateFrames[static_cast<uint8_t>(s)]; }
 
 inline bool decodeCommand(std::string_view payload, TurnoutCommand& out) {
-  const int i = decodePair(payload, kTurnoutCommandPairs, kTurnoutCommandPairCount);
+  const int i = decodePair(payload, kTurnoutCommandPairs, kTurnoutCommandCount);
   if (i < 0) return false;
   out = static_cast<TurnoutCommand>(i);
   return true;
 }
 
-// A state the pair cannot say (UNKNOWN) is one word.
 inline bool decodeState(std::string_view payload, TurnoutState& out) {
-  for (uint8_t w = kTurnoutStatePairCount; w < kTurnoutStateCount; ++w) {
-    if (payload == kTurnoutStateFrames[w]) {
-      out = static_cast<TurnoutState>(w);
-      return true;
-    }
-  }
-  const int i = decodePair(payload, kTurnoutStatePairs, kTurnoutStatePairCount);
+  const int i = decodePair(payload, kTurnoutStatePairs, kTurnoutStateCount);
   if (i < 0) return false;
   out = static_cast<TurnoutState>(i);
   return true;

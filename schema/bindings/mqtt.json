@@ -65,7 +65,7 @@
     "TURNOUT": {
       "pair": ["NORMAL", "REVERSE"],
       "TurnoutCommand": { "NORMAL": [true, false], "REVERSE": [false, true], "UNCHANGED": [false, false] },
-      "TurnoutState":   { "NORMAL": [true, false], "REVERSE": [false, true], "IN_TRANSIT": [false, false], "UNKNOWN": "UNKNOWN" }
+      "TurnoutState":   { "NORMAL": [true, false], "REVERSE": [false, true], "IN_TRANSIT": [false, false], "UNKNOWN": [true, true] }
     }
   }
 }
