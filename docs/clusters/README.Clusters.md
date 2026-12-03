@@ -333,7 +333,7 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 - With `0` bits, before the first command ever given.
 - When `watchdog_ms` runs out and no feedback bit is asserted.
 - When both contacts are closed (`SHORTED_CONTACTS`).
-- While the driver's hardware cannot be reached. A stale contact proves nothing. This is a condition, not a fault (see below).
+- While nothing answers below the driver (see below). A stale contact proves nothing.
 - When `feedback_bits` asks for more than the driver supplies (`CONFIG_ERROR`).
 
 **Drive mode.** A coil that must be pulsed burns out when its output is held. So held drive exists only where a person wrote `CONSTANT`:
@@ -368,15 +368,22 @@ In every case the appliance reports what the feedback shows. The vital logic of 
 - **The feedback is reported as it reads.** If it does not show the remembered end, that is the "motor, no command out" case above, as at any other time: `FEEDBACK_UNCOMMANDED` after `watchdog_ms`, unless the points are back by then.
 - **Where the feedback proves nothing**, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
 - **A turnout that was never commanded** remembers nothing. Nothing is driven, and with no feedback the state is `UNKNOWN`.
-**Hardware that cannot be reached is a condition, not a fault.** A C/MRI node switched off for maintenance, or a chip that stops answering, needs no provisioning or connection change, and it ends by itself. So a turnout raises no fault for it and there is nothing to clear afterwards.
+**When nothing answers below the driver.** The layer below has already retried and given up: a single failed bus transaction is not this case. What it is depends on two things the appliance knows: whether anything has ever responded since power-on, and whether the silent thing is hardware of its own processor or a proxy (a remote node that stands in for the hardware, such as a C/MRI node).
 
-- While it lasts, the state is `UNKNOWN`, and the field unit treats the switch as not proven.
-- A command is sent as always, and remembered. On a pin of a local expander it is written to the chip, which does not respond; on a C/MRI node it is written to the host's output image, which goes out in every frame whether or not the node answers. The points move when the hardware answers again. Whether a move is still safe by then is for the field unit, which sees `UNKNOWN` meanwhile.
-- The watchdog does not judge feedback it cannot see. Its time starts when the hardware answers again.
-- Putting the outputs back when the hardware answers again is the business of whoever owns the pins, not of the appliance. A C/MRI host sends its whole output image in every frame. Chip code writes its image back when the chip returns.
-- A single failed bus transaction is not this condition. Retries belong below the driver; a bit is unhealthy only when they are used up.
-- Hardware that has never answered reads as this same condition. A wrong address and a node that is switched off look alike, and only talking to the hardware can tell whether it is there, so nothing can be refused in advance. A wrong address shows itself by never ending. What can be checked before anything runs is the declaration itself: a pin claimed twice, a bit outside the node's declared size, a node the layout does not declare.
-- What a node cannot do with its own pins is not visible here. Health means "the node answers". Only the feedback watchdog notices an output that does nothing.
+| | Never responded since power-on | Responded, then stopped |
+| :--- | :--- | :--- |
+| **Hardware of this processor** (an I/O chip) | `CONFIG_ERROR`: a wrong address, or nothing connected | `HW_ERROR`: unplugged or unpowered |
+| **A proxy** (a remote node) | `CONFIG_ERROR`: a wrong node id, or nothing connected | A condition, not a fault: a node switched off for maintenance. It ends by itself and leaves nothing to clear. |
+
+The appliance cannot tell a fault from a provisioning mistake inside one cell; the fault's detail names both. In every cell:
+
+- The state is `UNKNOWN` while it lasts. A stale contact proves nothing.
+- A command is still sent, and remembered. On a local I/O chip it is written to the chip, which does not respond; on a C/MRI node it is written to the host's output image, which goes out in every frame. The points move when the hardware answers. Whether a move is still safe by then is for the field unit, which sees `UNKNOWN` meanwhile.
+- The watchdog is cancelled, and none is started for a command given meanwhile: the situation is already known to be abnormal. When the hardware answers, the state is reported again, and the standing rule for a motor with no command out judges what follows.
+- Putting the outputs back when the hardware answers is the business of whoever owns the pins: a C/MRI host by sending its image, chip code by writing its image back.
+- What a node cannot do with its own pins is not visible here. Only the feedback notices an output that does nothing.
+
+A layer below must report silence only when it has given up, not while it is still trying for the first time. Otherwise a node that starts a moment after its host would raise `CONFIG_ERROR` at every power-on.
 
 **What this assumes of the board.** Between power-on and the appliance's first output write, the machine is not driven. That is the board designer's part: see [Building Appliances](../BuildingAppliances.md). Where a board lets a one-output held machine run toward NORMAL in that time, the appliance drives it back to the remembered end. With remote I/O the same holds for the node, and the host must send no output frame before the appliances have written their outputs.
 

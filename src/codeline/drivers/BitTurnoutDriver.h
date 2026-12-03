@@ -148,6 +148,11 @@ public:
     return ok(pins_.reverse) && ok(pins_.normal) && ok(pins_.n) && ok(pins_.r) && ok(pins_.beacon);
   }
 
+  bool silenceIsProxy() const override {
+    return !healthy() && proxyOrOk(pins_.reverse) && proxyOrOk(pins_.normal) && proxyOrOk(pins_.n) && proxyOrOk(pins_.r) &&
+           proxyOrOk(pins_.beacon);
+  }
+
   // ---- observation (scenarios) ----
 
   TurnoutCommand commanded() const { return commanded_; }  // the last driveMotor()
@@ -159,6 +164,11 @@ private:
   template <class Bit>
   static bool ok(const Bit* b) {
     return b == nullptr || b->healthy();
+  }
+
+  template <class Bit>
+  static bool proxyOrOk(const Bit* b) {
+    return b == nullptr || b->healthy() || b->viaProxy();
   }
 
   int outputs() const { return pins_.reverse == nullptr ? 0 : pins_.normal == nullptr ? 1 : 2; }

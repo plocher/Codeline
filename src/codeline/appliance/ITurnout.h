@@ -66,9 +66,13 @@ struct ITurnoutDriver {
   // Time for what happens below the seam: a ramp, a pulse, a poll. The core
   // calls it at the start of each of its own ticks.
   virtual void tick(uint32_t /*now_ms*/) {}
-  // False while the hardware below cannot be reached: an expander or node that
-  // stops answering, a missing servo. The core raises HW_ERROR once per episode.
+  // False while something below does not respond and its owner has given up
+  // trying: an I/O chip, a remote node, a missing servo.
   virtual bool healthy() const { return true; }
+  // While healthy() is false: true if all that is silent is a proxy (a remote
+  // node standing in for the hardware), false if hardware of the appliance's
+  // own processor is silent. The core treats the two differently.
+  virtual bool silenceIsProxy() const { return false; }
 };
 
 }  // namespace codeline

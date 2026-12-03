@@ -31,7 +31,10 @@ public:
 
   CmriNode(size_t input_bytes, size_t output_bytes)
       : input_bits_(8 * (input_bytes < kMaxBytes ? input_bytes : kMaxBytes)),
-        output_bits_(8 * (output_bytes < kMaxBytes ? output_bytes : kMaxBytes)) {}
+        output_bits_(8 * (output_bytes < kMaxBytes ? output_bytes : kMaxBytes)) {
+    ib_.setProxy(true);  // a node stands in for the hardware
+    ob_.setProxy(true);
+  }
 
   size_t inputBits() const { return input_bits_; }
   size_t outputBits() const { return output_bits_; }

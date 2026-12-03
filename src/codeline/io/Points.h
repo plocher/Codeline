@@ -19,9 +19,14 @@ enum class Sense : uint8_t { AssertedLow, AssertedHigh };
 struct IBitIn {
   virtual ~IBitIn() = default;
   virtual bool read() const = 0;  // true = asserted
-  // False while the thing the bit is on cannot be reached. A read then gives
-  // the last value that was read while it could.
+  // False while the thing the bit is on does not respond, and its owner has
+  // given up trying (retries used up; a node declared offline). A read then
+  // gives the last value that was read while it did.
   virtual bool healthy() const { return true; }
+  // True for a bit on a proxy: a remote node that stands in for the hardware
+  // (a C/MRI node). False for a bit on hardware of the appliance's own
+  // processor (a pin, an I/O chip on its bus).
+  virtual bool viaProxy() const { return false; }
 };
 
 struct IBitOut {
@@ -33,6 +38,7 @@ struct IBitOut {
   // its whole output image in every frame; chip code writes its image back
   // when the chip returns).
   virtual bool healthy() const { return true; }
+  virtual bool viaProxy() const { return false; }  // as IBitIn::viaProxy()
 };
 
 // The levels of a set of wires, in memory. `true` is the high level. A wire
@@ -58,6 +64,10 @@ public:
     answering_ = on;
   }
 
+  // Whether these wires belong to a proxy (a remote node) and not to a chip.
+  bool proxy() const { return proxy_; }
+  void setProxy(bool on) { proxy_ = on; }
+
   // The owner writes an output. It is kept in the owner's image, and is on
   // the wire only while the chip or node answers.
   void writeOutput(size_t i, bool high) {
@@ -78,6 +88,7 @@ private:
   bool image_[kMaxBits];    // the owner's image of its outputs
   bool written_[kMaxBits];  // which of them the owner has ever written
   bool answering_ = true;
+  bool proxy_ = false;
 };
 
 // One wire of a BitImage, as a handle. A NEAR handle goes through the chip or
@@ -110,6 +121,7 @@ public:
   }
 
   bool healthy() const override { return connected() && (side_ == Side::Far || image_->answering()); }
+  bool viaProxy() const override { return connected() && image_->proxy(); }
 
 private:
   BitImage* image_ = nullptr;

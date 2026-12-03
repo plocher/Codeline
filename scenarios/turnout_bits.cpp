@@ -652,7 +652,7 @@ SCENARIO("an expander that restarts loses its outputs: the owner of the pins put
   b.run(2 * kTravel + 110, 4 * kTravel + 200);
   CHECK(b.machine->points() == Points::Reverse);
   CHECK(b.state() == TurnoutState::Reverse);
-  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // the chip's silence itself: HW_ERROR
 }
 
 SCENARIO("a command to hardware that cannot be reached is sent all the same, and takes effect when it answers") {
@@ -666,21 +666,21 @@ SCENARIO("a command to hardware that cannot be reached is sent all the same, and
   CHECK(b.driver->driveCount() == 2);  // sent: the appliance does its part
   CHECK(b.drivesReverse());            // but the chip does not answer, so the pin has not changed
   CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Normal));
-  // The outage lasts far longer than the watchdog time: feedback that cannot be seen is not judged.
+  // The outage lasts far longer than the watchdog time. The watchdog was cancelled: it would only add confusion.
   b.run(2 * kTravel + 10, 2 * kTravel + 3 * kWatchdog, 100);
   CHECK(b.state() == TurnoutState::Unknown);
   CHECK(b.machine->points() == Points::Reverse);
-  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // only the chip's own HW_ERROR
   b.bank.setAnswering(true);  // the image, as last written, goes to the pins
   b.tick(2 * kTravel + 3 * kWatchdog + 10);
   CHECK(!b.drivesReverse());
   b.run(2 * kTravel + 3 * kWatchdog + 10, 4 * kTravel + 3 * kWatchdog + 100);
   CHECK(b.machine->points() == Points::Normal);
   CHECK(b.state() == TurnoutState::Normal);
-  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // the move after the return raised nothing
 }
 
-SCENARIO("after an outage the watchdog starts again: a command that still does not work is then a fault") {
+SCENARIO("after an outage the standing rule judges: a motor not at its last commanded end is FEEDBACK_UNCOMMANDED") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.bank.setAnswering(false);
@@ -688,12 +688,13 @@ SCENARIO("after an outage the watchdog starts again: a command that still does n
   b.machine->forceContacts(true, false);  // a dead machine
   b.core->setAlignment(TurnoutCommand::Reverse);
   b.run(10, 2 * kWatchdog, 100);
-  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // the chip's HW_ERROR, and nothing from a watchdog
   b.bank.setAnswering(true);
   b.run(2 * kWatchdog, 3 * kWatchdog - 200, 100);
-  CHECK(b.rec.count(EventKind::Fault) == 0);  // a full watchdog time from the return
-  b.run(3 * kWatchdog - 200, 3 * kWatchdog + 200, 100);
-  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUnchanged);
+  CHECK(b.state() == TurnoutState::Normal);   // reported again as soon as it answers
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // a full watchdog time from the return
+  b.run(3 * kWatchdog - 200, 3 * kWatchdog + 300, 100);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUncommanded);
 }
 
 SCENARIO("the remembered end is state, not configuration: it is not in EXPORT CONFIG and cannot be written") {
@@ -900,38 +901,48 @@ SCENARIO("motor_control exists where there is an output, pulse where the driver 
 
 // ---- a source that stops answering ------------------------------------------
 
-// Hardware that cannot be reached is a condition, not a fault: it needs no
-// provisioning or connection change, and it ends by itself.
+// Something below the driver does not respond. Never responded: a provisioning
+// fault. Hardware of this processor that responded and stopped: a hardware
+// fault. A proxy (a remote node) that responded and stopped: a condition.
 
-SCENARIO("an expander that stops answering: the state is UNKNOWN while it lasts, with no fault, and it ends by itself") {
+SCENARIO("an I/O chip that responded and then stops: HW_ERROR once, UNKNOWN, and a maintainer clears it after it answers") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.bank.setAnswering(false);
   b.tick(100);
-  CHECK(b.rec.timeline == "UNKNOWN ");
+  CHECK(b.rec.timeline == "Fault UNKNOWN ");
+  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::HwError);
   b.machine->handThrow(Points::Reverse);
   b.run(100, 2 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);  // once, and the watchdog adds nothing
   CHECK(b.state() == TurnoutState::Unknown);  // a stale contact proves nothing
-  CHECK(b.rec.count(EventKind::Fault) == 0);
-  CHECK(b.attribute("maintenance.faulted") == 0);
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 1);  // still silent
   b.bank.setAnswering(true);
   b.tick(2 * kWatchdog + 100);
-  CHECK(b.state() == TurnoutState::Reverse);  // nothing to clear: it reports again
+  CHECK(b.state() == TurnoutState::Reverse);
+  b.core->clearFault();
   CHECK(b.attribute("maintenance.faulted") == 0);
 }
 
-SCENARIO("an expander that is not answering at power-on: UNKNOWN, and reported as soon as it answers") {
+SCENARIO("an I/O chip that has never responded is a provisioning fault: CONFIG_ERROR") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.bank.setAnswering(false);
   b.tick(0);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::ConfigError);
   CHECK(b.state() == TurnoutState::Unknown);
-  CHECK(b.rec.count(EventKind::Fault) == 0);
-  b.bank.setAnswering(true);
-  b.tick(100);
+  b.run(0, 2 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  b.bank.setAnswering(true);  // the address is corrected, or the chip plugged in
+  b.tick(2 * kWatchdog + 100);
   CHECK(b.state() == TurnoutState::Normal);
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 0);
 }
 
-SCENARIO("a C/MRI node off for maintenance: UNKNOWN meanwhile, no fault, and nothing to clear when it returns") {
+SCENARIO("a C/MRI node that responded and then goes off for maintenance: a condition, with no fault and nothing to clear") {
   codeline::testing::CmriRig rig;
   Recorder rec;
   rig.turnout().setObserver(&rec);
@@ -939,15 +950,26 @@ SCENARIO("a C/MRI node off for maintenance: UNKNOWN meanwhile, no fault, and not
   rec.clear();
   rig.source().setAnswering(false);
   rig.tick(100);
-  CHECK(rec.count(EventKind::Fault) == 0);
+  CHECK(rec.timeline == "UNKNOWN ");
   // The host cannot tell what the points do while the node is silent.
   rig.driver().handThrow(Points::Reverse);
-  rig.tick(200);
+  for (uint32_t t = 200; t <= 2 * kWatchdog; t += 100) rig.tick(t);
   CHECK(rig.turnout().state() == TurnoutState::Unknown);
+  CHECK(rec.count(EventKind::Fault) == 0);
   rig.source().setAnswering(true);
-  rig.tick(300);
+  rig.tick(2 * kWatchdog + 100);
   CHECK(rig.turnout().state() == TurnoutState::Reverse);
   CHECK(rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("a C/MRI node that has never responded is a provisioning fault: CONFIG_ERROR") {
+  codeline::testing::CmriRig rig;
+  Recorder rec;
+  rig.turnout().setObserver(&rec);
+  rig.source().setAnswering(false);  // a wrong node id looks like this
+  rig.tick(0);
+  CHECK(rec.last(EventKind::Fault) && rec.last(EventKind::Fault)->fault == FaultType::ConfigError);
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
 }
 
 // ---- the same driver on a C/MRI node ------------------------------------------
