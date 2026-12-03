@@ -471,6 +471,29 @@ SCENARIO("a hand-thrown switch left between its ends is IN_TRANSIT for watchdog_
   CHECK(b.state() == TurnoutState::Reverse);
 }
 
+SCENARIO("1 bit, no motor: a hand-thrown switch with one contact reports the far end sim_transit_ms after the contact opens") {
+  Bench b(0, true, false, Kind::Coil, 1);  // only the N contact
+  b.boot();
+  CHECK(b.state() == TurnoutState::Normal);
+  b.machine->handThrow(Points::Reverse);
+  b.tick(10);
+  CHECK(b.state() == TurnoutState::InTransit);  // the contact opened
+  b.run(10, kFaked);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.run(kFaked, kFaked + 20);
+  CHECK(b.state() == TurnoutState::Reverse);  // faked: with one contact, "not NORMAL" is all that can be known
+  b.run(kFaked + 20, 2 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Reverse);  // and it stays: no watchdog, no fault
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.machine->handThrow(Points::Normal);
+  b.tick(2 * kWatchdog + 10);
+  CHECK(b.state() == TurnoutState::Normal);  // the real contact needs no delay
+  b.machine->handThrow(Points::Reverse);
+  b.run(2 * kWatchdog + 10, 2 * kWatchdog + 2 * kFaked);
+  b.core->online();
+  CHECK(b.state() == TurnoutState::Reverse);  // at a restart: at once
+}
+
 SCENARIO("a turnout with no motor follows its contacts and accepts no command") {
   Bench b(0, true, true, Kind::Coil, 2);  // no outputs: nothing ever drives the machine
   b.boot();

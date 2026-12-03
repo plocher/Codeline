@@ -408,6 +408,7 @@ private:
     //    false), and this slice defines no non-moving self-test, so none runs.
     // 5. Startup State: the turnout is where it was left.
     resumePosition(c);
+    fakeFarEndByHand(c, true);
     alignment_ = evaluate(c);
     if (observer_) observer_->onStateChanged(alignment_);
     emitMap(EventKind::Config);
@@ -542,9 +543,27 @@ private:
 
   static bool atEnd(TurnoutState s) { return s == TurnoutState::Normal || s == TurnoutState::Reverse; }
 
+  // One bit and no motor (a hand-thrown switch with one contact): nothing is
+  // commanded, so the far end is faked from the contact alone. While the
+  // contact is open the points are taken to be at the far end, sim_transit_ms
+  // after it opened (at once, at a restart).
+  void fakeFarEndByHand(TurnoutContacts c, bool at_restart) {
+    if (feedbackBits() != 1 || info_.motor || blind(c)) return;
+    const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
+    const TurnoutCommand far_end = reverse_bit ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
+    if (reverse_bit ? c.reverse : c.normal) {
+      forgetEmulation();  // the contact speaks for itself
+    } else if (emulated_ != far_end) {
+      emulated_ = far_end;
+      emulating_ = !at_restart;
+      emulated_timer_ = 0;
+    }
+  }
+
   void updateAlignment() {
     if (emulating_ && emulated_timer_ >= simTransitMs()) emulating_ = false;
     const TurnoutContacts c = driver_.readContacts();
+    fakeFarEndByHand(c, false);
     TurnoutState end = TurnoutState::Unknown;
     const bool at_end = provenEnd(c, end);
 
