@@ -6,8 +6,9 @@
 //
 // state() falls back to the derived proxy's restrictive value when:
 //   - the appliance's will replaces /state (also raises UnavailableEvent),
-//   - the proxy's own link to the broker breaks (also raises UnavailableEvent;
-//     connect() again recovers from the retained /state),
+//   - the proxy's own link to the broker breaks and no /state frame arrives
+//     within kLinkHoldMs (also raises UnavailableEvent). A link that returns
+//     in that time, with the retained /state, is not seen above the proxy,
 //   - a /state frame is empty or malformed (also raises
 //     UnavailableEvent: the binding can no longer see the appliance, so
 //     health stays unproven until attributes prove it again).
@@ -53,15 +54,19 @@ public:
       return;
     }
     backoff_.connected();
-    client_.subscribe(state_.view(), this);  // the retained state arrives now
+    // /event first: after a held link loss the retained /state makes the proxy
+    // ask for attributes, and the answer must find its subscription.
     client_.subscribe(event_.view(), this);
+    client_.subscribe(state_.view(), this);  // the retained state arrives now
   }
 
   // Nothing else is timed on the caller side; tick() only reconnects after a
   // link loss, on the ReconnectBackoff schedule.
   void tick(uint32_t now_ms) override {
     backoff_.tick(now_ms);
+    hold_.tick(now_ms);
     if (backoff_.due()) connect(id_.view());
+    if (hold_.expired()) becomeUnavailable();
   }
 
   // ---- IMaintenance ----
@@ -143,6 +148,7 @@ private:
   const bool* events_;
   Topic id_;                    // client id, for reconnecting
   ReconnectBackoff backoff_;    // this proxy's own broker connection
+  LinkHold hold_;               // after that connection breaks
   Topic cmd_, state_, maint_, event_, will_;
 
   void sendMaint(std::string_view payload, bool ok) {
@@ -155,21 +161,25 @@ private:
       becomeUnavailable();
     } else if (topic == state_.view()) {
       if (!reportStateFrame(payload)) becomeUnavailable();
+      else if (hold_.holding()) sendVerb(MaintenanceCommand::ExportAttributes);  // prove what /event may have missed
     } else if (topic == event_.view()) {
       if (retained && !kTopicEventRetained) return;
       ApplianceEvent ev;
       AttrMap map;
-      if (decodeEvent(payload, table_, events_, ev, map)) deliverEvent(ev);
+      if (!decodeEvent(payload, table_, events_, ev, map)) return;
+      if (ev.kind == EventKind::Attributes) hold_.end();
+      deliverEvent(ev);
     }
   }
 
   void onConnectionLost() override {
     backoff_.setKey(id_.view());
     backoff_.lost();
-    becomeUnavailable();
+    hold_.start();  // keep the last state while reconnecting (LinkHold)
   }
 
   void becomeUnavailable() {
+    hold_.end();
     fallBack();
     deliverEvent(ApplianceEvent::of(EventKind::Unavailable));
   }

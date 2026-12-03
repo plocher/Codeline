@@ -349,6 +349,8 @@ def emit_mqtt(m):
     out.append(f"inline constexpr uint32_t kReconnectFactor = {rc['factor']};\n")
     out.append(f"inline constexpr uint32_t kReconnectMaxMs = {rc['max_ms']};\n")
     out.append(f"inline constexpr uint32_t kReconnectSkewPermille = {rc['skew_permille']};\n")
+    out.append("// How long a proxy keeps its last state after its own link breaks (mqtt.json reconnect.hold_ms).\n")
+    out.append(f"inline constexpr uint32_t kLinkHoldMs = {rc['hold_ms']};\n")
     bc = mq["broadcast"]
     out.append(f"\n// {{channel}}/all: \"[<kGroupPrefix> <slug>] <COMMAND>\", answered after 0..jitter ms.\n")
     out.append(f"inline constexpr const char* kGroupPrefix = {quoted(bc['group_prefix'])};\n")

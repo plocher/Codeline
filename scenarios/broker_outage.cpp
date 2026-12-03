@@ -4,8 +4,11 @@
 // read). When the connection returns it must put the wire back in order:
 // re-register its will, re-subscribe, republish its current retained /state,
 // and never act on anything retained or sent before. A controller's proxy
-// goes to its fallback + Unavailable on its own link loss, and after
+// keeps its last state for kLinkHoldMs after its own link loss. If the link
+// has not returned by then it goes to its fallback + Unavailable, and after
 // reconnecting is not Ok until a fresh /state and a fresh attributes proof.
+// If the link returns in time, with a fresh /state and fresh attributes, the
+// binding never sees the loss.
 //
 // Cases, each run on each appliance:
 //   A  the appliance's link drops and returns; the will left UNAVAILABLE
@@ -13,6 +16,9 @@
 //   C  the controller's link drops and returns
 //   D  the broker restarts without persistence (both links drop at once)
 //   E  the broker restarts with persistence (old retained states survive)
+// In A to E the outage outlasts the hold. Then, healed inside it:
+//   F  the controller's link drops and returns within the hold
+//   G  the broker restarts with persistence, within the hold
 // Reconnection is the adapter's and proxy's own job, driven by their tick()
 // on the ReconnectBackoff schedule (mqtt.json "reconnect").
 #include <cstdio>
@@ -138,19 +144,24 @@ static void outage(Case c) {
       broker.goDown(c == Case::E);
       break;
   }
-  CHECK(!b.health.ok());
-  CHECK(w.proxyText() == w.fallback());
+  // The appliance's loss is told by its will, at once. The proxy's own loss
+  // is held: nothing is seen above it until kLinkHoldMs has passed.
+  const bool own_loss = c != Case::A && c != Case::B;
+  CHECK(b.health.ok() == own_loss);
+  if (!own_loss) CHECK(w.proxyText() == w.fallback());
 
   // During the outage: the office still commands, inputs still change.
   w.commandDuringOutage();
   w.inputDuringOutage();
-  bool ok_during = false;
-  for (const uint32_t until = t + 3000; t <= until; t += 50) {
+  const uint32_t lost_at = t;
+  bool ok_after_hold = false;
+  for (const uint32_t until = t + mqtt::kLinkHoldMs + 3000; t <= until; t += 50) {
     w.rig.tick(t);
     if (b.health.attributesDue(t)) w.app().exportAttributes();
-    ok_during |= b.health.ok();
+    if (!own_loss || t - lost_at > mqtt::kLinkHoldMs) ok_after_hold |= b.health.ok();
   }
-  CHECK(!ok_during);
+  CHECK(!ok_after_hold);
+  CHECK(w.proxyText() == w.fallback());
   CHECK(w.outputs() == out0);  // nothing done to the outputs
 
   // The connection returns.
@@ -170,6 +181,46 @@ static void outage(Case c) {
   CHECK(retained && *retained == w.coreText());  // republished, retained, current
   CHECK(w.proxyText() == w.coreText());
   CHECK(w.outputs() == out0);  // no command from before or during the outage acted
+}
+
+// An outage that ends inside the hold: the binding stays Ok on the state it
+// had, and nothing is done to the outputs.
+template <class W>
+static void healed(bool broker_restart) {
+  W w;
+  typename W::B b;
+  w.observe(&b);
+  uint32_t t = 0;
+  bool ok = true;
+  std::string before;
+  auto scan = [&](uint32_t until, bool watch) {
+    for (; t <= until; t += 50) {
+      w.rig.tick(t);
+      if (b.health.attributesDue(t)) w.app().exportAttributes();
+      if (watch) ok &= b.health.ok() && w.proxyText() == before;
+    }
+  };
+  scan(2000, false);
+  w.prime();
+  scan(4000, false);
+  CHECK(b.health.ok());
+  before = w.proxyText();
+  const uint32_t out0 = w.outputs();
+
+  InMemoryMockBroker& broker = w.rig.broker();
+  if (broker_restart) {
+    broker.goDown(true);
+  } else {
+    broker.setReachable(w.rig.officeClient(), false);
+    broker.dropConnection(w.rig.officeClient());
+  }
+  scan(t + 2000, true);  // gone for 2 s: the retries at about 1 s fail, the one at about 3 s succeeds
+  broker.setReachable(w.rig.officeClient(), true);
+  broker.comeUp();
+  scan(t + 2 * mqtt::kLinkHoldMs, true);
+  CHECK(ok);  // never unhealthy, never another state
+  CHECK(w.rig.officeClient().connected());
+  CHECK(w.outputs() == out0);
 }
 
 // First connect: until the core has reported a state, /state reads the will
@@ -319,7 +370,11 @@ SCENARIO("backoff a deliberate disconnect never starts a retry sequence") {
   OUTAGE_ONE(W, name " B: appliance link drop, retained store lost", Case::B)                    \
   OUTAGE_ONE(W, name " C: controller link drop and return", Case::C)                             \
   OUTAGE_ONE(W, name " D: broker restart without persistence", Case::D)                          \
-  OUTAGE_ONE(W, name " E: broker restart with persistence", Case::E)
+  OUTAGE_ONE(W, name " E: broker restart with persistence", Case::E)                             \
+  static codeline::scenario::Registrar SCENARIO_CAT(healed_, __COUNTER__)(                      \
+      name " F: controller link drop that returns within the hold is not seen", [] { healed<W>(false); }); \
+  static codeline::scenario::Registrar SCENARIO_CAT(healed_, __COUNTER__)(                      \
+      name " G: broker restart with persistence, within the hold, is not seen", [] { healed<W>(true); });
 
 OUTAGE(TurnoutCase, "turnout")
 OUTAGE(SensorCase, "sensor ")

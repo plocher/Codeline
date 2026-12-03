@@ -43,8 +43,9 @@ static void willScenario(const char* fallback, const char* live) {
   CHECK(retainedIs(rig, "state", live));
 }
 
-// The office's own link breaks: same fallback and UnavailableEvent, while
-// the appliance's retained state is untouched; reconnecting recovers it.
+// The office's own link breaks and stays broken: the proxy keeps its last
+// state for kLinkHoldMs, then gives the same fallback and UnavailableEvent.
+// The appliance's retained state is untouched; reconnecting recovers it.
 template <class T>
 static void linkLossScenario(const char* fallback, const char* live) {
   MqttRigOf<T> rig;
@@ -54,15 +55,43 @@ static void linkLossScenario(const char* fallback, const char* live) {
   rig.tick(0);
   rig.tick(2000);  // past the sensor's default 1500 ms dropout
   rec.clear();
+  rig.broker().setReachable(rig.officeClient(), false);
   rig.broker().dropConnection(rig.officeClient());
+  rig.tick(2000 + mqtt::kLinkHoldMs - 50);
+  CHECK(rec.timeline.empty());  // held: nothing is seen above the proxy yet
+  CHECK(T::text(rig.app().state()) == live);
+  rig.tick(2000 + mqtt::kLinkHoldMs);
   CHECK(rec.timeline == std::string(fallback) + " Unavailable ");
   CHECK(retainedIs(rig, "state", live));
+  rig.broker().setReachable(rig.officeClient(), true);
   rig.app().setObserver(&b);
   rig.proxy().connect("office");
   CHECK(T::text(rig.app().state()) == live);
   CHECK(b.health.health() == Health::Unproven);  // a state alone proves nothing
   rig.app().exportAttributes();
   CHECK(b.health.ok());
+}
+
+// The office's own link breaks and returns within kLinkHoldMs: the binding
+// never sees a loss. /event is not retained, so the proxy asks for the
+// attributes itself; the hold ends when they arrive.
+template <class T>
+static void linkHealScenario(const char* live) {
+  MqttRigOf<T> rig;
+  HealthBinding<T> b;
+  rig.app().setObserver(&b);
+  rig.tick(0);
+  rig.tick(2000);
+  rig.app().exportAttributes();
+  CHECK(b.health.ok());
+  rig.broker().dropConnection(rig.officeClient());
+  bool ok = true;
+  for (uint32_t t = 2050; t <= 2000 + 2 * mqtt::kLinkHoldMs; t += 50) {  // the first retry is 1 s to 1.25 s away
+    rig.tick(t);
+    ok &= b.health.ok() && T::text(rig.app().state()) == live;
+  }
+  CHECK(ok);  // through the drop, the return, and past the end of the hold
+  CHECK(rig.officeClient().connected());
 }
 
 // Every /state frame that does not decode leaves the proxy at its fallback,
@@ -252,8 +281,11 @@ SCENARIO("sensor  has no /cmd: a frame published there changes nothing") {
 }
 
 SCENARIO("sensor  the will reports ACTIVE, then Unavailable") { willScenario<SensorTraits>("ACTIVE", "(ACTIVE)"); }
-SCENARIO("sensor  the office's own link loss reports ACTIVE, then Unavailable") {
+SCENARIO("sensor  the office's own link loss, not healed in the hold time, reports ACTIVE, then Unavailable") {
   linkLossScenario<SensorTraits>("ACTIVE", "(ACTIVE)");
+}
+SCENARIO("sensor  the office's own link loss that heals in the hold time is not seen") {
+  linkHealScenario<SensorTraits>("(ACTIVE)");
 }
 SCENARIO("sensor  a bad /state is ACTIVE") {
   badStateScenario<SensorTraits>("ACTIVE", "(ACTIVE)", {"", "OCCUPIED", "ACTIVE ACTIVE", "(ACTIVE) X", "UNAVAILABLE"});
@@ -352,8 +384,11 @@ SCENARIO("mast    a malformed /cmd is dropped whole") {
 }
 
 SCENARIO("mast    the will reports STOP, then Unavailable") { willScenario<MastTraits>("STOP", "STOP"); }
-SCENARIO("mast    the office's own link loss reports STOP, then Unavailable") {
+SCENARIO("mast    the office's own link loss, not healed in the hold time, reports STOP, then Unavailable") {
   linkLossScenario<MastTraits>("STOP", "STOP");
+}
+SCENARIO("mast    the office's own link loss that heals in the hold time is not seen") {
+  linkHealScenario<MastTraits>("STOP");
 }
 SCENARIO("mast    a bad /state is STOP") {
   badStateScenario<MastTraits>("STOP", "CLEAR", {"", "GREEN", "CLEAR LIT", "CLEAR (LIT) X", "(CLEAR)", "UNAVAILABLE"});
@@ -448,8 +483,11 @@ SCENARIO("control an IMPORT frame that does not decode is rejected whole with no
 SCENARIO("control the will reports no levers (count 0), then Unavailable") {
   willScenario<ControlTraits>("-", "(SW1)");
 }
-SCENARIO("control the office's own link loss reports no levers, then Unavailable") {
+SCENARIO("control the office's own link loss, not healed in the hold time, reports no levers, then Unavailable") {
   linkLossScenario<ControlTraits>("-", "(SW1)");
+}
+SCENARIO("control the office's own link loss that heals in the hold time is not seen") {
+  linkHealScenario<ControlTraits>("(SW1)");
 }
 SCENARIO("control a bad /state proves no lever") {
   badStateScenario<ControlTraits>("-", "(SW1)", {"", "SW2", "(SW1) SW1", "SW1 (SW3)", "SW01", "LAMP1", "UNAVAILABLE"});
@@ -507,16 +545,20 @@ SCENARIO("lamp    the will of a lit lamp reports not lit, then Unavailable; the 
   CHECK(retainedIs(rig, "state", "ON"));
 }
 
-SCENARIO("lamp    the office's own link loss reports not lit, then Unavailable; the retained ON is found again") {
+SCENARIO("lamp    the office's own link loss, not healed in the hold time, reports not lit, then Unavailable; the retained ON is found again") {
   MqttRigOf<LampTraits> rig;
   StateRecorder<LampTraits> rec;
   rig.app().setObserver(&rec);
   rig.tick(0);
   rig.app().setOn(true);
   rec.clear();
+  rig.broker().setReachable(rig.officeClient(), false);
   rig.broker().dropConnection(rig.officeClient());
+  CHECK(rec.timeline.empty());  // held
+  rig.tick(mqtt::kLinkHoldMs);
   CHECK(rec.timeline == "(ON) Unavailable ");
   CHECK(retainedIs(rig, "state", "ON"));
+  rig.broker().setReachable(rig.officeClient(), true);
   rig.proxy().connect("office");
   CHECK(rig.app().state() == true);
 }

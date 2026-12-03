@@ -29,6 +29,8 @@ inline constexpr uint32_t kReconnectInitialMs = 1000;
 inline constexpr uint32_t kReconnectFactor = 2;
 inline constexpr uint32_t kReconnectMaxMs = 16000;
 inline constexpr uint32_t kReconnectSkewPermille = 250;
+// How long a proxy keeps its last state after its own link breaks (mqtt.json reconnect.hold_ms).
+inline constexpr uint32_t kLinkHoldMs = 10000;
 
 // {channel}/all: "[<kGroupPrefix> <slug>] <COMMAND>", answered after 0..jitter ms.
 inline constexpr const char* kGroupPrefix = "GROUP";

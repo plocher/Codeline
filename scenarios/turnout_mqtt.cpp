@@ -85,17 +85,36 @@ SCENARIO("mqtt    a retained /cmd, /maint or broadcast from a foreign publisher 
   CHECK(rig.driver().driveCount() == 1);
 }
 
-SCENARIO("mqtt    the proxy losing its own link goes unproven, then recovers from retained state") {
+SCENARIO("mqtt    the proxy's own link loss, not healed in the hold time, goes unproven, then recovers from retained state") {
+  MqttRig rig;
+  Recorder rec;
+  rig.turnout().setObserver(&rec);
+  rig.tick(0);
+  rec.clear();
+  rig.broker().setReachable(rig.officeClient(), false);
+  rig.broker().dropConnection(rig.officeClient());
+  rig.tick(mqtt::kLinkHoldMs - 50);
+  CHECK(rec.timeline.empty());  // held: the last state stands
+  CHECK(rig.turnout().state() == TurnoutState::Normal);
+  rig.tick(mqtt::kLinkHoldMs);
+  CHECK(rec.timeline == "UNKNOWN Unavailable ");
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
+  CHECK(retainedIs(rig, "state", "NORMAL (REVERSE)"));  // the appliance is fine
+  rig.broker().setReachable(rig.officeClient(), true);
+  rig.proxy().connect("office");
+  CHECK(rig.turnout().state() == TurnoutState::Normal);
+}
+
+SCENARIO("mqtt    the proxy's own link loss that heals in the hold time raises no Unavailable") {
   MqttRig rig;
   Recorder rec;
   rig.turnout().setObserver(&rec);
   rig.tick(0);
   rec.clear();
   rig.broker().dropConnection(rig.officeClient());
-  CHECK(rec.timeline == "UNKNOWN Unavailable ");
-  CHECK(rig.turnout().state() == TurnoutState::Unknown);
-  CHECK(retainedIs(rig, "state", "NORMAL (REVERSE)"));  // the appliance is fine
-  rig.proxy().connect("office");
+  for (uint32_t t = 50; t <= 2 * mqtt::kLinkHoldMs; t += 50) rig.tick(t);
+  CHECK(rec.count(EventKind::Unavailable) == 0);
+  CHECK(rec.count(EventKind::Attributes) == 1);  // the proxy asked, to prove what /event may have missed
   CHECK(rig.turnout().state() == TurnoutState::Normal);
 }
 

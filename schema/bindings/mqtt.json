@@ -18,7 +18,9 @@
     "initial_ms": 1000,
     "factor": 2,
     "max_ms": 16000,
-    "skew_permille": 250
+    "skew_permille": 250,
+    "hold_ms": 10000,
+    "$comment_hold": "Owner ruling 2026-12-03: when a proxy's own link to the broker breaks, it keeps its last state for hold_ms while it reconnects. If a /state frame arrives in that time, observers see no loss. If not, it falls back and raises UnavailableEvent as before. The value is a first guess (it covers the retries at 1, 3 and 7 s); how long a broker takes to restart is not measured yet, and tens of seconds would also be acceptable."
   },
   "broadcast": {
     "group_prefix": "GROUP",

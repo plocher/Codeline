@@ -76,4 +76,36 @@ private:
   bool pending_ = false;
 };
 
+// The hold after a proxy's own link to the broker breaks. The proxy keeps its
+// last state for kLinkHoldMs while it reconnects, so a drop that heals is not
+// seen above it. /event is not retained, so an OFFLINE or FAULT may have been
+// missed: when the retained /state arrives the proxy asks for the attributes,
+// and the AttributesEvent that answers ends the hold. If that has not
+// happened in time the proxy falls back and raises UnavailableEvent, so the
+// outcome is settled within kLinkHoldMs either way. Until then what the proxy
+// reports is stale by up to kLinkHoldMs, as the input image of a C/MRI node
+// is while its poll is retried.
+class LinkHold {
+public:
+  void tick(uint32_t now_ms) { clock_.advanceTo(now_ms); }
+  void start() {
+    if (holding_) return;  // a second loss does not extend the first
+    holding_ = true;
+    timer_ = 0;
+  }
+  void end() { holding_ = false; }
+  bool holding() const { return holding_; }
+  // True once, when the hold ran out unanswered.
+  bool expired() {
+    if (!holding_ || timer_ < kLinkHoldMs) return false;
+    holding_ = false;
+    return true;
+  }
+
+private:
+  TickClock clock_;
+  ElapsedMillis timer_{clock_};  // read only while holding_
+  bool holding_ = false;
+};
+
 }  // namespace codeline::mqtt

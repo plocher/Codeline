@@ -147,16 +147,17 @@ SCENARIO("mqtt    an OFFLINE missed while the controller's link was down is foun
   scan(rig, b, 0);
   CHECK(b.health.ok());
   rig.broker().dropConnection(rig.officeClient());
-  CHECK(b.health.health() == Health::Unavailable);
+  CHECK(b.health.ok());  // held: the drop is not seen yet (LinkHold)
 
   // A maintainer takes the appliance OFFLINE; its /event OFFLINE is not retained.
   InMemoryMockBroker::Client maintainer(rig.broker());
   maintainer.connect("maintainer", nullptr);
   maintainer.publish(rig.topic("maint"), "OFFLINE", false);
 
-  rig.proxy().connect("office");  // the retained /state alone would look fine
+  // The link returns within the hold. The retained /state alone would look
+  // fine, so the proxy asks for the attributes, and they show OFFLINE.
+  rig.proxy().connect("office");
   CHECK(rig.turnout().state() == TurnoutState::Normal);
-  CHECK(b.health.health() == Health::Unproven);
   scan(rig, b, 10);
   CHECK(b.health.health() == Health::Offline);
 }

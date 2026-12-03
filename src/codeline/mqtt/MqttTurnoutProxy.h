@@ -5,8 +5,9 @@
 // state() is the last /state frame that decoded cleanly. It falls to
 // UNKNOWN when:
 //   - the appliance's will replaces /state (also raises UnavailableEvent),
-//   - the proxy's own link to the broker breaks (also raises UnavailableEvent;
-//     connect() again recovers from the retained /state),
+//   - the proxy's own link to the broker breaks and no /state frame arrives
+//     within kLinkHoldMs (also raises UnavailableEvent). A link that returns
+//     in that time, with the retained /state, is not seen above the proxy,
 //   - a /state frame is empty or malformed (also raises
 //     UnavailableEvent, so health is unproven until attributes prove it).
 // A retained /event frame is stale (/event is never retained) and dropped.
@@ -53,8 +54,10 @@ public:
       return;
     }
     backoff_.connected();
-    client_.subscribe(state_.view(), this);  // the retained state arrives now
+    // /event first: after a held link loss the retained /state makes the proxy
+    // ask for attributes, and the answer must find its subscription.
     client_.subscribe(event_.view(), this);
+    client_.subscribe(state_.view(), this);  // the retained state arrives now
   }
 
   // ---- ITurnout ----
@@ -66,7 +69,9 @@ public:
   // link loss, on the ReconnectBackoff schedule.
   void tick(uint32_t now_ms) override {
     backoff_.tick(now_ms);
+    hold_.tick(now_ms);
     if (backoff_.due()) connect(id_.view());
+    if (hold_.expired()) becomeUnavailable();
   }
 
   // ---- IMaintenance ----
@@ -126,6 +131,7 @@ private:
   Topic cmd_, state_, maint_, event_, will_;
   Topic id_;                    // client id, for reconnecting
   ReconnectBackoff backoff_;    // this proxy's own broker connection
+  LinkHold hold_;               // after that connection breaks
 
   void send(const Frame& f) {
     if (f.ok()) client_.publish(maint_.view(), f.view(), kTopicMaintRetained);
@@ -141,17 +147,20 @@ private:
       if (retained && !kTopicEventRetained) return;
       ApplianceEvent ev;
       AttrMap map;
-      if (decodeEvent(payload, kTurnoutAttributeTable, kTurnoutEvents, ev, map) && observer_) observer_->onEvent(ev);
+      if (!decodeEvent(payload, kTurnoutAttributeTable, kTurnoutEvents, ev, map)) return;
+      if (ev.kind == EventKind::Attributes) hold_.end();
+      if (observer_) observer_->onEvent(ev);
     }
   }
 
   void onConnectionLost() override {
     backoff_.setKey(id_.view());
     backoff_.lost();
-    becomeUnavailable();
+    hold_.start();  // keep the last state while reconnecting (LinkHold)
   }
 
   void becomeUnavailable() {
+    hold_.end();
     report(TurnoutState::Unknown);
     if (observer_) observer_->onEvent(ApplianceEvent::of(EventKind::Unavailable));
   }
@@ -159,8 +168,12 @@ private:
   // A frame that does not decode proves nothing about the points.
   void onState(std::string_view payload) {
     TurnoutState s = TurnoutState::Unknown;
-    if (decodeState(payload, s)) report(s);
-    else becomeUnavailable();
+    if (!decodeState(payload, s)) {
+      becomeUnavailable();
+      return;
+    }
+    report(s);
+    if (hold_.holding()) sendVerb(MaintenanceCommand::ExportAttributes);  // prove what /event may have missed
   }
 
   // Every /state frame is reported, even if unchanged, so observers see the
