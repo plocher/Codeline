@@ -22,7 +22,7 @@
 // Every /event frame that arrives retained is dropped: /event is never
 // retained (MQTT.md section 4), so a retained one is stale and must not
 // prove health. Events the appliance cannot emit (a BTN<k> on a mast) are
-// dropped too. (MqttTurnoutProxy predates this base.)
+// dropped too.
 #pragma once
 
 #include <cstdint>

@@ -19,7 +19,6 @@
 // and anything retained on cmd/maint/all is dropped), and republishes the
 // current /state retained, since the broker may hold the will's UNAVAILABLE,
 // a stale state, or nothing at all.
-// (MqttTurnoutAdapter predates this base and does the same.)
 #pragma once
 
 #include <cstdint>
