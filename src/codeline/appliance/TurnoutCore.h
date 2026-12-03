@@ -119,7 +119,7 @@ namespace codeline {
 
 class TurnoutCore final : public MaintenanceCore<ITurnout, ITurnoutObserver, TurnoutSchema> {
 public:
-  TurnoutCore(ITurnoutDriver& driver, INvStore& nv) : MaintenanceCore(nv), driver_(driver) {}
+  TurnoutCore(ITurnoutDriver& driver, INvStore& nv) : MaintenanceCore(nv, driver), driver_(driver) {}
 
   // ---- Cluster:TURNOUT ---------------------------------------------------
 
@@ -161,8 +161,6 @@ private:
   bool stalled_ = false;     // the watchdog ran out on a command: a feedback fault raised for this episode
   TurnoutContacts at_command_{};  // what the feedback read when the last command went out
   bool fb_changed_ = false;       // it has read differently at some time since
-  bool responded_ = false;       // the hardware below the driver has responded at least once since power-on
-  bool silent_ = false;          // it does not respond now
   bool astray_ = false;          // a motor, no command out, and the feedback does not show the last commanded end
   bool astray_faulted_ = false;  // FEEDBACK_UNCOMMANDED raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
@@ -243,8 +241,6 @@ private:
                                              ? "turnout.motor_control is not set: the motor is not driven"
                                              : "turnout.motor_control asks for PULSED, which this turnout cannot do");
     }
-    silent_ = false;
-    updateSilence();
     shorted_ = contactsShorted(driver_.readContacts());
     if (shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
   }
@@ -252,9 +248,6 @@ private:
   bool faultConditionPresent() const override {
     return contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() || driveInvalid();
   }
-
-  void checkHealth(bool /*at_restart*/) override { updateSilence(); }  // at restart, verifyHardware() has done it
-  bool healthFaultPresent() const override { return silenceIsFault(); }
 
   // Restart step 5. POST: a TURNOUT never moves on its own (maintenance.post
   // defaults false), and no non-moving self-test is defined, so none runs.
@@ -281,9 +274,6 @@ private:
     command(alignment_ == TurnoutState::Reverse ? TurnoutCommand::Normal : TurnoutCommand::Reverse);
   }
 
-  void driveBeacon(bool on) override { driver_.setIdentifyBeacon(on); }
-  void tickDriver(uint32_t now_ms) override { driver_.tick(now_ms); }
-  bool driverHealthy() const override { return driver_.healthy(); }
 
   // ---- alignment ----
 
@@ -328,33 +318,18 @@ private:
     stalled_ = false;
     watchdog_timer_ = 0;
     // Nothing below responds: the command is sent, but there is nothing to watch.
-    if (silent_) {
+    if (silent()) {
       moving_ = false;
       endWatch();
     }
   }
 
-  // Silence that needs a person: never responded (provisioning), or hardware
-  // of this processor that stopped (a connection). A proxy that responded and
-  // then stopped is a condition.
-  bool silenceIsFault() const { return silent_ && (!responded_ || !driver_.silenceIsProxy()); }
-
-  void updateSilence() {
-    if (driver_.healthy()) {
-      responded_ = true;
-      silent_ = false;
-      return;
-    }
-    if (silent_) return;
-    silent_ = true;
-    cycle_.throws_left = 0;  // whatever was under way is no longer watched
+  // Nothing answers below the driver: whatever was under way is no longer
+  // watched. The state turns UNKNOWN by itself (blind()).
+  void onSilence() override {
+    cycle_.throws_left = 0;
     moving_ = false;
     endWatch();
-    if (!responded_) {
-      raiseFault<FaultType::ConfigError>("nothing has responded below the driver: wrong address or node id, or not connected");
-    } else if (!driver_.silenceIsProxy()) {
-      raiseFault<FaultType::HwError>("the I/O hardware stopped responding: unplugged or unpowered");
-    }
   }
 
   void endWatch() {

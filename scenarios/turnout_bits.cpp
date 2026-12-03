@@ -950,7 +950,9 @@ SCENARIO("a C/MRI node that responded and then goes off for maintenance: a condi
   rec.clear();
   rig.source().setAnswering(false);
   rig.tick(100);
-  CHECK(rec.timeline == "UNKNOWN ");
+  CHECK(rec.timeline == "Attributes UNKNOWN ");  // announced, so a maintainer and the field unit see why
+  CHECK(rec.lastValue(EventKind::Attributes, "maintenance.remote_io") == static_cast<uint32_t>(RemoteIo::NotResponding));
+  CHECK(rec.lastValue(EventKind::Attributes, "maintenance.faulted") == 0);
   // The host cannot tell what the points do while the node is silent.
   rig.driver().handThrow(Points::Reverse);
   for (uint32_t t = 200; t <= 2 * kWatchdog; t += 100) rig.tick(t);
@@ -959,7 +961,20 @@ SCENARIO("a C/MRI node that responded and then goes off for maintenance: a condi
   rig.source().setAnswering(true);
   rig.tick(2 * kWatchdog + 100);
   CHECK(rig.turnout().state() == TurnoutState::Reverse);
+  CHECK(rec.lastValue(EventKind::Attributes, "maintenance.remote_io") == static_cast<uint32_t>(RemoteIo::Ok));
   CHECK(rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("maintenance.remote_io exists only on a turnout that works through a remote node") {
+  Bench local(2, true, true, Kind::Stall, 2);
+  local.boot();
+  CHECK(local.attribute("maintenance.remote_io") == UINT32_MAX);
+  codeline::testing::CmriRig rig;
+  Recorder rec;
+  rig.turnout().setObserver(&rec);
+  rig.tick(0);
+  rig.turnout().exportAttributes();
+  CHECK(rec.lastValue(EventKind::Attributes, "maintenance.remote_io") == static_cast<uint32_t>(RemoteIo::Ok));
 }
 
 SCENARIO("a C/MRI node that has never responded is a provisioning fault: CONFIG_ERROR") {

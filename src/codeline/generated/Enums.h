@@ -44,6 +44,15 @@ struct EnumText<IdentifyMode> {
   static constexpr uint8_t count = kIdentifyModeCount;
 };
 
+enum class RemoteIo : uint8_t { Ok, NotResponding };
+inline constexpr uint8_t kRemoteIoCount = 2;
+inline constexpr const char* kRemoteIoNames[] = {"OK", "NOT_RESPONDING"};
+template <>
+struct EnumText<RemoteIo> {
+  static constexpr const char* const* names = kRemoteIoNames;
+  static constexpr uint8_t count = kRemoteIoCount;
+};
+
 enum class TurnoutCommand : uint8_t { Normal, Reverse, Unchanged };
 inline constexpr uint8_t kTurnoutCommandCount = 3;
 inline constexpr const char* kTurnoutCommandNames[] = {"NORMAL", "REVERSE", "UNCHANGED"};
@@ -136,6 +145,7 @@ inline constexpr const char* kMaintenanceIdPath = "maintenance.id";
 inline constexpr const char* kMaintenanceFaultedPath = "maintenance.faulted";
 inline constexpr const char* kMaintenanceFaultCountPath = "maintenance.fault_count";
 inline constexpr const char* kMaintenancePostPath = "maintenance.post";
+inline constexpr const char* kMaintenanceRemoteIoPath = "maintenance.remote_io";
 
 // Cluster:MAINTENANCE commands, in schema order.
 enum class MaintenanceCommand : uint8_t { Identify, ExportAttributes, ExportConfig, Offline, Online, SetAttribute, ClearAttribute, ClearFault, ImportConfig, Cycle };

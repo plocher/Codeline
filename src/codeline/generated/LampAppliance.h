@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kLampRole = "lamp";
 
 // Appliance:LAMP attributes (MAINTENANCE, ON/OFF), indexed into kLampAttributes.
-enum class LampAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, OnoffOn };
-inline constexpr uint8_t kLampAttrCount = 6;
+enum class LampAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, OnoffOn };
+inline constexpr uint8_t kLampAttrCount = 7;
 static_assert(kLampAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kLampAttributes[] = {
@@ -21,6 +21,7 @@ inline constexpr AttributeInfo kLampAttributes[] = {
     {"maintenance.faulted", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"maintenance.fault_count", AttrType::Uint, Persistence::NvState, Access::RO, true, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"maintenance.post", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 1u /* true */, 0u, 1u, nullptr},
+    {"maintenance.remote_io", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* OK */, 0u, 1u, kRemoteIoNames},
     {"onoff.on", AttrType::Bool, Persistence::Volatile, Access::RW, false, 0u /* false */, 0u, 1u, nullptr},
 };
 

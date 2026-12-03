@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kControlRole = "control";
 
 // Appliance:CONTROL attributes (MAINTENANCE, LEVER, BUTTON), indexed into kControlAttributes.
-enum class ControlAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, LeverInputs, LeverOutputs, LeverInputStyle, ButtonInputs, ButtonMode };
-inline constexpr uint8_t kControlAttrCount = 10;
+enum class ControlAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, LeverInputs, LeverOutputs, LeverInputStyle, ButtonInputs, ButtonMode };
+inline constexpr uint8_t kControlAttrCount = 11;
 static_assert(kControlAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kControlAttributes[] = {
@@ -21,6 +21,7 @@ inline constexpr AttributeInfo kControlAttributes[] = {
     {"maintenance.faulted", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"maintenance.fault_count", AttrType::Uint, Persistence::NvState, Access::RO, true, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"maintenance.post", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 1u /* true */, 0u, 1u, nullptr},
+    {"maintenance.remote_io", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* OK */, 0u, 1u, kRemoteIoNames},
     {"lever.inputs", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 1u /* 1 */, 1u, 32u, nullptr},
     {"lever.outputs", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 0u /* 0 */, 0u, 32u, nullptr},
     {"lever.input_style", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* MAINTAINED */, 0u, 3u, kInputStyleNames},

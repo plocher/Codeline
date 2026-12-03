@@ -42,7 +42,7 @@ static_assert(BitVector::kMaxCount == kBitVectorWidth, "IControl.h BitVector mus
 
 class ControlCore final : public MaintenanceCore<IControl, IControlObserver, ControlSchema> {
 public:
-  ControlCore(IControlDriver& driver, INvStore& nv) : MaintenanceCore(nv), driver_(driver) {}
+  ControlCore(IControlDriver& driver, INvStore& nv) : MaintenanceCore(nv, driver), driver_(driver) {}
 
   // ---- Cluster:LEVER -----------------------------------------------------
 
@@ -156,9 +156,6 @@ private:
     }
   }
 
-  void driveBeacon(bool on) override { driver_.setIdentifyBeacon(on); }
-  void tickDriver(uint32_t now_ms) override { driver_.tick(now_ms); }
-  bool driverHealthy() const override { return driver_.healthy(); }
 };
 
 }  // namespace codeline

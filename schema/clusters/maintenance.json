@@ -3,7 +3,8 @@
   "cluster": "MAINTENANCE",
   "prefix": "maintenance",
   "enums": {
-    "IdentifyMode": { "values": ["ON", "OFF", "PULSE"] }
+    "IdentifyMode": { "values": ["ON", "OFF", "PULSE"] },
+    "RemoteIo": { "$comment": "Whether the remote node that stands in for this appliance's hardware responds.", "values": ["OK", "NOT_RESPONDING"] }
   },
   "commands": [
     { "name": "identify",         "gate": "anytime",
@@ -33,6 +34,7 @@
     { "name": "id",          "type": "bool",   "persistence": "volatile", "access": "RO",    "default": false },
     { "name": "faulted",     "type": "bool",   "persistence": "volatile", "access": "RO",    "default": false },
     { "name": "fault_count", "type": "uint32", "persistence": "nv_state", "access": "RO",    "default": 0, "clearable": true },
-    { "name": "post",        "type": "bool",   "persistence": "nv_config", "access": "VITAL", "default": true }
+    { "name": "post",        "type": "bool",   "persistence": "nv_config", "access": "VITAL", "default": true },
+    { "name": "remote_io",   "type": "RemoteIo", "persistence": "volatile", "access": "RO",  "default": "OK" }
   ]
 }

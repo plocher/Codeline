@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kSignalmastRole = "signalmast";
 
 // Appliance:SIGNALMAST attributes (MAINTENANCE, MAST), indexed into kSignalmastAttributes.
-enum class SignalmastAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MastRulebook, MastHeads, MastFlashHz };
-inline constexpr uint8_t kSignalmastAttrCount = 8;
+enum class SignalmastAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, MastRulebook, MastHeads, MastFlashHz };
+inline constexpr uint8_t kSignalmastAttrCount = 9;
 static_assert(kSignalmastAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kSignalmastAttributes[] = {
@@ -21,6 +21,7 @@ inline constexpr AttributeInfo kSignalmastAttributes[] = {
     {"maintenance.faulted", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"maintenance.fault_count", AttrType::Uint, Persistence::NvState, Access::RO, true, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"maintenance.post", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 1u /* true */, 0u, 1u, nullptr},
+    {"maintenance.remote_io", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* OK */, 0u, 1u, kRemoteIoNames},
     {"mast.rulebook", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* SP-1990 */, 0u, 0u, kRulebookNames},
     {"mast.heads", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 1u /* 1 */, 1u, 3u, nullptr},
     {"mast.flash_hz", AttrType::Hundredths, Persistence::NvConfig, Access::RW, false, 100u /* 1.0 */, 1u, 1000u, nullptr},

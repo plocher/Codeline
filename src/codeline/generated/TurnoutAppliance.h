@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kTurnoutRole = "turnout";
 
 // Appliance:TURNOUT attributes (MAINTENANCE, TURNOUT), indexed into kTurnoutAttributes.
-enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded };
-inline constexpr uint8_t kTurnoutAttrCount = 13;
+enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded };
+inline constexpr uint8_t kTurnoutAttrCount = 14;
 static_assert(kTurnoutAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kTurnoutAttributes[] = {
@@ -21,6 +21,7 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
     {"maintenance.faulted", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"maintenance.fault_count", AttrType::Uint, Persistence::NvState, Access::RO, true, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"maintenance.post", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 0u /* false */, 0u, 1u, nullptr},
+    {"maintenance.remote_io", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* OK */, 0u, 1u, kRemoteIoNames},
     {"turnout.feedback_bits", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 0u /* 0 */, 0u, 2u, nullptr},
     {"turnout.sim_transit_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 1000u /* 1000 */, 0u, 4294967295u, nullptr},
     {"turnout.watchdog_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 30000u /* 30000 */, 0u, 4294967295u, nullptr},

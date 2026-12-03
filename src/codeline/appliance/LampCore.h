@@ -31,7 +31,7 @@ namespace codeline {
 
 class LampCore final : public MaintenanceCore<ILamp, ILampObserver, LampSchema> {
 public:
-  LampCore(ILampDriver& driver, INvStore& nv) : MaintenanceCore(nv), driver_(driver) {}
+  LampCore(ILampDriver& driver, INvStore& nv) : MaintenanceCore(nv, driver), driver_(driver) {}
 
   // ---- Cluster:ON/OFF ----------------------------------------------------
 
@@ -103,9 +103,6 @@ private:
     if (index == idx(Attr::OnoffOn)) setOn(get(Attr::OnoffOn) != 0);
   }
 
-  void driveBeacon(bool on) override { driver_.setIdentifyBeacon(on); }
-  void tickDriver(uint32_t now_ms) override { driver_.tick(now_ms); }
-  bool driverHealthy() const override { return driver_.healthy(); }
 };
 
 }  // namespace codeline

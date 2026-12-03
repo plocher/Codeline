@@ -8,6 +8,20 @@
 //   Observer   its observer type
 //   Schema     the generated <Name>Schema traits: attribute table, faults
 //
+// When nothing answers below the driver (IDriver::healthy() false; the layer
+// below has already retried and given up), what it is depends on two facts:
+//   never responded since power-on   CONFIG_ERROR: a wrong address or node
+//                                    id, or nothing connected. Provisioning.
+//   responded, then stopped:
+//     hardware of this processor     HW_ERROR: an I/O chip unplugged or
+//                                    unpowered. Someone must change a connection.
+//     a proxy (a remote node)        a condition, not a fault: a node switched
+//                                    off for maintenance. It ends by itself.
+//                                    maintenance.remote_io says NOT_RESPONDING
+//                                    while it lasts, announced on change.
+// In every case the domain half is told (onSilence(), onSilenceEnded()) and
+// reports its restrictive state meanwhile: it cannot see its hardware.
+//
 // Time advances only through tick(now_ms). The first tick() is power-on: it
 // runs RESTART BEHAVIOR, so set the observer before it. Every command that
 // arrives before power-on is dropped, and nothing reaches the driver.
@@ -22,6 +36,7 @@
 #include <cstdint>
 #include <string_view>
 
+#include "codeline/appliance/IDriver.h"
 #include "codeline/appliance/IMaintenance.h"
 #include "codeline/appliance/INvStore.h"
 #include "codeline/core/Attributes.h"
@@ -36,7 +51,7 @@ public:
   void setObserver(Observer* o) override { observer_ = o; }
 
   void tick(uint32_t now_ms) override {
-    tickDriver(now_ms);  // the driver first: what the core reads this tick is current
+    below_.tick(now_ms);  // the driver first: what the core reads this tick is current
     clock_.advanceTo(now_ms);
     if (!booted_) {
       booted_ = true;
@@ -78,7 +93,7 @@ public:
   void setAttribute(std::string_view path, SetOp op, AttrValue value) override {
     if (!accepts(MaintenanceCommand::SetAttribute)) return;
     const int i = Schema::table.indexOf(path);
-    if (i < 0 || !present(i) || !writable(Schema::attributes[i])) return;
+    if (i < 0 || !isPresent(i) || !writable(Schema::attributes[i])) return;
     uint32_t next = 0;
     if (!applyOp(Schema::attributes[i], values_[i], op, value.raw, next)) return;
     store(i, next);
@@ -88,7 +103,7 @@ public:
   void clearAttribute(std::string_view path) override {
     if (!accepts(MaintenanceCommand::ClearAttribute)) return;
     const int i = Schema::table.indexOf(path);
-    if (i < 0 || !present(i)) return;
+    if (i < 0 || !isPresent(i)) return;
     const AttributeInfo& a = Schema::attributes[i];
     // RO-but-clearable counters (fault_count) are gated like VITAL.
     const bool gate_open = a.access == Access::RW || isOffline();
@@ -101,7 +116,7 @@ public:
   // the stored NV values, and clears maintenance.faulted only if both pass.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    if (!faultConditionPresent() && !healthFaultPresent() && nvValid()) values_[kFaulted] = 0;
+    if (!faultConditionPresent() && !silenceIsFault() && nvValid()) values_[kFaulted] = 0;
   }
 
   // All-or-nothing: one entry that is unknown, not NV config, or out of range
@@ -110,7 +125,7 @@ public:
     if (!accepts(MaintenanceCommand::ImportConfig)) return;
     if (config.count == 0 || !importable(Schema::table, config)) return;  // empty: nothing to import
     for (uint8_t e = 0; e < config.count; ++e) {
-      if (!present(Schema::table.indexOf(config.entries[e].info->path))) return;  // not on this appliance
+      if (!isPresent(Schema::table.indexOf(config.entries[e].info->path))) return;  // not on this appliance
     }
     for (uint8_t e = 0; e < config.count; ++e) {
       store(Schema::table.indexOf(config.entries[e].info->path), config.entries[e].value.raw);
@@ -126,7 +141,7 @@ public:
 protected:
   using Attr = typename Schema::Attr;
 
-  explicit MaintenanceCore(INvStore& nv) : nv_(nv) {
+  MaintenanceCore(INvStore& nv, IDriver& driver) : nv_(nv), below_(driver) {
     for (uint8_t i = 0; i < Schema::attr_count; ++i) values_[i] = Schema::attributes[i].default_value;
   }
 
@@ -154,21 +169,12 @@ protected:
   virtual void startCycle(uint16_t count, uint32_t dwell_ms) = 0;
   // An attribute value changed (set, clear, import, NV reload not included).
   virtual void onStored(int /*index*/) {}
-  virtual void driveBeacon(bool on) = 0;
-  // The driver port's tick() and healthy() (every driver port has both).
-  virtual void tickDriver(uint32_t now_ms) = 0;
-  virtual bool driverHealthy() const = 0;
-  // Every tick, and at restart after verifyHardware(): what to do while the
-  // hardware below the driver does not respond. The default raises HW_ERROR
-  // once per episode.
-  virtual void checkHealth(bool at_restart) {
-    if (at_restart) unhealthy_ = false;
-    const bool bad = !driverHealthy();
-    if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
-    unhealthy_ = bad;
-  }
-  // For clearFault(): does that silence still stand as a fault?
-  virtual bool healthFaultPresent() const { return !driverHealthy(); }
+  // Nothing answers below the driver, from now on: cancel what is under way
+  // and report the restrictive state. Called once per episode, before any
+  // fault for it is raised; also at a restart that finds the hardware silent.
+  virtual void onSilence() {}
+  // It answers again: report the state as it now reads.
+  virtual void onSilenceEnded() {}
 
   // ---- for the domain half ----
 
@@ -176,6 +182,8 @@ protected:
   Observer* observer_ = nullptr;
 
   bool booted() const { return booted_; }
+  // Nothing answers below the driver now.
+  bool silent() const { return silent_; }
   bool isOffline() const { return values_[kOffline] != 0; }
   static constexpr int idx(Attr a) { return static_cast<int>(a); }
   uint32_t get(Attr a) const { return values_[idx(a)]; }
@@ -193,7 +201,7 @@ protected:
     AttrMap map;
     for (uint8_t i = 0; i < Schema::attr_count; ++i) {
       const bool config = Schema::attributes[i].persistence == Persistence::NvConfig;
-      if (present(i) && config == (kind == EventKind::Config)) map.add(&Schema::attributes[i], AttrValue{values_[i]});
+      if (isPresent(i) && config == (kind == EventKind::Config)) map.add(&Schema::attributes[i], AttrValue{values_[i]});
     }
     ApplianceEvent ev = ApplianceEvent::of(kind);
     ev.data = &map;
@@ -225,12 +233,15 @@ private:
   static constexpr int kId = static_cast<int>(Attr::MaintenanceId);
   static constexpr int kFaulted = static_cast<int>(Attr::MaintenanceFaulted);
   static constexpr int kFaultCount = static_cast<int>(Attr::MaintenanceFaultCount);
+  static constexpr int kRemoteIo = static_cast<int>(Attr::MaintenanceRemoteIo);
 
   INvStore& nv_;
+  IDriver& below_;  // the part of the driver every appliance has
   uint32_t values_[Schema::attr_count];
   bool booted_ = false;
   bool refaulting_ = false;  // restart re-verifying a fault it already had
-  bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
+  bool responded_ = false;   // something below the driver has responded at least once since power-on
+  bool silent_ = false;      // nothing responds now
   bool pulse_ = false;
   uint32_t pulse_ms_ = 0;
   ElapsedMillis identify_timer_{clock_};  // read only while pulse_
@@ -309,7 +320,7 @@ private:
       if (Schema::attributes[i].persistence == Persistence::Volatile) values_[i] = Schema::attributes[i].default_value;
     }
     pulse_ = false;
-    driveBeacon(values_[kId] != 0);
+    below_.setIdentifyBeacon(values_[kId] != 0);
     if (!config_ok) raiseFault<FaultType::ConfigError>("NV config out of range; defaults used");
     verifyHardware();
     checkHealth(true);
@@ -323,7 +334,43 @@ private:
 
   void setBeacon(bool on) {
     values_[kId] = on ? 1 : 0;
-    driveBeacon(on);
+    below_.setIdentifyBeacon(on);
+  }
+
+  // maintenance.remote_io exists only on an appliance whose driver works through a proxy.
+  bool isPresent(int i) const { return i == kRemoteIo ? below_.usesProxy() : present(i); }
+
+  // Silence that needs a person: never responded (provisioning), or hardware
+  // of this processor that stopped (a connection). A proxy that responded and
+  // then stopped is a condition.
+  bool silenceIsFault() const { return silent_ && (!responded_ || !below_.silenceIsProxy()); }
+
+  void setRemoteIo(RemoteIo v, bool announce_it) {
+    if (values_[kRemoteIo] == static_cast<uint32_t>(v)) return;
+    values_[kRemoteIo] = static_cast<uint32_t>(v);
+    if (announce_it && isPresent(kRemoteIo)) emitMap(EventKind::Attributes);
+  }
+
+  // Every tick, and at restart after verifyHardware().
+  void checkHealth(bool at_restart) {
+    if (at_restart) silent_ = false;  // found again, and raised again as already counted
+    if (below_.healthy()) {
+      responded_ = true;
+      if (!silent_) return;
+      silent_ = false;
+      setRemoteIo(RemoteIo::Ok, true);
+      onSilenceEnded();
+      return;
+    }
+    if (silent_) return;
+    silent_ = true;
+    onSilence();
+    if (!responded_) {
+      raiseFault<FaultType::ConfigError>("nothing has responded below the driver: wrong address or node id, or not connected");
+    } else if (!below_.silenceIsProxy()) {
+      raiseFault<FaultType::HwError>("the I/O hardware stopped responding: unplugged or unpowered");
+    }
+    if (below_.silenceIsProxy()) setRemoteIo(RemoteIo::NotResponding, !at_restart);
   }
 
   void updateIdentify() {

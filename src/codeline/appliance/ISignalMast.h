@@ -40,6 +40,7 @@
 //    < or >.
 #pragma once
 
+#include "codeline/appliance/IDriver.h"
 #include <cstdint>
 
 #include "codeline/appliance/IMaintenance.h"
@@ -78,8 +79,7 @@ struct IMast : public IMaintenance {
 // Provisional: the port MastCore (M2 phase 2) needs. The core owns rulebook
 // translation (mast.rulebook, mast.heads) and flash timing (mast.flash_hz);
 // the driver only shows colors and proves them.
-struct IMastDriver {
-  virtual ~IMastDriver() = default;
+struct IMastDriver : IDriver {
   // head 0 = head.A, 1 = head.B, 2 = head.C. ColorName::None = the head
   // shows nothing (no aspect, or the dark half of a flash).
   virtual void setHead(uint8_t head, ColorName color) = 0;
@@ -100,13 +100,6 @@ struct IMastDriver {
   // holds the prior confirmed state for as long as the head does not prove.
   // Read like headProven() for flashing heads (lit half only).
   virtual bool headFailed(uint8_t /*head*/) const { return false; }
-  virtual void setIdentifyBeacon(bool on) = 0;
-  // Time for what happens below the seam: a ramp, a pulse, a poll. The core
-  // calls it at the start of each of its own ticks.
-  virtual void tick(uint32_t /*now_ms*/) {}
-  // False while the hardware below cannot be reached: an expander or node that
-  // stops answering, a missing servo. The core raises HW_ERROR once per episode.
-  virtual bool healthy() const { return true; }
 };
 
 }  // namespace codeline

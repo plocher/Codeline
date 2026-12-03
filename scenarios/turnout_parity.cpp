@@ -223,7 +223,10 @@ TURNOUT_SCENARIO("EXPORT CONFIG and EXPORT ATTRIBUTES report every attribute onc
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 1000);
   rig.turnout().exportAttributes();
   const Recorder::Event* attrs = rec.last(EventKind::Attributes);
-  CHECK(attrs && attrs->data.count == 7);  // four of MAINTENANCE, turnout.motor, turnout.feedback_supplied, turnout.last_commanded
+  // Four of MAINTENANCE, turnout.motor, turnout.feedback_supplied, turnout.last_commanded; and
+  // maintenance.remote_io where the turnout works through a remote node.
+  const bool remote = rec.lastValue(EventKind::Attributes, "maintenance.remote_io") != UINT32_MAX;
+  CHECK(attrs && attrs->data.count == (remote ? 8 : 7));
   CHECK(rec.lastValue(EventKind::Attributes, "maintenance.id") == 0);
 }
 

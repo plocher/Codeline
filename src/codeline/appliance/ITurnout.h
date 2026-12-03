@@ -3,6 +3,7 @@
 // (ITurnoutDriver). See docs/bindings/Cpp.md section 3.
 #pragma once
 
+#include "codeline/appliance/IDriver.h"
 #include <cstdint>
 
 #include "codeline/appliance/IMaintenance.h"
@@ -45,8 +46,7 @@ struct TurnoutDriverInfo {
 // its machine needs: a held bit, a pulse, a servo position, a bit on a remote
 // node. NORMAL is where the points go when the core says NORMAL; the feedback
 // bits are relative to that. Polarity is applied below this port, never above.
-struct ITurnoutDriver {
-  virtual ~ITurnoutDriver() = default;
+struct ITurnoutDriver : IDriver {
   virtual void driveMotor(TurnoutCommand dir) = 0;  // Unchanged = de-energize
   // The bits the driver supplies (info().feedback); the others read false.
   virtual TurnoutContacts readContacts() const = 0;
@@ -62,17 +62,6 @@ struct ITurnoutDriver {
   // sets its output for `end`; a driver that keeps its own idea of where the
   // points are takes `end` as that idea. Not called when no end is known.
   virtual void resume(TurnoutCommand /*end*/) {}
-  virtual void setIdentifyBeacon(bool on) = 0;
-  // Time for what happens below the seam: a ramp, a pulse, a poll. The core
-  // calls it at the start of each of its own ticks.
-  virtual void tick(uint32_t /*now_ms*/) {}
-  // False while something below does not respond and its owner has given up
-  // trying: an I/O chip, a remote node, a missing servo.
-  virtual bool healthy() const { return true; }
-  // While healthy() is false: true if all that is silent is a proxy (a remote
-  // node standing in for the hardware), false if hardware of the appliance's
-  // own processor is silent. The core treats the two differently.
-  virtual bool silenceIsProxy() const { return false; }
 };
 
 }  // namespace codeline

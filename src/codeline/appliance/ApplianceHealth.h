@@ -45,6 +45,7 @@ enum class Health : uint8_t {
   Unavailable,  // the binding lost the appliance (MQTT will or own link loss)
   Offline,      // maintenance.offline
   Faulted,      // maintenance.faulted (a fault other than NON_VITAL_ERROR)
+  RemoteIo,     // maintenance.remote_io: the remote node that stands in for its hardware does not respond
 };
 
 class ApplianceHealth {
@@ -78,6 +79,8 @@ public:
         if (ev.data && ev.data->get(kMaintenanceOfflinePath, offline) && ev.data->get(kMaintenanceFaultedPath, faulted)) {
           offline_ = offline.raw != 0;
           faulted_ = faulted.raw != 0;
+          AttrValue remote_io;  // only on an appliance that works through a remote node
+          remote_silent_ = ev.data->get(kMaintenanceRemoteIoPath, remote_io) && remote_io.raw != 0;
           proven_ = true;
         }
         break;
@@ -104,6 +107,7 @@ public:
     if (!proven_) return Health::Unproven;
     if (offline_) return Health::Offline;
     if (faulted_) return Health::Faulted;
+    if (remote_silent_) return Health::RemoteIo;
     return Health::Ok;
   }
   bool ok() const { return health() == Health::Ok; }
@@ -114,6 +118,7 @@ private:
   bool reported_ = false;     // state seen since start or since the last UnavailableEvent
   bool offline_ = false;
   bool faulted_ = false;
+  bool remote_silent_ = false;
   bool asked_ = false;
   uint32_t asked_at_ms_ = 0;
 

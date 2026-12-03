@@ -78,7 +78,7 @@ static_assert(kSignalmastAttributes[static_cast<int>(SignalmastAttr::MastHeads)]
 
 class MastCore final : public MaintenanceCore<IMast, IMastObserver, SignalmastSchema> {
 public:
-  MastCore(IMastDriver& driver, INvStore& nv) : MaintenanceCore(nv), driver_(driver) {}
+  MastCore(IMastDriver& driver, INvStore& nv) : MaintenanceCore(nv, driver), driver_(driver) {}
 
   // ---- Cluster:MAST ------------------------------------------------------
 
@@ -319,9 +319,6 @@ private:
     }
   }
 
-  void driveBeacon(bool on) override { driver_.setIdentifyBeacon(on); }
-  void tickDriver(uint32_t now_ms) override { driver_.tick(now_ms); }
-  bool driverHealthy() const override { return driver_.healthy(); }
 };
 
 }  // namespace codeline

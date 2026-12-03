@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kSensorRole = "sensor";
 
 // Appliance:SENSOR attributes (MAINTENANCE, SENSOR, HOLDOFF), indexed into kSensorAttributes.
-enum class SensorAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, HoldoffMakeMs, HoldoffDropoutMs };
-inline constexpr uint8_t kSensorAttrCount = 7;
+enum class SensorAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, HoldoffMakeMs, HoldoffDropoutMs };
+inline constexpr uint8_t kSensorAttrCount = 8;
 static_assert(kSensorAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kSensorAttributes[] = {
@@ -21,6 +21,7 @@ inline constexpr AttributeInfo kSensorAttributes[] = {
     {"maintenance.faulted", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"maintenance.fault_count", AttrType::Uint, Persistence::NvState, Access::RO, true, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"maintenance.post", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 1u /* true */, 0u, 1u, nullptr},
+    {"maintenance.remote_io", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* OK */, 0u, 1u, kRemoteIoNames},
     {"holdoff.make_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 0u /* 0 */, 0u, 4294967295u, nullptr},
     {"holdoff.dropout_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 1500u /* 1500 */, 0u, 4294967295u, nullptr},
 };

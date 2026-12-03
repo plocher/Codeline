@@ -241,6 +241,7 @@ private:
       case Health::Unavailable: return "UNAVAILABLE";
       case Health::Offline: return "OFFLINE";
       case Health::Faulted: return "FAULTED";
+      case Health::RemoteIo: return "REMOTE_IO";
     }
     return "?";
   }

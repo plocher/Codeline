@@ -148,6 +148,10 @@ public:
     return ok(pins_.reverse) && ok(pins_.normal) && ok(pins_.n) && ok(pins_.r) && ok(pins_.beacon);
   }
 
+  bool usesProxy() const override {
+    return onProxy(pins_.reverse) || onProxy(pins_.normal) || onProxy(pins_.n) || onProxy(pins_.r) || onProxy(pins_.beacon);
+  }
+
   bool silenceIsProxy() const override {
     return !healthy() && proxyOrOk(pins_.reverse) && proxyOrOk(pins_.normal) && proxyOrOk(pins_.n) && proxyOrOk(pins_.r) &&
            proxyOrOk(pins_.beacon);
@@ -164,6 +168,11 @@ private:
   template <class Bit>
   static bool ok(const Bit* b) {
     return b == nullptr || b->healthy();
+  }
+
+  template <class Bit>
+  static bool onProxy(const Bit* b) {
+    return b != nullptr && b->viaProxy();
   }
 
   template <class Bit>
