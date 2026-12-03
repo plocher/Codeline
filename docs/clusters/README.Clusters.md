@@ -200,6 +200,15 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 ## `Cluster:POSITION`
 *Optional actuator cluster — servo, stepper, and linear actuators (composed onto servo turnouts, semaphore blades, train-order arms, and crossing gates; omitted on discrete two-state actuators such as Tortoise stall motors and twin-coil solenoids).*
 
+**Positions are functional, not electrical.** Every position in this cluster is a `percent`, `0.00%` to `100.00%`, carried as hundredths (the same form as Matter's `Percent100ths`).
+
+- `0.00%` and `100.00%` are the two ends of the actuator's usable travel. Turning a percentage into device units (a servo pulse width, a stepper's step count, an encoder count) is the driver's business.
+- No attribute of this cluster, and nothing on a binding, carries a device unit. Where the two ends are is a driver-private setting, or it is learned by the driver. `position.range_deg` is metadata and is never used to compute a position.
+- The same holds for `position.speed`: percent of travel per second, mapped by the driver. A driver whose step is coarser than `0.01%` rounds.
+- So a cluster user can work a servo, a stepper or a linear actuator the same way, and a maintainer sets up two things that do not depend on each other: where the ends of travel are (once per device, in the driver's units, or learned), and where each railroad state is (a preset, in percent, nudged and saved).
+- Defaults for the presets depend on what the ends mean. Where the ends are only the board's safe range (as built today), a turnout's presets default to `25%` and `75%`, so a new servo is not driven to its extremes. Where the ends have been learned for the installed linkage, the natural defaults are the ends themselves: `NORMAL` `0%` and `REVERSE` `100%`, and for a three-position semaphore the two ends and the point half way. A linkage is not linear, so such a default is a first approximation that the maintainer nudges and saves; a saved preset stands and is not computed again. Learning cannot tell which end is which state, and a learned end is set a little short of the stop it found, so that a held actuator does not push against it.
+- Not built, and what each will need: a stepper has no absolute position after power-on, so its `position.current` is `none` until the driver has homed (the built slice carries a plain number that starts at `0`). An encoder makes `position.current` a measured value, not the driver's belief, and so proves arrival and shows a jam on any board.
+
 **What is built so far** (the slice a servo turnout uses; `schema/clusters/position.json`):
 
 - The cluster is composed *by driver*: its attributes and faults exist on an appliance only where the driver has a positioning actuator. A turnout worked by bits has none of them.
@@ -220,7 +229,7 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `position.current` | `optional<percent>` (`0..10000`), volatile, `VITAL` | `none` *(unknown)* | Current normalized position (`0.00%`–`100.00%` of safe travel), reported via `AttributesEvent`. Supports direct assignment (percentage or preset name) and `INCREMENT`/`DECREMENT` nudging via `MAINTENANCE::setAttribute`. |
+| `position.current` | `optional<percent>` (`0..10000`), volatile, `VITAL` | `none` *(unknown)* | Current position (`0.00%`–`100.00%` of the actuator's usable travel; `none` where the driver does not yet know it), reported via `AttributesEvent`. Supports direct assignment (percentage or preset name) and `INCREMENT`/`DECREMENT` nudging via `MAINTENANCE::setAttribute`. |
 | `position.presets` | `map<PresetName, percent>`, NV config, `VITAL` | `{}` | Explicit saved numeric positions per railroad state (`NORMAL`/`REVERSE`, `STOP`/`APPROACH`/`CLEAR`, `UP`/`DOWN`), written explicitly from observed `position.current`. |
 | `position.motion_profile` | `MotionProfile` (`LINEAR` \| `EASE`), NV config, `VITAL` | `LINEAR` | Velocity profile during actuator travel. |
 | `position.speed` | `float32` *(pct/sec)*, NV config, `VITAL` | `25.0` | Actuator travel speed in percent per second. |
