@@ -60,8 +60,8 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 | `OVERCURRENT` | [`Cluster:POSITION`](#clusterposition) | Actuator current exceeded its configured limit. |
 | `STALL` | [`Cluster:POSITION`](#clusterposition) | Actuator jammed mechanically or failed to reach target position. |
 | `SHORTED_CONTACTS` | [`Cluster:TURNOUT`](#clusterturnout) | Both Normal and Reverse point contacts closed simultaneously. |
-| `FEEDBACK_UNCHANGED` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out and, when the watchdog time ran out, the point feedback read as it did before the command. |
-| `FEEDBACK_INCOMPLETE` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out, the point feedback changed, and the commanded end was not reached within the watchdog time. Two feedback bits only. |
+| `FEEDBACK_UNCHANGED` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out and no supplied feedback bit changed at any time within the watchdog time. |
+| `FEEDBACK_INCOMPLETE` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out, a supplied feedback bit changed (the points were seen to move), and the commanded end was not reached within the watchdog time. |
 | `VITAL_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Catch-all for uncategorized faults that prevent safe operation. |
 | `NON_VITAL_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Diagnostic fault that does not compromise safe operation (e.g., enclosure over-temperature, low auxiliary rail). |
 
@@ -295,8 +295,8 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 | Event | Payload | Behavior |
 | :--- | :--- | :--- |
 | `FaultEvent` | `type: SHORTED_CONTACTS, detail?: string` | Both Normal and Reverse point contacts closed simultaneously; `state().alignment` reports `UNKNOWN` because the contacts contradict each other. Only with `turnout.feedback_bits` = `2`. |
-| `FaultEvent` | `type: FEEDBACK_UNCHANGED, detail?: string` | The transit watchdog: `turnout.watchdog_ms` after a command, the supplied feedback reads as it did when the command went out. Once per episode. `state().alignment` reports the end a feedback bit still shows, and `UNKNOWN` if none does. |
-| `FaultEvent` | `type: FEEDBACK_INCOMPLETE, detail?: string` | The transit watchdog, with `turnout.feedback_bits` = `2`: the feedback changed after a command and the commanded end was not reached within `turnout.watchdog_ms`. Once per episode. `state().alignment` reports `UNKNOWN` unless a bit still shows an end. |
+| `FaultEvent` | `type: FEEDBACK_UNCHANGED, detail?: string` | The transit watchdog: no supplied feedback bit changed at any time in the `turnout.watchdog_ms` after a command. Once per episode. `state().alignment` reports the end a feedback bit still shows, and `UNKNOWN` if none does. |
+| `FaultEvent` | `type: FEEDBACK_INCOMPLETE, detail?: string` | The transit watchdog: a supplied feedback bit changed after a command and the commanded end was not reached within `turnout.watchdog_ms`, also if the points came back to where they started. Once per episode. `state().alignment` reports `UNKNOWN` unless a bit still shows an end. |
 
 ### ATTRIBUTES
 
@@ -345,8 +345,10 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 **Transit watchdog.** A machine that moves the points also moves its feedback, and a crew cannot move a motor-driven machine by hand. So with `feedback_bits` `1` or `2`, a command that the supplied feedback does not follow within `watchdog_ms` has only equipment causes: not connected, no power, jammed, burned out. The appliance raises one fault, once, named for what the feedback showed:
 
-- `FEEDBACK_UNCHANGED`: the feedback reads as it did when the command went out. The points did not move, or the bit that should have changed is not connected.
-- `FEEDBACK_INCOMPLETE`: the feedback changed and the commanded end was not reached. The points left one end and did not arrive at the other. This needs two bits: with one bit, leaving the real contact is arrival at the faked end, so only `FEEDBACK_UNCHANGED` can be seen.
+- `FEEDBACK_UNCHANGED`: no supplied bit changed at any time since the command went out. The points did not move, or the bit that should have changed is not connected.
+- `FEEDBACK_INCOMPLETE`: a supplied bit changed, so the points were seen to move, and the commanded end was not reached. This includes points that left their end and came back to it: the movement does not stop the watchdog, and when the time runs out the command is known not to have worked. With one bit this is rare, because leaving the real contact is arrival at the faked end.
+
+Reaching the commanded end ends the episode at that moment. If the points then leave that end (backlash, a motor that bounces, ballast in a contact), no command is out: that is a new matter, handled as in the next paragraph.
 
 The state then reports the end a feedback bit still shows, and `UNKNOWN` if none does. Arrival or a new command ends the episode; `maintenance.faulted` stays set until a maintainer clears it. With `0` bits there is nothing to watch.
 

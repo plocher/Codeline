@@ -302,15 +302,46 @@ SCENARIO("a feedback bit that never follows raises FEEDBACK_INCOMPLETE although 
 SCENARIO("a machine that never leaves its end keeps reporting that end, with FEEDBACK_UNCHANGED") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
+  b.machine->forceContacts(true, false);  // a dead machine: the Normal contact stays closed
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, kWatchdog, 100);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUnchanged);
+  CHECK(b.state() == TurnoutState::Normal);  // a contact that speaks wins: NORMAL is proven
+  b.run(kWatchdog, 2 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Normal);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+}
+
+SCENARIO("points that leave their end and come back to it: the command did not work, FEEDBACK_INCOMPLETE") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
   b.machine->jam(true);
   b.core->setAlignment(TurnoutCommand::Reverse);
   b.tick(10);
-  b.machine->handThrow(Points::Normal);  // the points never left: the Normal contact stays closed
-  b.run(10, kWatchdog + 10, 100);
-  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUnchanged);
-  CHECK(b.state() == TurnoutState::Normal);  // a contact that speaks wins: NORMAL is proven
-  b.run(kWatchdog + 10, 2 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::InTransit);  // the Normal contact opened: the points were seen to move
+  b.machine->handThrow(Points::Normal);         // and they came back
+  b.tick(20);
+  CHECK(b.state() == TurnoutState::Normal);  // the state says what the contacts say
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // the watchdog still runs: the command is not done
+  b.run(20, kWatchdog + 20, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 1);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackIncomplete);  // not UNCHANGED: it did change
   CHECK(b.state() == TurnoutState::Normal);
+}
+
+SCENARIO("arrival ends the command's episode: points that then leave the end are a new matter, with no fault") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  CHECK(b.state() == TurnoutState::Reverse);  // the command is done, and its watchdog with it
+  b.machine->forceContacts(false, false);     // the Reverse contact opens again (bounce, backlash, ballast)
+  b.rec.clear();
+  b.tick(2 * kTravel + 10);
+  CHECK(b.state() == TurnoutState::InTransit);
+  b.run(2 * kTravel + 10, 2 * kTravel + 10 + kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Unknown);
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // no command was out: the appliance reports and does not judge
 }
 
 SCENARIO("at start, with neither contact closed and no command out, the state is UNKNOWN") {
@@ -328,11 +359,9 @@ SCENARIO("at start, with neither contact closed and no command out, the state is
 SCENARIO("1 bit: the watchdog watches the supplied bit, also when the faked end is commanded") {
   Bench b(1, true, false, Kind::Stall, 1);
   b.boot();
-  b.machine->jam(true);
+  b.machine->forceContacts(true, false);  // a dead machine: the Normal bit stays asserted
   b.core->setAlignment(TurnoutCommand::Reverse);
   b.tick(10);
-  CHECK(b.state() == TurnoutState::InTransit);
-  b.machine->handThrow(Points::Normal);  // the points never left: the Normal bit stays asserted
   b.run(10, kWatchdog - 100, 100);
   CHECK(b.state() == TurnoutState::Normal);
   CHECK(b.rec.count(EventKind::Fault) == 0);

@@ -49,9 +49,13 @@
 // monitored switch). If no end is reached in time the state goes from
 // IN_TRANSIT to UNKNOWN. After a command, a target not reached in time also
 // raises a fault, once per episode, named for what the feedback showed:
-//   FEEDBACK_UNCHANGED   the feedback reads as it did when the command went out
-//   FEEDBACK_INCOMPLETE  2 bits only: the feedback changed, and the target
-//                        end was not reached
+//   FEEDBACK_UNCHANGED   no supplied bit changed at any time since the
+//                        command went out
+//   FEEDBACK_INCOMPLETE  a supplied bit changed (the points were seen to
+//                        move), and the commanded end was not reached, also
+//                        if the points came back to where they started
+// Reaching the commanded end ends the episode at that moment. Points that
+// leave it afterwards are a new matter, with no command out.
 // A machine that moves the points also moves its feedback, so both have only
 // equipment causes (not connected, no power, jammed, burned out): someone
 // must change a connection, which is what makes a fault. Points that leave an
@@ -219,6 +223,7 @@ private:
   bool watching_ = false;    // the watchdog is timing that belief
   bool stalled_ = false;     // the watchdog ran out on a command: a feedback fault raised for this episode
   TurnoutContacts at_command_{};  // what the feedback read when the last command went out
+  bool fb_changed_ = false;       // it has read differently at some time since
   bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   bool refaulting_ = false;  // restart re-verifying a fault it already had
@@ -397,6 +402,7 @@ private:
     target_ = cmd;
     moving_ = true;
     at_command_ = driver_.readContacts();
+    fb_changed_ = false;
     // Emulated contacts take sim_transit_ms only if the points must move.
     emulated_ = cmd;
     emulating_ = alignment_ != toState(cmd);
@@ -488,6 +494,8 @@ private:
       watchdog_timer_ = 0;
     }
 
+    if (moving_ && (c.normal != at_command_.normal || c.reverse != at_command_.reverse)) fb_changed_ = true;
+
     bool stall = false;
     if (moving_ && at_end && end == toState(target_)) {
       moving_ = false;  // arrival ends the episode
@@ -506,9 +514,8 @@ private:
     shorted_ = shorted;
     if (stall) {
       stalled_ = true;
-      const bool changed = c.normal != at_command_.normal || c.reverse != at_command_.reverse;
-      if (feedbackBits() == 2 && changed)
-        raiseFault<FaultType::FeedbackIncomplete>("the points left one end and did not reach the other in time");
+      if (fb_changed_)
+        raiseFault<FaultType::FeedbackIncomplete>("the feedback changed, and the commanded end was not reached in time");
       else
         raiseFault<FaultType::FeedbackUnchanged>("no feedback bit changed after the command in time");
     }
