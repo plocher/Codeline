@@ -636,7 +636,7 @@ SCENARIO("two outputs: points found at the other end at start are reported, not 
   CHECK(b.attribute("maintenance.faulted") == 0);
 }
 
-SCENARIO("an expander that restarts loses its outputs: one held output is set again when it answers") {
+SCENARIO("an expander that restarts loses its outputs: the owner of the pins puts its image back when it answers") {
   Bench b(1, true, true, Kind::Stall, 2);
   b.boot();
   b.core->setAlignment(TurnoutCommand::Reverse);
@@ -645,13 +645,14 @@ SCENARIO("an expander that restarts loses its outputs: one held output is set ag
   b.bank.wire(kRev).write(false);  // the chip came up with its outputs at their power-on level
   b.run(2 * kTravel, 2 * kTravel + 100);
   CHECK(!b.drivesReverse());
-  b.bank.setAnswering(true);
+  b.bank.setAnswering(true);  // as a C/MRI host does with every frame, and chip code does on recovery
   b.tick(2 * kTravel + 110);
-  CHECK(b.drivesReverse());            // set again for the remembered end
-  CHECK(b.driver->driveCount() == 1);  // only the one command, long ago
+  CHECK(b.drivesReverse());
+  CHECK(b.driver->driveCount() == 1);  // the appliance took no part: only the one command, long ago
   b.run(2 * kTravel + 110, 4 * kTravel + 200);
   CHECK(b.machine->points() == Points::Reverse);
   CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
 }
 
 SCENARIO("a command to hardware that cannot be reached is dropped, and is not remembered") {
@@ -874,41 +875,38 @@ SCENARIO("motor_control exists where there is an output, pulse where the driver 
 
 // ---- a source that stops answering ------------------------------------------
 
-SCENARIO("an expander that stops answering raises HW_ERROR once, and the state is UNKNOWN") {
+// Hardware that cannot be reached is a condition, not a fault: it needs no
+// provisioning or connection change, and it ends by itself.
+
+SCENARIO("an expander that stops answering: the state is UNKNOWN while it lasts, with no fault, and it ends by itself") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.bank.setAnswering(false);
   b.tick(100);
-  CHECK(b.rec.timeline == "Fault UNKNOWN ");
-  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::HwError);
-  b.run(100, 1000, 100);
-  CHECK(b.rec.count(EventKind::Fault) == 1);  // once per episode
+  CHECK(b.rec.timeline == "UNKNOWN ");
   b.machine->handThrow(Points::Reverse);
-  b.tick(1100);
+  b.run(100, 2 * kWatchdog, 100);
   CHECK(b.state() == TurnoutState::Unknown);  // a stale contact proves nothing
-  b.core->offline();
-  b.core->clearFault();
-  CHECK(b.attribute("maintenance.faulted") == 1);  // still not answering
-  b.bank.setAnswering(true);
-  b.tick(1200);
-  CHECK(b.state() == TurnoutState::Reverse);
-  b.core->clearFault();
+  CHECK(b.rec.count(EventKind::Fault) == 0);
   CHECK(b.attribute("maintenance.faulted") == 0);
-  b.rec.clear();
-  b.bank.setAnswering(false);
-  b.tick(1300);
-  CHECK(b.rec.count(EventKind::Fault) == 1);  // a new episode
+  b.bank.setAnswering(true);
+  b.tick(2 * kWatchdog + 100);
+  CHECK(b.state() == TurnoutState::Reverse);  // nothing to clear: it reports again
+  CHECK(b.attribute("maintenance.faulted") == 0);
 }
 
-SCENARIO("an expander that is not answering at power-on is found at once") {
+SCENARIO("an expander that is not answering at power-on: UNKNOWN, and reported as soon as it answers") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.bank.setAnswering(false);
   b.tick(0);
-  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::HwError);
-  CHECK(b.attribute("maintenance.faulted") == 1);
+  CHECK(b.state() == TurnoutState::Unknown);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.bank.setAnswering(true);
+  b.tick(100);
+  CHECK(b.state() == TurnoutState::Normal);
 }
 
-SCENARIO("a C/MRI node that stops answering makes its turnout unhealthy") {
+SCENARIO("a C/MRI node off for maintenance: UNKNOWN meanwhile, no fault, and nothing to clear when it returns") {
   codeline::testing::CmriRig rig;
   Recorder rec;
   rig.turnout().setObserver(&rec);
@@ -916,12 +914,15 @@ SCENARIO("a C/MRI node that stops answering makes its turnout unhealthy") {
   rec.clear();
   rig.source().setAnswering(false);
   rig.tick(100);
-  CHECK(rec.count(EventKind::Fault) == 1);
-  CHECK(rec.last(EventKind::Fault)->fault == FaultType::HwError);
+  CHECK(rec.count(EventKind::Fault) == 0);
   // The host cannot tell what the points do while the node is silent.
   rig.driver().handThrow(Points::Reverse);
   rig.tick(200);
   CHECK(rig.turnout().state() == TurnoutState::Unknown);
+  rig.source().setAnswering(true);
+  rig.tick(300);
+  CHECK(rig.turnout().state() == TurnoutState::Reverse);
+  CHECK(rec.count(EventKind::Fault) == 0);
 }
 
 // ---- the same driver on a C/MRI node ------------------------------------------

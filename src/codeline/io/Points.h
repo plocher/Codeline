@@ -27,7 +27,11 @@ struct IBitIn {
 struct IBitOut {
   virtual ~IBitOut() = default;
   virtual void write(bool asserted) = 0;
-  // False while the thing the bit is on cannot be reached. A write is then lost.
+  // False while the thing the bit is on cannot be reached. A write then goes
+  // to the owner's image of its outputs and reaches the pin when the thing
+  // answers again: whoever owns the pins restores them (a C/MRI host sends
+  // its whole output image in every frame; chip code writes its image back
+  // when the chip returns).
   virtual bool healthy() const { return true; }
 };
 
@@ -42,22 +46,43 @@ public:
   void setLevel(size_t i, bool high) {
     if (i < kMaxBits) level_[i] = high;
   }
-  // Whether the chip or node that owns these wires answers its bus.
+  // Whether the chip or node that owns these wires answers its bus. When it
+  // answers again, every output its owner has written is put on its wire.
   bool answering() const { return answering_; }
-  void setAnswering(bool on) { answering_ = on; }
+  void setAnswering(bool on) {
+    if (on && !answering_) {
+      for (size_t i = 0; i < kMaxBits; ++i) {
+        if (written_[i]) level_[i] = image_[i];
+      }
+    }
+    answering_ = on;
+  }
+
+  // The owner writes an output. It is kept in the owner's image, and is on
+  // the wire only while the chip or node answers.
+  void writeOutput(size_t i, bool high) {
+    if (i >= kMaxBits) return;
+    written_[i] = true;
+    image_[i] = high;
+    if (answering_) level_[i] = high;
+  }
 
   BitImage() {
     for (bool& l : level_) l = true;
+    for (bool& l : image_) l = true;
+    for (bool& w : written_) w = false;
   }
 
 private:
-  bool level_[kMaxBits];
+  bool level_[kMaxBits];    // the wires
+  bool image_[kMaxBits];    // the owner's image of its outputs
+  bool written_[kMaxBits];  // which of them the owner has ever written
   bool answering_ = true;
 };
 
 // One wire of a BitImage, as a handle. A NEAR handle goes through the chip or
-// node: it is unhealthy, reads stale and loses writes while that does not
-// answer. A FAR handle is the wire itself, for whatever is connected to the
+// node: while that does not answer it is unhealthy, reads stale, and its
+// writes wait in the owner's image until it answers again. A FAR handle is the wire itself, for whatever is connected to the
 // other end (a simulated machine, a scenario).
 class WireBit final : public IBitIn, public IBitOut {
 public:
@@ -79,8 +104,9 @@ public:
 
   void write(bool asserted) override {
     if (!connected()) return;
-    if (side_ == Side::Near && !image_->answering()) return;
-    image_->setLevel(index_, asserted == (sense_ == Sense::AssertedHigh));
+    const bool high = asserted == (sense_ == Sense::AssertedHigh);
+    if (side_ == Side::Near) image_->writeOutput(index_, high);
+    else image_->setLevel(index_, high);
   }
 
   bool healthy() const override { return connected() && (side_ == Side::Far || image_->answering()); }

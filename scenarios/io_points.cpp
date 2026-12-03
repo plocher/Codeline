@@ -52,7 +52,7 @@ SCENARIO("pins are independent, and A0..B7 are pins 0..15") {
 
 // ---- health -----------------------------------------------------------------------
 
-SCENARIO("a chip that stops answering: its bits are unhealthy, read stale and lose writes") {
+SCENARIO("a chip that stops answering: its bits are unhealthy and read stale; a write reaches the pin when it answers again") {
   BitBank bank;
   WireBit& out = bank.pin(0);
   WireBit& in = bank.pin(1);
@@ -64,9 +64,10 @@ SCENARIO("a chip that stops answering: its bits are unhealthy, read stale and lo
   bank.wire(1).write(false);
   CHECK(in.read());  // the last value read while the chip answered
   out.write(true);
-  CHECK(!bank.wire(0).read());  // the write never reached the pin
+  CHECK(!bank.wire(0).read());  // the write has not reached the pin
   CHECK(bank.wire(0).healthy());  // the far end is the wire itself
   bank.setAnswering(true);
+  CHECK(bank.wire(0).read());  // the owner's image is put back on the pins
   CHECK(!in.read());
   CHECK(out.healthy());
 }

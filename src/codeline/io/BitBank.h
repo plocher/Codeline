@@ -4,8 +4,9 @@
 // hardware the same handles are backed by the expander library. A pin is used
 // as an input or as an output by whoever takes its handle.
 //
-//   pin(i)    the field unit's side: through the chip (unhealthy, stale and
-//             write-losing while the chip does not answer)
+//   pin(i)    the field unit's side: through the chip (unhealthy and stale
+//             while the chip does not answer; a write then waits in the
+//             image and reaches the pin when the chip answers again)
 //   wire(i)   the far end of the same wire: what is connected to the pin
 //
 // A pin has one sense on each side, set by the first request for its handle.

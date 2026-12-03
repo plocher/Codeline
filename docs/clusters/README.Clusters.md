@@ -333,7 +333,7 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 - With `0` bits, before the first command ever given.
 - When `watchdog_ms` runs out and no feedback bit is asserted.
 - When both contacts are closed (`SHORTED_CONTACTS`).
-- When the driver's hardware cannot be reached (`HW_ERROR`). A stale contact proves nothing.
+- While the driver's hardware cannot be reached. A stale contact proves nothing. This is a condition, not a fault (see below).
 - When `feedback_bits` asks for more than the driver supplies (`CONFIG_ERROR`).
 
 **Drive mode.** A coil that must be pulsed burns out when its output is held. So held drive exists only where a person wrote `CONSTANT`:
@@ -368,7 +368,14 @@ In every case the appliance reports what the feedback shows. The vital logic of 
 - **The feedback is reported as it reads.** If it does not show the remembered end, that is the "motor, no command out" case above, as at any other time: `FEEDBACK_UNCOMMANDED` after `watchdog_ms`, unless the points are back by then.
 - **Where the feedback proves nothing**, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
 - **A turnout that was never commanded** remembers nothing. Nothing is driven, and with no feedback the state is `UNKNOWN`.
-- **The same is done when the driver's hardware becomes reachable again** after an outage, because an expander or node that restarted has lost its outputs. While the hardware cannot be reached, commands are dropped, so nothing is remembered that was never sent.
+**Hardware that cannot be reached is a condition, not a fault.** A C/MRI node switched off for maintenance, or a chip that stops answering, needs no provisioning or connection change, and it ends by itself. So a turnout raises no fault for it and there is nothing to clear afterwards.
+
+- While it lasts, the state is `UNKNOWN`, and the field unit treats the switch as not proven.
+- Commands are dropped, so nothing is carried out late when the hardware returns, and nothing is remembered that was never sent.
+- Putting the outputs back when the hardware answers again is the business of whoever owns the pins, not of the appliance. A C/MRI host sends its whole output image in every frame. Chip code writes its image back when the chip returns.
+- A single failed bus transaction is not this condition. Retries belong below the driver; a bit is unhealthy only when they are used up.
+- Hardware that has never answered is a wrong declaration, not an outage. It is to be refused when the appliance is created (`CONFIG_ERROR`); until that check exists it reads as this condition.
+- What a node cannot do with its own pins is not visible here. Health means "the node answers". Only the feedback watchdog notices an output that does nothing.
 
 **What this assumes of the board.** Between power-on and the appliance's first output write, the machine is not driven. That is the board designer's part: see [Building Appliances](../BuildingAppliances.md). Where a board lets a one-output held machine run toward NORMAL in that time, the appliance drives it back to the remembered end. With remote I/O the same holds for the node, and the host must send no output frame before the appliances have written their outputs.
 

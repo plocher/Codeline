@@ -77,10 +77,14 @@
 //     "motor, no command out" case above, as at any other time.
 //   - The remembered end stands in for the faked bits (0 bits: both; 1 bit:
 //     the faked end).
-//   - The same is done when the driver's hardware becomes reachable again
-//     after an outage (a node that restarted has lost its outputs). While it
-//     is unreachable, commands are dropped: nothing is remembered that was
-//     never sent.
+//
+// Hardware that cannot be reached (driver.healthy() false: a node switched
+// off for maintenance, a chip that stopped answering after the retries below
+// the driver) is a condition, not a fault. Nothing needs a provisioning or
+// connection change, and it ends by itself. While it lasts the state is
+// UNKNOWN and commands are dropped, so nothing is carried out late and
+// nothing is remembered that was never sent. Restoring the outputs when the
+// hardware answers again is the business of whoever owns the pins.
 // This relies on the board: between power-on and the first output write the
 // machine must not be driven (docs/BuildingAppliances.md). Where a board
 // lets a one-output machine run toward NORMAL meanwhile, it is driven back.
@@ -135,7 +139,6 @@ public:
       return;
     }
     updateIdentify();
-    updateHealth();
     updateAlignment();
     updateCycle();
   }
@@ -192,8 +195,8 @@ public:
   // Clears maintenance.faulted only if the fault condition is resolved.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || !driver_.healthy() ||
-                           asksTooMuch() || driveInvalid();
+    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() ||
+                           driveInvalid();
     if (!condition && nvValid()) set(TurnoutAttr::MaintenanceFaulted, 0);
   }
 
@@ -254,7 +257,6 @@ private:
   bool fb_changed_ = false;       // it has read differently at some time since
   bool astray_ = false;          // a motor, no command out, and the feedback does not show the last commanded end
   bool astray_faulted_ = false;  // FEEDBACK_UNCOMMANDED raised for this episode
-  bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   bool refaulting_ = false;  // restart re-verifying a fault it already had
   bool pulse_ = false;
@@ -407,8 +409,6 @@ private:
                                              ? "turnout.motor_control is not set: the motor is not driven"
                                              : "turnout.motor_control asks for PULSED, which this turnout cannot do");
     }
-    unhealthy_ = false;
-    updateHealth();
     const TurnoutContacts c = driver_.readContacts();
     shorted_ = contactsShorted(c);
     if (shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
@@ -614,15 +614,6 @@ private:
       astray_faulted_ = true;  // the timer is read no more: it may wrap
       raiseFault<FaultType::FeedbackUncommanded>("with no command out, the feedback does not show the last commanded end");
     }
-  }
-
-  // The hardware below the driver cannot be reached: HW_ERROR, once per episode.
-  void updateHealth() {
-    const bool bad = !driver_.healthy();
-    if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
-    // Reachable again: whatever it is on may have restarted and lost its outputs.
-    if (!bad && unhealthy_ && lastCommanded() != TurnoutCommand::Unchanged && canDrive()) driver_.resume(lastCommanded());
-    unhealthy_ = bad;
   }
 
   void updateCycle() {
