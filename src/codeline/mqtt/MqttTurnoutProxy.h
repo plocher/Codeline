@@ -3,7 +3,7 @@
 // whose state and events come from {appliance}/state and /event.
 //
 // state() is the last /state frame that decoded cleanly. It falls to
-// IN_TRANSIT (unproven) when:
+// UNKNOWN when:
 //   - the appliance's will replaces /state (also raises UnavailableEvent),
 //   - the proxy's own link to the broker breaks (also raises UnavailableEvent;
 //     connect() again recovers from the retained /state),
@@ -122,7 +122,7 @@ public:
 private:
   IMqttClient& client_;
   ITurnoutObserver* observer_ = nullptr;
-  TurnoutState state_value_ = TurnoutState::InTransit;
+  TurnoutState state_value_ = TurnoutState::Unknown;
   Topic cmd_, state_, maint_, event_, will_;
   Topic id_;                    // client id, for reconnecting
   ReconnectBackoff backoff_;    // this proxy's own broker connection
@@ -152,13 +152,13 @@ private:
   }
 
   void becomeUnavailable() {
-    report(TurnoutState::InTransit);
+    report(TurnoutState::Unknown);
     if (observer_) observer_->onEvent(ApplianceEvent::of(EventKind::Unavailable));
   }
 
   // A frame that does not decode proves nothing about the points.
   void onState(std::string_view payload) {
-    TurnoutState s = TurnoutState::InTransit;
+    TurnoutState s = TurnoutState::Unknown;
     if (decodeState(payload, s)) report(s);
     else becomeUnavailable();
   }

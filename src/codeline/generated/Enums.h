@@ -53,9 +53,9 @@ struct EnumText<TurnoutCommand> {
   static constexpr uint8_t count = kTurnoutCommandCount;
 };
 
-enum class TurnoutState : uint8_t { Normal, Reverse, InTransit };
-inline constexpr uint8_t kTurnoutStateCount = 3;
-inline constexpr const char* kTurnoutStateNames[] = {"NORMAL", "REVERSE", "IN_TRANSIT"};
+enum class TurnoutState : uint8_t { Normal, Reverse, InTransit, Unknown };
+inline constexpr uint8_t kTurnoutStateCount = 4;
+inline constexpr const char* kTurnoutStateNames[] = {"NORMAL", "REVERSE", "IN_TRANSIT", "UNKNOWN"};
 template <>
 struct EnumText<TurnoutState> {
   static constexpr const char* const* names = kTurnoutStateNames;
@@ -71,9 +71,9 @@ struct EnumText<FeedbackSupplied> {
   static constexpr uint8_t count = kFeedbackSuppliedCount;
 };
 
-enum class MotorControl : uint8_t { Constant, Pulsed };
-inline constexpr uint8_t kMotorControlCount = 2;
-inline constexpr const char* kMotorControlNames[] = {"CONSTANT", "PULSED"};
+enum class MotorControl : uint8_t { Unset, Constant, Pulsed };
+inline constexpr uint8_t kMotorControlCount = 3;
+inline constexpr const char* kMotorControlNames[] = {"UNSET", "CONSTANT", "PULSED"};
 template <>
 struct EnumText<MotorControl> {
   static constexpr const char* const* names = kMotorControlNames;

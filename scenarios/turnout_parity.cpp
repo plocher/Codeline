@@ -51,7 +51,7 @@ static void boot(TurnoutRig& rig, Recorder& rec) {
 TURNOUT_SCENARIO("startup reads the contacts without moving the points") {
   Recorder rec;
   rig.turnout().setObserver(&rec);
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);  // unproven before boot
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);  // before boot
   rig.tick(0);
   CHECK(rig.turnout().state() == TurnoutState::Normal);
   CHECK(rec.timeline == "NORMAL Config ");  // no OnlineEvent on power-on
@@ -103,13 +103,13 @@ TURNOUT_SCENARIO("a contradictory NORMAL REVERSE command is rejected at the code
   CHECK(rig.driver().motor() == TurnoutCommand::Reverse);
 }
 
-TURNOUT_SCENARIO("shorted contacts hold IN_TRANSIT and raise SHORTED_CONTACTS once") {
+TURNOUT_SCENARIO("shorted contacts report UNKNOWN and raise SHORTED_CONTACTS once") {
   Recorder rec;
   boot(rig, rec);
   rig.driver().shortContacts();
   rig.tick(10);
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);
-  CHECK(rec.timeline == "IN_TRANSIT Fault ");
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
+  CHECK(rec.timeline == "UNKNOWN Fault ");
   CHECK(rec.last(EventKind::Fault)->fault == FaultType::ShortedContacts);
   rig.tick(20);
   CHECK(rec.count(EventKind::Fault) == 1);  // edge-triggered
@@ -157,8 +157,8 @@ TURNOUT_SCENARIO("OFFLINE unlocks VITAL writes and ONLINE restarts with them") {
 
   rig.turnout().online();
   // RESTART: state, then CONFIG, then ONLINE last. With no feedback bits there are no contacts
-  // to read, so the restarted turnout is unproven until commanded.
-  CHECK(rec.timeline == "IN_TRANSIT Config Online ");
+  // to read, so the restarted turnout is UNKNOWN until commanded.
+  CHECK(rec.timeline == "UNKNOWN Config Online ");
   CHECK(rec.lastValue(EventKind::Config, "turnout.sim_transit_ms") == 400);
   rig.turnout().exportAttributes();
   CHECK(rec.lastValue(EventKind::Attributes, "maintenance.offline") == 0);
@@ -269,7 +269,7 @@ TURNOUT_SCENARIO("out-of-range NV config raises CONFIG_ERROR and boots on defaul
   rig.turnout().setObserver(&rec);
   rig.tick(0);
   // The default is no feedback bits, so nothing is proven before the first command.
-  CHECK(rec.timeline == "Fault IN_TRANSIT Config ");
+  CHECK(rec.timeline == "Fault UNKNOWN Config ");
   CHECK(rec.last(EventKind::Fault)->fault == FaultType::ConfigError);
   CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_bits") == 0);
 }
@@ -331,7 +331,7 @@ TURNOUT_SCENARIO("online() during a throw de-energizes the motor and reports wha
   CHECK(rig.driver().motor() == TurnoutCommand::Unchanged);
   rig.tick(3 * kTravelMs);
   CHECK(rig.driver().points() == Points::Between);
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);  // no contact speaks and no command is out
 }
 
 TURNOUT_SCENARIO("with no feedback bits, re-sending the command does not hold the turnout IN_TRANSIT") {
@@ -389,9 +389,9 @@ TURNOUT_SCENARIO("changing feedback_bits OFFLINE forgets what the old setting fa
                              AttrValue::number(1));
   rig.tick(kTravelMs + 10);
   // With one bit (Normal), Reverse is proven only by the core's own faked throw.
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
   rig.turnout().online();
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
 }
 
 TURNOUT_SCENARIO("IMPORT is all-or-nothing: one bad entry changes nothing and emits no CONFIG") {

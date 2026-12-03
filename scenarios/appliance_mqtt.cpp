@@ -181,7 +181,7 @@ SCENARIO("turnout a retained /event is stale and never proves health") {
   CHECK(b.health.health() == Health::Unproven);
 }
 
-SCENARIO("turnout a bad /state reports IN_TRANSIT, then Unavailable, and unproves health") {
+SCENARIO("turnout a bad /state reports UNKNOWN, then Unavailable, and unproves health") {
   MqttRig rig;
   Recorder rec;
   rig.turnout().setObserver(&rec);
@@ -190,7 +190,7 @@ SCENARIO("turnout a bad /state reports IN_TRANSIT, then Unavailable, and unprove
   rogue.connect("rogue", nullptr);
   rec.clear();
   rogue.publish(rig.topic("state"), "NORMAL REVERSE", false);
-  CHECK(rec.timeline == "IN_TRANSIT Unavailable ");
+  CHECK(rec.timeline == "UNKNOWN Unavailable ");
 }
 
 SCENARIO("turnout and sensor proxies never deliver a ButtonEvent") {

@@ -16,6 +16,11 @@
 //   two    `reverse` and `normal`, one per direction (an H-bridge, two coils).
 //
 // Drive (turnout.motor_control, set by the core through setDrive()):
+//   UNSET     the factory setting: every output is de-asserted and no command
+//             drives anything. Held drive burns out a coil that must be
+//             pulsed, so it exists only where someone wrote CONSTANT, and a
+//             mode this wiring cannot do is treated as UNSET, never replaced
+//             by another mode.
 //   CONSTANT  the output stays asserted until the next command.
 //   PULSED    the output is asserted for the pulse length (turnout.pulse:
 //             SHORT 50 ms, NORMAL 150 ms, LONG 300 ms) and then released.
@@ -63,7 +68,7 @@ public:
   void driveMotor(TurnoutCommand dir) override {
     commanded_ = dir;
     ++drive_count_;
-    if (outputs() == 0) return;
+    if (outputs() == 0 || mode_ == MotorControl::Unset) return;
     if (dir == TurnoutCommand::Unchanged) {
       release();
       return;
@@ -101,6 +106,7 @@ public:
   TurnoutDriverInfo info() const override {
     TurnoutDriverInfo i;
     i.motor = outputs() > 0;
+    i.drive = i.motor;
     i.feedback = pins_.n && pins_.r ? FeedbackSupplied::Both
                  : pins_.n          ? FeedbackSupplied::Normal
                  : pins_.r          ? FeedbackSupplied::Reverse
@@ -110,10 +116,11 @@ public:
   }
 
   void setDrive(MotorControl mode, PulseLength pulse) override {
-    if (!info().pulse) return;
+    if (outputs() == 0) return;
+    if (mode == MotorControl::Pulsed && !info().pulse) mode = MotorControl::Unset;  // cannot: drive nothing
     if (mode != mode_) {
-      // Going to PULSED, nothing stays asserted. Going to CONSTANT, the next command sets the outputs.
-      if (mode == MotorControl::Pulsed) release();
+      // Nothing stays asserted across a change of mode. The next command sets the outputs.
+      quiet();
       believed_ = TurnoutCommand::Unchanged;
     }
     mode_ = mode;
@@ -156,6 +163,13 @@ private:
     }
   }
 
+  // De-assert every output, also a single held one.
+  void quiet() {
+    pulsing_ = false;
+    pins_.reverse->write(false);
+    if (pins_.normal) pins_.normal->write(false);
+  }
+
   void startPulse() {
     pulsing_ = true;
     pulse_timer_ = 0;
@@ -176,7 +190,7 @@ private:
   BitTurnoutPins pins_;
   TickClock clock_;
   ElapsedMillis pulse_timer_{clock_};  // read only while pulsing_
-  MotorControl mode_ = MotorControl::Constant;
+  MotorControl mode_ = MotorControl::Unset;
   uint32_t pulse_ms_ = pulseMs(PulseLength::Normal);
   bool pulsing_ = false;
   TurnoutCommand believed_ = TurnoutCommand::Unchanged;  // one output, pulsed: where the last pulse sent the points

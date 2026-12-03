@@ -34,7 +34,11 @@ struct TurnoutContacts {
 struct TurnoutDriverInfo {
   bool motor = true;                                   // it can move the points
   FeedbackSupplied feedback = FeedbackSupplied::Both;  // the point feedback bits it supplies
-  bool pulse = false;                                  // it can pulse its outputs: turnout.motor_control, turnout.pulse
+  // It must be told how to drive its outputs (turnout.motor_control: CONSTANT
+  // or PULSED) and drives nothing until it is. A driver for which the question
+  // has no meaning (a servo, a simulated machine) leaves this false.
+  bool drive = false;
+  bool pulse = false;  // it can do PULSED (turnout.pulse is the length)
 };
 
 // A driver is written against NORMAL and REVERSE and turns them into whatever
@@ -47,7 +51,10 @@ struct ITurnoutDriver {
   // The bits the driver supplies (info().feedback); the others read false.
   virtual TurnoutContacts readContacts() const = 0;
   virtual TurnoutDriverInfo info() const = 0;
-  // Only for a driver whose info().pulse is true: how it drives its outputs.
+  // Only for a driver whose info().drive is true: how it drives its outputs.
+  // UNSET, or a mode it cannot do, de-asserts every output and drives nothing.
+  // A driver never substitutes one mode for another: a coil that must be
+  // pulsed burns out when it is held.
   virtual void setDrive(MotorControl /*mode*/, PulseLength /*pulse*/) {}
   virtual void setIdentifyBeacon(bool on) = 0;
   // Time for what happens below the seam: a ramp, a pulse, a poll. The core

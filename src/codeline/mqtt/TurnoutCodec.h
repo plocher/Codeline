@@ -31,14 +31,21 @@ inline const char* encodeCommand(TurnoutCommand c) { return kTurnoutCommandFrame
 inline const char* encodeState(TurnoutState s) { return kTurnoutStateFrames[static_cast<uint8_t>(s)]; }
 
 inline bool decodeCommand(std::string_view payload, TurnoutCommand& out) {
-  const int i = decodePair(payload, kTurnoutCommandPairs, kTurnoutCommandCount);
+  const int i = decodePair(payload, kTurnoutCommandPairs, kTurnoutCommandPairCount);
   if (i < 0) return false;
   out = static_cast<TurnoutCommand>(i);
   return true;
 }
 
+// A state the pair cannot say (UNKNOWN) is one word.
 inline bool decodeState(std::string_view payload, TurnoutState& out) {
-  const int i = decodePair(payload, kTurnoutStatePairs, kTurnoutStateCount);
+  for (uint8_t w = kTurnoutStatePairCount; w < kTurnoutStateCount; ++w) {
+    if (payload == kTurnoutStateFrames[w]) {
+      out = static_cast<TurnoutState>(w);
+      return true;
+    }
+  }
+  const int i = decodePair(payload, kTurnoutStatePairs, kTurnoutStatePairCount);
   if (i < 0) return false;
   out = static_cast<TurnoutState>(i);
   return true;

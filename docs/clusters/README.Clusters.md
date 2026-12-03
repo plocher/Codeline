@@ -36,7 +36,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 | **Domain Scalars** | `percent` (`uint16` `0..10000` hundredths, i.e., `0.00%`–`100.00%`), `duration_ms` (`uint32`), `hz` (`float32`), `string` *(bounded)*, `endpoint_ref` *(opaque handle)* | Exact units and bounded representations for embedded targets; `endpoint_ref` resolves to a direct in-process object reference (e.g., C++ pointer/reference or Python object) or an endpoint address in networked bindings. |
 | **Composites** | `BitVector` *(fixed-width bitmask + channel `count`, `0..32` channels)*, `ColorValue` *(tagged `ColorName` \| `Rgb16(r,g,b)` \| `Hsb16(h,s,b)`)*, `list<T>`, `map<K, V>` | Bounded value structures designed for zero/low heap churn in embedded runtimes; `BitVector` represents atomic all-or-nothing multi-channel frames (`SW1..N`, `LAMP1..M`, maximum `32` channels). |
 | **Mutation Ops** | `SetOp`: `ASSIGN` \| `INCREMENT` \| `DECREMENT` | Typed attribute mutation operator (enabling incremental actuator nudging and group membership add/remove without ad-hoc string parsing). |
-| **Domain Enums** | `TurnoutCommand` (`NORMAL`, `REVERSE`, `UNCHANGED`), `TurnoutState` (`NORMAL`, `REVERSE`, `IN_TRANSIT`), `SignalIndication` (`STOP` .. `CLEAR`), `FaultType`, `FeedbackSupplied`, `MotorControl`, `PulseLength`, `MotionProfile`, `IdlePower`, `InputStyle`, `ButtonMode`, `ApbMode`, `IdentifyMode` (`ON`, `OFF`, `PULSE`) | Closed enumerations preventing invalid operational states by construction. |
+| **Domain Enums** | `TurnoutCommand` (`NORMAL`, `REVERSE`, `UNCHANGED`), `TurnoutState` (`NORMAL`, `REVERSE`, `IN_TRANSIT`, `UNKNOWN`), `SignalIndication` (`STOP` .. `CLEAR`), `FaultType`, `FeedbackSupplied`, `MotorControl`, `PulseLength`, `MotionProfile`, `IdlePower`, `InputStyle`, `ButtonMode`, `ApbMode`, `IdentifyMode` (`ON`, `OFF`, `PULSE`) | Closed enumerations preventing invalid operational states by construction. |
 | **Persistence** | `volatile`, `NV config`, `NV state` | `volatile`: runtime state reset to boot default on restart. `NV config`: provisioned configuration exported/imported via `CONFIG`. `NV state`: persisted runtime counter. |
 | **Access Classes** | `RO`, `RW`, `VITAL` | `RO`: read-only. `RW`: writable anytime (`ONLINE` or `OFFLINE`). `VITAL`: read anytime; write requires `maintenance.offline == true`. |
 
@@ -286,14 +286,14 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 | State Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `alignment` | `TurnoutState` (`NORMAL` \| `REVERSE` \| `IN_TRANSIT`) | Honest physical point correspondence emitted on boot, during commanded motion, and whenever physical point contacts change (including local hand-throw). `IN_TRANSIT` indicates points are unlocked, moving, stalled, or have contradictory contacts. |
+| `alignment` | `TurnoutState` (`NORMAL` \| `REVERSE` \| `IN_TRANSIT` \| `UNKNOWN`) | Honest physical point correspondence emitted on boot, during commanded motion, and whenever physical point contacts change (including local hand-throw). `NORMAL` and `REVERSE` are what the feedback says, whatever was commanded. `IN_TRANSIT` and `UNKNOWN` are the two ways of having no position: see **The four states** below. |
 
 ### EVENTS
 
 | Event | Payload | Behavior |
 | :--- | :--- | :--- |
-| `FaultEvent` | `type: SHORTED_CONTACTS, detail?: string` | Both Normal and Reverse point contacts closed simultaneously; `state().alignment` reports `IN_TRANSIT` because physical alignment is invalid. Only with `turnout.feedback_bits` = `2`. |
-| `FaultEvent` | `type: STALL, detail?: string` | The transit watchdog: a command that the supplied feedback did not follow within `turnout.watchdog_ms`. Once per episode; `state().alignment` stays `IN_TRANSIT`. |
+| `FaultEvent` | `type: SHORTED_CONTACTS, detail?: string` | Both Normal and Reverse point contacts closed simultaneously; `state().alignment` reports `UNKNOWN` because the contacts contradict each other. Only with `turnout.feedback_bits` = `2`. |
+| `FaultEvent` | `type: STALL, detail?: string` | The transit watchdog: a command that the supplied feedback did not follow within `turnout.watchdog_ms`. Once per episode. `state().alignment` reports the end a feedback bit still shows, and `UNKNOWN` if none does. |
 
 ### ATTRIBUTES
 
@@ -304,19 +304,45 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 | `turnout.watchdog_ms` | `duration_ms`, NV config, `VITAL` | `30000` | Transit watchdog time (`ms`). Set it to several times the slowest normal throw. |
 | `turnout.motor` | `bool`, volatile, `RO` | *(from the driver)* | The driver can move the points. `false` on a monitored hand-thrown switch, which accepts no command. |
 | `turnout.feedback_supplied` | `FeedbackSupplied` (`NONE` \| `NORMAL` \| `REVERSE` \| `BOTH`), volatile, `RO` | *(from the driver)* | Which point feedback bits the driver supplies. |
-| `turnout.motor_control` | `MotorControl` (`CONSTANT` \| `PULSED`), NV config, `VITAL` | `CONSTANT` | *Present only where the driver can pulse its outputs.* `CONSTANT`: the output stays asserted until the next command (a stall motor). `PULSED`: the output is asserted for the pulse length and released (a twin-coil machine, a latching relay). |
+| `turnout.motor_control` | `MotorControl` (`UNSET` \| `CONSTANT` \| `PULSED`), NV config, `VITAL` | `UNSET` | *Present only where the driver must be told how to drive its outputs.* `UNSET`: nothing is driven. `CONSTANT`: the output stays asserted until the next command (a stall motor). `PULSED`: the output is asserted for the pulse length and released (a twin-coil machine, a latching relay). See **Drive mode** below. |
 | `turnout.pulse` | `PulseLength` (`SHORT` \| `NORMAL` \| `LONG`), NV config, `VITAL` | `NORMAL` | *Present only where the driver can pulse its outputs.* `SHORT` = 50 ms, `NORMAL` = 150 ms, `LONG` = 300 ms. |
 
 **What `feedback_bits` means.** It is a contract about how much the driver supplies and how much the appliance fakes. It says nothing about how true a bit is: a contact on the throwbar, a contact inside the machine and a servo's own ramp are all acceptable sources, and none of them is the points.
 
 - **`NORMAL` is where the points go when the appliance commands `NORMAL`.** The feedback bits are relative to that. Electrical polarity is applied below the driver port, on each bit; there is no invert attribute.
 - **With one bit**, the driver states which end its bit watches (`feedback_supplied` = `NORMAL` or `REVERSE`), and the appliance fakes the other end. If the driver supplies both, the Normal bit is used.
-- **A setting that asks for more bits than the driver supplies** raises `FAULT CONFIG_ERROR` at restart, and `state().alignment` stays `IN_TRANSIT` until the setting is corrected.
-- **With `0` bits**, the position is unknown (`IN_TRANSIT`) from power-on until the first command.
+- **A setting that asks for more bits than the driver supplies** raises `FAULT CONFIG_ERROR` at restart, and `state().alignment` is `UNKNOWN` until the setting is corrected.
+- **With `0` bits**, the state is `UNKNOWN` from power-on until the first command.
 
-**Transit watchdog.** A machine that moves the points also moves its feedback, and a crew cannot move a motor-driven machine by hand. So with `feedback_bits` `1` or `2`, a command that the supplied feedback does not follow within `watchdog_ms` has only equipment causes: not connected, no power, jammed, burned out. The appliance raises `FAULT STALL` once and stays `IN_TRANSIT`. Arrival or a new command ends the episode; `maintenance.faulted` stays set until a maintainer clears it. With `0` bits there is nothing to watch. A turnout with no motor is never commanded, so it is never watched.
+**The four states.** A feedback bit that speaks always wins: `NORMAL` or `REVERSE` is what the supplied or faked feedback says. The other two states both mean "no position", and they are kept apart on purpose. "Not answered" is not a kind of answer.
 
-*(Note: how a motor is driven—continuous Tortoise stall holding, a solenoid pulse, a servo ramp—belongs to the hardware driver or [`Cluster:POSITION`](#clusterposition). Points that have not arrived remain `IN_TRANSIT`, which vital logic treats as out of correspondence.)*
+| State | Meaning |
+| :--- | :--- |
+| `IN_TRANSIT` | The points left an end, or a command is out, and `watchdog_ms` has not run out. They are believed to be moving. |
+| `UNKNOWN` | Nothing proves a position and nothing says the points are moving. |
+
+`UNKNOWN` is reported in these cases:
+
+- At start, when no feedback bit is asserted and no command is out.
+- With `0` bits, before the first command.
+- When `watchdog_ms` runs out and no feedback bit is asserted.
+- When both contacts are closed (`SHORTED_CONTACTS`).
+- When the driver's hardware cannot be reached (`HW_ERROR`). A stale contact proves nothing.
+- When `feedback_bits` asks for more than the driver supplies (`CONFIG_ERROR`).
+
+**Drive mode.** A coil that must be pulsed burns out when its output is held. So held drive exists only where a person wrote `CONSTANT`:
+
+- `turnout.motor_control` is `UNSET` from the factory. A turnout whose driver needs a mode, and has `UNSET`, drives nothing, drops its commands and raises `FAULT CONFIG_ERROR` at restart.
+- A mode the driver cannot do is treated the same way. One output with no feedback bit cannot be `PULSED`: each pulse changes the position, so the driver must know where the points are. No mode is ever substituted for another.
+- The mode is changed only in `OFFLINE`. A change de-asserts every output at once.
+- `state().alignment` still follows the feedback while the mode is wrong.
+- A driver for which the question has no meaning (a servo, a simulated machine) has no `turnout.motor_control`.
+
+**Transit watchdog.** A machine that moves the points also moves its feedback, and a crew cannot move a motor-driven machine by hand. So with `feedback_bits` `1` or `2`, a command that the supplied feedback does not follow within `watchdog_ms` has only equipment causes: not connected, no power, jammed, burned out. The appliance raises `FAULT STALL` once. The state then reports the end a feedback bit still shows, and `UNKNOWN` if none does. Arrival or a new command ends the episode; `maintenance.faulted` stays set until a maintainer clears it. With `0` bits there is nothing to watch.
+
+The same timer runs when the points leave an end with no command out, as when a crew throws a monitored switch: `IN_TRANSIT` until `watchdog_ms` runs out, then `UNKNOWN`. No fault is raised, because no command was out.
+
+*(Note: how a motor is driven—continuous Tortoise stall holding, a solenoid pulse, a servo ramp—belongs to the hardware driver or [`Cluster:POSITION`](#clusterposition). Points that have not arrived are `IN_TRANSIT` or `UNKNOWN`; vital logic treats both as out of correspondence.)*
 
 ---
 

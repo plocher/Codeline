@@ -55,7 +55,7 @@ struct TurnoutCase {
   const char* staleCmd() { return "NORMAL (REVERSE)"; }
   std::string coreText() { return mqtt::encodeState(rig.core().state()); }
   std::string proxyText() { return mqtt::encodeState(rig.turnout().state()); }
-  const char* fallback() { return "(NORMAL) (REVERSE)"; }
+  const char* fallback() { return "UNKNOWN"; }
 };
 
 template <class T>

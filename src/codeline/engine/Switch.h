@@ -155,8 +155,9 @@ private:
       case TurnoutState::Normal: return Position::Normal;
       case TurnoutState::Reverse: return Position::Reverse;
       case TurnoutState::InTransit: return Position::InTransit;
+      case TurnoutState::Unknown: return Position::Unknown;
     }
-    return Position::InTransit;
+    return Position::Unknown;
   }
 
   std::string name_;

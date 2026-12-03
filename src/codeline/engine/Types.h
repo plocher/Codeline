@@ -16,7 +16,7 @@ namespace codeline::engine {
 // What vital logic believes about a switch's points. There is no MOVING the
 // engine could invent from its own command (spike section 4, change 2).
 enum class Position : uint8_t {
-  Unknown,      // never reported since start (unproven)
+  Unknown,      // never reported since start, or appliance reports UNKNOWN (unproven)
   Normal,       // appliance reports NORMAL
   Reverse,      // appliance reports REVERSE
   InTransit,    // appliance reports IN_TRANSIT

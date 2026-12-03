@@ -136,6 +136,7 @@ protected:
   BitRigBase(const BitTurnoutPins& pins, const SimulatedTurnoutMachine::Wires& wires)
       : bit_driver_(pins), machine_(SimulatedTurnoutMachine::Kind::Stall, wires, kTravelMs) {
     nv_.save("turnout.feedback_bits", 2);  // N and R are both bound
+    nv_.save("turnout.motor_control", static_cast<uint32_t>(MotorControl::Constant));  // a stall motor, held
   }
 
 private:

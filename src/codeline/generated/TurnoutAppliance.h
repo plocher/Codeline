@@ -26,7 +26,7 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
     {"turnout.watchdog_ms", AttrType::Uint, Persistence::NvConfig, Access::Vital, false, 30000u /* 30000 */, 0u, 4294967295u, nullptr},
     {"turnout.motor", AttrType::Bool, Persistence::Volatile, Access::RO, false, 0u /* false */, 0u, 1u, nullptr},
     {"turnout.feedback_supplied", AttrType::Enum, Persistence::Volatile, Access::RO, false, 0u /* NONE */, 0u, 3u, kFeedbackSuppliedNames},
-    {"turnout.motor_control", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* CONSTANT */, 0u, 1u, kMotorControlNames},
+    {"turnout.motor_control", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* UNSET */, 0u, 2u, kMotorControlNames},
     {"turnout.pulse", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 1u /* NORMAL */, 0u, 2u, kPulseLengthNames},
 };
 

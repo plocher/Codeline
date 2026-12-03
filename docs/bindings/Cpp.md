@@ -130,8 +130,8 @@ struct ITurnoutDriver {
   virtual ~ITurnoutDriver() = default;
   virtual void              driveMotor(TurnoutCommand dir) = 0;  // Unchanged = de-energize
   virtual TurnoutContacts   readContacts() const           = 0;  // the bits it supplies; the others false
-  virtual TurnoutDriverInfo info() const                   = 0;  // motor? which feedback bits? can it pulse?
-  virtual void              setDrive(MotorControl, PulseLength) {}  // only where info().pulse
+  virtual TurnoutDriverInfo info() const                   = 0;  // motor? which feedback bits? needs a drive mode? can it pulse?
+  virtual void              setDrive(MotorControl, PulseLength) {}  // only where info().drive; UNSET drives nothing
   virtual void              setIdentifyBeacon(bool on)     = 0;
   virtual void              tick(uint32_t now_ms) {}             // every driver port has these two:
   virtual bool              healthy() const { return true; }     //   time below the seam, and reachability
@@ -148,7 +148,7 @@ public:
 
 Because **`TurnoutCore`** is parameterized by **`ITurnoutDriver`**:
 - **`SimulatedTurnoutDriver`** serves simultaneously as (1) the built-in **Simulator** in Studio, (2) the **reference boilerplate stub** showing every hook a new hardware or bus driver must implement, and (3) a **deterministic test & fault-injection fixture**.
-- **`BitTurnoutDriver`** binds the exact same `TurnoutCore` to a machine worked by bits: a Tortoise or other stall motor, a relay, a twin-coil machine or a latching relay, with one or two output bits, held or pulsed, and zero, one or two feedback bits. It is handed bit handles (`codeline/io/Points.h`), so the same driver is a **Direct** turnout on `cpNode-IOX` (`MCP23017`) pins and a **Proxy** turnout on a `C/MRI` `OB[]`/`IB[]` bit pair. A 1-bit turnout with `turnout.feedback_bits = 0` gets transit correspondence and `OFFLINE` maintenance for free.
+- **`BitTurnoutDriver`** binds the exact same `TurnoutCore` to a machine worked by bits: a Tortoise or other stall motor, a relay, a twin-coil machine or a latching relay, with one or two output bits, held or pulsed, and zero, one or two feedback bits. It is handed bit handles (`codeline/io/Points.h`), so the same driver is a **Direct** turnout on `cpNode-IOX` (`MCP23017`) pins and a **Proxy** turnout on a `C/MRI` `OB[]`/`IB[]` bit pair. A 1-bit turnout with `turnout.feedback_bits = 0` gets transit correspondence and `OFFLINE` maintenance for free. It drives nothing until `turnout.motor_control` is written (`CONSTANT` or `PULSED`), and it never replaces one mode by the other.
 - A driver is written against the functional API (`NORMAL`, `REVERSE`) and turns it into what its machine needs. Drivers come as a set of reference implementations, one per way of working a machine (bits now; a servo position next), not as one template.
 
 **Every driver port** (`ITurnoutDriver`, `ISensorDriver`, `IMastDriver`, `IControlDriver`, `ILampDriver`) has `tick(now_ms)` and `healthy()`. The core calls the driver's `tick` first in each of its own ticks, so nothing else has to know a driver's type to give it time. While `healthy()` is false (an expander or node that stops answering), the core raises `FAULT HW_ERROR` once per episode.

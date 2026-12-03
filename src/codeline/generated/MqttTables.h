@@ -68,12 +68,16 @@ struct PairBits {
 inline constexpr const char* kTurnoutPairFirst = "NORMAL";
 inline constexpr const char* kTurnoutPairSecond = "REVERSE";
 
-// Indexed by TurnoutCommand.
+// Indexed by TurnoutCommand. The pair table holds the values a pair can say; a value
+// past it is sent as one word.
+inline constexpr uint8_t kTurnoutCommandPairCount = 3;
 inline constexpr PairBits kTurnoutCommandPairs[] = {{true, false}, {false, true}, {false, false}};
 inline constexpr const char* kTurnoutCommandFrames[] = {"NORMAL (REVERSE)", "(NORMAL) REVERSE", "(NORMAL) (REVERSE)"};
 
-// Indexed by TurnoutState.
+// Indexed by TurnoutState. The pair table holds the values a pair can say; a value
+// past it is sent as one word.
+inline constexpr uint8_t kTurnoutStatePairCount = 3;
 inline constexpr PairBits kTurnoutStatePairs[] = {{true, false}, {false, true}, {false, false}};
-inline constexpr const char* kTurnoutStateFrames[] = {"NORMAL (REVERSE)", "(NORMAL) REVERSE", "(NORMAL) (REVERSE)"};
+inline constexpr const char* kTurnoutStateFrames[] = {"NORMAL (REVERSE)", "(NORMAL) REVERSE", "(NORMAL) (REVERSE)", "UNKNOWN"};
 
 }  // namespace codeline::mqtt

@@ -79,7 +79,7 @@ The text codec encodes all logical types into human-readable ASCII frames suitab
 | `ColorValue` | `ColorName` (`RED`, `YELLOW`, `GREEN`, `LUNAR`, `AMBER`, `WHITE`, `BLUE`, `PURPLE`, `PLUM`, `NONE`) or 16-bit tuple `($R,$G,$B)` / `HSB($H,$S,$B)` | Hex (`0xFFFF`) or decimal 16-bit channel components (no internal spaces inside tuples). |
 | `BitVector` (`Cluster:LEVER`) | Complete ordered space-separated vector `1..N`:<br>`SW1 (SW2) ... SW<N>` or `LAMP1 (LAMP2) ... LAMP<M>` | **All-or-nothing**: missing, extra, out-of-order, or unrecognized tokens reject the entire frame. |
 | `TurnoutCommand` | `NORMAL (REVERSE)` (`NORMAL`)<br>`(NORMAL) REVERSE` (`REVERSE`)<br>`(NORMAL) (REVERSE)` (`UNCHANGED`) | **`NORMAL REVERSE` (both asserted) is rejected as invalid** before reaching the logical API. |
-| `TurnoutState` | `NORMAL (REVERSE)` (`NORMAL`)<br>`(NORMAL) REVERSE` (`REVERSE`)<br>`(NORMAL) (REVERSE)` (`IN_TRANSIT`) | Contradictory hardware contacts emit `/state (NORMAL) (REVERSE)` plus `/event FAULT SHORTED_CONTACTS`. |
+| `TurnoutState` | `NORMAL (REVERSE)` (`NORMAL`)<br>`(NORMAL) REVERSE` (`REVERSE`)<br>`(NORMAL) (REVERSE)` (`IN_TRANSIT`)<br>`UNKNOWN` (`UNKNOWN`) | `UNKNOWN` is one word, because the pair cannot say it. Contradictory hardware contacts emit `/state UNKNOWN` plus `/event FAULT SHORTED_CONTACTS`. |
 | `SignalIndication` + `lit` | `<INDICATION>` *(when `lit = true`)*<br>`<INDICATION> (LIT)` *(when `lit = false`)*<br>`LIT` / `(LIT)` *(for `setLit(bool)` alone)* | Valid `<INDICATION>` words: `STOP`, `RESTRICTING`, `DIVERGING_RESTRICTING`, `APPROACH`, `DIVERGING_APPROACH`, `ADVANCE_APPROACH`, `APPROACH_MEDIUM`, `DIVERGING_CLEAR`, `CLEAR`. `DARK` in layout project files maps to `(LIT)` (`lit = false`), never an indication word. |
 | `ApbLineState` | `HOME DISTANT` \| `HOME (DISTANT)` \| `(HOME) (DISTANT)` | `(HOME) (DISTANT)` is the vital fail-safe line state. |
 | `CrossingState` | `FLASHING GATES_DOWN` \| `FLASHING (GATES_DOWN)` \| `(FLASHING) (GATES_DOWN)` | Reflects physical flasher and gate-down proof. |
@@ -132,7 +132,7 @@ If `GROUP <slug>` is present, an appliance executes `<COMMAND>` only when `<slug
 | `POSITION` | *(via parent cluster)* | *(via parent cluster)* | `FAULT OVERCURRENT [(desc)]`<br>`FAULT STALL [(desc)]` |
 | `LEVER` | `LAMP1`\|`(LAMP1)` `...` `LAMP<M>`\|`(LAMP<M>)` | `SW1`\|`(SW1)` `...` `SW<N>`\|`(SW<N>)` | — |
 | `BUTTON` | — | — | `BTN<k>` \| `(BTN<k>)` |
-| `TURNOUT` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `FAULT SHORTED_CONTACTS [(desc)]`<br>`FAULT STALL [(desc)]` |
+| `TURNOUT` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` | `NORMAL (REVERSE)` \| `(NORMAL) REVERSE` \| `(NORMAL) (REVERSE)` \| `UNKNOWN` | `FAULT SHORTED_CONTACTS [(desc)]`<br>`FAULT STALL [(desc)]` |
 | `SENSOR` | — | `ACTIVE` \| `(ACTIVE)` | — |
 | `MAST` | `<INDICATION> [LIT\|(LIT)]` \| `LIT` \| `(LIT)` | `<INDICATION>` \| `<INDICATION> (LIT)` | — |
 | `APB` | *(subscribes to `apb.next_signal` `/apb`)* | `/apb`: `HOME DISTANT` \| `HOME (DISTANT)` \| `(HOME) (DISTANT)` | `STICK SET` \| `STICK CLEAR` |

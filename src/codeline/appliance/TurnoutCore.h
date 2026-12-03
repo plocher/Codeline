@@ -10,33 +10,48 @@
 // Time advances only through tick(now_ms). The first tick() is power-on: it
 // runs the RESTART BEHAVIOR sequence, so set the observer before it. Every
 // command that arrives before power-on is dropped (nothing reaches the
-// driver), and state() is IN_TRANSIT (unproven) until then.
+// driver), and state() is UNKNOWN until then.
 //
 // Point feedback. turnout.feedback_bits says how many feedback bits the core
 // takes from the driver, and so how much it fakes. It says nothing about how
 // true a bit is: a contact on the points, a contact in the machine and a
 // servo's own ramp are all acceptable sources.
 //   0  the driver supplies nothing; the core fakes both ends after
-//      turnout.sim_transit_ms. The position is unknown until the first command.
+//      turnout.sim_transit_ms. The state is UNKNOWN until the first command.
 //   1  the driver supplies one end (Normal or Reverse, by where its sensor
 //      sits); the core fakes the other end.
 //   2  the driver supplies both ends; the core fakes nothing.
 // The driver states what it supplies (ITurnoutDriver::info()). A setting that
-// asks for more bits than that is a CONFIG_ERROR at restart, and the turnout
-// stays IN_TRANSIT (unproven) until the setting is corrected.
+// asks for more bits than that is a CONFIG_ERROR at restart, and the state is
+// UNKNOWN until the setting is corrected.
+//
+// The state. A feedback bit that speaks always wins: NORMAL or REVERSE is
+// what the supplied (or faked) feedback says, whatever was commanded.
+// IN_TRANSIT and UNKNOWN are the two ways of having no position:
+//   IN_TRANSIT  the points left an end, or a command is out, and the watchdog
+//               time has not run out: they are believed to be moving.
+//   UNKNOWN     nothing proves a position and nothing says they are moving:
+//               no feedback yet (at start, or 0 bits before the first
+//               command), the watchdog time ran out, both contacts closed,
+//               the driver's hardware cannot be reached, or feedback_bits
+//               asks for more than the driver supplies.
 //
 // How a motor is driven (held, pulsed, ramped, de-energized at the end)
 // belongs to the driver. The core tells the driver to stop driving only on a
-// restart.
+// restart. A driver that must be told how (info().drive) has
+// turnout.motor_control, which is UNSET from the factory. While it is UNSET,
+// or asks for a mode the driver cannot do, nothing is driven, commands are
+// dropped and a restart raises CONFIG_ERROR. The state still follows the
+// feedback.
 //
-// Transit watchdog. With 1 or 2 bits, a command that the supplied feedback
-// does not follow within turnout.watchdog_ms raises STALL, once per episode.
-// A machine that moves the points also moves its feedback, so this has only
-// equipment causes: not connected, no power, jammed, burned out. The state
-// stays IN_TRANSIT, which the logic above treats as out of correspondence.
-// Arrival, or a new command, ends the episode. With 0 bits there is nothing
-// to watch. A turnout whose driver has no motor (a monitored hand-thrown
-// switch) accepts no command, so its watchdog never starts.
+// Transit watchdog (turnout.watchdog_ms), with 1 or 2 bits. It starts on a
+// command, and when the points leave an end without one (a crew throwing a
+// monitored switch). If no end is reached in time the state goes from
+// IN_TRANSIT to UNKNOWN. After a command, a target not reached in time also
+// raises STALL, once per episode: a machine that moves the points also moves
+// its feedback, so this has only equipment causes (not connected, no power,
+// jammed, burned out). Arrival, or a new command, ends the episode. With 0
+// bits there is nothing to watch.
 //
 // Timers are read only while the thing they time is active, so a turnout
 // idle for 2^32 ms does not see a timer wrap back into range.
@@ -64,7 +79,7 @@ public:
   // points are already moving toward changes nothing (a code line re-sends
   // its controls), so it cannot restart emulated transit.
   void setAlignment(TurnoutCommand cmd) override {
-    if (!booted_ || cmd == TurnoutCommand::Unchanged || !info_.motor) return;
+    if (!booted_ || cmd == TurnoutCommand::Unchanged || !canDrive()) return;
     cycle_.throws_left = 0;  // an operational command ends a bench cycle, also one the points already move toward
     if (moving_ && cmd == target_) return;
     command(cmd);
@@ -139,7 +154,8 @@ public:
   // Clears maintenance.faulted only if the fault condition is resolved.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || !driver_.healthy() || asksTooMuch();
+    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || !driver_.healthy() || asksTooMuch() ||
+                           driveInvalid();
     if (!condition && nvValid()) set(TurnoutAttr::MaintenanceFaulted, 0);
   }
 
@@ -159,7 +175,7 @@ public:
 
   // One cycle is a throw to the far end and back, dwelling at each end.
   void cycle(uint16_t count, uint32_t dwell_ms) override {
-    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !info_.motor) return;
+    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !canDrive()) return;
     cycle_.throws_left = 2u * count;
     cycle_.dwell_ms = dwell_ms;
     cycle_.dwelling = false;
@@ -185,15 +201,16 @@ private:
 
   uint32_t values_[kTurnoutAttrCount];
   bool booted_ = false;
-  TurnoutState alignment_ = TurnoutState::InTransit;
+  TurnoutState alignment_ = TurnoutState::Unknown;
   TurnoutCommand target_ = TurnoutCommand::Unchanged;  // last command
   bool moving_ = false;     // target not reached yet
   bool motor_on_ = false;   // we energized the motor and have not released it
   TurnoutCommand emulated_ = TurnoutCommand::Unchanged;  // Unchanged = nothing emulated
   bool emulating_ = false;  // emulated transit still running
   bool shorted_ = false;
-  bool watching_ = false;    // a command is out and the supplied feedback has not followed yet
-  bool stalled_ = false;     // the watchdog ran out: STALL raised for this episode
+  bool transit_ = false;     // the points are believed to be moving: no end shows IN_TRANSIT, not UNKNOWN
+  bool watching_ = false;    // the watchdog is timing that belief
+  bool stalled_ = false;     // the watchdog ran out on a command: STALL raised for this episode
   bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   bool refaulting_ = false;  // restart re-verifying a fault it already had
@@ -225,12 +242,22 @@ private:
   // An attribute that exists only where the driver has the matching capability
   // is absent otherwise: not exported, not settable, not importable.
   bool present(int i) const {
-    if (i == idx(TurnoutAttr::TurnoutMotorControl) || i == idx(TurnoutAttr::TurnoutPulse)) return info_.pulse;
+    if (i == idx(TurnoutAttr::TurnoutMotorControl)) return info_.drive;
+    if (i == idx(TurnoutAttr::TurnoutPulse)) return info_.pulse;
     return true;
   }
 
+  MotorControl motorControl() const { return static_cast<MotorControl>(get(TurnoutAttr::TurnoutMotorControl)); }
+  // The driver must be told how to drive and has not been, or was told a mode
+  // it cannot do. Nothing is driven: no mode is ever substituted for another.
+  bool driveInvalid() const {
+    if (!info_.drive) return false;
+    return motorControl() == MotorControl::Unset || (motorControl() == MotorControl::Pulsed && !info_.pulse);
+  }
+  bool canDrive() const { return info_.motor && !driveInvalid(); }
+
   void configureDrive() {
-    if (!info_.pulse) return;
+    if (!info_.drive) return;
     driver_.setDrive(static_cast<MotorControl>(get(TurnoutAttr::TurnoutMotorControl)),
                      static_cast<PulseLength>(get(TurnoutAttr::TurnoutPulse)));
   }
@@ -256,7 +283,15 @@ private:
     // What the old setting faked means nothing under the new one.
     if (i == idx(TurnoutAttr::TurnoutFeedbackBits)) {
       forgetEmulation();
-      watching_ = false;
+      endWatch();
+      report(evaluate(driver_.readContacts()));  // under the new setting, at once: the points did not move
+    }
+    if (i == idx(TurnoutAttr::TurnoutMotorControl)) {
+      // The driver drops its outputs on a change of mode: no move survives it.
+      cycle_.throws_left = 0;
+      moving_ = false;
+      motor_on_ = false;
+      endWatch();
     }
     if (i == idx(TurnoutAttr::TurnoutMotorControl) || i == idx(TurnoutAttr::TurnoutPulse)) configureDrive();
   }
@@ -300,7 +335,7 @@ private:
     // 1. Cancel cycle and motion; leave the motor de-energized.
     cycle_.throws_left = 0;
     moving_ = false;
-    watching_ = false;
+    endWatch();
     stalled_ = false;
     forgetEmulation();
     releaseMotor();
@@ -322,6 +357,11 @@ private:
     driver_.setIdentifyBeacon(get(TurnoutAttr::MaintenanceId) != 0);
     if (!config_ok) raiseFault<FaultType::ConfigError>("NV config out of range; defaults used");
     if (asksTooMuch()) raiseFault<FaultType::ConfigError>("turnout.feedback_bits asks for more bits than the driver supplies");
+    if (driveInvalid()) {
+      raiseFault<FaultType::ConfigError>(motorControl() == MotorControl::Unset
+                                             ? "turnout.motor_control is not set: the motor is not driven"
+                                             : "turnout.motor_control asks for PULSED, which this turnout cannot do");
+    }
     unhealthy_ = false;
     updateHealth();
     const TurnoutContacts c = driver_.readContacts();
@@ -353,9 +393,15 @@ private:
     emulating_ = alignment_ != toState(cmd);
     emulated_timer_ = 0;
     // The watchdog watches supplied feedback only: with none there is nothing to watch.
+    transit_ = true;
     watching_ = feedbackBits() > 0 && !asksTooMuch();
     stalled_ = false;
     watchdog_timer_ = 0;
+  }
+
+  void endWatch() {
+    transit_ = false;
+    watching_ = false;
   }
 
   void releaseMotor() {
@@ -371,47 +417,86 @@ private:
 
   bool contactsShorted(TurnoutContacts c) const { return feedbackBits() == 2 && c.normal && c.reverse; }
 
-  TurnoutState evaluate(TurnoutContacts c) const {
-    if (asksTooMuch()) return TurnoutState::InTransit;  // misconfigured: nothing is proven
+  // Nothing the contacts say can be used: the setting is wrong, the hardware
+  // cannot be reached, or both contacts are closed.
+  bool blind(TurnoutContacts c) const { return asksTooMuch() || !driver_.healthy() || contactsShorted(c); }
+
+  // The end the supplied and faked feedback proves, if it proves one.
+  bool provenEnd(TurnoutContacts c, TurnoutState& out) const {
+    if (blind(c)) return false;
     const bool emulated_done = emulated_ != TurnoutCommand::Unchanged && !emulating_;
     switch (feedbackBits()) {
       case 2:
-        if (c.normal == c.reverse) return TurnoutState::InTransit;  // moving, or shorted
-        return c.normal ? TurnoutState::Normal : TurnoutState::Reverse;
+        if (c.normal == c.reverse) return false;
+        out = c.normal ? TurnoutState::Normal : TurnoutState::Reverse;
+        return true;
       case 1: {
         // The driver's one bit is the Reverse bit only if that is all it supplies;
         // otherwise the Normal bit is used. The core fakes the other end.
         const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
         const TurnoutCommand real_end = reverse_bit ? TurnoutCommand::Reverse : TurnoutCommand::Normal;
         const TurnoutCommand faked_end = reverse_bit ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
-        if (reverse_bit ? c.reverse : c.normal) return toState(real_end);
-        return emulated_ == faked_end && emulated_done ? toState(faked_end) : TurnoutState::InTransit;
+        if (reverse_bit ? c.reverse : c.normal) {
+          out = toState(real_end);
+          return true;
+        }
+        if (emulated_ != faked_end || !emulated_done) return false;
+        out = toState(faked_end);
+        return true;
       }
       default:
-        return emulated_done ? toState(emulated_) : TurnoutState::InTransit;
+        if (!emulated_done) return false;
+        out = toState(emulated_);
+        return true;
     }
   }
+
+  TurnoutState evaluate(TurnoutContacts c) const {
+    TurnoutState end = TurnoutState::Unknown;
+    if (provenEnd(c, end)) return end;
+    return transit_ && !blind(c) ? TurnoutState::InTransit : TurnoutState::Unknown;
+  }
+
+  void report(TurnoutState now) {
+    if (now == alignment_) return;
+    alignment_ = now;
+    if (observer_) observer_->onStateChanged(alignment_);
+  }
+
+  static bool atEnd(TurnoutState s) { return s == TurnoutState::Normal || s == TurnoutState::Reverse; }
 
   void updateAlignment() {
     if (emulating_ && emulated_timer_ >= simTransitMs()) emulating_ = false;
     const TurnoutContacts c = driver_.readContacts();
-    const TurnoutState now = evaluate(c);
-    if (now != alignment_) {
-      alignment_ = now;
-      if (observer_) observer_->onStateChanged(alignment_);
+    TurnoutState end = TurnoutState::Unknown;
+    const bool at_end = provenEnd(c, end);
+
+    // The points left an end with no command out (a crew throws a monitored
+    // switch): they are believed to be moving, for the watchdog time.
+    if (!at_end && !blind(c) && !moving_ && !transit_ && feedbackBits() > 0 && atEnd(alignment_)) {
+      transit_ = true;
+      watching_ = true;
+      watchdog_timer_ = 0;
     }
+
+    bool stall = false;
+    if (moving_ && at_end && end == toState(target_)) {
+      moving_ = false;  // arrival ends the episode
+      stalled_ = false;
+      endWatch();
+    } else if (!moving_ && at_end) {
+      endWatch();
+    } else if (watching_ && watchdog_timer_ >= watchdogMs()) {
+      endWatch();  // the timer is read no more: it may wrap
+      stall = moving_;
+    }
+
+    report(evaluate(c));
     const bool shorted = contactsShorted(c);
     if (shorted && !shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
     shorted_ = shorted;
-
-    if (moving_ && alignment_ == toState(target_)) {
-      moving_ = false;
-      watching_ = false;  // arrival ends the episode
-      stalled_ = false;
-    }
-    if (watching_ && !stalled_ && watchdog_timer_ >= watchdogMs()) {
+    if (stall) {
       stalled_ = true;
-      watching_ = false;  // the timer is read no more: it may wrap
       raiseFault<FaultType::Stall>("the points did not follow the command in time");
     }
   }

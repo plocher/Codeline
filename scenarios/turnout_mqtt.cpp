@@ -49,7 +49,7 @@ SCENARIO("mqtt    the office never retains a command, and state is retained") {
   // A late subscriber learns the state from the broker alone.
   InMemoryMockBroker::Client late_client(rig.broker());
   MqttTurnoutProxy late(late_client, rig.adapter().applianceTopic());
-  CHECK(late.state() == TurnoutState::InTransit);
+  CHECK(late.state() == TurnoutState::Unknown);
   late.connect("late-office");
   CHECK(late.state() == TurnoutState::Reverse);
 }
@@ -92,8 +92,8 @@ SCENARIO("mqtt    the proxy losing its own link goes unproven, then recovers fro
   rig.tick(0);
   rec.clear();
   rig.broker().dropConnection(rig.officeClient());
-  CHECK(rec.timeline == "IN_TRANSIT Unavailable ");
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);
+  CHECK(rec.timeline == "UNKNOWN Unavailable ");
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
   CHECK(retainedIs(rig, "state", "NORMAL (REVERSE)"));  // the appliance is fine
   rig.proxy().connect("office");
   CHECK(rig.turnout().state() == TurnoutState::Normal);
@@ -109,7 +109,7 @@ SCENARIO("mqtt    an empty, malformed or contradictory /state makes the proxy un
     rogue.publish(rig.topic("state"), "NORMAL (REVERSE)", false);
     CHECK(rig.turnout().state() == TurnoutState::Normal);
     rogue.publish(rig.topic("state"), payload, false);
-    CHECK(rig.turnout().state() == TurnoutState::InTransit);
+    CHECK(rig.turnout().state() == TurnoutState::Unknown);
   }
 }
 
@@ -120,8 +120,8 @@ SCENARIO("mqtt    losing the appliance fires its will: UNAVAILABLE, then recover
   rig.tick(0);
   rec.clear();
   rig.broker().dropConnection(rig.applianceClient());
-  CHECK(rec.timeline == "IN_TRANSIT Unavailable ");
-  CHECK(rig.turnout().state() == TurnoutState::InTransit);
+  CHECK(rec.timeline == "UNKNOWN Unavailable ");
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);
   CHECK(retainedIs(rig, "state", "UNAVAILABLE"));
 
   // Commands while it is gone go nowhere and are not kept.
@@ -146,12 +146,13 @@ SCENARIO("mqtt    a clean disconnect does not fire the will") {
   CHECK(retainedIs(rig, "state", "NORMAL (REVERSE)"));
 }
 
-SCENARIO("mqtt    shorted contacts put (NORMAL) (REVERSE) on /state and FAULT on /event") {
+SCENARIO("mqtt    shorted contacts put UNKNOWN on /state and FAULT on /event") {
   MqttRig rig;
   rig.tick(0);
   rig.driver().shortContacts();
   rig.tick(10);
-  CHECK(retainedIs(rig, "state", "(NORMAL) (REVERSE)"));
+  CHECK(retainedIs(rig, "state", "UNKNOWN"));
+  CHECK(rig.turnout().state() == TurnoutState::Unknown);  // the office decodes the word
   CHECK(sent(rig, rig.topic("event"), "FAULT SHORTED_CONTACTS (both point contacts closed)", false));
 }
 

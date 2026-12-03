@@ -1,12 +1,12 @@
 {
-  "$comment": "Cluster:TURNOUT. Source: docs/clusters/README.Clusters.md. setAlignment is operational: accepted ONLINE and OFFLINE, so it carries no gate. feedback_bits says how many point feedback bits the core takes from the driver (0, 1 or 2) and fakes the rest after sim_transit_ms. motor and feedback_supplied are what the driver states about itself. motor_control and pulse exist only on a turnout whose driver can pulse its outputs.",
+  "$comment": "Cluster:TURNOUT. Source: docs/clusters/README.Clusters.md. setAlignment is operational: accepted ONLINE and OFFLINE, so it carries no gate. feedback_bits says how many point feedback bits the core takes from the driver (0, 1 or 2) and fakes the rest after sim_transit_ms. motor and feedback_supplied are what the driver states about itself. motor_control exists only on a turnout whose driver must be told how to drive its outputs, and pulse only where it can pulse them.",
   "cluster": "TURNOUT",
   "prefix": "turnout",
   "enums": {
     "TurnoutCommand": { "values": ["NORMAL", "REVERSE", "UNCHANGED"] },
-    "TurnoutState":   { "values": ["NORMAL", "REVERSE", "IN_TRANSIT"] },
+    "TurnoutState":   { "$comment": "IN_TRANSIT: the points left an end, or a command is out, and the watchdog time has not run out. UNKNOWN: nothing proves a position.", "values": ["NORMAL", "REVERSE", "IN_TRANSIT", "UNKNOWN"] },
     "FeedbackSupplied": { "$comment": "Which point feedback bits the driver supplies.", "values": ["NONE", "NORMAL", "REVERSE", "BOTH"] },
-    "MotorControl":   { "values": ["CONSTANT", "PULSED"] },
+    "MotorControl":   { "$comment": "UNSET drives nothing: held drive exists only where someone wrote CONSTANT.", "values": ["UNSET", "CONSTANT", "PULSED"] },
     "PulseLength":    { "$comment": "SHORT 50 ms, NORMAL 150 ms, LONG 300 ms.", "values": ["SHORT", "NORMAL", "LONG"] }
   },
   "commands": [
@@ -24,7 +24,7 @@
     { "name": "watchdog_ms",       "type": "duration_ms",      "persistence": "nv_config", "access": "VITAL", "default": 30000 },
     { "name": "motor",             "type": "bool",             "persistence": "volatile",  "access": "RO",    "default": false },
     { "name": "feedback_supplied", "type": "FeedbackSupplied", "persistence": "volatile",  "access": "RO",    "default": "NONE" },
-    { "name": "motor_control",     "type": "MotorControl",     "persistence": "nv_config", "access": "VITAL", "default": "CONSTANT" },
+    { "name": "motor_control",     "type": "MotorControl",     "persistence": "nv_config", "access": "VITAL", "default": "UNSET" },
     { "name": "pulse",             "type": "PulseLength",      "persistence": "nv_config", "access": "VITAL", "default": "NORMAL" }
   ]
 }
