@@ -110,20 +110,16 @@
 #pragma once
 
 #include <cstdint>
-#include <string_view>
 
-#include "codeline/appliance/INvStore.h"
 #include "codeline/appliance/ITurnout.h"
-#include "codeline/core/TickClock.h"
+#include "codeline/appliance/MaintenanceCore.h"
 #include "codeline/generated/TurnoutAppliance.h"
 
 namespace codeline {
 
-class TurnoutCore final : public ITurnout {
+class TurnoutCore final : public MaintenanceCore<ITurnout, ITurnoutObserver, TurnoutSchema> {
 public:
-  TurnoutCore(ITurnoutDriver& driver, INvStore& nv) : driver_(driver), nv_(nv) {
-    for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) values_[i] = kTurnoutAttributes[i].default_value;
-  }
+  TurnoutCore(ITurnoutDriver& driver, INvStore& nv) : MaintenanceCore(nv), driver_(driver) {}
 
   // ---- Cluster:TURNOUT ---------------------------------------------------
 
@@ -131,108 +127,13 @@ public:
   // points are already moving toward changes nothing (a code line re-sends
   // its controls), so it cannot restart emulated transit.
   void setAlignment(TurnoutCommand cmd) override {
-    if (!booted_ || cmd == TurnoutCommand::Unchanged || !canDrive()) return;
+    if (!booted() || cmd == TurnoutCommand::Unchanged || !canDrive()) return;
     cycle_.throws_left = 0;  // an operational command ends a bench cycle, also one the points already move toward
     if (moving_ && cmd == target_) return;
     command(cmd);
   }
 
   TurnoutState state() const override { return alignment_; }
-  void setObserver(ITurnoutObserver* o) override { observer_ = o; }
-
-  void tick(uint32_t now_ms) override {
-    driver_.tick(now_ms);  // the driver first: what the core reads this tick is current
-    clock_.advanceTo(now_ms);
-    if (!booted_) {
-      booted_ = true;
-      restart(false);
-      return;
-    }
-    updateIdentify();
-    updateSilence();
-    updateAlignment();
-    updateCycle();
-  }
-
-  // ---- Cluster:MAINTENANCE -----------------------------------------------
-
-  void identify(IdentifyMode mode, uint32_t duration_ms) override {
-    if (!accepts(MaintenanceCommand::Identify)) return;
-    pulse_ = mode == IdentifyMode::Pulse;
-    pulse_ms_ = duration_ms;
-    identify_timer_ = 0;
-    setBeacon(mode != IdentifyMode::Off);
-  }
-
-  void exportAttributes() override {
-    if (accepts(MaintenanceCommand::ExportAttributes)) emitMap(EventKind::Attributes);
-  }
-  void exportConfig() override {
-    if (accepts(MaintenanceCommand::ExportConfig)) emitMap(EventKind::Config);
-  }
-
-  void offline() override {
-    if (!accepts(MaintenanceCommand::Offline) || isOffline()) return;
-    set(TurnoutAttr::MaintenanceOffline, 1);
-    emit(ApplianceEvent::of(EventKind::Offline));
-  }
-
-  void online() override {
-    if (accepts(MaintenanceCommand::Online)) restart(isOffline());
-  }
-
-  void setAttribute(std::string_view path, SetOp op, AttrValue value) override {
-    if (!accepts(MaintenanceCommand::SetAttribute)) return;
-    const int i = kTurnoutAttributeTable.indexOf(path);
-    if (i < 0 || !present(i) || !writable(kTurnoutAttributes[i])) return;
-    uint32_t next = 0;
-    if (!applyOp(kTurnoutAttributes[i], values_[i], op, value.raw, next)) return;
-    store(i, next);
-    announce(kTurnoutAttributes[i]);
-  }
-
-  void clearAttribute(std::string_view path) override {
-    if (!accepts(MaintenanceCommand::ClearAttribute)) return;
-    const int i = kTurnoutAttributeTable.indexOf(path);
-    if (i < 0 || !present(i)) return;
-    const AttributeInfo& a = kTurnoutAttributes[i];
-    // RO-but-clearable counters (fault_count) are gated like VITAL.
-    const bool gate_open = a.access == Access::RW || isOffline();
-    if (!a.clearable || !gate_open) return;
-    store(i, a.default_value);
-    announce(a);
-  }
-
-  // Clears maintenance.faulted only if the fault condition is resolved.
-  void clearFault() override {
-    if (!accepts(MaintenanceCommand::ClearFault)) return;
-    const bool condition = contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() ||
-                           driveInvalid() || silenceIsFault();
-    if (!condition && nvValid()) set(TurnoutAttr::MaintenanceFaulted, 0);
-  }
-
-  // All-or-nothing: one entry that is unknown, not NV config, or out of range
-  // rejects the whole import: nothing is written and no ConfigEvent is emitted.
-  void importConfig(const AttrMap& config) override {
-    if (!accepts(MaintenanceCommand::ImportConfig)) return;
-    if (config.count == 0 || !importable(kTurnoutAttributeTable, config)) return;  // empty: nothing to import
-    for (uint8_t e = 0; e < config.count; ++e) {
-      if (!present(kTurnoutAttributeTable.indexOf(config.entries[e].info->path))) return;  // not on this turnout
-    }
-    for (uint8_t e = 0; e < config.count; ++e) {
-      store(kTurnoutAttributeTable.indexOf(config.entries[e].info->path), config.entries[e].value.raw);
-    }
-    emitMap(EventKind::Config);
-  }
-
-  // One cycle is a throw to the far end and back, dwelling at each end.
-  void cycle(uint16_t count, uint32_t dwell_ms) override {
-    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !canDrive()) return;
-    cycle_.throws_left = 2u * count;
-    cycle_.dwell_ms = dwell_ms;
-    cycle_.dwelling = false;
-    command(alignment_ == TurnoutState::Reverse ? TurnoutCommand::Normal : TurnoutCommand::Reverse);
-  }
 
 private:
   struct Cycle {
@@ -242,18 +143,12 @@ private:
   };
 
   ITurnoutDriver& driver_;
-  INvStore& nv_;
-  ITurnoutObserver* observer_ = nullptr;
 
-  TickClock clock_;
   ElapsedMillis emulated_timer_{clock_};  // read only while emulating_
-  ElapsedMillis identify_timer_{clock_};  // read only while pulse_
   ElapsedMillis dwell_timer_{clock_};     // read only while cycle_.dwelling
   ElapsedMillis watchdog_timer_{clock_};  // read only while watching_
   ElapsedMillis astray_timer_{clock_};    // read only while astray_ and not yet faulted
 
-  uint32_t values_[kTurnoutAttrCount];
-  bool booted_ = false;
   TurnoutState alignment_ = TurnoutState::Unknown;
   TurnoutCommand target_ = TurnoutCommand::Unchanged;  // last command
   bool moving_ = false;     // target not reached yet
@@ -271,25 +166,13 @@ private:
   bool astray_ = false;          // a motor, no command out, and the feedback does not show the last commanded end
   bool astray_faulted_ = false;  // FEEDBACK_UNCOMMANDED raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
-  bool refaulting_ = false;  // restart re-verifying a fault it already had
-  bool pulse_ = false;
-  uint32_t pulse_ms_ = 0;
   Cycle cycle_;
 
-  // ---- gates and attributes ----
+  // ---- settings ----
 
-  bool accepts(MaintenanceCommand c) const {
-    if (!booted_) return false;
-    return kMaintenanceCommandGates[static_cast<uint8_t>(c)] != CommandGate::Offline || isOffline();
-  }
-
-  static constexpr uint8_t idx(TurnoutAttr a) { return static_cast<uint8_t>(a); }
-  uint32_t get(TurnoutAttr a) const { return values_[idx(a)]; }
-  void set(TurnoutAttr a, uint32_t v) { values_[idx(a)] = v; }
-  bool isOffline() const { return get(TurnoutAttr::MaintenanceOffline) != 0; }
-  uint32_t feedbackBits() const { return get(TurnoutAttr::TurnoutFeedbackBits); }
-  uint32_t simTransitMs() const { return get(TurnoutAttr::TurnoutSimTransitMs); }
-  uint32_t watchdogMs() const { return get(TurnoutAttr::TurnoutWatchdogMs); }
+  uint32_t feedbackBits() const { return get(Attr::TurnoutFeedbackBits); }
+  uint32_t simTransitMs() const { return get(Attr::TurnoutSimTransitMs); }
+  uint32_t watchdogMs() const { return get(Attr::TurnoutWatchdogMs); }
 
   uint32_t suppliedBits() const {
     return info_.feedback == FeedbackSupplied::Both ? 2 : info_.feedback == FeedbackSupplied::None ? 0 : 1;
@@ -297,15 +180,7 @@ private:
   // The setting asks for more feedback bits than the driver supplies.
   bool asksTooMuch() const { return feedbackBits() > suppliedBits(); }
 
-  // An attribute that exists only where the driver has the matching capability
-  // is absent otherwise: not exported, not settable, not importable.
-  bool present(int i) const {
-    if (i == idx(TurnoutAttr::TurnoutMotorControl)) return info_.drive;
-    if (i == idx(TurnoutAttr::TurnoutPulse)) return info_.pulse;
-    return true;
-  }
-
-  MotorControl motorControl() const { return static_cast<MotorControl>(get(TurnoutAttr::TurnoutMotorControl)); }
+  MotorControl motorControl() const { return static_cast<MotorControl>(get(Attr::TurnoutMotorControl)); }
   // The driver must be told how to drive and has not been, or was told a mode
   // it cannot do. Nothing is driven: no mode is ever substituted for another.
   bool driveInvalid() const {
@@ -316,81 +191,36 @@ private:
 
   void configureDrive() {
     if (!info_.drive) return;
-    driver_.setDrive(static_cast<MotorControl>(get(TurnoutAttr::TurnoutMotorControl)),
-                     static_cast<PulseLength>(get(TurnoutAttr::TurnoutPulse)));
+    driver_.setDrive(motorControl(), static_cast<PulseLength>(get(Attr::TurnoutPulse)));
   }
 
-  bool writable(const AttributeInfo& a) const {
-    return a.access == Access::RW || (a.access == Access::Vital && isOffline());
-  }
+  // ---- MaintenanceCore hooks ----
 
-  static bool applyOp(const AttributeInfo& a, uint32_t current, SetOp op, uint32_t operand, uint32_t& out) {
-    int64_t next = operand;
-    if (op != SetOp::Assign) {
-      if (a.type != AttrType::Uint) return false;  // only numbers can be nudged
-      next = op == SetOp::Increment ? int64_t(current) + operand : int64_t(current) - operand;
-    }
-    if (next < int64_t(a.min_value) || next > int64_t(a.max_value)) return false;
-    out = static_cast<uint32_t>(next);
+  bool present(int i) const override {
+    if (i == idx(Attr::TurnoutMotorControl)) return info_.drive;
+    if (i == idx(Attr::TurnoutPulse)) return info_.pulse;
     return true;
   }
 
-  void store(int i, uint32_t v) {
-    values_[i] = v;
-    if (kTurnoutAttributes[i].persistence != Persistence::Volatile) nv_.save(kTurnoutAttributes[i].path, v);
+  void onStored(int i) override {
     // What the old setting faked means nothing under the new one.
-    if (i == idx(TurnoutAttr::TurnoutFeedbackBits)) {
+    if (i == idx(Attr::TurnoutFeedbackBits)) {
       forgetEmulation();
       endWatch();
       report(evaluate(driver_.readContacts()));  // under the new setting, at once: the points did not move
     }
-    if (i == idx(TurnoutAttr::TurnoutMotorControl)) {
+    if (i == idx(Attr::TurnoutMotorControl)) {
       // The driver drops its outputs on a change of mode: no move survives it.
       cycle_.throws_left = 0;
       moving_ = false;
       motor_on_ = false;
       endWatch();
     }
-    if (i == idx(TurnoutAttr::TurnoutMotorControl) || i == idx(TurnoutAttr::TurnoutPulse)) configureDrive();
+    if (i == idx(Attr::TurnoutMotorControl) || i == idx(Attr::TurnoutPulse)) configureDrive();
   }
 
-  void announce(const AttributeInfo& a) {
-    emitMap(a.persistence == Persistence::NvConfig ? EventKind::Config : EventKind::Attributes);
-  }
-
-  // Returns false if any stored value was out of range (defaults used instead).
-  bool loadNv() {
-    bool ok = true;
-    for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) {
-      const AttributeInfo& a = kTurnoutAttributes[i];
-      if (a.persistence == Persistence::Volatile) continue;
-      uint32_t v = 0;
-      if (!nv_.load(a.path, v)) {
-        values_[i] = a.default_value;
-      } else if (!isValid(a, AttrValue{v})) {
-        values_[i] = a.default_value;
-        ok = false;
-      } else {
-        values_[i] = v;
-      }
-    }
-    return ok;
-  }
-
-  // For clearFault(): every stored NV value is still in range (as MaintenanceCore::nvValid).
-  bool nvValid() const {
-    for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) {
-      const AttributeInfo& a = kTurnoutAttributes[i];
-      uint32_t v = 0;
-      if (a.persistence != Persistence::Volatile && nv_.load(a.path, v) && !isValid(a, AttrValue{v})) return false;
-    }
-    return true;
-  }
-
-  // ---- RESTART BEHAVIOR (power-on and online()) ----
-
-  void restart(bool exiting_offline) {
-    // 1. Cancel cycle and motion. The motor is dealt with in step 5.
+  // Restart step 1: cancel cycle and motion. The motor is dealt with in enterStartup().
+  void stopActivity() override {
     cycle_.throws_left = 0;
     moving_ = false;
     endWatch();
@@ -398,24 +228,15 @@ private:
     astray_ = false;
     astray_faulted_ = false;
     forgetEmulation();
-    // 2. Reload NV config and NV state. What the driver is does not change
-    //    while it runs, but it is read here so a restart is the one place it
-    //    takes effect.
+  }
+
+  // Restart step 3. What the driver is does not change while it runs, but it
+  // is read here so a restart is the one place it takes effect.
+  void verifyHardware() override {
     info_ = driver_.info();
-    const bool config_ok = loadNv();
     configureDrive();
-    // 3. Volatile attributes back to their declared defaults; re-verify.
-    //    A fault found again here was already counted: a restart is not a
-    //    transition from confirmed healthy.
-    refaulting_ = get(TurnoutAttr::MaintenanceFaulted) != 0;
-    for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) {
-      if (kTurnoutAttributes[i].persistence == Persistence::Volatile) values_[i] = kTurnoutAttributes[i].default_value;
-    }
-    set(TurnoutAttr::TurnoutMotor, info_.motor ? 1 : 0);
-    set(TurnoutAttr::TurnoutFeedbackSupplied, static_cast<uint32_t>(info_.feedback));
-    pulse_ = false;
-    driver_.setIdentifyBeacon(get(TurnoutAttr::MaintenanceId) != 0);
-    if (!config_ok) raiseFault<FaultType::ConfigError>("NV config out of range; defaults used");
+    mirror(Attr::TurnoutMotor, info_.motor ? 1 : 0);
+    mirror(Attr::TurnoutFeedbackSupplied, static_cast<uint32_t>(info_.feedback));
     if (asksTooMuch()) raiseFault<FaultType::ConfigError>("turnout.feedback_bits asks for more bits than the driver supplies");
     if (driveInvalid()) {
       raiseFault<FaultType::ConfigError>(motorControl() == MotorControl::Unset
@@ -424,20 +245,45 @@ private:
     }
     silent_ = false;
     updateSilence();
-    const TurnoutContacts c = driver_.readContacts();
-    shorted_ = contactsShorted(c);
+    shorted_ = contactsShorted(driver_.readContacts());
     if (shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
-    refaulting_ = false;
-    // 4. POST: a TURNOUT never moves on its own (maintenance.post defaults
-    //    false), and this slice defines no non-moving self-test, so none runs.
-    // 5. Startup State: the turnout is where it was left.
+  }
+
+  bool faultConditionPresent() const override {
+    return contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() || driveInvalid();
+  }
+
+  void checkHealth(bool /*at_restart*/) override { updateSilence(); }  // at restart, verifyHardware() has done it
+  bool healthFaultPresent() const override { return silenceIsFault(); }
+
+  // Restart step 5. POST: a TURNOUT never moves on its own (maintenance.post
+  // defaults false), and no non-moving self-test is defined, so none runs.
+  // Startup State: the turnout is where it was left.
+  void enterStartup() override {
+    const TurnoutContacts c = driver_.readContacts();
     resumePosition();
     fakeFarEndByHand(c, true);
     alignment_ = evaluate(c);
     if (observer_) observer_->onStateChanged(alignment_);
-    emitMap(EventKind::Config);
-    if (exiting_offline) emit(ApplianceEvent::of(EventKind::Online));
   }
+
+  void tickDomain() override {
+    updateAlignment();
+    updateCycle();
+  }
+
+  // One cycle is a throw to the far end and back, dwelling at each end.
+  void startCycle(uint16_t count, uint32_t dwell_ms) override {
+    if (!canDrive()) return;
+    cycle_.throws_left = 2u * count;
+    cycle_.dwell_ms = dwell_ms;
+    cycle_.dwelling = false;
+    command(alignment_ == TurnoutState::Reverse ? TurnoutCommand::Normal : TurnoutCommand::Reverse);
+  }
+
+  void driveBeacon(bool on) override { driver_.setIdentifyBeacon(on); }
+  void tickDriver(uint32_t now_ms) override { driver_.tick(now_ms); }
+  bool driverHealthy() const override { return driver_.healthy(); }
 
   // ---- alignment ----
 
@@ -445,9 +291,9 @@ private:
     return c == TurnoutCommand::Normal ? TurnoutState::Normal : TurnoutState::Reverse;
   }
 
-  TurnoutCommand lastCommanded() const { return static_cast<TurnoutCommand>(get(TurnoutAttr::TurnoutLastCommanded)); }
+  TurnoutCommand lastCommanded() const { return static_cast<TurnoutCommand>(get(Attr::TurnoutLastCommanded)); }
   void remember(TurnoutCommand end) {
-    if (end != lastCommanded()) store(idx(TurnoutAttr::TurnoutLastCommanded), static_cast<uint32_t>(end));  // one write per change
+    if (end != lastCommanded()) save(Attr::TurnoutLastCommanded, static_cast<uint32_t>(end));  // one write per change
   }
 
   // At restart: take up the position the turnout was left in, without a move.
@@ -672,53 +518,6 @@ private:
     }
   }
 
-  // ---- identify ----
-
-  void setBeacon(bool on) {
-    set(TurnoutAttr::MaintenanceId, on ? 1 : 0);
-    driver_.setIdentifyBeacon(on);
-  }
-
-  void updateIdentify() {
-    if (pulse_ && identify_timer_ >= pulse_ms_) {
-      pulse_ = false;
-      setBeacon(false);
-    }
-  }
-
-  // ---- events ----
-
-  // Only faults the schema lets Appliance:TURNOUT raise compile.
-  template <FaultType T>
-  void raiseFault(const char* detail) {
-    static_assert(turnoutRaises(T), "schema/appliances/turnout.json does not list this fault");
-    const bool was_faulted = get(TurnoutAttr::MaintenanceFaulted) != 0 || refaulting_;
-    if (T != FaultType::NonVitalError) set(TurnoutAttr::MaintenanceFaulted, 1);
-    if (T == FaultType::NonVitalError || !was_faulted) {
-      const uint32_t n = get(TurnoutAttr::MaintenanceFaultCount);
-      if (n != UINT32_MAX) store(idx(TurnoutAttr::MaintenanceFaultCount), n + 1);
-    }
-    ApplianceEvent ev = ApplianceEvent::of(EventKind::Fault);
-    ev.fault = T;
-    ev.detail = detail;
-    emit(ev);
-  }
-
-  // Attributes: volatile and NV state. Config: NV config.
-  void emitMap(EventKind kind) {
-    AttrMap map;
-    for (uint8_t i = 0; i < kTurnoutAttrCount; ++i) {
-      const bool config = kTurnoutAttributes[i].persistence == Persistence::NvConfig;
-      if (present(i) && config == (kind == EventKind::Config)) map.add(&kTurnoutAttributes[i], AttrValue{values_[i]});
-    }
-    ApplianceEvent ev = ApplianceEvent::of(kind);
-    ev.data = &map;
-    emit(ev);
-  }
-
-  void emit(const ApplianceEvent& ev) {
-    if (observer_) observer_->onEvent(ev);
-  }
 };
 
 }  // namespace codeline

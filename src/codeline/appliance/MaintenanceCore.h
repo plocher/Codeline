@@ -1,8 +1,8 @@
 // Cluster:MAINTENANCE for a Reference Appliance Core, written once: gates,
 // attributes and NV, identify, faults, and the RESTART BEHAVIOR sequence of
-// docs/clusters/README.Clusters.md. SensorCore, MastCore, ControlCore and LampCore
-// derive from it and supply the domain half through the hooks below.
-// (TurnoutCore predates this base and still carries its own copy.)
+// docs/clusters/README.Clusters.md. Every appliance core (TurnoutCore,
+// SensorCore, MastCore, ControlCore, LampCore) derives from it and supplies
+// the domain half through the hooks below.
 //
 //   Interface  the typed API the core implements (ISensor, IMast, IControl)
 //   Observer   its observer type
@@ -44,7 +44,7 @@ public:
       return;
     }
     updateIdentify();
-    updateHealth();
+    checkHealth(false);
     tickDomain();
   }
 
@@ -78,7 +78,7 @@ public:
   void setAttribute(std::string_view path, SetOp op, AttrValue value) override {
     if (!accepts(MaintenanceCommand::SetAttribute)) return;
     const int i = Schema::table.indexOf(path);
-    if (i < 0 || !writable(Schema::attributes[i])) return;
+    if (i < 0 || !present(i) || !writable(Schema::attributes[i])) return;
     uint32_t next = 0;
     if (!applyOp(Schema::attributes[i], values_[i], op, value.raw, next)) return;
     store(i, next);
@@ -88,7 +88,7 @@ public:
   void clearAttribute(std::string_view path) override {
     if (!accepts(MaintenanceCommand::ClearAttribute)) return;
     const int i = Schema::table.indexOf(path);
-    if (i < 0) return;
+    if (i < 0 || !present(i)) return;
     const AttributeInfo& a = Schema::attributes[i];
     // RO-but-clearable counters (fault_count) are gated like VITAL.
     const bool gate_open = a.access == Access::RW || isOffline();
@@ -101,7 +101,7 @@ public:
   // the stored NV values, and clears maintenance.faulted only if both pass.
   void clearFault() override {
     if (!accepts(MaintenanceCommand::ClearFault)) return;
-    if (!faultConditionPresent() && driverHealthy() && nvValid()) values_[kFaulted] = 0;
+    if (!faultConditionPresent() && !healthFaultPresent() && nvValid()) values_[kFaulted] = 0;
   }
 
   // All-or-nothing: one entry that is unknown, not NV config, or out of range
@@ -109,6 +109,9 @@ public:
   void importConfig(const AttrMap& config) override {
     if (!accepts(MaintenanceCommand::ImportConfig)) return;
     if (config.count == 0 || !importable(Schema::table, config)) return;  // empty: nothing to import
+    for (uint8_t e = 0; e < config.count; ++e) {
+      if (!present(Schema::table.indexOf(config.entries[e].info->path))) return;  // not on this appliance
+    }
     for (uint8_t e = 0; e < config.count; ++e) {
       store(Schema::table.indexOf(config.entries[e].info->path), config.entries[e].value.raw);
     }
@@ -133,7 +136,12 @@ protected:
   // deterministic state.
   virtual void stopActivity() = 0;
   // Restart step 3: re-verify the hardware; raise a fault for what fails.
+  // NV is loaded and the volatile attributes are at their defaults, so this
+  // is also where a core reads what its driver states about itself.
   virtual void verifyHardware() {}
+  // An attribute that exists only where the driver has the matching
+  // capability is absent otherwise: not exported, not settable, not importable.
+  virtual bool present(int /*index*/) const { return true; }
   // For clearFault(): is a fault condition still physically present?
   virtual bool faultConditionPresent() const { return false; }
   // Restart step 5: enter the Startup State and report it (always, even if
@@ -150,6 +158,17 @@ protected:
   // The driver port's tick() and healthy() (every driver port has both).
   virtual void tickDriver(uint32_t now_ms) = 0;
   virtual bool driverHealthy() const = 0;
+  // Every tick, and at restart after verifyHardware(): what to do while the
+  // hardware below the driver does not respond. The default raises HW_ERROR
+  // once per episode.
+  virtual void checkHealth(bool at_restart) {
+    if (at_restart) unhealthy_ = false;
+    const bool bad = !driverHealthy();
+    if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
+    unhealthy_ = bad;
+  }
+  // For clearFault(): does that silence still stand as a fault?
+  virtual bool healthFaultPresent() const { return !driverHealthy(); }
 
   // ---- for the domain half ----
 
@@ -165,6 +184,21 @@ protected:
   // attribute (onoff.on): the domain half keeps it current here. No event, no
   // NV write and no onStored().
   void mirror(Attr a, uint32_t v) { values_[idx(a)] = v; }
+
+  // An attribute the domain half keeps itself and that must survive power-off
+  // (NV state, such as the last commanded position): stored, with onStored().
+  void save(Attr a, uint32_t v) { store(idx(a), v); }
+
+  void emitMap(EventKind kind) {
+    AttrMap map;
+    for (uint8_t i = 0; i < Schema::attr_count; ++i) {
+      const bool config = Schema::attributes[i].persistence == Persistence::NvConfig;
+      if (present(i) && config == (kind == EventKind::Config)) map.add(&Schema::attributes[i], AttrValue{values_[i]});
+    }
+    ApplianceEvent ev = ApplianceEvent::of(kind);
+    ev.data = &map;
+    emit(ev);
+  }
 
   // Only faults the schema lets this appliance raise compile.
   template <FaultType T>
@@ -278,8 +312,7 @@ private:
     driveBeacon(values_[kId] != 0);
     if (!config_ok) raiseFault<FaultType::ConfigError>("NV config out of range; defaults used");
     verifyHardware();
-    unhealthy_ = false;
-    updateHealth();
+    checkHealth(true);
     refaulting_ = false;
     // 4. POST: none (see the file comment).
     // 5. Startup State, then CONFIG, then ONLINE last.
@@ -293,13 +326,6 @@ private:
     driveBeacon(on);
   }
 
-  // The hardware below the driver cannot be reached: HW_ERROR, once per episode.
-  void updateHealth() {
-    const bool bad = !driverHealthy();
-    if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
-    unhealthy_ = bad;
-  }
-
   void updateIdentify() {
     if (pulse_ && identify_timer_ >= pulse_ms_) {
       pulse_ = false;
@@ -307,17 +333,6 @@ private:
     }
   }
 
-  // Attributes: volatile and NV state. Config: NV config.
-  void emitMap(EventKind kind) {
-    AttrMap map;
-    for (uint8_t i = 0; i < Schema::attr_count; ++i) {
-      const bool config = Schema::attributes[i].persistence == Persistence::NvConfig;
-      if (config == (kind == EventKind::Config)) map.add(&Schema::attributes[i], AttrValue{values_[i]});
-    }
-    ApplianceEvent ev = ApplianceEvent::of(kind);
-    ev.data = &map;
-    emit(ev);
-  }
 };
 
 }  // namespace codeline
