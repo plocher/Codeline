@@ -69,7 +69,7 @@ struct AttrEntry {
 };
 
 struct AttrMap {
-  static constexpr uint8_t kCapacity = 16;
+  static constexpr uint8_t kCapacity = 24;
   AttrEntry entries[kCapacity];
   uint8_t count = 0;
 

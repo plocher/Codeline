@@ -40,6 +40,8 @@ struct TurnoutDriverInfo {
   // has no meaning (a servo, a simulated machine) leaves this false.
   bool drive = false;
   bool pulse = false;  // it can do PULSED (turnout.pulse is the length)
+  // It has a positioning actuator (a servo): Cluster:POSITION is present.
+  bool position = false;
 };
 
 // A driver is written against NORMAL and REVERSE and turns them into whatever
@@ -62,6 +64,16 @@ struct ITurnoutDriver : IDriver {
   // sets its output for `end`; a driver that keeps its own idea of where the
   // points are takes `end` as that idea. Not called when no end is known.
   virtual void resume(TurnoutCommand /*end*/) {}
+
+  // ---- only for a driver whose info().position is true (Cluster:POSITION) ----
+  // Positions and speed are hundredths of a percent (25.00 % = 2500).
+  virtual void setPositions(uint16_t /*normal*/, uint16_t /*reverse*/, uint16_t /*speed*/, IdlePower /*idle*/) {}
+  // Bench work: put the actuator at this position now. Not a command: the
+  // points are then at neither saved end until the next driveMotor().
+  virtual void nudgeTo(uint16_t /*position*/) {}
+  virtual uint16_t positionNow() const { return 0; }
+  // The actuator is driven and cannot move (only a driver that can tell).
+  virtual bool jammed() const { return false; }
 };
 
 }  // namespace codeline

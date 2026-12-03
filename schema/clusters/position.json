@@ -1,0 +1,20 @@
+{
+  "$comment": "Cluster:POSITION, the slice a servo turnout uses. Source: docs/clusters/README.Clusters.md. The catalog's position.presets map is carried here as two attributes, position.normal and position.reverse, the two railroad states a turnout has. motion_profile and range_deg are not part of this slice. A percent is carried as hundredths (25.00 % = 2500). Present on an appliance only where its driver has a positioning actuator.",
+  "cluster": "POSITION",
+  "prefix": "position",
+  "enums": {
+    "IdlePower": { "$comment": "After the target is reached. DETACH stops the drive signal: no whine, no heat, and the gear train holds the position. HOLD keeps driving.", "values": ["HOLD", "DETACH"] }
+  },
+  "commands": [],
+  "state": [],
+  "events": [
+    { "name": "FaultEvent", "fault_types": ["OVERCURRENT", "STALL"] }
+  ],
+  "attributes": [
+    { "name": "current",    "type": "percent",       "persistence": "volatile",  "access": "VITAL", "default": 0 },
+    { "name": "normal",     "type": "percent",       "persistence": "nv_config", "access": "VITAL", "default": 25 },
+    { "name": "reverse",    "type": "percent",       "persistence": "nv_config", "access": "VITAL", "default": 75 },
+    { "name": "speed",      "type": "percent_per_s", "persistence": "nv_config", "access": "VITAL", "default": 25, "min": 0.01 },
+    { "name": "idle_power", "type": "IdlePower",     "persistence": "nv_config", "access": "VITAL", "default": "DETACH" }
+  ]
+}

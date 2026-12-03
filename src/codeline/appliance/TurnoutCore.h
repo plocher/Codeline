@@ -105,6 +105,14 @@
 //   - With no feedback and no memory (new from the factory) nothing is driven
 //     and the state is UNKNOWN.
 //
+// Positioning actuator (a servo; Cluster:POSITION, present only where the
+// driver has one). The two saved positions, the speed and what happens after
+// arrival are settings given to the driver. position.current reads where the
+// actuator is; written in OFFLINE it puts the actuator there (bench work, to
+// find the two ends), and the turnout is then at neither end until it is
+// commanded again. A driver that can tell a jammed actuator raises STALL,
+// once per episode.
+//
 // Timers are read only while the thing they time is active, so a turnout
 // idle for 2^32 ms does not see a timer wrap back into range.
 #pragma once
@@ -163,6 +171,8 @@ private:
   bool fb_changed_ = false;       // it has read differently at some time since
   bool astray_ = false;          // a motor, no command out, and the feedback does not show the last commanded end
   bool astray_faulted_ = false;  // FEEDBACK_UNCOMMANDED raised for this episode
+  bool nudged_ = false;          // the actuator was put somewhere by hand on the bench: at neither end by intent
+  bool jam_raised_ = false;      // STALL raised for this jam
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   Cycle cycle_;
 
@@ -187,6 +197,12 @@ private:
   }
   bool canDrive() const { return info_.motor && !driveInvalid(); }
 
+  void configurePosition() {
+    if (!info_.position) return;
+    driver_.setPositions(static_cast<uint16_t>(get(Attr::PositionNormal)), static_cast<uint16_t>(get(Attr::PositionReverse)),
+                         static_cast<uint16_t>(get(Attr::PositionSpeed)), static_cast<IdlePower>(get(Attr::PositionIdlePower)));
+  }
+
   void configureDrive() {
     if (!info_.drive) return;
     driver_.setDrive(motorControl(), static_cast<PulseLength>(get(Attr::TurnoutPulse)));
@@ -197,6 +213,9 @@ private:
   bool present(int i) const override {
     if (i == idx(Attr::TurnoutMotorControl)) return info_.drive;
     if (i == idx(Attr::TurnoutPulse)) return info_.pulse;
+    if (i == idx(Attr::PositionCurrent) || i == idx(Attr::PositionNormal) || i == idx(Attr::PositionReverse) ||
+        i == idx(Attr::PositionSpeed) || i == idx(Attr::PositionIdlePower))
+      return info_.position;
     return true;
   }
 
@@ -215,6 +234,17 @@ private:
       endWatch();
     }
     if (i == idx(Attr::TurnoutMotorControl) || i == idx(Attr::TurnoutPulse)) configureDrive();
+    if (i == idx(Attr::PositionNormal) || i == idx(Attr::PositionReverse) || i == idx(Attr::PositionSpeed) ||
+        i == idx(Attr::PositionIdlePower))
+      configurePosition();
+    // Bench work: the actuator goes where the maintainer puts it, and nothing is watched.
+    if (i == idx(Attr::PositionCurrent)) {
+      cycle_.throws_left = 0;
+      moving_ = false;
+      endWatch();
+      nudged_ = true;
+      driver_.nudgeTo(static_cast<uint16_t>(get(Attr::PositionCurrent)));
+    }
   }
 
   // Restart step 1: cancel cycle and motion. The motor is dealt with in enterStartup().
@@ -225,6 +255,7 @@ private:
     stalled_ = false;
     astray_ = false;
     astray_faulted_ = false;
+    nudged_ = false;
     forgetEmulation();
   }
 
@@ -233,6 +264,7 @@ private:
   void verifyHardware() override {
     info_ = driver_.info();
     configureDrive();
+    configurePosition();
     mirror(Attr::TurnoutMotor, info_.motor ? 1 : 0);
     mirror(Attr::TurnoutFeedbackSupplied, static_cast<uint32_t>(info_.feedback));
     if (asksTooMuch()) raiseFault<FaultType::ConfigError>("turnout.feedback_bits asks for more bits than the driver supplies");
@@ -246,15 +278,16 @@ private:
   }
 
   bool faultConditionPresent() const override {
-    return contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() || driveInvalid();
+    return contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() || driveInvalid() ||
+           (info_.position && driver_.jammed());
   }
 
   // Restart step 5. POST: a TURNOUT never moves on its own (maintenance.post
   // defaults false), and no non-moving self-test is defined, so none runs.
   // Startup State: the turnout is where it was left.
   void enterStartup() override {
+    resumePosition();  // first: a driver that supplies feedback from its own belief is told the end
     const TurnoutContacts c = driver_.readContacts();
-    resumePosition();
     fakeFarEndByHand(c, true);
     alignment_ = evaluate(c);
     if (observer_) observer_->onStateChanged(alignment_);
@@ -262,7 +295,18 @@ private:
 
   void tickDomain() override {
     updateAlignment();
+    updatePosition();
     updateCycle();
+  }
+
+  void updatePosition() {
+    if (!info_.position) return;
+    mirror(Attr::PositionCurrent, driver_.positionNow());
+    const bool jam = !silent() && driver_.jammed();
+    // Once per move: a stalled actuator's current comes and goes as the ramp passes where the shaft is stuck.
+    if (jam && !jam_raised_) raiseFault<FaultType::Stall>("the actuator is driven and does not move");
+    if (jam) jam_raised_ = true;
+    else if (!moving_) jam_raised_ = false;
   }
 
   // One cycle is a throw to the far end and back, dwelling at each end.
@@ -303,6 +347,8 @@ private:
   void command(TurnoutCommand cmd) {
     driver_.driveMotor(cmd);
     motor_on_ = true;
+    nudged_ = false;
+    jam_raised_ = false;
     remember(cmd);
     target_ = cmd;
     moving_ = true;
@@ -463,7 +509,7 @@ private:
   // does not show the last commanded end for watchdog_ms is an equipment fault.
   void updateAstray(TurnoutContacts c, bool at_end, TurnoutState end) {
     const TurnoutCommand last = lastCommanded();
-    const bool expects = info_.motor && last != TurnoutCommand::Unchanged && feedbackBits() > 0 && !blind(c);
+    const bool expects = info_.motor && last != TurnoutCommand::Unchanged && feedbackBits() > 0 && !blind(c) && !nudged_;
     const bool astray = expects && !moving_ && !(at_end && end == toState(last));
     if (!astray) {
       astray_ = false;

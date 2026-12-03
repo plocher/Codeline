@@ -200,6 +200,15 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 ## `Cluster:POSITION`
 *Optional actuator cluster — servo, stepper, and linear actuators (composed onto servo turnouts, semaphore blades, train-order arms, and crossing gates; omitted on discrete two-state actuators such as Tortoise stall motors and twin-coil solenoids).*
 
+**What is built so far** (the slice a servo turnout uses; `schema/clusters/position.json`):
+
+- The cluster is composed *by driver*: its attributes and faults exist on an appliance only where the driver has a positioning actuator. A turnout worked by bits has none of them.
+- `position.presets` is carried as two attributes, `position.normal` and `position.reverse`, the two railroad states a turnout has. Each is written explicitly, in `OFFLINE`, from an observed `position.current`.
+- `position.current` reads where the actuator is. Written in `OFFLINE` (assigned, or nudged with `INCREMENT` / `DECREMENT`) it puts the actuator there. That is bench work, not a command: the turnout is then at neither end, with no fault, until it is commanded again.
+- `position.speed` and `position.idle_power` are as in the table. `idle_power` is the servo's answer to the question that `turnout.motor_control` asks of a coil. Its default, `DETACH`, is the harmless one (no whine, no heat; the gear train and the spring wire hold the points), so a servo has nothing it must be told and no `turnout.motor_control`.
+- `STALL` is raised, once per move, by a driver that can tell that its actuator is driven and does not move (a board that measures the servo's current). Such a servo is never released and never reported as arrived. On a plain board a jam cannot be seen: the driver's own ramp is all it knows, and only real point contacts would tell.
+- Not built: `position.motion_profile`, `position.range_deg`, `OVERCURRENT`, named presets beyond the two, and learning the travel limits.
+
 ### EVENTS
 
 | Event | Payload | Behavior |
@@ -345,7 +354,7 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 - "Not asserted" is a level, not a disconnected pin: for an asserted-low bit it is a high pin, or a 1 in a C/MRI output byte. With two outputs, and with one pulsed output, that is no drive. With one held output it is the NORMAL drive: such a machine stays powered and goes to NORMAL. So `UNSET` guarantees that no output is held asserted, which is what protects a coil; it does not guarantee an unpowered motor.
 - Before the driver runs, a pin is at whatever level the hardware powers up with, and a write to a node that does not answer is lost.
 - `state().alignment` still follows the feedback while the mode is wrong.
-- A driver for which the question has no meaning (a servo, a simulated machine) has no `turnout.motor_control`.
+- A driver for which the question has no meaning has no `turnout.motor_control`: a simulated machine, and a servo, whose own choice is [`position.idle_power`](#clusterposition).
 
 **Transit watchdog.** A machine that moves the points also moves its feedback, and a crew cannot move a motor-driven machine by hand. So with `feedback_bits` `1` or `2`, a command that the supplied feedback does not follow within `watchdog_ms` has only equipment causes: not connected, no power, jammed, burned out. The appliance raises one fault, once, named for what the feedback showed:
 

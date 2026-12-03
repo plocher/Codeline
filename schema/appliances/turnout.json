@@ -1,5 +1,5 @@
 {
-  "$comment": "Appliance:TURNOUT. Source: docs/appliances/README.Appliances.md. Optional POSITION and GROUPS are not part of the M1a slice.",
+  "$comment": "Appliance:TURNOUT. Source: docs/appliances/README.Appliances.md. POSITION is composed by driver: its attributes and faults exist on a turnout only where the driver has a positioning actuator (a servo). GROUPS is not part of this slice.",
   "appliance": "TURNOUT",
   "role": "turnout",
   "clusters": {
@@ -7,8 +7,10 @@
       "MAINTENANCE",
       "TURNOUT"
     ],
+    "by_driver": [
+      "POSITION"
+    ],
     "optional": [
-      "POSITION",
       "GROUPS"
     ]
   },

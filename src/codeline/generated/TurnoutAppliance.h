@@ -10,9 +10,9 @@ namespace codeline {
 
 inline constexpr const char* kTurnoutRole = "turnout";
 
-// Appliance:TURNOUT attributes (MAINTENANCE, TURNOUT), indexed into kTurnoutAttributes.
-enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded };
-inline constexpr uint8_t kTurnoutAttrCount = 14;
+// Appliance:TURNOUT attributes (MAINTENANCE, TURNOUT, POSITION), indexed into kTurnoutAttributes.
+enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded, PositionCurrent, PositionNormal, PositionReverse, PositionSpeed, PositionIdlePower };
+inline constexpr uint8_t kTurnoutAttrCount = 19;
 static_assert(kTurnoutAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kTurnoutAttributes[] = {
@@ -30,12 +30,17 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
     {"turnout.motor_control", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* UNSET */, 0u, 2u, kMotorControlNames},
     {"turnout.pulse", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 1u /* NORMAL */, 0u, 2u, kPulseLengthNames},
     {"turnout.last_commanded", AttrType::Enum, Persistence::NvState, Access::RO, false, 2u /* UNCHANGED */, 0u, 2u, kTurnoutCommandNames},
+    {"position.current", AttrType::Hundredths, Persistence::Volatile, Access::Vital, false, 0u /* 0 */, 0u, 10000u, nullptr},
+    {"position.normal", AttrType::Hundredths, Persistence::NvConfig, Access::Vital, false, 2500u /* 25 */, 0u, 10000u, nullptr},
+    {"position.reverse", AttrType::Hundredths, Persistence::NvConfig, Access::Vital, false, 7500u /* 75 */, 0u, 10000u, nullptr},
+    {"position.speed", AttrType::Hundredths, Persistence::NvConfig, Access::Vital, false, 2500u /* 25 */, 1u, 65535u, nullptr},
+    {"position.idle_power", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 1u /* DETACH */, 0u, 1u, kIdlePowerNames},
 };
 
 inline constexpr AttributeTable kTurnoutAttributeTable{kTurnoutAttributes, kTurnoutAttrCount};
 
 // Which FaultTypes Appliance:TURNOUT may raise, indexed by FaultType.
-inline constexpr bool kTurnoutFaults[] = {true, true, false, false, true, true, true, true, true, true};
+inline constexpr bool kTurnoutFaults[] = {true, true, true, true, true, true, true, true, true, true};
 constexpr bool turnoutRaises(FaultType t) { return kTurnoutFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:TURNOUT emits, indexed by EventKind.

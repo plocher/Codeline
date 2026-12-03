@@ -98,6 +98,15 @@ struct EnumText<PulseLength> {
   static constexpr uint8_t count = kPulseLengthCount;
 };
 
+enum class IdlePower : uint8_t { Hold, Detach };
+inline constexpr uint8_t kIdlePowerCount = 2;
+inline constexpr const char* kIdlePowerNames[] = {"HOLD", "DETACH"};
+template <>
+struct EnumText<IdlePower> {
+  static constexpr const char* const* names = kIdlePowerNames;
+  static constexpr uint8_t count = kIdlePowerCount;
+};
+
 enum class Rulebook : uint8_t { Sp1990 };
 inline constexpr uint8_t kRulebookCount = 1;
 inline constexpr const char* kRulebookNames[] = {"SP-1990"};

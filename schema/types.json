@@ -6,6 +6,8 @@
     "uint16":      { "max": 65535 },
     "uint32":      { "max": 4294967295 },
     "duration_ms": { "max": 4294967295 },
+    "percent":     { "max": 10000, "scale": 100, "$comment": "0.00 to 100.00, carried as hundredths (25.00 % = 2500)." },
+    "percent_per_s": { "max": 65535, "scale": 100, "$comment": "float32 in the docs; carried as hundredths of a percent per second." },
     "hz":          { "max": 65535, "scale": 100, "$comment": "float32 in the docs; carried as hundredths of a hertz (1.00 Hz = 100), written with two decimals on the wire." }
   },
   "composites": {
