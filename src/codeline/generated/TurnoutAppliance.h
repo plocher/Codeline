@@ -33,7 +33,7 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
 inline constexpr AttributeTable kTurnoutAttributeTable{kTurnoutAttributes, kTurnoutAttrCount};
 
 // Which FaultTypes Appliance:TURNOUT may raise, indexed by FaultType.
-inline constexpr bool kTurnoutFaults[] = {true, true, false, true, true, true, true};
+inline constexpr bool kTurnoutFaults[] = {true, true, false, false, true, true, true, true, true};
 constexpr bool turnoutRaises(FaultType t) { return kTurnoutFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:TURNOUT emits, indexed by EventKind.

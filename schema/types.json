@@ -19,13 +19,15 @@
     },
     "FaultType": {
       "$comment": "Registry order. Each value names the cluster that declares it.",
-      "values": ["HW_ERROR", "CONFIG_ERROR", "OVERCURRENT", "STALL", "SHORTED_CONTACTS", "VITAL_ERROR", "NON_VITAL_ERROR"],
+      "values": ["HW_ERROR", "CONFIG_ERROR", "OVERCURRENT", "STALL", "SHORTED_CONTACTS", "FEEDBACK_UNCHANGED", "FEEDBACK_INCOMPLETE", "VITAL_ERROR", "NON_VITAL_ERROR"],
       "declared_by": {
         "HW_ERROR": "MAINTENANCE",
         "CONFIG_ERROR": "MAINTENANCE",
         "OVERCURRENT": "POSITION",
         "STALL": "POSITION",
         "SHORTED_CONTACTS": "TURNOUT",
+        "FEEDBACK_UNCHANGED": "TURNOUT",
+        "FEEDBACK_INCOMPLETE": "TURNOUT",
         "VITAL_ERROR": "MAINTENANCE",
         "NON_VITAL_ERROR": "MAINTENANCE"
       }

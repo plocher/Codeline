@@ -106,7 +106,7 @@ To prevent duplicating state machines across implementations, Layer 3 splits cle
 enum class TurnoutCommand : uint8_t { Normal, Reverse, Unchanged };
 enum class TurnoutState   : uint8_t { Normal, Reverse, InTransit };
 enum class FaultType      : uint8_t {
-  HwError, ConfigError, Overcurrent, Stall, ShortedContacts, VitalError, NonVitalError
+  HwError, ConfigError, Overcurrent, Stall, ShortedContacts, FeedbackUnchanged, FeedbackIncomplete, VitalError, NonVitalError
 };
 
 struct TurnoutContacts { bool normal; bool reverse; };

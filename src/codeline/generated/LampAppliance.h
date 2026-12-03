@@ -27,7 +27,7 @@ inline constexpr AttributeInfo kLampAttributes[] = {
 inline constexpr AttributeTable kLampAttributeTable{kLampAttributes, kLampAttrCount};
 
 // Which FaultTypes Appliance:LAMP may raise, indexed by FaultType.
-inline constexpr bool kLampFaults[] = {true, true, false, false, false, true, true};
+inline constexpr bool kLampFaults[] = {true, true, false, false, false, false, false, true, true};
 constexpr bool lampRaises(FaultType t) { return kLampFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:LAMP emits, indexed by EventKind.

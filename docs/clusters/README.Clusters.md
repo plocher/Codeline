@@ -58,8 +58,10 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 | `HW_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Attached peripheral failure (I²C bus, I/O expander, or driver IC) while the controller remains online. |
 | `CONFIG_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Corrupt, missing, or invalid `NV config`. |
 | `OVERCURRENT` | [`Cluster:POSITION`](#clusterposition) | Actuator current exceeded its configured limit. |
-| `STALL` | [`Cluster:POSITION`](#clusterposition) | Actuator jammed mechanically or failed to reach target position. Also raised by [`Appliance:TURNOUT`](../appliances/README.Appliances.md#applianceturnout) through the transit watchdog of [`Cluster:TURNOUT`](#clusterturnout). |
+| `STALL` | [`Cluster:POSITION`](#clusterposition) | Actuator jammed mechanically or failed to reach target position. |
 | `SHORTED_CONTACTS` | [`Cluster:TURNOUT`](#clusterturnout) | Both Normal and Reverse point contacts closed simultaneously. |
+| `FEEDBACK_UNCHANGED` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out and, when the watchdog time ran out, the point feedback read as it did before the command. |
+| `FEEDBACK_INCOMPLETE` | [`Cluster:TURNOUT`](#clusterturnout) | A command went out, the point feedback changed, and the commanded end was not reached within the watchdog time. Two feedback bits only. |
 | `VITAL_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Catch-all for uncategorized faults that prevent safe operation. |
 | `NON_VITAL_ERROR` | [`Cluster:MAINTENANCE`](#clustermaintenance) | Diagnostic fault that does not compromise safe operation (e.g., enclosure over-temperature, low auxiliary rail). |
 
@@ -293,7 +295,8 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 | Event | Payload | Behavior |
 | :--- | :--- | :--- |
 | `FaultEvent` | `type: SHORTED_CONTACTS, detail?: string` | Both Normal and Reverse point contacts closed simultaneously; `state().alignment` reports `UNKNOWN` because the contacts contradict each other. Only with `turnout.feedback_bits` = `2`. |
-| `FaultEvent` | `type: STALL, detail?: string` | The transit watchdog: a command that the supplied feedback did not follow within `turnout.watchdog_ms`. Once per episode. `state().alignment` reports the end a feedback bit still shows, and `UNKNOWN` if none does. |
+| `FaultEvent` | `type: FEEDBACK_UNCHANGED, detail?: string` | The transit watchdog: `turnout.watchdog_ms` after a command, the supplied feedback reads as it did when the command went out. Once per episode. `state().alignment` reports the end a feedback bit still shows, and `UNKNOWN` if none does. |
+| `FaultEvent` | `type: FEEDBACK_INCOMPLETE, detail?: string` | The transit watchdog, with `turnout.feedback_bits` = `2`: the feedback changed after a command and the commanded end was not reached within `turnout.watchdog_ms`. Once per episode. `state().alignment` reports `UNKNOWN` unless a bit still shows an end. |
 
 ### ATTRIBUTES
 
@@ -334,13 +337,22 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 - `turnout.motor_control` is `UNSET` from the factory. A turnout whose driver needs a mode, and has `UNSET`, drives nothing, drops its commands and raises `FAULT CONFIG_ERROR` at restart.
 - A mode the driver cannot do is treated the same way. One output with no feedback bit cannot be `PULSED`: each pulse changes the position, so the driver must know where the points are. No mode is ever substituted for another.
-- The mode is changed only in `OFFLINE`. A change de-asserts every output at once.
+- The mode is changed only in `OFFLINE`. A change writes "not asserted" to every output at once.
+- "Not asserted" is a level, not a disconnected pin: for an asserted-low bit it is a high pin, or a 1 in a C/MRI output byte. With two outputs, and with one pulsed output, that is no drive. With one held output it is the NORMAL drive: such a machine stays powered and goes to NORMAL. So `UNSET` guarantees that no output is held asserted, which is what protects a coil; it does not guarantee an unpowered motor.
+- Before the driver runs, a pin is at whatever level the hardware powers up with, and a write to a node that does not answer is lost.
 - `state().alignment` still follows the feedback while the mode is wrong.
 - A driver for which the question has no meaning (a servo, a simulated machine) has no `turnout.motor_control`.
 
-**Transit watchdog.** A machine that moves the points also moves its feedback, and a crew cannot move a motor-driven machine by hand. So with `feedback_bits` `1` or `2`, a command that the supplied feedback does not follow within `watchdog_ms` has only equipment causes: not connected, no power, jammed, burned out. The appliance raises `FAULT STALL` once. The state then reports the end a feedback bit still shows, and `UNKNOWN` if none does. Arrival or a new command ends the episode; `maintenance.faulted` stays set until a maintainer clears it. With `0` bits there is nothing to watch.
+**Transit watchdog.** A machine that moves the points also moves its feedback, and a crew cannot move a motor-driven machine by hand. So with `feedback_bits` `1` or `2`, a command that the supplied feedback does not follow within `watchdog_ms` has only equipment causes: not connected, no power, jammed, burned out. The appliance raises one fault, once, named for what the feedback showed:
 
-The same timer runs when the points leave an end with no command out, as when a crew throws a monitored switch: `IN_TRANSIT` until `watchdog_ms` runs out, then `UNKNOWN`. No fault is raised, because no command was out.
+- `FEEDBACK_UNCHANGED`: the feedback reads as it did when the command went out. The points did not move, or the bit that should have changed is not connected.
+- `FEEDBACK_INCOMPLETE`: the feedback changed and the commanded end was not reached. The points left one end and did not arrive at the other. This needs two bits: with one bit, leaving the real contact is arrival at the faked end, so only `FEEDBACK_UNCHANGED` can be seen.
+
+The state then reports the end a feedback bit still shows, and `UNKNOWN` if none does. Arrival or a new command ends the episode; `maintenance.faulted` stays set until a maintainer clears it. With `0` bits there is nothing to watch.
+
+The same timer runs when the points leave an end with no command out, as when a crew throws a monitored switch: `IN_TRANSIT` until `watchdog_ms` runs out, then `UNKNOWN`. No fault is raised. A crew that leaves a hand-thrown switch between its ends has made an operating mistake, which the next crew corrects; nothing needs a maintainer. The same feedback is also what a broken contact wire looks like, and what forced points look like on a controlled switch. The appliance cannot tell these apart, because it does not know whether anyone was allowed to move the points. It reports what it sees. The vital logic knows the authorization, treats the switch as out of correspondence, and the dispatcher sees it.
+
+**What a fault is.** A fault is a condition that stays until a maintainer or the layout's designer changes a provisioning setting or an electrical or mechanical connection. An operating mistake (a hand-thrown switch left unsecured, a signal passed at stop) is not a fault: it is reported as state, and judged by the logic that knows the rules.
 
 *(Note: how a motor is driven—continuous Tortoise stall holding, a solenoid pulse, a servo ramp—belongs to the hardware driver or [`Cluster:POSITION`](#clusterposition). Points that have not arrived are `IN_TRANSIT` or `UNKNOWN`; vital logic treats both as out of correspondence.)*
 

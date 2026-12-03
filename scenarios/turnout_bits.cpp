@@ -130,7 +130,7 @@ SCENARIO("0 bits: the core fakes both ends, and nothing is known before the firs
   CHECK(b.state() == TurnoutState::Normal);
 }
 
-SCENARIO("0 bits: there is nothing to watch, so a dead machine raises no STALL") {
+SCENARIO("0 bits: there is nothing to watch, so a dead machine raises no fault") {
   Bench b(1, false, false, Kind::Stall, 0);
   b.boot();
   b.machine->jam(true);
@@ -227,7 +227,7 @@ SCENARIO("a setting that asks for more bits than the driver supplies is refused 
 
 // ---- the transit watchdog -------------------------------------------------
 
-SCENARIO("a jammed machine is IN_TRANSIT for watchdog_ms, then UNKNOWN with STALL raised once") {
+SCENARIO("a jammed machine is IN_TRANSIT for watchdog_ms, then UNKNOWN with FEEDBACK_INCOMPLETE raised once") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.machine->jam(true);
@@ -238,14 +238,14 @@ SCENARIO("a jammed machine is IN_TRANSIT for watchdog_ms, then UNKNOWN with STAL
   b.rec.clear();
   b.tick(kWatchdog);
   CHECK(b.rec.timeline == "UNKNOWN Fault ");  // "moving" is no longer believed
-  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+  CHECK(b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackIncomplete);  // N opened, R never closed
   b.run(kWatchdog, 2 * kWatchdog, 100);
   CHECK(b.rec.count(EventKind::Fault) == 1);  // once per episode
   CHECK(b.state() == TurnoutState::Unknown);
   CHECK(b.attribute("maintenance.faulted") == 1);
 }
 
-SCENARIO("a stall is cleared only once the points have arrived") {
+SCENARIO("a feedback fault is cleared only once the points have arrived") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.machine->jam(true);
@@ -286,7 +286,7 @@ SCENARIO("a throw that arrives in time raises nothing, however long the turnout 
   CHECK(b.rec.count(EventKind::Fault) == 0);
 }
 
-SCENARIO("a feedback bit that never follows raises STALL although the points moved") {
+SCENARIO("a feedback bit that never follows raises FEEDBACK_INCOMPLETE although the points moved") {
   Bench b(2, true, true, Kind::Stall, 2, /*machine_r=*/false);  // the R contact's wire is broken
   b.boot();
   b.core->setAlignment(TurnoutCommand::Reverse);
@@ -295,11 +295,11 @@ SCENARIO("a feedback bit that never follows raises STALL although the points mov
   CHECK(b.state() == TurnoutState::InTransit);
   CHECK(b.rec.count(EventKind::Fault) == 0);
   b.tick(kWatchdog);
-  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackIncomplete);
   CHECK(b.state() == TurnoutState::Unknown);  // neither contact speaks
 }
 
-SCENARIO("a machine that never leaves its end keeps reporting that end, with STALL") {
+SCENARIO("a machine that never leaves its end keeps reporting that end, with FEEDBACK_UNCHANGED") {
   Bench b(2, true, true, Kind::Stall, 2);
   b.boot();
   b.machine->jam(true);
@@ -307,7 +307,7 @@ SCENARIO("a machine that never leaves its end keeps reporting that end, with STA
   b.tick(10);
   b.machine->handThrow(Points::Normal);  // the points never left: the Normal contact stays closed
   b.run(10, kWatchdog + 10, 100);
-  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUnchanged);
   CHECK(b.state() == TurnoutState::Normal);  // a contact that speaks wins: NORMAL is proven
   b.run(kWatchdog + 10, 2 * kWatchdog, 100);
   CHECK(b.state() == TurnoutState::Normal);
@@ -337,7 +337,7 @@ SCENARIO("1 bit: the watchdog watches the supplied bit, also when the faked end 
   CHECK(b.state() == TurnoutState::Normal);
   CHECK(b.rec.count(EventKind::Fault) == 0);
   b.tick(kWatchdog);
-  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::Stall);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUnchanged);
   CHECK(b.state() == TurnoutState::Normal);  // still what the bit says
 }
 
@@ -366,7 +366,7 @@ SCENARIO("a hand-thrown switch left between its ends is IN_TRANSIT for watchdog_
   CHECK(b.state() == TurnoutState::InTransit);
   b.run(kWatchdog, kWatchdog + 200, 100);
   CHECK(b.state() == TurnoutState::Unknown);
-  CHECK(b.rec.count(EventKind::Fault) == 0);  // no command was out: nothing stalled
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // no command was out: the appliance judges nothing
   b.machine->handThrow(Points::Reverse);
   b.tick(kWatchdog + 300);
   CHECK(b.state() == TurnoutState::Reverse);

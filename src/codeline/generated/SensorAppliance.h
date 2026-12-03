@@ -28,7 +28,7 @@ inline constexpr AttributeInfo kSensorAttributes[] = {
 inline constexpr AttributeTable kSensorAttributeTable{kSensorAttributes, kSensorAttrCount};
 
 // Which FaultTypes Appliance:SENSOR may raise, indexed by FaultType.
-inline constexpr bool kSensorFaults[] = {true, true, false, false, false, true, true};
+inline constexpr bool kSensorFaults[] = {true, true, false, false, false, false, false, true, true};
 constexpr bool sensorRaises(FaultType t) { return kSensorFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:SENSOR emits, indexed by EventKind.

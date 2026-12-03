@@ -31,7 +31,7 @@ inline constexpr AttributeInfo kControlAttributes[] = {
 inline constexpr AttributeTable kControlAttributeTable{kControlAttributes, kControlAttrCount};
 
 // Which FaultTypes Appliance:CONTROL may raise, indexed by FaultType.
-inline constexpr bool kControlFaults[] = {true, true, false, false, false, true, true};
+inline constexpr bool kControlFaults[] = {true, true, false, false, false, false, false, true, true};
 constexpr bool controlRaises(FaultType t) { return kControlFaults[static_cast<uint8_t>(t)]; }
 
 // Which events Appliance:CONTROL emits, indexed by EventKind.

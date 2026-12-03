@@ -48,10 +48,17 @@
 // command, and when the points leave an end without one (a crew throwing a
 // monitored switch). If no end is reached in time the state goes from
 // IN_TRANSIT to UNKNOWN. After a command, a target not reached in time also
-// raises STALL, once per episode: a machine that moves the points also moves
-// its feedback, so this has only equipment causes (not connected, no power,
-// jammed, burned out). Arrival, or a new command, ends the episode. With 0
-// bits there is nothing to watch.
+// raises a fault, once per episode, named for what the feedback showed:
+//   FEEDBACK_UNCHANGED   the feedback reads as it did when the command went out
+//   FEEDBACK_INCOMPLETE  2 bits only: the feedback changed, and the target
+//                        end was not reached
+// A machine that moves the points also moves its feedback, so both have only
+// equipment causes (not connected, no power, jammed, burned out): someone
+// must change a connection, which is what makes a fault. Points that leave an
+// end with no command out raise nothing here: the appliance does not know
+// whether anyone was allowed to move them, and reports only what it sees.
+// Arrival, or a new command, ends the episode. With 0 bits there is nothing
+// to watch.
 //
 // Timers are read only while the thing they time is active, so a turnout
 // idle for 2^32 ms does not see a timer wrap back into range.
@@ -210,7 +217,8 @@ private:
   bool shorted_ = false;
   bool transit_ = false;     // the points are believed to be moving: no end shows IN_TRANSIT, not UNKNOWN
   bool watching_ = false;    // the watchdog is timing that belief
-  bool stalled_ = false;     // the watchdog ran out on a command: STALL raised for this episode
+  bool stalled_ = false;     // the watchdog ran out on a command: a feedback fault raised for this episode
+  TurnoutContacts at_command_{};  // what the feedback read when the last command went out
   bool unhealthy_ = false;   // the driver reported unhealthy: HW_ERROR raised for this episode
   TurnoutDriverInfo info_;   // what the driver states about itself, read at restart
   bool refaulting_ = false;  // restart re-verifying a fault it already had
@@ -388,6 +396,7 @@ private:
     motor_on_ = true;
     target_ = cmd;
     moving_ = true;
+    at_command_ = driver_.readContacts();
     // Emulated contacts take sim_transit_ms only if the points must move.
     emulated_ = cmd;
     emulating_ = alignment_ != toState(cmd);
@@ -497,7 +506,11 @@ private:
     shorted_ = shorted;
     if (stall) {
       stalled_ = true;
-      raiseFault<FaultType::Stall>("the points did not follow the command in time");
+      const bool changed = c.normal != at_command_.normal || c.reverse != at_command_.reverse;
+      if (feedbackBits() == 2 && changed)
+        raiseFault<FaultType::FeedbackIncomplete>("the points left one end and did not reach the other in time");
+      else
+        raiseFault<FaultType::FeedbackUnchanged>("no feedback bit changed after the command in time");
     }
   }
 

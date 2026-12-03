@@ -17,9 +17,9 @@ struct EnumText<SetOp> {
   static constexpr uint8_t count = kSetOpCount;
 };
 
-enum class FaultType : uint8_t { HwError, ConfigError, Overcurrent, Stall, ShortedContacts, VitalError, NonVitalError };
-inline constexpr uint8_t kFaultTypeCount = 7;
-inline constexpr const char* kFaultTypeNames[] = {"HW_ERROR", "CONFIG_ERROR", "OVERCURRENT", "STALL", "SHORTED_CONTACTS", "VITAL_ERROR", "NON_VITAL_ERROR"};
+enum class FaultType : uint8_t { HwError, ConfigError, Overcurrent, Stall, ShortedContacts, FeedbackUnchanged, FeedbackIncomplete, VitalError, NonVitalError };
+inline constexpr uint8_t kFaultTypeCount = 9;
+inline constexpr const char* kFaultTypeNames[] = {"HW_ERROR", "CONFIG_ERROR", "OVERCURRENT", "STALL", "SHORTED_CONTACTS", "FEEDBACK_UNCHANGED", "FEEDBACK_INCOMPLETE", "VITAL_ERROR", "NON_VITAL_ERROR"};
 template <>
 struct EnumText<FaultType> {
   static constexpr const char* const* names = kFaultTypeNames;
