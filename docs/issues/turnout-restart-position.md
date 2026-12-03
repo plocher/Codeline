@@ -41,8 +41,10 @@ in that state. Otherwise turnouts throw under trains and cause derailments.
 4. A turnout with no stored position (new from the factory, or after a configuration
    reset) drives nothing and reports `UNKNOWN`, as it does today.
 
-**What was built.** `turnout.last_commanded` (NV state); the feedback wins at start and
-corrects it; the remembered end stands in for faked bits; the driver port `resume(end)`,
+**What was built.** `turnout.last_commanded` (NV state); the remembered end decides the
+outputs at start and the feedback is only reported (a first version let the feedback win
+and correct the memory; that special case was removed); the remembered end stands in for
+faked bits; outputs are set again when unreachable hardware returns; the driver port `resume(end)`,
 by which a one-output held driver sets its bit and a one-output pulsed driver learns
 where the points are. Two-output machines are not driven at start. The field unit needed
 no change: `scenarios/engine_review.cpp` shows a train standing on 829 reversed through

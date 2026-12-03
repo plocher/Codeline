@@ -362,13 +362,15 @@ The state then reports the end a feedback bit still shows, and `UNKNOWN` if none
 
 In every case the appliance reports what the feedback shows. The vital logic of the field unit deals with what `IN_TRANSIT` and `UNKNOWN` mean for routes and signals.
 
-**Restart: a turnout starts where it was left.** A turnout never moves because it restarted, and a switch left at REVERSE comes back at REVERSE. The appliance keeps the end it was last sent to in `turnout.last_commanded`, through power-off.
+**Restart: a turnout starts where it was left.** A switch left at REVERSE comes back at REVERSE. The appliance keeps the end it was last sent to in `turnout.last_commanded`, through power-off. It is saved when the command is given.
 
-- What the feedback proves at start wins, for the reported state and for the outputs, so nothing moves. A remembered end is corrected to it; a turnout that was never commanded stays so.
-- Where the feedback proves nothing, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
-- The driver is told that end and nothing is commanded. A driver with one held output sets it for that end, because on such a machine "not asserted" is the NORMAL drive. No other driver drives anything: the points did not move while the power was off.
-- With no feedback and nothing remembered (new from the factory), nothing is driven and the state is `UNKNOWN`.
-- One limit is electrical. Between power-on and the driver's first write, a one-output pin is not asserted, and a held machine starts toward NORMAL. A stall motor moves very little in a few milliseconds and is then pulled back. A machine that cannot tolerate this, or a processor that starts slowly, needs two outputs or a latching relay. This gap exists only while the motor has power and the processor is not yet driving its pin: a processor that resets, is reprogrammed or starts slowly while the motor supply stays on. With all power off, nothing moves. If the gap lasts as long as the points take to travel, they arrive at NORMAL. With feedback, the contacts then say NORMAL and the turnout stays there, because throwing it back would be a second unrequested move. With no feedback, the remembered end is all there is, and the bit is set for it. The remembered end is saved when the command is given, not when the points arrive.
+- **The remembered end decides the outputs**, with or without feedback. The driver is told that end and nothing is commanded. A driver with one held output sets it for that end, because on such a machine "not asserted" is the NORMAL drive. No other driver drives anything: the points did not move while the power was off.
+- **The feedback is reported as it reads.** If it does not show the remembered end, that is the "motor, no command out" case above, as at any other time: `FEEDBACK_UNCOMMANDED` after `watchdog_ms`, unless the points are back by then.
+- **Where the feedback proves nothing**, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
+- **A turnout that was never commanded** remembers nothing. Nothing is driven, and with no feedback the state is `UNKNOWN`.
+- **The same is done when the driver's hardware becomes reachable again** after an outage, because an expander or node that restarted has lost its outputs. While the hardware cannot be reached, commands are dropped, so nothing is remembered that was never sent.
+
+**What this assumes of the board.** Between power-on and the appliance's first output write, the machine is not driven. That is the board designer's part: see [Building Appliances](../BuildingAppliances.md). Where a board lets a one-output held machine run toward NORMAL in that time, the appliance drives it back to the remembered end. With remote I/O the same holds for the node, and the host must send no output frame before the appliances have written their outputs.
 
 The field unit has the matching rule: at restart it reads each switch before it commands anything, adopts the position the appliance reports, and sends nothing. A train on the switch's circuit locks it there, and a control from the office that would move it is refused by the field unit's vital logic, not by the appliance.
 

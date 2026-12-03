@@ -595,20 +595,79 @@ SCENARIO("one pulsed output: a power cycle sends no pulse, and the next command 
   CHECK(b.machine->points() == Points::Normal);
 }
 
-SCENARIO("the feedback wins over the memory at start: nothing moves, and the memory is corrected") {
+SCENARIO("the remembered end wins at start: a one-output machine that ran to NORMAL during a long start is driven back") {
   Bench b(1, true, true, Kind::Stall, 2);
   b.boot();
   b.core->setAlignment(TurnoutCommand::Reverse);
   b.run(0, 2 * kTravel);
   CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
-  // The power is off for longer than the points take to travel: the machine has gone to NORMAL.
+  // A board that drives the motor while the processor is not ready, for as
+  // long as the points take to travel: against the guidance, but it happens.
   b.powerCycle(2 * kTravel, 2 * kTravel);
   CHECK(b.machine->points() == Points::Normal);
-  CHECK(b.state() == TurnoutState::Normal);  // what the contacts say
-  CHECK(!b.drivesReverse());                 // read before driving: it is not thrown back
-  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Normal));
-  b.run(4 * kTravel, 4 * kTravel + kWatchdog + 500, 100);
-  CHECK(b.rec.count(EventKind::Fault) == 0);
+  CHECK(b.state() == TurnoutState::Normal);  // reported as the contacts read
+  CHECK(b.drivesReverse());                  // and the output is set for the remembered end
+  CHECK(b.driver->driveCount() == 0);        // which is not a command
+  b.run(4 * kTravel, 6 * kTravel + 100);
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);  // back where it was left
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
+  b.run(6 * kTravel + 100, 6 * kTravel + 2 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // back within the watchdog time
+}
+
+SCENARIO("two outputs: points found at the other end at start are reported, not moved, and FEEDBACK_UNCOMMANDED follows") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.powerCycle(2 * kTravel, 100);
+  b.machine->handThrow(Points::Normal);  // moved while nothing was driving them
+  b.tick(2 * kTravel + 110);
+  CHECK(b.state() == TurnoutState::Normal);
+  CHECK(!b.drivesReverse() && !b.drivesNormal());  // a restart commands nothing
+  b.run(2 * kTravel + 110, 2 * kTravel + kWatchdog + 300, 100);
+  CHECK(b.machine->points() == Points::Normal);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUncommanded);
+  b.core->setAlignment(TurnoutCommand::Normal);  // a command settles it
+  b.run(2 * kTravel + kWatchdog + 300, 2 * kTravel + kWatchdog + 600, 100);
+  b.core->offline();
+  b.core->clearFault();
+  CHECK(b.attribute("maintenance.faulted") == 0);
+}
+
+SCENARIO("an expander that restarts loses its outputs: one held output is set again when it answers") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.bank.setAnswering(false);
+  b.bank.wire(kRev).write(false);  // the chip came up with its outputs at their power-on level
+  b.run(2 * kTravel, 2 * kTravel + 100);
+  CHECK(!b.drivesReverse());
+  b.bank.setAnswering(true);
+  b.tick(2 * kTravel + 110);
+  CHECK(b.drivesReverse());            // set again for the remembered end
+  CHECK(b.driver->driveCount() == 1);  // only the one command, long ago
+  b.run(2 * kTravel + 110, 4 * kTravel + 200);
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
+}
+
+SCENARIO("a command to hardware that cannot be reached is dropped, and is not remembered") {
+  Bench b(1, true, true, Kind::Stall, 2);
+  b.boot();
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(0, 2 * kTravel);
+  b.bank.setAnswering(false);
+  b.tick(2 * kTravel + 10);
+  b.core->setAlignment(TurnoutCommand::Normal);
+  CHECK(b.driver->driveCount() == 1);
+  b.bank.setAnswering(true);
+  b.run(2 * kTravel + 10, 4 * kTravel);
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
+  CHECK(b.machine->points() == Points::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
 }
 
 SCENARIO("the remembered end is state, not configuration: it is not in EXPORT CONFIG and cannot be written") {

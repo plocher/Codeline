@@ -72,9 +72,18 @@
 //
 // Restart (turnout.last_commanded, kept through power-off). A turnout starts
 // where it was left; it never moves because it restarted.
-//   - What the feedback proves at start wins, and the memory is corrected to it.
-//   - Where the feedback proves nothing, the remembered end stands in for the
-//     faked bits (0 bits: both; 1 bit: the faked end).
+//   - The remembered end decides the outputs, with or without feedback. The
+//     feedback is reported as it reads. Where the two disagree, that is the
+//     "motor, no command out" case above, as at any other time.
+//   - The remembered end stands in for the faked bits (0 bits: both; 1 bit:
+//     the faked end).
+//   - The same is done when the driver's hardware becomes reachable again
+//     after an outage (a node that restarted has lost its outputs). While it
+//     is unreachable, commands are dropped: nothing is remembered that was
+//     never sent.
+// This relies on the board: between power-on and the first output write the
+// machine must not be driven (docs/BuildingAppliances.md). Where a board
+// lets a one-output machine run toward NORMAL meanwhile, it is driven back.
 //   - The driver is told that end (resume()), and nothing is commanded. A
 //     driver with one held output sets it for that end, because "not
 //     asserted" is a drive to NORMAL there. No other driver drives anything:
@@ -108,7 +117,7 @@ public:
   // points are already moving toward changes nothing (a code line re-sends
   // its controls), so it cannot restart emulated transit.
   void setAlignment(TurnoutCommand cmd) override {
-    if (!booted_ || cmd == TurnoutCommand::Unchanged || !canDrive()) return;
+    if (!booted_ || cmd == TurnoutCommand::Unchanged || !canDrive() || !driver_.healthy()) return;
     cycle_.throws_left = 0;  // an operational command ends a bench cycle, also one the points already move toward
     if (moving_ && cmd == target_) return;
     command(cmd);
@@ -204,7 +213,7 @@ public:
 
   // One cycle is a throw to the far end and back, dwelling at each end.
   void cycle(uint16_t count, uint32_t dwell_ms) override {
-    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !canDrive()) return;
+    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !canDrive() || !driver_.healthy()) return;
     cycle_.throws_left = 2u * count;
     cycle_.dwell_ms = dwell_ms;
     cycle_.dwelling = false;
@@ -407,7 +416,7 @@ private:
     // 4. POST: a TURNOUT never moves on its own (maintenance.post defaults
     //    false), and this slice defines no non-moving self-test, so none runs.
     // 5. Startup State: the turnout is where it was left.
-    resumePosition(c);
+    resumePosition();
     fakeFarEndByHand(c, true);
     alignment_ = evaluate(c);
     if (observer_) observer_->onStateChanged(alignment_);
@@ -426,32 +435,14 @@ private:
     if (end != lastCommanded()) store(idx(TurnoutAttr::TurnoutLastCommanded), static_cast<uint32_t>(end));  // one write per change
   }
 
-  // The end the supplied bits alone prove (nothing faked), if they prove one.
-  bool suppliedEnd(TurnoutContacts c, TurnoutCommand& out) const {
-    if (blind(c)) return false;
-    if (feedbackBits() == 2 && c.normal != c.reverse) {
-      out = c.normal ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
-      return true;
-    }
-    if (feedbackBits() == 1) {
-      const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
-      if (reverse_bit ? c.reverse : c.normal) {
-        out = reverse_bit ? TurnoutCommand::Reverse : TurnoutCommand::Normal;
-        return true;
-      }
-    }
-    return false;
-  }
-
   // At restart: take up the position the turnout was left in, without a move.
-  void resumePosition(TurnoutContacts c) {
-    // The feedback wins, and a memory follows it. It does not create one: a
-    // turnout that was never commanded stays "never commanded".
-    TurnoutCommand end = lastCommanded();
-    const bool remembered = end != TurnoutCommand::Unchanged;
-    if (suppliedEnd(c, end) && remembered) remember(end);
+  void resumePosition() {
+    // The remembered end decides the outputs. The feedback is only reported:
+    // if it does not show that end, that is the same matter as at any other
+    // time (updateAstray()).
+    const TurnoutCommand end = lastCommanded();
     releaseMotor();
-    if (end == TurnoutCommand::Unchanged) return;  // nothing known
+    if (end == TurnoutCommand::Unchanged) return;  // never commanded: nothing known
     emulated_ = end;  // stands in for the faked bits, already arrived
     emulating_ = false;
     target_ = end;
@@ -629,10 +620,13 @@ private:
   void updateHealth() {
     const bool bad = !driver_.healthy();
     if (bad && !unhealthy_) raiseFault<FaultType::HwError>("driver reports its hardware unreachable");
+    // Reachable again: whatever it is on may have restarted and lost its outputs.
+    if (!bad && unhealthy_ && lastCommanded() != TurnoutCommand::Unchanged && canDrive()) driver_.resume(lastCommanded());
     unhealthy_ = bad;
   }
 
   void updateCycle() {
+    if (!driver_.healthy()) cycle_.throws_left = 0;  // nothing is sent to hardware that cannot be reached
     if (cycle_.throws_left == 0 || moving_) return;
     if (!cycle_.dwelling) {
       cycle_.dwelling = true;
