@@ -82,9 +82,10 @@
 // off for maintenance, a chip that stopped answering after the retries below
 // the driver) is a condition, not a fault. Nothing needs a provisioning or
 // connection change, and it ends by itself. While it lasts the state is
-// UNKNOWN and commands are dropped, so nothing is carried out late and
-// nothing is remembered that was never sent. Restoring the outputs when the
-// hardware answers again is the business of whoever owns the pins.
+// UNKNOWN. A command is sent as always: the appliance does its part, and the
+// outputs reach the pins when the hardware answers again, which is the
+// business of whoever owns the pins. The watchdog does not judge feedback it
+// cannot see: its time starts when the hardware answers.
 // This relies on the board: between power-on and the first output write the
 // machine must not be driven (docs/BuildingAppliances.md). Where a board
 // lets a one-output machine run toward NORMAL meanwhile, it is driven back.
@@ -121,7 +122,7 @@ public:
   // points are already moving toward changes nothing (a code line re-sends
   // its controls), so it cannot restart emulated transit.
   void setAlignment(TurnoutCommand cmd) override {
-    if (!booted_ || cmd == TurnoutCommand::Unchanged || !canDrive() || !driver_.healthy()) return;
+    if (!booted_ || cmd == TurnoutCommand::Unchanged || !canDrive()) return;
     cycle_.throws_left = 0;  // an operational command ends a bench cycle, also one the points already move toward
     if (moving_ && cmd == target_) return;
     command(cmd);
@@ -216,7 +217,7 @@ public:
 
   // One cycle is a throw to the far end and back, dwelling at each end.
   void cycle(uint16_t count, uint32_t dwell_ms) override {
-    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !canDrive() || !driver_.healthy()) return;
+    if (!accepts(MaintenanceCommand::Cycle) || count == 0 || !canDrive()) return;
     cycle_.throws_left = 2u * count;
     cycle_.dwell_ms = dwell_ms;
     cycle_.dwelling = false;
@@ -566,7 +567,12 @@ private:
       watchdog_timer_ = 0;
     }
 
-    if (moving_ && (c.normal != at_command_.normal || c.reverse != at_command_.reverse)) fb_changed_ = true;
+    // The hardware cannot be reached: the feedback is stale, so it is not judged.
+    // The watchdog's time starts when the hardware answers again.
+    const bool reachable = driver_.healthy();
+    if (!reachable && watching_) watchdog_timer_ = 0;
+
+    if (reachable && moving_ && (c.normal != at_command_.normal || c.reverse != at_command_.reverse)) fb_changed_ = true;
 
     bool stall = false;
     if (moving_ && at_end && end == toState(target_)) {
@@ -617,7 +623,6 @@ private:
   }
 
   void updateCycle() {
-    if (!driver_.healthy()) cycle_.throws_left = 0;  // nothing is sent to hardware that cannot be reached
     if (cycle_.throws_left == 0 || moving_) return;
     if (!cycle_.dwelling) {
       cycle_.dwelling = true;

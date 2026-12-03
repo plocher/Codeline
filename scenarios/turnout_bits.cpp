@@ -655,7 +655,7 @@ SCENARIO("an expander that restarts loses its outputs: the owner of the pins put
   CHECK(b.rec.count(EventKind::Fault) == 0);
 }
 
-SCENARIO("a command to hardware that cannot be reached is dropped, and is not remembered") {
+SCENARIO("a command to hardware that cannot be reached is sent all the same, and takes effect when it answers") {
   Bench b(1, true, true, Kind::Stall, 2);
   b.boot();
   b.core->setAlignment(TurnoutCommand::Reverse);
@@ -663,12 +663,37 @@ SCENARIO("a command to hardware that cannot be reached is dropped, and is not re
   b.bank.setAnswering(false);
   b.tick(2 * kTravel + 10);
   b.core->setAlignment(TurnoutCommand::Normal);
-  CHECK(b.driver->driveCount() == 1);
-  b.bank.setAnswering(true);
-  b.run(2 * kTravel + 10, 4 * kTravel);
-  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
+  CHECK(b.driver->driveCount() == 2);  // sent: the appliance does its part
+  CHECK(b.drivesReverse());            // but the chip does not answer, so the pin has not changed
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Normal));
+  // The outage lasts far longer than the watchdog time: feedback that cannot be seen is not judged.
+  b.run(2 * kTravel + 10, 2 * kTravel + 3 * kWatchdog, 100);
+  CHECK(b.state() == TurnoutState::Unknown);
   CHECK(b.machine->points() == Points::Reverse);
-  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.bank.setAnswering(true);  // the image, as last written, goes to the pins
+  b.tick(2 * kTravel + 3 * kWatchdog + 10);
+  CHECK(!b.drivesReverse());
+  b.run(2 * kTravel + 3 * kWatchdog + 10, 4 * kTravel + 3 * kWatchdog + 100);
+  CHECK(b.machine->points() == Points::Normal);
+  CHECK(b.state() == TurnoutState::Normal);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("after an outage the watchdog starts again: a command that still does not work is then a fault") {
+  Bench b(2, true, true, Kind::Stall, 2);
+  b.boot();
+  b.bank.setAnswering(false);
+  b.tick(10);
+  b.machine->forceContacts(true, false);  // a dead machine
+  b.core->setAlignment(TurnoutCommand::Reverse);
+  b.run(10, 2 * kWatchdog, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+  b.bank.setAnswering(true);
+  b.run(2 * kWatchdog, 3 * kWatchdog - 200, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);  // a full watchdog time from the return
+  b.run(3 * kWatchdog - 200, 3 * kWatchdog + 200, 100);
+  CHECK(b.rec.last(EventKind::Fault) && b.rec.last(EventKind::Fault)->fault == FaultType::FeedbackUnchanged);
 }
 
 SCENARIO("the remembered end is state, not configuration: it is not in EXPORT CONFIG and cannot be written") {

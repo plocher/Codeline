@@ -371,10 +371,11 @@ In every case the appliance reports what the feedback shows. The vital logic of 
 **Hardware that cannot be reached is a condition, not a fault.** A C/MRI node switched off for maintenance, or a chip that stops answering, needs no provisioning or connection change, and it ends by itself. So a turnout raises no fault for it and there is nothing to clear afterwards.
 
 - While it lasts, the state is `UNKNOWN`, and the field unit treats the switch as not proven.
-- Commands are dropped, so nothing is carried out late when the hardware returns, and nothing is remembered that was never sent.
+- A command is sent as always, and remembered. On a pin of a local expander it is written to the chip, which does not respond; on a C/MRI node it is written to the host's output image, which goes out in every frame whether or not the node answers. The points move when the hardware answers again. Whether a move is still safe by then is for the field unit, which sees `UNKNOWN` meanwhile.
+- The watchdog does not judge feedback it cannot see. Its time starts when the hardware answers again.
 - Putting the outputs back when the hardware answers again is the business of whoever owns the pins, not of the appliance. A C/MRI host sends its whole output image in every frame. Chip code writes its image back when the chip returns.
 - A single failed bus transaction is not this condition. Retries belong below the driver; a bit is unhealthy only when they are used up.
-- Hardware that has never answered is a wrong declaration, not an outage. It is to be refused when the appliance is created (`CONFIG_ERROR`); until that check exists it reads as this condition.
+- Hardware that has never answered reads as this same condition. A wrong address and a node that is switched off look alike, and only talking to the hardware can tell whether it is there, so nothing can be refused in advance. A wrong address shows itself by never ending. What can be checked before anything runs is the declaration itself: a pin claimed twice, a bit outside the node's declared size, a node the layout does not declare.
 - What a node cannot do with its own pins is not visible here. Health means "the node answers". Only the feedback watchdog notices an output that does nothing.
 
 **What this assumes of the board.** Between power-on and the appliance's first output write, the machine is not driven. That is the board designer's part: see [Building Appliances](../BuildingAppliances.md). Where a board lets a one-output held machine run toward NORMAL in that time, the appliance drives it back to the remembered end. With remote I/O the same holds for the node, and the host must send no output frame before the appliances have written their outputs.
