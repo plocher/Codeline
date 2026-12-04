@@ -226,6 +226,31 @@ passes it on in approach, to hold the next facing control point's signal at Stop
 The word "protection" does not occur in the two manuals I have as text. Other CATS
 versions or documents may use the name differently.
 
+### 9.1 The switch without an OS circuit: where the discussion stands
+
+Agreed with the owner, 2026-12-04, unless marked as mine.
+
+- "Switch lock protection" in the owner's words is **detector locking**: a train is on the
+  points. That is the one kind of locking an OS circuit provides.
+- Without an OS, approach and time locking and the electric lock are unchanged.
+- **Route locking** drops the signal to Stop when the route is occupied and releases when
+  the occupancy goes. On a switch that shares a circuit with other track it still works,
+  and releases with that circuit. On undetected track nothing sees the train, so nothing
+  remembers that one arrived, by signal or otherwise.
+- Where a train stands in the circuit that covers the switch, **only the local crew can
+  manage the points**. The dispatcher can only give the crew the authority to do so:
+  track and time, with the switch under local control. That is the way out.
+- This is the same shape as a crew-served `locked` switch, with radio in place of the key
+  request.
+- Whether such a switch is dispatcher-controlled or crew-served is a separate question,
+  answered by `Authorization`, not by the symbol.
+
+Mine, not yet confirmed:
+- A dispatcher-controlled switch that shares a circuit may be lined by the dispatcher
+  while that circuit is clear.
+- A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
+  only as a stated choice.
+
 ## 10. Not yet done
 
 - Trace `PROTECTIONLOCK` and `ROUTELOCK` propagation, and compare with Codeline's traffic
