@@ -177,7 +177,42 @@ In the order I would raise them.
 6. **Office conveniences** that need nothing from the field: entrance and exit routes,
    stacked routes, fleeting.
 
-## 9. Not yet done
+## 9. Owner's responses, 2026-12-04
+
+- **Fleeting and call-on are in scope for Codeline**, though the SPCoast machine has no
+  levers for them.
+- **Maintenance is already a key part of Smart Appliances.** The gap nobody considered:
+  taking an appliance out of service also takes its control point out of service. Taking
+  a block out of service is the same idea at another granularity.
+- **Codeline needs a way to relax occupancy locking of a switch.** The owner's brainstorm:
+  it is the layout owner's deliberate choice not to put a detector on a switch, so the
+  track plan could carry a "non-OS" switch symbol, meaning no detector lockout of those
+  points.
+- **Authority is a list in the rulebooks**: timetable and train order, CTC, TWC, DTC, PTC
+  and others. Like CTC, DTC is an authority overlay, laid over dark track or ABS.
+  - CTC conveys authority by signal indication. No words or paper for routine moves.
+  - DTC divides the railroad into fixed, named blocks, marked by signs and listed in the
+    timetable. Authority goes by radio onto a DTC form.
+  - TWC grew out of DTC. The dispatcher sets limits at any identifiable point (milepost,
+    station sign, switch), and the crew copies a numbered track warrant and repeats it.
+
+My reading of the non-OS idea (to be confirmed by the owner):
+- Two cases hide in it. (a) The switch stands in no detected track at all. (b) The switch
+  stands in a track circuit that also covers the siding, which is the owner's example and
+  Seth's railroad. In (b) the track circuit is still there and the signals still need it;
+  what is missing is a circuit short enough to mean "a train is on the points".
+- So the statement would be "this switch has no OS circuit of its own", separate from
+  which track circuit its track belongs to. Whether the model can say that today depends
+  on whether the OS circuit is stated or derived from the covering circuit. Not checked.
+- CATS relaxes by who asks, not by switch: occupancy stops the dispatcher and never the
+  crew. A demand from someone who cannot see the points is still locked by the coarse
+  circuit; a demand from the crew's lever is not. Route and call-on locks hold the crew
+  in both systems.
+- Suggested rule: on a non-OS switch in case (b), the field unit applies the covering
+  circuit as detector locking to office demands only. In case (a), a switch that the
+  office may ask for (`controlled`, `dual`) is refused, as `controlled` with `manual` is.
+
+## 10. Not yet done
 
 - Trace `PROTECTIONLOCK` and `ROUTELOCK` propagation, and compare with Codeline's traffic
   locking between control points.
