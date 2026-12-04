@@ -287,6 +287,27 @@ What follows from that (mine, to be confirmed):
 - Open: which switches a block authority releases. In CATS it is every switch with a
   fascia input, including the ones the dispatcher normally lines.
 
+*Owner, 2026-12-04:* "lock" may have led us down the wrong path. Better: Seth's layout
+uses **dual control** switches that are locked out of local control until authority is
+granted.
+
+My reading (to be confirmed):
+- This is the better description, and it is closer to the prototype than Codeline's
+  present wording. A prototype dual-control switch is a power switch with a hand-throw
+  lever, and the crew works it by hand on the dispatcher's permission. (I recall this as
+  GCOR 9.13 and 9.13.1; not checked.) Permission, by radio, is the ordinary trigger.
+- `docs/Codeline.md` defines `dual` more narrowly: "the crew takes over if the code line
+  fails". On this reading that is one trigger among several, and the definition could
+  widen to: the dispatcher; the crew, when given authority or when the code line fails.
+- The answer to the open question above is then simple. A block authority enables local
+  control of the `dual` switches in the block. A `controlled` switch has no crew lever
+  and is not affected.
+- Seth's 14 dispatcher-lined motor switches with a fascia input are `dual`. His 11 `SPUR`
+  motor switches cannot be lined by the dispatcher at all, and are worked by the crew
+  under the same authority: that is `locked`, with the block authority as the release.
+- One difference from the prototype stays: there the crew moves the points by hand; here
+  the lever asks and the field unit drives.
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
