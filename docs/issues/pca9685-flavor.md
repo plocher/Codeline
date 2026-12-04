@@ -1,7 +1,8 @@
-# Draft issue for `plocher/FieldUnit-Subdivision` (and the symbol library in `plocher/Railroad`)
+# Issue for `plocher/FieldUnit-Subdivision` (and the symbol library in `plocher/Railroad`)
 
-Status: draft, not filed. The owner reviews the text first. Found on 2026-12-04 while
-adding the servo driver to Codeline's factory.
+Status: filed on 2026-12-04 as https://github.com/plocher/FieldUnit-Subdivision/issues/159,
+with a note that the evaluator might split the flavor (items 1 to 4) from the mast
+bindings (item 5). This file is the text as filed; the issue is where it changes from now.
 
 **Title:** The layout file loses the flavor of a PCA9685 board (servo driver or LED PWM driver)
 
