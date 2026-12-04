@@ -70,6 +70,9 @@ for station in ("Corporal", "Sargent", "Luchessa", "Christopher"):
         except StopIteration:
             good &= name not in decls                     # no machine device: no record
             continue
+        if name not in decls:                             # a servo: the factory has no driver for it yet
+            good &= any(l.startswith(f"# STOPGAP turnout {station}:{name}: ") for l in lines)
+            continue
         pins = dict(p.split(":", 1) for p in decls[name].split("pins=")[1].split()[0].split(","))
         want = {k: bound[k] for k in ("M", "N", "R") if k in bound}
         good &= pins == want and "driver=bit" in decls[name]
@@ -96,8 +99,21 @@ def servo_motor(m: dict) -> None:
     machine(m, "Corporal", "829")["relations"]["bindings"]["M"] = "Corporal/0x50/A1"
 
 
-check(says(problems_of(servo_motor), "which gives no bits"),
-      "a switch whose motor pin is a PWM channel is a problem (no servo driver in the factory yet)")
+def lines_of(change) -> list[str]:
+    model = copy.deepcopy(MODEL)
+    change(model)
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "project.json"
+        path.write_text(json.dumps(model))
+        lines, problems = station_file.build(path, "Corporal")
+    return [] if problems else lines
+
+
+servo = lines_of(servo_motor)
+check(any(l.startswith("# STOPGAP turnout Corporal:829: its motor Corporal/0x50/A1 is on a PCA9685") for l in servo)
+      and not any(l.startswith("appliance turnout Corporal:829 ") for l in servo),
+      "a switch whose motor is a PWM channel is in the plant and runs simulated, and the file says so "
+      "(no servo driver in the factory yet)")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)

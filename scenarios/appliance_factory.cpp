@@ -67,6 +67,10 @@ struct Corporal {
     return n;
   }
   void command(const char* appliance, const char* frame) { office.publish(topic(appliance, "cmd"), frame, false); }
+  // A control frame on the code line: the field unit is the one that commands a turnout.
+  void code(const char* frame) {
+    office.publish(station::stationTopic(spec.codeline_channel, spec.chart.station) + "/controls", frame, false);
+  }
   station::ApplianceSpec& decl(const char* id) {
     for (station::ApplianceSpec& a : spec.appliances)
       if (a.id == id) return a;
@@ -89,8 +93,10 @@ SCENARIO("the station file declares each bound turnout's driver, pins and provis
   // A switch its crew works has its motor pin like any other: the field unit drives it.
   const station::ApplianceSpec* crew = p.spec.appliance("turnout", "Corporal:827");
   CHECK(crew != nullptr && crew->pins.size() == 3 && crew->pins[0].first == "M" && crew->nv.size() == 2);
-  CHECK(p.spec.switch_levers.size() == 1 && p.spec.switch_levers[0].sw == "827" &&
+  CHECK(p.spec.switch_levers.size() == 2 && p.spec.switch_levers[0].sw == "827" &&
         p.spec.switch_levers[0].id == "Corporal:lever:827");
+  // Switch 1 is in the plant though no signal protects a route over it: uncontrolled, with its machine and its lever.
+  CHECK(p.spec.switch_levers[1].sw == "1" && p.spec.appliance("turnout", "Corporal:1") != nullptr);
   CHECK(p.spec.appliance("turnout", "Corporal:827D") == nullptr);                  // nothing bound: simulated
   CHECK(p.start());
 }
@@ -99,11 +105,12 @@ SCENARIO("the station file declares each bound turnout's driver, pins and provis
 
 SCENARIO("a commanded turnout is worked through its M pin, and its state comes from its N and R pins") {
   Corporal p;
+  p.config.time_locking_ms = 3000;
   CHECK(p.start());
-  p.run(500);
+  p.run(5000);  // startup time locking expires
   CHECK(p.state(k829) == "NORMAL (REVERSE)");
   CHECK(!p.host->hardware().asserted(kM));
-  p.command(k829, "(NORMAL) REVERSE");
+  p.code("CHART 85973c19 (829NWS) 829RWS (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
   p.run(100);
   CHECK(p.host->hardware().asserted(kM));           // the bit driver wrote the pin the file names
   CHECK(p.state(k829) == "(NORMAL) (REVERSE)");     // the machine behind the pin left its N contact
@@ -126,17 +133,19 @@ SCENARIO("a commanded turnout found at REVERSE at start holds its pin from its f
   CHECK(p.said(p.topic(k829, "state"), "NORMAL (REVERSE)") == 0);    // never driven toward NORMAL
 }
 
-SCENARIO("a commanded turnout thrown by hand disagrees with its last command: FEEDBACK_UNCOMMANDED after the watchdog time") {
+SCENARIO("a commanded turnout thrown by hand against a held motor pin: commanded again, and a machine that does not answer is FEEDBACK_UNCHANGED") {
   Corporal p;
   p.config.initial.emplace_back(k829, "REVERSE");
   CHECK(p.start());
-  p.run(1000);
+  p.run(5000);  // the field unit has admitted the turnout: REVERSE is its demand
   CHECK(p.host->simulate(k829, "NORMAL"));
-  p.run(1000);
-  CHECK(p.state(k829) == "NORMAL (REVERSE)");  // the truth is reported at once
-  CHECK(p.said(p.topic(k829, "event"), "FAULT") == 0);
-  p.run(31000);
-  CHECK(p.said(p.topic(k829, "event"), "FAULT FEEDBACK_UNCOMMANDED") == 1);
+  p.run(500);
+  CHECK(p.said(p.topic(k829, "state"), "NORMAL (REVERSE)") == 1);  // the truth is reported at once
+  CHECK(p.said(p.topic(k829, "cmd"), "(NORMAL) REVERSE") == 1);    // and the field unit says REVERSE again
+  CHECK(p.host->hardware().asserted(kM));  // the pin never left REVERSE: this simulated machine stays where the hand put it
+  p.run(33000);
+  CHECK(p.said(p.topic(k829, "event"), "FAULT FEEDBACK_UNCHANGED") == 1);
+  CHECK(p.said(p.topic(k829, "event"), "FAULT FEEDBACK_UNCOMMANDED") == 0);
 }
 
 SCENARIO("a turnout declared with no motor pin is only read: found reversed it reports, and no fault is ever raised") {

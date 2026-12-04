@@ -319,8 +319,10 @@ SCENARIO("the hazard named is the one that fails, not the route's first switch o
 
 SCENARIO("a power switch at the wanted end but out of correspondence is said so, not 'not proven REVERSE (it reports REVERSE)'") {
   Corporal p;  // 829 found reversed: that is its demand
+  p.world("sensor/Corporal:829T1", "SHUNT");  // a train on the points: nothing commands them back
+  p.run(200);
   p.world("turnout/Corporal:829", "NORMAL");  // thrown by hand, against the demand
-  p.run(500);
+  p.run(3000);
   CHECK(p.said("switch 829 reports NORMAL (was REVERSE)"));
   p.code("CHART 85973c19 (829NWS) (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)");
   p.run(100);
@@ -480,26 +482,28 @@ SCENARIO("the crew's lever moves nothing until the crew holds the lock; then the
   CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.state("turnout/Corporal:827D") == "NORMAL (REVERSE)");
 }
 
-SCENARIO("a derail forced away from its switch: the switch is not proven, the hazard names the derail, and the next move of the switch takes it along") {
+SCENARIO("a derail forced away from its switch: the switch is not proven meanwhile, and the field unit commands the derail back at once") {
   Corporal p;
-  const char* release = "CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)";
   p.world("turnout/Corporal:827D", "REVERSE");  // no lever of its own: forced by hand
-  p.run(500);
-  CHECK(p.state("turnout/Corporal:827D") == "(NORMAL) REVERSE" && p.state("turnout/Corporal:827") == "NORMAL (REVERSE)");
-  p.code(kClear);
-  p.run(3000);
-  CHECK(p.said("signal 830 LEFT demand dropped, nothing cleared: route 830WAB-829N-827N: switch 827D is not proven NORMAL (it reports "
-               "REVERSE, it did not settle within 2000 ms), and switch 827 is proven only together with it"));
-  p.code(release);
-  p.run(500);
-  p.world("control/Corporal:lock:827", "SW1");
-  p.run(3000);  // the lever stands at NORMAL, where the switch is: nothing is driven back by itself
-  CHECK(p.state("turnout/Corporal:827D") == "(NORMAL) REVERSE" && p.commands("turnout/Corporal:827D") == 0);
-  p.world("turnout/Corporal:827", "REVERSE");
-  p.run(3000);
-  p.world("turnout/Corporal:827", "NORMAL");
+  p.run(100);
+  CHECK(p.said("switch 827D is not at its demand NORMAL (it reports REVERSE): commanded again"));
+  CHECK(p.commands("turnout/Corporal:827D") == 1 && p.commands("turnout/Corporal:827") == 0);
+  p.code(kClear);  // while the derail is on its way back, 827 is not proven: the signal waits for it
   p.run(3000);
   CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.state("turnout/Corporal:827D") == "NORMAL (REVERSE)");
+  CHECK(p.commands("turnout/Corporal:827D") == 1);  // one command made it good
+}
+
+SCENARIO("points forced away under a train are not moved: the correction waits for the OS circuit to clear") {
+  Corporal p;
+  p.world("sensor/Corporal:827T1", "SHUNT");
+  p.run(200);
+  p.world("turnout/Corporal:827D", "REVERSE");
+  p.run(5000);
+  CHECK(p.state("turnout/Corporal:827D") == "(NORMAL) REVERSE" && p.commands("turnout/Corporal:827D") == 0);
+  p.world("sensor/Corporal:827T1", "(SHUNT)");
+  p.run(3000);
+  CHECK(p.state("turnout/Corporal:827D") == "NORMAL (REVERSE)" && p.commands("turnout/Corporal:827D") == 1);
 }
 
 // Where the layout chose "restore".

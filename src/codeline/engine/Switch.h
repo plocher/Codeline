@@ -17,11 +17,19 @@
 //   Uncontrolled: the crew's switch lever, whenever nothing locks the points.
 //   A route over a locked switch also requires its lock proven locked.
 //
-// A follower moves with its switch: a derail (827D follows 827), or the other
-// end of a crossover (815A follows 815). It is its own turnout, with its own
-// motor and its own point contacts. Every demand made of the switch is made
-// of its followers too, and the switch is proven at an end only when every
-// follower is proven there as well.
+// A gang: the switches named XXX and XXX[A-Z] (815 and 815A, the two ends of
+// a crossover; 827 and its derail 827D) are operated together. Each is its
+// own turnout, with its own motor and its own point contacts. The gang has
+// one demand, made of XXX and passed to every member (a "follower" in this
+// code), and XXX is proven at an end only when every member is proven there.
+//
+// A demand is a level, not a stroke. Points that are not where the demand
+// says (forced away, or a command that never took) are commanded again: at
+// once when they leave the demanded end, and then once per travel timeout
+// for as long as they are elsewhere. The same rule holds for every driven
+// switch, alone or in a gang. Only the detector lock withholds a correction
+// (points are never moved under a train); route and time locking forbid a
+// change of demand, and a correction is no change.
 #pragma once
 
 #include <cstdint>
@@ -78,6 +86,9 @@ public:
 
   // Informative (debug channel); no vital logic reads these.
   Health applianceHealth() const { return link_.health.health(); }
+  // The last drive() repeated the command for points that are not at the
+  // demand; true once per episode (until they are back, or the demand changes).
+  bool corrected() const { return corrected_; }
   bool timedOut() const { return timed_out_; }  // the demand was not reached within the travel timeout
   uint32_t travelTimeoutMs() const { return travel_timeout_ms_; }
   uint32_t travelElapsedMs() const { return travel_; }
@@ -126,8 +137,15 @@ public:
       demand_ = atEnd(p) ? p : Position::Unknown;
       last_sent_ = demand_;
       timed_out_ = false;
+      correct_ = false;
     }
     healthy_ = true;
+    if (driven() && atEnd(demand_) && reported_ == demand_ && p != demand_) {
+      // The points left the end they were proven at: say so again, at once.
+      correct_ = true;
+      travel_ = 0;
+      timed_out_ = false;
+    }
     reported_ = p;
     if (driven() && atEnd(demand_) && reported_ != demand_ &&
         static_cast<uint32_t>(travel_) >= travel_timeout_ms_)
@@ -137,11 +155,8 @@ public:
   void clearLocks() { locks_ = 0; }
   void addLock(uint8_t bits) { locks_ |= bits; }
 
-  // An accepted control, or the crew's lever, demands a position; its
-  // followers are asked for the same. A follower found, or forced, out of
-  // step with its switch is not driven back by itself (never an unrequested
-  // throw): the switch is then not proven, and the next move of the switch
-  // takes the follower with it. The plant has already checked
+  // An accepted control, or the crew's lever, demands a position; every
+  // member of its gang is asked for the same. The plant has already checked
   // WLR for a change against the last scan's locks; drive() checks it again
   // against this scan's. Nothing is sent before drive(), and never to an
   // unhealthy switch: a demand made while it is unhealthy is forgotten on
@@ -153,6 +168,8 @@ public:
     demand_ = p;
     travel_ = 0;
     timed_out_ = false;
+    correct_ = false;
+    astray_said_ = false;
   }
 
   // Egress, once per scan, after this scan's locks are built: one one-way
@@ -161,8 +178,26 @@ public:
   // this scan) is dropped, back to the last command sent. Nothing is sent
   // to an unhealthy appliance ("withholds operational /cmd", Walkthrough
   // section 2). True if a demand was dropped (so the plant can say so).
+  //
+  // With no change of demand: the command is repeated while the points are
+  // not at the demand (see the head of this file).
   bool drive() {
-    if (!driven() || !healthy_ || !atEnd(demand_) || demand_ == last_sent_) return false;
+    corrected_ = false;
+    if (!driven() || !healthy_ || !atEnd(demand_)) return false;
+    if (demand_ == last_sent_) {
+      if (reported_ == demand_) {
+        correct_ = false;
+        astray_said_ = false;
+        return false;
+      }
+      const bool due = correct_ || static_cast<uint32_t>(travel_) >= travel_timeout_ms_;
+      if (!due || (locks_ & lock::kDetector) != 0) return false;
+      turnout_.setAlignment(demand_ == Position::Normal ? TurnoutCommand::Normal : TurnoutCommand::Reverse);
+      correct_ = false;
+      travel_ = 0;
+      if (!astray_said_) corrected_ = astray_said_ = true;
+      return false;
+    }
     if (!WLR()) {
       demand_ = last_sent_;
       return true;
@@ -206,6 +241,9 @@ private:
   uint8_t locks_ = 0;
   ElapsedMillis travel_;
   uint32_t travel_timeout_ms_ = 2000;  // layout default (docs/Codeline.md section 4)
+  bool correct_ = false;    // the points left the demanded end: repeat the command at the next drive()
+  bool corrected_ = false;
+  bool astray_said_ = false;
   bool timed_out_ = false;  // latched: the demand was not reached within the timeout
 };
 

@@ -30,7 +30,7 @@ Record grammar (one record per line, fields separated by spaces, `#` starts a co
     circuit <name> <role> <id>
     switch <name> <authorization> <operation> <role> <id> os=<circuit|-> travel_timeout_ms=<n>
     follower <name> <role> <id> follows=<switch> os=<circuit|-> travel_timeout_ms=<n>
-                                        a derail, or the other end of a crossover: its own turnout,
+                                        a member of a gang (XXX[A-Z] with XXX): its own turnout,
                                         driven and proven together with its switch (after that switch)
     switchlever <switch> <role> <id> nv=<path:value,...>
                                         the crew's lever for a switch: a CONTROL
@@ -57,15 +57,19 @@ Plant rules (what this tool derives, and how):
 - Signal levers: the signal functions of the chart. Masts: the CONTROLLED masts of the
   interlocking; each mast belongs to the lever named by its given.signal; its head count
   (given.heads) is stored as the appliance's mast.heads (`nv=` is NV for the simulated core).
-- Switches: the switches and derails a route uses. Each states who may ask for its points
+- Switches: every switch and derail of the interlocking, whether or not a signal protects a
+  route over it (track reaches Corporal's switch 1 through 827 reverse and its derail, past the
+  last signal). Each states who may ask for its points
   (authorization: controlled, dual, locked, uncontrolled) and how they move (operation: power,
   spring, automatic, variable, manual), read from given.Style until the drawings carry the two
   properties themselves (STOPGAP switch.taxonomy). The field unit drives every switch that has
   a motor, whoever asks. A switch has switch controls in the chart exactly when the dispatcher
   may ask (controlled, dual); anything else is a problem.
-- Followers: a switch of Style `derail` with relations.switch follows that switch. So does the
-  other end of a crossover: a switch with no switch controls in the chart whose reverse leg
-  meets, at one joint, the reverse leg of a switch that has them (815A follows 815).
+- Gangs: the name says it. A switch named XXX[A-Z] is ganged with switch XXX of the same
+  interlocking (815A with 815, the derail 827D with 827): the field unit drives each machine
+  from the one demand made of XXX, and XXX is proven only when every member agrees. A member
+  is written as a `follower` of XXX. A lettered name with no switch XXX, a member with switch
+  controls of its own, and a derail whose relations.switch names another switch are problems.
 - Crew levers: a switch the crew works (locked, or uncontrolled with a motor) has the one lever
   device of Style `switch` that serves it (contacts NWS, RWS; lamps NWK, RWK), a CONTROL with id
   <interlocking>:lever:<name> (STOPGAP id.lever). A locked switch with no such lever is a
@@ -112,6 +116,7 @@ there. Each stopgap is repeated as a comment in the file it writes.
 from __future__ import annotations
 
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -274,6 +279,7 @@ class Station:
         self.policies = self.ix.get("track", {}).get("policies", [])
         self.problems: list[str] = []
         self.dropped: list[str] = []
+        self.undriven: dict[str, str] = {}
         self.unused: list[str] = []
 
     # -- what the interlocking has
@@ -368,17 +374,9 @@ class Station:
         return tuple(words.split()) if words else None
 
     def follows(self, sw: str) -> str | None:
-        """The switch a derail, or the uncontrolled end of a crossover, follows; None for a switch."""
-        a = self.apps[sw]
-        styles = [w.strip() for w in a.get("given", {}).get("Style", "").split(",")]
-        if "derail" in styles:
-            return _local(self.ix_name, a.get("relations", {}).get("switch"))
-        if sw in self.commanded:
-            return None
-        mine = {r.rpartition(".")[0] for r in a.get("relations", {}).get("R", [])}
-        ends = [n for n in self.commanded
-                if mine & {r.rpartition(".")[0] for r in self.apps.get(n, {}).get("relations", {}).get("R", [])}]
-        return ends[0] if len(ends) == 1 else None
+        """The switch XXX that a switch named XXX[A-Z] is ganged with; None for any other name."""
+        m = re.fullmatch(r"(\d+)[A-Z]", sw)
+        return m.group(1) if m else None
 
     def crew_lever(self, sw: str) -> str | None:
         """The id of the crew's lever for a switch, when exactly one lever device serves it."""
@@ -405,8 +403,9 @@ class Station:
         b = devices[0]["relations"]["bindings"]
         pins = {k: b[k] for k in ("M", "N", "R") if k in b}
         if "M" in pins and self.chip_ic(pins["M"]) not in BIT_ICS:
-            self.problems.append(f"switch {sw}: its motor pin {pins['M']} is on a {self.chip_ic(pins['M'])}, "
-                                 f"which gives no bits; the host's factory has no servo driver yet")
+            # STOPGAP: the host's factory has no servo driver yet; the turnout runs simulated.
+            self.undriven[sw] = f"its motor {pins['M']} is on a {self.chip_ic(pins['M'])}, and the host's " \
+                                f"factory has no servo driver yet"
             return None
         if not pins:
             return None
@@ -634,6 +633,11 @@ class Station:
         for sw in commanded:
             if sw not in switches:
                 switches.append(sw)
+        # Every switch of the interlocking is in the plant, whether or not a signal protects a
+        # route over it: track reaches it, and the field unit drives or reads it all the same.
+        for sw in sorted(self.apps, key=codeline_chart._natural):
+            if self.apps[sw].get("given", {}).get("Appliance") == "switch" and sw not in switches:
+                switches.append(sw)
         used = set()
         for r in routes:
             used.update(r["clears"])
@@ -663,8 +667,14 @@ class Station:
             tail = f"os={os} travel_timeout_ms={stopgap('travel_timeout_ms')}"
             master = self.follows(sw)
             if master:
-                if master not in switches or self.follows(master):
-                    self.problems.append(f"follower {sw}: it follows {master}, which is no switch of the plant")
+                if master not in switches:
+                    self.problems.append(f"switch {sw}: its name gangs it with {master}, which is no switch of "
+                                         f"{self.ix_name}")
+                a = self.apps[sw]
+                drawn = _local(self.ix_name, a.get("relations", {}).get("switch"))
+                if "derail" in a.get("given", {}).get("Style", "") and drawn != master:
+                    self.problems.append(f"derail {sw}: its name gangs it with {master}, and the drawing says it "
+                                         f"is the derail of {drawn}")
                 if sw in commanded:
                     self.problems.append(f"follower {sw}: it follows {master} and has switch controls of its own")
                 out.append(f"follower {sw} {roles['switch']} {wire(sw)} follows={master} {tail}")
@@ -688,7 +698,9 @@ class Station:
                                          f"serves it: nothing could ask for its points")
             decl = self.turnout_declaration(sw)
             if decl is None:
-                declarations.append(f"# no binding for {roles['switch']} {wire(sw)}: simulated")
+                why = self.undriven.get(sw)
+                declarations.append(f"# STOPGAP {roles['switch']} {wire(sw)}: {why}: simulated" if why else
+                                    f"# no binding for {roles['switch']} {wire(sw)}: simulated")
                 continue
             declarations.append(f"appliance {roles['switch']} {wire(sw)} {decl[0]}")
             for chip in decl[1]:
@@ -713,7 +725,7 @@ class Station:
             covered = [name] + [_local(self.ix_name, d) for d in a.get("derived", {}).get("derails", [])]
             for sw in covered:
                 if sw not in switches:
-                    self.problems.append(f"lock {name}: covers {sw}, which no route uses")
+                    self.problems.append(f"lock {name}: covers {sw}, which is no switch of {self.ix_name}")
             out.append(f"lock {name} {roles['lock']} {stopgap('id.lock').format(interlocking=self.ix_name, name=name)} switches={','.join(covered)} "
                        f"nv={stopgap('lock.nv')}")
         for lever in levers:

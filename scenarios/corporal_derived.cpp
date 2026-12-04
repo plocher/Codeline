@@ -126,8 +126,8 @@ SCENARIO("CP Corporal derived from the project file is the hand-written referenc
 
   testing::CorporalPlant ref;  // its members are the reference's names
   Names reference;
-  for (const engine::TrackCircuit* tc : {&ref.tc829T1, &ref.tc827T1, &ref.tc832T}) reference.circuits.push_back(tc->name());
-  for (const engine::Switch* sw : {&ref.sw829, &ref.sw827, &ref.sw827D}) reference.switches.push_back(sw->name());
+  for (const engine::TrackCircuit* tc : {&ref.tc829T1, &ref.tc827T1, &ref.tc832T, &ref.tc1T1}) reference.circuits.push_back(tc->name());
+  for (const engine::Switch* sw : {&ref.sw829, &ref.sw827, &ref.sw827D, &ref.sw1}) reference.switches.push_back(sw->name());
   reference.locks.push_back(ref.el827.name());
   for (const engine::SignalLever* l : {&ref.sig828, &ref.sig830}) reference.levers.push_back(l->name());
   for (const engine::SignalMast* m : {&ref.mast830WAB, &ref.mast830EAB, &ref.mast828WA, &ref.mast828EA})

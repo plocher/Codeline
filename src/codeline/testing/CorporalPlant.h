@@ -34,10 +34,11 @@ namespace codeline::testing {
 
 struct CorporalPlant {
   // Appliances.
-  StandInSensor s829T1, s827T1, s832T;
-  StandInTurnout t829, t827, t827D;
+  StandInSensor s829T1, s827T1, s832T, s1T1;
+  StandInTurnout t829, t827, t827D, t1;
   StandInLock lock827;
   StandInSwitchLever lever827;  // the crew's lever for 827 (and with it 827D)
+  StandInSwitchLever lever1;    // and for switch 1, in the siding beyond the derail
   StandInMast m830WAB, m830EAB, m828WA, m828EA;
   engine::ConstantFact christopherWest{false};  // next westbound signal: STOP (Walkthrough step 6)
   engine::ConstantFact signal832EA{false};
@@ -46,10 +47,15 @@ struct CorporalPlant {
   engine::TrackCircuit& tc829T1 = cp.addTrackCircuit("829T1", s829T1);
   engine::TrackCircuit& tc827T1 = cp.addTrackCircuit("827T1", s827T1);
   engine::TrackCircuit& tc832T = cp.addTrackCircuit("832T", s832T);
+  engine::TrackCircuit& tc1T1 = cp.addTrackCircuit("1T1", s1T1);
   engine::Switch& sw829 =
       cp.addSwitch("829", engine::Authorization::Controlled, engine::Operation::Power, t829, &tc829T1);
   engine::Switch& sw827 = cp.addSwitch("827", engine::Authorization::Locked, engine::Operation::Power, t827, &tc827T1);
   engine::Switch& sw827D = cp.addFollower("827D", sw827, t827D, &tc827T1);
+  // Switch 1: no signal protects a route over it, and track reaches it all the
+  // same (827 reverse, 827D reverse, past the last signal). The crew works
+  // it from its lever with no lock; the field unit drives it.
+  engine::Switch& sw1 = cp.addSwitch("1", engine::Authorization::Uncontrolled, engine::Operation::Power, t1, &tc1T1);
   engine::ElectricLock& el827 = cp.addElectricLock("827", lock827, {&sw827, &sw827D});
   engine::SignalLever& sig828 = cp.addSignalLever("828");
   engine::SignalLever& sig830 = cp.addSignalLever("830");
@@ -63,6 +69,7 @@ struct CorporalPlant {
     using engine::Direction;
     using engine::Position;
     cp.addSwitchLever(lever827, sw827);
+    cp.addSwitchLever(lever1, sw1);
     cp.addMaintainerCall("1MC");
     cp.addRoute("830W")
         .shows(mast830WAB, SignalIndication::Clear)
@@ -108,11 +115,14 @@ struct CorporalPlant {
     s829T1.tick(now);
     s827T1.tick(now);
     s832T.tick(now);
+    s1T1.tick(now);
     t829.tick(now);
     t827.tick(now);
     t827D.tick(now);
+    t1.tick(now);
     lock827.tick(now);
     lever827.tick(now);
+    lever1.tick(now);
     m830WAB.tick(now);
     m830EAB.tick(now);
     m828WA.tick(now);

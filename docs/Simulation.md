@@ -88,7 +88,7 @@ A turnout that the layout file binds to pins runs on the real bit driver (`BitTu
 The field unit drives every switch that has a motor ([Codeline §4](Codeline.md#kinds-of-switches-who-asks-and-who-drives)). So the simulation does not move the points of a switch that a crew works: it moves the crew's lever, and the field unit drives the turnout, and its derail with it. Three things follow:
 
 - A switch with a motor is on one held output. Given as an `--initial`, `REVERSE` means it was left there by its last command, and its appliance remembers that. Its crew's lever, if it has one, is found at the same end.
-- Points with a motor that are forced by hand while the layout runs disagree with their last command. After the watchdog time the appliance raises `FEEDBACK_UNCOMMANDED`. This is what `NORMAL` | `REVERSE` does to a derail, or to a switch the dispatcher controls: neither has a crew lever.
+- Points with a motor that are forced by hand while the layout runs are not where the field unit's demand says, and the field unit commands them again at once (not while their OS circuit is occupied). This is what `NORMAL` | `REVERSE` does to a derail, to the other end of a crossover, or to a switch the dispatcher controls: none has a crew lever. A turnout that is simulated whole goes back. The simulated machine behind a held motor pin stays where the hand put it, because the pin never changed; its appliance raises `FEEDBACK_UNCHANGED` after the watchdog time.
 - A derail has no topic of its own to move it. Put the lever of its switch.
 
 A lamp has no physical input, so `{simulation}/lamp/{id}` takes `(POWER)` | `POWER` only. Retained simulation messages are dropped, as retained commands are.

@@ -335,6 +335,7 @@ SCENARIO("Corporal lock 827: an unhealthy lock or a derail off the rail keeps 83
   p.run(1200);
   CHECK(!p.cp.indications().is(FunctionClass::Lock, "827", Word::Released));
 
+  p.t827D.setJammed(true);                   // and it will not come back when commanded again
   p.t827D.handThrow(TurnoutState::Reverse);  // derail forced off its switch (non-derailing)
   p.step();
   CHECK(!p.sw827.provenAt(Position::Normal));  // 827 is proven only together with its derail

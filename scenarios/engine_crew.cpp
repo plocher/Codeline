@@ -209,6 +209,34 @@ SCENARIO("a crossover: one control moves both ends, the indication needs both, a
   CHECK(!b.sw1A.WLR() && b.cp.lockedBy(b.sw1A) == "detector locking (T not proven clear)");
 }
 
+SCENARIO("a gang is corrected like any driven switch: an end forced away is commanded back at once, and again each travel timeout while it is elsewhere") {
+  Bench b;
+  b.run(1000);
+  CHECK(b.code(Word::Reverse) == ControlResult::Applied);
+  b.run(3000);
+  CHECK(b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
+  CHECK(b.t1.commands() == 1 && b.t1A.commands() == 1);
+  b.t1A.handThrow(TurnoutState::Normal);  // one end of the gang, forced away
+  b.run(200);
+  CHECK(!b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));  // neither end is indicated ...
+  CHECK(!b.cp.indications().is(FunctionClass::Switch, "1", Word::Normal));
+  CHECK(b.t1A.commands() == 2 && b.t1A.lastCommand() == TurnoutCommand::Reverse);  // ... and it is told REVERSE again
+  CHECK(b.t1.commands() == 1);  // the end that stayed is left alone
+  b.run(3000);
+  CHECK(b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
+  CHECK(b.t1A.commands() == 2);  // nothing more once it is back
+
+  b.t1.setJammed(true);  // the same for the switch the gang is named for, and for one that does not come back
+  b.t1.handThrow(TurnoutState::Normal);
+  b.run(200);
+  CHECK(b.t1.commands() == 2);
+  b.run(6000);  // travel timeout 2 s: commanded again each time it passes
+  CHECK(b.t1.commands() == 5 && !b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
+  b.s.shunt(true);  // a train on the points: no further command
+  b.run(6000);
+  CHECK(b.t1.commands() == 5);
+}
+
 SCENARIO("an uncontrolled switch with a motor follows its crew's lever with no lock and no office") {
   Bench b;
   b.run(1000);

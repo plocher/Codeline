@@ -703,6 +703,11 @@ private:
         note([this, &sw, wanted] {
           return "switch " + sw.name() + " demand " + positionName(wanted) + " dropped: locked by " + lockedBy(sw);
         });
+      if (sw.corrected())
+        note([&sw] {
+          return "switch " + sw.name() + " is not at its demand " + positionName(sw.demand()) + " (it reports " +
+                 positionName(sw.reported()) + "): commanded again";
+        });
     }
     for (SignalMast& m : masts_) m.drive();
     for (ElectricLock& l : locks_) l.drive();
