@@ -246,7 +246,18 @@ and port are still missing.
 - JMRI shows "bits per card" as 24 for the SMINI rows and 8 for the cpNode. The bit totals
   are the ones that matter here.
 - Node 20 is defined as an SMINI but described as "1 in 15 out". The files use 2 inputs
-  and 14 outputs on it. What hardware it really is remains a question for Seth.
+  and 14 outputs on it.
+
+Seth, 2026-12-04, on where and what the nodes are:
+
+| Nodes | Where | Note |
+|---|---|---|
+| 0, 1, 4 | Radum, behind the work bench | node 4 was a test of converting an SMINI to a cpNode; it has worked since |
+| 2, 3 | under Milpitas and NUMMI | |
+| 20 | physically in Milpitas | really a cpNode with a BB-Leo, which Steve made to answer as an SMINI; it runs the Diridon control panel |
+
+So a node's JMRI type is what it answers as on the bus, not what the hardware is. For a
+C/MRI proxy the answering type is the one to state.
 - Node 0 also has lights (`CL`) on outputs 41 to 48.
 
 With this, G7 is closed for a C/MRI proxy: the transport, the six nodes and their sizes
