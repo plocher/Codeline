@@ -371,6 +371,33 @@ Reading for Codeline (mine, to be confirmed):
   lever. Seth's fascia has one toggle per switch. With one toggle, taking control can be
   inferred from the lever moving, but there is no clear event for giving it back.
 
+*Owner, 2026-12-04: how control is given back without a selector.* The crew lines the
+switch back to normal with the fascia lever, makes sure the train is clear of the
+controlled block (or inside an undetected spur), and reports clear by radio. The
+dispatcher then removes Track Authority on the panel. The give-back event is the
+dispatcher's.
+
+What CATS does when authority is removed, from a summary the owner supplied. The three
+features it names exist in the source under these labels; I have not traced their code.
+- Lock lights: "Turn Locked Light On" and "Turn Unlocked Light On" commands per switch
+  (`SwitchPoints.java`). Seth uses them on one switch, `F040`.
+- "Lock Turnout Decoders" (`gui/DecoderInterlock.java`): for decoders that accept a lock
+  command.
+- "Reverse Local Operations" (`gui/LocalEnforcement.java`): where the fascia is wired
+  straight to the machine, CATS sees the points move without authority and drives them
+  back.
+- CATS lets the dispatcher remove authority with the switch left reversed. It shows the
+  position and refuses conflicting routes.
+
+Reading for Codeline (mine, to be confirmed):
+- In a model with no selector, both events belong to the dispatcher: grant and remove.
+  A panel like CATS has them as block functions. A CTC machine has them only as a lock
+  lever. So on a CTC-machine office, exclusive hand-over enforced by the field unit needs
+  either a lock lever in the office or a selector input at the switch. With neither, the
+  hand-over rests on the rule and the blocking device alone.
+- "Reverse Local Operations" is a repair for hardware Codeline does not have: the field
+  unit drives every motor, so a crew's lever can only ask.
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
