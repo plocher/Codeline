@@ -245,9 +245,32 @@ Agreed with the owner, 2026-12-04, unless marked as mine.
 - Whether such a switch is dispatcher-controlled or crew-served is a separate question,
   answered by `Authorization`, not by the symbol.
 
+*Owner, 2026-12-04:* a dispatcher lining a switch that shares a circuit, while the circuit
+is clear, is possible in theory. In practice it depends on era, railroad and rulebook:
+
+| | What happens | In Codeline's terms |
+|---|---|---|
+| A | The train stops and calls. The dispatcher unlocks the switch. The brakeman lines the points, the train enters the siding, the brakeman restores the switch to normal, the dispatcher relocks. | powered, `locked`; the office has a lock lever |
+| B | The dispatcher lines the switch and codes the control point. When the crew reports clear of the main track, the dispatcher cleans up. | powered, `controlled`; the office has a switch lever |
+
+The owner thinks CATS provides something else, like both and exactly neither.
+
+My reading of what CATS provides (to be confirmed):
+- Normally the switch is B: the dispatcher lines it.
+- When the dispatcher grants track authority on the block (CATS), it becomes like A, with
+  three differences. The grant covers the block and every switch in it, not one switch.
+  There is no lock lever per switch. And the protecting signals show Stop and Proceed
+  where A holds them at Stop.
+- The nearest Codeline value is `dual`: "the dispatcher; the crew takes over if the code
+  line fails" (`docs/Codeline.md`). CATS has the same two parties and the same exclusive
+  hand-over. Only the trigger differs: the dispatcher's grant, where Codeline has a code
+  line failure. This matches the owner's earlier remark that out of service is close to
+  the field unit reverting to local control.
+- So one mechanism, crew control of a stretch of track with the dispatcher shut out, may
+  have three triggers: a code line failure, an out of service, and a grant of track and
+  time. The crew's part of `dual` is not built yet in Codeline.
+
 Mine, not yet confirmed:
-- A dispatcher-controlled switch that shares a circuit may be lined by the dispatcher
-  while that circuit is clear.
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
 
