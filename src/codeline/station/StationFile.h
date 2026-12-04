@@ -94,6 +94,21 @@ struct RouteSpec {
   std::string approach;  // empty: none
 };
 
+// One I/O chip of a processor: `address` is its place on the processor (an
+// I2C address, or a processor pin for IC `GPIO`).
+struct ChipSpec {
+  std::string processor, address, ic;
+};
+
+// What stands below one appliance: the name of its driver and the pins it is
+// handed, each "KEY:processor/chip/pin". An appliance with no such record has
+// the simulated driver of its kind. `nv` is what a maintainer has provisioned.
+struct ApplianceSpec {
+  std::string role, id, driver;
+  std::vector<std::pair<std::string, std::string>> pins;
+  std::vector<NvSetting> nv;
+};
+
 struct StationSpec {
   Chart chart;
   std::string source;
@@ -107,6 +122,14 @@ struct StationSpec {
   std::vector<CircuitSpec> contacts;        // a contact shown to the office as a lamp
   std::vector<std::string> unbound_lamps;   // chart lamps with no source yet: dark
   std::vector<RouteSpec> routes;
+  std::vector<ChipSpec> chips;
+  std::vector<ApplianceSpec> appliances;
+
+  const ApplianceSpec* appliance(std::string_view role, std::string_view id) const {
+    for (const ApplianceSpec& a : appliances)
+      if (a.role == role && a.id == id) return &a;
+    return nullptr;
+  }
 };
 
 // ---- vocabulary --------------------------------------------------------------------
@@ -202,6 +225,15 @@ inline bool parseNv(const std::string& s, std::vector<NvSetting>& out) {
     const size_t colon = item.find(':');
     if (colon == std::string::npos || colon == 0 || colon + 1 == item.size()) return false;
     out.push_back(NvSetting{item.substr(0, colon), item.substr(colon + 1)});
+  }
+  return true;
+}
+
+inline bool parsePins(const std::string& s, std::vector<std::pair<std::string, std::string>>& out) {
+  for (const std::string& item : list(s)) {
+    const size_t colon = item.find(':');
+    if (colon == std::string::npos || colon == 0 || colon + 1 == item.size()) return false;
+    out.emplace_back(item.substr(0, colon), item.substr(colon + 1));
   }
   return true;
 }
@@ -326,6 +358,20 @@ inline bool parseStation(std::string_view text, StationSpec& out, std::string& e
       if ((n != 2 && n != 4) || !l.at(1, cs.name) || (n == 4 && (!l.at(2, cs.role) || !l.at(3, cs.id))))
         return fail(error, number, "call <name> [<role> <id>]");
       s.calls.push_back(cs);
+    } else if (kw == "chip") {
+      ChipSpec cs;
+      if (l.positional() != 4 || !l.at(1, cs.processor) || !l.at(2, cs.address) || !l.at(3, cs.ic))
+        return fail(error, number, "chip <processor> <address> <ic>");
+      s.chips.push_back(cs);
+    } else if (kw == "appliance") {
+      ApplianceSpec as;
+      if (l.positional() != 3 || !l.at(1, as.role) || !l.at(2, as.id) || !l.get("driver", as.driver) ||
+          as.driver.empty() || !l.get("pins", a) || !detail::parsePins(a, as.pins) || !l.get("nv", b) ||
+          !detail::parseNv(b, as.nv))
+        return fail(error, number, "appliance <role> <id> driver= pins= nv=");
+      if (s.appliance(as.role, as.id) != nullptr)
+        return fail(error, number, "appliance " + as.role + " " + as.id + " is declared twice");
+      s.appliances.push_back(as);
     } else if (kw == "route") {
       RouteSpec r;
       if (!detail::parseRoute(l, r)) return fail(error, number, "bad route record");

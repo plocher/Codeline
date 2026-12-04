@@ -3,10 +3,13 @@
 //   office ──code line MQTT──▶ CodeLineField ─▶ engine::Plant
 //                                                   │ ITurnout / ISensor / IMast / IControl / ILamp
 //                                                   ▼
-//                                        Mqtt*Proxy ──MQTT──▶ Mqtt*Adapter ─▶ *Core ─▶ Simulated*Driver
+//                                        Mqtt*Proxy ──MQTT──▶ Mqtt*Adapter ─▶ *Core ─▶ driver
 //
 // Everything is built from a station file (StationFile.h); nothing about a
-// particular station is written here. Every MQTT client comes from a factory,
+// particular station is written here. What stands below each core is built by
+// the factory (ApplianceFactory.h) from the appliance's declaration: its
+// simulated driver, or a real driver on the pins of in-memory I/O chips with a
+// simulated machine behind them. Every MQTT client comes from a factory,
 // so the same host runs over InMemoryMockBroker (scenarios, injected time) or
 // over a real broker (MosquittoClient.h, wall-clock time; src/codeline_host.cpp).
 //
@@ -90,7 +93,7 @@
 #include "codeline/sim/SimulatedLampDriver.h"
 #include "codeline/sim/SimulatedMastDriver.h"
 #include "codeline/sim/SimulatedSensorDriver.h"
-#include "codeline/sim/SimulatedTurnoutDriver.h"
+#include "codeline/station/ApplianceFactory.h"
 #include "codeline/station/CodeLineField.h"
 #include "codeline/station/DebugChannel.h"
 #include "codeline/station/StationFile.h"
@@ -202,6 +205,7 @@ public:
   }
 
   engine::Plant& plant() { return plant_; }
+  Hardware& hardware() { return hardware_; }  // the in-memory I/O chips, for fault injection
   CodeLineField& field() { return *field_; }
   DebugChannel& debug() { return *debug_; }
 
@@ -218,7 +222,7 @@ public:
     for (auto& u : turnouts_) {
       if (suffix != u->suffix() || u->remote()) continue;
       if (payload != "NORMAL" && payload != "REVERSE") return false;
-      const auto to = payload == "NORMAL" ? SimulatedTurnoutDriver::Points::Normal : SimulatedTurnoutDriver::Points::Reverse;
+      const auto to = payload == "NORMAL" ? SimPoints::Normal : SimPoints::Reverse;
       if (!as_found) {
         // A hand switch under an electric lock moves only while its lock is open, and only
         // by its lever moving: a lever the lock left out of correspondence is restored first.
@@ -227,7 +231,12 @@ public:
       }
       u->lever = to;
       u->lever_stale = false;
-      u->driver.handThrow(to);
+      u->below->handThrow(to);
+      // A machine on one held output found at an end was last commanded there, and its
+      // appliance remembers that: it is what sets the output again at power-on.
+      if (as_found && u->below->heldOutput())
+        u->nv.save("turnout.last_commanded",
+                   static_cast<uint32_t>(payload == "NORMAL" ? TurnoutCommand::Normal : TurnoutCommand::Reverse));
       if (!as_found && lockOf(*u) != nullptr) sayLever(*u);
       return true;
     }
@@ -270,11 +279,6 @@ private:
     std::unique_ptr<Adapter> adapter;
     std::unique_ptr<Proxy> proxy;
 
-    // A hand switch's lever, as the crew left it (the points follow it, except where a
-    // closing lock drove them to normal: lever_stale).
-    SimulatedTurnoutDriver::Points lever = SimulatedTurnoutDriver::Points::Normal;
-    bool lever_stale = false;
-
     std::string suffix() const { return role + "/" + id; }
     bool remote() const { return adapter == nullptr; }  // another host simulates it
     void tick(uint32_t now_ms) {
@@ -284,7 +288,37 @@ private:
     }
   };
   using SensorUnit = Unit<SimulatedSensorDriver, SensorCore, mqtt::MqttSensorAdapter, mqtt::MqttSensorProxy>;
-  using TurnoutUnit = Unit<SimulatedTurnoutDriver, TurnoutCore, mqtt::MqttTurnoutAdapter, mqtt::MqttTurnoutProxy>;
+  // A turnout: what stands below its core comes from the factory.
+  struct TurnoutUnit {
+    using AdapterType = mqtt::MqttTurnoutAdapter;
+    using ProxyType = mqtt::MqttTurnoutProxy;
+    TurnoutUnit(std::string r, std::string i, std::unique_ptr<TurnoutBelow> b, const InMemoryNvStore& provisioned)
+        : role(std::move(r)), id(std::move(i)), below(std::move(b)), nv(provisioned) {}
+    std::string role, id;
+    std::unique_ptr<TurnoutBelow> below;
+    InMemoryNvStore nv;
+    TurnoutCore core{below->driver(), nv};
+    std::unique_ptr<mqtt::IMqttClient> appliance_client, engine_client;
+    std::unique_ptr<AdapterType> adapter;
+    std::unique_ptr<ProxyType> proxy;
+
+    // A hand switch's lever, as the crew left it (the points follow it, except where a
+    // closing lock drove them to normal: lever_stale).
+    SimPoints lever = SimPoints::Normal;
+    bool lever_stale = false;
+    bool supplied = false;
+
+    std::string suffix() const { return role + "/" + id; }
+    bool remote() const { return adapter == nullptr; }
+    void tick(uint32_t now_ms) {
+      if (remote()) return;
+      below->tickWorld(now_ms);  // the machine behind the pins, then the core (which ticks its driver)
+      core.tick(now_ms);
+      // The board brings the motor supply up once the processor has written its outputs.
+      if (!supplied) below->setMotorSupply(true), supplied = true;
+      adapter->tick(now_ms);
+    }
+  };
   using ControlUnit = Unit<SimulatedControlDriver, ControlCore, mqtt::MqttControlAdapter, mqtt::MqttControlProxy>;
   using MastUnit = Unit<SimulatedMastDriver, MastCore, mqtt::MqttMastAdapter, mqtt::MqttMastProxy>;
   using LampUnit = Unit<SimulatedLampDriver, LampCore, mqtt::MqttLampAdapter, mqtt::MqttLampProxy>;
@@ -293,6 +327,7 @@ private:
   HostConfig config_;
   ClientFactory factory_;
   engine::Plant plant_;
+  Hardware hardware_;
   std::vector<std::unique_ptr<SensorUnit>> sensors_;
   std::vector<std::unique_ptr<TurnoutUnit>> turnouts_;
   std::vector<std::unique_ptr<ControlUnit>> controls_;
@@ -389,31 +424,54 @@ private:
     return true;
   }
 
+  // Every declaration names an appliance of this station.
+  bool declarationsUsed(std::string& error) const {
+    for (const ApplianceSpec& a : spec_.appliances)
+      if (!hasAppliance(a.role + "/" + a.id))
+        return error = "appliance " + a.role + " " + a.id + " is declared, and the station has no such appliance", false;
+    return true;
+  }
+
   bool buildAppliances(std::string& error) {
+    for (const ChipSpec& c : spec_.chips)
+      if (!hardware_.declare(c, error)) return false;
     for (const CircuitSpec& c : spec_.circuits) {
+      if (!onlySim(spec_.appliance(c.role, c.id), error)) return false;
       if (!roleIs(c.role, kSensorRole, error, "circuit " + c.name)) return false;
       sensors_.push_back(std::make_unique<SensorUnit>(c.role, c.id));
       wire(*sensors_.back());
     }
     for (const CircuitSpec& c : spec_.contacts) {
+      if (!onlySim(spec_.appliance(c.role, c.id), error)) return false;
       if (!roleIs(c.role, kSensorRole, error, "contact " + c.name)) return false;
       sensors_.push_back(std::make_unique<SensorUnit>(c.role, c.id));
       wire(*sensors_.back());
     }
     for (const SwitchSpec& s : spec_.switches) {
       if (!roleIs(s.role, kTurnoutRole, error, "switch " + s.name)) return false;
-      turnouts_.push_back(std::make_unique<TurnoutUnit>(s.role, s.id, config_.turnout_travel_ms));
-      // The simulated machine supplies both point contacts, and a crew's hand throw shows only on them.
-      turnouts_.back()->nv.save("turnout.feedback_bits", 2);
+      // An appliance another host simulates has nothing below it here.
+      const ApplianceSpec* decl = isRemote(s.role + "/" + s.id) ? nullptr : spec_.appliance(s.role, s.id);
+      InMemoryNvStore nv;
+      if (decl == nullptr || decl->driver == "sim") {
+        // The simulated machine supplies both point contacts, and a crew's hand throw shows only on them.
+        nv.save("turnout.feedback_bits", 2);
+      }
+      if (decl != nullptr && !applyNv(nv, kTurnoutAttributeTable, decl->nv, error, "appliance " + s.role + " " + s.id))
+        return false;
+      std::unique_ptr<TurnoutBelow> below = makeTurnoutBelow(decl, hardware_, nv, config_.turnout_travel_ms, error);
+      if (below == nullptr) return false;
+      turnouts_.push_back(std::make_unique<TurnoutUnit>(s.role, s.id, std::move(below), nv));
       wire(*turnouts_.back());
     }
     for (const LockSpec& l : spec_.locks) {
+      if (!onlySim(spec_.appliance(l.role, l.id), error)) return false;
       if (!roleIs(l.role, kControlRole, error, "lock " + l.name)) return false;
       controls_.push_back(std::make_unique<ControlUnit>(l.role, l.id));
       wire(*controls_.back());
       if (!applyNv(controls_.back()->nv, kControlAttributeTable, l.nv, error, "lock " + l.name)) return false;
     }
     for (const MastSpec& m : spec_.masts) {
+      if (!onlySim(spec_.appliance(m.role, m.id), error)) return false;
       if (!roleIs(m.role, kSignalmastRole, error, "mast " + m.name)) return false;
       masts_.push_back(std::make_unique<MastUnit>(m.role, m.id, config_.head_move_ms));
       wire(*masts_.back());
@@ -421,11 +479,12 @@ private:
     }
     for (const CallSpec& c : spec_.calls) {
       if (c.role.empty()) continue;  // a call with no lamp
+      if (!onlySim(spec_.appliance(c.role, c.id), error)) return false;
       if (!roleIs(c.role, kLampRole, error, "call " + c.name)) return false;
       lamps_.push_back(std::make_unique<LampUnit>(c.role, c.id));
       wire(*lamps_.back());
     }
-    return true;
+    return declarationsUsed(error);
   }
 
   // ---- the plant ------------------------------------------------------------------
@@ -557,8 +616,8 @@ private:
   // points go to normal, the lever stays where the crew left it.
   void restoreSwitches(const ControlUnit& c) {
     for (auto& t : turnouts_) {
-      if (lockOf(*t) != &c || t->driver.readContacts().normal) continue;
-      t->driver.handThrow(SimulatedTurnoutDriver::Points::Normal);
+      if (lockOf(*t) != &c || t->below->points() == SimPoints::Normal) continue;
+      t->below->handThrow(SimPoints::Normal);
       t->lever_stale = true;
       sayLever(*t);
     }
@@ -567,7 +626,7 @@ private:
   void sayLever(const TurnoutUnit& t) {
     if (!sim_client_) return;
     sim_client_->publish(config_.simulation_channel + "/" + t.suffix() + "/lever",
-                         t.lever == SimulatedTurnoutDriver::Points::Normal ? "NORMAL" : "REVERSE", true);
+                         t.lever == SimPoints::Normal ? "NORMAL" : "REVERSE", true);
   }
   bool lockCanClose(const ControlUnit& c) const {
     for (const LockSpec& l : spec_.locks) {
@@ -576,7 +635,7 @@ private:
         for (const SwitchSpec& s : spec_.switches) {
           if (s.name != name) continue;
           for (auto& t : turnouts_)
-            if (t->role == s.role && t->id == s.id && !t->remote() && !t->driver.readContacts().normal) return false;
+            if (t->role == s.role && t->id == s.id && !t->remote() && t->below->points() != SimPoints::Normal) return false;
         }
     }
     return true;

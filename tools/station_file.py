@@ -36,6 +36,10 @@ Record grammar (one record per line, fields separated by spaces, `#` starts a co
     call <name>                         a maintainer call with no lamp in the project file
     contact <name> <role> <id>          a field contact shown to the office as a lamp
     lamp <name>                         a chart lamp with no source in the project file: dark
+    chip <processor> <address> <ic>     an I/O chip of a processor (address: I2C, or a processor pin)
+    appliance <role> <id> driver=<name> pins=<KEY:processor/chip/pin,...|-> nv=<path:value,...|->
+                                        what stands below an appliance: its driver and its pins.
+                                        An appliance with no such record has its simulated driver.
     route <name> mast=<mast> presents=<i1,...> caps=<i1,...|-> levers=<lever:DIR,...>
           align=<switch:POSITION:releasing circuit,...> clears=<c1,...> approach=<circuit|->
           next=<-|fact>                                         (all on one line)
@@ -70,6 +74,18 @@ Plant rules (what this tool derives, and how):
     * a route whose ceiling (that least) is not an indication its mast presents is no route and
       is dropped: the engine would line and lock it, and the mast could never show it.
 - Circuits: the circuits any route or switch uses.
+- Bindings: a switch's machine is the one field device of Appliance `switch` that serves it
+  (derived.serves); its relations.bindings give the pins M (the motor output), N and R (the
+  point contacts), each as processor/chip/pin, where the chip is one of layout.processors'
+  drivers. Its OCC pin is the OS circuit's, not the turnout's. The turnout is declared with
+  driver `bit`; a switch the engine does not command is declared without its M pin (STOPGAP
+  crew.levers). A switch with no machine device gets no record, so it is simulated whole.
+  A `chip` record is written for every chip of every processor a declaration names.
+- Checks on the bindings, over every device of the interlocking (problems; nothing is written):
+  a binding that is not processor/chip/pin; a processor or chip layout.processors does not
+  have; a pin its IC does not have; a pin bound twice. And for a commanded switch: a motor pin
+  on a chip that gives no bits (a PCA9685 channel is a servo's, and the host has no servo
+  driver in its factory yet).
 - Maintainer calls: the maintainer_call functions of the chart. A call is bound to a lamp when a
   house of the interlocking names it (relations.maintainerCall) and exactly one field device of
   Appliance `lamp` serves it (derived.serves); the lamp's id is <interlocking>:<given.Name>
@@ -135,6 +151,18 @@ STOPGAPS = {
         "No switch travel limit in the project file; 2 s is the layout default of docs/Codeline.md "
         "section 4 (and Switch.h). How "
         "long a signal demand waits for the switches of its frame (README.CodeLine 5.1 rule 1)."),
+    "turnout.nv": (
+        "turnout.motor_control:CONSTANT",
+        "The project file binds one motor output per switch machine and does not say how it is "
+        "driven. One held output (a stall motor) is what the drawings show; the host stores it in "
+        "the turnout core's NV, as a maintainer would. turnout.feedback_bits is not a stopgap: it is "
+        "the number of point contacts bound."),
+    "crew.levers": (
+        "no M pin",
+        "A switch the engine does not command (worked by its crew: Style lock, local) has a motor "
+        "in the project file, worked from the crew's lever device. Nothing in Codeline reads that "
+        "lever yet, and the simulation channel throws such a switch by hand. Until the lever is "
+        "read, its turnout is declared without its motor pin: a monitored switch."),
     "next": (
         "-",
         "No route says which signal is next beyond its exit, nor gives a way to read it (the next "
@@ -184,6 +212,13 @@ def project_codeline_channel(project: Path | str = codeline_chart.DEFAULT_PROJEC
 
 # ------------------------------------------------------------------------------------- helpers
 
+# The pins each IC has, as the project file names them.
+_AB = {f"{port}{n}" for port in "AB" for n in range(1, 9)}
+IC_PINS = {"MCP23017": _AB, "MAX7313": _AB, "PCA9685": _AB, "GPIO": {"D"},
+           "KnobEncoderRGB": {"BUTTON", "VALUE"}}
+BIT_ICS = {"MCP23017", "MAX7313", "GPIO"}     # the others give no plain bits
+
+
 class Problem(Exception):
     pass
 
@@ -203,6 +238,7 @@ def _local(ix_name: str, qualified: str | None) -> str | None:
 
 class Station:
     def __init__(self, model: dict, chart: dict):
+        self.processors = model.get("layout", {}).get("processors", {})
         self.chart = chart
         self.ix_name = chart["interlocking"]
         self.ix = model["interlockings"][self.ix_name]
@@ -262,6 +298,71 @@ class Station:
             self.problems.append(f"call {call}: its lamp device has no usable Name ({name!r})")
             return None
         return stopgap("id.lamp").format(interlocking=self.ix_name, name=name) if name else None
+
+    # -- bindings
+
+    def chip_ic(self, ref: str) -> str | None:
+        """The IC of the chip a processor/chip/pin binding is on; None if it is not declared."""
+        parts = ref.split("/")
+        if len(parts) != 3:
+            return None
+        return self.processors.get(parts[0], {}).get("drivers", {}).get(parts[1], {}).get("given", {}).get("IC")
+
+    def check_bindings(self) -> None:
+        """What can be seen on paper, over every device of the interlocking."""
+        claimed: dict[str, str] = {}
+        for d in self.ix.get("devices", []):
+            g = d.get("given", {})
+            what = f"{g.get('Appliance')} device {g.get('Name') or d.get('derived', {}).get('serves') or '?'}"
+            for key, ref in (d.get("relations", {}).get("bindings") or {}).items():
+                who = f"{what} {key}"
+                parts = ref.split("/")
+                if len(parts) != 3 or not all(parts) or " " in ref or "," in ref:
+                    self.problems.append(f"{who}: {ref!r} is not processor/chip/pin")
+                    continue
+                proc, chip, pin = parts
+                if proc not in self.processors:
+                    self.problems.append(f"{who}: {ref}: layout.processors has no {proc}")
+                    continue
+                ic = self.chip_ic(ref)
+                if ic is None:
+                    self.problems.append(f"{who}: {ref}: processor {proc} has no chip {chip}")
+                    continue
+                if ic not in IC_PINS:
+                    self.problems.append(f"{who}: {ref}: {ic} is not an IC this tool knows")
+                elif pin not in IC_PINS[ic]:
+                    self.problems.append(f"{who}: {ref}: a {ic} has no pin {pin}")
+                if ref in claimed:
+                    self.problems.append(f"{who}: {ref} is already bound to {claimed[ref]}")
+                claimed.setdefault(ref, who)
+
+    def turnout_declaration(self, sw: str, commanded: bool) -> tuple[str, list[str]] | None:
+        """(the `appliance` record's tail, the chips it names) for a switch's turnout, from its
+        machine device; None where the project file binds nothing for it."""
+        qualified = f"{self.ix_name}:{sw}"
+        devices = [d for d in self.ix.get("devices", []) if d.get("given", {}).get("Appliance") == "switch"
+                   and d.get("derived", {}).get("serves") == qualified and d.get("relations", {}).get("bindings")]
+        if not devices:
+            return None
+        if len(devices) > 1:
+            self.problems.append(f"switch {sw}: {len(devices)} machine devices serve it; need at most one")
+            return None
+        b = devices[0]["relations"]["bindings"]
+        pins = {k: b[k] for k in ("M", "N", "R") if k in b}
+        if not commanded:
+            pins.pop("M", None)                       # STOPGAP crew.levers
+        if "M" in pins and self.chip_ic(pins["M"]) not in BIT_ICS:
+            self.problems.append(f"switch {sw}: its motor pin {pins['M']} is on a {self.chip_ic(pins['M'])}, "
+                                 f"which gives no bits; the host's factory has no servo driver yet")
+            return None
+        if not pins:
+            return None
+        nv = [f"turnout.feedback_bits:{sum(k in pins for k in 'NR')}"]
+        if "M" in pins:
+            nv.append(stopgap("turnout.nv"))
+        chips = sorted({ref.rsplit("/", 1)[0] for ref in pins.values()})
+        tail = f"driver=bit pins={','.join(f'{k}:{v}' for k, v in pins.items())} nv={','.join(nv)}"
+        return tail, chips
 
     # -- the track graph
 
@@ -498,11 +599,26 @@ class Station:
 
         for c in sorted(used, key=codeline_chart._natural):
             out.append(f"circuit {c} {roles['track_circuit']} {wire(c)}")
+        self.check_bindings()
+        declarations: list[str] = []
+        processors: list[str] = []
         for sw in switches:
             kind = "power" if sw in commanded else "hand"
             os = self.switch_circuit(self.apps[sw]) or "-"
             out.append(f"switch {sw} {kind} {roles['switch']} {wire(sw)} os={os} "
                        f"travel_timeout_ms={stopgap('travel_timeout_ms')}")
+            decl = self.turnout_declaration(sw, sw in commanded)
+            if decl is None:
+                declarations.append(f"# no binding for {roles['switch']} {wire(sw)}: simulated")
+                continue
+            declarations.append(f"appliance {roles['switch']} {wire(sw)} {decl[0]}")
+            for chip in decl[1]:
+                if chip.split("/")[0] not in processors:
+                    processors.append(chip.split("/")[0])
+        for proc in processors:
+            for address, chip in sorted(self.processors[proc].get("drivers", {}).items()):
+                out.append(f"chip {proc} {address} {chip.get('given', {}).get('IC')}")
+        out += declarations
         lock_fns = sorted({f["appliance"] for f in controls if f["class"] == "lock"})
         for name in lock_fns:
             a = self.apps.get(name, {})

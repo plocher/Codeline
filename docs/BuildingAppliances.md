@@ -43,6 +43,26 @@ Simulated endpoints, direct microcontrollers, and legacy bus proxies can run sid
 
 - **Default Pin Bundles *or* Manual "Rat's-Nest" Routing**: For new construction, each hardware binding defines a contiguous **pin bundle** (e.g., 6 consecutive outputs on `IOX0` for a 2-head mast, or `M, N, R, OCC` for a switch) so an appliance drops onto a board port in one step. For existing layouts whose wiring grew organically across multiple cards, manual per-wire routing documents the exact pins as wired.
 - **Layout-Proof Active-Low Defaults**: To avoid phantom occupancy from floating inputs and reduce short-circuit risk on long harness runs, **Active-Low** is the universal hardware-binding default (grounding inputs to assert, sinking current on outputs), with cascading overrides from layout-wide down to chip type, board, bank, or individual pin.
+- **One Declaration per Appliance, a Factory behind It**: What stands below an appliance is data: the name of its driver and the pins the driver is handed. A factory builds the driver from that declaration; nothing about a particular appliance is written in code. In a station file (written from the layout file by `tools/station_file.py`) it reads:
+
+  ```text
+  chip Corporal 0x21 MCP23017
+  appliance turnout Corporal:829 driver=bit pins=M:Corporal/0x21/B5,N:Corporal/0x21/B6,R:Corporal/0x21/B7 nv=turnout.feedback_bits:2,turnout.motor_control:CONSTANT
+  appliance turnout Corporal:827 driver=bit pins=N:Corporal/0x21/B2,R:Corporal/0x21/B3 nv=turnout.feedback_bits:2
+  ```
+
+  A pin is `processor/chip/pin`, as `relations.bindings` writes it in the layout file; the chips are those of `layout.processors`. `nv` is what a maintainer has provisioned. An appliance with no declaration has the simulated driver of its kind.
+
+  | Driver | For | Pins |
+  | :--- | :--- | :--- |
+  | `sim` | every kind of appliance | none |
+  | `bit` | a turnout (`BitTurnoutDriver`) | `M` (the one output: asserted means REVERSE), `N`, `R` (the point contacts); each optional. Without `M` the switch has no motor: it is thrown by hand and only read. |
+
+  **What is refused before anything starts is only what can be seen on paper:** a driver name that is not known; a pin on a chip that is not declared, or on a chip that gives no bits; a pin the chip does not have; a pin claimed twice; a pin key the driver does not know; and a provisioned setting the declared pins cannot honour (more `turnout.feedback_bits` than feedback pins; a `turnout.motor_control` with no output; one output `PULSED` with no feedback pin). Whether the hardware is really there cannot be known without talking to it: that is the appliance's `CONFIG_ERROR` ([`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance)), not a refusal.
+
+  The factory is in `src/codeline/station/ApplianceFactory.h`. In the station host no chip is talked to: each declared chip is an in-memory stand-in, the real driver is handed its pins, and a simulated machine is put on the far side of them. On a processor the same declaration would hand the driver pins backed by the chip's library.
+
+  *Not built yet:* the servo driver is not in the factory (no switch the field unit commands is worked by one); a machine with two outputs has no pin keys; sensors, masts, controls and lamps have only `sim`; and a switch that its crew works is declared without its motor pin until the crew's lever is read (the layout file binds a motor for it).
 - **Migrating Existing JMRI, CATS, or C/MRI Layouts**: Rather than re-entering hundreds of hardware addresses—or keeping JMRI running solely as a middleman—existing JMRI, CATS, or C/MRI configuration files map directly onto **Proxy Appliances** (§1.3) to drive `C/MRI`, `LocoNet`, and `LCC` buses natively.
 
 ---

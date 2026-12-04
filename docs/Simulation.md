@@ -83,6 +83,11 @@ A train, a local crew and a power cut reach the hosts on the simulation channel 
 | `{simulation}/control/{id}` | `BTN<k>` \| `(BTN<k>)` | A button is pressed or released. On an electric lock, `BTN1` is the crew's request for a release. |
 | `{simulation}/{role}/{id}` | `(POWER)` \| `POWER` | The appliance loses power, or gets it back. While it is without power its `/state` reads `UNAVAILABLE`, as its last will would say. |
 
+A turnout that the layout file binds to pins runs on the real bit driver (`BitTurnoutDriver`), on in-memory stand-ins for its I/O chips, with a simulated stall-motor machine behind the pins ([Building Appliances §2](BuildingAppliances.md#2-hardware-bindings--legacy-layout-import)). `NORMAL` | `REVERSE` moves that machine's points. A turnout with nothing bound (a derail) is simulated whole. Two things follow:
+
+- A switch that the dispatcher controls has a motor on one held output. Given as an `--initial`, `REVERSE` means it was left there by its last command, and its appliance remembers that. Thrown by hand while the layout runs, it disagrees with its last command, and after the watchdog time its appliance raises `FEEDBACK_UNCOMMANDED`.
+- A switch that its crew works is declared without a motor for now. It only reports where its points are, and it never raises a feedback fault.
+
 A lamp has no physical input, so `{simulation}/lamp/{id}` takes `(POWER)` | `POWER` only. Retained simulation messages are dropped, as retained commands are.
 
 ### 3.1 What the host says back

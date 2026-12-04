@@ -24,7 +24,8 @@ class BitBank {
 public:
   static constexpr size_t kPins = 16;
 
-  // Pin names as the layout file writes them: A0..A7 are 0..7, B0..B7 are 8..15.
+  // Port A is pins 0..7 and port B is pins 8..15, counted from 0 here. The layout
+  // file counts from 1 (A1..A8, B1..B8); station/ApplianceFactory.h converts.
   static constexpr size_t A(size_t n) { return n; }
   static constexpr size_t B(size_t n) { return 8 + n; }
 

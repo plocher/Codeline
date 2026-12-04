@@ -11,6 +11,15 @@
 //           arrive after the travel time whether or not the pulse has ended.
 //   Toggle  one input. Each pulse sends the points to the other end.
 //
+// A machine with no input at all has no motor: a switch thrown by hand. Only
+// handThrow() moves its points.
+//
+// The motor supply can be switched (setMotorSupply). While it is off nothing
+// drives the points, whatever the inputs say. A board that brings the supply
+// up only when its processor is ready is one of the ways to keep a machine on
+// one held output still between power-on and the first output write
+// (docs/BuildingAppliances.md, "Outputs at Power-On").
+//
 // Time comes from tick(now_ms), called before the core's tick. An input
 // change seen at a tick is taken to have happened at the tick before it, as a
 // command given between two ticks does.
@@ -71,6 +80,8 @@ public:
     writeContacts();
   }
   void jam(bool jammed) { jammed_ = jammed; }  // moving points stop between the ends
+  void setMotorSupply(bool on) { supply_ = on; }
+  bool hasMotor() const { return wires_.reverse != nullptr; }
 
   Points points() const { return points_; }
 
@@ -91,6 +102,13 @@ private:
   }
 
   void readInputs() {
+    if (!hasMotor()) return;  // thrown by hand only
+    if (!supply_) {           // no motor supply: not driven, and the points stay
+      if (drive_ != Drive::None) travelling_ = false;
+      drive_ = Drive::None;
+      last_rev_ = last_norm_ = false;
+      return;
+    }
     const bool rev = wires_.reverse != nullptr && wires_.reverse->read();
     const bool norm = wires_.normal != nullptr && wires_.normal->read();
     switch (kind_) {
@@ -141,6 +159,7 @@ private:
   Points target_ = Points::Normal;
   bool travelling_ = false;
   bool jammed_ = false;
+  bool supply_ = true;
   bool forced_ = false;
   bool forced_n_ = false;
   bool forced_r_ = false;
