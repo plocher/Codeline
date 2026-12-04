@@ -305,8 +305,20 @@ My reading (to be confirmed):
 - Seth's 14 dispatcher-lined motor switches with a fascia input are `dual`. His 11 `SPUR`
   motor switches cannot be lined by the dispatcher at all, and are worked by the crew
   under the same authority: that is `locked`, with the block authority as the release.
-- One difference from the prototype stays: there the crew moves the points by hand; here
-  the lever asks and the field unit drives.
+- One difference from the prototype stays. There, the selector lever disengages the motor
+  and the crew truly moves the points by hand. A model cannot do that, so a fascia switch
+  wired to the field unit (or C/MRI node) stands in: the lever asks and the field unit
+  drives. (Owner, 2026-12-04.)
+
+*Owner's vocabulary, 2026-12-04.* "Hand thrown" is being used too much.
+- **Crew operated**: a powered mechanism worked from the crew's lever. Use this whenever
+  a motor moves the points.
+- **Hand thrown**: no motor (`Operation` = `manual`).
+- The correct name for the non-`SPUR` kind is **dual-control power switch**: a powered
+  machine at a control point or siding that can be put into local operation.
+- An **electric switch lock** is the other thing: a lock on a hand-thrown switch that
+  keeps the crew from throwing it until conditions are safe. On a model the same switch
+  may have a motor and be crew operated; that is Seth's `SPUR` kind.
 
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
