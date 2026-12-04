@@ -1,0 +1,173 @@
+# AGENTS.md
+
+Orientation for a coding agent that arrives cold. Read all of it; it is short.
+Where this file and the repository disagree, the repository is right: fix this file.
+
+## 1. What Codeline is
+
+Codeline operates a model railroad the way a prototype CTC installation does. A
+dispatcher's **office** sends control frames over a **code line** to a **field unit**,
+whose **vital logic** (detector, route, approach, time and switch locking; route and
+signal evaluation) drives **Smart Appliances** (turnouts, sensors, signal masts,
+controls, lamps) over a typed interface, in process or over MQTT. The code is C++17,
+header-only under `src/`, with one linked program, the station host. Today everything
+runs on a host computer with simulated drivers; no microcontroller code is here yet.
+The reference layout is SPCoast (Gilroy to Watsonville), and the worked example is
+CP Corporal.
+
+## 2. Repository map
+
+| Path | What lives there |
+| :--- | :--- |
+| `src/codeline/core/` | Small shared pieces: the tick clock, attributes, text. |
+| `src/codeline/appliance/` | The appliance interfaces (`ITurnout`, `ISensor`, ...) and their reference cores (`TurnoutCore`, `MastCore`, ...), with the maintenance core and driver ports. |
+| `src/codeline/drivers/` | Real drivers below a core: `BitTurnoutDriver`, `ServoTurnoutDriver`. |
+| `src/codeline/io/` | What a driver is given: bit points, an I/O chip as a bit bank, a C/MRI node image, a servo position channel. |
+| `src/codeline/sim/` | Simulated drivers and the simulated machines behind real drivers' pins. |
+| `src/codeline/mqtt/` | The MQTT binding: codecs, adapters (appliance side), proxies (engine side), an in-memory broker for scenarios, the mosquitto client. |
+| `src/codeline/engine/` | The vital logic: `Plant`, `Switch`, `SwitchLever`, `ElectricLock`, `Route`, `SignalLever`, `SignalMast`, `TrackCircuit`. Hardware-agnostic. |
+| `src/codeline/station/` | One station on a host: station file reader, appliance factory, `StationHost`, code line binding, debug channel, simulation clock. |
+| `src/codeline/testing/` | Rigs and stand-ins for scenarios, and the hand-written reference plant `CorporalPlant.h`. |
+| `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
+| `src/codeline_host.cpp` | The station host's `main`, the only program linked with libmosquitto. |
+| `schema/` | JSON definitions of clusters, appliances, bindings and rulebooks (the source of `generated/`). |
+| `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
+| `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
+| `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
+| `docs/` | The specification and guides (section 6). `docs/issues/` holds draft issues that are not filed. `docs/research/` is the owner's research; leave it alone unless asked. |
+| `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
+
+## 3. Build, verify, run
+
+```bash
+make check
+```
+
+This is the gate. It writes the station and panel files from the layout file, builds
+every `scenarios/*.cpp` and the host with `-Wall -Wextra -Werror -fno-exceptions
+-fno-rtti`, runs every C++ scenario, then runs every `scenarios/*.py` through `uv`.
+It ends with `ALL SCENARIOS PASSED` or `SCENARIOS FAILED`. Nothing is done until it
+passes.
+
+```bash
+uv run python tools/run_layout.py
+```
+
+This starts a local mosquitto, one station host per station and an HTTP server, all
+on 127.0.0.1, and prints the page address (by default `http://127.0.0.1:8080/web/`).
+A station whose station file does not derive is reported and skipped. Ctrl-C stops
+everything. Options are in the script's header.
+
+- Python always goes through `uv` (`uv run python ...`). Dependencies are in
+  `pyproject.toml`.
+- The host needs libmosquitto and the launcher needs the `mosquitto` broker (Homebrew
+  paths by default; see the Makefile).
+- One station file by hand:
+  `uv run python tools/station_file.py tools/spcoast.layout.json --station Corporal`.
+- The broker is anonymous: anyone who reaches it can operate the layout. Keep it on
+  localhost.
+
+## 4. The owner's standing rules
+
+These are decisions of the owner (John Plocher). They are not all written elsewhere
+in the repository.
+
+- **Correct before anything else.** A first version may be ugly and slow. It must be
+  correct.
+- **YAGNI.** Build what the current step needs. Say what is not built, where a reader
+  will look for it.
+- **No YAML. No tooling hell.** One `make check`, plain files, no frameworks.
+- **Functional scenarios through the simulator**, not unit tests of internals. A
+  scenario's name states the behaviour in a sentence.
+- **Work on `main`.** Commit each semantic step, unasked, once `make check` passes.
+  The commit body is conversational: what changed in meaning, why, the point the
+  owner raised, and what is still open. **Push only when asked.**
+- **Do not use `git add -A` blindly.** Untracked files of the owner's may be in the
+  tree (for example under `docs/research/`).
+- **Codeline holds all new code.** The `FieldUnit*` and KiCad repositories are
+  donors: harvest from them, do not develop in them. Where they and the Codeline docs
+  conflict, the Codeline docs win.
+- **Outward-facing actions only on the owner's word**, one step at a time: filing
+  GitHub issues, editing another repository, anything in Cloudflare or DNS, opening
+  ports. Draft issue text goes to `docs/issues/` for review first.
+- **Discussion is prose, one topic at a time.** Give reasons. Mark your own
+  interpretations as yours and ask for confirmation.
+- **Docs are part of the change.** A change of behaviour updates the doc that
+  describes it, in the same commit.
+
+## 5. Vocabulary you must not get wrong
+
+- **Switch and turnout.** "Switch" is the railroad's word: drawings, code line,
+  `engine::Switch`. "Turnout" is the appliance's word: catalog, MQTT role, cores,
+  drivers. One declared switch is two objects: the switch and its turnout appliance.
+- **The field unit drives every switch that has a motor.** The office and the code
+  line are only one source of the demand; a crew's lever is another. Never write "the
+  office controls it" to mean "the field unit drives it".
+- **`Authorization`** says who may ask for the points: `controlled`, `dual`, `locked`,
+  `uncontrolled`. **`Operation`** says how they move: `power`, `spring`, `automatic`,
+  `variable`, `manual`. Anything but `manual` has a motor. Controlled or dual with
+  `manual` is refused. See `engine/Types.h` and "Kinds of Switches" in
+  `docs/Codeline.md`.
+- **Gang, leader, followers.** Switches named `XXX` and `XXX[A-Z]` in one interlocking
+  are a gang: `815` and `815A`, `827` and its derail `827D`. `XXX` is the leader, the
+  lettered ones are its followers. One demand, each member its own motor and its own
+  N/R feedback, and the leader is proven at an end only when every member is proven
+  there. A derail with a name of its own is simply a switch.
+- **Plant.** A field unit's plant is everything associated with its processor, inside
+  or outside its interlocking limits. That is why appliances in the layout file carry
+  a `CP Name`. A switch is in the plant because the field unit drives or reads it,
+  not because a signal protects a route over it.
+- **Two kinds of route.** A *reachable route* follows the track from a point to its
+  end. A *signal-protected route* is the subset from a governing signal mast to the
+  next governing signal or change of regime. `engine::Route` and the station file's
+  `route` records are the signal-protected kind.
+- **NORMAL and REVERSE** are the only switch positions the operating API has. On the
+  wire a frame lists every token of a group, asserted bare and unasserted in
+  parentheses: `NORMAL (REVERSE)` is normal, `(NORMAL) REVERSE` is reverse,
+  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line frames use
+  the same notation (`829NWS (829RWS) ...`).
+- **Vital logic trusts `/state`, never its own `/cmd`.** A switch is proven only by
+  what its appliance reports. An unhealthy appliance reads as its restrictive state.
+- **Points that are not at the demand are a fault.** A motor-driven machine does not
+  move by itself. The engine repeats its command three times with a doubling wait,
+  only while nothing locks the points, and then gives up until the next demand; the
+  maintainer's fault is the appliance's. Never add an endless retry. The numbers are
+  not yet confirmed by the owner; read the head of `engine/Switch.h`.
+- **STOPGAP.** `tools/station_file.py` holds a table `STOPGAPS`: every value the
+  engine needs that the layout file does not yet state, each with its reason. Each is
+  written into the station file as a `# STOPGAP` comment. Add to the table; never
+  hide such a value in code.
+
+## 6. Where to read more
+
+| Path | Read it for |
+| :--- | :--- |
+| `README.md` | The three actors and the documentation guide. |
+| `docs/Codeline.md` | The vital logic in prose: locking, kinds of switches, routes, deployment. The reference for section 5. |
+| `docs/codeline/README.CodeLine.md` | The code line interface: frames, transactions, rules. |
+| `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters (normative). |
+| `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
+| `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |
+| `docs/Simulation.md` | The launcher, the simulation channel, electric locks and crew levers, the debug channel. |
+| `docs/Walkthrough.md` | CP Corporal end to end; `scenarios/corporal_walkthrough.script` replays it on the wire. |
+| `docs/Roadmap.md` | Ground rules, decisions, milestones, the harvest map, open questions. |
+| `docs/Background.md` | The SPCoast setting and the US&S / AREMA nomenclature. |
+| `tools/station_file.py` (header) | The station file's records and how each is derived. |
+
+`docs/pdfs/Codeline-Complete.pdf` is the same documents as one book, built by
+`tools/build_docs_pdf.py`. It is rebuilt on request, not on every change.
+
+## 7. Known open items
+
+This list goes stale. Check `git log` and the "Not built yet" notes in
+`docs/Codeline.md` and `docs/BuildingAppliances.md` before relying on it.
+
+- Watsonville does not derive a station file and is skipped by the launcher.
+- The two switch properties are still read from the drawings' one word `Style`
+  through the stopgap `switch.taxonomy`. The draft issue is `docs/issues/switch-taxonomy.md`.
+- Not built: the crew's part of a `dual` switch; the `spring` and `automatic` cycles
+  (driven as `power`); reachable routes as such.
+- A servo turnout's two positions are the factory defaults; nothing in the layout file
+  calibrates them.
+- The crew's lever and the other non-turnout appliances have only simulated drivers.
+- Nothing has been pushed unless the owner said so. Do not push.
