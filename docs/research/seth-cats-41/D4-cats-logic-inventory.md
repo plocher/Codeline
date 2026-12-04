@@ -424,6 +424,22 @@ or remove event.
   hold, where the owner wants the logic and not only the rule to cover the hole.
 - This base behaviour is what CATS does in an `ABS` block (CATS).
 
+*Owner, 2026-12-04: the hole is closed by how the track is drawn.* On SPCoast, at Gilroy,
+Corporal and Sargent, the industry-to-main route has a detection block before the
+insulated joint and signal on the industry leg.
+
+My reading of why that closes it (to be confirmed):
+- The working train waiting on the industry leg is detected, so the logic and the
+  dispatcher can see it.
+- Its move over the switch is governed by a signal. It does not move until that signal
+  clears, and a cleared signal is route locking. The detection block before the signal is
+  that signal's approach circuit, so taking the signal away runs time.
+- So the hole is left only where a train moves over the switch with no signal: on verbal
+  authority past Stop, or from a leg that has neither signal nor detection.
+- This turns the hole into something that can be read from the track plan: a
+  dual-control power switch with a leg that has no signal and no detection before it.
+  The derivation could report it, and the owner could then choose the overlay there.
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
