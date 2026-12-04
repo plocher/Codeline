@@ -104,9 +104,8 @@ Plant rules (what this tool derives, and how):
   A `chip` record is written for every chip of every processor a declaration names.
 - Checks on the bindings, over every device of the interlocking (problems; nothing is written):
   a binding that is not processor/chip/pin; a processor or chip layout.processors does not
-  have; a pin its IC does not have; a pin bound twice. And for every switch: a motor pin
-  on a chip that gives no bits (a PCA9685 channel is a servo's, and the host has no servo
-  driver in its factory yet).
+  have; a pin its IC does not have; a pin bound twice. A motor pin on a servo board (a
+  PCA9685 channel) declares the `servo` driver; on a chip that gives bits, the `bit` driver.
 - Maintainer calls: the maintainer_call functions of the chart. A call is bound to a lamp when a
   house of the interlocking names it (relations.maintainerCall) and exactly one field device of
   Appliance `lamp` serves it (derived.serves); the lamp's id is <interlocking>:<given.Name>
@@ -190,6 +189,11 @@ STOPGAPS = {
         "{interlocking}:lever:{name}",
         "The crew's switch lever device has the switch's Name; the project file states no appliance "
         "id for it. Qualified by the interlocking like every id."),
+    "servo.nv": (
+        "position.speed:5000",
+        "A servo's ramp is its appliance's setting, and the project file gives none. The factory "
+        "value (25 % per second) takes 2 s between the default ends, which is the whole travel "
+        "timeout; 50 % per second takes 1 s."),
     "lever.nv": (
         "lever.inputs:2,lever.outputs:2",
         "The crew's switch lever as a CONTROL: SW1 the lever at NORMAL (NWS), SW2 at REVERSE (RWS), "
@@ -248,6 +252,7 @@ def project_codeline_channel(project: Path | str = codeline_chart.DEFAULT_PROJEC
 _AB = {f"{port}{n}" for port in "AB" for n in range(1, 9)}
 IC_PINS = {"MCP23017": _AB, "MAX7313": _AB, "PCA9685": _AB, "GPIO": {"D"},
            "KnobEncoderRGB": {"BUTTON", "VALUE"}}
+SERVO_ICS = {"PCA9685"}                       # each channel positions one servo
 BIT_ICS = {"MCP23017", "MAX7313", "GPIO"}     # the others give no plain bits
 
 
@@ -413,18 +418,21 @@ class Station:
             return None
         b = devices[0]["relations"]["bindings"]
         pins = {k: b[k] for k in ("M", "N", "R") if k in b}
-        if "M" in pins and self.chip_ic(pins["M"]) not in BIT_ICS:
-            # STOPGAP: the host's factory has no servo driver yet; the turnout runs simulated.
-            self.undriven[sw] = f"its motor {pins['M']} is on a {self.chip_ic(pins['M'])}, and the host's " \
-                                f"factory has no servo driver yet"
-            return None
         if not pins:
+            return None
+        # A motor on a servo board is a servo; on a chip that gives bits it is one held output.
+        servo = "M" in pins and self.chip_ic(pins["M"]) in SERVO_ICS
+        if "M" in pins and not servo and self.chip_ic(pins["M"]) not in BIT_ICS:
+            self.problems.append(f"switch {sw}: its motor pin {pins['M']} is on a {self.chip_ic(pins['M'])}, "
+                                 f"which neither gives bits nor positions a servo")
             return None
         nv = [f"turnout.feedback_bits:{sum(k in pins for k in 'NR')}"]
         if "M" in pins:
             nv.append(stopgap("turnout.nv"))
+        if servo:
+            nv.append(stopgap("servo.nv"))
         chips = sorted({ref.rsplit("/", 1)[0] for ref in pins.values()})
-        tail = f"driver=bit pins={','.join(f'{k}:{v}' for k, v in pins.items())} nv={','.join(nv)}"
+        tail = f"driver={'servo' if servo else 'bit'} pins={','.join(f'{k}:{v}' for k, v in pins.items())} nv={','.join(nv)}"
         return tail, chips
 
     # -- the track graph

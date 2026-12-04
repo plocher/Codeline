@@ -70,12 +70,11 @@ for station in ("Corporal", "Sargent", "Luchessa", "Christopher"):
         except StopIteration:
             good &= name not in decls                     # no machine device: no record
             continue
-        if name not in decls:                             # a servo: the factory has no driver for it yet
-            good &= any(l.startswith(f"# STOPGAP turnout {station}:{name}: ") for l in lines)
-            continue
         pins = dict(p.split(":", 1) for p in decls[name].split("pins=")[1].split()[0].split(","))
         want = {k: bound[k] for k in ("M", "N", "R") if k in bound}
-        good &= pins == want and "driver=bit" in decls[name]
+        ic = MODEL["layout"]["processors"][want["M"].split("/")[0]]["drivers"][want["M"].split("/")[1]]["given"]["IC"] \
+            if "M" in want else None
+        good &= pins == want and f"driver={'servo' if ic == 'PCA9685' else 'bit'}" in decls[name]
         good &= ("turnout.motor_control:CONSTANT" in decls[name]) == ("M" in pins)
         good &= all(ref.rsplit("/", 1)[0] in chips for ref in pins.values())
     check(good and bool(decls), f"{station}: every switch with a machine device is declared from its bindings")
@@ -110,10 +109,9 @@ def lines_of(change) -> list[str]:
 
 
 servo = lines_of(servo_motor)
-check(any(l.startswith("# STOPGAP turnout Corporal:829: its motor Corporal/0x50/A1 is on a PCA9685") for l in servo)
-      and not any(l.startswith("appliance turnout Corporal:829 ") for l in servo),
-      "a switch whose motor is a PWM channel is in the plant and runs simulated, and the file says so "
-      "(no servo driver in the factory yet)")
+check(any(l.startswith("appliance turnout Corporal:829 driver=servo pins=M:Corporal/0x50/A1,") and
+          "position.speed:5000" in l for l in servo) and "chip Corporal 0x50 PCA9685" in servo,
+      "a switch whose motor is a channel of a servo board is declared on the servo driver, with its board")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)

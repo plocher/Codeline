@@ -178,12 +178,71 @@ SCENARIO("the chip a turnout is on stops answering: UNKNOWN and HW_ERROR; when i
   CHECK(p.state(k829) == "NORMAL (REVERSE)");
 }
 
+// ---- a servo ----
+
+namespace {
+const char* kServo = "Corporal/0x50/A1";
+// 829 worked by a servo on a servo board, its point contacts where they were.
+void onServo(Corporal& p) {
+  p.spec.chips.push_back({"Corporal", "0x50", "PCA9685"});
+  p.decl("Corporal:829").driver = "servo";
+  p.decl("Corporal:829").pins[0].second = kServo;
+  p.config.time_locking_ms = 3000;
+}
+uint16_t shaft(Corporal& p) {
+  station::Hardware::Servo s;
+  return p.host->hardware().servo(kServo, s) ? s.board->shaft(s.index) : 0;
+}
+const char* k829Reverse = "CHART 85973c19 (829NWS) 829RWS (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)";
+}  // namespace
+
+SCENARIO("a turnout declared on the servo driver: its shaft is ramped to the saved position, and its state comes from its N and R pins") {
+  Corporal p;
+  onServo(p);
+  CHECK(p.start());
+  p.run(5000);
+  CHECK(p.state(k829) == "NORMAL (REVERSE)" && shaft(p) == 2500);
+  p.code(k829Reverse);
+  p.run(500);
+  CHECK(p.state(k829) == "(NORMAL) (REVERSE)");  // the linkage left the N contact
+  CHECK(shaft(p) > 2500 && shaft(p) < 7500);     // on the ramp
+  p.run(3000);
+  CHECK(p.state(k829) == "(NORMAL) REVERSE" && shaft(p) == 7500);
+  CHECK(p.host->hardware().asserted("Corporal/0x21/B7") && !p.host->hardware().asserted("Corporal/0x21/B6"));
+  CHECK(p.said(p.topic(k829, "event"), "FAULT") == 0);
+}
+
+SCENARIO("a servo that is jammed never reports the end: the field unit repeats its command three times and gives up") {
+  Corporal p;
+  onServo(p);
+  CHECK(p.start());
+  p.run(5000);
+  station::Hardware::Servo s;
+  CHECK(p.host->hardware().servo(kServo, s));
+  s.board->jam(s.index, true);
+  p.code(k829Reverse);
+  p.run(40000);
+  CHECK(p.state(k829) == "NORMAL (REVERSE)" && shaft(p) == 2500);  // it never left
+  CHECK(p.said(p.topic(k829, "cmd"), "(NORMAL) REVERSE") == 4);    // the command, and three repeats
+  s.board->jam(s.index, false);
+}
+
+SCENARIO("refused: a servo with no channel, and a servo's channel on a chip that positions none") {
+  Corporal p;
+  p.decl("Corporal:829").driver = "servo";
+  CHECK(p.refused("is on a MCP23017, which positions no servo"));
+  Corporal q;
+  onServo(q);
+  q.decl("Corporal:829").pins.erase(q.decl("Corporal:829").pins.begin());
+  CHECK(q.refused("the servo driver needs its servo's channel (M)"));
+}
+
 // ---- what the factory refuses, before anything starts ----
 
 SCENARIO("refused: a driver name that is not known for the kind of appliance") {
   Corporal p;
-  p.decl("Corporal:829").driver = "servo";
-  CHECK(p.refused("no turnout driver is named servo"));
+  p.decl("Corporal:829").driver = "stepper";
+  CHECK(p.refused("no turnout driver is named stepper"));
   Corporal q;
   q.spec.appliances.push_back({"sensor", "Corporal:829T1", "bit", {{"OCC", "Corporal/0x21/B8"}}, {}});
   CHECK(q.refused("no sensor driver is named bit"));

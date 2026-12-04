@@ -9,17 +9,20 @@
 //   bit   BitTurnoutDriver (turnouts only). Pins: M (the one output: asserted
 //         means REVERSE), N and R (the point contacts), each optional. No M: a
 //         switch with no motor, thrown by hand and only read.
-// The servo driver is not known here yet: nothing in the layout that the
-// field unit commands is worked by one.
+//   servo ServoTurnoutDriver (turnouts only). Pins: M (the servo's channel on
+//         a servo board, required), N and R (the point contacts, on a chip
+//         that gives bits, each optional: with none, the driver reports its
+//         own ramp).
 //
 // This is a host: no chip is talked to. Each declared I/O chip is a BitBank in
-// memory, the driver is handed the near side of its pins, and a simulated
-// machine is put on the far side. On a processor the same declaration would
+// memory (each servo board a SimulatedServoBoard), the driver is handed the
+// near side of its pins, and a simulated machine is put on the far side. On a processor the same declaration would
 // hand the driver pins backed by the chip's library.
 //
 // What is refused, before anything starts, is only what can be seen on paper:
 //   - a driver name that is not known for this kind of appliance
-//   - a pin on a chip that is not declared, or that gives no bits (a PWM chip)
+//   - a pin on a chip that is not declared; a bit on a chip that gives none
+//     (a servo board); a servo on a chip that positions none
 //   - a pin the chip does not have
 //   - a pin that another appliance, or the same one, already claims
 //   - a pin key the driver does not know
@@ -38,9 +41,11 @@
 #include "codeline/appliance/INvStore.h"
 #include "codeline/appliance/ITurnout.h"
 #include "codeline/drivers/BitTurnoutDriver.h"
+#include "codeline/drivers/ServoTurnoutDriver.h"
 #include "codeline/generated/Enums.h"
 #include "codeline/io/BitBank.h"
 #include "codeline/sim/SimPoints.h"
+#include "codeline/sim/SimulatedServoBoard.h"
 #include "codeline/sim/SimulatedTurnoutDriver.h"
 #include "codeline/sim/SimulatedTurnoutMachine.h"
 #include "codeline/station/StationFile.h"
@@ -55,8 +60,13 @@ public:
     size_t index = 0;
   };
 
+  struct Servo {
+    SimulatedServoBoard* board = nullptr;
+    size_t index = 0;
+  };
+
   // How many bits a chip of this kind gives; -1: not a kind this host knows.
-  // A PCA9685 is known and gives none: its channels are PWM, not bits.
+  // A PCA9685 is known and gives none: its 16 channels position servos.
   static int bitsOf(const std::string& ic) {
     if (ic == "MCP23017" || ic == "MAX7313") return 16;
     if (ic == "GPIO") return 1;
@@ -77,24 +87,29 @@ public:
 
   // Claims "processor/chip/pin" for `who`. A pin can be claimed once.
   bool claim(const std::string& ref, const std::string& who, Pin& out, std::string& error) {
+    Chip* chip = nullptr;
+    size_t index = 0;
+    if (!claimOn(ref, who, false, chip, index, error)) return false;
+    out = Pin{&chip->bank, index};
+    return true;
+  }
+
+  // The same for a servo's channel on a servo board.
+  bool claimServo(const std::string& ref, const std::string& who, Servo& out, std::string& error) {
+    Chip* chip = nullptr;
+    size_t index = 0;
+    if (!claimOn(ref, who, true, chip, index, error)) return false;
+    out = Servo{&chip->servos, index};
+    return true;
+  }
+
+  // The servo board a channel is on, and the channel (a scenario's fault injection and observation).
+  bool servo(const std::string& ref, Servo& out) {
     const size_t slash = ref.rfind('/');
-    if (slash == std::string::npos || slash == 0 || slash + 1 == ref.size())
-      return error = who + ": " + ref + " is not processor/chip/pin", false;
-    const std::string pin = ref.substr(slash + 1);
-    Chip* chip = find(ref.substr(0, slash));
-    if (chip == nullptr) return error = who + ": " + ref + " is on a chip that is not declared", false;
-    if (chip->bits == 0) return error = who + ": " + ref + " is on a " + chip->ic + ", which gives no bits", false;
-    int index = -1;
-    if (chip->bits == 1) {
-      if (pin == "D") index = 0;
-    } else if (pin.size() == 2 && (pin[0] == 'A' || pin[0] == 'B') && pin[1] >= '1' && pin[1] <= '8') {
-      index = (pin[0] == 'B' ? 8 : 0) + (pin[1] - '1');  // the layout file counts from 1
-    }
-    if (index < 0) return error = who + ": a " + chip->ic + " has no pin " + pin + " (" + ref + ")", false;
-    std::string& owner = chip->claimed[static_cast<size_t>(index)];
-    if (!owner.empty()) return error = who + ": " + ref + " is already claimed by " + owner, false;
-    owner = who;
-    out = Pin{&chip->bank, static_cast<size_t>(index)};
+    Chip* c = slash == std::string::npos ? nullptr : find(ref.substr(0, slash));
+    const int index = c == nullptr ? -1 : indexOf(*c, ref.substr(slash + 1));
+    if (index < 0 || c->ic != "PCA9685") return false;
+    out = Servo{&c->servos, static_cast<size_t>(index)};
     return true;
   }
 
@@ -123,8 +138,35 @@ private:
     std::string name, ic;
     int bits = 0;
     io::BitBank bank;
+    SimulatedServoBoard servos;  // a servo board's channels (a chip that gives no bits)
     std::string claimed[io::BitBank::kPins];
   };
+  static int indexOf(const Chip& chip, const std::string& pin) {
+    if (chip.bits == 1) return pin == "D" ? 0 : -1;
+    if (pin.size() == 2 && (pin[0] == 'A' || pin[0] == 'B') && pin[1] >= '1' && pin[1] <= '8')
+      return (pin[0] == 'B' ? 8 : 0) + (pin[1] - '1');  // the layout file counts from 1
+    return -1;
+  }
+  bool claimOn(const std::string& ref, const std::string& who, bool servo, Chip*& chip, size_t& index,
+               std::string& error) {
+    const size_t slash = ref.rfind('/');
+    if (slash == std::string::npos || slash == 0 || slash + 1 == ref.size())
+      return error = who + ": " + ref + " is not processor/chip/pin", false;
+    const std::string pin = ref.substr(slash + 1);
+    chip = find(ref.substr(0, slash));
+    if (chip == nullptr) return error = who + ": " + ref + " is on a chip that is not declared", false;
+    if (!servo && chip->bits == 0)
+      return error = who + ": " + ref + " is on a " + chip->ic + ", which gives no bits", false;
+    if (servo && chip->bits != 0)
+      return error = who + ": " + ref + " is on a " + chip->ic + ", which positions no servo", false;
+    const int i = indexOf(*chip, pin);
+    if (i < 0) return error = who + ": a " + chip->ic + " has no pin " + pin + " (" + ref + ")", false;
+    std::string& owner = chip->claimed[static_cast<size_t>(i)];
+    if (!owner.empty()) return error = who + ": " + ref + " is already claimed by " + owner, false;
+    owner = who;
+    index = static_cast<size_t>(i);
+    return true;
+  }
   Chip* find(const std::string& name) {
     for (auto& c : chips_)
       if (c->name == name) return c.get();
@@ -176,6 +218,43 @@ private:
   SimulatedTurnoutMachine machine_;
 };
 
+// A servo on one channel of a simulated servo board, and the two point
+// contacts its linkage works: each is made only while the shaft stands at
+// that end's position.
+class ServoTurnoutBelow final : public TurnoutBelow {
+public:
+  ServoTurnoutBelow(const ServoTurnoutPins& pins, Hardware::Servo servo, io::IBitOut* n, io::IBitOut* r,
+                    uint16_t normal, uint16_t reverse)
+      : driver_(pins), servo_(servo), n_(n), r_(r), normal_(normal), reverse_(reverse) {
+    servo_.board->forceShaft(servo_.index, normal_);  // found at NORMAL, like every simulated machine
+    contacts();
+  }
+  ITurnoutDriver& driver() override { return driver_; }
+  void tickWorld(uint32_t /*now_ms*/) override { contacts(); }
+  // By hand: the shaft is turned. A servo that is driven puts it back at its next step.
+  void handThrow(SimPoints p) override {
+    servo_.board->forceShaft(servo_.index, p == SimPoints::Normal    ? normal_
+                                           : p == SimPoints::Reverse ? reverse_
+                                                                     : static_cast<uint16_t>((normal_ + reverse_) / 2));
+    contacts();
+  }
+  SimPoints points() const override {
+    const uint16_t at = servo_.board->shaft(servo_.index);
+    return at == normal_ ? SimPoints::Normal : at == reverse_ ? SimPoints::Reverse : SimPoints::Between;
+  }
+
+private:
+  void contacts() {
+    if (n_) n_->write(points() == SimPoints::Normal);
+    if (r_) r_->write(points() == SimPoints::Reverse);
+  }
+  ServoTurnoutDriver driver_;
+  Hardware::Servo servo_;
+  io::IBitOut* n_;
+  io::IBitOut* r_;
+  uint16_t normal_, reverse_;
+};
+
 namespace detail {
 
 inline uint32_t stored(const INvStore& nv, const char* path, uint32_t otherwise) {
@@ -195,15 +274,39 @@ inline std::unique_ptr<TurnoutBelow> makeTurnoutBelow(const ApplianceSpec* decl,
     if (!decl->pins.empty()) return error = who + ": the sim driver takes no pins", nullptr;
     return std::make_unique<SimTurnoutBelow>(travel_ms);
   }
-  if (decl->driver != "bit")
-    return error = who + ": no turnout driver is named " + decl->driver + " (known: sim, bit)", nullptr;
+  const bool servo = decl->driver == "servo";
+  if (decl->driver != "bit" && !servo)
+    return error = who + ": no turnout driver is named " + decl->driver + " (known: sim, bit, servo)", nullptr;
 
   Hardware::Pin m, n, r;
+  Hardware::Servo channel;
   for (const auto& [key, ref] : decl->pins) {
     Hardware::Pin* to = key == "M" ? &m : key == "N" ? &n : key == "R" ? &r : nullptr;
-    if (to == nullptr) return error = who + ": the bit driver has no pin " + key + " (it has M, N and R)", nullptr;
-    if (to->bank != nullptr) return error = who + ": pin " + key + " is bound twice", nullptr;
-    if (!hw.claim(ref, who + " " + key, *to, error)) return nullptr;
+    if (to == nullptr)
+      return error = who + ": the " + decl->driver + " driver has no pin " + key + " (it has M, N and R)", nullptr;
+    if (to->bank != nullptr || (servo && key == "M" && channel.board != nullptr))
+      return error = who + ": pin " + key + " is bound twice", nullptr;
+    if (servo && key == "M") {
+      if (!hw.claimServo(ref, who + " " + key, channel, error)) return nullptr;
+    } else if (!hw.claim(ref, who + " " + key, *to, error)) {
+      return nullptr;
+    }
+  }
+  if (servo) {
+    if (channel.board == nullptr) return error = who + ": the servo driver needs its servo's channel (M)", nullptr;
+    const uint32_t bound = (n.bank != nullptr) + (r.bank != nullptr);
+    const uint32_t bits = detail::stored(nv, "turnout.feedback_bits", 0);
+    if (bound != 0 && bits > bound)  // with none bound the driver supplies both from its ramp
+      return error = who + ": turnout.feedback_bits is " + std::to_string(bits) + ", and " + std::to_string(bound) +
+                     " feedback pins are bound", nullptr;
+    ServoTurnoutPins pins;
+    pins.servo = &channel.board->channel(channel.index);
+    if (n.bank) pins.n = &n.bank->pin(n.index);
+    if (r.bank) pins.r = &r.bank->pin(r.index);
+    return std::make_unique<ServoTurnoutBelow>(pins, channel, n.bank ? &n.bank->wire(n.index) : nullptr,
+                                               r.bank ? &r.bank->wire(r.index) : nullptr,
+                                               static_cast<uint16_t>(detail::stored(nv, "position.normal", 2500)),
+                                               static_cast<uint16_t>(detail::stored(nv, "position.reverse", 7500)));
   }
   if (m.bank == nullptr && n.bank == nullptr && r.bank == nullptr)
     return error = who + ": the bit driver is bound to no pin", nullptr;
