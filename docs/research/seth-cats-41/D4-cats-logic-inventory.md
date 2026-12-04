@@ -1,0 +1,186 @@
+# D4 — What CATS's logic does: a first inventory
+
+Checkpoint, 2026-12-04. A survey of the operating logic inside CATS, to show what Codeline
+would have to match or decide against. Source: the CATS Java source at
+`~/Dropbox/workspace/cats` (commit `e18ac27`, newer than the 3.0 that wrote Seth's file),
+under `cats/src/cats/`.
+
+How far this goes: I read the lock enumerations and their sets, the code-line codes, the
+discipline definitions, the dispatcher's menus, and the method by which a control point
+picks a forced indication. I did **not** trace the propagation code in the vital logic
+classes (about 9 000 lines), route creation, or the train and crew features. Section 7 is
+from file names only. Each claim below names its file.
+
+## 1. CATS has an office, a code line and vital logic, in one program
+
+This refines `docs/research/cats-ctc-research.md`, which says the panel does the safety
+check.
+
+| Part | Package | What it holds |
+|---|---|---|
+| Office (CATS: GUI) | `layout/items`, `layout/ctc`, `gui` | the panel, routes, the dispatcher's menus, `GuiLocks` |
+| Code line | `layout/codeLine` | requests down, indications up, each with its own delay |
+| Vital logic | `layout/vitalLogic` | one logic object per track end; `LogicLocks`, described as "relays in the vital logic (field equipment)" |
+
+- The code line is simulated: "two simplex lines, one in each direction, each with its
+  distinct timer" (`CodeLine.java`). A packet carries the object it is for, not an address.
+- A message has a purpose: `REQUEST`, `INDICATION` or `DENY` (`CodePurpose.java`). So the
+  field can refuse the office.
+- Both sides keep locks. `Codes.java` maps each code to a `GuiLocks` value on the office
+  side and a `LogicLocks` value on the field side.
+- All of it runs in one desktop process, and the field side has no node of its own.
+  (Owner: Seth's C/MRI nodes are not autonomous.)
+
+## 2. What crosses the code line
+
+From `Codes.java`. Eleven codes.
+
+| Code | Letter | Direction | Meaning |
+|---|---|---|---|
+| Route (`SIGNALINDICATIONLOCK`) | E | request and indication | a route is reserved, entering at this end |
+| Switch Position | P | request and indication | move the points to a track (0 to 3); they are at a track (-1 to 3) |
+| Maintenance | M | request | track authority or out of service on a block the signal protects |
+| Call-on | B | request and indication | let a train pass Stop into occupied track |
+| Fleeting | F | request | unused in the field; the office re-requests the route |
+| Detection | D | indication | the track circuit is occupied |
+| Switch Unlock | U | indication | a switch was unlocked in the field |
+| Running Time | I | indication | a signal is running time |
+| Signal Aspect | S | indication | the indication a mast is showing |
+| External Hold | H | indication | not implemented |
+| External | Z | indication | an outside sensor forces Stop |
+
+Codeline's code line carries switch and signal controls and indications and the lock
+release. It has no Maintenance, Call-on or Fleeting.
+
+## 3. The locks in the field (CATS: `LogicLocks`)
+
+From `LogicLocks.java`. Each lock has a reach: within one block (CATS), to the nearest
+signal both ways, or along a route to the next signal in approach.
+
+| Lock (CATS) | Set when | Codeline today (my reading) |
+|---|---|---|
+| `DETECTIONLOCK` | the track circuit is occupied | detector locking |
+| `CONFLICTINGSIGNALLOCK` | a conflicting signal is cleared, or a switch fouls | route evaluation |
+| `HOLDLOCK` | CTC or DTC, and no route is lined | signal lever at stop |
+| `SWITCHUNLOCK` | an electric lock is unlocked in the field | `ElectricLock` |
+| `APPROACHLOCK` | the approach track circuit is occupied | approach locking |
+| `TIMELOCK` | a signal is running time | time locking |
+| `TRAFFICLOCK` | a route is reserved; held at the entry end | route locking |
+| `ROUTELOCK` | the same route, from the exit end to the next control point | traffic between control points: **to be checked** |
+| `PROTECTIONLOCK` | `ROUTELOCK` carried through that control point to the next facing one | **I know no equivalent** |
+| `MAINTENANCELOCK` | track authority or out of service | **none** |
+| `CALLONLOCK` | the dispatcher asks for call-on | **none** |
+| `EXTERNALLOCK` | an outside sensor forces Stop | **none** |
+| `FLEETLOCK`, `TRAFFICSTICK` | marked "not used" | |
+
+The right-hand column is my reading of `docs/Codeline.md`, not a check of `src/codeline/engine`.
+
+Sets that use them:
+
+| Question | Locks that answer it |
+|---|---|
+| Signal at Stop in CTC or DTC | detection, conflicting signal, hold, switch unlock, time, route, protection, external |
+| Signal at Stop in ABS, APB, undefined | the same, with traffic in place of hold |
+| Dispatcher may not move points | route, switch unlock, call-on, maintenance |
+| Crew may not move points | route, call-on |
+| Call-on refused | conflicting signal, switch unlock, time, maintenance, external |
+
+Two things stand out.
+- **Detection does not lock points in the field.** A comment says including it "would lock
+  a turnout when an adjacent block is occupied". The office refuses instead: its
+  `EdgeSwitchBlocks` has detection, for the dispatcher only. This is the relaxation the
+  owner described for the crew: a track circuit cannot tell a train in the siding from a
+  train on the switch.
+- **ABS and CTC differ by one lock.** A CTC signal is held until a route is lined. An ABS
+  signal is not. Everything else is shared. That fits the owner's note that CTC is a layer
+  over ABS and APB.
+
+## 4. How a control point picks a forced indication
+
+`CPVitalLogic.determineAspect`, in this order:
+
+1. Maintenance lock anywhere up to the next signal: **Stop and Proceed** (`STOP_AND_GO`).
+2. Call-on lock here: **Restricting**.
+3. Any Stop lock from the table above: **Stop**.
+4. Otherwise the indication the route and the track ahead allow.
+
+So track authority outranks Stop: a signal into a block under authority shows Stop and
+Proceed even when the block is occupied. How a mast shows it is the signal template's
+business (`AspectMap.java`). Whether Seth's templates define a Stop and Proceed appearance
+is not yet checked.
+
+## 5. What the dispatcher can do
+
+On a control point's signal (`CPEdge.java`):
+
+| Function | Cancel |
+|---|---|
+| Set N/X Route (entrance and exit) | Cancel N/X Route |
+| Stack Route (queue a route for later) | Cancel Stack Route; View/Change Stacked Routes |
+| Turn on Fleeting | Cancel Fleeting |
+| Grant Track Authority | Remove Track Authority |
+| Take Out Of Service | Remove Out Of Service |
+| Set Call-on | Cancel Call-on |
+| Reset Route | |
+
+On a block (`Block.java`): Occupy Block and Unoccupy Block by hand, Grant and Remove Track
+Authority, Grant and Remove Out of Service, Position Train.
+
+- **Track Authority and Out of Service are the same thing to the logic.** Both set the one
+  local-control state on the block. They differ in the track colour on the screen and in
+  the name. A block has one of them or neither.
+- Occupy and Unoccupy by hand exist because a block (CATS) may have no detector: CATS can
+  run as a magnet board.
+
+Codeline's office has switch levers, signal levers, code buttons and lock releases. It has
+none of the functions in this section beyond lining a route one control point at a time.
+
+## 6. Discipline (CATS) and DTC
+
+From `Discipline.java`: `UNDEFINED` (no detection expected), `ABS`, `APB` (three accepted
+names, one behaviour), `CTC`, `DTC`.
+
+- DTC is described as "similar to CTC, but intended for non-signalled layouts". The track
+  behind a train stays coloured until the dispatcher clears it, "simulating a simple form
+  of track warrants".
+- A `WARRANTLOCK` exists on the office side only. It never crosses the code line.
+
+My reading: in CATS, DTC is a display rule in the office laid over the CTC machinery. It is
+not a separate authority system with named blocks and issued warrants.
+
+## 7. Other functions, from file names only
+
+Not read. Listed so that we know they exist.
+
+- Trains, crews, jobs and a call board (`trains`, `crew`, `jobs`).
+- A network server for train status and an operations client (`network`).
+- Track circuit types: relay, reporter, overlap (`trackCircuit`).
+- Recording and replay of a session, and automated tests (`layout/replay`,
+  `automatedTests`).
+- A turnout test and "normalize turnouts" (`TurnoutTestScheduler`, `rr_events`).
+- A fast clock (`FastClock`, `MasterClock`).
+
+## 8. What this means for Codeline, for discussion
+
+In the order I would raise them.
+
+1. **Maintenance (track authority, out of service)**: a new office function, a new code,
+   a new lock in the field, a forced indication, and a change of who may move points. The
+   owner places it with TWC and DTC support.
+2. **Stop and Proceed** as a forced indication. See the owner's note in D3 §5.1 on the
+   Southern Pacific.
+3. **Call-on**: an office function and a forced Restricting.
+4. **`PROTECTIONLOCK`**: protection carried one control point further than the route. To be
+   understood before deciding whether Codeline needs it.
+5. **`DENY`**: the field refusing a request in words, where Codeline's field unit simply
+   does not act and the indication shows it.
+6. **Office conveniences** that need nothing from the field: entrance and exit routes,
+   stacked routes, fleeting.
+
+## 9. Not yet done
+
+- Trace `PROTECTIONLOCK` and `ROUTELOCK` propagation, and compare with Codeline's traffic
+  locking between control points.
+- Check the right-hand column of section 3 against `src/codeline/engine`.
+- Read route creation (`layout/ctc`) and time locking in detail.
+- Find where Stop and Proceed becomes lamps, and what Seth's six templates show for it.

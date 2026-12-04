@@ -185,6 +185,26 @@ Reading for Codeline:
   of service as office functions; a signal aspect for a block under authority (Stop and
   Proceed); and exclusive hand-over of a switch between dispatcher and crew.
 
+*Owner's notes on that reading, 2026-12-04.*
+- **Occupancy not blocking the crew may be a deliberate relaxation of the model.** Take a
+  siding that is one track circuit, switch included. A train in the siding and a train
+  standing on the switch look the same to the dispatcher and to the logic. The crew on the
+  ground sees the difference. So under authority the decision is left to the crew.
+- **Track authority is a concept Codeline does not yet have.** The owner expects it to
+  arrive as the layer that TWC and DTC support adds.
+- **One release for a stretch of track means the track plan must name blocks** as part of
+  what it states about regime.
+- **Out of service is close to a concept Codeline has only as "to be defined"**: the field
+  unit reverting to local control when the office is out of service.
+- **Stop and Proceed needs more than Codeline's rulebook and mast model allow today.** On
+  the Southern Pacific, Stop and Stop and Proceed were told apart by the number plate on
+  the mast, so one static colour-light mast could not show both. An absolute mast (no
+  plate) could show all three at different times only with a lunar unit, a permissive
+  marker worked by hand or by the dispatcher, or under the late-era flashing red rules.
+  The rulebook, rule and mast assumptions must grow to cover this.
+
+How CATS itself arrives at these, lock by lock, is in `D4-cats-logic-inventory.md`.
+
 ### 5.2 G6: the office is a screen
 
 The CATS screen is the office. It differs from a CTC machine in three ways that matter:
