@@ -164,10 +164,8 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 6. **Meaning of `provenance`.** It pins a KiCad commit today. What does it record once Studio is the editor?
 7. **Code line topic scheme.** Three exist in the donors; M1b picks one.
 8. **Switch reliability.** The field unit repeats a command up to three times for points that are not at the demand, and each time the points arrive the count starts again. A switch that needs one or two repeats to seat, half the time, therefore never gives up and is never reported, and it **is** a maintenance problem. Not built, by the owner's decision (2026-12-04), and not to be lost: count repeats per switch over time and surface a switch that stutters to the maintainer. The same pattern holds for any appliance that succeeds only on a retry.
-9. **Watsonville** does not derive a station file and is skipped by the launcher.
-10. **Not built in the engine:** the crew's part of a `dual` switch; the `spring` and `automatic` cycles (driven as `power`); reachable routes as such.
-11. **Servo positions.** A servo turnout's two positions are the factory defaults; nothing in the layout file calibrates them.
-12. **Real drivers.** The crew's lever and the other non-turnout appliances have only simulated drivers.
+9. **Not built in the engine:** the crew's part of a `dual` switch; the `spring` and `automatic` cycles (driven as `power`); reachable routes as such.
+10. **Real drivers.** The crew's lever and the other non-turnout appliances have only simulated drivers.
 
 Now issues, listed here because Codeline waits for them:
 
@@ -176,3 +174,5 @@ Now issues, listed here because Codeline waits for them:
 - [FieldUnit-Subdivision 162](https://github.com/plocher/FieldUnit-Subdivision/issues/162): the switch taxonomy in the drawings (`Authorization`, `Operation`). Until then the stopgap `switch.taxonomy` reads `Style`. The same dated edit of `plocher/Railroad` adds `Kind` for issue 159.
 - [Codeline 1](https://github.com/plocher/Codeline/issues/1): a broker outage must have a deterministic and benign effect.
 - [Codeline 2](https://github.com/plocher/Codeline/issues/2): a turnout restarts in its last commanded position (built; the open points are in the issue).
+- [Codeline 3](https://github.com/plocher/Codeline/issues/3): Watsonville does not derive a station file and is skipped by the launcher (yard-entry authority).
+- [Codeline 4](https://github.com/plocher/Codeline/issues/4): a servo turnout's two positions are the factory defaults.
