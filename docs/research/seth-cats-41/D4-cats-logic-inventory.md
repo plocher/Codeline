@@ -398,6 +398,32 @@ Reading for Codeline (mine, to be confirmed):
 - "Reverse Local Operations" is a repair for hardware Codeline does not have: the field
   unit drives every motor, so a crew's lever can only ask.
 
+*Owner, 2026-12-04: perhaps no hand-over state is needed.* Taking crew control and
+taking back dispatcher control both depend on "nothing locks the points". So the field
+lockout may be held only while something locks the points.
+
+My analysis (to be confirmed). The rule would be: a dual-control power switch follows
+the latest demand, from the office or from the crew's lever, when nothing locks the
+points; a demand that arrives while something locks them is refused. No state, no grant
+or remove event.
+
+| Situation | What locks the points | Outcome |
+|---|---|---|
+| A signal is cleared over the switch; the crew moves the lever | route locking | crew refused |
+| The crew's train is on the OS circuit; the dispatcher codes | detector locking | dispatcher refused |
+| Non-OS switch, the crew's train in the covering circuit; the dispatcher codes | covering circuit, for office demands | dispatcher refused |
+| The crew took the points; the dispatcher has not acted | nothing | office lamps dark (out of correspondence with his lever), so he is told |
+| The crew's train stands on undetected track or clear of the circuits, about to move over the switch; the dispatcher codes | **nothing** | **the points move and a signal may clear** |
+
+- The rule holds wherever the train working the switch is detected at the switch.
+- The one hole is a working train the logic cannot see. That is the case the prototype's
+  selector, a lock lever, or a block authority covers: each is a statement that someone
+  is there which lasts while no circuit shows it.
+- So the layering may be: the stateless rule is the base behaviour of a dual-control
+  power switch; a lock lever or a block authority is an overlay that adds a lasting
+  hold, where the owner wants the logic and not only the rule to cover the hole.
+- This base behaviour is what CATS does in an `ABS` block (CATS).
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
