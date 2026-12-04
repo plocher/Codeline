@@ -342,6 +342,35 @@ My thoughts on the field-unit-only form (to be confirmed):
 - The office should be told. CATS has an indication for exactly this (Switch Unlock,
   letter U). On a lever machine it would be a lamp.
 
+*Owner, 2026-12-04: agreed.* "Nothing locks the points" is the precise test, and the
+exclusive hand-over is needed.
+
+**How a US&S CTC machine handled a dual-control switch.** Supplied by the owner as a
+summary; I have not checked its details (relay names, the OS lamp and bell, the PRR lock
+lamp) against a source.
+- The office has nothing special: an ordinary two-position switch lever and its N and R
+  lamps. No lock lever, no hand-throw lever. Consent is by radio.
+- When the crew moves the field selector from Power to Hand, the correspondence circuits
+  open. In the office both switch lamps go dark (out of correspondence).
+- In the field, the home signals over the switch are forced to Stop and cannot be
+  cleared. A switch control from the office is ignored, because the selector has broken
+  the motor circuit.
+- To give it back, the crew lines the points, returns the selector to Power and locks
+  it. Correspondence is reported again. If the points agree with the dispatcher's lever,
+  the lamp relights; if not, the lamps stay dark until the dispatcher moves his lever to
+  match and codes.
+
+Reading for Codeline (mine, to be confirmed):
+- This answers the default for a CTC-machine office: consent by radio only, no lock
+  lever.
+- Nothing new is needed on the code line. Local control is reported as the existing out
+  of correspondence, `(NORMAL) (REVERSE)`, whatever the points really are.
+- All of it is in the field unit: a local-control state for the switch, which holds its
+  signals at Stop and refuses office demands, entered only when nothing locks the points.
+- The prototype has two things at the switch: a selector (Power or Hand) and the points
+  lever. Seth's fascia has one toggle per switch. With one toggle, taking control can be
+  inferred from the lever moving, but there is no clear event for giving it back.
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
