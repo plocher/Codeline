@@ -270,6 +270,23 @@ My reading of what CATS provides (to be confirmed):
   have three triggers: a code line failure, an out of service, and a grant of track and
   time. The crew's part of `dual` is not built yet in Codeline.
 
+*Owner, 2026-12-04:* do not special-case this. Make it part of the definition of **block
+control**: where a lever machine has a `LOCK` lever per switch, a block regime has a
+block-wide authority that unlocks all the locks in that block.
+
+What follows from that (mine, to be confirmed):
+- One mechanism, two scopes. A lock lever is a release for one switch. A block authority
+  is a release for every switch in a named block. The switch end is the same: released,
+  the crew's lever asks and the points follow when nothing else locks them.
+- The track plan must name blocks and say which track each covers, as part of regime.
+- A block may reach beyond one control point, so the office may have to send the release
+  to more than one field unit. The release itself must be held in the field, as the lock
+  release is today.
+- What the signals into the block show under authority (Stop, or Stop and Proceed) is a
+  rulebook matter.
+- Open: which switches a block authority releases. In CATS it is every switch with a
+  fascia input, including the ones the dispatcher normally lines.
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
