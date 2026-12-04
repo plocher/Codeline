@@ -36,10 +36,13 @@ layout file.
 
 **Asked for.**
 
-1. One attribute on the two symbols that states the flavor, preset in the library.
-   Proposal (the draft author's, open to the owner): `Kind` = `SERVO` on
-   `Driver-I2C-PCA9685-Servo` and `Kind` = `PWM` on `Driver-I2C-PCA9685-PWM`. `Kind` is
-   already one of the key fields of a symbol (`Role`, `Appliance`, `Kind`, `Style`, `IC`).
+1. `Kind` on the two symbols, preset in the library (owner's decision, 2026-12-04):
+   `Kind` = `SERVO` on `Driver-I2C-PCA9685-Servo` and `Kind` = `PWM` on
+   `Driver-I2C-PCA9685-PWM`. `Kind` is retired on other symbols but not on a driver
+   (`KIND_ROLES` in `tools/contract/lint_symbol_fields.py`): the CMRInet drivers
+   (`IB`, `OB`, `NODE`) and the JMRI drivers (`LIGHT`, `SENSOR`, `TURNOUT`, `SIGNALMAST`)
+   already state their class this way. A compound `IC` (`PCA9685-servo`) was considered
+   and not taken: `IC` would stop naming the chip.
 2. The importer writes it to `given` of the driver, beside `IC`.
 3. The model check, in the importer: a binding of a servo (a switch's `M`) to a board
    that is not `SERVO`, and a binding of a lamp or any level output to a board that is
@@ -75,5 +78,7 @@ only as a cross-check.
 
 **Open.**
 
-- The attribute's name and values (`Kind` = `SERVO` | `PWM` is a proposal).
-- Whether the same gap exists for other drivers whose symbols differ only by name.
+- `Driver-GPIO-Digital` and `Driver-GPIO-Pixel` have the same gap: one `IC` (`GPIO`), no
+  `Kind`. The draft author's proposal, not yet the owner's: `Kind` = `DIGITAL` | `PIXEL`.
+- Whether the importer already writes `given.Kind` for the CMRInet and JMRI drivers (not
+  checked).
