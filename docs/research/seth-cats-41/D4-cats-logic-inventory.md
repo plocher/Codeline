@@ -302,9 +302,11 @@ My reading (to be confirmed):
 - The answer to the open question above is then simple. A block authority enables local
   control of the `dual` switches in the block. A `controlled` switch has no crew lever
   and is not affected.
-- Seth's 14 dispatcher-lined motor switches with a fascia input are `dual`. His 11 `SPUR`
-  motor switches cannot be lined by the dispatcher at all, and are worked by the crew
-  under the same authority: that is `locked`, with the block authority as the release.
+- Seth's 18 dispatcher-lined motor switch points with a fascia input are `dual`. His 7
+  `SPUR` motor switch points cannot be lined by the dispatcher at all, and are crew
+  operated under the same authority: that is `locked`, with the block authority as the
+  release. (Corrected: an earlier version said 14 and 11. All 11 `SPUR` switch points
+  were counted as motor switches; 4 of them have no motor.)
 - One difference from the prototype stays. There, the selector lever disengages the motor
   and the crew truly moves the points by hand. A model cannot do that, so a fascia switch
   wired to the field unit (or C/MRI node) stands in: the lever asks and the field unit
@@ -446,6 +448,40 @@ My reading of why that closes it (to be confirmed):
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
+
+### 9.2 Seth's railroad: which switch legs the track plan leaves open
+
+The owner asked for this count. Method (`cats_legs.py`): from each switch point, walk
+outward along each of its three legs, through other switches, until every way in reaches
+a signal that faces the switch or the track ends. A leg is **open** if that walk crosses
+a block (CATS) with no detector. A dead end on detected track is not counted: a train
+there is in the switch's own covering circuit.
+
+| Kind (from the file) | Switch points | With an open leg |
+|---|---|---|
+| `dual`: motor, fascia input, no `SPUR` | 18 | 3 |
+| `locked`: motor, fascia input, `SPUR` | 7 | 7 |
+| no motor | 9 | 5 |
+
+- **Every `locked` switch point leads to undetected track**, and 15 of the 18 `dual` ones
+  are closed on all three legs by signals and detection. The `SPUR` flag marks exactly
+  the switches where the track plan leaves the hole open.
+- The 3 open `dual` switch points: `TO.M012` and `TO.West Milpitas Yard` (both reach the
+  undetected Milpitas Yard) and `TO.NCRY.Back` (reaches `NCRy` and Niles Industries).
+- The undetected blocks (CATS) involved are eight: Nummi Industrial, Sand-Spur,
+  Pleasanton-Lead, JPB, Milpitas Yard, NCRy, Niles Industries, Pabrico.
+- Of the 9 switch points with no motor, 3 lie wholly inside undetected yards, 2 are the
+  hand-thrown yard throat switches with point contacts, and 4 are the staging ladder,
+  which is fully signalled.
+
+Reading (mine): on this railroad the overlay is needed at 10 of 25 crew-operated motor
+switch points. For the other 15 the stateless base rule is enough, because Seth drew
+them as SPCoast is drawn. CATS nevertheless requires Track Authority at all 25, because
+it decides by discipline (CATS) of the block and not by what the track plan closes.
+
+Limits: the walk treats any facing signal as closing a way in, and does not check that
+the signal can show a route over this switch. Block (CATS) detection is taken from the
+presence of an occupancy input.
 
 ## 10. Not yet done
 
