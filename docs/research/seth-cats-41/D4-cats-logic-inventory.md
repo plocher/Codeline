@@ -424,6 +424,9 @@ or remove event.
   hold, where the owner wants the logic and not only the rule to cover the hole.
 - This base behaviour is what CATS does in an `ABS` block (CATS).
 
+*Owner, 2026-12-04: confirmed.* This layering (the stateless rule as the base, a lasting
+hold as an optional overlay) is what the owner had in mind.
+
 *Owner, 2026-12-04: the hole is closed by how the track is drawn.* On SPCoast, at Gilroy,
 Corporal and Sargent, the industry-to-main route has a detection block before the
 insulated joint and signal on the industry leg.
