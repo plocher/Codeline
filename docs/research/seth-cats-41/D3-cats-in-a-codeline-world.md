@@ -229,6 +229,29 @@ numbers (0 to 4 and 20) and how many inputs and outputs each needs. That is enou
 state proxy bindings. It is not enough to open the bus: node type, card layout, baud rate
 and port are still missing.
 
+*Supplied 2026-12-04*, as two screenshots of JMRI's Preferences, read by me:
+
+- Connection: C/MRI, serial, port `ttyUSB0`, prefix `C`, 9 600 bps, output interval 250 ms.
+
+| Address | Type | IN cards | OUT cards | IN bits | OUT bits | Description | Highest bit used (in / out) |
+|---|---|---|---|---|---|---|---|
+| 0 | SMINI | 3 | 6 | 24 | 48 | SMINI Node 0 | 24 / 48 |
+| 1 | SMINI | 3 | 6 | 24 | 48 | SMINI Node 1 | 24 / 48 |
+| 2 | SMINI | 3 | 6 | 24 | 48 | SMINI Node 2 | 17 / 40 |
+| 3 | SMINI | 3 | 6 | 24 | 48 | SMINI Node 3 | 24 / 44 |
+| 4 | CPNODE | 3 | 9 | 24 | 72 | cpNode Node 4 | 21 / 40 |
+| 20 | SMINI | 3 | 6 | 24 | 48 | 1 in 15 out for Diridon | 2 / 14 |
+
+- The last column is from the two files: every bit they use fits its node.
+- JMRI shows "bits per card" as 24 for the SMINI rows and 8 for the cpNode. The bit totals
+  are the ones that matter here.
+- Node 20 is defined as an SMINI but described as "1 in 15 out". The files use 2 inputs
+  and 14 outputs on it. What hardware it really is remains a question for Seth.
+- Node 0 also has lights (`CL`) on outputs 41 to 48.
+
+With this, G7 is closed for a C/MRI proxy: the transport, the six nodes and their sizes
+can be stated.
+
 ## 6. Differences: the same thing, conceived differently
 
 **D-1. Regime.** CATS sets a discipline per block (CATS), from `CTC`, `APB`, `ABS`, `DTC`
@@ -342,8 +365,8 @@ What this settles:
 - Time locking has no value to import; Codeline's default would apply, and Seth would
   welcome it.
 
-Still unanswered: what `ASSISTANCE` on two heads at `M009` does; what `BK-` means; and
-the JMRI connection profile with the C/MRI node definitions.
+Still unanswered: what `ASSISTANCE` on two heads at `M009` does, and what `BK-` means.
+The connection profile has since been supplied (§5.3).
 
 For us:
 - Is track authority (track and time) a new office function over a stretch of track,
