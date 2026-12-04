@@ -414,12 +414,21 @@ What this settles:
 Still unanswered: what `ASSISTANCE` on two heads at `M009` does, and what `BK-` means.
 The connection profile has since been supplied (§5.3).
 
-For us:
-- Is track authority (track and time) a new office function over a stretch of track,
-  which switches obey, and not a value of `Authorization` at all?
+For us, settled in discussion on 2026-12-04 (details in `D4-cats-logic-inventory.md` §9):
+- Track authority is not a value of `Authorization`. It is an overlay: a lasting hold over
+  a named block, granted and removed by the dispatcher, on top of a stateless base rule
+  for a dual-control power switch.
+- Seth's motor switches with a fascia input are `dual` (sidings) or `locked` (spurs).
+- A switch may be drawn without an OS circuit of its own. The circuit that covers it then
+  locks office demands and not the crew's lever.
+- Ownership of an appliance is logical. A sensor may have many readers; a commanded
+  appliance has exactly one commander (owner confirmed).
+
+For us, still open:
 - Should Codeline's docs separate protection from authority, as the owner's note in D-1
   proposes?
 - What is an interlocking on a layout that names only control points?
+- Which control point commands a spur switch that stands between two control points?
 - Is the first slice track-only (no bindings, no office), or one control point end to end?
 - Does the importer imitate the KiCad vocabulary first and generalise later, or the reverse?
 
@@ -427,16 +436,34 @@ For us:
 
 Not a plan. It only names the stages that the evidence above implies.
 
-1. **Join** the CATS file and the JMRI file on system names.
+1. **Join** the CATS file and the JMRI file on system names. Do not rely on the order of
+   elements: Seth's file was reordered by a script.
 2. **Rebuild** the track graph from the grid; cut it at block (CATS) boundaries.
-3. **Name** appliances from JMRI user names; group them into control points.
-4. **Classify** switches into `Authorization` and `Operation`; find gangs.
+3. **Name** appliances from JMRI user names; group them into control points by the name
+   (`TO.F038`, `OS.F038`, `SH.F038.A` belong to `CP.F038`). A track circuit between
+   control points is stated once and read by whoever needs it. A commanded appliance with
+   no control point in its name is reported as missing an owner.
+4. **Classify** switches; find gangs.
+
+   | In the CATS file | `Authorization` | `Operation` |
+   |---|---|---|
+   | motor, fascia input, no `SPUR` | `dual` | `power` |
+   | motor, fascia input, `SPUR` | `locked` | `power` |
+   | no motor | `uncontrolled` (to be confirmed) | `manual` |
+
+   State for each switch whether it has an OS circuit of its own (its block is an `OS.`
+   block) or stands in a longer one.
 5. **Translate** signals: masts, heads, facing; templates into rulebook, head model, ceiling.
-6. **State** regime on track.
-7. **Bind** to C/MRI proxies.
+6. **State** regime on track, and name the blocks an authority can be granted over. The
+   file's vocabulary for this does not exist yet.
+7. **Bind** to C/MRI proxies: one serial transport, six nodes by address with the type each
+   answers as (§5.3). Switch feedback is synthesised in the proxy, and stated as such.
 8. **Recognise** the Logix patterns, or report them for a person.
 9. **Write** `given` and `relations`; run the existing derivation; read its diagnostics.
+10. **Report** what the track plan leaves open: each `dual` or `locked` switch with a leg
+    that reaches undetected track before a facing signal (D4 §9.2), where an overlay is
+    needed.
 
 Stages 1 and 2 already run as a throwaway script in this study, kept here as
-[cats_topo.py](cats_topo.py). The Hearst west end
+[cats_topo.py](cats_topo.py), and stage 10 as [cats_legs.py](cats_legs.py). The Hearst west end
 (`CP.F038`) would make a good first control point: one switch, three signals, four blocks.
