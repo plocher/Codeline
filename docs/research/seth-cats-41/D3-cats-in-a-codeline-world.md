@@ -271,6 +271,28 @@ processor".* Ownership is logical, not electrical.
 So Seth's nodes, grouped by where the wiring was convenient, are no obstacle. The importer
 states two separate things for each appliance: the control point that owns it, and the
 C/MRI node and bit that reach it.
+
+*Owner, 2026-12-04: which control point owns a track circuit between two of them is a
+problem from before Smart Appliances.* Between Corporal and Sargent the ABS blocks are
+wired two to Corporal and one to Sargent. For ABS or APB to work, the two field processors
+had to talk to each other: Sargent needs Corporal's H/D for eastward trains, and Corporal
+needs Sargent's for westward ones. With smart track circuits proxied on a C/MRI host, each
+one's state is a topic on the broker, and any field unit can read it with no special
+knowledge. The owner does not know how far this rethink has reached the code and docs.
+
+What I found in Codeline today (read only, `tools/station_file.py`):
+- A route's approach circuit is stated only "when this interlocking has it".
+- The stopgap `next` says no route can read the signal beyond its exit, because that
+  signal is "outside this file". Every route therefore shows no better than Approach.
+- So a station file is still one interlocking's own appliances. The rethink has not
+  reached it.
+
+Reading for the importer (mine, to be confirmed):
+- A sensor may have many readers. A track circuit between two control points needs no
+  single owner in order to be read.
+- An appliance that is commanded needs exactly one commander: a switch motor, a mast.
+  Seth's railroad has no intermediate masts, so every mast is at a control point. His
+  spur switches between control points are the only commanded appliances without one.
 - Node 0 also has lights (`CL`) on outputs 41 to 48.
 
 With this, G7 is closed for a C/MRI proxy: the transport, the six nodes and their sizes
