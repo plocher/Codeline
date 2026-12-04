@@ -212,6 +212,20 @@ My reading of the non-OS idea (to be confirmed by the owner):
   circuit as detector locking to office demands only. In case (a), a switch that the
   office may ask for (`controlled`, `dual`) is refused, as `controlled` with `manual` is.
 
+*Owner's reply, 2026-12-04: agreed.* There is a switch symbol with an OS and one without,
+and insulated joint symbols make such track plans easy to draw. The owner sees the use
+case as a crew-served `locked` switch with radio in place of the key request Codeline
+already has: all the dispatcher can do is unlock, that is, grant crew control.
+
+**On the name `PROTECTIONLOCK`.** The owner offered a description of "Protection Lock" as
+a dispatcher-applied lock on a block or turnout (out of service, track protection). In the
+source at `e18ac27` that function is `MAINTENANCELOCK`. `PROTECTIONLOCK` is something
+else: a block converts a `ROUTELOCK` arriving from a route into a `PROTECTIONLOCK` and
+passes it on in approach, to hold the next facing control point's signal at Stop
+(`LogicLocks.java`, `BlkVitalLogic.java` near line 597). The dispatcher never applies it.
+The word "protection" does not occur in the two manuals I have as text. Other CATS
+versions or documents may use the name differently.
+
 ## 10. Not yet done
 
 - Trace `PROTECTIONLOCK` and `ROUTELOCK` propagation, and compare with Codeline's traffic
