@@ -79,7 +79,7 @@ regenerated layout files; Codeline (`tools/station_file.py`, engine names, docs)
 
 The same dated edit of the library and drawings also adds `Kind` = `SERVO` | `PWM` to the
 two PCA9685 driver symbols and their placed instances (owner, 2026-12-04;
-[`pca9685-flavor.md`](pca9685-flavor.md), filed as FieldUnit-Subdivision issue 159).
+[FieldUnit-Subdivision issue 159](https://github.com/plocher/FieldUnit-Subdivision/issues/159)).
 
 **Open.**
 

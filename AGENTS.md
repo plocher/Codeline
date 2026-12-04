@@ -34,7 +34,7 @@ CP Corporal.
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
-| `docs/` | The specification and guides (section 6). `docs/issues/` holds draft issues that are not filed. `docs/research/` is the owner's research; leave it alone unless asked. |
+| `docs/` | The specification and guides (section 6). `docs/issues/` holds the last draft issues from before the GitHub rule (section 4); add none. `docs/research/` is the owner's research; leave it alone unless asked. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
 
 ## 3. Build, verify, run
@@ -89,7 +89,11 @@ in the repository.
   conflict, the Codeline docs win.
 - **Outward-facing actions only on the owner's word**, one step at a time: filing
   GitHub issues, editing another repository, anything in Cloudflare or DNS, opening
-  ports. Draft issue text goes to `docs/issues/` for review first.
+  ports.
+- **Bugs and open tasks are GitHub issues**, not text files in the repository (owner,
+  2026-12-04). Codeline's own go to `plocher/Codeline`; the importer's and the
+  drawings' go to `plocher/FieldUnit-Subdivision`. Filing one is still an outward-facing
+  action: on the owner's word. A doc links the issue; it does not repeat its text.
 - **Discussion is prose, one topic at a time.** Give reasons. Mark your own
   interpretations as yours and ask for confirmation.
 - **Docs are part of the change.** A change of behaviour updates the doc that
@@ -164,7 +168,7 @@ This list goes stale. Check `git log` and the "Not built yet" notes in
 
 - Watsonville does not derive a station file and is skipped by the launcher.
 - The two switch properties are still read from the drawings' one word `Style`
-  through the stopgap `switch.taxonomy`. The draft issue is `docs/issues/switch-taxonomy.md`.
+  through the stopgap `switch.taxonomy`. The draft issue is `docs/issues/switch-taxonomy.md` (not filed yet).
 - Not built: the crew's part of a `dual` switch; the `spring` and `automatic` cycles
   (driven as `power`); reachable routes as such.
 - A servo turnout's two positions are the factory defaults; nothing in the layout file
