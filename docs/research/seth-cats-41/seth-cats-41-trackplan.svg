@@ -1,0 +1,623 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1432 632" width="1432" height="632" font-family="Helvetica,Arial,sans-serif">
+<rect width="1432" height="632" fill="#ffffff"/>
+<line x1="30" y1="72.0" x2="58" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="58" y1="72.0" x2="86" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="86" y1="72.0" x2="114" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="114" y1="72.0" x2="142" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="142" y1="72.0" x2="170" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="170" y1="72.0" x2="198" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="198" y1="72.0" x2="226" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="226" y1="72.0" x2="254" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-4 [CTC] CS1020</title></line>
+<line x1="254" y1="72.0" x2="282" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="282" y1="72.0" x2="310" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="310" y1="72.0" x2="296.0" y2="86" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="310" y1="72.0" x2="338" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="338" y1="72.0" x2="366" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-F057 [CTC] CS1013</title></line>
+<line x1="366" y1="72.0" x2="394" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-F057 [CTC] CS1013</title></line>
+<line x1="394" y1="72.0" x2="422" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-F057 [CTC] CS1013</title></line>
+<line x1="422" y1="72.0" x2="450" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-F057 [CTC] CS1013</title></line>
+<line x1="450" y1="72.0" x2="478" y2="72.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Altamont-Wye [CTC] CS1016</title></line>
+<line x1="478" y1="72.0" x2="506" y2="72.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Altamont-Wye [CTC] CS1016</title></line>
+<line x1="478" y1="72.0" x2="492.0" y2="86" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Altamont-Wye [CTC] CS1016</title></line>
+<line x1="506" y1="72.0" x2="534" y2="72.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Altamont-Wye [CTC] CS1016</title></line>
+<line x1="534" y1="72.0" x2="562" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-South-Wye [CTC] CS1006</title></line>
+<line x1="562" y1="72.0" x2="590" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-South-Wye [CTC] CS1006</title></line>
+<line x1="590" y1="72.0" x2="618" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-South-Wye [CTC] CS1006</title></line>
+<line x1="618" y1="72.0" x2="646" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>West Leg Wye [CTC] CS1001</title></line>
+<line x1="646" y1="72.0" x2="674" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>West Leg Wye [CTC] CS1001</title></line>
+<line x1="674" y1="72.0" x2="660.0" y2="86" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>West Leg Wye [CTC] CS1001</title></line>
+<line x1="674" y1="72.0" x2="702" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>West Leg Wye [CTC] CS1001</title></line>
+<line x1="702" y1="72.0" x2="730" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="730" y1="72.0" x2="758" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="758" y1="72.0" x2="786" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="758" y1="72.0" x2="772.0" y2="86" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="786" y1="72.0" x2="814" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="814" y1="72.0" x2="842" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="842" y1="72.0" x2="870" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="870" y1="72.0" x2="898" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="898" y1="72.0" x2="926" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="926" y1="72.0" x2="954" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="954" y1="72.0" x2="982" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="982" y1="72.0" x2="1010" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="1010" y1="72.0" x2="1038" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="1038" y1="72.0" x2="1066" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="1066" y1="72.0" x2="1094" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="1094" y1="72.0" x2="1122" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="1122" y1="72.0" x2="1150" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>North Back [CTC] CS3024</title></line>
+<line x1="1150" y1="72.0" x2="1178" y2="72.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-NI023 [CTC] CS3023</title></line>
+<line x1="1178" y1="72.0" x2="1206" y2="72.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-NI023 [CTC] CS3023</title></line>
+<line x1="1178" y1="72.0" x2="1192.0" y2="86" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-NI023 [CTC] CS3023</title></line>
+<line x1="1206" y1="72.0" x2="1234" y2="72.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-NI023 [CTC] CS3023</title></line>
+<line x1="1234" y1="72.0" x2="1262" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1262" y1="72.0" x2="1290" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1290" y1="72.0" x2="1318" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1318" y1="72.0" x2="1346" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1346" y1="72.0" x2="1374" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1374" y1="72.0" x2="1402" y2="72.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="30" y1="100.0" x2="58" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="58" y1="100.0" x2="86" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="86" y1="100.0" x2="114" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="114" y1="100.0" x2="142" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="142" y1="100.0" x2="170" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="170" y1="100.0" x2="198" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="198" y1="100.0" x2="226" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="226" y1="100.0" x2="254" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-3 [CTC] CS1019</title></line>
+<line x1="254" y1="100.0" x2="282" y2="100.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="296.0" y1="86" x2="296.0" y2="114" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="282" y1="100.0" x2="296.0" y2="86" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="492.0" y1="86" x2="492.0" y2="114" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Altamont-Wye [CTC] CS1016</title></line>
+<line x1="660.0" y1="86" x2="660.0" y2="114" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>West Leg Wye [CTC] CS1001</title></line>
+<line x1="786" y1="100.0" x2="772.0" y2="86" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="786" y1="100.0" x2="800.0" y2="114" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1206" y1="100.0" x2="1192.0" y2="86" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-NI023 [CTC] CS3023</title></line>
+<line x1="1206" y1="100.0" x2="1234" y2="100.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-NI023 [CTC] CS3023</title></line>
+<line x1="1234" y1="100.0" x2="1248.0" y2="114" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Niles-Cutoff [CTC] CS3015</title></line>
+<line x1="30" y1="128.0" x2="58" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="58" y1="128.0" x2="86" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="86" y1="128.0" x2="114" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="114" y1="128.0" x2="142" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="114" y1="128.0" x2="128.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="142" y1="128.0" x2="170" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="170" y1="128.0" x2="198" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="198" y1="128.0" x2="226" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="226" y1="128.0" x2="254" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-2 [CTC] CS1018</title></line>
+<line x1="254" y1="128.0" x2="282" y2="128.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="296.0" y1="114" x2="296.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="282" y1="128.0" x2="296.0" y2="114" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="506" y1="128.0" x2="492.0" y2="114" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-East-Wye [CTC] CS1014</title></line>
+<line x1="506" y1="128.0" x2="520.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-East-Wye [CTC] CS1014</title></line>
+<line x1="646" y1="128.0" x2="632.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-West-Wye [CTC] CS1007</title></line>
+<line x1="646" y1="128.0" x2="660.0" y2="114" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-West-Wye [CTC] CS1007</title></line>
+<line x1="800.0" y1="114" x2="800.0" y2="142" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1248.0" y1="114" x2="1248.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Niles-Cutoff [CTC] CS3015</title></line>
+<line x1="30" y1="156.0" x2="58" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="58" y1="156.0" x2="86" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="86" y1="156.0" x2="114" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="114" y1="156.0" x2="142" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="142" y1="156.0" x2="128.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="142" y1="156.0" x2="170" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="170" y1="156.0" x2="198" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="198" y1="156.0" x2="226" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="226" y1="156.0" x2="254" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>STAGE-1 [CTC] CS1017</title></line>
+<line x1="254" y1="156.0" x2="282" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="282" y1="156.0" x2="310" y2="156.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="282" y1="156.0" x2="296.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Staging-Throat [CTC] CS1015</title></line>
+<line x1="534" y1="156.0" x2="520.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-East-Wye [CTC] CS1014</title></line>
+<line x1="534" y1="156.0" x2="562" y2="156.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Radum-Wye [CTC] CS1003</title></line>
+<line x1="590" y1="156.0" x2="576.0" y2="170" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Radum-Wye [CTC] CS1003</title></line>
+<line x1="562" y1="156.0" x2="576.0" y2="170" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Radum-Wye [CTC] CS1003</title></line>
+<line x1="590" y1="156.0" x2="618" y2="156.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Radum-Wye [CTC] CS1003</title></line>
+<line x1="618" y1="156.0" x2="632.0" y2="142" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-West-Wye [CTC] CS1007</title></line>
+<line x1="800.0" y1="142" x2="800.0" y2="170" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1248.0" y1="142" x2="1248.0" y2="170" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Niles-Cutoff [CTC] CS3015</title></line>
+<line x1="576.0" y1="170" x2="576.0" y2="198" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-Radum-Wye [CTC] CS1003</title></line>
+<line x1="618" y1="184.0" x2="604.0" y2="198" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Sand-Spur [CTC] undetected</title></line>
+<line x1="800.0" y1="170" x2="800.0" y2="198" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1248.0" y1="170" x2="1248.0" y2="198" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Niles-Cutoff [CTC] CS3015</title></line>
+<line x1="576.0" y1="198" x2="576.0" y2="226" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="590" y1="212.0" x2="576.0" y2="226" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="590" y1="212.0" x2="604.0" y2="198" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Sand-Spur [CTC] undetected</title></line>
+<line x1="702" y1="212.0" x2="730" y2="212.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Pleasanton-Lead [CTC] undetected</title></line>
+<line x1="730" y1="212.0" x2="744.0" y2="226" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Pleasanton-Lead [CTC] undetected</title></line>
+<line x1="800.0" y1="198" x2="800.0" y2="226" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1178" y1="212.0" x2="1206" y2="212.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Pabrico [CTC] undetected</title></line>
+<line x1="1206" y1="212.0" x2="1220.0" y2="226" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Pabrico [CTC] undetected</title></line>
+<line x1="1262" y1="212.0" x2="1248.0" y2="198" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Niles-Cutoff [CTC] CS3015</title></line>
+<line x1="1262" y1="212.0" x2="1290" y2="212.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-F030 [CTC] CS3021</title></line>
+<line x1="1290" y1="212.0" x2="1304.0" y2="226" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-F030 [CTC] CS3021</title></line>
+<line x1="590" y1="240.0" x2="576.0" y2="226" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="590" y1="240.0" x2="618" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="618" y1="240.0" x2="646" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="646" y1="240.0" x2="674" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="674" y1="240.0" x2="702" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="702" y1="240.0" x2="730" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="730" y1="240.0" x2="758" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="758" y1="240.0" x2="744.0" y2="226" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="758" y1="240.0" x2="786" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="786" y1="240.0" x2="814" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1008</title></line>
+<line x1="814" y1="240.0" x2="842" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1004</title></line>
+<line x1="842" y1="240.0" x2="870" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1004</title></line>
+<line x1="842" y1="240.0" x2="856.0" y2="254" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1004</title></line>
+<line x1="870" y1="240.0" x2="898" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1004</title></line>
+<line x1="898" y1="240.0" x2="926" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Hearst-Main [CTC] CS1009</title></line>
+<line x1="926" y1="240.0" x2="954" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Hearst-Main [CTC] CS1009</title></line>
+<line x1="954" y1="240.0" x2="982" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Hearst-Main [CTC] CS1009</title></line>
+<line x1="982" y1="240.0" x2="1010" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-W-Hearst [CTC] CS1005</title></line>
+<line x1="1010" y1="240.0" x2="1038" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-W-Hearst [CTC] CS1005</title></line>
+<line x1="1038" y1="240.0" x2="1024.0" y2="254" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-W-Hearst [CTC] CS1005</title></line>
+<line x1="1038" y1="240.0" x2="1066" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-W-Hearst [CTC] CS1005</title></line>
+<line x1="1066" y1="240.0" x2="1094" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1094" y1="240.0" x2="1122" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1122" y1="240.0" x2="1150" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1150" y1="240.0" x2="1136.0" y2="254" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1150" y1="240.0" x2="1178" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1178" y1="240.0" x2="1206" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1178" y1="240.0" x2="1192.0" y2="254" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1206" y1="240.0" x2="1234" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1234" y1="240.0" x2="1220.0" y2="226" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1234" y1="240.0" x2="1262" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Niles [CTC] CS1011</title></line>
+<line x1="1262" y1="240.0" x2="1290" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-F030 [CTC] CS3021</title></line>
+<line x1="1290" y1="240.0" x2="1318" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-F030 [CTC] CS3021</title></line>
+<line x1="1318" y1="240.0" x2="1304.0" y2="226" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-F030 [CTC] CS3021</title></line>
+<line x1="1318" y1="240.0" x2="1346" y2="240.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-F030 [CTC] CS3021</title></line>
+<line x1="1346" y1="240.0" x2="1374" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Irvington [CTC] CS3001</title></line>
+<line x1="1374" y1="240.0" x2="1402" y2="240.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Irvington [CTC] CS3001</title></line>
+<line x1="814" y1="268.0" x2="800.0" y2="254" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="814" y1="268.0" x2="828.0" y2="282" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="870" y1="268.0" x2="856.0" y2="254" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1004</title></line>
+<line x1="870" y1="268.0" x2="898" y2="268.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-E-Hearst [CTC] CS1004</title></line>
+<line x1="898" y1="268.0" x2="926" y2="268.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Hearst-Siding [CTC] CS1010</title></line>
+<line x1="926" y1="268.0" x2="954" y2="268.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Hearst-Siding [CTC] CS1010</title></line>
+<line x1="954" y1="268.0" x2="982" y2="268.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Hearst-Siding [CTC] CS1010</title></line>
+<line x1="982" y1="268.0" x2="1010" y2="268.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-W-Hearst [CTC] CS1005</title></line>
+<line x1="1010" y1="268.0" x2="1024.0" y2="254" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-W-Hearst [CTC] CS1005</title></line>
+<line x1="1122" y1="268.0" x2="1108.0" y2="282" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1122" y1="268.0" x2="1136.0" y2="254" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1206" y1="268.0" x2="1192.0" y2="254" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Niles Industries [CTC] undetected</title></line>
+<line x1="1206" y1="268.0" x2="1234" y2="268.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Niles Industries [CTC] undetected</title></line>
+<line x1="842" y1="296.0" x2="828.0" y2="282" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="842" y1="296.0" x2="870" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="870" y1="296.0" x2="898" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="898" y1="296.0" x2="926" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="926" y1="296.0" x2="954" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="954" y1="296.0" x2="982" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="982" y1="296.0" x2="1010" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1010" y1="296.0" x2="1038" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1038" y1="296.0" x2="1066" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1066" y1="296.0" x2="1094" y2="296.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="1094" y1="296.0" x2="1108.0" y2="282" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>NCRy [CTC] undetected</title></line>
+<line x1="758" y1="408.0" x2="744.0" y2="422" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>JPB [ABS] undetected</title></line>
+<line x1="758" y1="408.0" x2="786" y2="408.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>JPB [ABS] undetected</title></line>
+<line x1="254" y1="436.0" x2="282" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="282" y1="436.0" x2="268.0" y2="450" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="282" y1="436.0" x2="310" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="310" y1="436.0" x2="338" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="338" y1="436.0" x2="366" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="366" y1="436.0" x2="394" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="366" y1="436.0" x2="380.0" y2="450" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Nummi Industrial [ABS] undetected</title></line>
+<line x1="730" y1="436.0" x2="716.0" y2="450" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>JPB [ABS] undetected</title></line>
+<line x1="730" y1="436.0" x2="744.0" y2="422" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>JPB [ABS] undetected</title></line>
+<line x1="758" y1="436.0" x2="744.0" y2="450" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="758" y1="436.0" x2="786" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="786" y1="436.0" x2="814" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="814" y1="436.0" x2="842" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="842" y1="436.0" x2="870" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="870" y1="436.0" x2="898" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="898" y1="436.0" x2="926" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="926" y1="436.0" x2="954" y2="436.0" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="926" y1="436.0" x2="940.0" y2="450" stroke="#9a9a9a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 4"><title>Milpitas Yard [ABS] undetected</title></line>
+<line x1="198" y1="464.0" x2="184.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M004 [CTC] CS3008</title></line>
+<line x1="198" y1="464.0" x2="226" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M004 [CTC] CS3008</title></line>
+<line x1="226" y1="464.0" x2="254" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="254" y1="464.0" x2="282" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="254" y1="464.0" x2="268.0" y2="450" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="282" y1="464.0" x2="310" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="310" y1="464.0" x2="338" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="338" y1="464.0" x2="366" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="366" y1="464.0" x2="394" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="394" y1="464.0" x2="380.0" y2="450" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="394" y1="464.0" x2="422" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Sidint [CTC] CS3013</title></line>
+<line x1="422" y1="464.0" x2="450" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M005 [CTC] CS3009</title></line>
+<line x1="450" y1="464.0" x2="464.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M005 [CTC] CS3009</title></line>
+<line x1="562" y1="464.0" x2="548.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M009 [CTC] CS3019</title></line>
+<line x1="562" y1="464.0" x2="590" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M009 [CTC] CS3019</title></line>
+<line x1="590" y1="464.0" x2="618" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Lead [CTC] CS3016</title></line>
+<line x1="618" y1="464.0" x2="646" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Lead [CTC] CS3016</title></line>
+<line x1="646" y1="464.0" x2="674" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Lead [CTC] CS3016</title></line>
+<line x1="674" y1="464.0" x2="702" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Throat [CTC] CS3017</title></line>
+<line x1="702" y1="464.0" x2="730" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Throat [CTC] CS3017</title></line>
+<line x1="702" y1="464.0" x2="716.0" y2="450" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Throat [CTC] CS3017</title></line>
+<line x1="730" y1="464.0" x2="758" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Throat [CTC] CS3017</title></line>
+<line x1="730" y1="464.0" x2="744.0" y2="450" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Yard Throat [CTC] CS3017</title></line>
+<line x1="758" y1="464.0" x2="786" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-B [CTC] CS3020</title></line>
+<line x1="786" y1="464.0" x2="772.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-B [CTC] CS3020</title></line>
+<line x1="786" y1="464.0" x2="814" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-B [CTC] CS3020</title></line>
+<line x1="814" y1="464.0" x2="842" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Milpitas-A/D [CTC] CS3014</title></line>
+<line x1="842" y1="464.0" x2="870" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Milpitas-A/D [CTC] CS3014</title></line>
+<line x1="870" y1="464.0" x2="898" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Milpitas-A/D [CTC] CS3014</title></line>
+<line x1="898" y1="464.0" x2="926" y2="464.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Milpitas-A/D [CTC] CS3014</title></line>
+<line x1="926" y1="464.0" x2="954" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="954" y1="464.0" x2="940.0" y2="450" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="954" y1="464.0" x2="982" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="982" y1="464.0" x2="1010" y2="464.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="1010" y1="464.0" x2="1024.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="30" y1="492.0" x2="58" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Irvington [CTC] CS3001</title></line>
+<line x1="58" y1="492.0" x2="86" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Irvington [CTC] CS3001</title></line>
+<line x1="86" y1="492.0" x2="114" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Irvington [CTC] CS3001</title></line>
+<line x1="114" y1="492.0" x2="142" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Irvington [CTC] CS3001</title></line>
+<line x1="142" y1="492.0" x2="170" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M004 [CTC] CS3008</title></line>
+<line x1="170" y1="492.0" x2="198" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M004 [CTC] CS3008</title></line>
+<line x1="170" y1="492.0" x2="184.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M004 [CTC] CS3008</title></line>
+<line x1="198" y1="492.0" x2="226" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M004 [CTC] CS3008</title></line>
+<line x1="226" y1="492.0" x2="254" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="254" y1="492.0" x2="282" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="282" y1="492.0" x2="310" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="310" y1="492.0" x2="338" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="338" y1="492.0" x2="366" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="366" y1="492.0" x2="394" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="394" y1="492.0" x2="422" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>OD-Nummi-Main [CTC] CS3002</title></line>
+<line x1="422" y1="492.0" x2="450" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M005 [CTC] CS3009</title></line>
+<line x1="450" y1="492.0" x2="478" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M005 [CTC] CS3009</title></line>
+<line x1="478" y1="492.0" x2="464.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M005 [CTC] CS3009</title></line>
+<line x1="478" y1="492.0" x2="506" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M005 [CTC] CS3009</title></line>
+<line x1="506" y1="492.0" x2="534" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M009 [CTC] CS3019</title></line>
+<line x1="534" y1="492.0" x2="562" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M009 [CTC] CS3019</title></line>
+<line x1="534" y1="492.0" x2="548.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M009 [CTC] CS3019</title></line>
+<line x1="562" y1="492.0" x2="590" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M009 [CTC] CS3019</title></line>
+<line x1="590" y1="492.0" x2="618" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Warm Springs [CTC] CS3003</title></line>
+<line x1="618" y1="492.0" x2="646" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Warm Springs [CTC] CS3003</title></line>
+<line x1="646" y1="492.0" x2="674" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Warm Springs [CTC] CS3003</title></line>
+<line x1="674" y1="492.0" x2="702" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Warm Springs [CTC] CS3003</title></line>
+<line x1="702" y1="492.0" x2="730" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Warm Springs [CTC] CS3003</title></line>
+<line x1="730" y1="492.0" x2="758" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-A [CTC] CS3011</title></line>
+<line x1="758" y1="492.0" x2="786" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-A [CTC] CS3011</title></line>
+<line x1="758" y1="492.0" x2="772.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-A [CTC] CS3011</title></line>
+<line x1="786" y1="492.0" x2="814" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M010-A [CTC] CS3011</title></line>
+<line x1="814" y1="492.0" x2="842" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M011 [CTC] CS3005</title></line>
+<line x1="842" y1="492.0" x2="870" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M011 [CTC] CS3005</title></line>
+<line x1="870" y1="492.0" x2="898" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M011 [CTC] CS3005</title></line>
+<line x1="898" y1="492.0" x2="926" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M011 [CTC] CS3005</title></line>
+<line x1="926" y1="492.0" x2="954" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="954" y1="492.0" x2="982" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="982" y1="492.0" x2="1010" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="1010" y1="492.0" x2="1038" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="1038" y1="492.0" x2="1024.0" y2="478" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="1038" y1="492.0" x2="1066" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-M012 [CTC] CS3012</title></line>
+<line x1="1066" y1="492.0" x2="1094" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-North-San-Jose [CTC] CS3006</title></line>
+<line x1="1094" y1="492.0" x2="1122" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-North-San-Jose [CTC] CS3006</title></line>
+<line x1="1122" y1="492.0" x2="1150" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-North-San-Jose [CTC] CS3006</title></line>
+<line x1="1150" y1="492.0" x2="1178" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-North-San-Jose [CTC] CS3006</title></line>
+<line x1="1178" y1="492.0" x2="1206" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-MI017 [CTC] CS3010</title></line>
+<line x1="1206" y1="492.0" x2="1234" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-MI017 [CTC] CS3010</title></line>
+<line x1="1206" y1="492.0" x2="1220.0" y2="506" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-MI017 [CTC] CS3010</title></line>
+<line x1="1234" y1="492.0" x2="1262" y2="492.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-MI017 [CTC] CS3010</title></line>
+<line x1="1262" y1="492.0" x2="1290" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1290" y1="492.0" x2="1318" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1318" y1="492.0" x2="1346" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1346" y1="492.0" x2="1374" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1374" y1="492.0" x2="1402" y2="492.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>Berryessa [CTC] CS3007</title></line>
+<line x1="1234" y1="520.0" x2="1220.0" y2="506" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-MI017 [CTC] CS3010</title></line>
+<line x1="1234" y1="520.0" x2="1262" y2="520.0" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"><title>OS-MI017 [CTC] CS3010</title></line>
+<line x1="1262" y1="520.0" x2="1290" y2="520.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-Diridon [CTC] IS4003</title></line>
+<line x1="1290" y1="520.0" x2="1318" y2="520.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-Diridon [CTC] IS4003</title></line>
+<line x1="1318" y1="520.0" x2="1346" y2="520.0" stroke="#333333" stroke-width="3" stroke-linecap="round"><title>BK-Diridon [CTC] IS4003</title></line>
+<text x="492.0" y="48.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.F044</text>
+<text x="660.0" y="48.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.NI020</text>
+<text x="1192.0" y="48.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.NI010</text>
+<line x1="30" y1="65.0" x2="30" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="65.0" x2="254" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="65.0" x2="254" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="72.0" x2="254" y2="82.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="258" cy="82.0" r="3.6" fill="#D85A30"><title>SH.STAGING.EXIT.4 / dwarf</title></circle>
+<circle cx="310" cy="72.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>switch, no command (SPUR)</title></circle>
+<line x1="338" y1="65.0" x2="338" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="338" y1="72.0" x2="338" y2="62.0" stroke="#bbbbbb" stroke-width="1"/>
+<circle cx="334" cy="62.0" r="3.6" fill="#bbbbbb"><title>placeholder / </title></circle>
+<circle cx="326" cy="62.0" r="3.6" fill="#bbbbbb"><title>placeholder / </title></circle>
+<line x1="338" y1="65.0" x2="338" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="450" y1="65.0" x2="450" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="450" y1="65.0" x2="450" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="450" y1="72.0" x2="450" y2="82.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="454" cy="82.0" r="3.6" fill="#D85A30"><title>SH.F044.AB_0 SH.F044.AB_1 / double-head</title></circle>
+<circle cx="462" cy="82.0" r="3.6" fill="#D85A30"><title>SH.F044.AB_0 SH.F044.AB_1 / double-head</title></circle>
+<circle cx="478" cy="72.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.F044</title></circle>
+<line x1="534" y1="65.0" x2="534" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="534" y1="72.0" x2="534" y2="62.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="530" cy="62.0" r="3.6" fill="#D85A30"><title>SH.F044.A / single-high</title></circle>
+<line x1="534" y1="65.0" x2="534" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="618" y1="65.0" x2="618" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="618" y1="65.0" x2="618" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="618" y1="72.0" x2="618" y2="82.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="622" cy="82.0" r="3.6" fill="#D85A30"><title>SH.NI020.A / single-high</title></circle>
+<circle cx="674" cy="72.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.NI020</title></circle>
+<line x1="702" y1="65.0" x2="702" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="702" y1="72.0" x2="702" y2="62.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="698" cy="62.0" r="3.6" fill="#D85A30"><title>SH.NI020.AB_0 SH.NI020.AB_1 / double-head</title></circle>
+<circle cx="690" cy="62.0" r="3.6" fill="#D85A30"><title>SH.NI020.AB_0 SH.NI020.AB_1 / double-head</title></circle>
+<line x1="702" y1="65.0" x2="702" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="765.0" y1="86" x2="779.0" y2="86" stroke="#000" stroke-width="1.2"/>
+<circle cx="758" cy="72.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.NCRY.Back</title></circle>
+<line x1="1150" y1="65.0" x2="1150" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1150" y1="65.0" x2="1150" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1150" y1="72.0" x2="1150" y2="82.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1154" cy="82.0" r="3.6" fill="#D85A30"><title>SH.NI010.AB_0 SH.NI010.AB_1 / double-head</title></circle>
+<circle cx="1162" cy="82.0" r="3.6" fill="#D85A30"><title>SH.NI010.AB_0 SH.NI010.AB_1 / double-head</title></circle>
+<circle cx="1178" cy="72.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.NI010</title></circle>
+<line x1="1234" y1="65.0" x2="1234" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1234" y1="72.0" x2="1234" y2="62.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1230" cy="62.0" r="3.6" fill="#D85A30"><title>SH.NI010.A / single-high</title></circle>
+<line x1="1234" y1="65.0" x2="1234" y2="79.0" stroke="#000" stroke-width="1.2"/>
+<text x="1360.0" y="76.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Berryessa</text>
+<circle cx="1402" cy="72.0" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"><title>joins (49,17)</title></circle>
+<line x1="30" y1="93.0" x2="30" y2="107.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="93.0" x2="254" y2="107.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="93.0" x2="254" y2="107.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="100.0" x2="254" y2="110.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="258" cy="110.0" r="3.6" fill="#D85A30"><title>SH.STAGING.EXIT.3 / dwarf</title></circle>
+<circle cx="296.0" cy="86" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>switch, no command</title></circle>
+<line x1="485.0" y1="114" x2="499.0" y2="114" stroke="#000" stroke-width="1.2"/>
+<line x1="492.0" y1="114" x2="492.0" y2="124" stroke="#D85A30" stroke-width="1"/>
+<circle cx="492.0" cy="120" r="3.6" fill="#D85A30"><title>SH.F044.B / single-low</title></circle>
+<line x1="653.0" y1="114" x2="667.0" y2="114" stroke="#000" stroke-width="1.2"/>
+<line x1="660.0" y1="114" x2="660.0" y2="124" stroke="#D85A30" stroke-width="1"/>
+<circle cx="660.0" cy="120" r="3.6" fill="#D85A30"><title>SH.NI020.B / single-low</title></circle>
+<line x1="765.0" y1="86" x2="779.0" y2="86" stroke="#000" stroke-width="1.2"/>
+<line x1="1234" y1="93.0" x2="1234" y2="107.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1234" y1="100.0" x2="1234" y2="90.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1230" cy="90.0" r="3.6" fill="#D85A30"><title>SH.NI010.B / single-low</title></circle>
+<line x1="1234" y1="93.0" x2="1234" y2="107.0" stroke="#000" stroke-width="1.2"/>
+<line x1="30" y1="121.0" x2="30" y2="135.0" stroke="#000" stroke-width="1.2"/>
+<line x1="121.0" y1="142" x2="135.0" y2="142" stroke="#000" stroke-width="1.2"/>
+<circle cx="114" cy="128.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.Staging 6-1 XO</title></circle>
+<line x1="254" y1="121.0" x2="254" y2="135.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="121.0" x2="254" y2="135.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="128.0" x2="254" y2="138.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="258" cy="138.0" r="3.6" fill="#D85A30"><title>SH.STAGING.EXIT.2 / dwarf</title></circle>
+<circle cx="296.0" cy="114" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>switch, no command</title></circle>
+<line x1="485.0" y1="114" x2="499.0" y2="114" stroke="#000" stroke-width="1.2"/>
+<line x1="653.0" y1="114" x2="667.0" y2="114" stroke="#000" stroke-width="1.2"/>
+<line x1="30" y1="149.0" x2="30" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="142" cy="156.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.Staging 1-6 XO</title></circle>
+<line x1="121.0" y1="142" x2="135.0" y2="142" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="149.0" x2="254" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="149.0" x2="254" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="156.0" x2="254" y2="166.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="258" cy="166.0" r="3.6" fill="#D85A30"><title>SH.STAGING.EXIT.1 / dwarf</title></circle>
+<circle cx="282" cy="156.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>switch, no command (SPUR)</title></circle>
+<line x1="534" y1="149.0" x2="534" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<line x1="534" y1="149.0" x2="534" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<line x1="534" y1="156.0" x2="534" y2="166.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="538" cy="166.0" r="3.6" fill="#D85A30"><title>SH.F043.A / single-high</title></circle>
+<circle cx="576.0" cy="170" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.F043</title></circle>
+<line x1="618" y1="149.0" x2="618" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<line x1="618" y1="156.0" x2="618" y2="146.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="614" cy="146.0" r="3.6" fill="#D85A30"><title>SH.F043.B / single-low</title></circle>
+<line x1="618" y1="149.0" x2="618" y2="163.0" stroke="#000" stroke-width="1.2"/>
+<text x="548.0" y="188.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.F043</text>
+<line x1="569.0" y1="198" x2="583.0" y2="198" stroke="#000" stroke-width="1.2"/>
+<line x1="576.0" y1="198" x2="576.0" y2="208" stroke="#D85A30" stroke-width="1"/>
+<circle cx="576.0" cy="204" r="3.6" fill="#D85A30"><title>SH.F043.AB_0 SH.F043.AB_1 / double-head</title></circle>
+<circle cx="576.0" cy="196" r="3.6" fill="#D85A30"><title>SH.F043.AB_0 SH.F043.AB_1 / double-head</title></circle>
+<line x1="618" y1="177.0" x2="618" y2="191.0" stroke="#000" stroke-width="1.2"/>
+<line x1="590" y1="205.0" x2="590" y2="219.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="576.0" cy="226" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.Radum.Sand (SPUR)</title></circle>
+<line x1="569.0" y1="198" x2="583.0" y2="198" stroke="#000" stroke-width="1.2"/>
+<line x1="590" y1="205.0" x2="590" y2="219.0" stroke="#000" stroke-width="1.2"/>
+<text x="604.0" y="216.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Sand Spur</text>
+<line x1="702" y1="205.0" x2="702" y2="219.0" stroke="#000" stroke-width="1.2"/>
+<text x="716.0" y="216.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Radum Lead</text>
+<line x1="737.0" y1="226" x2="751.0" y2="226" stroke="#000" stroke-width="1.2"/>
+<circle cx="800.0" cy="226" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"><title>joins (28,9)</title></circle>
+<text x="856.0" y="216.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.F039</text>
+<text x="1024.0" y="216.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.F038</text>
+<text x="1192.0" y="216.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Pabrico</text>
+<line x1="1213.0" y1="226" x2="1227.0" y2="226" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="205.0" x2="1262" y2="219.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="205.0" x2="1262" y2="219.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="212.0" x2="1262" y2="222.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1266" cy="222.0" r="3.6" fill="#D85A30"><title>SH.F030.B / single-low</title></circle>
+<text x="716.0" y="244.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Pleasanton</text>
+<circle cx="758" cy="240.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.Radum.Lead (SPUR)</title></circle>
+<line x1="737.0" y1="226" x2="751.0" y2="226" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="233.0" x2="814" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="233.0" x2="814" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="240.0" x2="814" y2="250.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="818" cy="250.0" r="3.6" fill="#D85A30"><title>SH.F039.AB_0 SH.F039.AB_1 / double-head</title></circle>
+<circle cx="826" cy="250.0" r="3.6" fill="#D85A30"><title>SH.F039.AB_0 SH.F039.AB_1 / double-head</title></circle>
+<circle cx="842" cy="240.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.F039</title></circle>
+<line x1="898" y1="233.0" x2="898" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="898" y1="240.0" x2="898" y2="230.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="894" cy="230.0" r="3.6" fill="#D85A30"><title>SH.F039.A / single-high</title></circle>
+<line x1="898" y1="233.0" x2="898" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<text x="912.0" y="244.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Hearst</text>
+<line x1="982" y1="233.0" x2="982" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="982" y1="233.0" x2="982" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="982" y1="240.0" x2="982" y2="250.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="986" cy="250.0" r="3.6" fill="#D85A30"><title>SH.F038.A / single-high</title></circle>
+<circle cx="1038" cy="240.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.F038</title></circle>
+<line x1="1066" y1="233.0" x2="1066" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1066" y1="240.0" x2="1066" y2="230.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1062" cy="230.0" r="3.6" fill="#D85A30"><title>SH.F038.AB_0 SH.F038.AB_1 / double-head</title></circle>
+<circle cx="1054" cy="230.0" r="3.6" fill="#D85A30"><title>SH.F038.AB_0 SH.F038.AB_1 / double-head</title></circle>
+<line x1="1066" y1="233.0" x2="1066" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="1150" cy="240.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.NCRY.Niles (SPUR)</title></circle>
+<line x1="1129.0" y1="254" x2="1143.0" y2="254" stroke="#000" stroke-width="1.2"/>
+<text x="1164.0" y="244.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Niles</text>
+<line x1="1185.0" y1="254" x2="1199.0" y2="254" stroke="#000" stroke-width="1.2"/>
+<circle cx="1178" cy="240.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.Niles.Industrial (SPUR)</title></circle>
+<circle cx="1234" cy="240.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.Pabrico (SPUR)</title></circle>
+<line x1="1213.0" y1="226" x2="1227.0" y2="226" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="233.0" x2="1262" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="233.0" x2="1262" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="240.0" x2="1262" y2="250.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1266" cy="250.0" r="3.6" fill="#D85A30"><title>SH.F030.A / single-high</title></circle>
+<circle cx="1318" cy="240.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.F030</title></circle>
+<line x1="1346" y1="233.0" x2="1346" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1346" y1="240.0" x2="1346" y2="230.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1342" cy="230.0" r="3.6" fill="#D85A30"><title>SH.F030.AB_0 SH.F030.AB_1 / double-head</title></circle>
+<circle cx="1334" cy="230.0" r="3.6" fill="#D85A30"><title>SH.F030.AB_0 SH.F030.AB_1 / double-head</title></circle>
+<line x1="1346" y1="233.0" x2="1346" y2="247.0" stroke="#000" stroke-width="1.2"/>
+<text x="1360.0" y="244.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Irvington</text>
+<circle cx="1402" cy="240.0" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"><title>joins (1,17)</title></circle>
+<text x="604.0" y="272.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.F042</text>
+<text x="632.0" y="272.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Radum</text>
+<text x="744.0" y="272.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.F040</text>
+<circle cx="800.0" cy="254" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"><title>joins (28,7)</title></circle>
+<line x1="898" y1="261.0" x2="898" y2="275.0" stroke="#000" stroke-width="1.2"/>
+<line x1="898" y1="268.0" x2="898" y2="258.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="894" cy="258.0" r="3.6" fill="#D85A30"><title>SH.F039.B / single-low</title></circle>
+<line x1="898" y1="261.0" x2="898" y2="275.0" stroke="#000" stroke-width="1.2"/>
+<text x="912.0" y="272.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Hearst Siding</text>
+<line x1="982" y1="261.0" x2="982" y2="275.0" stroke="#000" stroke-width="1.2"/>
+<line x1="982" y1="261.0" x2="982" y2="275.0" stroke="#000" stroke-width="1.2"/>
+<line x1="982" y1="268.0" x2="982" y2="278.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="986" cy="278.0" r="3.6" fill="#D85A30"><title>SH.F038.B / single-low</title></circle>
+<line x1="1129.0" y1="254" x2="1143.0" y2="254" stroke="#000" stroke-width="1.2"/>
+<line x1="1185.0" y1="254" x2="1199.0" y2="254" stroke="#000" stroke-width="1.2"/>
+<text x="1220.0" y="272.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Niles Industries</text>
+<text x="1304.0" y="272.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.F030/M000</text>
+<text x="1024.0" y="300.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">NCRY</text>
+<text x="1136.0" y="300.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.F033</text>
+<text x="1192.0" y="300.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.F032</text>
+<text x="1248.0" y="300.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.F031</text>
+<text x="44.0" y="356.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">EAST</text>
+<text x="1388.0" y="356.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">WEST</text>
+<text x="324.0" y="412.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">NUMMI Industrial</text>
+<text x="772.0" y="412.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">JPB</text>
+<circle cx="282" cy="436.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>switch, no command</title></circle>
+<line x1="261.0" y1="450" x2="275.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<line x1="254" y1="429.0" x2="254" y2="443.0" stroke="#000" stroke-width="1.2"/>
+<line x1="373.0" y1="450" x2="387.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<circle cx="366" cy="436.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>switch, no command</title></circle>
+<line x1="709.0" y1="450" x2="723.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<line x1="737.0" y1="450" x2="751.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<text x="828.0" y="440.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Milpitas Yard</text>
+<line x1="933.0" y1="450" x2="947.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<circle cx="926" cy="436.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>switch, no command</title></circle>
+<line x1="226" y1="457.0" x2="226" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="226" y1="464.0" x2="226" y2="454.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="222" cy="454.0" r="3.6" fill="#D85A30"><title>SH.M004.B / single-low</title></circle>
+<line x1="226" y1="457.0" x2="226" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="254" cy="464.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.Nummi.Industrial.East (SPUR)</title></circle>
+<line x1="261.0" y1="450" x2="275.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<circle cx="394" cy="464.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>TO.Nummi.Industry.West (SPUR)</title></circle>
+<line x1="373.0" y1="450" x2="387.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<line x1="422" y1="457.0" x2="422" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="422" y1="457.0" x2="422" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="422" y1="464.0" x2="422" y2="474.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="426" cy="474.0" r="3.6" fill="#D85A30"><title>SH.M005.B / single-low</title></circle>
+<line x1="590" y1="457.0" x2="590" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="590" y1="464.0" x2="590" y2="454.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="586" cy="454.0" r="3.6" fill="#D85A30"><title>SH.M009.B / dwarf</title></circle>
+<line x1="590" y1="457.0" x2="590" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<text x="632.0" y="468.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Yard Lead</text>
+<line x1="674" y1="457.0" x2="674" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="674" y1="457.0" x2="674" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="674" y1="464.0" x2="674" y2="474.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="678" cy="474.0" r="3.6" fill="#D85A30"><title>SH.M010.D / single-low</title></circle>
+<circle cx="702" cy="464.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>switch, no command (SPUR)</title></circle>
+<line x1="709.0" y1="450" x2="723.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<line x1="758" y1="457.0" x2="758" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="730" cy="464.0" r="3.5" fill="#fff" stroke="#000" stroke-width="1.2"><title>switch, no command (SPUR)</title></circle>
+<line x1="737.0" y1="450" x2="751.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<circle cx="786" cy="464.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.M010</title></circle>
+<line x1="765.0" y1="478" x2="779.0" y2="478" stroke="#000" stroke-width="1.2"/>
+<line x1="758" y1="457.0" x2="758" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="457.0" x2="814" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="464.0" x2="814" y2="454.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="810" cy="454.0" r="3.6" fill="#D85A30"><title>SH.M010.BC_0 SH.M010.BC_1 / double-head-dwarf</title></circle>
+<circle cx="802" cy="454.0" r="3.6" fill="#D85A30"><title>SH.M010.BC_0 SH.M010.BC_1 / double-head-dwarf</title></circle>
+<line x1="814" y1="457.0" x2="814" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<text x="856.0" y="468.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">A/D Siding</text>
+<line x1="926" y1="457.0" x2="926" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<circle cx="954" cy="464.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.West Milpitas Yard</title></circle>
+<line x1="926" y1="457.0" x2="926" y2="471.0" stroke="#000" stroke-width="1.2"/>
+<line x1="926" y1="464.0" x2="926" y2="474.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="930" cy="474.0" r="3.6" fill="#D85A30"><title>SH.M012.B / single-low</title></circle>
+<line x1="933.0" y1="450" x2="947.0" y2="450" stroke="#000" stroke-width="1.2"/>
+<circle cx="30" cy="492.0" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"><title>joins (49,8)</title></circle>
+<line x1="142" y1="485.0" x2="142" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<text x="128.0" y="496.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Irvington</text>
+<line x1="142" y1="485.0" x2="142" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="142" y1="492.0" x2="142" y2="502.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="146" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M004.AB_0 SH.M004.AB_1 / double-head</title></circle>
+<circle cx="154" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M004.AB_0 SH.M004.AB_1 / double-head</title></circle>
+<circle cx="170" cy="492.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.M004</title></circle>
+<line x1="226" y1="485.0" x2="226" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="226" y1="492.0" x2="226" y2="482.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="222" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M004.A / single-high</title></circle>
+<line x1="226" y1="485.0" x2="226" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<text x="352.0" y="496.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">NUMMI Main</text>
+<line x1="422" y1="485.0" x2="422" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="422" y1="485.0" x2="422" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="422" y1="492.0" x2="422" y2="502.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="426" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M005.A / single-high</title></circle>
+<circle cx="478" cy="492.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.M005</title></circle>
+<line x1="506" y1="485.0" x2="506" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="506" y1="492.0" x2="506" y2="482.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="502" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M005.AB_0 SH.M005.AB_1 / double-head</title></circle>
+<circle cx="494" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M005.AB_0 SH.M005.AB_1 / double-head</title></circle>
+<line x1="506" y1="485.0" x2="506" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="506" y1="492.0" x2="506" y2="502.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="510" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M009.AB_0 SH.M009.AB_1 / dbl with low dwarf</title></circle>
+<circle cx="518" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M009.AB_0 SH.M009.AB_1 / dbl with low dwarf</title></circle>
+<circle cx="534" cy="492.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.M009</title></circle>
+<line x1="590" y1="485.0" x2="590" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="590" y1="492.0" x2="590" y2="482.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="586" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M009.A / single-high</title></circle>
+<line x1="590" y1="485.0" x2="590" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="730" y1="485.0" x2="730" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="730" y1="485.0" x2="730" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="730" y1="492.0" x2="730" y2="502.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="734" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M010.AB_0 SH.M010.AB_1 / double-head</title></circle>
+<circle cx="742" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M010.AB_0 SH.M010.AB_1 / double-head</title></circle>
+<circle cx="758" cy="492.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.M010</title></circle>
+<line x1="765.0" y1="478" x2="779.0" y2="478" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="485.0" x2="814" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="814" y1="492.0" x2="814" y2="482.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="810" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M010.A / single-high</title></circle>
+<line x1="814" y1="485.0" x2="814" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="926" y1="485.0" x2="926" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="926" y1="485.0" x2="926" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="926" y1="492.0" x2="926" y2="502.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="930" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M012.A / single-high</title></circle>
+<circle cx="1038" cy="492.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>TO.M012</title></circle>
+<line x1="1066" y1="485.0" x2="1066" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1066" y1="492.0" x2="1066" y2="482.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1062" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M012.AB_0 SH.M012.AB_1 / double-head</title></circle>
+<circle cx="1054" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M012.AB_0 SH.M012.AB_1 / double-head</title></circle>
+<line x1="1066" y1="485.0" x2="1066" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1178" y1="485.0" x2="1178" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1178" y1="485.0" x2="1178" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1178" y1="492.0" x2="1178" y2="502.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1182" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M019.AB_0 SH.M019.AB_1 / dbl with low dwarf</title></circle>
+<circle cx="1190" cy="502.0" r="3.6" fill="#D85A30"><title>SH.M019.AB_0 SH.M019.AB_1 / dbl with low dwarf</title></circle>
+<circle cx="1206" cy="492.0" r="3.5" fill="#000" stroke="#000" stroke-width="1.2"><title>CATS.TO.M019</title></circle>
+<line x1="1262" y1="485.0" x2="1262" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="492.0" x2="1262" y2="482.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1258" cy="482.0" r="3.6" fill="#D85A30"><title>SH.M019.A / single-high</title></circle>
+<line x1="1262" y1="485.0" x2="1262" y2="499.0" stroke="#000" stroke-width="1.2"/>
+<text x="1360.0" y="496.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Berryessa</text>
+<circle cx="1402" cy="492.0" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"><title>joins (49,2)</title></circle>
+<text x="268.0" y="524.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.M004.2</text>
+<text x="380.0" y="524.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">MP.M004.8</text>
+<line x1="1262" y1="513.0" x2="1262" y2="527.0" stroke="#000" stroke-width="1.2"/>
+<line x1="1262" y1="520.0" x2="1262" y2="510.0" stroke="#D85A30" stroke-width="1"/>
+<circle cx="1258" cy="510.0" r="3.6" fill="#D85A30"><title>SH.M019.B / dwarf</title></circle>
+<line x1="1262" y1="513.0" x2="1262" y2="527.0" stroke="#000" stroke-width="1.2"/>
+<text x="1304.0" y="524.0" text-anchor="middle" font-size="11" fill="#000" font-weight="normal">Diridon</text>
+<text x="184.0" y="552.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.M004</text>
+<text x="464.0" y="552.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.M005</text>
+<text x="548.0" y="552.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.M009</text>
+<text x="716.0" y="552.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.M010</text>
+<text x="968.0" y="552.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.M012</text>
+<text x="1220.0" y="552.0" text-anchor="middle" font-size="11" fill="#0C447C" font-weight="bold">CP.M019</text>
+<line x1="30" y1="602" x2="70" y2="602" stroke="#333333" stroke-width="3"/><text x="78" y="606" font-size="11">detected block</text>
+<line x1="220" y1="602" x2="260" y2="602" stroke="#1D9E75" stroke-width="3"/><text x="268" y="606" font-size="11">OS- block</text>
+<line x1="410" y1="602" x2="450" y2="602" stroke="#9a9a9a" stroke-width="3" stroke-dasharray="5 4"/><text x="458" y="606" font-size="11">undetected block</text>
+<circle cx="600" cy="602" r="3.5" fill="#000"/><text x="610" y="606" font-size="11">dispatcher switch</text>
+<circle cx="740" cy="602" r="3.5" fill="#fff" stroke="#000"/><text x="750" y="606" font-size="11">SPUR switch</text>
+<circle cx="850" cy="602" r="3.6" fill="#D85A30"/><text x="860" y="606" font-size="11">signal head</text>
+<circle cx="960" cy="602" r="4" fill="none" stroke="#7F77DD" stroke-width="1.5"/><text x="970" y="606" font-size="11">joins a distant tile</text>
+<text x="1110" y="606" font-size="11">tick: block boundary. Hover for names.</text>
+</svg>
