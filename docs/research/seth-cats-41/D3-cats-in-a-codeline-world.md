@@ -104,14 +104,75 @@ person should state and what a machine should work out.
 | # | Gap | Evidence | Ways to close it |
 |---|---|---|---|
 | G1 | No honest switch position | 2 of 34 switch points have real feedback | synthesise in the proxy (`feedback_bits = 0`), and state that choice per switch |
-| G2 | `Authorization` is underdetermined | every powered switch has a fascia request, dispatcher-worked or not | ask Seth what permission a crew needs; may need a value Codeline lacks (see D2) |
+| G2 | `Authorization` is underdetermined | every powered switch has a fascia request, dispatcher-worked or not | see §5.1 |
 | G3 | `Operation` is not stated | CATS has no such notion | default `power` where there is a command, `manual` where there is none |
 | G4 | No direction on masts | names are `SH.F038.AB`, no `E` or `W` | derive from panel orientation and the East and West labels; confirm per line |
 | G5 | No timers | all eight counters are zero | take Codeline's layout defaults |
-| G6 | No office | CATS is a screen | generate a default office (one column per control point), or leave it out at first |
-| G7 | No node definitions | absent from all three files | ask Seth for the JMRI connection profile |
+| G6 | No office of levers | the CATS screen is the office | see §5.2 |
+| G7 | No node definitions | the JMRI tables give node numbers and bits only | see §5.3 |
 | G8 | Interlocking membership is not stated | CATS has control points, but no grouping of them | one interlocking per control point as a first rule; `M010` and the wyes need a look |
 | G9 | Undetected track between detected blocks | 9 undetected blocks (CATS) | state as track with no circuit and a yard or industry regime |
+
+### 5.1 G2: can the dispatcher cause a fascia input to be ignored?
+
+Yes, and it is CATS's built-in behaviour, not something these files configure.
+
+- The Designer manual (§9.5.2) says that when a Select Route Request arrives, CATS looks at
+  "the lock condition of the turnout", occupancy, reservations and discipline, and moves
+  the points if it is safe. Under "Software Lock" it says CATS moves the points for the
+  crew "if the dispatcher has granted track authority".
+- The CATS manual (§4.3.4): the dispatcher grants Track Authority on a block (CATS); the
+  turnouts in it are unlocked and the protecting signals go to Stop and Proceed.
+- So a fascia input on a dispatcher-worked switch is ignored until the dispatcher grants
+  Track Authority on the block (CATS) that holds it. The grant is per block (CATS), not per
+  switch.
+
+What Seth's files add:
+- Nothing per switch turns the gate on or off. No global option for it appears in the file.
+- Only one switch (Radum Lead, `F040`) has lock lights defined, and they go to an internal
+  name that Logix turns into a switching signal: flashing red when unlocked and reversed.
+  Everywhere else the crew gets no indication that they hold authority.
+- No Logix reads a fascia input, except the pass-through at `M019`.
+
+Not verified: the CATS source, which the researcher could not reach. In particular, whether
+a `SPUR` switch needs Track Authority at all. The manual says a spur is not under
+dispatcher control, which suggests its request is always honoured, subject to safety.
+
+Reading for Codeline. The owner's two hypotheses both fit:
+- *A lock without the request part.* The dispatcher's grant is the release; the fascia
+  switch is the crew's lever; the points follow when nothing locks them. That is Codeline's
+  `locked` switch, minus the crew's unlock request (`WLQK`), and with one release covering
+  every switch in a block (CATS).
+- *A fallback for one operator.* Possible, but the files cannot show it: a request needs
+  CATS running, unless the C/MRI node acts on its own. Command and request share a bit
+  number at every switch, which hints at a pairing in the node. Only Seth can say.
+
+Either way a non-`SPUR` switch here is both dispatcher-worked and crew-worked under
+release. Codeline's `Authorization` offers `controlled` or `locked`, not both.
+
+### 5.2 G6: the office is a screen
+
+The CATS screen is the office. It differs from a CTC machine in three ways that matter:
+
+- The dispatcher acts on the track picture (click a signal, click a switch), not on a
+  column of levers. There is one control per controlled thing, and no code button.
+- Requests can span control points (entry and exit routing, stacked routes, fleeting).
+- Authority grants (Track Authority, out of service) are office functions with no lever.
+
+Codeline derives a station's code chart from the office description: controls reflect
+levers, indications reflect lamps. For a screen office there are no levers to state. The
+functions can come from the plant: each controlled switch implies a switch control, each
+signal group a signal control, each detected circuit an indication. That makes the office
+description optional for this kind of office, and makes "grant authority on this stretch"
+a control function Codeline does not yet have.
+
+### 5.3 G7: node definitions
+
+The JMRI panel file has no node definitions. JMRI keeps them in the connection profile,
+which was not supplied. What the tables do give is every bit in use, and so the node
+numbers (0 to 4 and 20) and how many inputs and outputs each needs. That is enough to
+state proxy bindings. It is not enough to open the bus: node type, card layout, baud rate
+and port are still missing.
 
 ## 6. Differences: the same thing, conceived differently
 
@@ -122,6 +183,23 @@ signals, and the three `ABS` blocks are a way of saying "the dispatcher's routes
 here". The reading for an importer: `CTC` becomes `GCOR_RULE_10`; `ABS` on undetected
 track becomes yard limits or other than main track. Which of the two is a question for
 the owner of the layout. A layout with real `APB` blocks would test this harder.
+
+*Owner's note, 2026-12-04.* CTC is not an alternative to ABS or APB. It is a layer on top:
+control points and a block signal system exist first, and CTC turns their signals into
+movement authority. So two questions are in play, and they are independent:
+
+| Question | Answers |
+|---|---|
+| How is a train protected? | no block signals, ABS, APB |
+| How does a train get authority to move? | signal indication (CTC), track warrant, DTC block, yard limits, timetable and train order |
+
+CATS conflates the two in one `DISCIPLINE` field, and its author says so: the research
+notes that to get prototype behaviour a modeller must mark OS sections `CTC` and the
+blocks between them `APB`. Codeline's prose (Codeline.md §1) also lists them side by side
+as regimes. The data model is nearer the layered view than the prose is: the stated
+policy is the authority rule (GCOR 10, 14, 16, 6.13, 6.28), and ABS or APB is derived
+from the masts (ADR 0013). Seth's layout cannot test the distinction, because it has no
+signals between control points.
 
 **D-2. Aspects.** CATS maps 30 rule slots to head colours, per template. Codeline gives a
 mast a rulebook and a head model and derives the rest. Seth's six templates are one
@@ -172,8 +250,8 @@ Candidates only. Each needs a decision.
 ## 8. Open questions
 
 For Seth (asked, awaiting reply):
-- Can a crew throw a dispatcher-worked switch from the fascia at any time, or only under
-  some permission? How are the fascia switches wired?
+- Does a crew need Track Authority from the dispatcher before a fascia switch works? Is it
+  the same for `SPUR` switches? Do the fascia switches work when CATS is not running?
 - Is `OD-` an optical detector and `BK-` a current-sensing one, as we assume?
 - `TO.NI010` is paired with `FS.NI023` in block `OS-NI023`: which name is current?
 - The comment "MP5 at East Hearst" is on the switch in block `OS-W-Hearst`: which is right?
@@ -181,6 +259,10 @@ For Seth (asked, awaiting reply):
 - Can he supply the JMRI connection profile with the C/MRI node definitions?
 
 For us:
+- Is "dispatcher-worked, and crew-worked under a block-wide release" a fifth
+  `Authorization`, or `locked` with a shared lock, or `dual` redefined?
+- Should Codeline's docs separate protection from authority, as the owner's note in D-1
+  proposes?
 - What is an interlocking on a layout that names only control points?
 - Is the first slice track-only (no bindings, no office), or one control point end to end?
 - Does the importer imitate the KiCad vocabulary first and generalise later, or the reverse?
