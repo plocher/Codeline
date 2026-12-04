@@ -304,14 +304,46 @@ Candidates only. Each needs a decision.
 
 ## 8. Open questions
 
-For Seth (asked, awaiting reply):
-- The CATS source says no fascia switch works without Track Authority on its block. Is
-  that how the railroad is run, including the `SPUR` switches?
-- Is `OD-` an optical detector and `BK-` a current-sensing one, as we assume?
-- `TO.NI010` is paired with `FS.NI023` in block `OS-NI023`: which name is current?
-- The comment "MP5 at East Hearst" is on the switch in block `OS-W-Hearst`: which is right?
-- What does `ASSISTANCE` on two heads at `M009` do?
-- Can he supply the JMRI connection profile with the C/MRI node definitions?
+Seth's answers, relayed by the owner on 2026-12-04:
+
+| Question | Seth's answer |
+|---|---|
+| Does a fascia switch need Track Authority? | Yes, and it is the rule of the railroad. Turnouts to controlled sidings are dual control, and the dispatcher grants authority in software. Turnouts to industry spurs are generally locked: the dispatcher must grant authority and cannot throw them. |
+| `OD-` and `BK-` | `OD` is "occupancy detector"; Chuck called them `TC`, so the language is mixed. Not sure about `BK`. |
+| `OS` | A detected switch, usually no longer than the switch itself, "never enough room to hide a train". |
+| `NI010` or `NI023` | It is really `NI10`. The name was changed half way and never finished. |
+| "MP5 at East Hearst" | A reminder of the first Tortoise replaced by an MP5 machine. The label may be changed back. |
+| Name letters | By subdivision: `F` Oakland, `M` Milpitas, `N` Niles, then the milepost. `IT` is an internal turnout. `FS` is a fascia control. |
+| Switch feedback | Generally none. C/MRI polling leaves no doubt that the command arrived, and failures are very rare (three Tortoises over time, one power supply once). |
+| Time locking | Not implemented. Ten or twenty seconds "would be nice, just to make the DS stop and think". |
+| The `ABS` blocks | Not remembered; perhaps for Diridon. (The file has them on undetected yard and industry track.) |
+| Node 20 | Confirmed: mostly an intelligent repeater, so that hidden Diridon can be watched in one place. |
+| Staging throat | "A model railroad thought": select a track, and if the dummy mast is better than Stop the exit shows Restricting. The rotary switch is read on two inputs (`CS` 17 and 18) in Gray code, because polling was too slow for plain binary. |
+| `F040` | A switching signal. It lets the local work the long Radum spur with the main as a lead, and keeps `F039` from clearing if the local vanishes into the spur. |
+| `M005` and `M009` | Two or three miles apart on the prototype, about an inch apart on the model. |
+
+What Seth added that we did not ask:
+- **The file is not generic CATS.** Steve Williams ran a script that reordered the XML
+  after each change in Designer. An importer must not rely on the order of elements.
+- A few power switches exist only because the turnout is hard to reach, and one or two go
+  through C/MRI because they were once controlled. He names the crossover from Hearst to
+  the MOW spur as possibly one, and "the NCRY switch behind P-Town is definitely funky".
+  `TO.NCRY.Back` is one of the three open `dual` switch points in D4 §9.2.
+- He is open to upgrading, perhaps with cpNode hardware, but wants to "test with the
+  least disruption possible". "More formalized locking would ultimately be good."
+
+What this settles:
+- The classification in D4 §9.1 (`dual` for sidings, `locked` for spurs, both released by
+  the dispatcher's authority) is the railroad's own rule, not only CATS's behaviour.
+- An `OS` circuit here is a true OS. The non-OS case (D4 §9.1) applies to the switches
+  that stand in longer blocks.
+- No feedback is a deliberate choice. For Codeline that is synthesised feedback in the
+  proxy, stated in the file (G1).
+- Time locking has no value to import; Codeline's default would apply, and Seth would
+  welcome it.
+
+Still unanswered: what `ASSISTANCE` on two heads at `M009` does; what `BK-` means; and
+the JMRI connection profile with the C/MRI node definitions.
 
 For us:
 - Is track authority (track and time) a new office function over a stretch of track,
