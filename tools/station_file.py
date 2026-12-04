@@ -28,7 +28,12 @@ Record grammar (one record per line, fields separated by spaces, `#` starts a co
     indication <class> <appliance> <word> <aar token> <group>   in chart order
     channel <appliances|codeline|simulation> <topic prefix>
     circuit <name> <role> <id>
-    switch <name> <power|hand> <role> <id> os=<circuit|-> travel_timeout_ms=<n>
+    switch <name> <authorization> <operation> <role> <id> os=<circuit|-> travel_timeout_ms=<n>
+    follower <name> <role> <id> follows=<switch> os=<circuit|-> travel_timeout_ms=<n>
+                                        a derail, or the other end of a crossover: its own turnout,
+                                        driven and proven together with its switch (after that switch)
+    switchlever <switch> <role> <id> nv=<path:value,...>
+                                        the crew's lever for a switch: a CONTROL
     lock <name> <role> <id> switches=<s1,s2,...> nv=<path:value,...>
     lever <name> time_locking_ms=<n>
     mast <name> <role> <id> nv=mast.heads:<n>
@@ -52,8 +57,19 @@ Plant rules (what this tool derives, and how):
 - Signal levers: the signal functions of the chart. Masts: the CONTROLLED masts of the
   interlocking; each mast belongs to the lever named by its given.signal; its head count
   (given.heads) is stored as the appliance's mast.heads (`nv=` is NV for the simulated core).
-- Switches: the switches and derails a route uses. A switch with switch controls in the chart is
-  `power` (the engine commands it); any other is `hand` (the engine only reads it).
+- Switches: the switches and derails a route uses. Each states who may ask for its points
+  (authorization: controlled, dual, locked, uncontrolled) and how they move (operation: power,
+  spring, automatic, variable, manual), read from given.Style until the drawings carry the two
+  properties themselves (STOPGAP switch.taxonomy). The field unit drives every switch that has
+  a motor, whoever asks. A switch has switch controls in the chart exactly when the dispatcher
+  may ask (controlled, dual); anything else is a problem.
+- Followers: a switch of Style `derail` with relations.switch follows that switch. So does the
+  other end of a crossover: a switch with no switch controls in the chart whose reverse leg
+  meets, at one joint, the reverse leg of a switch that has them (815A follows 815).
+- Crew levers: a switch the crew works (locked, or uncontrolled with a motor) has the one lever
+  device of Style `switch` that serves it (contacts NWS, RWS; lamps NWK, RWK), a CONTROL with id
+  <interlocking>:lever:<name> (STOPGAP id.lever). A locked switch with no such lever is a
+  problem: nothing could ever ask for its points.
 - Electric locks: a switch with given.Style `lock` is locked by the lever device of Style `lock`
   with the same Name; the lock covers the switch and its derived.derails.
 - Routes: one walk of the track graph from each controlled mast's signal joint, through its
@@ -78,12 +94,11 @@ Plant rules (what this tool derives, and how):
   (derived.serves); its relations.bindings give the pins M (the motor output), N and R (the
   point contacts), each as processor/chip/pin, where the chip is one of layout.processors'
   drivers. Its OCC pin is the OS circuit's, not the turnout's. The turnout is declared with
-  driver `bit`; a switch the engine does not command is declared without its M pin (STOPGAP
-  crew.levers). A switch with no machine device gets no record, so it is simulated whole.
+  driver `bit`. A switch with no machine device gets no record, so it is simulated whole.
   A `chip` record is written for every chip of every processor a declaration names.
 - Checks on the bindings, over every device of the interlocking (problems; nothing is written):
   a binding that is not processor/chip/pin; a processor or chip layout.processors does not
-  have; a pin its IC does not have; a pin bound twice. And for a commanded switch: a motor pin
+  have; a pin its IC does not have; a pin bound twice. And for every switch: a motor pin
   on a chip that gives no bits (a PCA9685 channel is a servo's, and the host has no servo
   driver in its factory yet).
 - Maintainer calls: the maintainer_call functions of the chart. A call is bound to a lamp when a
@@ -157,12 +172,22 @@ STOPGAPS = {
         "driven. One held output (a stall motor) is what the drawings show; the host stores it in "
         "the turnout core's NV, as a maintainer would. turnout.feedback_bits is not a stopgap: it is "
         "the number of point contacts bound."),
-    "crew.levers": (
-        "no M pin",
-        "A switch the engine does not command (worked by its crew: Style lock, local) has a motor "
-        "in the project file, worked from the crew's lever device. Nothing in Codeline reads that "
-        "lever yet, and the simulation channel throws such a switch by hand. Until the lever is "
-        "read, its turnout is declared without its motor pin: a monitored switch."),
+    "switch.taxonomy": (
+        {"powered": "controlled power", "powered, spring": "controlled spring", "dual": "dual power",
+         "lock": "locked power", "local": "uncontrolled power", "manual": "uncontrolled manual",
+         "manual_sensed": "uncontrolled manual"},
+        "The drawings still say one word, given.Style, where the railroad asks two questions: who may "
+        "ask for the points (Authorization) and how they move (Operation). Until the symbols carry "
+        "the two properties, they are read from Style by this table."),
+    "id.lever": (
+        "{interlocking}:lever:{name}",
+        "The crew's switch lever device has the switch's Name; the project file states no appliance "
+        "id for it. Qualified by the interlocking like every id."),
+    "lever.nv": (
+        "lever.inputs:2,lever.outputs:2",
+        "The crew's switch lever as a CONTROL: SW1 the lever at NORMAL (NWS), SW2 at REVERSE (RWS), "
+        "LAMP1 the switch proven NORMAL (NWK), LAMP2 proven REVERSE (RWK). The device's bindings "
+        "name those four pins; no CONTROL driver reads pins yet, so the host simulates it."),
     "next": (
         "-",
         "No route says which signal is next beyond its exit, nor gives a way to read it (the next "
@@ -336,7 +361,37 @@ class Station:
                     self.problems.append(f"{who}: {ref} is already bound to {claimed[ref]}")
                 claimed.setdefault(ref, who)
 
-    def turnout_declaration(self, sw: str, commanded: bool) -> tuple[str, list[str]] | None:
+    def taxonomy(self, sw: str) -> tuple[str, str] | None:
+        """(authorization, operation) of a switch; None for a derail or a Style the table lacks."""
+        style = self.apps[sw].get("given", {}).get("Style", "")
+        words = stopgap("switch.taxonomy").get(style)
+        return tuple(words.split()) if words else None
+
+    def follows(self, sw: str) -> str | None:
+        """The switch a derail, or the uncontrolled end of a crossover, follows; None for a switch."""
+        a = self.apps[sw]
+        styles = [w.strip() for w in a.get("given", {}).get("Style", "").split(",")]
+        if "derail" in styles:
+            return _local(self.ix_name, a.get("relations", {}).get("switch"))
+        if sw in self.commanded:
+            return None
+        mine = {r.rpartition(".")[0] for r in a.get("relations", {}).get("R", [])}
+        ends = [n for n in self.commanded
+                if mine & {r.rpartition(".")[0] for r in self.apps.get(n, {}).get("relations", {}).get("R", [])}]
+        return ends[0] if len(ends) == 1 else None
+
+    def crew_lever(self, sw: str) -> str | None:
+        """The id of the crew's lever for a switch, when exactly one lever device serves it."""
+        qualified = f"{self.ix_name}:{sw}"
+        devices = [d for d in self.ix.get("devices", []) if d.get("given", {}).get("Appliance") == "lever"
+                   and d["given"].get("Style") == "switch" and d.get("derived", {}).get("serves") == qualified]
+        if len(devices) > 1:
+            self.problems.append(f"switch {sw}: {len(devices)} crew lever devices serve it; need at most one")
+        if len(devices) != 1:
+            return None
+        return stopgap("id.lever").format(interlocking=self.ix_name, name=sw)
+
+    def turnout_declaration(self, sw: str) -> tuple[str, list[str]] | None:
         """(the `appliance` record's tail, the chips it names) for a switch's turnout, from its
         machine device; None where the project file binds nothing for it."""
         qualified = f"{self.ix_name}:{sw}"
@@ -349,8 +404,6 @@ class Station:
             return None
         b = devices[0]["relations"]["bindings"]
         pins = {k: b[k] for k in ("M", "N", "R") if k in b}
-        if not commanded:
-            pins.pop("M", None)                       # STOPGAP crew.levers
         if "M" in pins and self.chip_ic(pins["M"]) not in BIT_ICS:
             self.problems.append(f"switch {sw}: its motor pin {pins['M']} is on a {self.chip_ic(pins['M'])}, "
                                  f"which gives no bits; the host's factory has no servo driver yet")
@@ -562,7 +615,7 @@ class Station:
 
         controls = ch["controls"]
         levers = sorted({f["appliance"] for f in controls if f["class"] == "signal"}, key=codeline_chart._natural)
-        commanded = {f["appliance"] for f in controls if f["class"] == "switch"}
+        commanded = self.commanded = {f["appliance"] for f in controls if f["class"] == "switch"}
         calls = [f["appliance"] for f in controls if f["class"] == "maintainer_call"]
 
         all_masts = self.controlled_masts()
@@ -602,12 +655,38 @@ class Station:
         self.check_bindings()
         declarations: list[str] = []
         processors: list[str] = []
+        # A follower is written after the switch it follows.
+        switches = [s for s in switches if not self.follows(s)] + [s for s in switches if self.follows(s)]
+        levers_of: list[str] = []
         for sw in switches:
-            kind = "power" if sw in commanded else "hand"
             os = self.switch_circuit(self.apps[sw]) or "-"
-            out.append(f"switch {sw} {kind} {roles['switch']} {wire(sw)} os={os} "
-                       f"travel_timeout_ms={stopgap('travel_timeout_ms')}")
-            decl = self.turnout_declaration(sw, sw in commanded)
+            tail = f"os={os} travel_timeout_ms={stopgap('travel_timeout_ms')}"
+            master = self.follows(sw)
+            if master:
+                if master not in switches or self.follows(master):
+                    self.problems.append(f"follower {sw}: it follows {master}, which is no switch of the plant")
+                if sw in commanded:
+                    self.problems.append(f"follower {sw}: it follows {master} and has switch controls of its own")
+                out.append(f"follower {sw} {roles['switch']} {wire(sw)} follows={master} {tail}")
+            else:
+                words = self.taxonomy(sw)
+                if words is None:
+                    self.problems.append(f"switch {sw}: Style {self.apps[sw].get('given', {}).get('Style')!r} says "
+                                         f"neither who may ask for its points nor how they move")
+                    continue
+                authorization, operation = words
+                if (authorization in ("controlled", "dual")) != (sw in commanded):
+                    self.problems.append(f"switch {sw}: it is {authorization}, and the chart has "
+                                         f"{'' if sw in commanded else 'no '}switch controls for it")
+                out.append(f"switch {sw} {authorization} {operation} {roles['switch']} {wire(sw)} {tail}")
+                crew = authorization == "locked" or (authorization == "uncontrolled" and operation != "manual")
+                lever = self.crew_lever(sw) if crew else None
+                if lever:
+                    levers_of.append(f"switchlever {sw} {roles['lock']} {lever} nv={stopgap('lever.nv')}")
+                elif authorization == "locked" and operation != "manual":
+                    self.problems.append(f"switch {sw}: it is locked and has a motor, and no crew lever device "
+                                         f"serves it: nothing could ask for its points")
+            decl = self.turnout_declaration(sw)
             if decl is None:
                 declarations.append(f"# no binding for {roles['switch']} {wire(sw)}: simulated")
                 continue
@@ -619,6 +698,7 @@ class Station:
             for address, chip in sorted(self.processors[proc].get("drivers", {}).items()):
                 out.append(f"chip {proc} {address} {chip.get('given', {}).get('IC')}")
         out += declarations
+        out += levers_of
         lock_fns = sorted({f["appliance"] for f in controls if f["class"] == "lock"})
         for name in lock_fns:
             a = self.apps.get(name, {})

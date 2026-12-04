@@ -4,7 +4,7 @@
 // the plant is written down; it is not derived.
 //
 // Track (west to the left):
-//   MT1 west end -- 828EA> -- [827 hand switch, electric lock 827] --
+//   MT1 west end -- 828EA> -- [827 locked switch, electric lock 827] --
 //     827T1 -- IRJ -- 829T1 -- [829 power switch, points east] -- <830WAB -- 832T (single track east)
 //   MT2 west end -- 830EAB> -- 829T1 (reverse leg of 829)
 //   Beet Loader siding -- <828WA (dwarf) -- [827D derail] -- 827 reverse
@@ -20,8 +20,9 @@
 // eastbound routes' clears() because this slice has no APB/traffic locking;
 // 830E and 828E have no approach circuit in this plant (it lies beyond
 // Corporal), so they are always treated as approached; 828WA has no route
-// (the siding move is a hand move under the lock release); 827 and 827D are
-// hand switches the engine never commands.
+// (the siding move is made under the lock release); 827 and its derail 827D
+// have motors: the engine drives both from the crew's lever for 827, while
+// the crew holds lock 827.
 #pragma once
 
 #include <cstdint>
@@ -36,6 +37,7 @@ struct CorporalPlant {
   StandInSensor s829T1, s827T1, s832T;
   StandInTurnout t829, t827, t827D;
   StandInLock lock827;
+  StandInSwitchLever lever827;  // the crew's lever for 827 (and with it 827D)
   StandInMast m830WAB, m830EAB, m828WA, m828EA;
   engine::ConstantFact christopherWest{false};  // next westbound signal: STOP (Walkthrough step 6)
   engine::ConstantFact signal832EA{false};
@@ -44,9 +46,10 @@ struct CorporalPlant {
   engine::TrackCircuit& tc829T1 = cp.addTrackCircuit("829T1", s829T1);
   engine::TrackCircuit& tc827T1 = cp.addTrackCircuit("827T1", s827T1);
   engine::TrackCircuit& tc832T = cp.addTrackCircuit("832T", s832T);
-  engine::Switch& sw829 = cp.addPowerSwitch("829", t829, &tc829T1);
-  engine::Switch& sw827 = cp.addHandSwitch("827", t827, &tc827T1);
-  engine::Switch& sw827D = cp.addHandSwitch("827D", t827D, &tc827T1);
+  engine::Switch& sw829 =
+      cp.addSwitch("829", engine::Authorization::Controlled, engine::Operation::Power, t829, &tc829T1);
+  engine::Switch& sw827 = cp.addSwitch("827", engine::Authorization::Locked, engine::Operation::Power, t827, &tc827T1);
+  engine::Switch& sw827D = cp.addFollower("827D", sw827, t827D, &tc827T1);
   engine::ElectricLock& el827 = cp.addElectricLock("827", lock827, {&sw827, &sw827D});
   engine::SignalLever& sig828 = cp.addSignalLever("828");
   engine::SignalLever& sig830 = cp.addSignalLever("830");
@@ -59,6 +62,7 @@ struct CorporalPlant {
   explicit CorporalPlant(uint32_t start_ms = 1000) : t(start_ms) {
     using engine::Direction;
     using engine::Position;
+    cp.addSwitchLever(lever827, sw827);
     cp.addMaintainerCall("1MC");
     cp.addRoute("830W")
         .shows(mast830WAB, SignalIndication::Clear)
@@ -108,6 +112,7 @@ struct CorporalPlant {
     t827.tick(now);
     t827D.tick(now);
     lock827.tick(now);
+    lever827.tick(now);
     m830WAB.tick(now);
     m830EAB.tick(now);
     m828WA.tick(now);

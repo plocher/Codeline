@@ -142,8 +142,10 @@ def appliances(station: str) -> list[str]:
         f = line.split(" ")
         if f[0] in ("circuit", "contact", "lock", "mast"):
             out.append(f"{f[2]}/{f[3]}")
-        elif f[0] == "switch":
-            out.append(f"{f[3]}/{f[4]}")
+        elif f[0] == "switch":        # switch <name> <authorization> <operation> <role> <id>
+            out.append(f"{f[4]}/{f[5]}")
+        elif f[0] in ("follower", "switchlever"):
+            out.append(f"{f[2]}/{f[3]}")
         elif f[0] == "call" and len(f) == 4:    # a maintainer call bound to a lamp
             out.append(f"{f[2]}/{f[3]}")
     return out

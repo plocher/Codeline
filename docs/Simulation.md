@@ -78,15 +78,18 @@ A train, a local crew and a power cut reach the hosts on the simulation channel 
 | Topic | Payload | Meaning |
 | :--- | :--- | :--- |
 | `{simulation}/sensor/{id}` | `SHUNT` \| `(SHUNT)` | A wheelset bridges the track circuit, or leaves it. |
-| `{simulation}/turnout/{id}` | `NORMAL` \| `REVERSE` | A crew throws the points by hand. |
+| `{simulation}/turnout/{id}` | `NORMAL` \| `REVERSE` | The crew puts its lever for this switch there. For a turnout with no crew lever: the points are forced by hand. |
 | `{simulation}/control/{id}` | `SW<k>` \| `(SW<k>)` | A contact closes or opens. On an electric lock, `SW1` opens the lock and `(SW1)` closes it. |
 | `{simulation}/control/{id}` | `BTN<k>` \| `(BTN<k>)` | A button is pressed or released. On an electric lock, `BTN1` is the crew's request for a release. |
 | `{simulation}/{role}/{id}` | `(POWER)` \| `POWER` | The appliance loses power, or gets it back. While it is without power its `/state` reads `UNAVAILABLE`, as its last will would say. |
 
-A turnout that the layout file binds to pins runs on the real bit driver (`BitTurnoutDriver`), on in-memory stand-ins for its I/O chips, with a simulated stall-motor machine behind the pins ([Building Appliances §2](BuildingAppliances.md#2-hardware-bindings--legacy-layout-import)). `NORMAL` | `REVERSE` moves that machine's points. A turnout with nothing bound (a derail) is simulated whole. Two things follow:
+A turnout that the layout file binds to pins runs on the real bit driver (`BitTurnoutDriver`), on in-memory stand-ins for its I/O chips, with a simulated stall-motor machine behind the pins ([Building Appliances §2](BuildingAppliances.md#2-hardware-bindings--legacy-layout-import)). A turnout with nothing bound is simulated whole.
 
-- A switch that the dispatcher controls has a motor on one held output. Given as an `--initial`, `REVERSE` means it was left there by its last command, and its appliance remembers that. Thrown by hand while the layout runs, it disagrees with its last command, and after the watchdog time its appliance raises `FEEDBACK_UNCOMMANDED`.
-- A switch that its crew works is declared without a motor for now. It only reports where its points are, and it never raises a feedback fault.
+The field unit drives every switch that has a motor ([Codeline §4](Codeline.md#kinds-of-switches-who-asks-and-who-drives)). So the simulation does not move the points of a switch that a crew works: it moves the crew's lever, and the field unit drives the turnout, and its derail with it. Three things follow:
+
+- A switch with a motor is on one held output. Given as an `--initial`, `REVERSE` means it was left there by its last command, and its appliance remembers that. Its crew's lever, if it has one, is found at the same end.
+- Points with a motor that are forced by hand while the layout runs disagree with their last command. After the watchdog time the appliance raises `FEEDBACK_UNCOMMANDED`. This is what `NORMAL` | `REVERSE` does to a derail, or to a switch the dispatcher controls: neither has a crew lever.
+- A derail has no topic of its own to move it. Put the lever of its switch.
 
 A lamp has no physical input, so `{simulation}/lamp/{id}` takes `(POWER)` | `POWER` only. Retained simulation messages are dropped, as retained commands are.
 
@@ -94,27 +97,27 @@ A lamp has no physical input, so `{simulation}/lamp/{id}` takes `(POWER)` | `POW
 
 | Topic (retained) | Payload | Meaning |
 | :--- | :--- | :--- |
-| `{simulation}/turnout/{id}/lever` | `NORMAL` \| `REVERSE` | Where the crew's switch lever stands. It can differ from the points (§3.2). |
+| `{simulation}/turnout/{id}/lever` | `NORMAL` \| `REVERSE` | Where the crew's lever for this switch stands. Said only for a switch that has one. It can differ from the points (§3.2). |
 | `{simulation}/control/{id}/closing` | `refuse` \| `restore` | Which closing rule is in force for this lock. |
 
-### 3.2 The electric lock and its hand switch
+### 3.2 The electric lock and its switch
 
-An electric lock locks **one** hand switch, together with that switch's derail if it has one. A siding with a hand switch at each end has two locks. The simulation ties the lock to its switch as on the ground, so that a crew cannot work the switch without authority:
+An electric lock locks **one** switch, together with that switch's derail if it has one. A siding with a locked switch at each end has two locks. The crew cannot work the switch without authority. Rules 1 and 3 are the lock's mechanics, which the simulation stands in for. Rule 2 is the field unit's own:
 
 1. **The lock opens only under a release.** `SW1` does nothing unless the lock's release lamp is lit.
-2. **The switch moves only while the lock is open.** `NORMAL` | `REVERSE` on the switch or its derail does nothing while the lock is closed.
-3. **The switch must be normal when the lock closes.** What `(SW1)` does over a switch that is not normal is the layout's choice, `--lock-close`:
+2. **The lever is a demand only while the crew holds the lock.** The crew can move the lever at any time, and `{simulation}/turnout/{id}/lever` follows it. The field unit drives the points to it only while the lock is released and open, and only while nothing else locks them (a car on the switch).
+3. **The switch should be normal when the lock closes.** What `(SW1)` does over a switch that is not normal is the layout's choice, `--lock-close`:
 
 | `--lock-close` | Closing the lock over a switch that is not normal |
 | :--- | :--- |
-| `refuse` | Nothing happens. The crew puts the switch to normal, then closes the lock. |
-| `restore` | The lock closes and drives the points to normal. The crew's switch lever stays reversed, out of correspondence with the points. At the next unlock the points do not follow the lever until the crew first puts it to `NORMAL`. |
+| `refuse` | Nothing happens: the lock does not close. The crew puts the lever to normal, the field unit restores the switch and its derail, and then the lock closes. |
+| `restore` | The lock closes, and the field unit drives the switch to normal. The crew's lever stays reversed, out of correspondence with the points. At the next unlock the points do not follow the lever until the crew first puts it to `NORMAL`. |
 
 The full sequence between crew and dispatcher, as the field view and the panel show it:
 
 1. The crew presses **Request unlock**. The dispatcher's panel shows the request (`REQUEST`).
 2. The dispatcher moves the lock lever to release and presses CODE. If the release is safe, the field lights the release lamp, and the panel's lamp shows the lock not proven locked (`RELEASED`).
-3. The crew opens the lock, throws the switch, does its work, puts the switch to normal, and closes the lock.
+3. The crew opens the lock, puts the lever to reverse, does its work, puts the lever to normal, and closes the lock. The field unit moves the switch and its derail each time.
 4. The field takes the release back when the lock closes. The release lamp goes out, and `RELEASED` drops while the dispatcher's lever still stands at release, so the lever shows out of correspondence. This is the crew's report that it is clear.
 5. The dispatcher restores the lever and presses CODE. A new release needs a new move of the lever.
 

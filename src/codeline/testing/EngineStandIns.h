@@ -465,4 +465,66 @@ private:
   uint32_t commands_ = 0;
 };
 
+// The crew's lever for one switch (engine/SwitchLever.h): SW1 the lever at
+// NORMAL, SW2 at REVERSE; LAMP1 / LAMP2 the switch proven there.
+class StandInSwitchLever final : public StandInMaintenance<IControl> {
+public:
+  void setLamps(BitVector lamps) override {
+    if (!reachable() || lamps.count != 2) return;
+    pending_ = true;
+    pending_lamps_ = lamps;
+    pending_timer_ = 0;
+    ++commands_;
+  }
+  BitVector state() const override { return state_; }
+  void setObserver(IControlObserver* o) override { observer_ = o; }
+  void tick(uint32_t now_ms) override {
+    clock_.advanceTo(now_ms);
+    if (!booted_) {
+      booted_ = true;
+      state_ = contacts_;
+      emitState();
+      return;
+    }
+    tickMaintenance();
+    if (pending_ && static_cast<uint32_t>(pending_timer_) >= latency_ms_) {
+      pending_ = false;
+      lamps_ = pending_lamps_;
+    }
+    if (contacts_ != state_ && health_ != StandInHealth::Unavailable) {
+      state_ = contacts_;
+      emitState();
+    }
+  }
+
+  // The crew moves the lever; reported at the next tick.
+  void throwTo(TurnoutState s) { setContacts(s == TurnoutState::Normal, s == TurnoutState::Reverse); }
+  // Raw contacts: neither or both made is no position.
+  void setContacts(bool normal, bool reverse) {
+    contacts_.set(1, normal);
+    contacts_.set(2, reverse);
+  }
+  bool normalLit() const { return lamps_.get(1); }
+  bool reverseLit() const { return lamps_.get(2); }
+  uint32_t commands() const { return commands_; }
+
+private:
+  void emitState() override {
+    if (observer_) observer_->onStateChanged(state_);
+  }
+  void emitEvent(const ApplianceEvent& ev) override {
+    if (observer_) observer_->onEvent(ev);
+  }
+  void dropInFlight() override { pending_ = false; }
+
+  IControlObserver* observer_ = nullptr;
+  BitVector state_;  // count 0: unproven before power-on
+  BitVector contacts_{1, 2};  // the lever stands at NORMAL
+  BitVector lamps_{0, 2};
+  bool pending_ = false;
+  BitVector pending_lamps_{0, 2};
+  ElapsedMillis pending_timer_{clock_};
+  uint32_t commands_ = 0;
+};
+
 }  // namespace codeline::testing

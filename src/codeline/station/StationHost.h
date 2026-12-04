@@ -13,28 +13,33 @@
 // so the same host runs over InMemoryMockBroker (scenarios, injected time) or
 // over a real broker (MosquittoClient.h, wall-clock time; src/codeline_host.cpp).
 //
-// The physical world (a train shunting a track circuit, a crew throwing a
-// hand switch, opening the lock or pressing its request button) arrives on a
-// simulation channel, outside the appliance and code line channels:
+// The physical world (a train shunting a track circuit, a crew moving a
+// switch's lever, opening the lock or pressing its request button) arrives on
+// a simulation channel, outside the appliance and code line channels:
 //
 //   {simulation}/sensor/{id}    SHUNT | (SHUNT)        a wheelset bridges / leaves the circuit
-//   {simulation}/turnout/{id}   NORMAL | REVERSE       the points are thrown by hand
+//   {simulation}/turnout/{id}   NORMAL | REVERSE       the crew's lever for this switch is put there;
+//                                                      a turnout with no crew lever: the points are forced by hand
 //   {simulation}/control/{id}   SW<k> | (SW<k>)        a contact is closed / opened
-//
-// An electric lock is tied to its hand switch (and that switch's derail) as on the ground, so
-// a crew cannot work it without the release: SW1 (open the lock) does nothing unless its
-// release lamp is lit, and a NORMAL | REVERSE of its switch does nothing while it is closed.
-// (SW1) (close it) over a switch that is not normal is a layout's choice
-// (HostConfig::lock_restores_switch):
-//   refuse    nothing happens: the crew restores the switch, then locks it
-//   restore   the lock closes and drives the points to normal. The crew's switch lever is left
-//             reversed, out of correspondence with the points, and at the next unlock the
-//             points do not follow it until it is first put to NORMAL.
-// {simulation}/turnout/{id}/lever (retained, from the host) says where that lever stands, and
-// {simulation}/control/{id}/closing (retained, from the host) says which choice is in force.
 //                               BTN<k> | (BTN<k>)      a button is pressed / released
 //   {simulation}/{role}/{id}    (POWER) | POWER        any appliance loses power (its /state reads
 //                                                      UNAVAILABLE, as its will would say) / is powered again
+//
+// The field unit drives every switch that has a motor. A crew does not move the points of
+// such a switch: it moves the lever on the fascia plate (a CONTROL, engine/SwitchLever.h), and the
+// engine drives the turnout, and its derail with it, when the lever is a demand: for a locked
+// switch, while the crew holds the lock. {simulation}/turnout/{id}/lever (retained, from the
+// host) says where that lever stands. Forcing the points of a driven turnout by hand is what
+// it would be on the ground: the turnout stands against its last command.
+//
+// An electric lock opens only while its release lamp is lit (the solenoid is energized): SW1
+// does nothing otherwise. Closing it, (SW1), over a switch that is not normal is a layout's
+// choice (HostConfig::lock_restores_switch):
+//   refuse    nothing happens: the lock does not close over a reversed switch (a mechanical
+//             tie this host simulates). The crew restores the switch, then locks it.
+//   restore   the lock closes, and the field unit drives the switch to normal (Plant.h). The
+//             crew's lever is left reversed, and says nothing until it is first put to NORMAL.
+// {simulation}/control/{id}/closing (retained, from the host) says which choice is in force.
 //
 // A lamp (a maintainer call's) has no physical input: its simulation topic
 // {simulation}/lamp/{id} takes (POWER) | POWER only.
@@ -107,8 +112,8 @@ struct HostConfig {
   uint32_t turnout_travel_ms = 1000;  // inside the 2 s travel supervision
   uint32_t head_move_ms = 300;
   // What closing an electric lock over a switch that is not normal does: false, nothing (the
-  // lock does not close); true, the switch is driven to normal and the lock closes, leaving
-  // the crew's switch lever out of correspondence (see the header).
+  // lock does not close); true, the lock closes and the field unit drives the switch to normal,
+  // leaving the crew's switch lever out of correspondence (see the header).
   bool lock_restores_switch = false;
   // Simulation payloads applied before power-on: {"turnout/829", "REVERSE"}.
   std::vector<std::pair<std::string, std::string>> initial;
@@ -158,8 +163,7 @@ public:
     sim_client_ = factory_(spec_.chart.station + "-simulation");
     sim_client_->connect(spec_.chart.station + "-simulation", nullptr);
     for (const std::string& t : simTopics()) sim_client_->subscribe(t, this);
-    for (auto& u : turnouts_)
-      if (lockOf(*u) != nullptr) sayLever(*u);
+    for (auto& u : turnouts_) sayLever(*u);
     for (auto& u : controls_)
       if (isLock(*u) && !u->remote())
         sim_client_->publish(config_.simulation_channel + "/" + u->suffix() + "/closing",
@@ -223,21 +227,17 @@ public:
       if (suffix != u->suffix() || u->remote()) continue;
       if (payload != "NORMAL" && payload != "REVERSE") return false;
       const auto to = payload == "NORMAL" ? SimPoints::Normal : SimPoints::Reverse;
-      if (!as_found) {
-        // A hand switch under an electric lock moves only while its lock is open, and only
-        // by its lever moving: a lever the lock left out of correspondence is restored first.
-        if (!lockIsOpen(*u)) return true;
-        if (u->lever_stale && to == u->lever) return true;
-      }
-      u->lever = to;
-      u->lever_stale = false;
-      u->below->handThrow(to);
+      ControlUnit* lever = leverOf(*u);
+      if (lever != nullptr) setLever(*lever, to);
+      // As found: the points stand there too. Afterwards a lever only asks, and the field
+      // unit drives; with no lever the points are forced by hand.
+      if (as_found || lever == nullptr) u->below->handThrow(to);
       // A machine on one held output found at an end was last commanded there, and its
       // appliance remembers that: it is what sets the output again at power-on.
       if (as_found && u->below->heldOutput())
         u->nv.save("turnout.last_commanded",
                    static_cast<uint32_t>(payload == "NORMAL" ? TurnoutCommand::Normal : TurnoutCommand::Reverse));
-      if (!as_found && lockOf(*u) != nullptr) sayLever(*u);
+      if (!as_found) sayLever(*u);
       return true;
     }
     for (auto& u : controls_) {
@@ -246,16 +246,16 @@ public:
       bool on = false;
       if (indexed(payload, "SW", k, on)) {
         // An electric lock opens only while its release is lit (the solenoid is energized),
-        // and closes only over switches standing normal: the crew restores the switch, then
-        // locks it. Understood, and nothing moves.
+        // and, where the layout refuses it, closes only over switches standing normal: the
+        // crew restores the switch, then locks it. Understood, and nothing moves.
         if (k == 1 && !as_found && isLock(*u)) {
           if (on && !u->driver.lamp(1)) return true;
-          if (!on && !lockCanClose(*u)) {
-            if (!config_.lock_restores_switch) return true;
-            restoreSwitches(*u);
-          }
+          if (!on && !config_.lock_restores_switch && !lockCanClose(*u)) return true;
         }
-        return u->driver.setSwitch(k, on), true;
+        u->driver.setSwitch(k, on);
+        for (auto& t : turnouts_)
+          if (leverOf(*t) == u.get()) sayLever(*t);  // a lever moved by its raw contacts
+        return true;
       }
       if (indexed(payload, "BTN", k, on)) return u->driver.press(k, on), true;
       return false;
@@ -302,10 +302,6 @@ private:
     std::unique_ptr<AdapterType> adapter;
     std::unique_ptr<ProxyType> proxy;
 
-    // A hand switch's lever, as the crew left it (the points follow it, except where a
-    // closing lock drove them to normal: lever_stale).
-    SimPoints lever = SimPoints::Normal;
-    bool lever_stale = false;
     bool supplied = false;
 
     std::string suffix() const { return role + "/" + id; }
@@ -463,6 +459,14 @@ private:
       turnouts_.push_back(std::make_unique<TurnoutUnit>(s.role, s.id, std::move(below), nv));
       wire(*turnouts_.back());
     }
+    for (const SwitchLeverSpec& l : spec_.switch_levers) {
+      if (!onlySim(spec_.appliance(l.role, l.id), error)) return false;
+      if (!roleIs(l.role, kControlRole, error, "switch lever " + l.sw)) return false;
+      controls_.push_back(std::make_unique<ControlUnit>(l.role, l.id));
+      wire(*controls_.back());
+      if (!applyNv(controls_.back()->nv, kControlAttributeTable, l.nv, error, "switch lever " + l.sw)) return false;
+      if (!controls_.back()->remote()) setLever(*controls_.back(), SimPoints::Normal);  // as the crew left it
+    }
     for (const LockSpec& l : spec_.locks) {
       if (!onlySim(spec_.appliance(l.role, l.id), error)) return false;
       if (!roleIs(l.role, kControlRole, error, "lock " + l.name)) return false;
@@ -519,15 +523,30 @@ private:
       engine::TrackCircuit* os = nullptr;
       if (!s.os.empty() && (os = circuit(s.os, error, "switch " + s.name)) == nullptr) return false;
       ITurnout& t = *unit(turnouts_, s.role, s.id)->proxy;
-      engine::Switch& sw = s.power ? plant_.addPowerSwitch(s.name, t, os) : plant_.addHandSwitch(s.name, t, os);
-      sw.setTravelTimeoutMs(s.travel_timeout_ms);
+      if (s.follows.empty()) {
+        plant_.addSwitch(s.name, s.authorization, s.operation, t, os).setTravelTimeoutMs(s.travel_timeout_ms);
+        continue;
+      }
+      engine::Switch* master = plant_.findSwitch(s.follows);
+      if (master == nullptr || master->follows() != nullptr)
+        return error = "follower " + s.name + ": " + s.follows + " is no switch declared before it", false;
+      plant_.addFollower(s.name, *master, t, os).setTravelTimeoutMs(s.travel_timeout_ms);
     }
+    for (const SwitchLeverSpec& l : spec_.switch_levers) {
+      engine::Switch* sw = plant_.findSwitch(l.sw);
+      if (sw == nullptr || sw->follows() != nullptr || !sw->driven() ||
+          sw->authorization() == engine::Authorization::Controlled)
+        return error = "switch lever " + l.sw + ": it is no switch a crew's lever can work (it needs a motor, and "
+                       "an authorization other than controlled)", false;
+      plant_.addSwitchLever(*unit(controls_, l.role, l.id)->proxy, *sw);
+    }
+    plant_.setLockRestoresSwitch(config_.lock_restores_switch);
     for (const LockSpec& l : spec_.locks) {
       std::vector<engine::Switch*> locked;
       for (const std::string& n : l.switches) {
         engine::Switch* sw = plant_.findSwitch(n);
-        if (sw == nullptr || sw->kind() != engine::Switch::Kind::Hand)
-          return error = "lock " + l.name + ": " + n + " is no hand switch of the plant", false;
+        if (sw == nullptr || sw->authorization() != engine::Authorization::Locked)
+          return error = "lock " + l.name + ": " + n + " is no locked switch of the plant", false;
         locked.push_back(sw);
       }
       if (addLock(l, *unit(controls_, l.role, l.id)->proxy, locked) == nullptr)
@@ -587,47 +606,40 @@ private:
 
   // ---- the simulated physical world --------------------------------------------------
 
-  // The mechanical tie between an electric lock and the hand switches it locks: every one
-  // this host simulates has its points at normal.
   bool isLock(const ControlUnit& c) const {
     for (const LockSpec& l : spec_.locks)
       if (l.role == c.role && l.id == c.id) return true;
     return false;
   }
-  // The lock, simulated by this host, over a switch it simulates; nullptr: none.
-  const ControlUnit* lockOf(const TurnoutUnit& t) const {
+  // The crew's lever, simulated by this host, for a switch it simulates; nullptr: none.
+  ControlUnit* leverOf(const TurnoutUnit& t) const {
     if (t.remote()) return nullptr;
     for (const SwitchSpec& s : spec_.switches) {
       if (s.role != t.role || s.id != t.id) continue;
-      for (const LockSpec& l : spec_.locks)
-        for (const std::string& name : l.switches) {
-          if (name != s.name) continue;
-          for (auto& c : controls_)
-            if (c->role == l.role && c->id == l.id && !c->remote()) return c.get();
-        }
+      for (const SwitchLeverSpec& l : spec_.switch_levers) {
+        if (l.sw != s.name) continue;
+        for (auto& c : controls_)
+          if (c->role == l.role && c->id == l.id && !c->remote()) return c.get();
+      }
     }
     return nullptr;
   }
-  bool lockIsOpen(const TurnoutUnit& t) const {
-    const ControlUnit* c = lockOf(t);
-    return c == nullptr || (c->driver.readSwitches() & 1u);
-  }
-  // The lock closes over a switch that is not normal (HostConfig::lock_restores_switch): the
-  // points go to normal, the lever stays where the crew left it.
-  void restoreSwitches(const ControlUnit& c) {
-    for (auto& t : turnouts_) {
-      if (lockOf(*t) != &c || t->below->points() == SimPoints::Normal) continue;
-      t->below->handThrow(SimPoints::Normal);
-      t->lever_stale = true;
-      sayLever(*t);
-    }
+  // SW1: the lever stands at NORMAL. SW2: at REVERSE.
+  static void setLever(ControlUnit& lever, SimPoints to) {
+    lever.driver.setSwitch(1, to == SimPoints::Normal);
+    lever.driver.setSwitch(2, to == SimPoints::Reverse);
   }
   // {simulation}/turnout/{id}/lever, retained: where the crew's lever stands.
   void sayLever(const TurnoutUnit& t) {
-    if (!sim_client_) return;
-    sim_client_->publish(config_.simulation_channel + "/" + t.suffix() + "/lever",
-                         t.lever == SimPoints::Normal ? "NORMAL" : "REVERSE", true);
+    const ControlUnit* lever = leverOf(t);
+    if (!sim_client_ || lever == nullptr) return;
+    const uint32_t sw = lever->driver.readSwitches() & 3u;
+    if (sw != 1u && sw != 2u) return;  // no position
+    sim_client_->publish(config_.simulation_channel + "/" + t.suffix() + "/lever", sw == 1u ? "NORMAL" : "REVERSE",
+                         true);
   }
+  // The mechanical tie of a lock that refuses to close over a reversed switch: every switch
+  // it locks that this host simulates has its points at normal.
   bool lockCanClose(const ControlUnit& c) const {
     for (const LockSpec& l : spec_.locks) {
       if (l.role != c.role || l.id != c.id) continue;

@@ -47,7 +47,7 @@ struct CallRig {
   engine::Plant cp{"CP_CALL"};
   engine::TrackCircuit& os = cp.addTrackCircuit("1T", s1T);
   engine::TrackCircuit& main = cp.addTrackCircuit("1M", s1M);
-  engine::Switch& sw = cp.addPowerSwitch("1", t1, &os);
+  engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t1, &os);
   engine::SignalLever& sig2 = cp.addSignalLever("2");
   engine::SignalMast& mast2 = cp.addMast("2R", m2R);
   uint32_t t = 1000;

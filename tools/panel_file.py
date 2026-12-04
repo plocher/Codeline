@@ -44,7 +44,7 @@ A panel file (JSON):
                                                           (a mast has only `clear`: its lever's LEFT or RIGHT
                                                           indication; the code line has no per-mast function)
                 field  {appliance | circuit: key}                        the appliance that colours it
-    appliances  [{key, kind, name, role, id, operated?, topics {state, cmd, event, simulate, lever? (a switch), closing? (a lock)},
+    appliances  [{key, kind, name, role, id, operated?, follows? (a derail, a crossover's other end), crewLever?, topics {state, cmd, event, simulate, lever? (a switch), closing? (a lock)},
                   shows {state term: look}, click {term, asserted, otherwise}, actions [{label,
                   payload}], power {off, on}}]
     unavailable the word an indication frame or an appliance /state reads when its source is gone
@@ -371,13 +371,25 @@ def _appliances(records: dict, channels: dict) -> list[dict]:
         add("track_circuit", name, role, ident, shows=dict(SENSOR_SHOWS),
             click={"term": STATE_WORDS["active"], "asserted": dropped(shunt), "otherwise": shunt},
             actions=[{"label": "Shunt", "payload": shunt}, {"label": "Unshunt", "payload": dropped(shunt)}])
-    for r in records.get("switch", []):
-        name, operated, role, ident = r[:4]
+    # A switch, then each follower of it (a derail, the other end of a crossover): a follower
+    # moves with its switch, so nothing throws it by itself (`follows`).
+    switches = [(r[0], f"{r[1]} {r[2]}", r[3], r[4], None) for r in records.get("switch", [])]
+    switches += [(r[0], f"follows {_options(r[3:]).get('follows')}", r[1], r[2], _options(r[3:]).get("follows"))
+                 for r in records.get("follower", [])]
+    for name, operated, role, ident, follows in switches:
         add("switch", name, role, ident, operated=operated, shows=dict(TURNOUT_SHOWS),
             click={"term": STATE_WORDS["normal"], "asserted": reverse, "otherwise": normal},
             actions=[{"label": "Throw normal", "payload": normal}, {"label": "Throw reverse", "payload": reverse}])
-        # Where the crew's switch lever stands (StationHost.h): said only for a switch under a lock.
+        if follows:
+            out[-1]["follows"] = follows
+        # Where the crew's lever for this switch stands (StationHost.h): said only where it has one.
         out[-1]["topics"]["lever"] = out[-1]["topics"]["simulate"] + "/lever"
+    # The crew's lever for a switch is a CONTROL of its own (`crewLever`: its role/id). It is not
+    # drawn: it is moved through its switch's simulation topic, and the host says where it stands.
+    for r in records.get("switchlever", []):
+        for a in out:
+            if a["kind"] == "switch" and a["name"] == r[0]:
+                a["crewLever"] = f"{r[1]}/{r[2]}"
     for r in records.get("lock", []):
         name, role, ident = r[:3]
         opts = _options(r[3:])

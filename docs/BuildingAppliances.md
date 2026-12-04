@@ -56,13 +56,13 @@ Simulated endpoints, direct microcontrollers, and legacy bus proxies can run sid
   | Driver | For | Pins |
   | :--- | :--- | :--- |
   | `sim` | every kind of appliance | none |
-  | `bit` | a turnout (`BitTurnoutDriver`) | `M` (the one output: asserted means REVERSE), `N`, `R` (the point contacts); each optional. Without `M` the switch has no motor: it is thrown by hand and only read. |
+  | `bit` | a turnout (`BitTurnoutDriver`) | `M` (the one output: asserted means REVERSE), `N`, `R` (the point contacts); each optional. Without `M` the turnout has no motor: it is only read. |
 
   **What is refused before anything starts is only what can be seen on paper:** a driver name that is not known; a pin on a chip that is not declared, or on a chip that gives no bits; a pin the chip does not have; a pin claimed twice; a pin key the driver does not know; and a provisioned setting the declared pins cannot honour (more `turnout.feedback_bits` than feedback pins; a `turnout.motor_control` with no output; one output `PULSED` with no feedback pin). Whether the hardware is really there cannot be known without talking to it: that is the appliance's `CONFIG_ERROR` ([`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance)), not a refusal.
 
   The factory is in `src/codeline/station/ApplianceFactory.h`. In the station host no chip is talked to: each declared chip is an in-memory stand-in, the real driver is handed its pins, and a simulated machine is put on the far side of them. On a processor the same declaration would hand the driver pins backed by the chip's library.
 
-  *Not built yet:* the servo driver is not in the factory (no switch the field unit commands is worked by one); a machine with two outputs has no pin keys; sensors, masts, controls and lamps have only `sim`; and a switch that its crew works is declared without its motor pin until the crew's lever is read (the layout file binds a motor for it).
+  *Not built yet:* the servo driver is not in the factory (the one servo-worked switch in the layout file, Sargent `1`, is not yet in a station's plant); a machine with two outputs has no pin keys; sensors, masts, controls and lamps have only `sim`; and the crew's lever for a switch is a `CONTROL` with only its simulated driver, although the layout file binds its four pins.
 - **Migrating Existing JMRI, CATS, or C/MRI Layouts**: Rather than re-entering hundreds of hardware addresses—or keeping JMRI running solely as a middleman—existing JMRI, CATS, or C/MRI configuration files map directly onto **Proxy Appliances** (§1.3) to drive `C/MRI`, `LocoNet`, and `LCC` buses natively.
 
 ---

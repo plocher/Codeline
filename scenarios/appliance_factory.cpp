@@ -86,8 +86,11 @@ SCENARIO("the station file declares each bound turnout's driver, pins and provis
   CHECK(a != nullptr && a->driver == "bit" && a->pins.size() == 3);
   CHECK(a != nullptr && a->pins[0].first == "M" && a->pins[0].second == kM);
   CHECK(a != nullptr && a->nv.size() == 2);  // feedback_bits 2, motor_control CONSTANT
+  // A switch its crew works has its motor pin like any other: the field unit drives it.
   const station::ApplianceSpec* crew = p.spec.appliance("turnout", "Corporal:827");
-  CHECK(crew != nullptr && crew->pins.size() == 2 && crew->pins[0].first == "N");  // no motor pin
+  CHECK(crew != nullptr && crew->pins.size() == 3 && crew->pins[0].first == "M" && crew->nv.size() == 2);
+  CHECK(p.spec.switch_levers.size() == 1 && p.spec.switch_levers[0].sw == "827" &&
+        p.spec.switch_levers[0].id == "Corporal:lever:827");
   CHECK(p.spec.appliance("turnout", "Corporal:827D") == nullptr);                  // nothing bound: simulated
   CHECK(p.start());
 }
@@ -136,8 +139,10 @@ SCENARIO("a commanded turnout thrown by hand disagrees with its last command: FE
   CHECK(p.said(p.topic(k829, "event"), "FAULT FEEDBACK_UNCOMMANDED") == 1);
 }
 
-SCENARIO("a switch its crew works has no motor here: found reversed it only reports, and no fault is ever raised") {
+SCENARIO("a turnout declared with no motor pin is only read: found reversed it reports, and no fault is ever raised") {
   Corporal p;
+  p.decl("Corporal:827").pins.erase(p.decl("Corporal:827").pins.begin());  // no M
+  p.decl("Corporal:827").nv.pop_back();                                    // and so no drive mode
   p.config.initial.emplace_back(k827, "REVERSE");
   CHECK(p.start());
   p.run(40000);  // past the 30 s feedback watchdog
@@ -195,7 +200,7 @@ SCENARIO("refused: a pin on a chip that is not declared, a pin the chip does not
 
 SCENARIO("refused: a pin claimed twice, by another appliance or by the same one") {
   Corporal p;
-  p.decl("Corporal:827").pins[0].second = "Corporal/0x21/B6";  // 829's N
+  p.decl("Corporal:827").pins[1].second = "Corporal/0x21/B6";  // 829's N
   CHECK(p.refused("Corporal/0x21/B6 is already claimed by turnout Corporal:827 N"));
   Corporal q;
   q.decl("Corporal:829").pins[2].second = q.decl("Corporal:829").pins[1].second;  // R on N's pin
@@ -211,6 +216,7 @@ SCENARIO("refused: a pin key the driver does not know, a key bound twice, a bit 
   CHECK(q.refused("pin N is bound twice"));
   Corporal r;
   r.decl("Corporal:827").pins.clear();
+  r.decl("Corporal:827").nv.clear();
   CHECK(r.refused("the bit driver is bound to no pin"));
   Corporal s;
   s.decl("Corporal:827").driver = "sim";
@@ -222,7 +228,7 @@ SCENARIO("refused: provisioning the declared pins cannot honour") {
   p.decl("Corporal:829").pins.pop_back();  // R gone; feedback_bits is still 2
   CHECK(p.refused("turnout.feedback_bits is 2, and 1 feedback pins are bound"));
   Corporal q;
-  q.decl("Corporal:827").nv.push_back({"turnout.motor_control", "CONSTANT"});  // no M pin
+  q.decl("Corporal:827").pins.erase(q.decl("Corporal:827").pins.begin());  // no M pin, and still a drive mode
   CHECK(q.refused("turnout.motor_control is set, and no output pin (M) is bound"));
   Corporal r;
   r.decl("Corporal:829").pins.resize(1);  // M alone

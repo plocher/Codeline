@@ -62,6 +62,9 @@ public:
   // ApplianceHealth retry period); the docs give no CONTROL latency.
   bool provenLocked() const { return !open_ && withdrawn_; }
   bool granted() const { return granted_; }
+  // The crew has it: released, and proven open under that release by a
+  // healthy appliance. Only then is the crew's switch lever a demand.
+  bool heldByCrew() const { return healthy_ && granted_ && opened_; }
   // The release was used and taken back; the office's RELEASE still stands.
   bool spent() const { return spent_; }
   bool requested() const { return request_; }

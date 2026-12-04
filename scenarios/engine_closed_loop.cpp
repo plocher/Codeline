@@ -191,7 +191,7 @@ SCENARIO("S5 startup: nothing is proven before the appliances report") {
   t.setHealth(StandInHealth::Unavailable);
   engine::Plant cp("CP_START");
   engine::TrackCircuit& tc = cp.addTrackCircuit("1T", os);
-  engine::Switch& sw = cp.addPowerSwitch("1", t, &tc);
+  engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t, &tc);
   CHECK(sw.reported() == Position::Unknown);
   CHECK(!sw.inCorrespondence());  // the spike's S5 GAP
   CHECK(!tc.clear());
@@ -214,7 +214,7 @@ SCENARIO("S5b startup: a turnout found at an end is adopted without moving it") 
   StandInTurnout t;
   t.handThrow(TurnoutState::Reverse);
   engine::Plant cp("CP_START");
-  engine::Switch& sw = cp.addPowerSwitch("1", t);
+  engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t);
   t.tick(1000);
   cp.tick(1000);
   CHECK(!sw.provenAt(Position::Reverse));  // health not yet proven

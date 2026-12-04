@@ -50,12 +50,22 @@ struct CircuitSpec {
   std::string name, role, id;
 };
 
+// A switch, or a follower of one: a derail, or the other end of a crossover
+// (`follows` not empty: it states neither property, it has its switch's).
 struct SwitchSpec {
   std::string name;
-  bool power = false;  // the engine commands it; otherwise it only reads it
+  engine::Authorization authorization = engine::Authorization::Controlled;
+  engine::Operation operation = engine::Operation::Power;
+  std::string follows;
   std::string role, id;
   std::string os;  // empty: none
   uint32_t travel_timeout_ms = 0;
+};
+
+// The crew's lever for a switch: a CONTROL (engine/SwitchLever.h).
+struct SwitchLeverSpec {
+  std::string sw, role, id;
+  std::vector<NvSetting> nv;
 };
 
 struct LockSpec {
@@ -115,6 +125,7 @@ struct StationSpec {
   std::string appliance_channel, codeline_channel, simulation_channel;
   std::vector<CircuitSpec> circuits;
   std::vector<SwitchSpec> switches;
+  std::vector<SwitchLeverSpec> switch_levers;
   std::vector<LockSpec> locks;
   std::vector<LeverSpec> levers;
   std::vector<MastSpec> masts;
@@ -220,6 +231,19 @@ inline std::vector<std::string> list(const std::string& s) {
   return s.empty() ? std::vector<std::string>{} : split(s, ',');
 }
 
+inline bool authorization(const std::string& w, engine::Authorization& out) {
+  for (auto a : {engine::Authorization::Controlled, engine::Authorization::Dual, engine::Authorization::Locked,
+                 engine::Authorization::Uncontrolled})
+    if (w == engine::authorizationName(a)) return out = a, true;
+  return false;
+}
+inline bool operation(const std::string& w, engine::Operation& out) {
+  for (auto o : {engine::Operation::Power, engine::Operation::Spring, engine::Operation::Automatic,
+                 engine::Operation::Variable, engine::Operation::Manual})
+    if (w == engine::operationName(o)) return out = o, true;
+  return false;
+}
+
 inline bool parseNv(const std::string& s, std::vector<NvSetting>& out) {
   for (const std::string& item : list(s)) {
     const size_t colon = item.find(':');
@@ -318,12 +342,26 @@ inline bool parseStation(std::string_view text, StationSpec& out, std::string& e
       s.circuits.push_back(cs);
     } else if (kw == "switch") {
       SwitchSpec sw;
-      if (l.positional() != 5 || !l.at(1, sw.name) || !l.at(2, a) || !l.at(3, sw.role) || !l.at(4, sw.id) ||
-          (a != "power" && a != "hand") || !l.get("os", sw.os) || !l.get("travel_timeout_ms", v) ||
-          !detail::parseUintField(v, sw.travel_timeout_ms))
-        return fail(error, number, "switch <name> <power|hand> <role> <id> os= travel_timeout_ms=");
-      sw.power = a == "power";
+      if (l.positional() != 6 || !l.at(1, sw.name) || !l.at(2, a) || !l.at(3, b) || !l.at(4, sw.role) ||
+          !l.at(5, sw.id) || !detail::authorization(a, sw.authorization) || !detail::operation(b, sw.operation) ||
+          !l.get("os", sw.os) || !l.get("travel_timeout_ms", v) || !detail::parseUintField(v, sw.travel_timeout_ms))
+        return fail(error, number, "switch <name> <authorization> <operation> <role> <id> os= travel_timeout_ms=");
+      if (!engine::valid(sw.authorization, sw.operation))
+        return fail(error, number, "switch " + sw.name + ": " + a + " points with no motor are no switch");
       s.switches.push_back(sw);
+    } else if (kw == "follower") {
+      SwitchSpec sw;
+      if (l.positional() != 4 || !l.at(1, sw.name) || !l.at(2, sw.role) || !l.at(3, sw.id) ||
+          !l.get("follows", sw.follows) || sw.follows.empty() || sw.follows == "-" || !l.get("os", sw.os) ||
+          !l.get("travel_timeout_ms", v) || !detail::parseUintField(v, sw.travel_timeout_ms))
+        return fail(error, number, "follower <name> <role> <id> follows=<switch> os= travel_timeout_ms=");
+      s.switches.push_back(sw);
+    } else if (kw == "switchlever") {
+      SwitchLeverSpec lv;
+      if (l.positional() != 4 || !l.at(1, lv.sw) || !l.at(2, lv.role) || !l.at(3, lv.id) || !l.get("nv", b) ||
+          !detail::parseNv(b, lv.nv))
+        return fail(error, number, "switchlever <switch> <role> <id> nv=");
+      s.switch_levers.push_back(lv);
     } else if (kw == "lock") {
       LockSpec lk;
       if (l.positional() != 4 || !l.at(1, lk.name) || !l.at(2, lk.role) || !l.at(3, lk.id) ||

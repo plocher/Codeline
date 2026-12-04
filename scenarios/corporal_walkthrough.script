@@ -116,11 +116,17 @@ extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WL
 send simulation/control/Corporal:lock:827 SW1
 expect appliances/control/Corporal:lock:827/state SW1
 
-step lock 827: the crew lines the siding by hand and pulls out westward over 827D and 827
-send simulation/turnout/Corporal:827D REVERSE
-extra appliances/turnout/Corporal:827D/state (NORMAL) REVERSE
+step lock 827: the crew puts the lever for 827 to REVERSE; the field unit drives 827 and its derail 827D together
 send simulation/turnout/Corporal:827 REVERSE
+extra appliances/turnout/Corporal:827/cmd (NORMAL) REVERSE
+extra appliances/turnout/Corporal:827D/cmd (NORMAL) REVERSE
+extra appliances/control/Corporal:lever:827/cmd (LAMP1) (LAMP2)
+extra appliances/turnout/Corporal:827/state (NORMAL) (REVERSE)
+extra appliances/turnout/Corporal:827D/state (NORMAL) (REVERSE)
 extra appliances/turnout/Corporal:827/state (NORMAL) REVERSE
+extra appliances/turnout/Corporal:827D/state (NORMAL) REVERSE
+extra appliances/control/Corporal:lever:827/cmd (LAMP1) LAMP2
+step lock 827: the crew pulls out westward over 827D and 827
 send simulation/sensor/Corporal:827T1 SHUNT
 extra appliances/sensor/Corporal:827T1/state ACTIVE
 extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) 827T1K (829T1K)
@@ -128,16 +134,21 @@ send simulation/sensor/Corporal:827T1 (SHUNT)
 extra appliances/sensor/Corporal:827T1/state (ACTIVE)
 extra codeline/Corporal/indications CHART 85973c19 829NWK (829RWK) 827WLK (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
 
-step lock 827: the lock does not close over a switch that is not normal (827D still reversed)
+step lock 827: the lock does not close over a switch that is not normal
 send simulation/control/Corporal:lock:827 (SW1)
-send simulation/turnout/Corporal:827 NORMAL
-extra appliances/turnout/Corporal:827/state NORMAL (REVERSE)
-send simulation/control/Corporal:lock:827 (SW1)
+quiet 500
 retained appliances/control/Corporal:lock:827/state SW1
 
-step lock 827: the crew restores 827D and closes the lock, and the field takes the release back
-send simulation/turnout/Corporal:827D NORMAL
+step lock 827: the crew puts the lever back to NORMAL, the field unit restores 827 and 827D, and the crew closes the lock; the field takes the release back
+send simulation/turnout/Corporal:827 NORMAL
+extra appliances/turnout/Corporal:827/cmd NORMAL (REVERSE)
+extra appliances/turnout/Corporal:827D/cmd NORMAL (REVERSE)
+extra appliances/control/Corporal:lever:827/cmd (LAMP1) (LAMP2)
+extra appliances/turnout/Corporal:827/state (NORMAL) (REVERSE)
+extra appliances/turnout/Corporal:827D/state (NORMAL) (REVERSE)
+extra appliances/turnout/Corporal:827/state NORMAL (REVERSE)
 extra appliances/turnout/Corporal:827D/state NORMAL (REVERSE)
+extra appliances/control/Corporal:lever:827/cmd LAMP1 (LAMP2)
 send simulation/control/Corporal:lock:827 (SW1)
 expect appliances/control/Corporal:lock:827/state (SW1)
 extra appliances/control/Corporal:lock:827/cmd (LAMP1)
@@ -152,14 +163,18 @@ quiet 1000
 # Walkthrough step 2, causally: each check, failed on its own, refuses the same CODE (830WAB
 # westward, as at step 1, 829 already normal), and nothing is commanded, then or once the
 # cause is gone. Every appliance command is watched, so any command here fails the run.
-# 827D found reversed (830WAB needs it normal, derailing) cannot be staged here: with lock 827
-# closed the crew cannot lift the derail. That refusal is scenarios/engine_corporal.cpp's.
-step lock 827 closed and no release lit: the crew can neither throw 827D nor open the lock
-send simulation/turnout/Corporal:827D REVERSE
+# 827D found reversed (830WAB needs it normal, derailing) cannot be staged here: the derail has
+# no lever of its own, and the field unit moves it only with 827. That refusal is
+# scenarios/engine_corporal.cpp's.
+step lock 827 closed and no release lit: the crew's lever for 827 moves nothing, and the lock does not open
+send simulation/turnout/Corporal:827 REVERSE
 send simulation/control/Corporal:lock:827 SW1
 quiet 1000
+retained appliances/turnout/Corporal:827/state NORMAL (REVERSE)
 retained appliances/turnout/Corporal:827D/state NORMAL (REVERSE)
 retained appliances/control/Corporal:lock:827/state (SW1)
+send simulation/turnout/Corporal:827 NORMAL
+quiet 500
 
 step 2, refused: 827T1 occupied (830WAB clears it)
 send simulation/sensor/Corporal:827T1 SHUNT

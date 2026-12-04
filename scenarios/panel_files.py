@@ -373,10 +373,10 @@ def main():
         # field bindings: the station file's appliances
         keys = {a["key"]: a for a in p["appliances"]}
         # (a maintainer call is an appliance only where the station file binds it to a lamp)
-        rec = {(r[0], r[1]): r for r in records[name] if r[0] in ("circuit", "switch", "lock", "mast", "contact")
+        rec = {(r[0], r[1]): r for r in records[name] if r[0] in ("circuit", "switch", "follower", "lock", "mast", "contact")
                or (r[0] == "call" and len(r) == 4)}
-        kind_of = {"circuit": "track_circuit", "call": "maintainer_call"}
-        role_id = {(kind_of.get(k, k), n): (r[3], r[4]) if k == "switch" else (r[2], r[3])
+        kind_of = {"circuit": "track_circuit", "call": "maintainer_call", "follower": "switch"}
+        role_id = {(kind_of.get(k, k), n): (r[4], r[5]) if k == "switch" else (r[2], r[3])
                    for (k, n), r in rec.items()}
         bad = []
         if {(a["kind"], a["name"]): (a["role"], a["id"]) for a in p["appliances"]} != role_id:

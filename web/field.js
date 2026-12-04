@@ -56,7 +56,7 @@ export class FieldView {
     this.root.appendChild(bar);
     this.root.appendChild(el("p", "hint",
       "Click a track, or a switch, to shunt or clear its circuit (place and move a train). " +
-      "Shift-click a switch to throw it by hand. Click a lock or contact lamp to open or close it. " +
+      "Shift-click a switch to move its crew's lever (the field unit drives the points), or, where it has no lever, to force its points by hand. Click a lock or contact lamp to open or close it. " +
       "What a crew has at an electrically locked switch is in the box under the track."));
 
     const drawn = drawTrackplan(this.panel.drawing, 0);
@@ -112,7 +112,8 @@ export class FieldView {
   }
 
   // What a crew has at an electrically locked switch: the release lamp, the request button, the
-  // lock itself, and the hand switches it locks. Every word and topic is the panel file's.
+  // lock itself, and the lever of each switch it locks (the field unit drives the points, and a
+  // derail with them). Every word and topic is the panel file's.
   buildLocal(entry) {
     const a = entry.appliance;
     const box = el("div", "local");
@@ -146,7 +147,8 @@ export class FieldView {
       if (!sw) continue;
       const group = el("span", "local-switch");
       group.appendChild(el("span", "local-name", name));
-      const buttons = sw.appliance.actions.map((action) => {
+      // A derail, or the other end of a crossover, moves with its switch: it has no lever of its own.
+      const buttons = (sw.appliance.follows ? [] : sw.appliance.actions).map((action) => {
         const b = el("button", "", action.payload);
         b.title = `${sw.appliance.topics.simulate} ${action.payload}`;
         b.addEventListener("click", () => this.simulate(sw.appliance, action.payload));

@@ -4,8 +4,8 @@
 tools/station_file.py reads relations.bindings of the field devices and layout.processors:
 
 1. Every station that derives declares, for each of its switches with a machine device, a
-   turnout on driver `bit` with the device's N and R pins, and its M pin only where the engine
-   commands the switch; and a `chip` record for every chip of the processors it names.
+   turnout on driver `bit` with the device's M, N and R pins, whoever asks for its points (the
+   field unit drives every machine); and a `chip` record for every chip of the processors it names.
 2. A project file whose bindings are wrong on paper writes no station file, and says why:
    a pin bound twice, a chip its processor does not have, a pin its IC does not have, a binding
    that is not processor/chip/pin, a commanded switch whose motor pin gives no bits.
@@ -60,18 +60,18 @@ def says(problems: list[str], text: str) -> bool:
 for station in ("Corporal", "Sargent", "Luchessa", "Christopher"):
     lines, problems = station_file.build(PROJECT, station)
     check(not problems, f"{station}: the bindings have no problem on paper")
-    switches = {l.split()[1]: l.split()[2] for l in lines if l.startswith("switch ")}
+    switches = [l.split()[1] for l in lines if l.startswith(("switch ", "follower "))]
     decls = {l.split()[2].split(":", 1)[1]: l for l in lines if l.startswith("appliance turnout ")}
     chips = {f"{l.split()[1]}/{l.split()[2]}" for l in lines if l.startswith("chip ")}
     good = True
-    for name, kind in switches.items():
+    for name in switches:
         try:
             bound = machine(MODEL, station, name)["relations"]["bindings"]
         except StopIteration:
             good &= name not in decls                     # no machine device: no record
             continue
         pins = dict(p.split(":", 1) for p in decls[name].split("pins=")[1].split()[0].split(","))
-        want = {k: bound[k] for k in ("M", "N", "R") if k in bound and (k != "M" or kind == "power")}
+        want = {k: bound[k] for k in ("M", "N", "R") if k in bound}
         good &= pins == want and "driver=bit" in decls[name]
         good &= ("turnout.motor_control:CONSTANT" in decls[name]) == ("M" in pins)
         good &= all(ref.rsplit("/", 1)[0] in chips for ref in pins.values())
@@ -97,7 +97,7 @@ def servo_motor(m: dict) -> None:
 
 
 check(says(problems_of(servo_motor), "which gives no bits"),
-      "a commanded switch whose motor pin is a PWM channel is a problem (no servo driver in the factory yet)")
+      "a switch whose motor pin is a PWM channel is a problem (no servo driver in the factory yet)")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)

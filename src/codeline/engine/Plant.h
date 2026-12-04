@@ -42,6 +42,7 @@
 #include "codeline/engine/SignalLever.h"
 #include "codeline/engine/SignalMast.h"
 #include "codeline/engine/Switch.h"
+#include "codeline/engine/SwitchLever.h"
 #include "codeline/engine/TrackCircuit.h"
 #include "codeline/engine/Types.h"
 
@@ -71,20 +72,50 @@ public:
     return circuits_.emplace_back(name, sensor);
   }
 
-  // A switch the engine commands. `os` detector-locks it.
-  Switch& addPowerSwitch(std::string_view name, ITurnout& turnout, TrackCircuit* os = nullptr) {
-    if (refuse()) return refused_switches_.emplace_back(name, Switch::Kind::Power, turnout, clock_, os, false);
-    return switches_.emplace_back(name, Switch::Kind::Power, turnout, clock_, os);
+  // A switch. `os` detector-locks it. What the engine does with it follows
+  // from the two properties (Switch.h). Controlled or dual points with no
+  // motor are no switch: refused.
+  Switch& addSwitch(std::string_view name, Authorization authorization, Operation operation, ITurnout& turnout,
+                    TrackCircuit* os = nullptr) {
+    const bool bad = !valid(authorization, operation);
+    if (bad) refused_ = true;
+    if (refuse() || bad) return refused_switches_.emplace_back(name, authorization, operation, turnout, clock_, os, false);
+    return switches_.emplace_back(name, authorization, operation, turnout, clock_, os);
   }
 
-  // A switch or derail the engine only reads (thrown by hand under an
-  // electric lock).
-  Switch& addHandSwitch(std::string_view name, ITurnout& turnout, TrackCircuit* os = nullptr) {
-    if (refuse()) return refused_switches_.emplace_back(name, Switch::Kind::Hand, turnout, clock_, os, false);
-    return switches_.emplace_back(name, Switch::Kind::Hand, turnout, clock_, os);
+  // A derail, or the other end of a crossover, that follows `master`: its own
+  // turnout, asked for whatever its switch is asked for, and proven together
+  // with it. Add it after its switch.
+  Switch& addFollower(std::string_view name, Switch& master, ITurnout& turnout, TrackCircuit* os = nullptr) {
+    const bool bad = master.follows() != nullptr || find(switches_, master.name()) != &master;
+    if (bad) refused_ = true;
+    if (refuse() || bad)
+      return refused_switches_.emplace_back(name, master.authorization(), master.operation(), turnout, clock_, os, false);
+    Switch& d = switches_.emplace_back(name, master.authorization(), master.operation(), turnout, clock_, os);
+    d.follows_ = &master;
+    master.followers_.push_back(&d);
+    return d;
   }
 
-  // An electric lock over hand switches. `name` is the lock function's
+  // The crew's lever for a switch (SwitchLever.h). Refused for a switch only
+  // the dispatcher works, for points with no motor, and for a follower.
+  void addSwitchLever(IControl& control, Switch& sw) {
+    const bool bad = sw.authorization() == Authorization::Controlled || !sw.driven() || sw.follows() != nullptr ||
+                     find(switches_, sw.name()) != &sw;
+    if (bad) refused_ = true;
+    if (refuse() || bad) return;
+    switch_levers_.emplace_back(sw.name(), control, sw);
+  }
+
+  // What the field unit does when the crew closes an electric lock over a
+  // switch that is not normal (a layout's choice). False: nothing. True: it
+  // drives the switch to normal, and the crew's lever, left reversed, says
+  // nothing until it has been put to NORMAL (SwitchLever.h).
+  void setLockRestoresSwitch(bool on) {
+    if (!refuse()) lock_restores_switch_ = on;
+  }
+
+  // An electric lock over locked switches and their followers. `name` is the lock function's
   // appliance on the code line ("827").
   ElectricLock& addElectricLock(std::string_view name, IControl& control, std::initializer_list<Switch*> locked) {
     if (refuse()) return refused_locks_.emplace_back(name, control, clock_, false);
@@ -158,6 +189,7 @@ public:
   const std::deque<TrackCircuit>& contacts() const { return contacts_; }
   const std::deque<Switch>& switches() const { return switches_; }
   const std::deque<ElectricLock>& electricLocks() const { return locks_; }
+  const std::deque<SwitchLever>& switchLevers() const { return switch_levers_; }
   const std::deque<SignalLever>& levers() const { return levers_; }
   const std::deque<SignalMast>& masts() const { return masts_; }
   const std::deque<MaintainerCall>& maintainerCalls() const { return calls_; }
@@ -186,9 +218,15 @@ public:
         if (b == s) return;
       by.push_back(std::move(s));
     };
-    if (sw.osCircuit() != nullptr && !sw.osCircuit()->clear())
-      add("detector locking (" + sw.osCircuit()->name() + " not proven clear)");
+    // A switch and its followers move together, so what locks one locks all.
+    std::vector<const Switch*> together{sw.follows() != nullptr ? sw.follows() : &sw};
+    for (const Switch* d : together.front()->followers()) together.push_back(d);
+    for (const Switch* s : together)
+      if (s->osCircuit() != nullptr && !s->osCircuit()->clear())
+        add("detector locking (" + s->osCircuit()->name() + " not proven clear)");
+    for (const Switch* each : together)
     for (const Route& r : routes_) {
+      const Switch& sw = *each;
       if (!r.uses(&sw)) continue;
       switch (r.state_) {
         case Route::State::Cleared: add("route " + r.name() + " (cleared)"); break;
@@ -332,6 +370,8 @@ private:
   void finalize() {
     finalized_ = true;
     awaits_.assign(levers_.size(), {});
+    lock_was_held_.assign(locks_.size(), 0);
+    lock_restore_pending_.assign(locks_.size(), 0);
     for (Route& a : routes_) {
       a.frozen_ = true;
       a.released_.assign(a.switches_.size(), 0);
@@ -352,6 +392,7 @@ private:
     for (Switch& sw : switches_) sw.sample(now_ms);
     for (SignalMast& m : masts_) m.sample(now_ms);
     for (ElectricLock& l : locks_) l.sample(now_ms);
+    for (SwitchLever& l : switch_levers_) l.sample(now_ms);
     for (MaintainerCall& c : calls_) c.sample(now_ms);  // non-vital: nothing in evaluate() reads it
     for (Route& r : routes_) r.next_proceed_ = r.next_ != nullptr && r.next_->asserted();
   }
@@ -372,7 +413,7 @@ private:
 
   static bool provenStop(const Route& r) { return r.mast_ != nullptr && r.mast_->provenStop(); }
 
-  // A route over a hand switch needs its electric lock proven locked.
+  // A route over a locked switch needs its electric lock proven locked.
   static bool switchProven(const Route::SwitchReq& s) {
     if (!s.sw->provenAt(s.pos)) return false;
     return s.sw->electricLock() == nullptr || s.sw->electricLock()->provenLocked();
@@ -405,6 +446,13 @@ private:
   static std::string switchHazard(const Route::SwitchReq& s) {
     const Switch& sw = *s.sw;
     if (sw.provenAt(s.pos)) return lockHazard(*sw.electricLock());
+    if (sw.ownProvenAt(s.pos))  // it is there itself: one that moves with it is not
+      for (Switch* f : sw.followers())
+        if (!f->ownProvenAt(s.pos)) {
+          Route::SwitchReq with = s;
+          with.sw = f;
+          return switchHazard(with) + ", and switch " + sw.name() + " is proven only together with it";
+        }
     const std::string late =
         sw.timedOut() ? " within " + std::to_string(sw.travelTimeoutMs()) + " ms" : std::string();
     if (sw.reported() == s.pos)  // at the wanted end, but its stored demand is the other end
@@ -598,6 +646,54 @@ private:
         if (!provenStop(r)) sw->addLock(lock::kRoute);
       }
     }
+    // A switch and its followers move together: what locks one locks all.
+    for (Switch& sw : switches_) {
+      uint8_t all = sw.locks();
+      for (const Switch* d : sw.followers()) all |= d->locks();
+      sw.addLock(all);
+      for (Switch* d : sw.followers_) d->addLock(all);
+    }
+
+    // 6. The crew. The field unit drives every switch that has a motor; here
+    //    the demand comes from the crew's lever at the switch, not the office.
+    //
+    //    A lock the crew gave back: where the layout says so, the field unit
+    //    restores its switches to normal, once, as soon as nothing locks them.
+    //    Only on the crew closing it, never at a restart ("never an
+    //    unrequested throw").
+    for (size_t i = 0; i < locks_.size(); ++i) {
+      ElectricLock& l = locks_[i];
+      const bool held = l.heldByCrew();
+      if (held) lock_restore_pending_[i] = 0;
+      else if (lock_was_held_[i] && lock_restores_switch_) lock_restore_pending_[i] = 1;
+      lock_was_held_[i] = held;
+      if (!lock_restore_pending_[i] || !l.healthy() || l.open()) continue;
+      bool done = true;
+      for (Switch* sw : l.switches_) {
+        if (sw->follows() != nullptr || !sw->driven() || sw->demand() == Position::Normal) continue;
+        if (!sw->WLR()) {
+          done = false;
+          continue;
+        }
+        sw->demand(Position::Normal);
+        for (SwitchLever& lever : switch_levers_)
+          if (&lever.switchOf() == sw) lever.markStale();
+      }
+      if (done) lock_restore_pending_[i] = 0;
+    }
+    //    A lever is a demand for a locked switch only while the crew holds its
+    //    lock, for an uncontrolled switch always; and only while nothing locks
+    //    the points (this scan's locks, so drive() never has to drop it). The
+    //    crew's part of a dual switch is not built.
+    for (SwitchLever& lever : switch_levers_) {
+      Switch& sw = lever.switchOf();
+      const Position w = lever.wanted();
+      if ((w != Position::Normal && w != Position::Reverse) || lever.stale() || !sw.WLR()) continue;
+      bool may = false;
+      if (sw.authorization() == Authorization::Locked) may = sw.electricLock() != nullptr && sw.electricLock()->heldByCrew();
+      if (sw.authorization() == Authorization::Uncontrolled) may = true;
+      if (may) sw.demand(w);
+    }
   }
 
   void drive() {
@@ -610,6 +706,7 @@ private:
     }
     for (SignalMast& m : masts_) m.drive();
     for (ElectricLock& l : locks_) l.drive();
+    for (SwitchLever& l : switch_levers_) l.drive();
     for (MaintainerCall& c : calls_) c.drive();
   }
 
@@ -618,7 +715,8 @@ private:
   // The position a switch will be demanded at if this frame is applied.
   Position effective(const ControlTransaction& t, const Switch& sw) const {
     const size_t i = indexOfSwitch(sw);
-    if (sw.kind() == Switch::Kind::Hand) return sw.reported();
+    if (sw.follows() != nullptr) return effective(t, *sw.follows());  // it goes where its switch goes
+    if (!sw.officeControlled()) return sw.reported();  // no frame moves it
     if (t.switches_[i] == ControlTransaction::kNormal) return Position::Normal;
     if (t.switches_[i] == ControlTransaction::kReverse) return Position::Reverse;
     return sw.demand();
@@ -655,7 +753,7 @@ private:
     for (size_t i = 0; i < switches_.size(); ++i) {
       const Switch& sw = switches_[i];
       const Position e = effective(t, sw);
-      if (sw.kind() == Switch::Kind::Power && e != sw.demand() && !sw.WLR())
+      if (sw.officeControlled() && e != sw.demand() && !sw.WLR())
         return no(&why, [&] {
           return "switch " + sw.name() + " to " + positionName(e) + ": it is locked by " + lockedBy(sw);
         });
@@ -757,6 +855,9 @@ private:
   std::vector<std::string> unbound_lamps_;  // ...then these
   std::deque<Switch> switches_;
   std::deque<ElectricLock> locks_;
+  std::deque<SwitchLever> switch_levers_;
+  bool lock_restores_switch_ = false;
+  std::vector<uint8_t> lock_was_held_, lock_restore_pending_;  // per lock (evaluate step 6)
   std::deque<SignalLever> levers_;
   std::deque<SignalMast> masts_;
   std::deque<Route> routes_;
@@ -798,7 +899,7 @@ inline void ControlTransaction::assertFunction(FunctionClass cls, std::string_vi
   switch (cls) {
     case FunctionClass::Switch: {
       int i = Plant::indexOf(p.switches_, appliance);
-      if (i >= 0 && p.switches_[static_cast<size_t>(i)].kind() != Switch::Kind::Power) i = -1;
+      if (i >= 0 && !p.switches_[static_cast<size_t>(i)].officeControlled()) i = -1;
       if (word == Word::Normal) add(switches_, i, kNormal);
       else if (word == Word::Reverse) add(switches_, i, kReverse);
       else malformed_ = true;

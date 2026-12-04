@@ -96,7 +96,7 @@ SCENARIO("5.1 rule 3 a field restart clears every demand and time-locks a lined 
   engine::TrackCircuit& os = cp.addTrackCircuit("1T", r.s1T);
   engine::TrackCircuit& appr = cp.addTrackCircuit("1A", r.s1A);
   engine::TrackCircuit& main = cp.addTrackCircuit("1M", r.s1M);
-  engine::Switch& sw = cp.addPowerSwitch("1", r.t1, &os);
+  engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, r.t1, &os);
   engine::SignalLever& sig2 = cp.addSignalLever("2");
   engine::SignalMast& mast2 = cp.addMast("2R", r.m2R);
   cp.addRoute("MAIN").shows(mast2, SignalIndication::Clear).governedBy(sig2, Direction::Right)

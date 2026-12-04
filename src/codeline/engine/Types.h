@@ -23,6 +23,47 @@ enum class Position : uint8_t {
   Substituted,  // appliance not healthy: fail-safe (NORMAL) (REVERSE)
 };
 
+// The railroad's two questions about a switch (docs/Codeline.md, "Kinds of
+// switches"). Authorization: who may ask for the points to move. Operation:
+// how they move. Whatever has a motor, the field unit drives; the office is
+// only one source of the demand.
+enum class Authorization : uint8_t {
+  Controlled,    // the dispatcher, over the code line
+  Dual,          // the dispatcher; the crew takes over if the code line fails (the fallback is not built)
+  Locked,        // the dispatcher releases an electric lock; the crew then works the points from its lever
+  Uncontrolled,  // the dispatcher has no part: the crew's lever, or by hand
+};
+enum class Operation : uint8_t {
+  Power,
+  Spring,     // returns to NORMAL by itself (the cycle is not built: driven as Power)
+  Automatic,  // returns on a trigger (not built: driven as Power)
+  Variable,   // never returns (driven as Power)
+  Manual,     // thrown by hand, no motor: the field unit only reads it
+};
+// The dispatcher cannot control points that have no motor.
+inline bool valid(Authorization a, Operation o) {
+  return !(o == Operation::Manual && (a == Authorization::Controlled || a == Authorization::Dual));
+}
+inline const char* authorizationName(Authorization a) {
+  switch (a) {
+    case Authorization::Controlled: return "controlled";
+    case Authorization::Dual: return "dual";
+    case Authorization::Locked: return "locked";
+    case Authorization::Uncontrolled: return "uncontrolled";
+  }
+  return "?";
+}
+inline const char* operationName(Operation o) {
+  switch (o) {
+    case Operation::Power: return "power";
+    case Operation::Spring: return "spring";
+    case Operation::Automatic: return "automatic";
+    case Operation::Variable: return "variable";
+    case Operation::Manual: return "manual";
+  }
+  return "?";
+}
+
 // A signal lever's direction. None is a lever at STOP (HSR down).
 enum class Direction : uint8_t { None, Left, Right };
 

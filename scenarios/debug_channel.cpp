@@ -171,7 +171,7 @@ SCENARIO("a signal demand that clears nothing is dropped, and the line names eac
   p.code("CHART 85973c19 829NWS (829RWS) (827WLS) (828WGS) (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)");
   p.run(100);
   CHECK(p.shows("lever 830 LEFT (nothing cleared yet)"));
-  CHECK(p.shows("switch 829 power IN_TRANSIT moving to NORMAL, travel supervision 2 s remaining free"));
+  CHECK(p.shows("switch 829 controlled power IN_TRANSIT moving to NORMAL, travel supervision 2 s remaining free"));
   p.run(2000);
   CHECK(p.said("switch 829 travel supervision started: to NORMAL within 2000 ms"));
   CHECK(p.said("switch 829 reports NORMAL (was IN_TRANSIT)"));
@@ -189,14 +189,14 @@ SCENARIO("a switch that does not settle: travel supervision expires and the drop
   for (const char* lever : {"828", "830"})
     CHECK(p.said(std::string("signal ") + lever + " LEFT demand dropped, nothing cleared: route 830WAB-829N-827N: "
                  "switch 829 is not proven NORMAL (it reports IN_TRANSIT, it did not settle within 2000 ms)"));
-  CHECK(p.shows("switch 829 power IN_TRANSIT did not reach NORMAL free"));
+  CHECK(p.shows("switch 829 controlled power IN_TRANSIT did not reach NORMAL free"));
 }
 
 SCENARIO("the plant snapshot is retained, changes when a route clears, and says what holds the route and its switches") {
   Corporal p;
   CHECK(p.shows(std::string(kRoute) + " Idle"));
-  CHECK(p.shows("switch 829 power REVERSE free"));
-  CHECK(p.shows("switch 827 hand NORMAL locked by lock 827"));
+  CHECK(p.shows("switch 829 controlled power REVERSE free"));
+  CHECK(p.shows("switch 827 locked power NORMAL locked by lock 827"));
   CHECK(p.shows("lock 827 locked"));
   CHECK(p.shows("lever 830 STOP"));
   CHECK(p.shows("mast 830WAB STOP"));
@@ -208,7 +208,7 @@ SCENARIO("the plant snapshot is retained, changes when a route clears, and says 
   p.run(3000);
   CHECK(p.plant() != before);
   CHECK(p.shows(std::string(kRoute) + " Cleared: mast 830WAB demanded APPROACH, shows APPROACH"));
-  CHECK(p.shows("switch 829 power NORMAL locked by route 830WAB-829N-827N (cleared), mast 830WAB not proven at STOP"));
+  CHECK(p.shows("switch 829 controlled power NORMAL locked by route 830WAB-829N-827N (cleared), mast 830WAB not proven at STOP"));
   CHECK(p.shows("lever 830 LEFT"));
   CHECK(p.said(std::string(kRoute) + " Idle -> Cleared: signal 830WAB cleared, route locked"));
   struct Late final : mqtt::IMqttHandler {
@@ -241,14 +241,14 @@ SCENARIO("a cancel under an approaching train: the route's states and the time l
                                      "(mast 830WAB proven at STOP, a train may be approaching)"));
   CHECK(p.plant().find(std::string(kRoute) + " Timing: time locking ") != std::string::npos);
   CHECK(p.plant().find("lever 830 STOP, time locking ") != std::string::npos);
-  CHECK(p.shows("switch 829 power NORMAL locked by route 830WAB-829N-827N (time locking)"));
+  CHECK(p.shows("switch 829 controlled power NORMAL locked by route 830WAB-829N-827N (time locking)"));
   // While it times, a frame that would throw 829 is refused, and says the time locking holds it.
   p.code("CHART 85973c19 (829NWS) 829RWS (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
   CHECK(p.said("control frame vital ignored: switch 829 to REVERSE: it is locked by route 830WAB-829N-827N (time locking)"));
   p.run(3000);
   CHECK(p.said(std::string(kRoute) + " Timing -> Idle: time locking expired, route released"));
   CHECK(p.shows(std::string(kRoute) + " Idle"));
-  CHECK(p.shows("switch 829 power NORMAL free"));
+  CHECK(p.shows("switch 829 controlled power NORMAL free"));
   std::printf("    %zu snapshots published over the cancel and 3 s of time locking (400 ticks)\n", p.snapshots());
   CHECK(p.snapshots() >= 4 && p.snapshots() <= 10);  // the states, and each whole second of the timer
 }
@@ -286,7 +286,7 @@ SCENARIO("the electric lock: release granted, a signal over it refused with the 
   p.code("CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
   p.run(500);
   CHECK(p.said("lock 827 locked -> release granted"));
-  CHECK(p.shows("switch 827 hand NORMAL free"));
+  CHECK(p.shows("switch 827 locked power NORMAL free"));
   p.code(kClear);  // the same frame drops the release (a level), but the lock is not proven locked now
   CHECK(p.said("control frame vital ignored: signal 828 LEFT, route 830WAB-829N-827N: lock 827 is not proven locked (release granted)"));
   p.code("CHART 85973c19 (829NWS) (829RWS) (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
@@ -303,7 +303,7 @@ SCENARIO("the hazard named is the one that fails, not the route's first switch o
   p.code(kClear);
   p.run(100);
   CHECK(p.said("signal 830 LEFT demand dropped, nothing cleared: route 830WAB-829N-827N: "
-               "switch 827D is not proven NORMAL (it reports REVERSE)"));
+               "switch 827D is not proven NORMAL (it reports REVERSE), and switch 827 is proven only together with it"));
   Corporal q;
   q.world("sensor/Corporal:827T1", "SHUNT");  // the route's second circuit
   q.run(500);
@@ -335,7 +335,7 @@ SCENARIO("what locks a switch names a route awaiting proof of STOP and a route a
   p.run(3000);
   p.code(kCancel);  // no train approaching
   p.run(50);        // the mast has not yet shown STOP
-  CHECK(p.shows("switch 829 power NORMAL locked by route 830WAB-829N-827N (awaiting proof of STOP), mast 830WAB not proven at STOP"));
+  CHECK(p.shows("switch 829 controlled power NORMAL locked by route 830WAB-829N-827N (awaiting proof of STOP), mast 830WAB not proven at STOP"));
   CHECK(p.shows("lever 830 STOP, time locking awaits proof of STOP"));
   p.run(1000);
   CHECK(p.said(std::string(kRoute) + " Releasing -> Idle: mast 830WAB proven at STOP and no train approaching, route released"));
@@ -343,8 +343,8 @@ SCENARIO("what locks a switch names a route awaiting proof of STOP and a route a
   p.run(1000);
   p.world("sensor/Corporal:829T1", "SHUNT");
   p.run(1000);
-  CHECK(p.shows("switch 829 power NORMAL locked by detector locking (829T1 not proven clear), route 830WAB-829N-827N (train on the route)"));
-  CHECK(p.shows("switch 827 hand NORMAL locked by lock 827, route 830WAB-829N-827N (train on the route)"));
+  CHECK(p.shows("switch 829 controlled power NORMAL locked by detector locking (829T1 not proven clear), route 830WAB-829N-827N (train on the route)"));
+  CHECK(p.shows("switch 827 locked power NORMAL locked by lock 827, route 830WAB-829N-827N (train on the route)"));
 }
 
 SCENARIO("a switch demand the next scan's locks forbid is dropped, and said with what locks it") {
@@ -354,7 +354,7 @@ SCENARIO("a switch demand the next scan's locks forbid is dropped, and said with
   CHECK(p.said("control frame applied"));  // safe as of the last scan
   p.run(100);
   CHECK(p.said("switch 829 demand NORMAL dropped: locked by detector locking (829T1 not proven clear)"));
-  CHECK(p.shows("switch 829 power REVERSE locked by detector locking (829T1 not proven clear)"));
+  CHECK(p.shows("switch 829 controlled power REVERSE locked by detector locking (829T1 not proven clear)"));
   CHECK(p.commands("turnout/Corporal:829") == 0);
 }
 
@@ -378,7 +378,7 @@ SCENARIO("refusals in words: a lock released in the signal's own frame, two sign
   p.run(500);
   p.world("sensor/Corporal:827T1", "(SHUNT)");
   p.run(3000);
-  CHECK(p.shows("switch 827 hand NORMAL locked by lock 827"));
+  CHECK(p.shows("switch 827 locked power NORMAL locked by lock 827"));
   p.code("CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
   CHECK(p.said("control frame vital ignored: lock 827 release: route 830WAB-829N-827N over switch 827 is Traversing"));
   p.world("sensor/Corporal:829T1", "(SHUNT)");
@@ -447,45 +447,96 @@ SCENARIO("a stop of the host leaves the plant snapshot retained UNAVAILABLE, and
   CHECK(q.plant() == "UNAVAILABLE");
 }
 
-// The crew's side of the lock (StationHost.h), where the layout chose "restore".
-SCENARIO("a lock closed over a reversed switch restores it: the points go normal, the lever is left reversed, and the points follow it again only once it has been put to normal") {
-  Corporal p(1000, {{"turnout/Corporal:829", "REVERSE"}}, "build/Corporal.station", true);
+// The crew's side of the lock: the lever asks, the field unit drives (Plant.h, evaluate step 6).
+SCENARIO("the crew's lever moves nothing until the crew holds the lock; then the field unit drives the switch and its derail together") {
+  Corporal p;
   const char* release = "CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)";
   CHECK(p.lever("turnout/Corporal:827") == "NORMAL");
-  p.world("turnout/Corporal:827", "REVERSE");  // no release: nothing moves
-  p.world("control/Corporal:lock:827", "SW1");
+  p.world("turnout/Corporal:827", "REVERSE");  // no release: the lever moves, the points do not
+  p.run(3000);
+  CHECK(p.lever("turnout/Corporal:827") == "REVERSE" && p.state("control/Corporal:lever:827") == "(SW1) SW2");
+  CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.commands("turnout/Corporal:827") == 0);
+  p.world("turnout/Corporal:827", "NORMAL");
+  p.code(release);
   p.run(500);
-  CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.state("control/Corporal:lock:827") == "(SW1)");
+  CHECK(p.commands("turnout/Corporal:827") == 0);  // released, and not yet opened: still nothing
+  p.world("control/Corporal:lock:827", "SW1");
+  p.run(200);
+  p.world("turnout/Corporal:827", "REVERSE");
+  p.run(300);
+  CHECK(p.state("turnout/Corporal:827") == "(NORMAL) (REVERSE)" && p.state("turnout/Corporal:827D") == "(NORMAL) (REVERSE)");
+  p.run(2000);
+  CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.state("turnout/Corporal:827D") == "(NORMAL) REVERSE");
+  CHECK(p.commands("turnout/Corporal:827") == 1 && p.commands("turnout/Corporal:827D") == 1);
+  CHECK(p.shows("switch 827 locked power REVERSE free"));
+  CHECK(p.shows("switch 827D follows 827 REVERSE free"));
+  p.world("sensor/Corporal:827T1", "SHUNT");  // a car on the switch: the lever asks, the points wait
+  p.run(500);
+  p.world("turnout/Corporal:827", "NORMAL");
+  p.run(3000);
+  CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.commands("turnout/Corporal:827") == 1);
+  p.world("sensor/Corporal:827T1", "(SHUNT)");
+  p.run(3000);
+  CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.state("turnout/Corporal:827D") == "NORMAL (REVERSE)");
+}
+
+SCENARIO("a derail forced away from its switch: the switch is not proven, the hazard names the derail, and the next move of the switch takes it along") {
+  Corporal p;
+  const char* release = "CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)";
+  p.world("turnout/Corporal:827D", "REVERSE");  // no lever of its own: forced by hand
+  p.run(500);
+  CHECK(p.state("turnout/Corporal:827D") == "(NORMAL) REVERSE" && p.state("turnout/Corporal:827") == "NORMAL (REVERSE)");
+  p.code(kClear);
+  p.run(3000);
+  CHECK(p.said("signal 830 LEFT demand dropped, nothing cleared: route 830WAB-829N-827N: switch 827D is not proven NORMAL (it reports "
+               "REVERSE, it did not settle within 2000 ms), and switch 827 is proven only together with it"));
+  p.code(release);
+  p.run(500);
+  p.world("control/Corporal:lock:827", "SW1");
+  p.run(3000);  // the lever stands at NORMAL, where the switch is: nothing is driven back by itself
+  CHECK(p.state("turnout/Corporal:827D") == "(NORMAL) REVERSE" && p.commands("turnout/Corporal:827D") == 0);
+  p.world("turnout/Corporal:827", "REVERSE");
+  p.run(3000);
+  p.world("turnout/Corporal:827", "NORMAL");
+  p.run(3000);
+  CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.state("turnout/Corporal:827D") == "NORMAL (REVERSE)");
+}
+
+// Where the layout chose "restore".
+SCENARIO("a lock closed over a reversed switch: the field unit restores it, the lever is left reversed, and the points follow it again only once it has been put to normal") {
+  Corporal p(1000, {{"turnout/Corporal:829", "REVERSE"}}, "build/Corporal.station", true);
+  const char* release = "CHART 85973c19 (829NWS) (829RWS) 827WLS (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)";
+  p.world("control/Corporal:lock:827", "SW1");  // no release: it does not open
+  p.run(500);
+  CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
   p.code(release);
   p.run(500);
   p.world("control/Corporal:lock:827", "SW1");
   p.run(200);
   p.world("turnout/Corporal:827", "REVERSE");
-  p.run(500);
+  p.run(2500);
   CHECK(p.state("control/Corporal:lock:827") == "SW1");
   CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.lever("turnout/Corporal:827") == "REVERSE");
   p.world("control/Corporal:lock:827", "(SW1)");  // closed over the reversed switch
-  p.run(500);
+  p.run(2500);
   CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
   CHECK(p.state("turnout/Corporal:827") == "NORMAL (REVERSE)" && p.lever("turnout/Corporal:827") == "REVERSE");
-  CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
+  CHECK(p.state("turnout/Corporal:827D") == "NORMAL (REVERSE)");
   p.world("control/Corporal:lock:827", "SW1");  // the release was taken back: it does not open
   p.run(200);
   CHECK(p.state("control/Corporal:lock:827") == "(SW1)");
   p.code("CHART 85973c19 (829NWS) (829RWS) (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
   p.run(1500);
-  p.code(release);  // the lever restored, then a new release
+  p.code(release);  // the office's lever restored, then a new release
   p.run(500);
   p.world("control/Corporal:lock:827", "SW1");
-  p.run(200);
-  p.world("turnout/Corporal:827", "REVERSE");  // the lever is already there: the points stay
-  p.run(500);
+  p.run(2500);  // the crew's lever still stands reversed: it says nothing, the points stay
   CHECK(p.state("control/Corporal:lock:827") == "SW1" && p.state("turnout/Corporal:827") == "NORMAL (REVERSE)");
   p.world("turnout/Corporal:827", "NORMAL");  // back in correspondence
   p.run(200);
   CHECK(p.lever("turnout/Corporal:827") == "NORMAL");
   p.world("turnout/Corporal:827", "REVERSE");
-  p.run(500);
+  p.run(2500);
   CHECK(p.state("turnout/Corporal:827") == "(NORMAL) REVERSE" && p.lever("turnout/Corporal:827") == "REVERSE");
 }
 
@@ -496,7 +547,7 @@ SCENARIO("a lock that refuses to close over a reversed switch (the default) leav
   p.world("control/Corporal:lock:827", "SW1");
   p.run(200);
   p.world("turnout/Corporal:827", "REVERSE");
-  p.run(500);
+  p.run(2500);
   p.world("control/Corporal:lock:827", "(SW1)");
   p.run(500);
   CHECK(p.state("control/Corporal:lock:827") == "SW1");

@@ -171,9 +171,11 @@ SCENARIO("ruling 2a the code line goes down after a release: the release stays a
   CHECK(p.lock827.releaseLit());
   CHECK(p.lock827.commands() == lamps);  // nothing in the field touched the release
   CHECK(p.lock827.open(true));            // the crew uses the lock
-  p.t827.handThrow(TurnoutState::Reverse);
-  p.run(1000);
-  p.t827.handThrow(TurnoutState::Normal);
+  p.lever827.throwTo(TurnoutState::Reverse);  // the field unit drives 827 with no frame from the office
+  p.run(2000);
+  CHECK(p.sw827.provenAt(engine::Position::Reverse));
+  p.lever827.throwTo(TurnoutState::Normal);
+  p.run(2000);
   p.lock827.open(false);  // closing it takes the release back, with no frame from the office
   p.run(2000);
   CHECK(!p.lock827.releaseLit());
@@ -245,7 +247,7 @@ struct LockBench {
     cp.reset();
     cp = std::make_unique<engine::Plant>("BENCH");
     engine::TrackCircuit& T = cp->addTrackCircuit("T", sT);
-    engine::Switch& H = cp->addHandSwitch("H", tH, &T);
+    engine::Switch& H = cp->addSwitch("H", engine::Authorization::Locked, engine::Operation::Manual, tH, &T);
     el = &cp->addElectricLock("L", lock, {&H});
     engine::SignalLever& lever = cp->addSignalLever("2");
     engine::SignalMast& mast = cp->addMast("2R", m);

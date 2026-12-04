@@ -54,8 +54,10 @@ def station_topics() -> tuple[dict[str, str], list[str]]:
             channels[f[1]] = f[2]
         elif f[0] in ("circuit", "lock", "mast"):
             states.append(f"{f[2]}/{f[3]}")
-        elif f[0] == "switch":
-            states.append(f"{f[3]}/{f[4]}")
+        elif f[0] == "switch":        # switch <name> <authorization> <operation> <role> <id>
+            states.append(f"{f[4]}/{f[5]}")
+        elif f[0] in ("follower", "switchlever"):
+            states.append(f"{f[2]}/{f[3]}")
         elif f[0] == "call" and len(f) == 4:    # a maintainer call bound to a lamp
             states.append(f"{f[2]}/{f[3]}")
     return channels, [f"{channels['appliances']}/{s}/state" for s in states]

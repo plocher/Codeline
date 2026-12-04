@@ -137,7 +137,7 @@ SCENARIO("review 2 a section seen occupied is not released while its circuit is 
   engine::Plant cp("P");
   engine::TrackCircuit& os = cp.addTrackCircuit("1T", s1T);
   engine::TrackCircuit& m = cp.addTrackCircuit("1M", s1M);
-  engine::Switch& sw = cp.addPowerSwitch("1", t1, &os);
+  engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t1, &os);
   engine::SignalLever& l2 = cp.addSignalLever("2");
   engine::SignalMast& mast = cp.addMast("2R", m2);
   cp.addRoute("MAIN").shows(mast, SignalIndication::Clear).governedBy(l2, Direction::Right)
@@ -325,7 +325,7 @@ SCENARIO("review 5 a transaction built against another configuration is malforme
   StandInTurnout t;
   engine::Plant cp("CP");
   engine::TrackCircuit& tc = cp.addTrackCircuit("1T", os);
-  cp.addPowerSwitch("1", t, &tc);
+  cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t, &tc);
   cp.addMaintainerCall("1MC");
   engine::ControlTransaction c = cp.newControls();  // one call
   c.assertFunction(FunctionClass::MaintainerCall, "1MC", Word::Call);
@@ -405,7 +405,7 @@ SCENARIO("review 9 two opposing signals in one frame are unsafe, whatever the de
     engine::TrackCircuit& T = cp.addTrackCircuit("1T", sT);
     engine::TrackCircuit& E = cp.addTrackCircuit("E", sE);
     engine::TrackCircuit& W = cp.addTrackCircuit("W", sW);
-    engine::Switch& sw = cp.addPowerSwitch("1", t1, &T);
+    engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t1, &T);
     engine::SignalLever& l2 = cp.addSignalLever("2");
     engine::SignalLever& l4 = cp.addSignalLever("4");
     engine::SignalMast& m2 = cp.addMast("2R", mE);

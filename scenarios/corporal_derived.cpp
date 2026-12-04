@@ -52,7 +52,8 @@ std::set<std::string> facts(engine::Plant& p, const Names& n) {
       out.insert("switch " + s + " (missing)");
       continue;
     }
-    out.insert("switch " + s + (sw->kind() == engine::Switch::Kind::Power ? " power" : " hand") +
+    out.insert("switch " + s + " " + engine::authorizationName(sw->authorization()) + " " + engine::operationName(sw->operation()) +
+               (sw->follows() ? " follows " + sw->follows()->name() : std::string()) +
                " os=" + nameOrDash(sw->osCircuit()) + " lock=" + (sw->electricLock() ? sw->electricLock()->name() : "-"));
   }
   for (const auto& l : n.locks) {

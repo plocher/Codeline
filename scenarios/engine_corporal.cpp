@@ -245,7 +245,7 @@ SCENARIO("Corporal: opposing 828EA cannot clear against 830WAB") {
   CHECK(p.m830WAB.state().indication == SignalIndication::Approach);
 }
 
-SCENARIO("Corporal lock 827: release, request lamp, hand throw, and re-lock") {
+SCENARIO("Corporal lock 827: release, request lamp, the crew's lever drives 827 and 827D, and re-lock") {
   CorporalPlant p;
   bootAndSettle(p);
   p.lock827.pressRequest(true);  // the crew asks
@@ -257,10 +257,12 @@ SCENARIO("Corporal lock 827: release, request lamp, hand throw, and re-lock") {
   CHECK(p.lock827.releaseLit());
   CHECK(p.cp.indications().is(FunctionClass::Lock, "827", Word::Released));
   p.lock827.pressRequest(false);
-  CHECK(p.lock827.open(true));  // the crew opens the lock and lines the siding
-  p.t827D.handThrow(TurnoutState::Reverse);
-  p.t827.handThrow(TurnoutState::Reverse);
-  p.run(300);
+  CHECK(p.lock827.open(true));  // the crew opens the lock and lines the siding from the lever for 827
+  p.lever827.throwTo(TurnoutState::Reverse);
+  p.run(2000);  // the field unit drives the switch and its derail
+  CHECK(p.t827.state() == TurnoutState::Reverse && p.t827D.state() == TurnoutState::Reverse);
+  CHECK(p.t827.commands() == 1 && p.t827D.commands() == 1);
+  CHECK(p.sw827.provenAt(Position::Reverse) && p.lever827.reverseLit() && !p.lever827.normalLit());
   const char* releasedAnd830 = "829NWS (829RWS) 827WLS 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)";
   // 830W does not line over 827 reverse: the frame is safe, the signal
   // demand is unfulfilled and dropped.
@@ -270,9 +272,9 @@ SCENARIO("Corporal lock 827: release, request lamp, hand throw, and re-lock") {
   CHECK(p.m830WAB.state().indication == SignalIndication::Stop);
   CHECK(p.sig830.active() == engine::Direction::None);
   // Back to normal, lock still open: 830W lines over a released lock -> unsafe.
-  p.t827.handThrow(TurnoutState::Normal);
-  p.t827D.handThrow(TurnoutState::Normal);
-  p.run(300);
+  p.lever827.throwTo(TurnoutState::Normal);
+  p.run(2000);
+  CHECK(p.sw827.provenAt(Position::Normal) && p.sw827D.provenAt(Position::Normal) && p.lever827.normalLit());
   CHECK(send(p, releasedAnd830) == ControlResult::VitalIgnored);
   p.lock827.open(false);  // closed: the field takes the release back, not yet proven withdrawn
   p.run(300);
@@ -333,8 +335,9 @@ SCENARIO("Corporal lock 827: an unhealthy lock or a derail off the rail keeps 83
   p.run(1200);
   CHECK(!p.cp.indications().is(FunctionClass::Lock, "827", Word::Released));
 
-  p.t827D.handThrow(TurnoutState::Reverse);  // derail lifted (non-derailing)
+  p.t827D.handThrow(TurnoutState::Reverse);  // derail forced off its switch (non-derailing)
   p.step();
+  CHECK(!p.sw827.provenAt(Position::Normal));  // 827 is proven only together with its derail
   CHECK(send(p, kClearFrame) == ControlResult::Applied);  // nothing unsafe: no 830 route lines
   p.run(3000);
   CHECK(p.m830WAB.state().indication == SignalIndication::Stop);

@@ -36,7 +36,7 @@ struct SpikeRig {
   engine::TrackCircuit& main = cp.addTrackCircuit("1M", s1M);
   engine::TrackCircuit& side = cp.addTrackCircuit("1S", s1S);
   engine::TrackCircuit& west = cp.addTrackCircuit("1W", s1W);
-  engine::Switch& sw = cp.addPowerSwitch("1", t1, &os);
+  engine::Switch& sw = cp.addSwitch("1", engine::Authorization::Controlled, engine::Operation::Power, t1, &os);
   engine::SignalLever& sig2 = cp.addSignalLever("2");
   engine::SignalLever& sig4 = cp.addSignalLever("4");
   engine::SignalMast& mast2 = cp.addMast("2R", m2R);

@@ -157,8 +157,12 @@ public:
       out += "\n";
     }
     for (const engine::Switch& sw : plant_.switches()) {
-      const bool power = sw.kind() == engine::Switch::Kind::Power;
-      out += "switch " + sw.name() + (power ? " power " : " hand ") + positionName(sw.reported());
+      const bool power = sw.driven();
+      out += "switch " + sw.name() + " " +
+             (sw.follows() != nullptr ? "follows " + sw.follows()->name()
+                                      : std::string(engine::authorizationName(sw.authorization())) + " " +
+                                            engine::operationName(sw.operation())) +
+             " " + positionName(sw.reported());
       if (!sw.healthy()) out += std::string(" (") + healthName(sw.applianceHealth()) + ")";
       if (sw.settling())
         out += std::string(" moving to ") + positionName(sw.demand()) + ", travel supervision " +
