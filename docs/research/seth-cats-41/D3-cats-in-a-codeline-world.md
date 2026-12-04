@@ -424,13 +424,41 @@ For us, settled in discussion on 2026-12-04 (details in `D4-cats-logic-inventory
 - Ownership of an appliance is logical. A sensor may have many readers; a commanded
   appliance has exactly one commander (owner confirmed).
 
+For us, answered by the owner on 2026-12-04:
+
+1. **Protection and authority are separate, and the docs should say so.** Protection is
+   the vital logic in the field unit. Authority is the dispatcher's permission. They work
+   together: the dispatcher cannot override protection, and protection alone conveys no
+   authority.
+2. **An interlocking is one or more control points treated as a unit.** On a US&S CTC
+   machine it was one control point per switch, because of the technology. With an
+   unconstrained digital code line and microprocessor field units those limits are gone,
+   and the question becomes one of maintainer or control jurisdiction. CATS in effect
+   treats Seth's whole layout as one CTC interlocking.
+3. **"Which control point commands a spur switch" was the wrong question.** The question
+   is which field unit controls it. A switch with signals protecting it is itself a
+   control point. And since this layout is C/MRI based, nothing prevents all of it running
+   in one process, as one field unit talking directly to the C/MRI host. (The related
+   blind spot is plocher/Codeline issue 5.)
+4. **The first slice falls out of the above.** My reading: the unit of import is the whole
+   layout as one interlocking under one field unit, so a slice is cut by depth (track,
+   then switches, then signals, then bindings) and not by control point.
+
 For us, still open:
-- Should Codeline's docs separate protection from authority, as the owner's note in D-1
-  proposes?
-- What is an interlocking on a layout that names only control points?
-- Which control point commands a spur switch that stands between two control points?
-- Is the first slice track-only (no bindings, no office), or one control point end to end?
-- Does the importer imitate the KiCad vocabulary first and generalise later, or the reverse?
+
+5. Does the importer imitate the KiCad vocabulary first and generalise later, or the
+   reverse? The owner asked for my thoughts:
+   - Imitate where the vocabulary describes the railroad: track pieces, joints, links,
+     the pins `C`, `N`, `R`, `approach` and `governed`, masts with `signal`, `heads` and
+     `facing`. That inherits the derivation and its diagnostics at once, and each misfit
+     it reports is evidence of where the model is KiCad-shaped.
+   - Do not imitate where the vocabulary describes KiCad: UUIDs as ids (use grid
+     positions), `provenance.sourceType`, glyph geometry.
+   - Write `Authorization` and `Operation` directly, not the retiring `Style`, once the
+     file accepts them.
+   - Leave the new concepts (named blocks for authority, a switch with no OS of its own)
+     out of the file until Codeline defines them. Report them beside the file meanwhile.
+   - So: imitate first, keep a list of misfits, generalise only where a misfit is real.
 
 ## 9. A first sketch of the importer, for discussion
 
