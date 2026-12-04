@@ -108,6 +108,9 @@ struct RouteSpec {
 // I2C address, or a processor pin for IC `GPIO`).
 struct ChipSpec {
   std::string processor, address, ic;
+  // A PCA9685 board: `servo` (a servo driver) or `led` (an LED PWM driver);
+  // empty where nothing says. Same IC, another output stage and frequency.
+  std::string flavor;
 };
 
 // What stands below one appliance: the name of its driver and the pins it is
@@ -398,8 +401,10 @@ inline bool parseStation(std::string_view text, StationSpec& out, std::string& e
       s.calls.push_back(cs);
     } else if (kw == "chip") {
       ChipSpec cs;
-      if (l.positional() != 4 || !l.at(1, cs.processor) || !l.at(2, cs.address) || !l.at(3, cs.ic))
-        return fail(error, number, "chip <processor> <address> <ic>");
+      const size_t n = l.positional();
+      if ((n != 4 && n != 5) || !l.at(1, cs.processor) || !l.at(2, cs.address) || !l.at(3, cs.ic) ||
+          (n == 5 && (!l.at(4, cs.flavor) || (cs.flavor != "servo" && cs.flavor != "led"))))
+        return fail(error, number, "chip <processor> <address> <ic> [servo|led]");
       s.chips.push_back(cs);
     } else if (kw == "appliance") {
       ApplianceSpec as;

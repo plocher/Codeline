@@ -184,7 +184,7 @@ namespace {
 const char* kServo = "Corporal/0x50/A1";
 // 829 worked by a servo on a servo board, its point contacts where they were.
 void onServo(Corporal& p) {
-  p.spec.chips.push_back({"Corporal", "0x50", "PCA9685"});
+  p.spec.chips.push_back({"Corporal", "0x50", "PCA9685", "servo"});
   p.decl("Corporal:829").driver = "servo";
   p.decl("Corporal:829").pins[0].second = kServo;
   p.config.time_locking_ms = 3000;
@@ -237,6 +237,20 @@ SCENARIO("refused: a servo with no channel, and a servo's channel on a chip that
   CHECK(q.refused("the servo driver needs its servo's channel (M)"));
 }
 
+SCENARIO("refused: a servo on a PCA9685 of the LED driver flavor, or of no declared flavor (same IC, another board)") {
+  Corporal p;
+  onServo(p);
+  p.spec.chips.back().flavor = "led";
+  CHECK(p.refused("is on a PCA9685 that is an LED driver, not a servo driver"));
+  Corporal q;
+  onServo(q);
+  q.spec.chips.back().flavor.clear();
+  CHECK(q.refused("is on a PCA9685 that is not declared a servo driver"));
+  Corporal r;
+  r.spec.chips.push_back({"Corporal", "0x51", "MCP23017", "servo"});
+  CHECK(r.refused("a MCP23017 has no flavor"));
+}
+
 // ---- what the factory refuses, before anything starts ----
 
 SCENARIO("refused: a driver name that is not known for the kind of appliance") {
@@ -256,11 +270,11 @@ SCENARIO("refused: a pin on a chip that is not declared, a pin the chip does not
   q.decl("Corporal:829").pins[0].second = "Corporal/0x21/B9";
   CHECK(q.refused("a MCP23017 has no pin B9"));
   Corporal r;
-  r.spec.chips.push_back({"Corporal", "0x50", "PCA9685"});
+  r.spec.chips.push_back({"Corporal", "0x50", "PCA9685", ""});
   r.decl("Corporal:829").pins[0].second = "Corporal/0x50/A1";
   CHECK(r.refused("is on a PCA9685, which gives no bits"));
   Corporal s;
-  s.spec.chips.push_back({"Corporal", "0x60", "TLC5947"});
+  s.spec.chips.push_back({"Corporal", "0x60", "TLC5947", ""});
   CHECK(s.refused("TLC5947 is not an IC this host knows"));
   Corporal u;
   u.spec.chips.push_back(u.spec.chips.front());

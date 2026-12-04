@@ -22,7 +22,8 @@
 // What is refused, before anything starts, is only what can be seen on paper:
 //   - a driver name that is not known for this kind of appliance
 //   - a pin on a chip that is not declared; a bit on a chip that gives none
-//     (a servo board); a servo on a chip that positions none
+//     (a servo board); a servo on a chip that positions none, or on a
+//     PCA9685 that is not declared of the servo driver flavor
 //   - a pin the chip does not have
 //   - a pin that another appliance, or the same one, already claims
 //   - a pin key the driver does not know
@@ -78,10 +79,13 @@ public:
     const std::string name = c.processor + "/" + c.address;
     if (find(name) != nullptr) return error = "chip " + name + " is declared twice", false;
     if (bitsOf(c.ic) < 0) return error = "chip " + name + ": " + c.ic + " is not an IC this host knows", false;
+    if (!c.flavor.empty() && c.ic != "PCA9685")
+      return error = "chip " + name + ": a " + c.ic + " has no flavor (" + c.flavor + ")", false;
     chips_.push_back(std::make_unique<Chip>());  // in place: a bank's handles point into it
     chips_.back()->name = name;
     chips_.back()->ic = c.ic;
     chips_.back()->bits = bitsOf(c.ic);
+    chips_.back()->flavor = c.flavor;
     return true;
   }
 
@@ -135,7 +139,7 @@ public:
 
 private:
   struct Chip {
-    std::string name, ic;
+    std::string name, ic, flavor;
     int bits = 0;
     io::BitBank bank;
     SimulatedServoBoard servos;  // a servo board's channels (a chip that gives no bits)
@@ -159,6 +163,11 @@ private:
       return error = who + ": " + ref + " is on a " + chip->ic + ", which gives no bits", false;
     if (servo && chip->bits != 0)
       return error = who + ": " + ref + " is on a " + chip->ic + ", which positions no servo", false;
+    // The same IC is on servo driver boards and on LED PWM boards. The model
+    // is where this is checked; here it is the last backup.
+    if (servo && chip->flavor != "servo")
+      return error = who + ": " + ref + " is on a " + chip->ic + " that is " +
+                     (chip->flavor.empty() ? "not declared a servo driver" : "an LED driver, not a servo driver"), false;
     const int i = indexOf(*chip, pin);
     if (i < 0) return error = who + ": a " + chip->ic + " has no pin " + pin + " (" + ref + ")", false;
     std::string& owner = chip->claimed[static_cast<size_t>(i)];

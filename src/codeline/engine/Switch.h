@@ -33,6 +33,10 @@
 // next demand. Repeating forever would cook a solenoid and mend nothing. The
 // rule is the same for every driven switch, leader, follower or alone. A
 // repeat is sent only while nothing locks the points.
+//
+// Not built (docs/Roadmap.md, open question 8): the count starts again each
+// time the points arrive, so a switch that stutters, and seats only on a
+// repeat, is never reported. That is a maintenance problem to surface.
 #pragma once
 
 #include <cstdint>

@@ -41,7 +41,7 @@ Record grammar (one record per line, fields separated by spaces, `#` starts a co
     call <name>                         a maintainer call with no lamp in the project file
     contact <name> <role> <id>          a field contact shown to the office as a lamp
     lamp <name>                         a chart lamp with no source in the project file: dark
-    chip <processor> <address> <ic>     an I/O chip of a processor (address: I2C, or a processor pin)
+    chip <processor> <address> <ic> [<flavor>]     an I/O chip of a processor (address: I2C, or a processor pin)
     appliance <role> <id> driver=<name> pins=<KEY:processor/chip/pin,...|-> nv=<path:value,...|->
                                         what stands below an appliance: its driver and its pins.
                                         An appliance with no such record has its simulated driver.
@@ -194,6 +194,12 @@ STOPGAPS = {
         "A servo's ramp is its appliance's setting, and the project file gives none. The factory "
         "value (25 % per second) takes 2 s between the default ends, which is the whole travel "
         "timeout; 50 % per second takes 1 s."),
+    "chip.flavor": (
+        "from the bindings",
+        "A PCA9685 board is of the servo driver flavor or of the LED PWM flavor (same IC, another "
+        "output stage and frequency). The project file states only the IC. Until it states the "
+        "flavor, a board with a switch motor (M) bound is `servo`, one with anything else bound is "
+        "`led`, and one with both is a problem. This is a backup: the check belongs in the model."),
     "lever.nv": (
         "lever.inputs:2,lever.outputs:2",
         "The crew's switch lever as a CONTROL: SW1 the lever at NORMAL (NWS), SW2 at REVERSE (RWS), "
@@ -287,6 +293,7 @@ class Station:
         self.problems: list[str] = []
         self.dropped: list[str] = []
         self.undriven: dict[str, str] = {}
+        self.chip_uses: dict[str, dict[str, str]] = {}   # a PCA9685: flavor -> one device that says so
         self.unused: list[str] = []
 
     # -- what the interlocking has
@@ -373,6 +380,14 @@ class Station:
                 if ref in claimed:
                     self.problems.append(f"{who}: {ref} is already bound to {claimed[ref]}")
                 claimed.setdefault(ref, who)
+                if ic in SERVO_ICS:
+                    servo = g.get("Appliance") == "switch" and key == "M"
+                    self.chip_uses.setdefault(f"{proc}/{chip}", {})["servo" if servo else "led"] = who
+        # A PCA9685 board is built to drive servos or to drive LEDs, never both.
+        for chip, uses in sorted(self.chip_uses.items()):
+            if len(uses) > 1:
+                self.problems.append(f"chip {chip}: a PCA9685 drives servos or LEDs, not both: {uses['servo']} is a "
+                                     f"servo, and {uses['led']} is not")
 
     def taxonomy(self, sw: str) -> tuple[str, str] | None:
         """(authorization, operation) of a switch; None for a Style the table lacks. A derail that
@@ -723,7 +738,10 @@ class Station:
                     processors.append(chip.split("/")[0])
         for proc in processors:
             for address, chip in sorted(self.processors[proc].get("drivers", {}).items()):
-                out.append(f"chip {proc} {address} {chip.get('given', {}).get('IC')}")
+                # STOPGAP chip.flavor: the flavor of a PCA9685 board, from what is bound to it.
+                uses = self.chip_uses.get(f"{proc}/{address}", {})
+                flavor = f" {next(iter(uses))}" if len(uses) == 1 else ""
+                out.append(f"chip {proc} {address} {chip.get('given', {}).get('IC')}{flavor}")
         out += declarations
         out += levers_of
         lock_fns = sorted({f["appliance"] for f in controls if f["class"] == "lock"})

@@ -110,8 +110,20 @@ def lines_of(change) -> list[str]:
 
 servo = lines_of(servo_motor)
 check(any(l.startswith("appliance turnout Corporal:829 driver=servo pins=M:Corporal/0x50/A1,") and
-          "position.speed:5000" in l for l in servo) and "chip Corporal 0x50 PCA9685" in servo,
+          "position.speed:5000" in l for l in servo) and "chip Corporal 0x50 PCA9685 servo" in servo,
       "a switch whose motor is a channel of a servo board is declared on the servo driver, with its board")
+
+
+
+def servo_and_lamp(m: dict) -> None:
+    servo_motor(m)
+    lamp = next(d for d in m["interlockings"]["Corporal"]["devices"] if d.get("given", {}).get("Appliance") == "lamp")
+    key = next(iter(lamp["relations"]["bindings"]))
+    lamp["relations"]["bindings"][key] = "Corporal/0x50/A2"
+
+
+check(says(problems_of(servo_and_lamp), "a PCA9685 drives servos or LEDs, not both"),
+      "a PCA9685 with a servo and an LED bound is a problem: a board is of one flavor")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)
