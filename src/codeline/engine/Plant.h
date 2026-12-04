@@ -83,17 +83,17 @@ public:
     return switches_.emplace_back(name, authorization, operation, turnout, clock_, os);
   }
 
-  // A derail, or the other end of a crossover, that follows `master`: its own
+  // A derail, or the other end of a crossover, that follows `leader`: its own
   // turnout, asked for whatever its switch is asked for, and proven together
   // with it. Add it after its switch.
-  Switch& addFollower(std::string_view name, Switch& master, ITurnout& turnout, TrackCircuit* os = nullptr) {
-    const bool bad = master.follows() != nullptr || find(switches_, master.name()) != &master;
+  Switch& addFollower(std::string_view name, Switch& leader, ITurnout& turnout, TrackCircuit* os = nullptr) {
+    const bool bad = leader.follows() != nullptr || find(switches_, leader.name()) != &leader;
     if (bad) refused_ = true;
     if (refuse() || bad)
-      return refused_switches_.emplace_back(name, master.authorization(), master.operation(), turnout, clock_, os, false);
-    Switch& d = switches_.emplace_back(name, master.authorization(), master.operation(), turnout, clock_, os);
-    d.follows_ = &master;
-    master.followers_.push_back(&d);
+      return refused_switches_.emplace_back(name, leader.authorization(), leader.operation(), turnout, clock_, os, false);
+    Switch& d = switches_.emplace_back(name, leader.authorization(), leader.operation(), turnout, clock_, os);
+    d.follows_ = &leader;
+    leader.followers_.push_back(&d);
     return d;
   }
 
@@ -707,6 +707,12 @@ private:
         note([&sw] {
           return "switch " + sw.name() + " is not at its demand " + positionName(sw.demand()) + " (it reports " +
                  positionName(sw.reported()) + "): commanded again";
+        });
+      if (sw.gaveUpNow())
+        note([&sw] {
+          return "switch " + sw.name() + " is still not at its demand " + positionName(sw.demand()) + " (it reports " +
+                 positionName(sw.reported()) + ") after " + std::to_string(Switch::kRepeats) +
+                 " repeated commands: given up until the next demand; it needs a maintainer";
         });
     }
     for (SignalMast& m : masts_) m.drive();

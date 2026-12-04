@@ -527,10 +527,10 @@ private:
         plant_.addSwitch(s.name, s.authorization, s.operation, t, os).setTravelTimeoutMs(s.travel_timeout_ms);
         continue;
       }
-      engine::Switch* master = plant_.findSwitch(s.follows);
-      if (master == nullptr || master->follows() != nullptr)
+      engine::Switch* leader = plant_.findSwitch(s.follows);
+      if (leader == nullptr || leader->follows() != nullptr)
         return error = "follower " + s.name + ": " + s.follows + " is no switch declared before it", false;
-      plant_.addFollower(s.name, *master, t, os).setTravelTimeoutMs(s.travel_timeout_ms);
+      plant_.addFollower(s.name, *leader, t, os).setTravelTimeoutMs(s.travel_timeout_ms);
     }
     for (const SwitchLeverSpec& l : spec_.switch_levers) {
       engine::Switch* sw = plant_.findSwitch(l.sw);

@@ -57,9 +57,10 @@ Plant rules (what this tool derives, and how):
 - Signal levers: the signal functions of the chart. Masts: the CONTROLLED masts of the
   interlocking; each mast belongs to the lever named by its given.signal; its head count
   (given.heads) is stored as the appliance's mast.heads (`nv=` is NV for the simulated core).
-- Switches: every switch and derail of the interlocking, whether or not a signal protects a
-  route over it (track reaches Corporal's switch 1 through 827 reverse and its derail, past the
-  last signal). Each states who may ask for its points
+- Switches: every switch and derail that carries this CP name. Everything associated with the
+  field unit's processor is its plant, inside or outside the interlocking limits, and whether
+  or not a signal protects a route over it (Corporal's switch 1 lies past the last signal,
+  beyond 827 reverse and its derail). Each states who may ask for its points
   (authorization: controlled, dual, locked, uncontrolled) and how they move (operation: power,
   spring, automatic, variable, manual), read from given.Style until the drawings carry the two
   properties themselves (STOPGAP switch.taxonomy). The field unit drives every switch that has
@@ -68,8 +69,9 @@ Plant rules (what this tool derives, and how):
 - Gangs: the name says it. A switch named XXX[A-Z] is ganged with switch XXX of the same
   interlocking (815A with 815, the derail 827D with 827): the field unit drives each machine
   from the one demand made of XXX, and XXX is proven only when every member agrees. A member
-  is written as a `follower` of XXX. A lettered name with no switch XXX, a member with switch
-  controls of its own, and a derail whose relations.switch names another switch are problems.
+  is written as a `follower` of its leader XXX. A follower with switch controls of its
+  own is a problem. A switch or derail whose name is in no gang (no switch XXX) is a switch of
+  its own: it needs its own controls, in the chart or as a crew lever.
 - Crew levers: a switch the crew works (locked, or uncontrolled with a motor) has the one lever
   device of Style `switch` that serves it (contacts NWS, RWS; lamps NWK, RWK), a CONTROL with id
   <interlocking>:lever:<name> (STOPGAP id.lever). A locked switch with no such lever is a
@@ -368,15 +370,24 @@ class Station:
                 claimed.setdefault(ref, who)
 
     def taxonomy(self, sw: str) -> tuple[str, str] | None:
-        """(authorization, operation) of a switch; None for a derail or a Style the table lacks."""
+        """(authorization, operation) of a switch; None for a Style the table lacks. A derail that
+        leads its own name (it is in no gang) is a switch like any other: the dispatcher works it
+        if the chart has switch controls for it, otherwise its crew does."""
         style = self.apps[sw].get("given", {}).get("Style", "")
+        words = [w.strip() for w in style.split(",")]
+        if "derail" in words:
+            return ("controlled" if sw in self.commanded else "uncontrolled",
+                    "power" if "powered" in words else "manual")
         words = stopgap("switch.taxonomy").get(style)
         return tuple(words.split()) if words else None
 
     def follows(self, sw: str) -> str | None:
-        """The switch XXX that a switch named XXX[A-Z] is ganged with; None for any other name."""
+        """The leader XXX of the gang a switch named XXX[A-Z] is in; None where the interlocking
+        has no switch XXX (the name is then its own, and so is the switch)."""
         m = re.fullmatch(r"(\d+)[A-Z]", sw)
-        return m.group(1) if m else None
+        if m and self.apps.get(m.group(1), {}).get("given", {}).get("Appliance") == "switch":
+            return m.group(1)
+        return None
 
     def crew_lever(self, sw: str) -> str | None:
         """The id of the crew's lever for a switch, when exactly one lever device serves it."""
@@ -633,8 +644,9 @@ class Station:
         for sw in commanded:
             if sw not in switches:
                 switches.append(sw)
-        # Every switch of the interlocking is in the plant, whether or not a signal protects a
-        # route over it: track reaches it, and the field unit drives or reads it all the same.
+        # Everything associated with the field unit's processor is its plant, inside or outside
+        # the interlocking limits: every switch that carries this CP name, whether or not a
+        # signal protects a route over it.
         for sw in sorted(self.apps, key=codeline_chart._natural):
             if self.apps[sw].get("given", {}).get("Appliance") == "switch" and sw not in switches:
                 switches.append(sw)
@@ -665,19 +677,14 @@ class Station:
         for sw in switches:
             os = self.switch_circuit(self.apps[sw]) or "-"
             tail = f"os={os} travel_timeout_ms={stopgap('travel_timeout_ms')}"
-            master = self.follows(sw)
-            if master:
-                if master not in switches:
-                    self.problems.append(f"switch {sw}: its name gangs it with {master}, which is no switch of "
+            leader = self.follows(sw)
+            if leader:
+                if leader not in switches:
+                    self.problems.append(f"switch {sw}: its name gangs it with {leader}, which is no switch of "
                                          f"{self.ix_name}")
-                a = self.apps[sw]
-                drawn = _local(self.ix_name, a.get("relations", {}).get("switch"))
-                if "derail" in a.get("given", {}).get("Style", "") and drawn != master:
-                    self.problems.append(f"derail {sw}: its name gangs it with {master}, and the drawing says it "
-                                         f"is the derail of {drawn}")
                 if sw in commanded:
-                    self.problems.append(f"follower {sw}: it follows {master} and has switch controls of its own")
-                out.append(f"follower {sw} {roles['switch']} {wire(sw)} follows={master} {tail}")
+                    self.problems.append(f"follower {sw}: it follows {leader} and has switch controls of its own")
+                out.append(f"follower {sw} {roles['switch']} {wire(sw)} follows={leader} {tail}")
             else:
                 words = self.taxonomy(sw)
                 if words is None:

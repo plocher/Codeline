@@ -18,18 +18,21 @@
 //   A route over a locked switch also requires its lock proven locked.
 //
 // A gang: the switches named XXX and XXX[A-Z] (815 and 815A, the two ends of
-// a crossover; 827 and its derail 827D) are operated together. Each is its
-// own turnout, with its own motor and its own point contacts. The gang has
-// one demand, made of XXX and passed to every member (a "follower" in this
-// code), and XXX is proven at an end only when every member is proven there.
+// a crossover; 827 and its derail 827D) are operated together. XXX is the
+// leader, the others are its followers. Each is its own turnout, with its own
+// motor and its own point contacts. The gang has one demand, made of the
+// leader and passed to every follower, and the leader is proven at an end
+// only when every follower is proven there.
 //
-// A demand is a level, not a stroke. Points that are not where the demand
-// says (forced away, or a command that never took) are commanded again: at
-// once when they leave the demanded end, and then once per travel timeout
-// for as long as they are elsewhere. The same rule holds for every driven
-// switch, alone or in a gang. Only the detector lock withholds a correction
-// (points are never moved under a train); route and time locking forbid a
-// change of demand, and a correction is no change.
+// Points with a motor do not move by themselves. Points that are not where
+// the demand says (they left the end, or never reached it) are therefore a
+// fault of the machine, its wiring or its link, and a matter for a
+// maintainer; the appliance raises its own fault for it. The engine does a
+// little, and then stops: it repeats the command a few times (kRepeats),
+// waiting twice as long before each, and then gives the points up until the
+// next demand. Repeating forever would cook a solenoid and mend nothing. The
+// rule is the same for every driven switch, leader, follower or alone. A
+// repeat is sent only while nothing locks the points.
 #pragma once
 
 #include <cstdint>
@@ -54,7 +57,7 @@ public:
   Switch(std::string_view name, Authorization authorization, Operation operation, ITurnout& turnout,
          const TickClock& clock, TrackCircuit* os, bool bind = true)
       : name_(name), authorization_(authorization), operation_(operation), turnout_(turnout), link_(turnout, bind),
-        os_(os), travel_(clock) {}
+        os_(os), travel_(clock), retry_(clock) {}
 
   Switch(const Switch&) = delete;
   Switch& operator=(const Switch&) = delete;
@@ -86,9 +89,13 @@ public:
 
   // Informative (debug channel); no vital logic reads these.
   Health applianceHealth() const { return link_.health.health(); }
-  // The last drive() repeated the command for points that are not at the
-  // demand; true once per episode (until they are back, or the demand changes).
+  // How often a command is repeated for points that are not at the demand.
+  static constexpr uint8_t kRepeats = 3;
+  // The last drive() sent the first repeat of a demand / gave the points up.
   bool corrected() const { return corrected_; }
+  bool gaveUpNow() const { return gave_up_now_; }
+  // The repeats are spent: nothing more is sent until the next demand.
+  bool gaveUp() const { return gave_up_; }
   bool timedOut() const { return timed_out_; }  // the demand was not reached within the travel timeout
   uint32_t travelTimeoutMs() const { return travel_timeout_ms_; }
   uint32_t travelElapsedMs() const { return travel_; }
@@ -138,13 +145,16 @@ public:
       last_sent_ = demand_;
       timed_out_ = false;
       correct_ = false;
+      repeats_ = 0;
+      gave_up_ = false;
     }
     healthy_ = true;
-    if (driven() && atEnd(demand_) && reported_ == demand_ && p != demand_) {
-      // The points left the end they were proven at: say so again, at once.
+    if (driven() && atEnd(demand_) && reported_ == demand_ && p != demand_ && !gave_up_) {
+      // The points left the end they were proven at: the first repeat is due at once.
       correct_ = true;
       travel_ = 0;
       timed_out_ = false;
+      backoff_ms_ = travel_timeout_ms_;
     }
     reported_ = p;
     if (driven() && atEnd(demand_) && reported_ != demand_ &&
@@ -169,7 +179,10 @@ public:
     travel_ = 0;
     timed_out_ = false;
     correct_ = false;
-    astray_said_ = false;
+    repeats_ = 0;
+    gave_up_ = false;
+    backoff_ms_ = travel_timeout_ms_;
+    retry_ = 0;
   }
 
   // Egress, once per scan, after this scan's locks are built: one one-way
@@ -179,23 +192,27 @@ public:
   // to an unhealthy appliance ("withholds operational /cmd", Walkthrough
   // section 2). True if a demand was dropped (so the plant can say so).
   //
-  // With no change of demand: the command is repeated while the points are
-  // not at the demand (see the head of this file).
+  // With no change of demand: the command is repeated, a few times, while
+  // the points are not at the demand (see the head of this file).
   bool drive() {
-    corrected_ = false;
+    corrected_ = gave_up_now_ = false;
     if (!driven() || !healthy_ || !atEnd(demand_)) return false;
     if (demand_ == last_sent_) {
       if (reported_ == demand_) {
         correct_ = false;
-        astray_said_ = false;
         return false;
       }
-      const bool due = correct_ || static_cast<uint32_t>(travel_) >= travel_timeout_ms_;
-      if (!due || (locks_ & lock::kDetector) != 0) return false;
+      if (gave_up_ || !WLR()) return false;
+      if (!correct_ && static_cast<uint32_t>(retry_) < backoff_ms_) return false;
+      if (repeats_ == kRepeats) {  // the last repeat had its time too
+        gave_up_ = gave_up_now_ = true;
+        return false;
+      }
       turnout_.setAlignment(demand_ == Position::Normal ? TurnoutCommand::Normal : TurnoutCommand::Reverse);
+      if (!correct_) backoff_ms_ *= 2;
       correct_ = false;
-      travel_ = 0;
-      if (!astray_said_) corrected_ = astray_said_ = true;
+      retry_ = 0;
+      corrected_ = repeats_++ == 0;
       return false;
     }
     if (!WLR()) {
@@ -243,7 +260,11 @@ private:
   uint32_t travel_timeout_ms_ = 2000;  // layout default (docs/Codeline.md section 4)
   bool correct_ = false;    // the points left the demanded end: repeat the command at the next drive()
   bool corrected_ = false;
-  bool astray_said_ = false;
+  bool gave_up_now_ = false;
+  bool gave_up_ = false;
+  uint8_t repeats_ = 0;        // repeats sent for this demand
+  uint32_t backoff_ms_ = 2000; // the wait before the next timed repeat
+  ElapsedMillis retry_;        // since the demand, or the last repeat
   bool timed_out_ = false;  // latched: the demand was not reached within the timeout
 };
 

@@ -209,32 +209,54 @@ SCENARIO("a crossover: one control moves both ends, the indication needs both, a
   CHECK(!b.sw1A.WLR() && b.cp.lockedBy(b.sw1A) == "detector locking (T not proven clear)");
 }
 
-SCENARIO("a gang is corrected like any driven switch: an end forced away is commanded back at once, and again each travel timeout while it is elsewhere") {
+SCENARIO("points that leave the demand are a fault: the command is repeated three times, each after twice the wait, and then the points are given up") {
   Bench b;
   b.run(1000);
   CHECK(b.code(Word::Reverse) == ControlResult::Applied);
   b.run(3000);
   CHECK(b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
   CHECK(b.t1.commands() == 1 && b.t1A.commands() == 1);
-  b.t1A.handThrow(TurnoutState::Normal);  // one end of the gang, forced away
+  b.t1A.handThrow(TurnoutState::Normal);  // a follower leaves the end the gang was proven at
   b.run(200);
-  CHECK(!b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));  // neither end is indicated ...
+  CHECK(!b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));  // the gang is indicated at neither end ...
   CHECK(!b.cp.indications().is(FunctionClass::Switch, "1", Word::Normal));
-  CHECK(b.t1A.commands() == 2 && b.t1A.lastCommand() == TurnoutCommand::Reverse);  // ... and it is told REVERSE again
-  CHECK(b.t1.commands() == 1);  // the end that stayed is left alone
+  CHECK(b.t1A.commands() == 2 && b.t1A.lastCommand() == TurnoutCommand::Reverse);  // ... and the follower is told REVERSE again
+  CHECK(b.t1.commands() == 1);  // the leader, which stayed, is left alone
   b.run(3000);
   CHECK(b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
-  CHECK(b.t1A.commands() == 2);  // nothing more once it is back
+  CHECK(b.t1A.commands() == 2 && !b.sw1A.gaveUp());  // one repeat mended it
 
-  b.t1.setJammed(true);  // the same for the switch the gang is named for, and for one that does not come back
+  b.t1.setJammed(true);  // the same for the leader, and for points that do not come back
   b.t1.handThrow(TurnoutState::Normal);
   b.run(200);
-  CHECK(b.t1.commands() == 2);
-  b.run(6000);  // travel timeout 2 s: commanded again each time it passes
-  CHECK(b.t1.commands() == 5 && !b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
-  b.s.shunt(true);  // a train on the points: no further command
-  b.run(6000);
-  CHECK(b.t1.commands() == 5);
+  CHECK(b.t1.commands() == 2);  // at once
+  b.run(2100);
+  CHECK(b.t1.commands() == 3);  // after the travel timeout (2 s)
+  b.run(4100);
+  CHECK(b.t1.commands() == 4 && !b.sw1.gaveUp());  // after twice that
+  b.run(8100);
+  CHECK(b.t1.commands() == 4 && b.sw1.gaveUp());  // and no more: a maintainer's matter
+  b.run(60000);
+  CHECK(b.t1.commands() == 4 && !b.cp.indications().is(FunctionClass::Switch, "1", Word::Reverse));
+  b.t1.setJammed(false);  // mended: the next demand is a new start
+  CHECK(b.code(Word::Normal) == ControlResult::Applied);
+  b.run(3000);
+  CHECK(b.cp.indications().is(FunctionClass::Switch, "1", Word::Normal) && !b.sw1.gaveUp());
+}
+
+SCENARIO("a command that never took is repeated the same way, and not at all while anything locks the points") {
+  Bench b;
+  b.run(1000);
+  b.t1A.setJammed(true);
+  CHECK(b.code(Word::Reverse) == ControlResult::Applied);
+  b.run(1900);
+  CHECK(b.t1A.commands() == 1);
+  b.s.shunt(true);  // a train on the points: nothing is repeated
+  b.run(20000);
+  CHECK(b.t1A.commands() == 1 && !b.sw1A.gaveUp());
+  b.s.shunt(false);
+  b.run(500);
+  CHECK(b.t1A.commands() == 2);
 }
 
 SCENARIO("an uncontrolled switch with a motor follows its crew's lever with no lock and no office") {

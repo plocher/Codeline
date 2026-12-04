@@ -136,8 +136,9 @@ SCENARIO("a commanded turnout found at REVERSE at start holds its pin from its f
 SCENARIO("a commanded turnout thrown by hand against a held motor pin: commanded again, and a machine that does not answer is FEEDBACK_UNCHANGED") {
   Corporal p;
   p.config.initial.emplace_back(k829, "REVERSE");
+  p.config.time_locking_ms = 3000;
   CHECK(p.start());
-  p.run(5000);  // the field unit has admitted the turnout: REVERSE is its demand
+  p.run(5000);  // the field unit has admitted the turnout (REVERSE is its demand), and startup time locking is over
   CHECK(p.host->simulate(k829, "NORMAL"));
   p.run(500);
   CHECK(p.said(p.topic(k829, "state"), "NORMAL (REVERSE)") == 1);  // the truth is reported at once
