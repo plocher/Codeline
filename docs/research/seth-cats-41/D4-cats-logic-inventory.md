@@ -320,6 +320,28 @@ My reading (to be confirmed):
   keeps the crew from throwing it until conditions are safe. On a model the same switch
   may have a motor and be crew operated; that is Seth's `SPUR` kind.
 
+*Owner, 2026-12-04: block authority depends on the kind of office.*
+- **A CTC machine only.** There is little for Codeline to do about blocks. The dispatcher
+  puts the signals to Stop, blocks the signal lever with a mechanical device, gives
+  verbal authority by radio (including authority to pass the signal at Stop), and the
+  crew takes control of the switch. This could use the same two-lever lock arrangement,
+  or be managed wholly in the field unit: the local control lever is recognised only
+  when the signals are all at Stop. It needs more thought.
+- **A Studio or web office panel, like CATS.** Such a panel can show blocks and the
+  dispatcher granting authority over them. Only here does Codeline's logic come directly
+  into play.
+
+My thoughts on the field-unit-only form (to be confirmed):
+- "All signals at Stop" is the resting state of a control point, so the test is really
+  "nothing locks the points": signals at Stop, no time running, no route locked. Then the
+  crew's lever is live whenever the control point is at rest, which is what CATS does in
+  an `ABS` block (CATS). The dispatcher's consent is by radio and rule, not in the logic.
+- What the field unit must add is the exclusive hand-over. Once the crew takes the
+  points, office demands for that switch are refused and its signals stay at Stop until
+  the crew gives it back.
+- The office should be told. CATS has an indication for exactly this (Switch Unlock,
+  letter U). On a lever machine it would be a lamp.
+
 Mine, not yet confirmed:
 - A dispatcher-controlled switch in wholly undetected track should be refused, or allowed
   only as a stated choice.
