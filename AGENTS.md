@@ -34,7 +34,7 @@ CP Corporal.
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
-| `docs/` | The specification and guides (section 6). `docs/issues/` holds the last draft issues from before the GitHub rule (section 4); add none. `docs/research/` is the owner's research; leave it alone unless asked. |
+| `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
 
 ## 3. Build, verify, run
@@ -89,11 +89,15 @@ in the repository.
   conflict, the Codeline docs win.
 - **Outward-facing actions only on the owner's word**, one step at a time: filing
   GitHub issues, editing another repository, anything in Cloudflare or DNS, opening
-  ports.
+  ports. Filing an issue is the exception (next rule).
 - **Bugs and open tasks are GitHub issues**, not text files in the repository (owner,
   2026-12-04). Codeline's own go to `plocher/Codeline`; the importer's and the
-  drawings' go to `plocher/FieldUnit-Subdivision`. Filing one is still an outward-facing
-  action: on the owner's word. A doc links the issue; it does not repeat its text.
+  drawings' go to `plocher/FieldUnit-Subdivision`. File tech debt when you find it, with
+  as much as is known; you need not ask first, and backlog grooming refines it. Tell the
+  owner what you filed. A doc links an issue; it does not repeat its text.
+- **One list of open items**: section 6 of `docs/Roadmap.md`. An item stays there only
+  until the problem can be stated well enough for an issue; then the issue holds it.
+  Do not keep a second list here or in another doc.
 - **Discussion is prose, one topic at a time.** Give reasons. Mark your own
   interpretations as yours and ask for confirmation.
 - **Docs are part of the change.** A change of behaviour updates the doc that
@@ -161,17 +165,10 @@ in the repository.
 `docs/pdfs/Codeline-Complete.pdf` is the same documents as one book, built by
 `tools/build_docs_pdf.py`. It is rebuilt on request, not on every change.
 
-## 7. Known open items
+## 7. Open work
 
-This list goes stale. Check `git log` and the "Not built yet" notes in
-`docs/Codeline.md` and `docs/BuildingAppliances.md` before relying on it.
-
-- Watsonville does not derive a station file and is skipped by the launcher.
-- The two switch properties are still read from the drawings' one word `Style`
-  through the stopgap `switch.taxonomy`. The draft issue is `docs/issues/switch-taxonomy.md` (not filed yet).
-- Not built: the crew's part of a `dual` switch; the `spring` and `automatic` cycles
-  (driven as `power`); reachable routes as such.
-- A servo turnout's two positions are the factory defaults; nothing in the layout file
-  calibrates them.
-- The crew's lever and the other non-turnout appliances have only simulated drivers.
-- Nothing has been pushed unless the owner said so. Do not push.
+- GitHub issues: `gh issue list --repo plocher/Codeline` and
+  `gh issue list --repo plocher/FieldUnit-Subdivision`.
+- What is not yet an issue: section 6 of `docs/Roadmap.md`.
+- What is not built in a given area: the "Not built yet" notes in `docs/Codeline.md` and
+  `docs/BuildingAppliances.md`.

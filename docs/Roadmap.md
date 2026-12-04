@@ -154,6 +154,8 @@ M3 is shaped to avoid each of these.
 
 ## 6. Open Questions
 
+This is the one list of open items that are not yet GitHub issues. An item stays here only until the problem can be stated well enough for an issue; then the issue holds it and the item goes. Issues: [`plocher/Codeline`](https://github.com/plocher/Codeline/issues) and, for the importer and the drawings, [`plocher/FieldUnit-Subdivision`](https://github.com/plocher/FieldUnit-Subdivision/issues).
+
 1. **Stale `derived` data.** How does a consumer know the cache matches the source — a deriver version stamp, a content hash, or both? Runtimes should refuse a stale file.
 2. **Where derivation lives.** It is Python in Subdivision today. Studio needs it on every edit. Port, embed, or call out?
 3. **Layout model review.** An outside design review of schema v3.4, limited at first to what M2 and M3 read.
@@ -162,5 +164,15 @@ M3 is shaped to avoid each of these.
 6. **Meaning of `provenance`.** It pins a KiCad commit today. What does it record once Studio is the editor?
 7. **Code line topic scheme.** Three exist in the donors; M1b picks one.
 8. **Switch reliability.** The field unit repeats a command up to three times for points that are not at the demand, and each time the points arrive the count starts again. A switch that needs one or two repeats to seat, half the time, therefore never gives up and is never reported, and it **is** a maintenance problem. Not built, by the owner's decision (2026-12-04), and not to be lost: count repeats per switch over time and surface a switch that stutters to the maintainer. The same pattern holds for any appliance that succeeds only on a retry.
-9. **The flavor of a PCA9685 board.** The same IC is on servo driver boards and on LED PWM boards, and the layout file states only the IC. The owner chose `Kind` = `SERVO` | `PWM` on the two driver symbols; the check belongs in the model. Tracked in [FieldUnit-Subdivision issue 159](https://github.com/plocher/FieldUnit-Subdivision/issues/159). The drawing update goes into the same dated edit of `plocher/Railroad` as the switch taxonomy ([`issues/switch-taxonomy.md`](issues/switch-taxonomy.md)). Until the layout file carries `Kind`, `tools/station_file.py` takes the flavor from what is bound to the board (stopgap `chip.flavor`) and the factory refuses a servo on a board that is not of the servo flavor; afterwards it reads `given.Kind` and the stopgap goes.
-10. **A mast's heads have no bindings.** The importer reads no encoder, so the layout file drops what every head is bound to and nothing here can drive a real mast. An encoder is the logic block that says how an INDICATION becomes pin behaviour (RGB pixels, a three-pin RGB LED, three R, Y, G LEDs, a 3:2 mux); how the layout file states it is a schema design decision. Tracked in [FieldUnit-Subdivision issue 160](https://github.com/plocher/FieldUnit-Subdivision/issues/160).
+9. **Watsonville** does not derive a station file and is skipped by the launcher.
+10. **Not built in the engine:** the crew's part of a `dual` switch; the `spring` and `automatic` cycles (driven as `power`); reachable routes as such.
+11. **Servo positions.** A servo turnout's two positions are the factory defaults; nothing in the layout file calibrates them.
+12. **Real drivers.** The crew's lever and the other non-turnout appliances have only simulated drivers.
+
+Now issues, listed here because Codeline waits for them:
+
+- [FieldUnit-Subdivision 159](https://github.com/plocher/FieldUnit-Subdivision/issues/159): a PCA9685 states its board in `Kind` (`SERVO` | `PWM`). Until the layout file carries it, `tools/station_file.py` infers it (stopgap `chip.flavor`).
+- [FieldUnit-Subdivision 160](https://github.com/plocher/FieldUnit-Subdivision/issues/160): encoders are not imported, so a mast's heads have no bindings.
+- [FieldUnit-Subdivision 162](https://github.com/plocher/FieldUnit-Subdivision/issues/162): the switch taxonomy in the drawings (`Authorization`, `Operation`). Until then the stopgap `switch.taxonomy` reads `Style`. The same dated edit of `plocher/Railroad` adds `Kind` for issue 159.
+- [Codeline 1](https://github.com/plocher/Codeline/issues/1): a broker outage must have a deterministic and benign effect.
+- [Codeline 2](https://github.com/plocher/Codeline/issues/2): a turnout restarts in its last commanded position (built; the open points are in the issue).
