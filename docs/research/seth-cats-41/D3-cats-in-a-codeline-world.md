@@ -258,6 +258,19 @@ Seth, 2026-12-04, on where and what the nodes are:
 
 So a node's JMRI type is what it answers as on the bus, not what the hardware is. For a
 C/MRI proxy the answering type is the one to state.
+
+*Owner's clarification, 2026-12-04, on "a plant is everything associated with its
+processor".* Ownership is logical, not electrical.
+- On the drawing, each appliance is associated with the control point that owns it.
+- The mapping of control point to field unit says only where the logic goes. That logic
+  covers both the code line side (office and field unit) and the local fascia.
+- Where an appliance is fronted by a proxy, the association is with the field unit logic
+  that takes its data into its decisions. It says nothing about where the remote device
+  handles the electrons.
+
+So Seth's nodes, grouped by where the wiring was convenient, are no obstacle. The importer
+states two separate things for each appliance: the control point that owns it, and the
+C/MRI node and bit that reach it.
 - Node 0 also has lights (`CL`) on outputs 41 to 48.
 
 With this, G7 is closed for a C/MRI proxy: the transport, the six nodes and their sizes
