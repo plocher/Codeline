@@ -49,6 +49,11 @@ layout file.
    export them with their defaults when the sheet leaves them empty, or say that an
    empty value means the driver's default.
 
+5. The importer exports what a mast's heads are bound to: the encoder of each head (its
+   `Kind`) and the driver pins behind it, as `relations.bindings` do for a switch machine.
+   Without it nothing downstream can drive a real mast, and the check of item 3 has no
+   level outputs to check.
+
 **What Codeline does until then (commit `097868d`).** A backup only:
 
 - `tools/station_file.py` takes the flavor from what is bound to the board (stopgap
@@ -56,8 +61,13 @@ layout file.
   is a problem. It writes the flavor in the station file's `chip` record.
 - The host's factory refuses a servo on a PCA9685 that is `led` or of no declared flavor.
 - The weakness: the flavor is inferred from the bindings. A servo drawn by mistake on an
-  LED board that carries nothing else in that station passes. Sargent `0x26` has nothing
-  bound in the layout file today, so it gets no flavor at all.
+  LED board that carries nothing else in that station passes.
+- Sargent `0x26` gets no flavor at all, although the sheet binds four masts to it
+  (owner, 2026-12-04). The sheet places `Exp2` (`0x26`) as four units and wires them to
+  the mast heads through encoders (`Encoder-RYG`, `Encoder-RGB`, `Encoder-3MUX2A`). None
+  of that reaches the layout file: a `head` and a `mast` device carry no
+  `relations.bindings`, and no encoder is exported. So the layout file shows a board with
+  nothing on it. This is a second, larger gap than the flavor: see "Asked for" 5.
 
 **Effect on Codeline when this is fixed.** `tools/station_file.py` reads the flavor from
 `given`, the stopgap `chip.flavor` is removed, and the inference from the bindings stays
