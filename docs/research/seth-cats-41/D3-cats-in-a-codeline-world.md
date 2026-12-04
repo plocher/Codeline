@@ -134,21 +134,56 @@ What Seth's files add:
   Everywhere else the crew gets no indication that they hold authority.
 - No Logix reads a fascia input, except the pass-through at `M019`.
 
-Not verified: the CATS source, which the researcher could not reach. In particular, whether
-a `SPUR` switch needs Track Authority at all. The manual says a spur is not under
-dispatcher control, which suggests its request is always honoured, subject to safety.
+Verified in the CATS source (`~/Dropbox/workspace/cats`, commit `e18ac27`, which is newer
+than the 3.0 that wrote Seth's file). `SwitchPoints.requestLocalRoute` honours a request
+only if `PtsEdge.isLocalControlAllowed` says so:
 
-Reading for Codeline. The owner's two hypotheses both fit:
-- *A lock without the request part.* The dispatcher's grant is the release; the fascia
-  switch is the crew's lever; the points follow when nothing locks them. That is Codeline's
-  `locked` switch, minus the crew's unlock request (`WLQK`), and with one release covering
-  every switch in a block (CATS).
-- *A fallback for one operator.* Possible, but the files cannot show it: a request needs
-  CATS running, unless the C/MRI node acts on its own. Command and request share a bit
-  number at every switch, which hints at a pairing in the node. Only Seth can say.
+| Block (CATS) discipline | A fascia request is honoured when |
+|---|---|
+| `ABS`, `APB`, undefined | always |
+| `CTC`, `DTC` | the block has the local-control lock (Track Authority or out of service; the code comments call it "track and time"), **and** no conflicting signal, time, traffic, entry, exit, warrant, fleet or preparation lock is set |
 
-Either way a non-`SPUR` switch here is both dispatcher-worked and crew-worked under
-release. Codeline's `Authorization` offers `controlled` or `locked`, not both.
+- A padlock comes first: if the switch has lock reports and reports locked, the request
+  is dropped. No switch of Seth's has lock reports.
+- **`SPUR` makes no difference.** The check is the same for every switch point. `SPUR`
+  only stops the dispatcher from lining the switch.
+- Ownership is exclusive. While the local-control lock is on, the dispatcher cannot move
+  the switch (`isDispatcherControlAllowed`).
+- Occupancy does not block a crew's request once authority is granted, so a crew can
+  throw a switch under its own train's block.
+
+Applied to Seth's layout: all 25 motor switches stand in `CTC` blocks (CATS), so every
+fascia switch on the railroad, `SPUR` or not, is dead until the dispatcher grants Track
+Authority on its block.
+
+*Owner's notes, 2026-12-04.*
+- Seth's C/MRI nodes are not autonomous. So nothing moves without CATS running, and the
+  single-operator case is the operator granting authority to himself.
+- This is a rulebook matter that follows from radio. A telephone-era CTC machine deals
+  with one control point at a time. With radio, railroads began to think in blocks, and
+  DTC and TWC are built on that. In a dispatcher-controlled world of that kind, "CTC" is
+  what gives authority by signal indication, with or without a physical CTC machine. The
+  code line and the field unit are still underneath. Codeline was designed around the
+  telephone-era machine and needs to mature in the radio-era functions.
+- CATS does more behind the scenes in its logic than Codeline does today.
+
+CATS's Track Authority reads as the model's form of the rulebook's track and time: the
+dispatcher gives a crew a stretch of controlled track for a while, and within it the crew
+works the switches. (The rule number in GCOR is to be confirmed.)
+
+Reading for Codeline:
+- The mechanism is the one Codeline already has for a `locked` switch: a release from the
+  dispatcher, a crew's lever that asks, and points that follow when nothing locks them.
+- Three things differ. There is no crew request for the release (`WLQK`); it is asked for
+  by radio. One release covers a stretch of track and every switch in it. And the release
+  takes the switch away from the dispatcher until it is given back.
+- So the release is not a property of a switch. It is an authority over track, granted
+  and returned, which the switches in that track obey. A non-`SPUR` switch here is
+  dispatcher-worked, and crew-worked under that authority. `Authorization` offers
+  `controlled` or `locked`, not both, and has no notion of an authority that spans track.
+- What CATS does that Codeline does not, from this one question: track authority and out
+  of service as office functions; a signal aspect for a block under authority (Stop and
+  Proceed); and exclusive hand-over of a switch between dispatcher and crew.
 
 ### 5.2 G6: the office is a screen
 
@@ -250,8 +285,8 @@ Candidates only. Each needs a decision.
 ## 8. Open questions
 
 For Seth (asked, awaiting reply):
-- Does a crew need Track Authority from the dispatcher before a fascia switch works? Is it
-  the same for `SPUR` switches? Do the fascia switches work when CATS is not running?
+- The CATS source says no fascia switch works without Track Authority on its block. Is
+  that how the railroad is run, including the `SPUR` switches?
 - Is `OD-` an optical detector and `BK-` a current-sensing one, as we assume?
 - `TO.NI010` is paired with `FS.NI023` in block `OS-NI023`: which name is current?
 - The comment "MP5 at East Hearst" is on the switch in block `OS-W-Hearst`: which is right?
@@ -259,8 +294,8 @@ For Seth (asked, awaiting reply):
 - Can he supply the JMRI connection profile with the C/MRI node definitions?
 
 For us:
-- Is "dispatcher-worked, and crew-worked under a block-wide release" a fifth
-  `Authorization`, or `locked` with a shared lock, or `dual` redefined?
+- Is track authority (track and time) a new office function over a stretch of track,
+  which switches obey, and not a value of `Authorization` at all?
 - Should Codeline's docs separate protection from authority, as the owner's note in D-1
   proposes?
 - What is an interlocking on a layout that names only control points?
