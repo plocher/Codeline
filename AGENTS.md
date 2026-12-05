@@ -35,7 +35,7 @@ CP Corporal.
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `tools/layout_model/`, `tools/railroad/` | The layout model derivation (`derive.py`: `given` and `relations` to `derived`) and the domain libraries over a derived file, imported as `tools.layout_model` and `tools.railroad` with the repository root on `sys.path` (a script under `tools/` adds it, as `derive_layout.py` does; a flat `import layout_model` fails, because the package imports `tools.railroad`). `tools/derive_layout.py IN -o OUT` runs it. Harvested from FieldUnit-Subdivision. |
-| `tests/layout_model/` | Harvested unittest tests of the derivation, against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
+| `tests/layout_model/` | Unit tests of the derivation's implementation details (unittest, harvested), against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
 | `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
@@ -86,10 +86,15 @@ in the repository.
   will look for it.
 - **No YAML. No tooling hell.** One `make check`, plain files, no frameworks except
   the one chosen for functional tests, behave (below).
-- **Functional scenarios through the simulator**, not unit tests of internals. A
-  scenario's name states the behaviour in a sentence. Behave features are the form for
-  functional tests of the layout model (owner, 2026-12-04: "behave is the right choice
-  for functional tests in Codeline"); they are under `schema/layout-model/rules/features`.
+- **Functional scenarios through the simulator.** A scenario's name states the
+  behaviour in a sentence. Behave features are the form for functional tests of the
+  layout model (owner, 2026-12-04: "behave is the right choice for functional tests in
+  Codeline"); they are under `schema/layout-model/rules/features`.
+- **Unit tests and functional tests do not overlap** (owner, 2026-12-04). A unit test
+  validates an implementation detail, never functional behaviour. A scenario or a behave
+  feature states functional behaviour and the public, committed API that exposes it,
+  never an implementation detail. A change of behaviour is shown by a scenario or a
+  feature; `tests/` holds only unit tests.
 - **Work on `main`.** Commit each semantic step, unasked, once `make check` passes.
   The commit body is conversational: what changed in meaning, why, the point the
   owner raised, and what is still open. **Push only when asked.**

@@ -28,8 +28,8 @@ names every other track pin its wire reaches, so the relation is symmetric):
   read, since an automatic mast belongs to no control point.
 - **A mast that is not CONTROLLED over a powered switch** (ADR 0013 §5): an ``ABSOLUTE`` or ``PERMISSIVE`` mast whose
   governed circuit (the side its joint pin names) holds a powered switch's or derail's port (``grammar.is_powered``,
-  §4: one with a motor, by Style ``powered``, ``dual`` or ``local``, or by an Operation other than ``manual``, a
-  ``locked`` one too; spring and hand-throw switches by Style, and a CP Name, make nothing powered) is reported
+  §4: one with a motor, by Style ``powered``, ``dual``, ``local`` or ``lock``, or by an Operation other than
+  ``manual``; spring and hand-throw switches by Style, and a CP Name, make nothing powered) is reported
   ``mast.powered`` at warning. A check, never a source: it sets nothing.
 - **A virtual circuit's members** (ADR 0013 §7.2): a track circuit of Style ``virtual`` is the one indication of the
   circuits its ``Members`` lists, resolved into ``derived.members``. One that lists none is ``circuit.members`` at
@@ -998,7 +998,7 @@ class _Derivation:
         error when the joining net holds a dispatcher-controlled switch or derail port of either interlocking: such a
         switch lies within a control point, never in block track (§4), and interlocking track leaves an interlocking
         at a NextCP, a regime boundary or an end (ADR 0009 §3.12, which §7.1 narrows to interlocking track). A local, hand-throw,
-        spring or electrically locked hand-throw switch may lie in the block (the owner, 2026-11-09). A track row named for another interlocking is that error too (the
+        spring or electrically locked switch may lie in the block (the owner, 2026-11-09). A track row named for another interlocking is that error too (the
         owner, 2026-10-28). A circuit named in a field (a switch's TC, a virtual circuit's members) names one that
         exists: an interlocking not in the file is a warning, a circuit missing from one that is an error. Each finding
         names the referring thing, then the interlocking and appliance it names when the file has them."""

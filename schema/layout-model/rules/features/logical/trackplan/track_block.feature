@@ -4,8 +4,8 @@ Feature: Block track between control points
   block track when it is plain track: the other interlocking's marker names the circuit on
   this side, and no consumer and no token come of it. A dispatcher-controlled switch or derail
   (Style powered or dual) lies within a control point, never in block track; a hand-throw,
-  spring, electrically locked hand-throw or local switch (a machine the crew works from a fascia
-  lever, not the dispatcher's) may lie in a block whatever CP Name it states. Inside CTC the drawn
+  spring, electrically locked or local switch (the last two are machines the crew works from a
+  fascia lever, not the dispatcher's) may lie in a block whatever CP Name it states. Inside CTC the drawn
   block replaces the NextCP; a NextCP stays for a neighbour that is not drawn, and one marked
   off_layout says its neighbour never will be. A wire that joins the legs of two interlockings'
   local switches with no joint between them is not reported: neither interlocking claims track that
@@ -44,7 +44,7 @@ Feature: Block track between control points
     When the layout is derived
     Then it is not reported
 
-    Examples: hand-throw, sensed hand-throw, spring, electrically locked hand-throw and local
+    Examples: hand-throw, sensed hand-throw, spring, electrically locked and local
       | style         |
       | manual        |
       | manual_sensed |

@@ -5,8 +5,8 @@ Feature: A switch that states its Authorization and Operation
   field unit knows the position and may move the points: the switch is powered. Controlled or dual with manual is no
   switch: the dispatcher could ask for points that no motor moves. When a switch states either property its Style's
   switch word is not read. Otherwise the Style word is read as it always was, and each word is the kind it derives
-  as: powered is controlled power, dual is dual power, local is uncontrolled power, lock is locked manual (an
-  electric lock on a hand-throw switch), manual, manual_sensed and spring are uncontrolled manual. A controlled or
+  as: powered is controlled power, dual is dual power, local is uncontrolled power, lock is locked power (a
+  motor behind an electric lock; the owner, 2026-12-04), manual, manual_sensed and spring are uncontrolled manual. A controlled or
   dual switch is the dispatcher's and has a desk switch lever; a locked one has the dispatcher's lock lever; the
   rules of "What works a switch" apply to each kind as to its word.
 
@@ -53,7 +53,7 @@ Feature: A switch that states its Authorization and Operation
       | powered       | controlled    | power     |
       | dual          | dual          | power     |
       | local         | uncontrolled  | power     |
-      | lock          | locked        | manual    |
+      | lock          | locked        | power     |
       | manual        | uncontrolled  | manual    |
       | manual_sensed | uncontrolled  | manual    |
       | spring        | uncontrolled  | manual    |

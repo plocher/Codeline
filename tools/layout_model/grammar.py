@@ -16,22 +16,22 @@ from __future__ import annotations
 import re
 from typing import Any, Iterable
 
-POWERED = frozenset({"powered", "dual", "local"})   # the field unit knows and may move the points (ADR 0013 §4)
-LOCKED = frozenset({"lock"})                       # an electric lock on a hand-throw switch: WLK/WLQK, not NWK/RWK
-UNPOWERED = frozenset({"manual", "manual_sensed", "spring"}) | LOCKED   # by hand; may lie in a station-to-station block (ADR 0013 §4)
-REGIMES = POWERED | UNPOWERED                      # the switch words; one of them states how a switch or derail is worked
-HAND = UNPOWERED - LOCKED                          # worked by hand with no lever device at all
+POWERED = frozenset({"powered", "dual", "local"})   # a motor the dispatcher or the crew's lever asks for (ADR 0013 §4)
+LOCKED = frozenset({"lock"})                       # a motor too, behind an electric lock: the dispatcher releases, the crew's lever asks
+HAND = frozenset({"manual", "manual_sensed", "spring"})   # worked by hand with no lever device at all; may lie in a station-to-station block
+REGIMES = POWERED | LOCKED | HAND                  # the switch words; one of them states how a switch or derail is worked
 # The railroad's two questions, which a switch states as given.Authorization and given.Operation (FieldUnit-Subdivision
 # issue 162, approved by the owner; Codeline docs/Codeline.md "Kinds of Switches"): who may ask for the points, and how
 # they move. Anything but ``manual`` has a motor; ``controlled`` or ``dual`` with ``manual`` is not a switch.
 AUTHORIZATIONS = ("controlled", "dual", "locked", "uncontrolled")
 OPERATIONS = ("power", "spring", "automatic", "variable", "manual")
-# A switch that states neither property is read from its Style word, as the derivation always has: each word is the
-# kind it has always derived as. ``lock`` is an electric lock on a hand-throw switch here (not powered), where
-# Codeline's station file reads it as ``locked power`` (its STOPGAP switch.taxonomy); a file that means a motor states
-# ``Operation: power``. ``spring`` alone is a hand-thrown spring switch, worked by hand with no lever.
+# A switch that states neither property is read from its Style word. ``lock`` is ``locked power`` (the owner,
+# 2026-12-04): on a layout a locked switch always has a motor, worked from a fascia lever through the field unit, which
+# locks that lever out while the dispatcher holds the switch locked; it could not do so for points thrown by hand. The
+# donor read the word as the prototype's electric lock on a hand-throw switch. ``spring`` alone is a hand-thrown spring
+# switch, worked by hand with no lever.
 STYLE_KINDS = {"powered": ("controlled", "power"), "dual": ("dual", "power"), "local": ("uncontrolled", "power"),
-               "lock": ("locked", "manual"), "manual": ("uncontrolled", "manual"),
+               "lock": ("locked", "power"), "manual": ("uncontrolled", "manual"),
                "manual_sensed": ("uncontrolled", "manual"), "spring": ("uncontrolled", "manual")}
 DERAIL = "derail"
 LADDER = "LADDER"                                  # a ladder marker's Kind, a POLICY on its start leg (issue #145)
@@ -168,12 +168,12 @@ def kind(name: str, appliances: dict[str, dict[str, Any]]) -> tuple[str, str] | 
 
 def is_powered(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
     """A powered switch or derail (ADR 0013 §4): one with a motor, any Operation but ``manual``, so the field unit
-    knows its position and may move it: by Style word ``powered``, ``dual`` or ``local``; by the two properties also
-    ``locked`` with a motor (the field unit drives every switch that has a motor). A hand-throw switch (``manual``,
-    ``manual_sensed``), a spring switch thrown by hand and an electrically locked hand-throw switch (Style ``lock``,
-    ``locked manual``) are not powered, whatever CP Name they state: §4 lets them lie in a station-to-station block,
-    and a CP Name makes nothing powered. A dependent derail is powered when its switch is. False for a switch that
-    states no kind and for anything that is no switch."""
+    knows its position and may move it (the field unit drives every switch that has a motor): by Style word
+    ``powered``, ``dual``, ``local`` or ``lock``; by the two properties any Operation but ``manual``. A hand-throw
+    switch (``manual``, ``manual_sensed``), a spring switch thrown by hand and a stated ``locked manual`` are not
+    powered, whatever CP Name they state: §4 lets them lie in a station-to-station block, and a CP Name makes nothing
+    powered. A dependent derail is powered when its switch is. False for a switch that states no kind and for anything
+    that is no switch."""
     k = kind(name, appliances)
     return k is not None and k[1] != "manual"
 
@@ -182,7 +182,7 @@ def dispatcher_controlled(name: str, appliances: dict[str, dict[str, Any]]) -> b
     """A dispatcher-controlled switch or derail: one whose regime is ``powered`` or ``dual``, a machine the dispatcher
     throws from the desk, which must lie within a control point (the owner, 2026-11-09). A ``local`` switch is powered
     (``is_powered``) but not the dispatcher's: the crew works it from a fascia lever, and like a hand-throw, spring or
-    electrically locked hand-throw switch it may lie in a station-to-station block (ADR 0013 §4). A dependent derail
+    electrically locked switch it may lie in a station-to-station block (ADR 0013 §4). A dependent derail
     follows its switch. False for a switch that states no regime word and for anything that is no switch."""
     return regime(name, appliances) in ("powered", "dual")
 

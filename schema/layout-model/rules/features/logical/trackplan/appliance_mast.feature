@@ -86,12 +86,22 @@ Feature: What a mast is
     When the layout is derived
     Then it is not reported
 
-    Examples: hand-throw, sensed hand-throw, spring and electrically locked hand-throw
+    Examples: hand-throw, sensed hand-throw and spring
       | style         |
       | manual        |
       | manual_sensed |
       | spring        |
-      | lock          |
+
+  @mast.powered
+  Scenario: an electrically locked switch has a motor, so an automatic mast over it is reported
+    Given interlocking "X" has these appliances:
+      | Name | Appliance | Style |
+      | 9    | switch    | lock  |
+    And interlocking "X" has these wires:
+      | Wire | Pins             |
+      | b    | J1.B 834T.TC 9.C |
+    When the layout is derived
+    Then it is reported as a warning on "832SA"
 
   @plate.mast
   Scenario: a plate on a permissive mast

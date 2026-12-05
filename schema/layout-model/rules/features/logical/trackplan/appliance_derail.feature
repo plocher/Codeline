@@ -102,7 +102,7 @@ Feature: A derail
     When the layout is derived
     Then "795D" follows switch "795"
     And "795" has dependent derails "X:795D"
-    And "795D" is not powered
+    And "795D" is powered
     And "795D" is on circuit "X:795T1"
     And "795D" has no derived osCircuit
     And nothing is reported on "795D"

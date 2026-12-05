@@ -80,7 +80,7 @@ Feature: What works a switch
       | 813  | lever     | lock   |
       | 813  | lever     | switch |
     When the layout is derived
-    Then "813" is not powered
+    Then "813" is powered
     And nothing is reported on "813"
 
   @switch.lever

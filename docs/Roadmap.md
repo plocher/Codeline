@@ -166,11 +166,16 @@ importer calls with the facts it read.
 
 The model rules come as behave features and run as they are from `make check`; behave is a dev dependency in
 `pyproject.toml` (the owner, 2026-12-04: "behave is the right choice for functional tests in Codeline").
-`tests/layout_model/` is different: it is unittest, against rule 2, kept as harvested test coverage of this one
-package, not a new convention for Codeline's own code.
+`tests/layout_model/` is unittest. The owner's rule for the two forms (2026-12-04): a unit test validates an
+implementation detail, never functional behaviour; a behave feature states functional behaviour and the public,
+committed API that exposes it, never an implementation detail. The harvested tests have not been sorted by that
+rule: some of them state behaviour that a feature also states, or should.
 
 Changed in Codeline since the harvest (each with its feature; the donor has none of them):
 
+- Style `lock` is `locked power` (the owner, 2026-12-04: on a layout a locked switch always has a motor, worked from
+  a fascia lever that the field unit locks out). The donor reads the prototype's electric lock on a hand-throw
+  switch. A locked switch is therefore powered, and an automatic mast over one is `mast.powered` at warning.
 - A switch may state `Authorization` and `Operation` (FieldUnit-Subdivision issue 162, approved). `grammar.py` reads
   them when either is stated and the Style word otherwise; each Style word derives as one kind (`STYLE_KINDS`), and the
   fixture restated that way derives byte for byte the same. A pair that is no switch is `switch.kind` at error.

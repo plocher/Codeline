@@ -232,21 +232,21 @@ class Checks(unittest.TestCase):
         self.assertEqual(derive.derive(layout(X=interlocking(ONE_SWITCH.replace("Style=dwarf Kind=CONTROLLED", "Style=dwarf"), ONE_SWITCH_WIRES, "East")))[1]
                          .by_code("mast.kind")[0].severity, "missing")
         for kind in ("CONTROLLED", "ABSOLUTE", "PERMISSIVE"):
-            _, diags = run(layout(X=interlocking(ONE_SWITCH.replace("Style=dwarf Kind=CONTROLLED", f"Style=dwarf Kind={kind}"), ONE_SWITCH_WIRES, "East")))
+            _, diags = run(layout(X=interlocking(ONE_SWITCH.replace("Style=dwarf Kind=CONTROLLED", f"Style=dwarf Kind={kind}").replace("Style=lock", "Style=manual"), ONE_SWITCH_WIRES, "East")))
             self.assertEqual(only(diags, "mast"), NO_MAST_DEVICES, kind)
 
     def test_a_mast_that_is_not_controlled_over_a_powered_switch_is_a_warning(self):
         """ADR 0013 §5: a PERMISSIVE or ABSOLUTE mast whose governed circuit holds a powered switch or derail port (§4:
-        Style powered or dual, or a CP Name) is reported; over an electric lock, a hand-throw switch or a switch on its
+        Style powered, dual, local or lock: a motor) is reported; over a hand-throw switch or a switch on its
         approach side it is not; a CONTROLLED mast never is. The check sets nothing."""
         def masts(things: str, wires: str = ONE_SWITCH_WIRES) -> list[tuple[str, str]]:
             return [d for d in only(run(layout(X=interlocking(things, wires, "East")))[1], "mast") if d[0] != "mast.device"]   # no field devices drawn here
         permissive = ONE_SWITCH.replace("836SA  | appliance | Appliance=mast Style=single Kind=CONTROLLED",
                                         "836SA  | appliance | Appliance=mast Style=single Kind=PERMISSIVE")
-        self.assertEqual(masts(permissive), [])                                                   # 835 is an electric lock
+        self.assertEqual(masts(permissive), [("mast.powered", "836SA")])                          # 835 is an electric lock: a motor (the owner, 2026-12-04)
         self.assertEqual(masts(permissive.replace("Style=lock", "Style=powered")), [("mast.powered", "836SA")])
         self.assertEqual(masts(permissive.replace("Style=lock", "Style=manual_sensed CP_Name=East")), [])
-        self.assertEqual(masts(permissive.replace("Style=lock", "Style=lock CP_Name=East")), [])
+        self.assertEqual(masts(permissive.replace("Style=lock", "Style=manual")), [])
         self.assertEqual(masts(permissive.replace("Kind=PERMISSIVE", "Kind=ABSOLUTE").replace("Style=lock", "Style=dual")), [("mast.powered", "836SA")])
         self.assertEqual(masts(ONE_SWITCH.replace("Style=lock", "Style=powered")), [])            # all CONTROLLED
         d = derive.derive(layout(X=interlocking(permissive.replace("Style=lock", "Style=powered"), ONE_SWITCH_WIRES, "East")))[1].by_code("mast.powered")[0]
@@ -418,14 +418,14 @@ class DoubleJoint(unittest.TestCase):
 
     def test_a_permissive_mast_on_a_double_joint_over_a_powered_derail_is_a_warning(self):
         """ADR 0013 §5 on a double joint: 832SA governs into side B (834T); an independent derail with a CP Name there is
-        powered (§4), one that follows a hand-throw lock is not."""
+        powered (§4), one that follows a hand-throw switch is not."""
         m = self.block({"A": "X:831NA", "B": "X:832SA"})
         ix = m["interlockings"]["X"]
         ix["appliances"]["9D"] = {"given": {"Appliance": "switch", "Style": "derail,powered"}, "relations": {"C": ["J1.B", "X:834T.TC"]}}
         row(ix, "J1")["relations"]["B"] = ["X:834T.TC", "X:9D.C"]
         ix["appliances"]["834T"]["relations"]["TC"] = ["J1.B", "X:9D.C"]
         self.assertEqual(only(run(m)[1], "mast"), [*NO_BLOCK_DEVICES, ("mast.powered", "832SA")])
-        ix["appliances"]["9"] = {"given": {"Appliance": "switch", "Style": "lock", "CP Name": "East"}, "relations": {"C": ["J1.B"]}}
+        ix["appliances"]["9"] = {"given": {"Appliance": "switch", "Style": "manual", "CP Name": "East"}, "relations": {"C": ["J1.B"]}}
         ix["appliances"]["9D"]["relations"]["switch"] = "X:9"                    # stated by the writer (the owner, 2026-11-13)
         self.assertEqual(only(run(m)[1], "mast"), NO_BLOCK_DEVICES)
 
