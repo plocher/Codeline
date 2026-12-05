@@ -598,7 +598,7 @@ From the planning session (which owns the derivation and `tools/station_file.py`
 | Which schema to target | 3.6.0 once bindings are written, upper-case keywords; 3.4.0 is right for track only until PR 163 merges | Codeline issue 6 |
 | Where the derivation lives | not decided (Roadmap open question 2); call the donor's for now, do not copy it | |
 | Track end Kind, slash in a name | `BUMPER` with a report is a fair default; replacing the slash is right, since ids and MQTT topics use it | |
-| A dark block loses its name | not known whether a named `INDUSTRY` end is the intended way; a question for the owner | |
+| A dark block loses its name | owner, 2026-12-04: a named end would be a bandage; the model must name track whatever its regime or appliances, and DTC and TWC need named blocks and tracks | Codeline issue 8 |
 
 With `--control-point NUMI` the importer writes one house that owns every appliance. The
 donor's derivation then reports no error on the file: only the three `regime.none` at
