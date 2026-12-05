@@ -19,7 +19,7 @@ The documents in this repository describe what Codeline is. This roadmap describ
 4. **All new code lands here.** Earlier repositories are *donors*: `FieldUnit` (Arduino library), `FieldUnit-Subdivision`, `FieldUnit-Studio`, and the KiCad `Railroad` project. They may be evolved in spikes to prove an idea.
 5. **These docs are the requirements.** Where a donor disagrees with a document here, this repository wins. Where a donor's documentation is deeper or more correct (glossary, ADRs, primers), harvest it and bring it here.
 6. **One thin slice before any breadth.** Prove every layer on one control point before scaling to seven appliances, seven interlockings, or a full authoring tool.
-7. **No tooling hell.** JSON files, JSON Schema, plain Python generators, a plain host build. Nothing that needs its own project to maintain.
+7. **No tooling hell.** JSON files, JSON Schema, plain Python generators, a plain host build. Nothing that needs its own project to maintain. The one test framework is behave, chosen for functional tests (the owner, 2026-12-04).
 
 ---
 
@@ -140,6 +140,37 @@ Three pieces that do not depend on each other.
 | **FieldUnit-Subdivision** | Schema v3.4 and reference tables; `spcoast.layout.json` as a fixture; `codeline.py`; the plant host's switch-motor model and self-test pattern | The KiCad importer chain (stays there as a tool); the older per-plant JSON formats; empty `runtime/*` placeholders |
 | **FieldUnit-Studio** | Ideas: route synthesis (conflicts, aspect ceiling), the corridor matrix, console behavior rules, lever and jewel artwork | The code |
 | **KiCad `Railroad`** | Symbol libraries as the record of what appliances and bindings exist in practice | — |
+
+### Harvested: the Layout Model Derivation (2026-12-04)
+
+The owner, 2026-12-04: "We're ready to harvest this stuff". Taken from FieldUnit-Subdivision at commit `13aac9e`
+(branch `feat/kicad-encoders`, PR 163, schema 3.6.0), not from its `main`. **Codeline's copy is now the one that is
+developed**; the donor's copy is not to be changed for Codeline's sake. The package names and import paths are kept
+(`tools.layout_model`, `tools.railroad`) so that a later comparison with the donor is a small diff.
+
+| Codeline | From the donor | What it is |
+| :--- | :--- | :--- |
+| `tools/layout_model/` | `tools/layout_model/` | The file's reader and canonical writer, and the reference derivation `derive.py`: a pure function from `given` and `relations` to every `derived` map and the diagnostics. `grammar.py`, `reference.py`, `reference_data.py`, `expression.py`, `report.py` beside it. |
+| `tools/railroad/` | `tools/railroad/` | Domain libraries over a derived file: `codeline.py`, `routes.py`, `ladders.py`. |
+| `tools/derive_layout.py` | (new; the donor has only the KiCad importer's command line) | `IN -o OUT`: derive a file, check it against its schema, print the diagnostics, exit 1 on an error. |
+| `schema/layout-model/v3.6.0.json`, `v3.6.0-migration.md` | `schemas/layout-model/` | The schema, this version only. |
+| `schema/layout-model/reference/` | same | The reference data tables and their schemas. |
+| `schema/layout-model/rules/` | same | `diagnostics.json` (the rule checks' registry) and `features/`: the model rules as 22 behave features, 258 scenarios that run (8 more are `@pending`). |
+| `tests/layout_model/` | `tests/` | The donor's unittest tests that need no KiCad: `test_derive`, `test_routes`, `test_layout_model_file`, `test_reference_data`, `test_reference_capacity`, `test_expression`, and the model halves of `test_rule_features` and `test_diagnostic_registries` (with `raised_codes.py`). |
+| `tests/layout_model/fixtures/spcoast.layout.json` | `schemas/layout-model/examples/spcoast.layout.json` | A frozen fixture, built from the Railroad drawing at the commit `spcoast.corpus.json` beside it names. It is **not** Codeline's layout file; that is `tools/spcoast.layout.json`, still schema 3.4.0. |
+
+Left behind: the KiCad importer (`tools/layout_compiler`, `tools/kicad_services`, `tools/contract`), its features,
+registry and tests; the schemas before 3.6.0; the examples' builder `make_spcoast_layout.py`; the ADRs; everything about
+FieldUnit's `layoutgen`. Nothing harvested imports the importer: the cut is at `derive.derive(model)`, which the
+importer calls with the facts it read.
+
+The model rules come as behave features and run as they are from `make check`; behave is a dev dependency in
+`pyproject.toml` (the owner, 2026-12-04: "behave is the right choice for functional tests in Codeline").
+`tests/layout_model/` is different: it is unittest, against rule 2, kept as harvested test coverage of this one
+package, not a new convention for Codeline's own code.
+
+The donor's code needs Python 3.12 or later (an f-string with nested quotes in `derive.py`) and is tested there on
+3.14, so `pyproject.toml` now requires 3.14 and `.python-version` pins it, as the donor's does.
 
 ### What the First Studio Taught
 

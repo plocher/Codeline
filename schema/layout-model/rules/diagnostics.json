@@ -1,0 +1,664 @@
+{
+  "version": "0.1.0",
+  "description": "The rule-check registry of the reference derivation and the domain libraries (ADR 0012 §3.3): every code tools/layout_model/derive.py and tools/railroad raise about the model's facts, its level and lifecycle. Each finding names every entity it is about by model path. Pre-release with the rules (0.1.0); a code's feature is named when the features exist. Import diagnostics, the KiCad importer's problems translating the drawing, are in its own registry, tools/layout_compiler/diagnostics.json.",
+  "codes": {
+    "appliance.circuit": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_lamp_contact.feature#a contact on track that another interlocking's circuit names",
+      "replacedBy": null
+    },
+    "appliance.track.unnamed": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_lamp_contact.feature#a lamp on track nobody named",
+      "replacedBy": null
+    },
+    "ceiling.words": {
+      "level": "error",
+      "lifecycle": "proposed",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_ceiling.feature#a ceiling that is not two indication words",
+      "replacedBy": null
+    },
+    "circuit.member": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_track_circuit_virtual.feature#a member that is no circuit of the interlocking",
+      "replacedBy": null
+    },
+    "circuit.members": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_track_circuit_virtual.feature#a virtual circuit that lists no members",
+      "replacedBy": null
+    },
+    "circuit.name.disagree": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "circuit.names": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_track_circuit_boundary.feature#a boundary counts toward the circuit on each side and names none",
+      "replacedBy": null
+    },
+    "column.cp_name": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_station.feature#a column with no CP Name on a US&S 506 line",
+      "replacedBy": null
+    },
+    "column.house": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_station.feature#a column naming the interlocking on a US&S 506 line",
+      "replacedBy": null
+    },
+    "control_point.chains": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "control_point.disagree": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "control_point.gang": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "control_point.house": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "control_point.unreached": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "derail.regime": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_derail.feature#a dependent derail drawn as if worked on its own",
+      "replacedBy": null
+    },
+    "derail.switch": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_derail.feature#a derail that states a switch its interlocking does not have",
+      "replacedBy": null
+    },
+    "desk.expression": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "desk.legacy_token": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "desk.station": {
+      "level": "missing",
+      "lifecycle": "deprecated",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "desk.token": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "device.output": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_output.feature#a switch machine driven by another interlocking's processor",
+      "replacedBy": null
+    },
+    "device.serves": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "driver.aspect_name": {
+      "level": "error",
+      "lifecycle": "proposed",
+      "since": "0.1.0",
+      "feature": "physical/io/driver_jmri_mast.feature#a mast demands a word its signal system has no name for",
+      "replacedBy": null
+    },
+    "driver.encoding": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "driver.jmri.signal_system": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/io/driver_jmri_mast.feature#no JMRI signal system stated anywhere",
+      "replacedBy": null
+    },
+    "driver.signal_system.unknown": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/io/driver_jmri_mast.feature#a signal system no table names",
+      "replacedBy": null
+    },
+    "head.model": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_mast_head.feature#a head whose Style names no head model row",
+      "replacedBy": null
+    },
+    "head.position": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_mast_head.feature#two heads that name one letter with different indication sets are reported as information",
+      "replacedBy": null
+    },
+    "input.sources": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_input.feature#two fascia levers read one input of a switch",
+      "replacedBy": null
+    },
+    "joint.loop": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "joint.reversed": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "ladder.direction": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a marker with a switch at its points both ways",
+      "replacedBy": null
+    },
+    "ladder.leg": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a leg that reaches neither a trailing point nor an end of track",
+      "replacedBy": null
+    },
+    "ladder.name": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a ladder marker with no Name",
+      "replacedBy": null
+    },
+    "ladder.selector": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a ladder no selector serves",
+      "replacedBy": null
+    },
+    "ladder.shared": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#two ladders that share a switch",
+      "replacedBy": null
+    },
+    "ladder.start": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a marker from which no way meets a switch at its points",
+      "replacedBy": null
+    },
+    "lamp.token": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "lever.masts": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_signal.feature#a signal lever whose masts are all automatic",
+      "replacedBy": null
+    },
+    "lever.serves": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_signal.feature#a signal lever whose number no mast states",
+      "replacedBy": null
+    },
+    "mast.control_point": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_mast.feature#an automatic mast that states a CP Name",
+      "replacedBy": null
+    },
+    "mast.device": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_mast_head.feature#a mast with no field mast device",
+      "replacedBy": null
+    },
+    "mast.facing": {
+      "level": "warning",
+      "lifecycle": "retired",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "mast.grammar": {
+      "level": "info",
+      "lifecycle": "retired",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "mast.heads": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_mast_head.feature#a head device names a head the mast does not state",
+      "replacedBy": null
+    },
+    "mast.joint": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_joint_signals.feature#a side with no mast leaves that mast on no joint",
+      "replacedBy": null
+    },
+    "mast.joints": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_joint_signals.feature#one mast on both sides of the joint",
+      "replacedBy": null
+    },
+    "mast.kind": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_mast.feature#a mast with no Kind",
+      "replacedBy": null
+    },
+    "mast.letters": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_mast_head.feature#one head letter on two masts of one signal",
+      "replacedBy": null
+    },
+    "mast.lever": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_signal.feature#Sargent's 836NAB, 836SA and 836SB are controlled but no desk lever 836 exists",
+      "replacedBy": null
+    },
+    "mast.powered": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_mast.feature#an automatic mast whose route passes a powered switch",
+      "replacedBy": null
+    },
+    "mast.presents": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_mast_head.feature#a mast whose head cannot present a word the mast must show",
+      "replacedBy": null
+    },
+    "next_cp.drawn": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_block.feature#a NextCP standing on track that is drawn through to its neighbour",
+      "replacedBy": null
+    },
+    "next_cp.drawn_neighbour": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_block.feature#a NextCP marked off_layout to an interlocking that is in this file",
+      "replacedBy": null
+    },
+    "next_cp.interlocking": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_block.feature#a NextCP that names no interlocking",
+      "replacedBy": null
+    },
+    "next_cp.off_layout": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_block.feature#a NextCP to an interlocking that is not in this file",
+      "replacedBy": null
+    },
+    "next_cp.pair": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_block.feature#a NextCP whose neighbour has none back",
+      "replacedBy": null
+    },
+    "plate.mast": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_mast.feature#a plate on no mast's signal wire",
+      "replacedBy": null
+    },
+    "policy.direction": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#a 9.14 sign that states no current of traffic",
+      "replacedBy": null
+    },
+    "policy.kind": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#a sign of a Kind no rule reads holds its piece to no regime",
+      "replacedBy": null
+    },
+    "policy.track": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#a sign on no track",
+      "replacedBy": null
+    },
+    "reference.codeline": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "reference.indication": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "reference.interlocking": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_track_circuit_virtual.feature#a member of an interlocking that is not in this file",
+      "replacedBy": null
+    },
+    "reference.marker": {
+      "level": "error",
+      "lifecycle": "deprecated",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": "reference.track"
+    },
+    "reference.station": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_station.feature#a lamp token that appliances of two houses report on a US&S 506 line",
+      "replacedBy": null
+    },
+    "reference.switches": {
+      "level": "warning",
+      "lifecycle": "retired",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "reference.track": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/track_block.feature#a dispatcher-controlled switch on the wire that joins the interlockings",
+      "replacedBy": null
+    },
+    "reference.unresolved": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_track_circuit_virtual.feature#a member that the other interlocking does not have",
+      "replacedBy": null
+    },
+    "regime.absolute": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#a CTC piece whose head-block signals are absolute is a warning",
+      "replacedBy": null
+    },
+    "regime.ambiguous": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#a piece with no marker between two regimes is an error",
+      "replacedBy": null
+    },
+    "regime.conflict": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#two regimes on one piece is an error",
+      "replacedBy": null
+    },
+    "regime.limits": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#an interlocking is told which regime its limits lie under",
+      "replacedBy": null
+    },
+    "regime.none": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/policy_sign.feature#a piece with no regime is missing",
+      "replacedBy": null
+    },
+    "route.end": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/routes.feature#track that ends with nothing stated leaves the route without an end",
+      "replacedBy": null
+    },
+    "route.entering": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/routes.feature#a facing switch toward a limit with no entering signal",
+      "replacedBy": null
+    },
+    "selector.code": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a station with no CODE button",
+      "replacedBy": null
+    },
+    "selector.codes": {
+      "level": "warning",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a station with two CODE buttons",
+      "replacedBy": null
+    },
+    "selector.input": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a selector whose BUTTON is wired to nothing",
+      "replacedBy": null
+    },
+    "selector.ladder": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a selector whose Name names no ladder",
+      "replacedBy": null
+    },
+    "selector.station": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a ladder whose switches are in two stations",
+      "replacedBy": null
+    },
+    "station.columns": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_station.feature#one house on two columns of a US&S 506 line",
+      "replacedBy": null
+    },
+    "switch.lever": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_control.feature#a powered switch that no lever works",
+      "replacedBy": null
+    },
+    "switch.lever.desk": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_control.feature#a local switch with a desk lever",
+      "replacedBy": null
+    },
+    "switch.lever.hand": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_control.feature#a hand-throw switch with a lever",
+      "replacedBy": null
+    },
+    "switch.lever.selector": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/ladder.feature#a ladder switch a desk lever also works",
+      "replacedBy": null
+    },
+    "switch.lock.local": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_control.feature#a dual switch with no Local-Lock",
+      "replacedBy": null
+    },
+    "switch.tc_block": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "switch.track": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    },
+    "train_order.device": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_train_order.feature#a board with no field mast device",
+      "replacedBy": null
+    },
+    "train_order.face": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_train_order.feature#a double board's face that names no direction",
+      "replacedBy": null
+    },
+    "train_order.lever": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_train_order.feature#a face with no lever",
+      "replacedBy": null
+    },
+    "train_order.station": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_train_order.feature#a board that names no station",
+      "replacedBy": null
+    },
+    "transport.reach": {
+      "level": "info",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": null,
+      "replacedBy": null
+    }
+  }
+}

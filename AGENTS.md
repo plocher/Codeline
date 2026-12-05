@@ -31,8 +31,11 @@ CP Corporal.
 | `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
 | `src/codeline_host.cpp` | The station host's `main`, the only program linked with libmosquitto. |
 | `schema/` | JSON definitions of clusters, appliances, bindings and rulebooks (the source of `generated/`). |
+| `schema/layout-model/` | The Layout Data Model File: schema 3.6.0, its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
+| `tools/layout_model/`, `tools/railroad/` | The layout model derivation (`derive.py`: `given` and `relations` to `derived`) and the domain libraries over a derived file, imported as `tools.layout_model` and `tools.railroad` with the repository root on `sys.path` (a script under `tools/` adds it, as `derive_layout.py` does; a flat `import layout_model` fails, because the package imports `tools.railroad`). `tools/derive_layout.py IN -o OUT` runs it. Harvested from FieldUnit-Subdivision. |
+| `tests/layout_model/` | Harvested unittest tests of the derivation, against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
 | `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
@@ -45,7 +48,9 @@ make check
 
 This is the gate. It writes the station and panel files from the layout file, builds
 every `scenarios/*.cpp` and the host with `-Wall -Wextra -Werror -fno-exceptions
--fno-rtti`, runs every C++ scenario, then runs every `scenarios/*.py` through `uv`.
+-fno-rtti`, runs every C++ scenario, then runs every `scenarios/*.py` through `uv`,
+then the layout model's two harvested suites: the behave features under
+`schema/layout-model/rules/features` and the unittest tests in `tests/layout_model`.
 It ends with `ALL SCENARIOS PASSED` or `SCENARIOS FAILED`. Nothing is done until it
 passes.
 
@@ -59,7 +64,10 @@ A station whose station file does not derive is reported and skipped. Ctrl-C sto
 everything. Options are in the script's header.
 
 - Python always goes through `uv` (`uv run python ...`). Dependencies are in
-  `pyproject.toml`.
+  `pyproject.toml`; behave is a dev dependency. Python is 3.14 (`.python-version`): the
+  harvested derivation needs 3.12 or later.
+- One layout file derived by hand:
+  `uv run python tools/derive_layout.py IN.layout.json -o OUT.layout.json`.
 - The host needs libmosquitto and the launcher needs the `mosquitto` broker (Homebrew
   paths by default; see the Makefile).
 - One station file by hand:
@@ -76,9 +84,12 @@ in the repository.
   correct.
 - **YAGNI.** Build what the current step needs. Say what is not built, where a reader
   will look for it.
-- **No YAML. No tooling hell.** One `make check`, plain files, no frameworks.
+- **No YAML. No tooling hell.** One `make check`, plain files, no frameworks except
+  the one chosen for functional tests, behave (below).
 - **Functional scenarios through the simulator**, not unit tests of internals. A
-  scenario's name states the behaviour in a sentence.
+  scenario's name states the behaviour in a sentence. Behave features are the form for
+  functional tests of the layout model (owner, 2026-12-04: "behave is the right choice
+  for functional tests in Codeline"); they are under `schema/layout-model/rules/features`.
 - **Work on `main`.** Commit each semantic step, unasked, once `make check` passes.
   The commit body is conversational: what changed in meaning, why, the point the
   owner raised, and what is still open. **Push only when asked.**

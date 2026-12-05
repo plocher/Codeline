@@ -6,6 +6,14 @@
 # scenarios/*.py   each is run from the repository root through uv, which
 #                  installs what pyproject.toml lists on first use
 #
+# The layout model derivation (tools/layout_model, tools/railroad), harvested from
+# FieldUnit-Subdivision, comes with its own two suites, run after the scenarios:
+# schema/layout-model/rules/features   the model rules as behave features
+#                  (behave, the functional test form for the layout model;
+#                  a dev dependency in pyproject.toml)
+# tests/layout_model                   the donor's unittest tests of the derivation
+#                  against a frozen fixture; they also check the feature registry
+#
 # Everything under src/ is header-only C++17 for now, except the host's main
 # (src/codeline_host.cpp), the one program linked with libmosquitto.
 #
@@ -27,6 +35,7 @@ CPP_PROGRAMS := $(patsubst scenarios/%.cpp,build/%,$(CPP_SOURCES))
 PY_SCENARIOS := $(wildcard scenarios/*.py)
 STATIONS     := build/Corporal.station build/Sargent.station build/Luchessa.station
 PROJECT      := tools/spcoast.layout.json
+LAYOUT_RULES := schema/layout-model/rules/features
 
 # libmosquitto, for build/codeline_host only (Homebrew's prefix by default).
 MOSQUITTO_PREFIX ?= /opt/homebrew
@@ -39,6 +48,10 @@ check: build
 	@fail=0; \
 	for p in $(CPP_PROGRAMS); do echo "$$p"; $$p || fail=1; done; \
 	for s in $(PY_SCENARIOS); do echo "$$s"; $(PYTHON) $$s || fail=1; done; \
+	echo "$(LAYOUT_RULES) (behave)"; \
+	(cd $(LAYOUT_RULES) && $(PYTHON) -m behave --no-color --format progress --tags='not @pending') || fail=1; \
+	echo "tests/layout_model (unittest)"; \
+	$(PYTHON) -m unittest discover -s tests/layout_model -t . || fail=1; \
 	if [ $$fail -eq 0 ]; then echo "ALL SCENARIOS PASSED"; else echo "SCENARIOS FAILED"; exit 1; fi
 
 build: $(STATIONS) $(CPP_PROGRAMS) build/codeline_host build/panels.json
