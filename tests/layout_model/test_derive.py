@@ -236,9 +236,9 @@ class Checks(unittest.TestCase):
             self.assertEqual(only(diags, "mast"), NO_MAST_DEVICES, kind)
 
     def test_a_mast_that_is_not_controlled_over_a_powered_switch_is_a_warning(self):
-        """ADR 0013 §5: a PERMISSIVE or ABSOLUTE mast whose governed circuit holds a powered switch or derail port (§4:
-        Style powered, dual, local or lock: a motor) is reported; over a hand-throw switch or a switch on its
-        approach side it is not; a CONTROLLED mast never is. The check sets nothing."""
+        """ADR 0013 §5: a PERMISSIVE or ABSOLUTE mast that is the last signal before a switch or derail the dispatcher
+        controls or releases (Style powered, dual or lock) is reported; before a hand-throw switch, or with the switch
+        on its approach side, it is not; a CONTROLLED mast never is. The check sets nothing."""
         def masts(things: str, wires: str = ONE_SWITCH_WIRES) -> list[tuple[str, str]]:
             return [d for d in only(run(layout(X=interlocking(things, wires, "East")))[1], "mast") if d[0] != "mast.device"]   # no field devices drawn here
         permissive = ONE_SWITCH.replace("836SA  | appliance | Appliance=mast Style=single Kind=CONTROLLED",
@@ -251,7 +251,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(masts(ONE_SWITCH.replace("Style=lock", "Style=powered")), [])            # all CONTROLLED
         d = derive.derive(layout(X=interlocking(permissive.replace("Style=lock", "Style=powered"), ONE_SWITCH_WIRES, "East")))[1].by_code("mast.powered")[0]
         self.assertEqual((d.severity, d.entities), ("warning", ("interlockings/X/appliances/836SA", "interlockings/X/appliances/835")))
-        self.assertIn("passes switch 835 on X:835T1", d.text)
+        self.assertIn("is the last signal before switch 835", d.text)
         # the switch on the approach side only: 836SA's governed side is J2.governed on 835.N; turn J2 around
         turned = ONE_SWITCH_WIRES.replace("n  | 835.N J2.governed", "n  | 835.N J2.approach").replace("e1 | J2.approach 1SAT.TC", "e1 | J2.governed 1SAT.TC")
         self.assertEqual(masts(permissive.replace("Style=lock", "Style=powered"), turned), [])
@@ -799,23 +799,13 @@ J5   | joints    | Kind=IRJ
         circuit is Y's 5T1 through its TC (named by Y's own switch, so dark here: no marker names it)."""
         self.assertEqual(self.check("", "a | J1.A Y:5.R\n"), [])
 
-    def test_a_joining_wire_with_a_dispatcher_controlled_switch_or_derail_is_an_error(self):
-        """ADR 0013 §4 and §7.1: a switch or derail the dispatcher controls or releases (powered, dual or lock) lies within a
-        control point, never in block track, so the wire is interlocking track and leaves an interlocking only at a NextCP, a regime boundary or an end
-        (ADR 0009 §3.12); a switch the file lacks counts as one. A local switch is the crew's and may lie in the block
-        (the owner, 2026-11-09)."""
-        self.assertEqual(self.check("", "a | J1.A Y:7.R Y:8.R\n"), [("reference.track", "X"), ("reference.track", "X")])
-        self.assertIn("switch port Y:7.R", derive.derive(self.model("", "a | J1.A Y:7.R\n"))[1].by_code("reference.track")[0].text)
-        d = derive.derive(self.model("", "a | J1.A Y:7.R\n"))[1].by_code("reference.track")[0]
-        self.assertEqual(d.entities, ("interlockings/X", "interlockings/Y", "interlockings/Y/appliances/7"))
-        self.assertEqual(self.check("9 | appliance | Appliance=switch Style=powered\n", "a | J1.A Y:3NAT.TC 9.C\n"), [("reference.track", "X")])
-        self.assertEqual(self.check("9 | appliance | Appliance=switch Style=derail,powered\n", "a | J1.A Y:3NAT.TC 9.C\n"), [("reference.track", "X")])
-        self.assertEqual(self.check("9 | appliance | Appliance=switch Style=lock CP_Name=East\n", "a | J1.A Y:3NAT.TC 9.C\n"), [("reference.track", "X")])   # the dispatcher releases it: a controlled point (the owner, 2026-12-04)
-        self.assertEqual(self.check("9 | appliance | Appliance=switch Style=manual_sensed CP_Name=East\n", "a | J1.A Y:3NAT.TC 9.C\n"), [])
-        self.assertEqual(self.check("9 | appliance | Appliance=switch Style=local CP_Name=East\n", "a | J1.A Y:3NAT.TC 9.C\n"), [])
-        self.assertEqual(self.check("9 | appliance | Appliance=switch Style=dual CP_Name=East\n", "a | J1.A Y:3NAT.TC 9.C\n"), [("reference.track", "X")])
-        dependent = "9 | appliance | Appliance=switch Style=local CP_Name=East\n9D | appliance | Appliance=switch Style=derail CP_Name=East rel.switch=X:9\n"
-        self.assertEqual(self.check(dependent, "a | J1.A Y:3NAT.TC 9.C 9D.C\n"), [])   # a dependent derail follows its switch, here the crew's
+    def test_a_switch_on_a_wire_that_crosses_two_sheets_is_no_reference_error(self):
+        """A wire that joins two interlockings' drawings is a fact of the drawing, not of the railroad (the owner,
+        2026-12-04): whatever switch stands on it, in the file or not, it is no reference.track. Whether signals
+        protect a dispatcher's switch is ``home_signals``'s, the same on one sheet as on two."""
+        self.assertEqual(self.check("", "a | J1.A Y:7.R Y:8.R\n"), [])
+        for style in ("powered", "derail,powered", "lock", "dual", "local", "manual_sensed"):
+            self.assertEqual(self.check(f"9 | appliance | Appliance=switch Style={style}\n", "a | J1.A Y:3NAT.TC 9.C\n"), [], style)
 
     def test_a_track_row_named_for_another_interlocking_is_an_error(self):
         self.assertEqual(self.check("I1 | ends | Kind=INDUSTRY name=Y:Cannery\n", "a | J1.A I1.EoT\n"), [("reference.track", "I1")])

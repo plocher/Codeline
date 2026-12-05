@@ -18,7 +18,7 @@ from typing import Any, Iterable
 
 POWERED = frozenset({"powered", "dual", "local"})   # a motor the dispatcher or the crew's lever asks for (ADR 0013 §4)
 LOCKED = frozenset({"lock"})                       # a motor too, behind an electric lock: the dispatcher releases, the crew's lever asks
-HAND = frozenset({"manual", "manual_sensed", "spring"})   # worked by hand with no lever device at all; may lie in a station-to-station block
+HAND = frozenset({"manual", "manual_sensed", "spring"})   # worked by hand with no lever device at all
 REGIMES = POWERED | LOCKED | HAND                  # the switch words; one of them states how a switch or derail is worked
 # The railroad's two questions, which a switch states as given.Authorization and given.Operation (FieldUnit-Subdivision
 # issue 162, approved by the owner; Codeline docs/Codeline.md "Kinds of Switches"): who may ask for the points, and how
@@ -171,8 +171,7 @@ def is_powered(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
     knows its position and may move it (the field unit drives every switch that has a motor): by Style word
     ``powered``, ``dual``, ``local`` or ``lock``; by the two properties any Operation but ``manual``. A hand-throw
     switch (``manual``, ``manual_sensed``), a spring switch thrown by hand and a stated ``locked manual`` are not
-    powered, whatever CP Name they state: §4 lets them lie in a station-to-station block, and a CP Name makes nothing
-    powered. A dependent derail is powered when its switch is. False for a switch that states no kind and for anything
+    powered, whatever CP Name they state: a CP Name makes nothing powered. A dependent derail is powered when its switch is. False for a switch that states no kind and for anything
     that is no switch."""
     k = kind(name, appliances)
     return k is not None and k[1] != "manual"
@@ -189,11 +188,11 @@ def dispatcher_controlled(name: str, appliances: dict[str, dict[str, Any]]) -> b
 
 def in_control_point(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
     """A switch or derail the dispatcher has a part in: ``controlled``, ``dual`` or ``locked`` (Style ``powered``,
-    ``dual`` or ``lock``). Signals protect it, so it is a controlled point: it lies within a control point, never in
-    block track, and the masts over it are ``CONTROLLED`` (the owner, 2026-12-04: "switches protected by signals ARE
-    controlled points"; Sargent's 835 is a lock under the home signals 836). An ``uncontrolled`` switch is not one,
-    with a motor (``local``) or by hand: it may lie in ABS or APB block track under automatic masts, where its point
-    contacts are tied into the block signals. A dependent derail follows its switch. False for a switch that states no
+    ``dual`` or ``lock``). Signals protect it, so it is a controlled point: every way a train can reach it
+    passes a ``CONTROLLED`` mast first (the owner, 2026-12-04: "switches protected by signals ARE controlled points";
+    Sargent's 835 is a lock under the home signals 836). An ``uncontrolled`` switch is not one, with a motor
+    (``local``) or by hand: it may lie between control points in ABS or APB territory under automatic masts, where
+    its point contacts are tied into the block signals. A dependent derail follows its switch. False for a switch that states no
     kind and for anything that is no switch."""
     k = kind(name, appliances)
     return k is not None and k[0] != "uncontrolled"

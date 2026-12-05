@@ -1,16 +1,14 @@
-Feature: Block track between control points
-  Block track is drawn from one control point to the next, across sheets where needed, and
-  belongs to the layout, not to an interlocking. A track wire that joins two interlockings is
-  block track when it is plain track: the other interlocking's marker names the circuit on
-  this side, and no consumer and no token come of it. A switch or derail the dispatcher
-  controls or releases (Style powered, dual or lock) is protected by home signals: it lies within
-  a control point, never in block track. An uncontrolled switch, by hand (hand-throw, spring) or
-  with a motor the crew alone works (local), may lie in a block whatever CP Name it states. Inside CTC the drawn
-  block replaces the NextCP; a NextCP stays for a neighbour that is not drawn, and one marked
-  off_layout says its neighbour never will be. A wire that joins the legs of two interlockings'
-  local switches with no joint between them is not reported: neither interlocking claims track that
-  only a crew-worked switch stands on (Corporal's and Sargent's switch 1 on the Beet Loader spur, the
-  owner 2026-11-13). (ADR 0013 §4, §7.1, §21 gap 7)
+Feature: Track drawn from one interlocking's sheet to the next
+  Track runs on from one interlocking's drawing to the next, and a wire that crosses between two sheets is how
+  the drawing says so: a pin of one interlocking names a pin of the other. The crossing is a fact of the
+  drawing, like a label that joins two schematic sheets, and says nothing about the railroad: draw both
+  interlockings on one sheet and it is gone. Track joined that way is accepted as plain track: the other
+  interlocking's marker names the circuit on this side, and no consumer and no token come of it. Any switch may
+  stand on such a wire; whether signals protect a switch is a fact of track and signals, told the same on one
+  sheet as on two (appliance_switch_home.feature). A track row named for another interlocking is an error: an
+  interlocking names only its own track. Where the next interlocking is drawn, the drawn track replaces the
+  NextCP; a NextCP stays for a neighbour that is not drawn, and one marked off_layout says its neighbour never
+  will be. (ADR 0013 §7.1, §21 gap 7; the owner 2026-11-13 and 2026-12-04)
 
   Background: the home signal 836NAB of house East faces the block toward Y
     Given interlocking "X" has house "East"
@@ -23,7 +21,7 @@ Feature: Block track between control points
       | J1 | IRJ_SIGNAL | X:836NAB       |
 
   @reference.track
-  Scenario: plain track drawn to the next interlocking's marker is block track
+  Scenario: plain track drawn to the next interlocking's marker is accepted
     Given interlocking "X" has these wires:
       | Wire | Pins                   |
       | g    | J1.governed 1SAT.TC    |
@@ -33,7 +31,7 @@ Feature: Block track between control points
     And it is not reported
 
   @reference.track
-  Scenario Outline: a switch that is not dispatcher-controlled may lie in the block
+  Scenario Outline: a switch of the next interlocking on the wire that crosses the sheets
     Given interlocking "Y" has these appliances:
       | Name | Appliance | Style   | CP Name |
       | 5    | switch    | <style> | West    |
@@ -44,45 +42,15 @@ Feature: Block track between control points
     When the layout is derived
     Then it is not reported
 
-    Examples: hand-throw, sensed hand-throw, spring and local
+    Examples: by hand, the crew's, and the dispatcher's
       | style         |
       | manual        |
       | manual_sensed |
       | spring        |
       | local         |
-
-  @reference.track
-  Scenario: an electrically locked switch on the wire that joins the interlockings
-    Given interlocking "Y" has these appliances:
-      | Name | Appliance | Style | CP Name |
-      | 5    | switch    | lock  | West    |
-    And interlocking "X" has these wires:
-      | Wire | Pins                |
-      | g    | J1.governed 1SAT.TC |
-      | b    | J1.approach Y:5.R   |
-    When the layout is derived
-    Then it is reported as an error on "X"
-
-  @reference.track
-  Scenario: a dispatcher-controlled switch on the wire that joins the interlockings
-    Given interlocking "Y" has these appliances:
-      | Name | Appliance | Style   |
-      | 7    | switch    | powered |
-    And interlocking "X" has these wires:
-      | Wire | Pins                |
-      | g    | J1.governed 1SAT.TC |
-      | b    | J1.approach Y:7.R   |
-    When the layout is derived
-    Then it is reported as an error on "X"
-
-  @reference.track
-  Scenario: a switch the file does not have cannot be shown not dispatcher-controlled
-    Given interlocking "X" has these wires:
-      | Wire | Pins                |
-      | g    | J1.governed 1SAT.TC |
-      | b    | J1.approach Y:7.R   |
-    When the layout is derived
-    Then it is reported as an error on "X"
+      | lock          |
+      | powered       |
+      | dual          |
 
   @reference.track
   Scenario: the legs of two interlockings' local switches on one wire with no joint between
@@ -106,7 +74,7 @@ Feature: Block track between control points
     Then it is not reported
 
   @reference.track
-  Scenario: block track that reaches one local switch of one interlocking
+  Scenario: track across the sheets that reaches one local switch of one interlocking
     Given interlocking "Y" has these appliances:
       | Name | Appliance | Style | CP Name |
       | 5    | switch    | local | West    |

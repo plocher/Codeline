@@ -475,7 +475,7 @@
       "level": "error",
       "lifecycle": "active",
       "since": "0.1.0",
-      "feature": "logical/trackplan/track_block.feature#a dispatcher-controlled switch on the wire that joins the interlockings",
+      "feature": "logical/trackplan/track_block.feature#plain track drawn to the next interlocking's marker is accepted",
       "replacedBy": null
     },
     "reference.unresolved": {
@@ -574,6 +574,13 @@
       "lifecycle": "active",
       "since": "0.1.0",
       "feature": "logical/office/device_lever_station.feature#one house on two columns of a US&S 506 line",
+      "replacedBy": null
+    },
+    "switch.home": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_home.feature#a way in from an end of track with no signal",
       "replacedBy": null
     },
     "switch.kind": {
