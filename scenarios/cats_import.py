@@ -160,6 +160,9 @@ check(model["schema"] == "layout-model/v3.7.0" and not report.by_code("mast.sign
       and not report.by_code("mast.letters"),
       "the file names schema 3.7.0, where a signal may be a name; no mast is asked for a lever number or a desk lever, "
       "and no letter is on two masts of one signal facing one way")
+check(len(report.by_code("switch.lever")) == 7 and len(report.by_code("switch.lock.local")) == 24,
+      "under a screen office no desk lever is asked for: only the 7 locked switches still lack the crew's lever, "
+      "and all 24 powered switches still lack the crew's lock")
 check(len(report.by_code("mast.device")) == 45, "every mast is reported as having no field device yet")
 check(len(report.by_code("switch.home")) == 14,
       "14 ways into a dispatcher's switch from an end of track pass no signal, and are reported")
