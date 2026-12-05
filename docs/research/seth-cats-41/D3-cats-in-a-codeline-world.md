@@ -411,7 +411,23 @@ What this settles:
 - Time locking has no value to import; Codeline's default would apply, and Seth would
   welcome it.
 
-Still unanswered: what `ASSISTANCE` on two heads at `M009` does, and what `BK-` means.
+Seth later said he could not find `ASSISTANCE` or `BK`, and that neither looks like a
+CATS or JMRI term. Where they are:
+
+- `ASSISTANCE="true"` is an attribute on two `HEADSTATES` elements in
+  `seth-cats-41.xml`: line 2690 (head `SH.M009.B`) and line 3241 (head `SH.M009.AB_1`).
+  The other 56 `HEADSTATES` do not have it. It is a CATS term, answered from the source:
+  `cats/layout/items/HeadStates.java` reads it as "software assistance", meaning CATS
+  itself times the flashing of that head (it builds an `SWSignalHead` and turns on
+  `FlashRate`) instead of leaving flashing to the JMRI signal head. CATS's own test file
+  `CTC-Tests/Mixed-ABS.xml` uses it too. In designer it is presumably a check box on the
+  signal's head; I have not confirmed its label.
+- `BK-` is a prefix on two block names (CATS) in `seth-cats-41.xml`: `BK-North-San-Jose`
+  (line 3555, station San Jose, detector `CS3006`) and `BK-Diridon` (line 3753, station
+  Diridon, detector `IS4003`). It is Seth's naming, not a CATS or JMRI term. Its meaning
+  is still unanswered; my guess is plain "block", for the two staging ends that are
+  neither `OS` nor `OD`.
+
 The connection profile has since been supplied (§5.3).
 
 For us, settled in discussion on 2026-12-04 (details in `D4-cats-logic-inventory.md` §9):
