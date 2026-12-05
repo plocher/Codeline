@@ -38,8 +38,12 @@ DEFAULT_PROJECT = Path(__file__).resolve().parent / "spcoast.layout.json"
 
 # The order of classes in a chart, and of words inside one appliance. This is the chart's ordering
 # rule; nothing else may restate it.
-# A design may letter directions by compass (N, S) or by timetable (W, E); on this railroad north
-# is timetable west. Charts always spell the timetable letter, so either lettering gives one chart.
+# The layout file's one convention for direction: LEFT is north and west, RIGHT is south and east
+# (tools/layout_model/grammar.py DIRECTION; a drawing letters its masts N/S, E/W or L/R as it likes,
+# and a writer of the file turns that into LEFT and RIGHT). Charts always spell the timetable
+# letter, and on this railroad north is timetable west, so every lettering gives one chart.
+TIMETABLE = {"LEFT": "W", "RIGHT": "E"}
+# For a label only (tools/trackplan.py): a mast drawn with a compass letter is shown with its timetable letter.
 DIRECTION_LETTER = {"N": "W", "S": "E"}
 
 CLASS_ORDER = ("switch", "lock", "signal", "maintainer_call", "track_circuit", "lamp")
@@ -177,22 +181,19 @@ class Deriver:
         return None
 
     def _timetable(self, ix_name: str, lever: str, masts: list[str], where: str) -> dict[str, str]:
-        """For a signal lever: the timetable direction letter of its LEFT and RIGHT sides, read from
-        the names of the masts facing each way (mast id = signal number + direction + heads)."""
-        out: dict[str, set[str]] = {"LEFT": set(), "RIGHT": set()}
+        """For a signal lever: the timetable direction letter of its LEFT and RIGHT sides. The file's
+        convention is fixed (TIMETABLE): LEFT is timetable west, RIGHT is timetable east. A writer
+        of the file makes that so; no mast's name is read for it. A side has functions only where a
+        mast of the signal faces that way."""
         apps = self.ixs.get(ix_name, {}).get("appliances", {})
-        for qualified in masts:
-            name = _split(qualified)[1]
-            facing = apps.get(name, {}).get("relations", {}).get("facing")
-            if facing in out and name.startswith(lever) and len(name) > len(lever):
-                out[facing].add(DIRECTION_LETTER.get(name[len(lever)], name[len(lever)]))
+        facing = {apps.get(_split(q)[1], {}).get("relations", {}).get("facing") for q in masts}
         letters = {}
-        for side, found in out.items():
-            if len(found) != 1:
-                self._problem(where, f"signal {ix_name}:{lever}: masts facing {side} give direction letters "
-                                     f"{sorted(found) or 'none'}; need exactly one to spell its {side} functions")
+        for side, letter in TIMETABLE.items():
+            if side in facing:
+                letters[side] = letter
             else:
-                letters[side] = found.pop()
+                self._problem(where, f"signal {ix_name}:{lever}: no mast faces {side}; "
+                                     f"need one to have its {side} functions")
         return letters
 
     def levers(self) -> None:
