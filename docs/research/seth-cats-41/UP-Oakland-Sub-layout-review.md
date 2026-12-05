@@ -1,8 +1,6 @@
 # UP Oakland Sub: a review of the layout as its CATS and JMRI files describe it
 
-Prepared for Seth Neumann. Draft of 5 December 2026.
-
-> Draft for John Plocher's review. Nothing has been sent to Seth.
+Prepared for Seth Neumann, 5 December 2026.
 
 ## 1. Summary
 
