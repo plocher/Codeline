@@ -105,12 +105,17 @@ entry = next(r for r in track["joints"] if r["relations"].get("mast") == f"{IX}:
 check(f"{IX}:F044.N" in entry["relations"]["governed"] and f"{IX}:F044.N" not in entry["relations"]["approach"],
       "a signal governs entry into its own section: F044.A's governed side reaches switch F044's normal leg")
 check(masts["F044.B"]["relations"]["facing"] == "LEFT" and masts["NI020.B"]["relations"]["facing"] == "RIGHT"
-      and sum("the first step left or right" in n for n in notes) == 2,
-      "a signal on vertical track faces the way the track first turns beyond it, and that is reported")
+      and sum("first step left or right" in n for n in notes) == 3,
+      "a signal on vertical track faces the way the track first turns, and that is reported")
 check("F043.A" in masts and "F043.AB" in masts and any("second signal named F043.A" in n for n in notes),
       "the second signal named F043.A takes its signal heads' name, F043.AB, and that is reported")
-check("facing" not in masts["F043.AB"]["relations"] and any(n.startswith("signal F043.AB: the track beyond") for n in notes),
-      "F043.AB stands at the stem of a wye, where the track goes both left and right: it states no facing, reported")
+check(masts["F043.AB"]["relations"]["facing"] == "LEFT",
+      "F043.AB, at the points of a wye switch whose legs go both ways, faces LEFT: its train comes up the stem from the right")
+check(masts["F043.A"]["relations"]["facing"] == "RIGHT" and masts["F043.B"]["relations"]["facing"] == "RIGHT"
+      and sum("East meets West" in n for n in notes) == 1 and any(n.startswith("signal F043.B: drawn facing LEFT") for n in notes),
+      "the masts on the two legs of F043 both face RIGHT, against its points mast; F043.B is drawn facing LEFT, "
+      "and that one turn of the wye is reported")
+check(all("facing" in a["relations"] for a in masts.values()), "every mast states the way it faces")
 check(masts["SG.STAGE.ENTRY"]["given"]["heads"] == "A,B"
       and any(n.startswith("signal SG.STAGE.ENTRY: no physical signal") for n in notes),
       "a signal that is only on the panel takes its heads from its icon, and that is reported")

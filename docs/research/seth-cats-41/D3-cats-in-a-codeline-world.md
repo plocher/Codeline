@@ -691,8 +691,7 @@ Reported, not hidden:
   question of this slice; see below.
 - **`F043.A` is on two signals.** The second has heads `SH.F043.AB_0` and `_1`, so it is
   written as `F043.AB`. Probably a slip in the CATS file.
-- **`F043.AB` states no facing.** It stands at the stem of a wye: beyond it the track goes
-  both left and right. The model's `facing` has only `LEFT` and `RIGHT`.
+- **East meets West at `F043`.** See §11.1.
 - **`SG.STAGE.ENTRY` has no physical signal**, only a two-lamp panel icon.
 - **The four `Stage-Exit-n` signals** have no head letter in their names; written as `A`.
 
@@ -714,5 +713,40 @@ legs, now made from the signals in the file and not by my throwaway walker.
 Open after this slice:
 
 - What a mast's `signal` is when the office has no levers (the question put to the owner).
-- A facing for a signal at the stem of a wye.
+- Whether anything reads `facing` along a stretch of track between control points
+  (Codeline issue 12).
 - Head devices and bindings (slice 3).
+
+### 11.1 Facing at the wye: East meets West (2026-12-05)
+
+`F043`, `F044` and `NI020` are the three switches of a wye; each is an ordinary switch
+with one C and two legs. `F043`'s C is the stem to Pleasanton; its N leg goes to `F044`
+and its R leg to `NI020` (the owner: "CP F043 as the common facing points end, with CP
+F044 and CP NI020 as the N and R routes").
+
+I first reported `F043.AB` as having no left or right to face. That was wrong about the
+track and the fault was the importer's: CATS gives a signal no direction letter, so the
+importer reads the direction off the page, and here the track runs up the page into the
+points.
+
+What was agreed with the owner:
+
+- **Relative is enough.** `LEFT` and `RIGHT` are the two names, as on a panel lever. No
+  absolute direction is needed.
+- **It need only agree within one control point.** At a switch the mast on the points
+  side faces one way and the masts on its two legs face the other.
+- **A wye cannot agree everywhere.** It is the "reverse loop" of model railroading, with
+  the balloon track: the place where "East meets West". The prototype did the same: each
+  control point of a wye named its signals by timetable direction, with its own lever.
+
+What the importer does now:
+
+- A signal on vertical track faces the way the track first turns beyond it; where the
+  track divides at once, the way its train came from. `F043.AB` faces `LEFT`: the stem
+  runs off to the right (west on Seth's plan).
+- Where the masts on a switch's two legs disagree with each other, they are set opposite
+  to the mast at its points, and that is reported. On Seth's layout this changes one
+  mast: `F043.B`, drawn moving left, is written `RIGHT`.
+
+The cost: on the West Leg of the wye, `NI020.B` and `F043.B` both say `RIGHT` while
+facing each other. That is the one turn of the wye, in the open.

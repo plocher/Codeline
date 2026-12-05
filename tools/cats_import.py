@@ -54,7 +54,13 @@ How each fact is read (nothing depends on the order of elements in the XML)
   * Signal: a SECSIGNAL on a section's edge governs entry into that section through that
     edge. So the joint's `governed` side is the signal's own section, and the mast faces the
     way such a train moves: RIGHT for a signal on a LEFT edge, LEFT on a RIGHT edge. On a TOP
-    or BOTTOM edge the track is followed onward to its first step left or right (reported).
+    or BOTTOM edge the track is followed onward to its first step left or right, or, where
+    it divides at once (the points of a switch), back the way the train came (reported).
+    LEFT and RIGHT are relative, as on a panel lever, and need only agree within one control
+    point: at a switch the mast on the points side faces one way and the masts on its two
+    legs face the other. A wye or a balloon track turns a train, so the page cannot agree
+    with that everywhere ("East meets West"); where the masts on a switch's two legs
+    disagree, they are set opposite to the mast at its points (reported).
   * Mast Kind: a signal with a panel icon (PANELSIGNAL) is one the dispatcher works, so it
     is CONTROLLED; CATS itself makes a control point of exactly these. A signal with no icon
     is an intermediate; the file does not say whether it is ABSOLUTE or PERMISSIVE, so its
@@ -189,12 +195,16 @@ def mast(cells, user, x, y, edge, sig, taken, notes):
         given["Style"] = ("single", "double", "triple")[count - 1]
     relations = {}
     way = facing(cells, x, y, edge)
+    if way is None:                                 # the track divides ahead: look where the train came from
+        behind = neighbour(cells, x, y, edge)
+        away = facing(cells, behind[0], behind[1], OPPOSITE[edge]) if behind else None
+        way = OPPOSITE[away] if away else None
     if way is None:
         notes.append(f"signal {name}: the track beyond it does not say whether it faces LEFT or RIGHT; facing not stated")
     else:
         relations["facing"] = way
         if edge in ("TOP", "BOTTOM"):
-            notes.append(f"signal {name}: on a {edge} edge; faces {way}, the first step left or right the track takes beyond it")
+            notes.append(f"signal {name}: on a {edge} edge; faces {way}, read from the track's first step left or right")
     return name, {"given": given, "relations": relations}
 
 
@@ -307,6 +317,25 @@ def build(cells, user, ix, control_point=None):
     for node, name in mast_at.items():
         if node not in on_joint:
             notes.append(f"signal {name} at {node} stands at no block (CATS) boundary; its mast is written, joined to no joint")
+
+    # within one control point: the mast at a switch's points against the masts on its legs
+    around = collections.defaultdict(lambda: collections.defaultdict(list))    # switch -> port -> [mast]
+    for node, name in mast_at.items():
+        for pin in pins[net.find(node)]:
+            owner, _, port = pin.rpartition(".")
+            if port in ("C", "N", "R"):
+                around[owner][port].append(name)
+    for owner, by_port in sorted(around.items()):
+        points = {masts[m]["relations"].get("facing") for m in by_port["C"]} - {None}
+        legs = by_port["N"] + by_port["R"]
+        if len(points) == 1 and legs:
+            want = OPPOSITE[points.pop()]
+            for m in legs:
+                if masts[m]["relations"].get("facing") != want:
+                    notes.append(f"signal {m}: drawn facing {masts[m]['relations'].get('facing')}, but it is on a leg of "
+                                 f"{owner.partition(':')[2]}, whose points mast faces the other way; written as {want} "
+                                 "(a wye or loop: East meets West)")
+                    masts[m]["relations"]["facing"] = want
 
     joint_rows, end_rows = [], []
     for a, b in joints:
