@@ -124,10 +124,11 @@ SPCoast sheets do.
 ### 4.5 The house and control points
 
 CATS has no notion of an interlocking's sheet. Its control points here are the three wye
-switches: `F043`, `F044` and `NI020` (a signal with a panel icon makes a control point). My
-proposal, not confirmed by the owner: one interlocking, `Radum`, with three houses of Kind
-`CONTROL_POINT` named `F043`, `F044` and `NI020`; each switch, its three masts and its OS
-circuit carry that `CP Name`; the two spur switches go with `F043`.
+switches: `F043`, `F044` and `NI020` (a signal with a panel icon makes a control point). The
+owner's ruling (2026-12-05): the wye is one interlocking with three control points. So the
+sheet has three houses of Kind `CONTROL_POINT` named `F043`, `F044` and `NI020`, and each
+switch, its three masts and its OS circuit carry that `CP Name`. Two details are mine and not
+ruled on: the interlocking's name, `Radum`, and that the two spur switches go with `F043`.
 
 ## 5. East meets West: what the facing must come out as
 
@@ -162,7 +163,7 @@ drawing session should check each.
    reader accepts them.
 4. **Switch names and gangs.** A gang is read as a Value minus its trailing letter (Codeline
    issue 13). `Radum.Sand` and `Radum.Lead` end in letters; they must not be taken for a gang.
-5. **Three control points on one sheet**, if section 4.5 is accepted.
+5. **Three control points on one sheet** (section 4.5).
 
 ## 7. What done looks like
 
@@ -182,4 +183,3 @@ drawing session should check each.
 - Which track is the main at the wye (the top row, or a leg)? It decides which leg of each
   switch is N. The table follows CATS's own normal and reverse.
 - Is the second `F043.A` really `F043.AB`?
-- Section 4.5: one interlocking with three control points, or three interlockings?
