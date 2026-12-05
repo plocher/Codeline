@@ -1558,7 +1558,7 @@
                 },
                 "osCircuit": {
                   "$ref": "#/$defs/qualifiedName",
-                  "description": "The circuit a switch's or derail's track carries: its marker's name, or else the switch's given.TC. Absent on dark track."
+                  "description": "A switch's OS circuit, only where the switch states one in given.TC (issue 165): the circuit its points stand in, its marker's name or else given.TC. Absent on dark track, on a derail, and on a switch that states no TC, which has derived.track and derived.circuits.track instead, as a derail does."
                 },
                 "members": {
                   "type": "array",

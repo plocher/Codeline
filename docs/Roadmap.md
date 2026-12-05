@@ -174,6 +174,11 @@ Changed in Codeline since the harvest (each with its feature; the donor has none
 - A switch may state `Authorization` and `Operation` (FieldUnit-Subdivision issue 162, approved). `grammar.py` reads
   them when either is stated and the Style word otherwise; each Style word derives as one kind (`STYLE_KINDS`), and the
   fixture restated that way derives byte for byte the same. A pair that is no switch is `switch.kind` at error.
+- `derived.osCircuit` only where a switch states its OS circuit in `given.TC` (FieldUnit-Subdivision issue 165, the
+  owner: the derail's form is the right one). A switch that states none lies in its covering circuit in the derail's
+  form, `derived.track` (the piece) and `derived.circuits.track` (its circuit). Every switch in the fixture and in
+  `tools/spcoast.layout.json` states a TC, so neither changes. `tools/station_file.py` still reads its own,
+  older-derived file, so nothing in Codeline reads the new form yet (plocher/Codeline issues 6 and 7).
 
 The donor's code needs Python 3.12 or later (an f-string with nested quotes in `derive.py`) and is tested there on
 3.14, so `pyproject.toml` now requires 3.14 and `.python-version` pins it, as the donor's does.

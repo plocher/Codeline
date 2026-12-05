@@ -149,7 +149,7 @@ class Track:
                     for port in (("C", "R") if is_derail(g) else ("C", "N", "R")):
                         if isinstance(rel.get(port), list):
                             self._add(f"{q}.{port}", _Pin("switch", q, port, b), rel[port])
-                            circuit = d.get("circuits", {}).get("track") if is_derail(g) else d.get("osCircuit")
+                            circuit = d.get("osCircuit") or (d.get("circuits") or {}).get("track")   # a switch that states no TC lies in its covering circuit, as a derail does (issue 165)
                             if circuit:
                                 self.circuit_of_pin[f"{q}.{port}"] = circuit
                 elif g.get("Appliance") == "track_circuit":

@@ -604,7 +604,10 @@ class _Plan:
         for name, a in self.appliances.items():
             g = a.get("given", {})
             derived: dict[str, Any] = {}
-            if g.get("Appliance") == "switch" and is_derail(g):                 # a derail owns no OS circuit: it lies in the circuit its ports are on (the owner, 2026-11-09)
+            if g.get("Appliance") == "switch" and (is_derail(g) or not g.get("TC", "").strip()):
+                # a derail owns no OS circuit, and neither does a switch that states none (given.TC): it lies in the
+                # circuit its ports are on (the owner, 2026-11-09 for the derail; 2026-12-04 for the switch, issue 165:
+                # "If there is no OS TC, making the data model say there is is a lie")
                 if (node := next((self.pin(name, p) for p in ports_of(a) if self.region(self.pin(name, p))), None)):
                     derived["track"] = self.piece(node)[0]
                     derived["circuits"] = {"track": c} if (c := self.circuit(node)) else None
