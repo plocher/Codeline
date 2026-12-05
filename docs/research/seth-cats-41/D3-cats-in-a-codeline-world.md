@@ -573,3 +573,33 @@ What the run taught:
 Not done in this slice: signals, control points, bindings, glyph placements, and a
 scenario in `make check`. A scenario needs input files in the repository, and Seth's files
 are not committed.
+
+### 10.1 After the first run: the owner's rulings and the planning session's answers
+
+Owner, 2026-12-04:
+- The layout's name is `UP-Oakland-Sub`. If a control point name is needed, `NUMI`.
+- Names come from the JMRI tables: the user name, falling back to the system name. That
+  makes the JMRI tables the one source of names shared by the CATS and Codeline worlds.
+- A switch with no OS circuit must not be given one: "If there is no OS TC, making the
+  data model say there is is a lie."
+- Seth's files may be committed. They are, and the importer has a scenario:
+  `scenarios/cats_import.py`, part of `make check`.
+- Open, raised by the owner: should the file carry a documentation attribute for
+  provenance (where a fact came from, what the importer chose)? My view: yes, in
+  `provenance` as notes tied to an entity's path, not in `given`; it needs a schema change.
+
+From the planning session (which owns the derivation and `tools/station_file.py`):
+
+| Question | Answer | Tracked as |
+|---|---|---|
+| `osCircuit` on a switch with no OS | confirmed in the code; to change so that `osCircuit` is written only when stated | FieldUnit-Subdivision issue 165; Codeline issue 7 |
+| A file with no control point | with no house nothing is reached; one house and `CP Name` on the appliances works today; the intended statement is the owner's ruling | FieldUnit-Subdivision issue 166 |
+| Does the derivation read `Authorization` and `Operation`? | no, only the switch word in `Style`; do not write `Style` as a workaround | FieldUnit-Subdivision issue 162 |
+| Which schema to target | 3.6.0 once bindings are written, upper-case keywords; 3.4.0 is right for track only until PR 163 merges | Codeline issue 6 |
+| Where the derivation lives | not decided (Roadmap open question 2); call the donor's for now, do not copy it | |
+| Track end Kind, slash in a name | `BUMPER` with a report is a fair default; replacing the slash is right, since ids and MQTT topics use it | |
+| A dark block loses its name | not known whether a named `INDUSTRY` end is the intended way; a question for the owner | |
+
+With `--control-point NUMI` the importer writes one house that owns every appliance. The
+donor's derivation then reports no error on the file: only the three `regime.none` at
+missing remain.

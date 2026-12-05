@@ -1,6 +1,6 @@
 """CATS importer, first slice: the track of a CATS layout as a Layout Data Model File.
 
-    uv run python tools/cats_import.py CATS.xml JMRI.xml --name NAME -o OUT.layout.json
+    uv run python tools/cats_import.py CATS.xml JMRI.xml --name NAME [--control-point CP] -o OUT.layout.json
 
 Reads a CATS Designer layout file and the JMRI panel file it includes, and writes what the
 two files state about the track as `given` and `relations`. It writes no `derived`: that is
@@ -47,6 +47,11 @@ How each fact is read (nothing depends on the order of elements in the XML)
     no `TC`; the derivation gives them the circuit they stand in.
   * Regime: a joint between blocks of different discipline is a declared regime boundary,
     so that a block whose discipline is not CTC inherits nothing (reported as having none).
+
+  * Owner: the files name no control point for anything. With --control-point NAME the
+    interlocking gets one house of that name and every appliance states it as `CP Name`
+    (the form today's derivation accepts; FieldUnit-Subdivision issue 166 asks what the
+    intended statement is). Without it, no house and no `CP Name` are written.
 
 Every choice the files do not state is listed on stderr under "Invented or not stated".
 """
@@ -107,7 +112,7 @@ def slug(x, y, edge):
     return f"{x}-{y}-{edge[0]}"
 
 
-def build(cells, user, ix):
+def build(cells, user, ix, control_point=None):
     notes = []
 
     # ---- switches
@@ -289,6 +294,11 @@ def build(cells, user, ix):
 
     geometry = {"track": [{"points": f"{point(x, y, a)} {point(x, y, b)}"} for (x, y), a, b in sorted(runs)]}
     interlocking = {"given": {"Kind": "INTERLOCKING"}, "appliances": appliances, "track": track, "geometry": geometry}
+    if control_point:
+        interlocking["houses"] = {control_point: {"given": {"Kind": "CONTROL_POINT"}}}
+        for a in appliances.values():
+            a["given"]["CP Name"] = control_point
+        notes.append(f"every appliance is given CP Name {control_point}, as --control-point says; the files name no owner")
     counts = {"switches": len(switches), "track circuits": len(appliances) - len(switches), "joints": len(joint_rows),
               "ends": len(end_rows), "rule signs": len(policies), "runs": len(runs)}
     return interlocking, notes, counts
@@ -299,10 +309,11 @@ def main():
     ap.add_argument("cats")
     ap.add_argument("jmri")
     ap.add_argument("--name", required=True, help="the layout's name, also the name of its one interlocking")
+    ap.add_argument("--control-point", help="one house of this name, which owns every appliance")
     ap.add_argument("-o", "--output", required=True)
     args = ap.parse_args()
     cells, user = read(args.cats, args.jmri)
-    interlocking, notes, counts = build(cells, user, args.name)
+    interlocking, notes, counts = build(cells, user, args.name, args.control_point)
     model = {
         "schema": SCHEMA,
         "layout": {"name": args.name, "given": {"Kind": "RAILROAD"}},
