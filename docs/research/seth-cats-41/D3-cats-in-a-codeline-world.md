@@ -750,3 +750,33 @@ What the importer does now:
 
 The cost: on the West Leg of the wye, `NI020.B` and `F043.B` both say `RIGHT` while
 facing each other. That is the one turn of the wye, in the open.
+
+### 11.2 The railroad behind the plan (owner's context, 2026-12-05; to confirm with Seth)
+
+The owner's account: the layout compresses about 22 prototype miles of the East Bay, set
+in 1999, into a folded dogbone. It combines parts of three Union Pacific subdivisions
+(Oakland, Niles, Milpitas) into one CTC corridor. East and north are to the left of the
+plan (Pleasanton, Radum); west and south to the right (Milpitas). Hidden staging stands
+for the Niles Sub and the Milpitas/Coast Sub beyond.
+
+The CATS file agrees, read from each block's `STATION` and its grid position:
+
+| Part of the panel | Left to right | Mileposts in the names |
+| :--- | :--- | :--- |
+| Upper (rows 2 to 9) | Staging, Trevarno (the wye), Altamont, Hearst, Pleasanton, Niles, Irvington | `F057` at the left, `F044`, `F043`, `F039`, `F038`, `F030` at the right: they rise to the left (east) |
+| Lower (rows 15 to 18) | Nummi, Warm Springs, Milpitas, San Jose, Diridon | `M004` at the left to `M019` at the right: they rise to the right (south) |
+
+Two things follow, both my reading:
+
+- **The names already carry a direction.** Within each letter the milepost rises one way
+  along the track. Where a signal's name has a milepost, "towards the higher milepost" is
+  a direction the file states, with no need to read the page.
+- **The top row to the right of the wye is probably not the main.** Its blocks are named
+  `North Back`, `Back Connector` and `Berryessa`. The `F` mileposts run from Niles
+  (`F030`) through Hearst (`F038`, `F039`) up the stem to `F043`, then left through `F044`
+  to Altamont (`F057`) and staging. That makes the stem and `F043`'s normal route the
+  main, and the right-hand route the reverse loop, which matches the owner's reading that
+  the left route is the high-traffic one.
+
+Questions for Seth, collected: which track is the main at the wye; which way is timetable
+west; what `BK-` means; whether the second `F043.A` should be `F043.AB`.
