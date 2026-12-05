@@ -1,0 +1,945 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/xml/XSLT/panelfile-2-9-6.xsl"?>
+<layout-config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://jmri.org/xml/schema/layout-2-9-6.xsd">
+  <jmriversion>
+    <major>3</major>
+    <minor>2</minor>
+    <test>1</test>
+    <modifier>.1ish</modifier>
+  </jmriversion>
+  <UserMessagePreferences class="jmri.managers.configurexml.DefaultUserMessagePreferencesXml">
+    <comboBoxLastValue>
+      <comboBox name="jmri.jmrit.beantable.SensorTableAction.SystemSelected" lastSelected="C/MRI" />
+      <comboBox name="jmri.jmrit.beantable.TurnoutTableAction.SystemSelected" lastSelected="C/MRI" />
+    </comboBoxLastValue>
+    <classPreferences class="jmri.jmrit.beantable.SensorTableAction">
+      <reminderPrompts>
+        <reminder>duplicateUserName</reminder>
+      </reminderPrompts>
+    </classPreferences>
+    <classPreferences class="jmri.jmrit.beantable.TurnoutTableAction">
+      <reminderPrompts>
+        <reminder>duplicateUserName</reminder>
+      </reminderPrompts>
+    </classPreferences>
+    <classPreferences class="apps.AppConfigBase">
+      <multipleChoice>
+        <option item="quitAfterSave" value="2" />
+      </multipleChoice>
+    </classPreferences>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Audio">
+      <locX>90.0</locX>
+      <locY>389.0</locY>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.serialmon.SerialMonFrame">
+      <locX>946.0</locX>
+      <locY>93.0</locY>
+      <width>897.0</width>
+      <height>321.0</height>
+    </windowDetails>
+    <windowDetails class="apps.gui3.TabbedPreferencesAction$1:Preferences">
+      <locX>279.0</locX>
+      <locY>131.0</locY>
+      <width>923.0</width>
+      <height>443.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Sensors">
+      <locX>65.0</locX>
+      <locY>24.0</locY>
+      <width>1671.0</width>
+      <height>4865.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.picker.PickFrame">
+      <locX>68.0</locX>
+      <locY>347.0</locY>
+      <width>394.0</width>
+      <height>416.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.serialmon.SerialMonAction$1">
+      <locX>836.0</locX>
+      <locY>100.0</locY>
+      <width>977.0</width>
+      <height>346.0</height>
+    </windowDetails>
+    <windowDetails class="Add New Turnout">
+      <locX>0.0</locX>
+      <locY>24.0</locY>
+    </windowDetails>
+    <windowDetails class="Add/Edit Light">
+      <locX>100.0</locX>
+      <locY>30.0</locY>
+    </windowDetails>
+    <windowDetails class="Add New Sensor">
+      <locX>1051.0</locX>
+      <locY>549.0</locY>
+      <width>756.0</width>
+      <height>119.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.nodeconfig.NodeConfigFrame">
+      <locX>80.0</locX>
+      <locY>78.0</locY>
+      <width>497.0</width>
+      <height>410.0</height>
+    </windowDetails>
+    <windowDetails class="Add New Signal">
+      <locX>1209.0</locX>
+      <locY>144.0</locY>
+    </windowDetails>
+    <windowDetails class="Edit Action">
+      <locX>610.0</locX>
+      <locY>510.0</locY>
+      <width>1045.0</width>
+      <height>192.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Logix">
+      <locX>191.0</locX>
+      <locY>24.0</locY>
+      <width>1671.0</width>
+      <height>4840.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.serialmon.SerialMonFrame:2">
+      <locX>667.0</locX>
+      <locY>149.0</locY>
+      <width>897.0</width>
+      <height>321.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.serialmon.SerialMonFrame:1">
+      <locX>402.0</locX>
+      <locY>71.0</locY>
+      <width>897.0</width>
+      <height>321.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Lights">
+      <locX>178.0</locX>
+      <locY>24.0</locY>
+      <width>1671.0</width>
+      <height>4865.0</height>
+    </windowDetails>
+    <windowDetails class="Edit Signal">
+      <locX>1128.0</locX>
+      <locY>55.0</locY>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Sensors:1">
+      <locX>91.0</locX>
+      <locY>24.0</locY>
+      <width>1671.0</width>
+      <height>4740.0</height>
+    </windowDetails>
+    <windowDetails class="Edit Variable">
+      <locX>909.0</locX>
+      <locY>446.0</locY>
+      <width>661.0</width>
+      <height>192.0</height>
+    </windowDetails>
+    <windowDetails class="apps.SplashWindow:JMRI">
+      <locX>875.0</locX>
+      <locY>456.0</locY>
+      <width>160.0</width>
+      <height>157.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.nodeconfigmanager.NodeConfigManagerFrame">
+      <locX>65.0</locX>
+      <locY>40.0</locY>
+      <width>950.0</width>
+      <height>550.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.serialmon.SerialMonAction$1:1">
+      <locX>817.0</locX>
+      <locY>528.0</locY>
+      <width>977.0</width>
+      <height>346.0</height>
+    </windowDetails>
+    <windowDetails class="Add/Edit Light Control">
+      <locX>120.0</locX>
+      <locY>40.0</locY>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Turnouts">
+      <locX>198.0</locX>
+      <locY>150.0</locY>
+      <width>1686.0</width>
+      <height>540.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrix.cmri.serial.cmrinetmanager.CMRInetManagerFrame">
+      <locX>20.0</locX>
+      <locY>40.0</locY>
+      <width>750.0</width>
+      <height>500.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Signal Masts">
+      <locX>0.0</locX>
+      <locY>24.0</locY>
+      <width>1671.0</width>
+      <height>4490.0</height>
+    </windowDetails>
+    <windowDetails class="Add Logix">
+      <locX>50.0</locX>
+      <locY>30.0</locY>
+      <width>553.0</width>
+      <height>180.0</height>
+    </windowDetails>
+    <windowDetails class="jmri.jmrit.beantable.ListedTableAction$1:Signal Heads">
+      <locX>643.0</locX>
+      <locY>54.0</locY>
+      <width>1661.0</width>
+      <height>4480.0</height>
+    </windowDetails>
+    <tableDetails>
+      <table name="jmri.jmrit.beantable.RouteTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Enabled">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="Locked">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.LightTableAction:All">
+        <column name="Intensity">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>180</width>
+        </column>
+        <column name="Enabled">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>67</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SignalGroupTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Enabled">
+          <order>4</order>
+          <width>70</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>2</order>
+          <width>70</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SensorTableAction:C/MRI">
+        <column name="Use Global Delay">
+          <order>6</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="Inverted">
+          <order>5</order>
+          <width>48</width>
+        </column>
+        <column name="Active Delay">
+          <order>7</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="InActive Delay">
+          <order>8</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.ReporterTableAction">
+        <column name="Report">
+          <order>2</order>
+          <width>246</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Last Report">
+          <order>5</order>
+          <width>246</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.LogixTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>191</width>
+        </column>
+        <column name="Enabled">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>136</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.TurnoutTableAction:All">
+        <column name="Thrown Speed">
+          <order>16</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Inverted">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="Sensor 2">
+          <order>10</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Sensor 1">
+          <order>9</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="Closed Speed">
+          <order>15</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Cmd">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="Lock Mode">
+          <order>13</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Automate">
+          <order>11</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Locked">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="Feedback">
+          <order>7</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Mode">
+          <order>8</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Decoder">
+          <order>14</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.BlockTableAction">
+        <column name="Speed">
+          <order>13</order>
+          <width>81</width>
+        </column>
+        <column name="Reporter">
+          <order>10</order>
+          <width>92</width>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="Length">
+          <order>6</order>
+          <width>81</width>
+        </column>
+        <column name="Sensor">
+          <order>9</order>
+          <width>92</width>
+        </column>
+        <column name="Use Current?">
+          <order>11</order>
+          <width>81</width>
+        </column>
+        <column name="Value">
+          <order>2</order>
+          <width>246</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Curvature">
+          <order>7</order>
+          <width>92</width>
+        </column>
+        <column name="Permissive">
+          <order>12</order>
+          <width>81</width>
+        </column>
+        <column name="State">
+          <order>8</order>
+          <width>92</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Direction">
+          <order>5</order>
+          <width>81</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SectionTableAction">
+        <column name="Last Block">
+          <order>6</order>
+          <width>169</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>191</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>70</width>
+        </column>
+        <column name="First Block">
+          <order>5</order>
+          <width>169</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>103</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.TransitTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>191</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>70</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>103</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.LRouteTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>279</width>
+        </column>
+        <column name="Enabled">
+          <order>2</order>
+          <width>59</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>224</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>279</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.LightTableAction:C/MRI">
+        <column name="Intensity">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>180</width>
+        </column>
+        <column name="Enabled">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>67</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.TurnoutTableAction:Internal">
+        <column name="Thrown Speed">
+          <order>16</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Inverted">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="Sensor 2">
+          <order>10</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Sensor 1">
+          <order>9</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="Closed Speed">
+          <order>15</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Cmd">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="Lock Mode">
+          <order>13</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Automate">
+          <order>11</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Locked">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="Feedback">
+          <order>7</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Mode">
+          <order>8</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Decoder">
+          <order>14</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SensorTableAction:All">
+        <column name="Use Global Delay">
+          <order>6</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="Inverted">
+          <order>5</order>
+          <width>48</width>
+        </column>
+        <column name="Active Delay">
+          <order>7</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="InActive Delay">
+          <order>8</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.TurnoutTableAction:C/MRI">
+        <column name="Thrown Speed">
+          <order>16</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Inverted">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="Sensor 2">
+          <order>10</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Sensor 1">
+          <order>9</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="Closed Speed">
+          <order>15</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Cmd">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="Lock Mode">
+          <order>13</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Automate">
+          <order>11</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Locked">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="Feedback">
+          <order>7</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="Mode">
+          <order>8</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Decoder">
+          <order>14</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.LightTableAction:Internal">
+        <column name="Intensity">
+          <order>6</order>
+          <width>70</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>180</width>
+        </column>
+        <column name="Enabled">
+          <order>5</order>
+          <width>70</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>67</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SignalHeadTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Held">
+          <order>6</order>
+          <width>48</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>200</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="Lit">
+          <order>5</order>
+          <width>48</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SensorTableAction:Internal">
+        <column name="Use Global Delay">
+          <order>6</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="State">
+          <order>2</order>
+          <width>126</width>
+        </column>
+        <column name="Inverted">
+          <order>5</order>
+          <width>48</width>
+        </column>
+        <column name="Active Delay">
+          <order>7</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="InActive Delay">
+          <order>8</order>
+          <width>75</width>
+          <hidden>yes</hidden>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.MemoryTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Value">
+          <order>2</order>
+          <width>246</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SignalMastTableAction">
+        <column name="Edit Logic">
+          <order>6</order>
+          <width>92</width>
+        </column>
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Held">
+          <order>8</order>
+          <width>48</width>
+        </column>
+        <column name="Edit">
+          <order>5</order>
+          <width>92</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>59</width>
+          <sort>1</sort>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="Lit">
+          <order>7</order>
+          <width>48</width>
+        </column>
+        <column name="Aspect">
+          <order>2</order>
+          <width>126</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.SignalMastLogicTableAction">
+        <column name="Enabled">
+          <order>6</order>
+          <width>59</width>
+        </column>
+        <column name="Edit">
+          <order>7</order>
+          <width>59</width>
+        </column>
+        <column name="Destination">
+          <order>2</order>
+          <width>114</width>
+        </column>
+        <column name="Source">
+          <order>0</order>
+          <width>114</width>
+          <sort>1</sort>
+        </column>
+        <column name="Delete">
+          <order>5</order>
+          <width>85</width>
+        </column>
+        <column name="Appearance">
+          <order>1</order>
+          <width>114</width>
+        </column>
+        <column name="Comment">
+          <order>4</order>
+          <width>75</width>
+        </column>
+      </table>
+      <table name="jmri.jmrit.beantable.IdTagTableAction">
+        <column name="User Name">
+          <order>1</order>
+          <width>169</width>
+        </column>
+        <column name="Where seen">
+          <order>5</order>
+          <width>136</width>
+        </column>
+        <column name="System Name">
+          <order>0</order>
+          <width>136</width>
+          <sort>1</sort>
+        </column>
+        <column name="Tag ID">
+          <order>2</order>
+          <width>114</width>
+        </column>
+        <column name="Comment">
+          <order>3</order>
+          <width>169</width>
+        </column>
+        <column name="When seen">
+          <order>6</order>
+          <width>136</width>
+        </column>
+      </table>
+    </tableDetails>
+  </UserMessagePreferences>
+  <!--Written by JMRI version 3.2.1ish-20160331-0057-Development on Mon Nov 10 20:04:55 PST 2025 $Id: XmlFile.java 21564 2012-11-05 00:16:22Z jacobsen $-->
+</layout-config>
+

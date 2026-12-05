@@ -1,0 +1,3797 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DOCUMENT VERSION="3.0" WIDTH="1355" HEIGHT="642" X="320" Y="3" INCLUDEFILE="/home/cmri/.jmri/StagingLogix8.xml">
+  <FONTDEFINITION FONTKEY="FONT_LABEL" FONTNAME="Grid Labels" FONTCOLOR="-1" FONTSIZE="11" FONTSTYLE="PLAIN" />
+  <FONTDEFINITION FONTKEY="FONT_TRAIN" FONTNAME="Train Identities" FONTCOLOR="-1" FONTSIZE="11" FONTSTYLE="PLAIN" />
+  <FONTDEFINITION FONTKEY="ONCALL" FONTNAME="On Call Train" FONTCOLOR="-4144960" FONTSIZE="11" FONTSTYLE="PLAIN" />
+  <FONTDEFINITION FONTKEY="ACTIVE" FONTNAME="Active Train" FONTCOLOR="-14336" FONTSIZE="11" FONTSTYLE="PLAIN" />
+  <FONTDEFINITION FONTKEY="SELECTED" FONTNAME="Selected Train" FONTCOLOR="-16711681" FONTSIZE="11" FONTSTYLE="PLAIN" />
+  <FONTDEFINITION FONTKEY="TIEDUP" FONTNAME="Tied Down Train" FONTCOLOR="-65281" FONTSIZE="11" FONTSTYLE="PLAIN" />
+  <FONTDEFINITION FONTKEY="UNLOCK_ICON" FONTNAME="Unlocked Icon" FONTCOLOR="-1" FONTSIZE="12" FONTSTYLE="PLAIN" />
+  <LINE />
+  <COUNTER NAME="REFRESH" VALUE="1" />
+  <COUNTER NAME="UPLINKDELAY" VALUE="0" />
+  <COUNTER NAME="UNOCCUPANCYDEBOUNCE" VALUE="0" />
+  <COUNTER NAME="TIMELOCK" VALUE="0" />
+  <COUNTER NAME="TURNOUTSAFETY" VALUE="0" />
+  <COUNTER NAME="CODEDELAY" VALUE="0" />
+  <COUNTER NAME="LNGOVERNOR" VALUE="1" />
+  <COUNTER NAME="DEBOUNCE" VALUE="0" />
+  <SIGNALTEMPLATE TEMPLATEKIND="Lamp" TEMPLATEHEADS="2" TEMPLATENAME="double-head">
+    <ASPECTMAP R281="green|red" R281B="green|red" R282="green|red" R284="yellow|red" RES_NORM="red|flashing red" ADV_NORM="yellow|yellow" R285="yellow|red" R281C="green|red" C412="green|red" C413="yellow|yellow" C414="yellow|yellow" RES_LIM="red|flashing red" ADV_LIM="yellow|yellow" R281D="yellow|red" R283="red|yellow" C417="red|green" R283A="red|yellow" R283B="red|flashing red" RES_MED="red|flashing red" ADV_MED="red|green" R286="red|yellow" R287="red|green" C422="red|green" C423="red|green" C424="red|green" RES_SLO="red|flashing red" ADV_SLO="red|green" R288="red|yellow" R292="red|red" R291="red|red" />
+  </SIGNALTEMPLATE>
+  <SIGNALTEMPLATE TEMPLATEKIND="Lamp" TEMPLATEHEADS="2" TEMPLATENAME="dbl with low dwarf">
+    <ASPECTMAP R281="green|red" R281B="green|red" R282="yellow|yellow" R284="yellow|yellow" RES_NORM="red|flashing red" ADV_NORM="yellow|yellow" R285="yellow|red" R281C="green|red" C412="green|red" C413="yellow|yellow" C414="yellow|yellow" RES_LIM="red|flashing red" ADV_LIM="yellow|yellow" R281D="yellow|red" R283="yellow|red" C417="red|green" R283A="red|flashing red" R283B="red|flashing red" RES_MED="red|flashing red" ADV_MED="red|green" R286="red|yellow" R287="red|flashing red" C422="red|green" C423="red|flashing red" C424="red|flashing red" RES_SLO="red|flashing red" ADV_SLO="red|green" R288="red|flashing red" R292="red|red" R291="red|red" />
+  </SIGNALTEMPLATE>
+  <SIGNALTEMPLATE TEMPLATEKIND="Lamp" TEMPLATEHEADS="1" TEMPLATENAME="single-low">
+    <ASPECTMAP R281="yellow" R281B="green" R282="yellow" R284="yellow" RES_NORM="flashing red" ADV_NORM="green" R285="yellow" R281C="green" C412="green" C413="green" C414="green" RES_LIM="flashing red" ADV_LIM="green" R281D="yellow" R283="yellow" C417="green" R283A="yellow" R283B="yellow" RES_MED="flashing red" ADV_MED="green" R286="yellow" R287="green" C422="green" C423="green" C424="yellow" RES_SLO="flashing red" ADV_SLO="green" R288="yellow" R292="red" R291="red" />
+  </SIGNALTEMPLATE>
+  <SIGNALTEMPLATE TEMPLATEKIND="Lamp" TEMPLATEHEADS="2" TEMPLATENAME="double-head-dwarf">
+    <ASPECTMAP R281="yellow|red" R281B="green|red" R282="yellow|yellow" R284="yellow|yellow" RES_NORM="red|flashing red" ADV_NORM="yellow|yellow" R285="yellow|red" R281C="green|red" C412="green|red" C413="yellow|yellow" C414="yellow|yellow" RES_LIM="red|flashing red" ADV_LIM="yellow|yellow" R281D="yellow|red" R283="yellow|red" C417="red|green" R283A="yellow|red" R283B="yellow|red" RES_MED="red|flashing red" ADV_MED="red|green" R286="yellow|red" R287="red|yellow" C422="red|green" C423="red|yellow" C424="red|yellow" RES_SLO="red|flashing red" ADV_SLO="red|green" R288="red|yellow" R292="red|red" R291="red|red" />
+  </SIGNALTEMPLATE>
+  <SIGNALTEMPLATE TEMPLATEKIND="Lamp" TEMPLATEHEADS="1" TEMPLATENAME="dwarf">
+    <ASPECTMAP R281="flashing red" R281B="green" R282="flashing red" R284="flashing red" RES_NORM="flashing red" ADV_NORM="green" R285="flashing red" R281C="green" C412="green" C413="green" C414="green" RES_LIM="flashing red" ADV_LIM="green" R281D="yellow" R283="flashing red" C417="green" R283A="flashing red" R283B="flashing red" RES_MED="flashing red" ADV_MED="green" R286="flashing red" R287="flashing red" C422="green" C423="flashing red" C424="flashing red" RES_SLO="flashing red" ADV_SLO="green" R288="flashing red" R292="red" R291="flashing red" />
+  </SIGNALTEMPLATE>
+  <SIGNALTEMPLATE TEMPLATEKIND="Lamp" TEMPLATEHEADS="1" TEMPLATENAME="single-high">
+    <ASPECTMAP R281="green" R281B="green" R282="green" R284="yellow" RES_NORM="flashing red" ADV_NORM="green" R285="yellow" R281C="green" C412="green" C413="green" C414="green" RES_LIM="flashing red" ADV_LIM="green" R281D="yellow" R283="green" C417="green" R283A="green" R283B="yellow" RES_MED="flashing red" ADV_MED="green" R286="yellow" R287="green" C422="green" C423="green" C424="yellow" RES_SLO="flashing red" ADV_SLO="green" R288="yellow" R292="red" R291="red" />
+  </SIGNALTEMPLATE>
+  <TRAINSTORE>
+    <TRAINEDIT>
+      <EDITRECORD FIELD_KEY="AUTOTERMINATE" FIELD_VISIBLE="false" FIELDLABEL="AUTOTERMINATE" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="false" FIELD_CLASS="Boolean" />
+      <EDITRECORD FIELD_KEY="LABELBACKGROUND" FIELD_VISIBLE="false" FIELDLABEL="LABELBACKGROUND" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="false" FIELD_CLASS="Boolean" />
+      <EDITRECORD FIELD_KEY="LENGTH" FIELD_VISIBLE="false" FIELDLABEL="LENGTH" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="0" FIELD_CLASS="Integer" />
+      <EDITRECORD FIELD_KEY="WEIGHT" FIELD_VISIBLE="false" FIELDLABEL="WEIGHT" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="0" FIELD_CLASS="Integer" />
+      <EDITRECORD FIELD_KEY="CARS" FIELD_VISIBLE="false" FIELDLABEL="CARS" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="0" FIELD_CLASS="Integer" />
+      <EDITRECORD FIELD_KEY="TRAIN_NAME" FIELD_VISIBLE="true" FIELDLABEL="TRAIN_NAME" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="125" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="TRAIN_SYMBOL" FIELD_VISIBLE="true" FIELDLABEL="TRAIN_SYMBOL" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="ENGINE" FIELD_VISIBLE="true" FIELDLABEL="ENGINE" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="TRANSPONDING" FIELD_VISIBLE="false" FIELDLABEL="TRANSPONDING" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="CABOOSE" FIELD_VISIBLE="true" FIELDLABEL="CABOOSE" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="CREW" FIELD_VISIBLE="true" FIELDLABEL="CREW" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="ExtraList" />
+      <EDITRECORD FIELD_KEY="ONDUTY" FIELD_VISIBLE="false" FIELDLABEL="ONDUTY" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="TimeSpec" />
+      <EDITRECORD FIELD_KEY="DEPARTURE" FIELD_VISIBLE="false" FIELDLABEL="DEPARTURE" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="TimeSpec" />
+      <EDITRECORD FIELD_KEY="FONT" FIELD_VISIBLE="false" FIELDLABEL="FONT" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="FONT_LABEL" FIELD_CLASS="FontSpec" />
+    </TRAINEDIT>
+  </TRAINSTORE>
+  <JOBSTORE>
+    <JOBEDIT>
+      <EDITRECORD FIELD_KEY="JOB_NAME" FIELD_VISIBLE="true" FIELDLABEL="JOB_NAME" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="RUNS_TRAIN" FIELD_VISIBLE="true" FIELDLABEL="RUNS_TRAIN" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="true" FIELD_CLASS="Boolean" />
+      <EDITRECORD FIELD_KEY="CREW_NAME" FIELD_VISIBLE="true" FIELDLABEL="CREW_NAME" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="CrewList" />
+      <EDITRECORD FIELD_KEY="ASSISTANT" FIELD_VISIBLE="true" FIELDLABEL="ASSISTANT" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="CrewList" />
+      <EDITRECORD FIELD_KEY="FONT" FIELD_VISIBLE="false" FIELDLABEL="FONT" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="FONT_LABEL" FIELD_CLASS="FontSpec" />
+    </JOBEDIT>
+  </JOBSTORE>
+  <CREWSTORE>
+    <CREWEDIT>
+      <EDITRECORD FIELD_KEY="CREW_NAME" FIELD_VISIBLE="true" FIELDLABEL="CREW_NAME" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="String" />
+      <EDITRECORD FIELD_KEY="TIME_ON" FIELD_VISIBLE="true" FIELDLABEL="TIME_ON" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="TimeSpec" />
+      <EDITRECORD FIELD_KEY="TIME_LEFT" FIELD_VISIBLE="true" FIELDLABEL="TIME_LEFT" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="TimeSpec" />
+      <EDITRECORD FIELD_KEY="EXPIRES" FIELD_VISIBLE="true" FIELDLABEL="EXPIRES" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="50" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="TimeSpec" />
+      <EDITRECORD FIELD_KEY="TRAIN_ID" FIELD_VISIBLE="true" FIELDLABEL="TRAIN_ID" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="" FIELD_CLASS="TrainList" />
+      <EDITRECORD FIELD_KEY="FONT" FIELD_VISIBLE="false" FIELDLABEL="FONT" FIELD_EDIT="true" FIELD_MANDATORY="true" FIELD_WIDTH="75" ALIGNMENT="CENTER" FIELD_DEFAULT="FONT_LABEL" FIELD_CLASS="FontSpec" />
+    </CREWEDIT>
+  </CREWSTORE>
+  <COLORDEFINITION COLORKEY="OCCUPIED" COLORNAME="Block Occupied" COLORTAG="-65536" />
+  <COLORDEFINITION COLORKEY="EMPTY" COLORNAME="Block Empty" COLORTAG="-1" />
+  <COLORDEFINITION COLORKEY="RESERVED" COLORNAME="Block Reserved" COLORTAG="-16711936" />
+  <COLORDEFINITION COLORKEY="OOSERVICE" COLORNAME="Block Out of Service" COLORTAG="-65281" />
+  <COLORDEFINITION COLORKEY="HOLD" COLORNAME="Block Held" COLORTAG="-16711681" />
+  <COLORDEFINITION COLORKEY="LOCAL" COLORNAME="Track Authority" COLORTAG="-16776961" />
+  <COLORDEFINITION COLORKEY="DTC" COLORNAME="DTC trail" COLORTAG="-14336" />
+  <COLORDEFINITION COLORKEY="DARK" COLORNAME="Dark" COLORTAG="-8355712" />
+  <COLORDEFINITION COLORKEY="TIME" COLORNAME="Time" COLORTAG="-14336" />
+  <COLORDEFINITION COLORKEY="OCC_WARRANT" COLORNAME="Occupied Warrant" COLORTAG="-65281" />
+  <COLORDEFINITION COLORKEY="FLEETING" COLORNAME="Fleeting Signal" COLORTAG="-16711681" />
+  <COLORDEFINITION COLORKEY="XROUTE" COLORNAME="Entry/Exit" COLORTAG="-6250496" />
+  <COLORDEFINITION COLORKEY="PRECONDITION" COLORNAME="Stack Route" COLORTAG="-256" />
+  <COLORDEFINITION COLORKEY="TRACKAUTHORITY" COLORNAME="Authority Mast" COLORTAG="-16776961" />
+  <COLORDEFINITION COLORKEY="PROPOSED" COLORNAME="Set Route" COLORTAG="-20561" />
+  <COLORDEFINITION COLORKEY="DEPOT" COLORNAME="Depot" COLORTAG="-16711681" />
+  <COLORDEFINITION COLORKEY="NO_ROUTE" COLORNAME="Idle Aspect" COLORTAG="-1" />
+  <COLORDEFINITION COLORKEY="STOP" COLORNAME="Stop Aspect" COLORTAG="-65536" />
+  <COLORDEFINITION COLORKEY="RESTRICTING" COLORNAME="Restricting Aspect" COLORTAG="-65536" />
+  <COLORDEFINITION COLORKEY="CALLON" COLORNAME="Call-on Aspect" COLORTAG="-65536" />
+  <COLORDEFINITION COLORKEY="PENDING" COLORNAME="In transition" COLORTAG="-16711681" />
+  <COLORDEFINITION COLORKEY="APPROACH" COLORNAME="Approach Aspect" COLORTAG="-256" />
+  <COLORDEFINITION COLORKEY="CLEAR" COLORNAME="Clear Aspect" COLORTAG="-16711936" />
+  <COLORDEFINITION COLORKEY="NOSIGNAL" COLORNAME="No Physical Signal" COLORTAG="-8355712" />
+  <COLORDEFINITION COLORKEY="BACKGROUND" COLORNAME="Background" COLORTAG="-16777216" />
+  <COLORDEFINITION COLORKEY="LABELBACKGROUND" COLORNAME="Label Background" COLORTAG="-16777216" />
+  <COLORDEFINITION COLORKEY="LABELBORDER" COLORNAME="Label Border" COLORTAG="-16777216" />
+  <COLORDEFINITION COLORKEY="ERRORCOLOR" COLORNAME="Error" COLORTAG="-65536" />
+  <COLORDEFINITION COLORKEY="DEFAULTSPEED" COLORNAME="Default Speed" COLORTAG="-1" />
+  <COLORDEFINITION COLORKEY="NORMALSPEED" COLORNAME="Normal Speed" COLORTAG="-16711936" />
+  <COLORDEFINITION COLORKEY="LIMITEDSPEED" COLORNAME="Limited Speed" COLORTAG="-16711681" />
+  <COLORDEFINITION COLORKEY="MEDIUMSPEED" COLORNAME="Medium Speed" COLORTAG="-65281" />
+  <COLORDEFINITION COLORKEY="SLOWSPEED" COLORNAME="Slow Speed" COLORTAG="-14336" />
+  <JMRINAME JMRIPREFIX="CL" XMLTYPE="Light">jmri.jmrix.cmri.serial.SerialLightManager</JMRINAME>
+  <JMRINAME JMRIPREFIX="CS" XMLTYPE="Sensor">jmri.jmrix.cmri.serial.SerialSensorManager</JMRINAME>
+  <JMRINAME JMRIPREFIX="CT" XMLTYPE="Turnout">jmri.jmrix.cmri.serial.SerialTurnoutManager</JMRINAME>
+  <JMRINAME JMRIPREFIX="IM" XMLTYPE="Memory">jmri.MemoryManager</JMRINAME>
+  <JMRINAME JMRIPREFIX="IR" XMLTYPE="Reporter">jmri.RouteManager</JMRINAME>
+  <JMRINAME JMRIPREFIX="IS" XMLTYPE="Sensor">jmri.managers.InternalSensorManager</JMRINAME>
+  <JMRINAME JMRIPREFIX="IT" XMLTYPE="Turnout">jmri.managers.InternalTurnoutManager</JMRINAME>
+  <TRACKPLAN COLUMNS="50" ROWS="19">
+    <SECTION X="17" Y="1">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.F044" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="23" Y="1">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.NI020" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="42" Y="1">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.NI010" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="1" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="STAGE-4" STATION="Staging" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1020" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1020" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="2" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="3" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="4" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="5" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="6" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="7" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="8" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="9" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-Staging-Throat" STATION="Trevarno" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1015" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1015" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          Stage-Exit-4
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.STAGING.EXIT.4" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="10" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="14" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="14" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="14" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="14" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="11" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          SG.STAGE.ENTRY
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="12" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-F057" STATION="Altamont" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1013" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1013" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="13" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="14" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="15" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="16" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-Altamont-Wye" STATION="Altmont" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1016" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1016" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          F044.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F044.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.F044.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="17" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="5" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="5" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="5" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="5" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="18" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          F044.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F044.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="19" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-South-Wye" STATION="Trevarno" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1006" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1006" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="20" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="21" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="22" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="West Leg Wye" STATION="Trevarno" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1001" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1001" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          NI020.A
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.NI020.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="23" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="1" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="1" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="1" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="1" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="24" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          NI020.AB
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.NI020.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.NI020.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="25" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="North Back" STATION="North Back" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3024" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3024" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="26" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="27" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="28" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="29" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="30" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="31" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="33" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="34" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="35" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="36" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="37" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="38" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="39" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="40" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="41" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-NI023" STATION="Back Connector" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3023" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3023" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          NI010.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.NI010.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.NI010.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="42" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="3" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="3" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="3" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="3" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="43" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          NI010.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.NI010.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="44" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Berryessa" STATION="Berryessa" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3007" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3007" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="45" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="46" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="47" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="48" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Berryessa" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="49" Y="2">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SHARED X="49" Y="17">RIGHT</SHARED>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="1" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="STAGE-3" STATION="Staging" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1019" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1019" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="2" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="3" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="4" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="5" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="6" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="7" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="8" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="9" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          Stage-Exit-3
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.STAGING.EXIT.3" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="10" Y="3">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="13" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="13" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="13" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="13" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="17" Y="3">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+        <SECSIGNAL>
+          F044.B
+          <PANELSIGNAL SIGLOCATION="RIGHTLOW" SIGORIENT="TOP" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F044.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="23" Y="3">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+        <SECSIGNAL>
+          NI020.B
+          <PANELSIGNAL SIGLOCATION="RIGHTLOW" SIGORIENT="TOP" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.NI020.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="27" Y="3">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK NAME="NCRy" STATION="Niles Canyon" DISCIPLINE="CTC" VISIBLE="true" />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="28" Y="3">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="42" Y="3">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="43" Y="3">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          NI010.B
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.NI010.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="44" Y="3">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-Niles-Cutoff" STATION="Niles" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3015" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3015" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="1" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="STAGE-2" STATION="Staging" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1018" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1018" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="2" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="3" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="4" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="21" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="22" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="21" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="22" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="5" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="6" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="7" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="8" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="9" Y="4">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          Stage-Exit-2
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.STAGING.EXIT.2" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="10" Y="4">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="12" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="12" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="12" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="12" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="17" Y="4">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK NAME="OD-East-Wye" STATION="Trevarno" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1014" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1014" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="18" Y="4">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="22" Y="4">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+    </SECTION>
+    <SECTION X="23" Y="4">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK NAME="OD-West-Wye" STATION="Trevarno" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1007" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1007" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="28" Y="4">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="44" Y="4">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="1" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="STAGE-1" STATION="Staging" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1017" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1017" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="2" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="3" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="4" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="21" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="21" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="21" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="21" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="5" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="6" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="7" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="8" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="9" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          Stage-Exit-1
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.STAGING.EXIT.1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="10" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="RIGHT">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="10" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="10" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP" NORMAL="true">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="10" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="10" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="18" Y="5">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="19" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-Radum-Wye" STATION="Trevarno" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1003" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1003" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          F043.A
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F043.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="20" Y="5">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="4" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="4" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="4" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="4" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="21" Y="5">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          F043.B
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F043.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="22" Y="5">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="28" Y="5">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="44" Y="5">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="19" Y="6">
+      <SEC_NAME LOC_NAME="RIGHTCENT" NAME="CP.F043" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="20" Y="6">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+        <SECSIGNAL>
+          F043.A
+          <PANELSIGNAL SIGLOCATION="RIGHTLOW" SIGORIENT="TOP" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F043.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.F043.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="21" Y="6">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK NAME="Sand-Spur" STATION="Radum" DISCIPLINE="CTC" VISIBLE="true" />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM" />
+    </SECTION>
+    <SECTION X="28" Y="6">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="44" Y="6">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="20" Y="7">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK NAME="OS-E-Hearst" STATION="Hearst" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1008" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1008" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="RIGHT">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="6" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="6" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="6" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="6" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="21" Y="7">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Sand Spur" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="25" Y="7">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Pleasanton-Lead" STATION="Pleasanton" DISCIPLINE="CTC" VISIBLE="true" />
+      </SEC_EDGE>
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Radum Lead" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="26" Y="7">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="28" Y="7">
+      <TRACKGROUP>
+        <TRACK>VERTICAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM">
+        <SHARED X="28" Y="9">TOP</SHARED>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="30" Y="7">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.F039" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="36" Y="7">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.F038" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="42" Y="7">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LEFTUP" NAME="Pabrico" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="43" Y="7">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK NAME="Pabrico" STATION="Niles" DISCIPLINE="CTC" VISIBLE="true" />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="44" Y="7">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="45" Y="7">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-F030" STATION="Niles" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3021" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3021" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          F030.B
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F030.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="46" Y="7">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="20" Y="8">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="21" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="22" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="23" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="24" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <STATION COLORTAG="DEPOT">LOWCENT</STATION>
+    </SECTION>
+    <SECTION X="25" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Pleasanton" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="26" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS SPUR="true">
+          <POINTSMSG>
+            LOCKONCMD
+            <IOSPEC DECADDR="2" JMRIPREFIX="IT" EXIT_CMD="true" USER_NAME="IT.F040.LOCK">close</IOSPEC>
+          </POINTSMSG>
+          <POINTSMSG>
+            UNLOCKONCMD
+            <IOSPEC DECADDR="2" JMRIPREFIX="IT" EXIT_CMD="true" USER_NAME="IT.F040.LOCK">throw</IOSPEC>
+          </POINTSMSG>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="12" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="12" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="12" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="12" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="27" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="28" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="29" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-E-Hearst" STATION="Hearst" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1004" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1004" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          F039.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F039.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.F039.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="30" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="13" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="13" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="13" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="13" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="31" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          F039.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F039.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Hearst-Main" STATION="Hearst" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1009" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1009" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+      <SEC_NAME LOC_NAME="LOWCENT" NAME="Hearst" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="33" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="34" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="35" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-W-Hearst" STATION="Hearst" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1005" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1005" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          F038.A
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F038.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="36" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="15" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="15" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="15" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="15" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="37" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          F038.AB
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F038.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.F038.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="38" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Niles" STATION="Niles" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1011" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1011" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="39" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="40" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="14" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="14" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="14" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="14" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="41" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Niles" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="42" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2001" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2001" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2001" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2001" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="43" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2002" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2002" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2002" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2002" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="44" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="45" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          F030.A
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F030.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="46" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK SPEED="Medium">UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2003" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2003" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2003" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2003" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="47" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          F030.AB
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F030.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.F030.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="48" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Irvington" STATION="Irvington" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3001" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3001" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Irvington" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="49" Y="8">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SHARED X="1" Y="17">LEFT</SHARED>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="4" Y="9" />
+    <SECTION X="5" Y="9">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/uplogo_small_oakland.gif</IMAGE>
+    </SECTION>
+    <SECTION X="21" Y="9">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.F042" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="22" Y="9">
+      <SEC_NAME LOC_NAME="LEFTUP" NAME="Radum" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="26" Y="9">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.F040" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="28" Y="9">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP">
+        <SHARED X="28" Y="7">BOTTOM</SHARED>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="29" Y="9">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="30" Y="9">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="31" Y="9">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          F039.B
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F039.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="9">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Hearst-Siding" STATION="Hearst" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="1010" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="1010" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+      <SEC_NAME LOC_NAME="LOWCENT" NAME="Hearst Siding" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="33" Y="9">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="34" Y="9">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="35" Y="9">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          F038.B
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.F038.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="36" Y="9">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="39" Y="9">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+    </SECTION>
+    <SECTION X="40" Y="9">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="42" Y="9">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK NAME="Niles Industries" STATION="Niles" DISCIPLINE="CTC" VISIBLE="true" />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="43" Y="9">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWRIGHT" NAME="Niles Industries" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="46" Y="9">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.F030/M000" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="21" Y="10">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/handset Radum 30.gif</IMAGE>
+    </SECTION>
+    <SECTION X="29" Y="10">
+      <TRACKGROUP>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="30" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="31" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="33" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="34" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="35" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="36" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="NCRY" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="37" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="38" Y="10">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="39" Y="10">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="40" Y="10">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.F033" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="42" Y="10">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.F032" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="44" Y="10">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.F031" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="46" Y="10">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/handset Niles 30.gif</IMAGE>
+    </SECTION>
+    <SECTION X="32" Y="11">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/handset Hearst 30.gif</IMAGE>
+    </SECTION>
+    <SECTION X="1" Y="12">
+      <SEC_NAME LOC_NAME="LEFTCENT" NAME="EAST" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="49" Y="12">
+      <SEC_NAME LOC_NAME="RIGHTCENT" NAME="WEST" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="11" Y="14">
+      <SEC_NAME LOC_NAME="LOWCENT" NAME="NUMMI Industrial" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="26" Y="14">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+    </SECTION>
+    <SECTION X="27" Y="14">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="UPRIGHT" NAME="JPB" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="9" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true" />
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK NAME="Nummi Industrial" STATION="Nummi" DISCIPLINE="ABS" VISIBLE="true" />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="10" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="11" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="12" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="13" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true" />
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="25" Y="15">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK NAME="JPB" STATION="Milpitas" DISCIPLINE="ABS" VISIBLE="true" />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="26" Y="15">
+      <TRACKGROUP>
+        <TRACK>UPPERSLASH</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK NAME="Milpitas Yard" STATION="Milpitas" DISCIPLINE="ABS" VISIBLE="true" />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="27" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="28" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="29" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="UPCENT" NAME="Milpitas Yard" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="30" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="31" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="33" Y="15">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="BOTTOM" NORMAL="true" />
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="6" Y="16">
+      <TRACKGROUP>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+    </SECTION>
+    <SECTION X="7" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK NAME="OS-M004" STATION="Nummi" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3008" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3008" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M004.B
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M004.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="8" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-Nummi-Sidint" STATION="Nummi" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3013" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3013" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="9" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2005" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2005" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2005" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2005" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="10" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="11" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="12" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="13" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK SPEED="Slow">UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2008" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2008" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2008" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2008" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="14" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="15" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-M005" STATION="Nummi" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3009" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3009" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M005.B
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M005.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="16" Y="16">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="19" Y="16">
+      <TRACKGROUP>
+        <TRACK SPEED="Slow">LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+    </SECTION>
+    <SECTION X="20" Y="16">
+      <TRACKGROUP>
+        <TRACK SPEED="Slow">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK NAME="OS-M009" STATION="Warm Springs" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3019" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3019" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M009.B
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            dwarf
+            <ASPECTTBL>
+              <HEADSTATES ASSISTANCE="true" SIGNALHEAD="SH.M009.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="21" Y="16">
+      <TRACKGROUP>
+        <TRACK SPEED="Slow">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Yard Lead" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3016" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3016" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="22" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWCENT" NAME="Yard Lead" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="23" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="24" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Yard Throat" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3017" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3017" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M010.D
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M010.D" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="25" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2016" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2016" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2016" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2016" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="26" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS SPUR="true">
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2017" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2017" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2017" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2017" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="27" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>LOWERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="BOTTOM">
+        <BLOCK NAME="OS-M010-B" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3020" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3020" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="28" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M010.BC
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head-dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M010.BC_0" />
+              <HEADSTATES SIGNALHEAD="SH.M010.BC_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="29" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-Milpitas-A/D" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3014" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3014" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="30" Y="16">
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="A/D Siding" FONT_NAME="FONT_LABEL" />
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="31" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="33" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2011" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2011" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2011" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2011" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-M012" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3012" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3012" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M012.B
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-low
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M012.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="34" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="35" Y="16">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="36" Y="16">
+      <TRACKGROUP>
+        <TRACK>LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="1" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <SHARED X="49" Y="8">RIGHT</SHARED>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="2" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="3" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="4" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWRIGHT" NAME="Irvington" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="5" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          M004.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M004.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.M004.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="6" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2004" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2004" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2004" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2004" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+      <SEC_EDGE EDGE="RIGHT" />
+    </SECTION>
+    <SECTION X="7" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M004.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M004.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="8" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OD-Nummi-Main" STATION="Nummi" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3002" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3002" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="9" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="10" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="11" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="12" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWCENT" NAME="NUMMI Main" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="13" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="14" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="15" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          M005.A
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M005.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="16" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2007" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2007" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2007" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2007" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="17" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M005.AB
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M005.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.M005.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="18" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          M009.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            dbl with low dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M009.AB_0" />
+              <HEADSTATES ASSISTANCE="true" SIGNALHEAD="SH.M009.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="19" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK SPEED="Slow">UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2006" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2006" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2006" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2006" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="20" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M009.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M009.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="21" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="Warm Springs" STATION="Warm Springs" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3003" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3003" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="22" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="23" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="24" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="25" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="26" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-M010-A" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3011" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3011" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M010.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M010.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.M010.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="27" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </NOTSELECTEDREPORT>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <SELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </SELECTEDREPORT>
+            <NOTSELECTEDREPORT>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </NOTSELECTEDREPORT>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2009" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="TOP">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="28" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M010.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M010.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="29" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-M011" STATION="Milpitas" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3005" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3005" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="30" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <STATION COLORTAG="DEPOT">LOWCENT</STATION>
+    </SECTION>
+    <SECTION X="31" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="32" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="33" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+        <SECSIGNAL>
+          M012.A
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M012.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="34" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="35" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="36" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+        <TRACK>UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="LEFT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2012" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2012" JMRIPREFIX="CT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="TOP">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2012" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2012" JMRIPREFIX="CT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="37" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M012.AB
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            double-head
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M012.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.M012.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="38" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="BK-North-San-Jose" STATION="San Jose" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3006" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3006" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="39" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="40" Y="17">
+      <TRACKGROUP>
+        <TRACK SPEED="Normal">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="41" Y="17">
+      <TRACKGROUP>
+        <TRACK SPEED="Normal">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="42" Y="17">
+      <TRACKGROUP>
+        <TRACK SPEED="Normal">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="OS-MI017" STATION="Diridon" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="3010" JMRIPREFIX="CS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="3010" JMRIPREFIX="CS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+        <SECSIGNAL>
+          M019.AB
+          <PANELSIGNAL SIGLOCATION="LOWLEFT" SIGORIENT="RIGHT" SIGPANTYPE="LAMP2" />
+          <PHYSIGNAL>
+            dbl with low dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M019.AB_0" />
+              <HEADSTATES SIGNALHEAD="SH.M019.AB_1" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="43" Y="17">
+      <TRACKGROUP>
+        <TRACK SPEED="Normal">HORIZONTAL</TRACK>
+        <TRACK SPEED="Slow">LOWERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="BOTTOM" />
+      <SEC_EDGE EDGE="LEFT">
+        <SWITCHPOINTS>
+          <ROUTEINFO ROUTEID="RIGHT" NORMAL="true">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2014" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2014" JMRIPREFIX="IT" EXIT_CMD="true">close</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+          <ROUTEINFO ROUTEID="BOTTOM">
+            <ROUTEREQUEST>
+              <IOSPEC DECADDR="2014" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTEREQUEST>
+            <ROUTECOMMAND>
+              <IOSPEC DECADDR="2014" JMRIPREFIX="IT" EXIT_CMD="true">throw</IOSPEC>
+            </ROUTECOMMAND>
+          </ROUTEINFO>
+        </SWITCHPOINTS>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="44" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M019.A
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            single-high
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M019.A" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="45" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK />
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="46" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="47" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="48" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWRIGHT" NAME="Berryessa" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="49" Y="17">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <SHARED X="49" Y="2">RIGHT</SHARED>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="9" Y="18">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.M004.2" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="13" Y="18">
+      <SEC_NAME LOC_NAME="CENT" NAME="MP.M004.8" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="17" Y="18">
+      <IMAGE>/home/cmri/JMRI-3.2-r21862/handset SnoBoy.gif</IMAGE>
+    </SECTION>
+    <SECTION X="19" Y="18">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/handset SnoBoy 30.gif</IMAGE>
+    </SECTION>
+    <SECTION X="26" Y="18">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/handsetMilpitas 30.gif</IMAGE>
+    </SECTION>
+    <SECTION X="39" Y="18">
+      <IMAGE>/home/cmri/JMRI/CATS Icons/San Jose Phone 30.gif</IMAGE>
+    </SECTION>
+    <SECTION X="43" Y="18">
+      <TRACKGROUP>
+        <TRACK SPEED="Slow">UPPERBACKSLASH</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="TOP" />
+    </SECTION>
+    <SECTION X="44" Y="18">
+      <TRACKGROUP>
+        <TRACK SPEED="Slow">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT">
+        <BLOCK />
+        <SECSIGNAL>
+          M019.B
+          <PANELSIGNAL SIGLOCATION="UPRIGHT" SIGORIENT="LEFT" SIGPANTYPE="LAMP1" />
+          <PHYSIGNAL>
+            dwarf
+            <ASPECTTBL>
+              <HEADSTATES SIGNALHEAD="SH.M019.B" />
+            </ASPECTTBL>
+          </PHYSIGNAL>
+        </SECSIGNAL>
+      </SEC_EDGE>
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="45" Y="18">
+      <STATION COLORTAG="DEPOT">LOWCENT</STATION>
+      <TRACKGROUP>
+        <TRACK SPEED="Slow">HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT">
+        <BLOCK NAME="BK-Diridon" STATION="Diridon" DISCIPLINE="CTC" VISIBLE="true">
+          <OCCUPIEDSPEC>
+            <IOSPEC DECADDR="4003" JMRIPREFIX="IS" EXIT_CMD="true">close</IOSPEC>
+          </OCCUPIEDSPEC>
+          <UNOCCUPIEDSPEC>
+            <IOSPEC DECADDR="4003" JMRIPREFIX="IS" EXIT_CMD="true">throw</IOSPEC>
+          </UNOCCUPIEDSPEC>
+        </BLOCK>
+      </SEC_EDGE>
+    </SECTION>
+    <SECTION X="46" Y="18">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+      <SEC_NAME LOC_NAME="LOWLEFT" NAME="Diridon" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="47" Y="18">
+      <TRACKGROUP>
+        <TRACK>HORIZONTAL</TRACK>
+      </TRACKGROUP>
+      <SEC_EDGE EDGE="RIGHT" />
+      <SEC_EDGE EDGE="LEFT" />
+    </SECTION>
+    <SECTION X="6" Y="19">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.M004" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="16" Y="19">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.M005" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="19" Y="19">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.M009" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="25" Y="19">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.M010" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="34" Y="19">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.M012" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+    <SECTION X="43" Y="19">
+      <SEC_NAME LOC_NAME="CENT" NAME="CP.M019" FONT_NAME="FONT_LABEL" />
+    </SECTION>
+  </TRACKPLAN>
+</DOCUMENT>

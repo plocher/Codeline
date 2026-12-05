@@ -1,0 +1,2308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/xml/XSLT/panelfile-5-5-5.xsl" type="text/xsl"?>
+<layout-config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://jmri.org/xml/schema/layout-5-5-5.xsd">
+  <jmriversion>
+    <major>5</major>
+    <minor>13</minor>
+    <test>5</test>
+    <modifier />
+  </jmriversion>
+  <sensors class="jmri.jmrix.cmri.serial.configurexml.SerialSensorManagerXml">
+    <sensor inverted="false">
+      <systemName>CS1</systemName>
+      <userName>FS.NI020</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2</systemName>
+      <userName>FS.NCRY.Back</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3</systemName>
+      <userName>FS.NI023</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4</systemName>
+      <userName>FS.F043</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS5</systemName>
+      <userName>FS.F044</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS6</systemName>
+      <userName>FS.Radum.Sand</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS10</systemName>
+      <userName>FS.Staging.Spur</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS12</systemName>
+      <userName>FS.Radum.Lead</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS13</systemName>
+      <userName>FS.F039</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS14</systemName>
+      <userName>FS.NCRY.Niles</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS15</systemName>
+      <userName>FS.F038</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS17</systemName>
+      <userName>FS.Staging.Rotary.bit.1</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS18</systemName>
+      <userName>FS.Staging.Rotary.bit.0</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS21</systemName>
+      <userName>FS.Staging XO</userName>
+    </sensor>
+    <sensor inverted="true">
+      <systemName>CS24</systemName>
+      <userName>FS.Kaiser Tail Track</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1001</systemName>
+      <userName>OS.NI020</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1003</systemName>
+      <userName>OS.F043</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1004</systemName>
+      <userName>OS.F039</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1005</systemName>
+      <userName>OS.F038</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1006</systemName>
+      <userName>OD.South Leg Wye</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1007</systemName>
+      <userName>OD.West Leg Wye</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1008</systemName>
+      <userName>OD.Pleasanton</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1009</systemName>
+      <userName>OD.Hearst Main</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1010</systemName>
+      <userName>OD.Hearst Siding</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1011</systemName>
+      <userName>OD.Niles</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1013</systemName>
+      <userName>OD.Stockton</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1014</systemName>
+      <userName>OD.East Leg Wye</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1015</systemName>
+      <userName>OD.Staging.Throat</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1016</systemName>
+      <userName>OS.F044</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1017</systemName>
+      <userName>OD.Staging 1</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1018</systemName>
+      <userName>OD.Staging 2</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1019</systemName>
+      <userName>OD.Staging 3</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1020</systemName>
+      <userName>OD.Staging 4</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1021</systemName>
+      <userName>OD.Staging 5</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1022</systemName>
+      <userName>OD.Staging 6</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1023</systemName>
+      <userName>OD.Staging 7</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS1024</systemName>
+      <userName>OD.Staging 8</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2001</systemName>
+      <userName>FS.Niles.Industrial</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2002</systemName>
+      <userName>FS.Pabrico</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2003</systemName>
+      <userName>FS.F030</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2004</systemName>
+      <userName>FS.M004</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2005</systemName>
+      <userName>FS.Nummi.Industrial.East</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2006</systemName>
+      <userName>FS.M009</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2007</systemName>
+      <userName>FS.M005</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2008</systemName>
+      <userName>FS.Nummi.Industry.West</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2009</systemName>
+      <userName>FS.M010</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2011</systemName>
+      <userName>FS.West.Milpitas.Yard</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2012</systemName>
+      <userName>FS.M012</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2014</systemName>
+      <userName>FS.M019</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2016</systemName>
+      <userName>FBK.JPB.Track</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS2017</systemName>
+      <userName>FBK.Yard.Throat</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3001</systemName>
+      <userName>OD.Irvington</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3002</systemName>
+      <userName>OD.Nummi.Main</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3003</systemName>
+      <userName>OD.Warm Springs</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3005</systemName>
+      <userName>OD.Milpitas.Main</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3006</systemName>
+      <userName>OD.North.San.Jose</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3007</systemName>
+      <userName>OD.Berryessa</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3008</systemName>
+      <userName>OS.M004</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3009</systemName>
+      <userName>OS.M005</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3010</systemName>
+      <userName>OS.M019</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3011</systemName>
+      <userName>OS.M010.A</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3012</systemName>
+      <userName>OS.M012</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3013</systemName>
+      <userName>OD-Nummi-Siding</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3014</systemName>
+      <userName>OD.Milpitas.A/D</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3015</systemName>
+      <userName>OD.Niles.Cutoff</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3016</systemName>
+      <userName>OD.Yard.Lead</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3017</systemName>
+      <userName>OS.Yard.Lead</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3019</systemName>
+      <userName>OS.M009</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3020</systemName>
+      <userName>OS.M010.B</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3021</systemName>
+      <userName>OS.F030</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3023</systemName>
+      <userName>OS.NI010</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS3024</systemName>
+      <userName>OD.North Back</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4002</systemName>
+      <userName>OD.for.grade.xing-x</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4003</systemName>
+      <userName>OD.Diridon.front-x</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4004</systemName>
+      <userName>OD.Diridon.EOT-x</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4018</systemName>
+      <userName>OD.for.grade.xing</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4019</systemName>
+      <userName>OD.Diridon.front</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4020</systemName>
+      <userName>OD.Diridon.EOT</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS4021</systemName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS20001</systemName>
+      <userName>FS.M019.Panel</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>CS20002</systemName>
+    </sensor>
+  </sensors>
+  <sensors class="jmri.jmrix.internal.configurexml.InternalSensorManagerXml">
+    <defaultInitialState>unknown</defaultInitialState>
+    <sensor inverted="false">
+      <systemName>IS11</systemName>
+      <userName>IS.STAGING.1</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>IS12</systemName>
+      <userName>IS.STAGING.2</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>IS13</systemName>
+      <userName>IS.STAGING.3</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>IS14</systemName>
+      <userName>IS.STAGING.4</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>IS2014</systemName>
+      <userName>CATS.FS.M019</userName>
+    </sensor>
+    <sensor inverted="false">
+      <systemName>IS4003</systemName>
+      <userName>IS.Diridon.front</userName>
+    </sensor>
+  </sensors>
+  <turnouts class="jmri.jmrix.cmri.serial.configurexml.SerialTurnoutManagerXml">
+    <operations automate="false">
+      <operation name="NoFeedback" class="jmri.configurexml.turnoutoperations.NoFeedbackTurnoutOperationXml" interval="300" maxtries="2" />
+      <operation name="Raw" class="jmri.configurexml.turnoutoperations.RawTurnoutOperationXml" interval="300" maxtries="1" />
+      <operation name="Sensor" class="jmri.configurexml.turnoutoperations.SensorTurnoutOperationXml" interval="300" maxtries="3" />
+    </operations>
+    <defaultclosedspeed>Normal</defaultclosedspeed>
+    <defaultthrownspeed>Restricted</defaultthrownspeed>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1</systemName>
+      <userName>TO.NI020</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2</systemName>
+      <userName>TO.NCRY.Back</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3</systemName>
+      <userName>TO.NI010</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT4</systemName>
+      <userName>TO.F043</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT5</systemName>
+      <userName>TO.F044</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT6</systemName>
+      <userName>TO.Radum.Sand</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT7</systemName>
+      <userName>TO.Staging.12.34</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT8</systemName>
+      <userName>TO.Staging.34</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT9</systemName>
+      <userName>TO.Staging.12</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT10</systemName>
+      <userName>TO.Staging.Spur</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT12</systemName>
+      <userName>TO.Radum.Lead</userName>
+      <comment>F040</comment>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT13</systemName>
+      <userName>TO.F039</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT14</systemName>
+      <userName>TO.NCRY.Niles</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT15</systemName>
+      <userName>TO.F038</userName>
+      <comment>MP5 at East Hearst</comment>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT16</systemName>
+      <userName>test for reverse relay</userName>
+      <comment>not sure this does anything</comment>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT21</systemName>
+      <userName>TO.Staging 1-6 XO</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT22</systemName>
+      <userName>TO.Staging 6-1 XO</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT24</systemName>
+      <userName>TO.Kaiser Tail Track</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1001</systemName>
+      <userName>SG.F030.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1002</systemName>
+      <userName>SG.F030.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1003</systemName>
+      <userName>SG.F030.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1004</systemName>
+      <userName>SG.F030.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1005</systemName>
+      <userName>SG.F030.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1006</systemName>
+      <userName>SG.F030.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1007</systemName>
+      <userName>SG.F030.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1008</systemName>
+      <userName>SG.F030.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1009</systemName>
+      <userName>SG.F030.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1010</systemName>
+      <userName>SG.F030.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1011</systemName>
+      <userName>SG.F038.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1012</systemName>
+      <userName>SG.F038.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1013</systemName>
+      <userName>SG.F038.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1014</systemName>
+      <userName>SG.F038.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1015</systemName>
+      <userName>SG.F038.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1016</systemName>
+      <userName>SG.F038.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1017</systemName>
+      <userName>SG.F038.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1018</systemName>
+      <userName>SG.F038.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1019</systemName>
+      <userName>SG.F038.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1020</systemName>
+      <userName>SG.F038.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1021</systemName>
+      <userName>SG.F039.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1022</systemName>
+      <userName>SG.F039.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1023</systemName>
+      <userName>SG.F039.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1024</systemName>
+      <userName>SG.F039.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1025</systemName>
+      <userName>SG.F039.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1026</systemName>
+      <userName>SG.F039.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1027</systemName>
+      <userName>SG.F039.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1028</systemName>
+      <userName>SG.F039.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1029</systemName>
+      <userName>SG.F039.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1030</systemName>
+      <userName>SG.F039.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1031</systemName>
+      <userName>SG.F043.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1032</systemName>
+      <userName>SG.F043.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1033</systemName>
+      <userName>SG.F043.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1034</systemName>
+      <userName>SG.F043.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1035</systemName>
+      <userName>SG.F043.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1036</systemName>
+      <userName>SG.F043.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1037</systemName>
+      <userName>SG.F043.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1038</systemName>
+      <userName>SG.F043.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1039</systemName>
+      <userName>SG.F043.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1040</systemName>
+      <userName>SG.F043.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1041</systemName>
+      <userName>SG.F040.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1045</systemName>
+      <userName>SG.STAGING.EXIT.1.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1046</systemName>
+      <userName>SG.STAGING.EXIT.2.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1047</systemName>
+      <userName>SG.STAGING.EXIT.3.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT1048</systemName>
+      <userName>SG.STAGING.EXIT.4.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2001</systemName>
+      <userName>TO.Niles.Industrial</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2002</systemName>
+      <userName>TO.Pabrico</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2003</systemName>
+      <userName>TO.F030</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2004</systemName>
+      <userName>TO.M004</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2005</systemName>
+      <userName>TO.Nummi.Industrial.East</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2006</systemName>
+      <userName>TO.M009</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2007</systemName>
+      <userName>TO.M005</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2008</systemName>
+      <userName>TO.Nummi.Industry.West</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2009</systemName>
+      <userName>TO.M010</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2011</systemName>
+      <userName>TO.West Milpitas Yard</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2012</systemName>
+      <userName>TO.M012</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2014</systemName>
+      <userName>TO.M019</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2031</systemName>
+      <userName>SG.M012.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2032</systemName>
+      <userName>SG.M012.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2033</systemName>
+      <userName>SG.M012.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2034</systemName>
+      <userName>SG.M012.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2035</systemName>
+      <userName>SG.M012.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2036</systemName>
+      <userName>SG.M012.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2037</systemName>
+      <userName>SG.M012.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2038</systemName>
+      <userName>SG.M012.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2039</systemName>
+      <userName>SG.M012.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT2040</systemName>
+      <userName>SG.M012.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3001</systemName>
+      <userName>SG.M004.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3002</systemName>
+      <userName>SG.M004.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3003</systemName>
+      <userName>SG.M004.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3004</systemName>
+      <userName>SG.M004.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3005</systemName>
+      <userName>SG.M004.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3006</systemName>
+      <userName>SG.M004.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3007</systemName>
+      <userName>SG.M004.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3008</systemName>
+      <userName>SG.M004.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3009</systemName>
+      <userName>SG.M004.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3010</systemName>
+      <userName>SG.M004.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3011</systemName>
+      <userName>SG.M005.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3012</systemName>
+      <userName>SG.M005.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3013</systemName>
+      <userName>SG.M005.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3014</systemName>
+      <userName>SG.M005.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3015</systemName>
+      <userName>SG.M005.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3016</systemName>
+      <userName>SG.M005.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3017</systemName>
+      <userName>SG.M005.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3018</systemName>
+      <userName>SG.M005.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3019</systemName>
+      <userName>SG.M005.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3020</systemName>
+      <userName>SG.M005.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3021</systemName>
+      <userName>SG.M009.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3022</systemName>
+      <userName>SG.M009.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3023</systemName>
+      <userName>SG.M009.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3024</systemName>
+      <userName>SG.M009.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3025</systemName>
+      <userName>SG.M009.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3026</systemName>
+      <userName>SG.M009.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3027</systemName>
+      <userName>SG.M009.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3028</systemName>
+      <userName>SG.M009.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3029</systemName>
+      <userName>SG.M009.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3030</systemName>
+      <userName>SG.M009.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3031</systemName>
+      <userName>SG.M010.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3032</systemName>
+      <userName>SG.M010.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3033</systemName>
+      <userName>SG.M010.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3034</systemName>
+      <userName>SG.M010.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3035</systemName>
+      <userName>SG.M010.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3036</systemName>
+      <userName>SG.M010.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3037</systemName>
+      <userName>SG.M010.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3038</systemName>
+      <userName>SG.M010.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3039</systemName>
+      <userName>SG.M010.BC.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3040</systemName>
+      <userName>SG.M010.BC.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3041</systemName>
+      <userName>SG.M010.BC.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3042</systemName>
+      <userName>SG.M010.BC.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3043</systemName>
+      <userName>SG.M010.D.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT3044</systemName>
+      <userName>SG.M010.D.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4001</systemName>
+      <userName>SG.F044.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4002</systemName>
+      <userName>SG.F044.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4003</systemName>
+      <userName>SG.F044.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4004</systemName>
+      <userName>SG.F044.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4005</systemName>
+      <userName>SG.F044.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4006</systemName>
+      <userName>SG.F044.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4007</systemName>
+      <userName>SG.F044.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4008</systemName>
+      <userName>SG.F044.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4009</systemName>
+      <userName>SG.F044.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4010</systemName>
+      <userName>SG.F044.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4011</systemName>
+      <userName>SG.NI010.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4012</systemName>
+      <userName>SG.NI010.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4013</systemName>
+      <userName>SG.NI010.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4014</systemName>
+      <userName>SG.NI010.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4015</systemName>
+      <userName>SG.NI010.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4016</systemName>
+      <userName>SG.NI010.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4017</systemName>
+      <userName>SG.NI010.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4018</systemName>
+      <userName>SG.NI010.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4019</systemName>
+      <userName>SG.NI010.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4020</systemName>
+      <userName>SG.NI010.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4021</systemName>
+      <userName>SG.NI020.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4022</systemName>
+      <userName>SG.NI020.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4023</systemName>
+      <userName>SG.NI020.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4024</systemName>
+      <userName>SG.NI020.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4025</systemName>
+      <userName>SG.NI020.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4026</systemName>
+      <userName>SG.NI020.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4027</systemName>
+      <userName>SG.NI020.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4028</systemName>
+      <userName>SG.NI020.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4029</systemName>
+      <userName>SG.NI020.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4030</systemName>
+      <userName>SG.NI020.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4031</systemName>
+      <userName>SG.M019.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4032</systemName>
+      <userName>SG.M019.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4033</systemName>
+      <userName>SG.M019.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4034</systemName>
+      <userName>SG.M019.AB.LY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4035</systemName>
+      <userName>SG.M019.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4036</systemName>
+      <userName>SG.M019.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4037</systemName>
+      <userName>SG.M019.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4038</systemName>
+      <userName>SG.M019.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4039</systemName>
+      <userName>SG.M019.B.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT4040</systemName>
+      <userName>SG.M019.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT20001</systemName>
+      <userName>DP.OR.North.San.Jose</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT20002</systemName>
+      <userName>DP.OR.M019</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT20003</systemName>
+      <userName>DP.OR.Berryessa</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT20004</systemName>
+      <userName>DP.TO.M019.Normal</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT20005</systemName>
+      <userName>DP.TO.M019.Reverse</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20006</systemName>
+      <userName>DP.SG.M019.AB.UG</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20007</systemName>
+      <userName>DP.SG.M019.AB.UY</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20008</systemName>
+      <userName>DP.SG.M019.AB.UR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20009</systemName>
+      <userName>DP.SG.M019.AB.LR</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20010</systemName>
+      <userName>DP.SG.M019.A.G</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20011</systemName>
+      <userName>DP.SG.M019.A.Y</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20012</systemName>
+      <userName>DP.SG.M019.A.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="true" automate="Default">
+      <systemName>CT20013</systemName>
+      <userName>DP.SG.M019.B.R</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>CT20014</systemName>
+      <userName>DP.OR.EOT.Diridon</userName>
+    </turnout>
+  </turnouts>
+  <turnouts class="jmri.jmrix.internal.configurexml.InternalTurnoutManagerXml">
+    <operations automate="false">
+      <operation name="NoFeedback" class="jmri.configurexml.turnoutoperations.NoFeedbackTurnoutOperationXml" interval="300" maxtries="2" />
+      <operation name="Raw" class="jmri.configurexml.turnoutoperations.RawTurnoutOperationXml" interval="300" maxtries="1" />
+      <operation name="Sensor" class="jmri.configurexml.turnoutoperations.SensorTurnoutOperationXml" interval="300" maxtries="3" />
+    </operations>
+    <defaultclosedspeed>Normal</defaultclosedspeed>
+    <defaultthrownspeed>Restricted</defaultthrownspeed>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT1</systemName>
+      <userName>SG.NOLIGHT</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT2</systemName>
+      <userName>IT.F040.LOCK</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT11</systemName>
+      <userName>IT.STAGE.1</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT12</systemName>
+      <userName>IT.STAGE.2</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT13</systemName>
+      <userName>IT.STAGE.3</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT14</systemName>
+      <userName>IT.STAGE.4</userName>
+    </turnout>
+    <turnout feedback="DIRECT" inverted="false" automate="Default">
+      <systemName>IT2014</systemName>
+      <userName>CATS.TO.M019</userName>
+    </turnout>
+  </turnouts>
+  <lights class="jmri.jmrix.cmri.serial.configurexml.SerialLightManagerXml">
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL41</systemName>
+      <userName>grade_xing</userName>
+      <lightcontrol controlType="1" controlSensor="CS4018" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL42</systemName>
+      <userName>Radum Panel Radum-Pleas</userName>
+      <lightcontrol controlType="1" controlSensor="CS1008" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL43</systemName>
+      <userName>PL Panel staging</userName>
+      <lightcontrol controlType="1" controlSensor="CS1013" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL44</systemName>
+      <userName>PL Panel North leg Wye</userName>
+      <lightcontrol controlType="1" controlSensor="CS1006" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL45</systemName>
+      <userName>PL Panel North Back</userName>
+      <lightcontrol controlType="1" controlSensor="CS3024" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL46</systemName>
+      <userName>PL Panel East Leg Wye</userName>
+      <lightcontrol controlType="1" controlSensor="CS1014" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL47</systemName>
+      <userName>PL Panel West Leg Wye</userName>
+      <lightcontrol controlType="1" controlSensor="CS1007" sensorSense="2" />
+    </light>
+    <light minIntensity="0.0" maxIntensity="1.0" transitionTime="0.0">
+      <systemName>CL48</systemName>
+      <userName>Panel Radum-Pleasanton</userName>
+      <lightcontrol controlType="1" controlSensor="CS1008" sensorSense="2" />
+    </light>
+  </lights>
+  <memories class="jmri.managers.configurexml.DefaultMemoryManagerXml">
+    <memory value="GIVEN">
+      <systemName>IM0001</systemName>
+      <userName>SH.F044.AB.ASPECT</userName>
+    </memory>
+    <memory value="1">
+      <systemName>IM0002</systemName>
+      <userName>STAGING.ROUTE.SELECT</userName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_ACTIVE_1</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_ACTIVE_2</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_ACTIVE_3</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_ACTIVE_4</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_ACTIVE_5</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_ACTIVE_max</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_INACTIVE_1</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_INACTIVE_2</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_INACTIVE_3</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_INACTIVE_4</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_INACTIVE_5</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMDECODER_INACTIVE_max</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMOCCUPANCYLENGTH_1</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMOCCUPANCYLENGTH_2</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMOCCUPANCYLENGTH_3</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMOCCUPANCYLENGTH_4</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMOCCUPANCYLENGTH_5</systemName>
+    </memory>
+    <memory value="0">
+      <systemName>IMOCCUPANCYLENGTH_MAX</systemName>
+    </memory>
+  </memories>
+  <signalheads class="jmri.managers.configurexml.AbstractSignalHeadManagerXml">
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1001</systemName>
+      <userName>SH.F030.AB_0</userName>
+      <turnoutname defines="green">SG.F030.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.F030.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.F030.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1004</systemName>
+      <userName>SH.F030.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F030.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.F030.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1006</systemName>
+      <userName>SH.F030.A</userName>
+      <turnoutname defines="green">SG.F030.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.F030.A.Y</turnoutname>
+      <turnoutname defines="red">SG.F030.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1009</systemName>
+      <userName>SH.F030.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F030.B.Y</turnoutname>
+      <turnoutname defines="red">SG.F030.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1011</systemName>
+      <userName>SH.F038.AB_0</userName>
+      <turnoutname defines="green">SG.F038.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.F038.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.F038.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1014</systemName>
+      <userName>SH.F038.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F038.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.F038.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1016</systemName>
+      <userName>SH.F038.A</userName>
+      <turnoutname defines="green">SG.F038.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.F038.A.Y</turnoutname>
+      <turnoutname defines="red">SG.F038.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1019</systemName>
+      <userName>SH.F038.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F038.B.Y</turnoutname>
+      <turnoutname defines="red">SG.F038.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1021</systemName>
+      <userName>SH.F039.AB_0</userName>
+      <turnoutname defines="green">SG.F039.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.F039.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.F039.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1024</systemName>
+      <userName>SH.F039.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F039.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.F039.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1026</systemName>
+      <userName>SH.F039.A</userName>
+      <turnoutname defines="green">SG.F039.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.F039.A.Y</turnoutname>
+      <turnoutname defines="red">SG.F039.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1029</systemName>
+      <userName>SH.F039.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F039.B.Y</turnoutname>
+      <turnoutname defines="red">SG.F039.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1031</systemName>
+      <userName>SH.F043.AB_0</userName>
+      <turnoutname defines="green">SG.F043.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.F043.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.F043.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1034</systemName>
+      <userName>SH.F043.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F043.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.F043.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1036</systemName>
+      <userName>SH.F043.A</userName>
+      <turnoutname defines="green">SG.F043.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.F043.A.Y</turnoutname>
+      <turnoutname defines="red">SG.F043.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH1039</systemName>
+      <userName>SH.F043.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F043.B.Y</turnoutname>
+      <turnoutname defines="red">SG.F043.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.SingleTurnoutSignalHeadXml">
+      <systemName>CH1041</systemName>
+      <userName>SH.F040.B</userName>
+      <appearance defines="thrown">red</appearance>
+      <appearance defines="closed">dark</appearance>
+      <turnoutname defines="aspect">SG.F040.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.SingleTurnoutSignalHeadXml">
+      <systemName>CH1045</systemName>
+      <userName>SH.STAGING.EXIT.1</userName>
+      <appearance defines="thrown">red</appearance>
+      <appearance defines="closed">dark</appearance>
+      <turnoutname defines="aspect">SG.STAGING.EXIT.1.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.SingleTurnoutSignalHeadXml">
+      <systemName>CH1046</systemName>
+      <userName>SH.STAGING.EXIT.2</userName>
+      <appearance defines="thrown">red</appearance>
+      <appearance defines="closed">dark</appearance>
+      <turnoutname defines="aspect">SG.STAGING.EXIT.2.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.SingleTurnoutSignalHeadXml">
+      <systemName>CH1047</systemName>
+      <userName>SH.STAGING.EXIT.3</userName>
+      <appearance defines="thrown">red</appearance>
+      <appearance defines="closed">dark</appearance>
+      <turnoutname defines="aspect">SG.STAGING.EXIT.3.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.SingleTurnoutSignalHeadXml">
+      <systemName>CH1048</systemName>
+      <userName>SH.STAGING.EXIT.4</userName>
+      <appearance defines="thrown">red</appearance>
+      <appearance defines="closed">dark</appearance>
+      <turnoutname defines="aspect">SG.STAGING.EXIT.4.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH2031</systemName>
+      <userName>SH.M012.AB_0</userName>
+      <turnoutname defines="green">SG.M012.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.M012.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.M012.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH2034</systemName>
+      <userName>SH.M012.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M012.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.M012.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH2036</systemName>
+      <userName>SH.M012.A</userName>
+      <turnoutname defines="green">SG.M012.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.M012.A.Y</turnoutname>
+      <turnoutname defines="red">SG.M012.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH2039</systemName>
+      <userName>SH.M012.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M012.B.Y</turnoutname>
+      <turnoutname defines="red">SG.M012.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3001</systemName>
+      <userName>SH.M004.AB_0</userName>
+      <turnoutname defines="green">SG.M004.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.M004.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.M004.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3004</systemName>
+      <userName>SH.M004.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M004.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.M004.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3006</systemName>
+      <userName>SH.M004.A</userName>
+      <turnoutname defines="green">SG.M004.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.M004.A.Y</turnoutname>
+      <turnoutname defines="red">SG.M004.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3009</systemName>
+      <userName>SH.M004.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M004.B.Y</turnoutname>
+      <turnoutname defines="red">SG.M004.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3011</systemName>
+      <userName>SH.M005.AB_0</userName>
+      <turnoutname defines="green">SG.M005.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.M005.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.M005.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3014</systemName>
+      <userName>SH.M005.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M005.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.M005.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3016</systemName>
+      <userName>SH.M005.A</userName>
+      <turnoutname defines="green">SG.M005.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.M005.A.Y</turnoutname>
+      <turnoutname defines="red">SG.M005.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3019</systemName>
+      <userName>SH.M005.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M005.B.Y</turnoutname>
+      <turnoutname defines="red">SG.M005.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3021</systemName>
+      <userName>SH.M009.AB_0</userName>
+      <turnoutname defines="green">SG.M009.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.M009.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.M009.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3024</systemName>
+      <userName>SH.M009.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M009.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.M009.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3026</systemName>
+      <userName>SH.M009.A</userName>
+      <turnoutname defines="green">SG.M009.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.M009.A.Y</turnoutname>
+      <turnoutname defines="red">SG.M009.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3029</systemName>
+      <userName>SH.M009.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M009.B.Y</turnoutname>
+      <turnoutname defines="red">SG.M009.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3031</systemName>
+      <userName>SH.M010.AB_0</userName>
+      <turnoutname defines="green">SG.M010.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.M010.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.M010.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3034</systemName>
+      <userName>SH.M010.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M010.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.M010.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3036</systemName>
+      <userName>SH.M010.A</userName>
+      <turnoutname defines="green">SG.M010.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.M010.A.Y</turnoutname>
+      <turnoutname defines="red">SG.M010.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3037</systemName>
+      <userName>SH.M010.BC_0</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M010.BC.UY</turnoutname>
+      <turnoutname defines="red">SG.M010.BC.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3039</systemName>
+      <userName>SH.M010.D</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M010.D.Y</turnoutname>
+      <turnoutname defines="red">SG.M010.D.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH3089</systemName>
+      <userName>SH.M010.BC_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M010.BC.LY</turnoutname>
+      <turnoutname defines="red">SG.M010.BC.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4001</systemName>
+      <userName>SH.F044.AB_0</userName>
+      <turnoutname defines="green">SG.F044.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.F044.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.F044.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4004</systemName>
+      <userName>SH.F044.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F044.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.F044.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4006</systemName>
+      <userName>SH.F044.A</userName>
+      <turnoutname defines="green">SG.F044.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.F044.A.Y</turnoutname>
+      <turnoutname defines="red">SG.F044.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4009</systemName>
+      <userName>SH.F044.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.F044.B.Y</turnoutname>
+      <turnoutname defines="red">SG.F044.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4011</systemName>
+      <userName>SH.NI010.AB_0</userName>
+      <turnoutname defines="green">SG.NI010.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.NI010.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.NI010.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4014</systemName>
+      <userName>SH.NI010.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.NI010.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.NI010.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4016</systemName>
+      <userName>SH.NI010.A</userName>
+      <turnoutname defines="green">SG.NI010.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.NI010.A.Y</turnoutname>
+      <turnoutname defines="red">SG.NI010.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4019</systemName>
+      <userName>SH.NI010.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.NI010.B.Y</turnoutname>
+      <turnoutname defines="red">SG.NI010.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4021</systemName>
+      <userName>SH.NI020.AB_0</userName>
+      <turnoutname defines="green">SG.NI020.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.NI020.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.NI020.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4024</systemName>
+      <userName>SH.NI020.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.NI020.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.NI020.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4026</systemName>
+      <userName>SH.NI020.A</userName>
+      <turnoutname defines="green">SG.NI020.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.NI020.A.Y</turnoutname>
+      <turnoutname defines="red">SG.NI020.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4029</systemName>
+      <userName>SH.NI020.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.NI020.B.Y</turnoutname>
+      <turnoutname defines="red">SG.NI020.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4031</systemName>
+      <userName>SH.M019.AB_0</userName>
+      <turnoutname defines="green">SG.M019.AB.UG</turnoutname>
+      <turnoutname defines="yellow">SG.M019.AB.UY</turnoutname>
+      <turnoutname defines="red">SG.M019.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4034</systemName>
+      <userName>SH.M019.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M019.AB.LY</turnoutname>
+      <turnoutname defines="red">SG.M019.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4036</systemName>
+      <userName>SH.M019.A</userName>
+      <turnoutname defines="green">SG.M019.A.G</turnoutname>
+      <turnoutname defines="yellow">SG.M019.A.Y</turnoutname>
+      <turnoutname defines="red">SG.M019.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH4039</systemName>
+      <userName>SH.M019.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="yellow">SG.M019.B.Y</turnoutname>
+      <turnoutname defines="red">SG.M019.B.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH20006</systemName>
+      <userName>DP.SH.M019.AB_0</userName>
+      <turnoutname defines="green">DP.SG.M019.AB.UG</turnoutname>
+      <turnoutname defines="yellow">DP.SG.M019.AB.UY</turnoutname>
+      <turnoutname defines="red">DP.SG.M019.AB.UR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.DoubleTurnoutSignalHeadXml">
+      <systemName>CH20009</systemName>
+      <userName>DP.SH.M019.AB_1</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="red">DP.SG.M019.AB.LR</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.TripleTurnoutSignalHeadXml">
+      <systemName>CH20010</systemName>
+      <userName>DP.SH.M019.A</userName>
+      <turnoutname defines="green">DP.SG.M019.A.G</turnoutname>
+      <turnoutname defines="yellow">DP.SG.M019.A.Y</turnoutname>
+      <turnoutname defines="red">DP.SG.M019.A.R</turnoutname>
+    </signalhead>
+    <signalhead class="jmri.implementation.configurexml.DoubleTurnoutSignalHeadXml">
+      <systemName>CH20013</systemName>
+      <userName>DP.SH.M019.B</userName>
+      <turnoutname defines="green">SG.NOLIGHT</turnoutname>
+      <turnoutname defines="red">DP.SG.M019.B.R</turnoutname>
+    </signalhead>
+  </signalheads>
+  <routes class="jmri.managers.configurexml.DefaultRouteManagerXml">
+    <route userName="Select Staging Track 1/5">
+      <systemName>IO1</systemName>
+      <userName>Select Staging Track 1/5</userName>
+      <routeOutputTurnout systemName="CT7" state="THROWN" />
+      <routeOutputTurnout systemName="CT9" state="THROWN" />
+      <routeOutputTurnout systemName="CT10" state="THROWN" />
+      <routeOutputSensor systemName="IS11" state="ACTIVE" />
+      <routeOutputSensor systemName="IS12" state="INACTIVE" />
+      <routeOutputSensor systemName="IS13" state="INACTIVE" />
+      <routeOutputSensor systemName="IS14" state="INACTIVE" />
+    </route>
+    <route userName="Select Staging Track 2/6">
+      <systemName>IO2</systemName>
+      <userName>Select Staging Track 2/6</userName>
+      <routeOutputTurnout systemName="CT7" state="THROWN" />
+      <routeOutputTurnout systemName="CT9" state="CLOSED" />
+      <routeOutputSensor systemName="IS11" state="INACTIVE" />
+      <routeOutputSensor systemName="IS12" state="ACTIVE" />
+      <routeOutputSensor systemName="IS13" state="INACTIVE" />
+      <routeOutputSensor systemName="IS14" state="INACTIVE" />
+    </route>
+    <route userName="Select Staging Track 3/7">
+      <systemName>IO3</systemName>
+      <userName>Select Staging Track 3/7</userName>
+      <routeOutputTurnout systemName="CT7" state="CLOSED" />
+      <routeOutputTurnout systemName="CT8" state="THROWN" />
+      <routeOutputSensor systemName="IS11" state="INACTIVE" />
+      <routeOutputSensor systemName="IS12" state="INACTIVE" />
+      <routeOutputSensor systemName="IS13" state="ACTIVE" />
+      <routeOutputSensor systemName="IS14" state="INACTIVE" />
+    </route>
+    <route userName="Select Staging Track 4/8">
+      <systemName>IO4</systemName>
+      <userName>Select Staging Track 4/8</userName>
+      <routeOutputTurnout systemName="CT7" state="CLOSED" />
+      <routeOutputTurnout systemName="CT8" state="CLOSED" />
+      <routeOutputSensor systemName="IS11" state="INACTIVE" />
+      <routeOutputSensor systemName="IS12" state="INACTIVE" />
+      <routeOutputSensor systemName="IS13" state="INACTIVE" />
+      <routeOutputSensor systemName="IS14" state="ACTIVE" />
+    </route>
+    <route userName="Turnout 16 (Kaiser Back SW) Thrown">
+      <systemName>IO46</systemName>
+      <userName>Turnout 16 (Kaiser Back SW) Thrown</userName>
+      <routeOutputTurnout systemName="CT24" state="THROWN" />
+      <routeSensor systemName="CS24" mode="onActive" />
+    </route>
+    <route userName="Turnout 16 (Kaiser Back SW) Closed">
+      <systemName>IO47</systemName>
+      <userName>Turnout 16 (Kaiser Back SW) Closed</userName>
+      <routeOutputTurnout systemName="CT24" state="CLOSED" />
+      <routeSensor systemName="CS24" mode="onInactive" />
+    </route>
+  </routes>
+  <signalmastlogics class="jmri.managers.configurexml.DefaultSignalMastLogicManagerXml">
+    <logicDelay>500</logicDelay>
+  </signalmastlogics>
+  <logixs class="jmri.managers.configurexml.DefaultLogixManagerXml">
+    <logix userName="Follow_F044" enabled="yes">
+      <systemName>IX.CPF044</systemName>
+      <userName>Follow_F044</userName>
+      <logixConditional systemName="IX.CPF044C1" order="0" />
+      <logixConditional systemName="IX.CPF044C2" order="1" />
+    </logix>
+    <logix userName="Diridon Stub Front End" enabled="yes">
+      <systemName>IX.Diridon</systemName>
+      <userName>Diridon Stub Front End</userName>
+      <logixConditional systemName="IX.DiridonC1" order="0" />
+      <logixConditional systemName="IX.DiridonC2" order="1" />
+    </logix>
+    <logix userName="Diridon.EOT" enabled="yes">
+      <systemName>IX.Diridon.EOT</systemName>
+      <userName>Diridon.EOT</userName>
+      <logixConditional systemName="IX.Diridon.EOTC1" order="0" />
+      <logixConditional systemName="IX.Diridon.EOTC2" order="1" />
+    </logix>
+    <logix userName="Diridon Occupancy Detectors" enabled="yes">
+      <systemName>IX.Diridon.Occupancy</systemName>
+      <userName>Diridon Occupancy Detectors</userName>
+      <logixConditional systemName="IX.Diridon.OccupancyC1" order="0" />
+      <logixConditional systemName="IX.Diridon.OccupancyC2" order="1" />
+      <logixConditional systemName="IX.Diridon.OccupancyC3" order="2" />
+      <logixConditional systemName="IX.Diridon.OccupancyC4" order="3" />
+      <logixConditional systemName="IX.Diridon.OccupancyC5" order="4" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.Diridon.SH.M019.A</systemName>
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C1" order="0" />
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C2" order="1" />
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C3" order="2" />
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C4" order="3" />
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C5" order="4" />
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C6" order="5" />
+      <logixConditional systemName="IX.Diridon.SH.M019.A_C7" order="6" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0</systemName>
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C1" order="0" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C2" order="1" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C3" order="2" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C4" order="3" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C5" order="4" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C6" order="5" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_0_C7" order="6" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1</systemName>
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C1" order="0" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C2" order="1" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C3" order="2" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C4" order="3" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C5" order="4" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C6" order="5" />
+      <logixConditional systemName="IX.Diridon.SH.M019.AB_1_C7" order="6" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.Diridon.SH.M019.B</systemName>
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C1" order="0" />
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C2" order="1" />
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C3" order="2" />
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C4" order="3" />
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C5" order="4" />
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C6" order="5" />
+      <logixConditional systemName="IX.Diridon.SH.M019.B_C7" order="6" />
+    </logix>
+    <logix userName="Switching Signal at F040" enabled="yes">
+      <systemName>IX.F040</systemName>
+      <userName>Switching Signal at F040</userName>
+      <logixConditional systemName="IX.F040C1" order="0" />
+      <logixConditional systemName="IX.F040C2" order="1" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.SH.F044.AB</systemName>
+      <comment>Aspect of SHF044.AB</comment>
+      <logixConditional systemName="IX.SH.F044.ABC1" order="0" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.SH.STAGING1</systemName>
+      <logixConditional systemName="IX.SH.STAGING1C1" order="0" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.SH.STAGING2</systemName>
+      <logixConditional systemName="IX.SH.STAGING2C1" order="0" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.SH.STAGING3</systemName>
+      <logixConditional systemName="IX.SH.STAGING3C1" order="0" />
+    </logix>
+    <logix enabled="yes">
+      <systemName>IX.SH.STAGING4</systemName>
+      <logixConditional systemName="IX.SH.STAGING4C1" order="0" />
+    </logix>
+    <logix userName="Staging Control" enabled="yes">
+      <systemName>IXSTAGING</systemName>
+      <userName>Staging Control</userName>
+      <logixConditional systemName="IXSTAGINGC1" order="0" />
+      <logixConditional systemName="IXSTAGINGC2" order="1" />
+      <logixConditional systemName="IXSTAGINGC3" order="2" />
+      <logixConditional systemName="IXSTAGINGC4" order="3" />
+    </logix>
+  </logixs>
+  <conditionals class="jmri.managers.configurexml.DefaultConditionalManagerXml">
+    <conditional systemName="IX.CPF044C1" userName="THROW_044" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.CPF044C1</systemName>
+      <userName>THROW_044</userName>
+      <conditionalStateVariable operator="4" negated="no" type="3" systemName="TO.F044" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="test for reverse relay" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.CPF044C2" userName="CLOSE_044" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.CPF044C2</systemName>
+      <userName>CLOSE_044</userName>
+      <conditionalStateVariable operator="4" negated="no" type="4" systemName="TO.F044" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="test for reverse relay" data="2" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.EOTC1" userName="EOT_Becomes_Occupied" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.EOTC1</systemName>
+      <userName>EOT_Becomes_Occupied</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="CS4020" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="CT20014" data="2" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.EOTC2" userName="EOT_Becomes_Unoccupied" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.EOTC2</systemName>
+      <userName>EOT_Becomes_Unoccupied</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="CS4020" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="2" type="2" systemName="CT20014" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.OccupancyC1" userName="North San Jose" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.OccupancyC1</systemName>
+      <userName>North San Jose</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="OD.North.San.Jose" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="DP.OR.North.San.Jose" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="2" systemName="DP.OR.North.San.Jose" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.OccupancyC2" userName="CP.M019" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.OccupancyC2</systemName>
+      <userName>CP.M019</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="OS.M019" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="DP.OR.M019" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="2" systemName="DP.OR.M019" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.OccupancyC3" userName="Berryessa" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.OccupancyC3</systemName>
+      <userName>Berryessa</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="OD.Berryessa" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="DP.OR.Berryessa" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="2" systemName="DP.OR.Berryessa" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.OccupancyC4" userName="Fascia Switch CP.M019" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.OccupancyC4</systemName>
+      <userName>Fascia Switch CP.M019</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="FS.M019.Panel" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="9" systemName="CATS.FS.M019" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="9" systemName="CATS.FS.M019" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.OccupancyC5" userName="CATS.TO.CP.M019" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.OccupancyC5</systemName>
+      <userName>CATS.TO.CP.M019</userName>
+      <conditionalStateVariable operator="4" negated="no" type="3" systemName="CATS.TO.M019" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="2" systemName="TO.M019" data="4" delay="0" string="" />
+      <conditionalAction option="2" type="2" systemName="TO.M019" data="2" delay="0" string="" />
+      <conditionalAction option="1" type="2" systemName="DP.TO.M019.Normal" data="4" delay="0" string="" />
+      <conditionalAction option="2" type="2" systemName="DP.TO.M019.Normal" data="2" delay="0" string="" />
+      <conditionalAction option="1" type="2" systemName="DP.TO.M019.Reverse" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="2" systemName="DP.TO.M019.Reverse" data="4" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C1" userName="SH.M019.AB_0 Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C1</systemName>
+      <userName>SH.M019.AB_0 Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="11" systemName="SH.M019.AB_0" dataString="Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="1" delay="0" string="Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C2" userName="SH.M019.AB_0 Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C2</systemName>
+      <userName>SH.M019.AB_0 Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="12" systemName="SH.M019.AB_0" dataString="Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="4" delay="0" string="Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C3" userName="SH.M019.AB_0 Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C3</systemName>
+      <userName>SH.M019.AB_0 Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="13" systemName="SH.M019.AB_0" dataString="Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="16" delay="0" string="Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C4" userName="SH.M019.AB_0 Flashing Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C4</systemName>
+      <userName>SH.M019.AB_0 Flashing Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="15" systemName="SH.M019.AB_0" dataString="Flashing Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="2" delay="0" string="Flashing Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C5" userName="SH.M019.AB_0 Flashing Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C5</systemName>
+      <userName>SH.M019.AB_0 Flashing Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="16" systemName="SH.M019.AB_0" dataString="Flashing Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="8" delay="0" string="Flashing Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C6" userName="SH.M019.AB_0 Flashing Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C6</systemName>
+      <userName>SH.M019.AB_0 Flashing Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="17" systemName="SH.M019.AB_0" dataString="Flashing Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="32" delay="0" string="Flashing Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_0_C7" userName="SH.M019.AB_0 Dark" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_0_C7</systemName>
+      <userName>SH.M019.AB_0 Dark</userName>
+      <conditionalStateVariable operator="4" negated="no" type="14" systemName="SH.M019.AB_0" dataString="Dark" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_0" data="0" delay="0" string="Dark" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C1" userName="SH.M019.AB_1 Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C1</systemName>
+      <userName>SH.M019.AB_1 Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="11" systemName="SH.M019.AB_1" dataString="Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="1" delay="0" string="Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C2" userName="SH.M019.AB_1 Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C2</systemName>
+      <userName>SH.M019.AB_1 Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="12" systemName="SH.M019.AB_1" dataString="Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="4" delay="0" string="Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C3" userName="SH.M019.AB_1 Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C3</systemName>
+      <userName>SH.M019.AB_1 Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="13" systemName="SH.M019.AB_1" dataString="Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="16" delay="0" string="Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C4" userName="SH.M019.AB_1 Flashing Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C4</systemName>
+      <userName>SH.M019.AB_1 Flashing Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="15" systemName="SH.M019.AB_1" dataString="Flashing Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="2" delay="0" string="Flashing Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C5" userName="SH.M019.AB_1 Flashing Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C5</systemName>
+      <userName>SH.M019.AB_1 Flashing Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="16" systemName="SH.M019.AB_1" dataString="Flashing Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="8" delay="0" string="Flashing Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C6" userName="SH.M019.AB_1 Flashing Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C6</systemName>
+      <userName>SH.M019.AB_1 Flashing Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="17" systemName="SH.M019.AB_1" dataString="Flashing Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="32" delay="0" string="Flashing Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.AB_1_C7" userName="SH.M019.AB_1 Dark" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.AB_1_C7</systemName>
+      <userName>SH.M019.AB_1 Dark</userName>
+      <conditionalStateVariable operator="4" negated="no" type="14" systemName="SH.M019.AB_1" dataString="Dark" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.AB_1" data="0" delay="0" string="Dark" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C1" userName="SH.M019.A Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C1</systemName>
+      <userName>SH.M019.A Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="11" systemName="SH.M019.A" dataString="Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="1" delay="0" string="Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C2" userName="SH.M019.A Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C2</systemName>
+      <userName>SH.M019.A Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="12" systemName="SH.M019.A" dataString="Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="4" delay="0" string="Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C3" userName="SH.M019.A Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C3</systemName>
+      <userName>SH.M019.A Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="13" systemName="SH.M019.A" dataString="Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="16" delay="0" string="Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C4" userName="SH.M019.A Flashing Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C4</systemName>
+      <userName>SH.M019.A Flashing Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="15" systemName="SH.M019.A" dataString="Flashing Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="2" delay="0" string="Flashing Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C5" userName="SH.M019.A Flashing Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C5</systemName>
+      <userName>SH.M019.A Flashing Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="16" systemName="SH.M019.A" dataString="Flashing Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="8" delay="0" string="Flashing Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C6" userName="SH.M019.A Flashing Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C6</systemName>
+      <userName>SH.M019.A Flashing Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="17" systemName="SH.M019.A" dataString="Flashing Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="32" delay="0" string="Flashing Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.A_C7" userName="SH.M019.A Dark" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.A_C7</systemName>
+      <userName>SH.M019.A Dark</userName>
+      <conditionalStateVariable operator="4" negated="no" type="14" systemName="SH.M019.A" dataString="Dark" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.A" data="0" delay="0" string="Dark" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C1" userName="SH.M019.B Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C1</systemName>
+      <userName>SH.M019.B Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="11" systemName="SH.M019.B" dataString="Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="1" delay="0" string="Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C2" userName="SH.M019.B Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C2</systemName>
+      <userName>SH.M019.B Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="12" systemName="SH.M019.B" dataString="Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="4" delay="0" string="Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C3" userName="SH.M019.B Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C3</systemName>
+      <userName>SH.M019.B Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="13" systemName="SH.M019.B" dataString="Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="16" delay="0" string="Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C4" userName="SH.M019.B Flashing Red" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C4</systemName>
+      <userName>SH.M019.B Flashing Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="15" systemName="SH.M019.B" dataString="Flashing Red" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="2" delay="0" string="Flashing Red" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C5" userName="SH.M019.B Flashing Yellow" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C5</systemName>
+      <userName>SH.M019.B Flashing Yellow</userName>
+      <conditionalStateVariable operator="4" negated="no" type="16" systemName="SH.M019.B" dataString="Flashing Yellow" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="8" delay="0" string="Flashing Yellow" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C6" userName="SH.M019.B Flashing Green" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C6</systemName>
+      <userName>SH.M019.B Flashing Green</userName>
+      <conditionalStateVariable operator="4" negated="no" type="17" systemName="SH.M019.B" dataString="Flashing Green" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="32" delay="0" string="Flashing Green" />
+    </conditional>
+    <conditional systemName="IX.Diridon.SH.M019.B_C7" userName="SH.M019.B Dark" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.Diridon.SH.M019.B_C7</systemName>
+      <userName>SH.M019.B Dark</userName>
+      <conditionalStateVariable operator="4" negated="no" type="14" systemName="SH.M019.B" dataString="Dark" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="DP.SH.M019.B" data="0" delay="0" string="Dark" />
+    </conditional>
+    <conditional systemName="IX.DiridonC1" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.DiridonC1</systemName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="OD.Diridon.front" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="9" systemName="IS.Diridon.front" data="2" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.DiridonC2" antecedent="R1" logicType="1" triggerOnChange="yes">
+      <systemName>IX.DiridonC2</systemName>
+      <conditionalStateVariable operator="4" negated="no" type="2" systemName="OD.Diridon.front" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="10" systemName="IS.Diridon.front" data="4" delay="3" string="3" />
+    </conditional>
+    <conditional systemName="IX.F040C1" userName="Set Flashing Red" antecedent="R1 and R2" logicType="1" triggerOnChange="yes">
+      <systemName>IX.F040C1</systemName>
+      <userName>Set Flashing Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="3" systemName="TO.Radum.Lead" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="3" systemName="IT.F040.LOCK" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="SH.F040.B" data="2" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.F040C2" userName="Set Red" antecedent="R1 and R2" logicType="2" triggerOnChange="yes">
+      <systemName>IX.F040C2</systemName>
+      <userName>Set Red</userName>
+      <conditionalStateVariable operator="4" negated="no" type="4" systemName="IT.F040.LOCK" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="5" negated="no" type="4" systemName="TO.Radum.Lead" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="SH.F040.B" data="1" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.SH.F044.ABC1" antecedent="R1 and R2" logicType="1" triggerOnChange="yes">
+      <systemName>IX.SH.F044.ABC1</systemName>
+      <conditionalStateVariable operator="4" negated="no" type="11" systemName="SH.F044.AB_0" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="11" systemName="SH.F044.AB_1" dataString="" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="12" systemName="SH.F044.AB.ASPECT" data="-1" delay="0" string="STOP" />
+      <conditionalAction option="2" type="12" systemName="SH.F044.AB.ASPECT" data="-1" delay="0" string="GIVEN" />
+    </conditional>
+    <conditional systemName="IX.SH.STAGING1C1" antecedent="R1 and R2" logicType="1" triggerOnChange="yes">
+      <systemName>IX.SH.STAGING1C1</systemName>
+      <conditionalStateVariable operator="4" negated="yes" type="9" systemName="SH.F044.AB.ASPECT" dataString="STOP" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="9" systemName="STAGING.ROUTE.SELECT" dataString="1" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="SH.STAGING.EXIT.1" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="3" systemName="SH.STAGING.EXIT.1" data="1" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.SH.STAGING2C1" antecedent="R1 and R2" logicType="1" triggerOnChange="yes">
+      <systemName>IX.SH.STAGING2C1</systemName>
+      <conditionalStateVariable operator="4" negated="yes" type="9" systemName="SH.F044.AB.ASPECT" dataString="STOP" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="9" systemName="STAGING.ROUTE.SELECT" dataString="2" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="SH.STAGING.EXIT.2" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="3" systemName="SH.STAGING.EXIT.2" data="1" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.SH.STAGING3C1" antecedent="R1 and R2" logicType="1" triggerOnChange="yes">
+      <systemName>IX.SH.STAGING3C1</systemName>
+      <conditionalStateVariable operator="4" negated="yes" type="9" systemName="SH.F044.AB.ASPECT" dataString="STOP" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="9" systemName="STAGING.ROUTE.SELECT" dataString="3" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="SH.STAGING.EXIT.3" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="3" systemName="SH.STAGING.EXIT.3" data="1" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IX.SH.STAGING4C1" antecedent="R1 and R2" logicType="1" triggerOnChange="yes">
+      <systemName>IX.SH.STAGING4C1</systemName>
+      <conditionalStateVariable operator="4" negated="yes" type="9" systemName="SH.F044.AB.ASPECT" dataString="STOP" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="9" systemName="STAGING.ROUTE.SELECT" dataString="4" num1="3" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="3" systemName="SH.STAGING.EXIT.4" data="2" delay="0" string="" />
+      <conditionalAction option="2" type="3" systemName="SH.STAGING.EXIT.4" data="1" delay="0" string="" />
+    </conditional>
+    <conditional systemName="IXSTAGINGC1" userName="Decode Track 1/5" antecedent="" logicType="1" triggerOnChange="yes">
+      <systemName>IXSTAGINGC1</systemName>
+      <userName>Decode Track 1/5</userName>
+      <conditionalStateVariable operator="4" negated="no" type="2" systemName="CS17" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="2" systemName="CS18" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="8" systemName="IO1" data="-1" delay="0" string="" />
+      <conditionalAction option="1" type="12" systemName="STAGING.ROUTE.SELECT" data="-1" delay="1" string="1" />
+    </conditional>
+    <conditional systemName="IXSTAGINGC2" userName="Decode Track 2/6" antecedent="" logicType="1" triggerOnChange="yes">
+      <systemName>IXSTAGINGC2</systemName>
+      <userName>Decode Track 2/6</userName>
+      <conditionalStateVariable operator="4" negated="no" type="2" systemName="CS17" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="1" systemName="CS18" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="8" systemName="IO2" data="-1" delay="0" string="" />
+      <conditionalAction option="1" type="12" systemName="STAGING.ROUTE.SELECT" data="-1" delay="2" string="2" />
+    </conditional>
+    <conditional systemName="IXSTAGINGC3" userName="Decode Track 3/7" antecedent="" logicType="1" triggerOnChange="yes">
+      <systemName>IXSTAGINGC3</systemName>
+      <userName>Decode Track 3/7</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="CS17" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="1" systemName="CS18" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="8" systemName="IO3" data="-1" delay="0" string="" />
+      <conditionalAction option="1" type="12" systemName="STAGING.ROUTE.SELECT" data="-1" delay="3" string="3" />
+    </conditional>
+    <conditional systemName="IXSTAGINGC4" userName="Decode Track 4/8" antecedent="" logicType="1" triggerOnChange="yes">
+      <systemName>IXSTAGINGC4</systemName>
+      <userName>Decode Track 4/8</userName>
+      <conditionalStateVariable operator="4" negated="no" type="1" systemName="CS17" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalStateVariable operator="1" negated="no" type="2" systemName="CS18" dataString="N/A" num1="0" num2="0" triggersCalc="yes" />
+      <conditionalAction option="1" type="8" systemName="IO4" data="-1" delay="0" string="" />
+      <conditionalAction option="1" type="12" systemName="STAGING.ROUTE.SELECT" data="-1" delay="4" string="4" />
+    </conditional>
+  </conditionals>
+  <filehistory>
+    <operation>
+      <type>app</type>
+      <date>Tue Oct 20 20:49:29 PDT 2026</date>
+      <filename>CATS (v5.13.5)</filename>
+    </operation>
+    <operation>
+      <type>Load OK</type>
+      <date>Tue Oct 20 20:49:30 PDT 2026</date>
+      <filename>/home/cmri/.jmri/CMRI.jmri/StagingLogix8a.xml</filename>
+      <filehistory>
+        <operation>
+          <type>app</type>
+          <date>Mon Sep 28 22:56:44 EDT 2026</date>
+          <filename>PanelPro (v5.13.5)</filename>
+        </operation>
+        <operation>
+          <type>Load OK</type>
+          <date>Mon Sep 28 22:56:46 EDT 2026</date>
+          <filename>/home/cmri/.jmri/CMRI.jmri/StagingLogix8a.xml</filename>
+          <filehistory>
+            <operation>
+              <type>app</type>
+              <date>Tue Nov 25 00:12:42 EST 2025</date>
+              <filename>PanelPro (v5.13.5)</filename>
+            </operation>
+            <operation>
+              <type>Load OK</type>
+              <date>Tue Nov 25 00:13:09 EST 2025</date>
+              <filename>/home/cmri/.jmri/CMRI.jmri/StagingLogix8.xml</filename>
+              <filehistory>
+                <operation>
+                  <type>app</type>
+                  <date>Mon Jul 17 17:08:10 PDT 2023</date>
+                  <filename>JMRI version 3.2.1ish-20160331-0057-Development starts under Java 1.6.0_41 at Mon Jul 17 17:08:10 PDT 2023</filename>
+                </operation>
+                <operation>
+                  <type>Load OK</type>
+                  <date>Mon Jul 17 17:08:11 PDT 2023</date>
+                  <filename>UserPrefscatsConfig2.xml</filename>
+                </operation>
+                <operation>
+                  <type>Load OK</type>
+                  <date>Mon Jul 17 17:08:12 PDT 2023</date>
+                  <filename>catsConfig2.xml</filename>
+                </operation>
+                <operation>
+                  <type>Load OK</type>
+                  <date>Mon Jul 17 17:08:26 PDT 2023</date>
+                  <filename>StagingLogix7.xml</filename>
+                  <filehistory>
+                    <operation>
+                      <type>app</type>
+                      <date>Mon Apr 18 22:14:48 PDT 2016</date>
+                      <filename>JMRI version 3.2-r21862 starts under Java 1.6.0_38 at Mon Apr 18 22:14:48 PDT 2016</filename>
+                    </operation>
+                    <operation>
+                      <type>Load OK</type>
+                      <date>Mon Apr 18 22:14:48 PDT 2016</date>
+                      <filename>UserPrefscatsConfig2.xml</filename>
+                    </operation>
+                    <operation>
+                      <type>Load OK</type>
+                      <date>Mon Apr 18 22:14:49 PDT 2016</date>
+                      <filename>catsConfig2.xml</filename>
+                    </operation>
+                    <operation>
+                      <type>Load OK</type>
+                      <date>Mon Apr 18 22:15:04 PDT 2016</date>
+                      <filename>StagingLogix7.xml</filename>
+                      <filehistory>
+                        <operation>
+                          <type>app</type>
+                          <date>Mon Apr 18 19:41:52 PDT 2016</date>
+                          <filename>JMRI version 3.2-r21862 starts under Java 1.6.0_38 at Mon Apr 18 19:41:51 PDT 2016</filename>
+                        </operation>
+                        <operation>
+                          <type>Load OK</type>
+                          <date>Mon Apr 18 19:41:54 PDT 2016</date>
+                          <filename>UserPrefscatsConfig2.xml</filename>
+                        </operation>
+                        <operation>
+                          <type>Load OK</type>
+                          <date>Mon Apr 18 19:41:55 PDT 2016</date>
+                          <filename>catsConfig2.xml</filename>
+                        </operation>
+                        <operation>
+                          <type>Load OK</type>
+                          <date>Mon Apr 18 19:42:08 PDT 2016</date>
+                          <filename>StagingLogix7.xml</filename>
+                        </operation>
+                        <operation>
+                          <type>Store</type>
+                          <date>Mon Apr 18 22:07:04 PDT 2016</date>
+                          <filename />
+                        </operation>
+                      </filehistory>
+                    </operation>
+                    <operation>
+                      <type>Store</type>
+                      <date>Tue Apr 19 11:24:10 PDT 2016</date>
+                      <filename />
+                    </operation>
+                  </filehistory>
+                </operation>
+                <operation>
+                  <type>Store</type>
+                  <date>Mon Jul 17 17:53:58 PDT 2023</date>
+                  <filename />
+                </operation>
+              </filehistory>
+            </operation>
+            <operation>
+              <type>Store</type>
+              <date>Mon Dec 01 22:32:57 EST 2025</date>
+              <filename>/home/cmri/.jmri/CMRI.jmri/StagingLogix8a.xml</filename>
+            </operation>
+          </filehistory>
+        </operation>
+        <operation>
+          <type>Store</type>
+          <date>Tue Sep 29 21:00:06 EDT 2026</date>
+          <filename>/home/cmri/.jmri/CMRI.jmri/StagingLogix8a.xml</filename>
+        </operation>
+      </filehistory>
+    </operation>
+    <operation>
+      <type>Store</type>
+      <date>Tue Oct 20 20:55:25 PDT 2026</date>
+      <filename>/home/cmri/.jmri/StagingLogix8.xml</filename>
+    </operation>
+  </filehistory>
+  <!--Written by JMRI version 5.13.5+R2d08d13dad on Tue Oct 20 20:55:25 PDT 2026-->
+</layout-config>

@@ -33,10 +33,12 @@ How each fact is read (nothing depends on the order of elements in the XML)
   * Switch: a SWITCHPOINTS on an edge with two ROUTEINFO. That edge is C; the ROUTEINFO with
     NORMAL="true" names the N leg's edge; the other names R. A SWITCHPOINTS with one
     ROUTEINFO is not a switch and is treated as plain track (reported).
-  * Name: the JMRI user name of the switch's first command, request or report address, with
-    the appliance prefix (TO., FS., FBK., IS., CATS.TO.) removed. Two switch points with one
+  * Name: the JMRI tables are the source of names, shared by the CATS and Codeline worlds
+    (the owner, 2026-12-04): the user name, or failing that the system name. A switch takes
+    the name of its first command, request or report address, with the appliance prefix
+    (TO., FS., FBK., IS., CATS.TO.) removed. Two switch points with one
     name are a gang: the second gets the suffix A (reported). A switch point with no
-    address is named for its grid position (reported).
+    address at all is named for its grid position (reported).
   * Authorization and Operation: a switch point with a ROUTECOMMAND (a motor) and a
     ROUTEREQUEST (a crew's lever) is `dual` + `power`, or `locked` + `power` when it is
     marked SPUR (the dispatcher cannot line it). Anything else states neither (reported).
@@ -129,9 +131,12 @@ def build(cells, user, ix):
                     if i is not None and address is None:
                         address = f'{i.get("JMRIPREFIX")}{i.get("DECADDR")}'
             label = user.get(address) if address else None
-            if label is None:
+            if address is None:
                 name = f"sw-{x}-{y}"
-                notes.append(f"({x},{y}): switch has no named address; named {name} for its grid position")
+                notes.append(f"({x},{y}): switch has no address; named {name} for its grid position")
+            elif label is None:
+                name = address
+                notes.append(f"({x},{y}): switch address {address} has no JMRI user name; the system name is used")
             else:
                 name = label
                 for p in NAME_PREFIXES:
@@ -222,10 +227,9 @@ def build(cells, user, ix):
         occupied = b.find("OCCUPIEDSPEC/IOSPEC")
         if occupied is not None:
             address = f'{occupied.get("JMRIPREFIX")}{occupied.get("DECADDR")}'
-            if address in user:
-                name = user[address]
-            else:
-                notes.append(f"block {name}: its occupancy input {address} has no JMRI name; the block name is used")
+            if address not in user:
+                notes.append(f"block {name}: its occupancy input {address} has no JMRI user name; the system name is used")
+            name = user.get(address, address)
         if cats_names[b.get("NAME")] > 1:
             notes.append(f"block name {b.get('NAME')!r} is on {cats_names[b.get('NAME')]} separate blocks; this one is written as {name!r}")
         if "/" in name or ":" in name:
