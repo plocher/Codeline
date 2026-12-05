@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Draw the Radum wye of Seth Neumann's layout (UP-Oakland-Sub) as one KiCad sheet. A playtest, 2026-12-05.
 
-    uv run python kicad/radum-wye/edits/2026-12-05-draw-wye.py [--donor DIR]
+RETIRED the same day. The owner redrew the sheet by hand from this script's output, and the sheet in this
+directory is his drawing, not this script's. The script is kept as the record of the first, mechanical drawing
+(README.md, "How mechanical was it"). Running it would overwrite the hand drawing, so it refuses unless told:
+
+    uv run python kicad/radum-wye/edits/2026-12-05-draw-wye.py --overwrite-the-hand-drawing [--donor DIR]
+
+What follows describes the first drawing.
 
 Writes, beside this script's parent directory (kicad/radum-wye/):
 
@@ -416,7 +422,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--donor", type=Path, default=Path.home() / "Dropbox/KiCad/Railroad/symbols",
                     help="the directory that holds Railroad-Trackplan.kicad_sym (read only)")
+    ap.add_argument("--overwrite-the-hand-drawing", action="store_true",
+                    help="write the files although the sheet here is now the owner's hand drawing")
     a = ap.parse_args()
+    if not a.overwrite_the_hand_drawing:
+        sys.exit("retired: the sheet in this directory is drawn by hand now, and this script would overwrite it "
+                 "(see the head of this file)")
     library = build_library(a.donor / "Railroad-Trackplan.kicad_sym")
     (HERE / f"{LIB}.kicad_sym").write_text(dump(library) + "\n", encoding="utf-8")
     sheet = draw(library)
