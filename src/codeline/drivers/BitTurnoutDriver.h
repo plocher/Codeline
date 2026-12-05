@@ -228,14 +228,15 @@ private:
     if (outputs() == 2 || mode_ == MotorControl::Pulsed) put(kNoDrive);
   }
 
-  // The mode changes: stop driving the motor. With two outputs, and with one
-  // pulsed output, every output OFF does that. One held output has no ON or
-  // OFF that drives nothing, so it is NOT DRIVEN: a device that can do that
-  // stops driving, and one that cannot stays as it was. (mode_ is still the
-  // mode that is ending.)
+  // The mode changes: stop driving the motor. This driver does not decide
+  // what that is for a given output: it asks for NOT DRIVEN on every output,
+  // and the device below each handle carries it out in its own way or
+  // ignores it (io::IBitOut::release()). A pulse that is running is ended
+  // first, because a pulse ends with its output OFF by definition.
   void quiet() {
+    if (pulsing_) put(kNoDrive);
     pulsing_ = false;
-    put(outputs() == 1 && mode_ == MotorControl::Constant ? kNotDriven : kNoDrive);
+    put(kNotDriven);
   }
 
   void startPulse() {

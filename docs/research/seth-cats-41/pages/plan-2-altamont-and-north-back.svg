@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="707 37 920 286" width="1000" height="311" font-family="Helvetica,Arial,sans-serif">
-<rect x="707" y="37" width="920" height="286" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="707 37 920 302" width="1000" height="328" font-family="Helvetica,Arial,sans-serif">
+<rect x="707" y="37" width="920" height="302" fill="#ffffff"/>
 <text x="719" y="55" font-size="15" font-weight="bold" fill="#333333">2. Altamont and North Back</text>
 <svg x="707" y="63" width="920" height="230" viewBox="707 63 920 230">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -750,5 +750,9 @@
 <circle cx="799.0" cy="155.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
 <circle cx="815.8" cy="138.2" r="7.2" fill="#e06c00"/>
 <text x="815.8" y="141.39999999999998" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
-<text x="719" y="309" font-size="12" fill="#333333">3. The station is spelled Altmont here and Altamont elsewhere.</text>
+<circle cx="1075.0" cy="155.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1091.8" cy="138.2" r="7.2" fill="#e06c00"/>
+<text x="1091.8" y="141.39999999999998" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<text x="719" y="309" font-size="12" fill="#333333">3. The station is spelled Altmont on this block and Altamont on the next.</text>
+<text x="719" y="325" font-size="12" fill="#333333">6. Block names that say something else: OS-M011 is the Milpitas main (JMRI: OD.Milpitas.Main); West Leg Wye is the OS block of NI020.</text>
 </svg>

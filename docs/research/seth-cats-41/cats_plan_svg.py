@@ -9,9 +9,10 @@ With --pages FILE the plan is also cut into pages, one SVG each, named OUT-<page
 line of FILE is `Title | x0 y0 x1 y1`, a window of grid tiles, inclusive. Lines that are
 empty or start with # are skipped. Where a track leaves a page, the page says which page it
 goes to, so the windows should not overlap and should cut the track between control points.
-With --findings FILE, each line `x y [, x y ...] | text` is a question or gap to show on the
-plan: a numbered ring at each tile, on the overview and on the page that holds the tile, with
-the text listed below.
+With --findings FILE, each line `x y [, x y ...] | text` is a finding to show on the plan: a
+numbered ring at each tile, on the overview and on the page that holds the tile, with the text
+listed below. A line with no tiles is a finding about the whole layout: the overview lists it,
+and it has no ring.
 
 OUT-overview.svg shows the whole plan with each page's window outlined and numbered, and
 carries the one copy of the legend; the pages have none.
@@ -39,9 +40,9 @@ DETECTOR, CUT, FLAG = "#9a5b00", "#6a3d9a", "#e06c00"
 
 
 LEGEND = [(SIGNAL, "signal mast: base at the joint, heads towards the way its trains move, on the engineer's right"),
-          (DUP, "a signal name used more than once"), (SWITCH, "switch points (C), with the switch's name"),
-          (INK, "detected track; a tick is a block (CATS) boundary"), (DARK, "dotted: undetected track"),
-          (STATION, "italic: station"), (DETECTOR, "detector (JMRI name) of the block below it")]
+          (DUP, "a signal name used more than once"), (SWITCH, "turnout: a dot at its points, with its JMRI name"),
+          (INK, "track with a sensor; a tick is a block boundary"), (DARK, "dotted: track with no sensor"),
+          (STATION, "italic: station"), (DETECTOR, "sensor (JMRI name) of the block below it")]
 
 
 def frame(body, x, y, w, h, title, with_detectors, shown_width, over=None, with_legend=True, notes=()):
@@ -195,7 +196,8 @@ def main(cats, jmri, out, with_detectors=False, pages=None, findings=None):
     for line in Path(findings).read_text(encoding="utf-8").splitlines() if findings else ():
         if line.strip() and not line.startswith("#"):
             where, _, text = line.partition("|")
-            flags.append((len(flags) + 1, [tuple(int(v) for v in w.split()) for w in where.split(",")], text.strip()))
+            flags.append((len(flags) + 1, [tuple(int(v) for v in w.split()) for w in where.split(",") if w.strip()],
+                          text.strip()))
 
     def rings(inside, scale):
         marks = []
@@ -245,13 +247,13 @@ def main(cats, jmri, out, with_detectors=False, pages=None, findings=None):
             over.append(f'<text x="{rx + 10}" y="{ry + 24}" font-size="20" font-weight="bold" fill="{CUT}">{k + 1}. {title}</text>')
         legend = [("#6a3d9a", "a sheet: its number and title; each is a file of its own")] + (LEGEND if with_detectors else LEGEND[:-1])
         over += rings(lambda x, y: True, 1.6)
-        asks = [f"{n}. {t}" for n, _, t in flags]
+        asks = [f"{n}. {t}" + ("" if where else " (whole layout: no ring)") for n, where, t in flags]
         tall = height + 30 * (len(legend) + len(asks) + (2 if asks else 0)) + 10
         for n, (colour, text) in enumerate(legend):                         # the one copy of the legend, for every sheet
             ly = height + 10 + 30 * n
             over.append(f'<rect x="{M}" y="{ly - 16}" width="18" height="18" fill="{colour}"/>')
             over.append(f'<text x="{M + 28}" y="{ly}" font-size="20" fill="#333333">{text}</text>')
-        for n, text in enumerate(([f"Questions and gaps, {len(asks)}:"] if asks else []) + asks):
+        for n, text in enumerate(([f"Findings, {len(asks)}:"] if asks else []) + asks):
             ly = height + 10 + 30 * (len(legend) + 1 + n)
             over.append(f'<text x="{M}" y="{ly}" font-size="20" fill="{FLAG if n == 0 else "#333333"}"'
                         f'{" font-weight=\"bold\"" if n == 0 else ""}>{text}</text>')

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1075 589 828 426" width="1000" height="514" font-family="Helvetica,Arial,sans-serif">
-<rect x="1075" y="589" width="828" height="426" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1075 589 828 474" width="1000" height="572" font-family="Helvetica,Arial,sans-serif">
+<rect x="1075" y="589" width="828" height="474" fill="#ffffff"/>
 <text x="1087" y="607" font-size="15" font-weight="bold" fill="#333333">9. Milpitas</text>
 <svg x="1075" y="615" width="828" height="322" viewBox="1075 615 828 322">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -745,17 +745,35 @@
 <text x="1078.0" y="792.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 8. Warm Springs</text>
 <text x="1078.0" y="838.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 8. Warm Springs</text>
 <text x="1900.0" y="862.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 10. San Jose and Diridon →</text>
-<circle cx="1397.0" cy="799.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
-<circle cx="1413.8" cy="782.2" r="7.2" fill="#e06c00"/>
-<text x="1413.8" y="785.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<circle cx="1443.0" cy="845.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1459.8" cy="828.2" r="7.2" fill="#e06c00"/>
+<text x="1459.8" y="831.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
 <circle cx="1811.0" cy="845.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
 <circle cx="1827.8" cy="828.2" r="7.2" fill="#e06c00"/>
-<text x="1827.8" y="831.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
+<text x="1827.8" y="831.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
 <circle cx="1581.0" cy="753.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
 <circle cx="1597.8" cy="736.2" r="7.2" fill="#e06c00"/>
 <text x="1597.8" y="739.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">11</text>
-<text x="1087" y="953" font-size="12" fill="#333333">9. The JMRI name OD.Milpitas.A/D holds a slash, which a Codeline name may not; it is imported as OD.Milpitas.A-D.</text>
-<text x="1087" y="969" font-size="12" fill="#333333">10. BK-North-San-Jose and BK-Diridon: BK has no meaning. They could be renamed to match JMRI (OD.North.San.Jose,</text>
-<text x="1105" y="985" font-size="12" fill="#333333">IS.Diridon.front).</text>
-<text x="1087" y="1001" font-size="12" fill="#333333">11. Switch points with a single route: not a switch. Left over, or a placeholder?</text>
+<circle cx="1259.0" cy="707.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1275.8" cy="690.2" r="7.2" fill="#e06c00"/>
+<text x="1275.8" y="693.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">12</text>
+<circle cx="1489.0" cy="753.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1505.8" cy="736.2" r="7.2" fill="#e06c00"/>
+<text x="1505.8" y="739.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">12</text>
+<circle cx="1397.0" cy="799.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1413.8" cy="782.2" r="7.2" fill="#e06c00"/>
+<text x="1413.8" y="785.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">14</text>
+<circle cx="1305.0" cy="707.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1321.8" cy="690.2" r="7.2" fill="#e06c00"/>
+<text x="1321.8" y="693.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1351.0" cy="753.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1367.8" cy="736.2" r="7.2" fill="#e06c00"/>
+<text x="1367.8" y="739.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<text x="1087" y="953" font-size="12" fill="#333333">6. Block names that say something else: OS-M011 is the Milpitas main (JMRI: OD.Milpitas.Main); West Leg Wye is the OS block of</text>
+<text x="1105" y="969" font-size="12" fill="#333333">NI020.</text>
+<text x="1087" y="985" font-size="12" fill="#333333">8. BK-North-San-Jose and BK-Diridon: the only two BK- names. JMRI: OD.North.San.Jose and IS.Diridon.front.</text>
+<text x="1087" y="1001" font-size="12" fill="#333333">11. A turnout with a single route. Left over, or a placeholder?</text>
+<text x="1087" y="1017" font-size="12" fill="#333333">12. Three undetected blocks are marked ABS (Nummi Industrial, JPB, Milpitas Yard); the other five are CTC.</text>
+<text x="1087" y="1033" font-size="12" fill="#333333">14. The name OD.Milpitas.A/D holds a slash. Harmless in CATS and JMRI.</text>
+<text x="1087" y="1049" font-size="12" fill="#333333">15. Operating note: from here a train can reach a turnout on controlled track without passing a signal.</text>
 </svg>

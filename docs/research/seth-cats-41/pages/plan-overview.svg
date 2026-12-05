@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2380 1640" width="1200" height="827" font-family="Helvetica,Arial,sans-serif">
-<rect width="2380" height="1640" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2380 1850" width="1200" height="933" font-family="Helvetica,Arial,sans-serif">
+<rect width="2380" height="1850" fill="#ffffff"/>
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="201.0" x2="132.0" y2="201.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="247.0" x2="132.0" y2="247.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -333,30 +333,36 @@
 <circle cx="1949.0" cy="155.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="1982.6" cy="121.4" r="14.4" fill="#e06c00"/>
 <text x="1982.6" y="127.80000000000001" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
-<circle cx="569.0" cy="155.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
-<circle cx="602.6" cy="121.4" r="14.4" fill="#e06c00"/>
-<text x="602.6" y="127.80000000000001" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
-<circle cx="477.0" cy="201.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
-<circle cx="510.6" cy="167.4" r="14.4" fill="#e06c00"/>
-<text x="510.6" y="173.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
-<circle cx="983.0" cy="385.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
-<circle cx="1016.6" cy="351.4" r="14.4" fill="#e06c00"/>
-<text x="1016.6" y="357.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<circle cx="1995.0" cy="845.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="2028.6" cy="811.4" r="14.4" fill="#e06c00"/>
+<text x="2028.6" y="817.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<circle cx="1121.0" cy="431.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1154.6" cy="397.4" r="14.4" fill="#e06c00"/>
+<text x="1154.6" y="403.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
 <circle cx="1397.0" cy="431.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="1430.6" cy="397.4" r="14.4" fill="#e06c00"/>
-<text x="1430.6" y="403.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<text x="1430.6" y="403.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="1443.0" cy="845.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1476.6" cy="811.4" r="14.4" fill="#e06c00"/>
+<text x="1476.6" y="817.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<circle cx="1075.0" cy="155.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1108.6" cy="121.4" r="14.4" fill="#e06c00"/>
+<text x="1108.6" y="127.80000000000001" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
 <circle cx="431.0" cy="799.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="464.6" cy="765.4" r="14.4" fill="#e06c00"/>
-<text x="464.6" y="771.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
-<circle cx="1397.0" cy="799.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
-<circle cx="1430.6" cy="765.4" r="14.4" fill="#e06c00"/>
-<text x="1430.6" y="771.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<text x="464.6" y="771.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
 <circle cx="1811.0" cy="845.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="1844.6" cy="811.4" r="14.4" fill="#e06c00"/>
-<text x="1844.6" y="817.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
+<text x="1844.6" y="817.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
 <circle cx="2133.0" cy="891.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="2166.6" cy="857.4" r="14.4" fill="#e06c00"/>
-<text x="2166.6" y="863.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
+<text x="2166.6" y="863.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
+<circle cx="477.0" cy="201.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="510.6" cy="167.4" r="14.4" fill="#e06c00"/>
+<text x="510.6" y="173.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<circle cx="569.0" cy="155.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="602.6" cy="121.4" r="14.4" fill="#e06c00"/>
+<text x="602.6" y="127.80000000000001" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
 <circle cx="477.0" cy="753.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="510.6" cy="719.4" r="14.4" fill="#e06c00"/>
 <text x="510.6" y="725.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">11</text>
@@ -366,6 +372,54 @@
 <circle cx="1581.0" cy="753.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
 <circle cx="1614.6" cy="719.4" r="14.4" fill="#e06c00"/>
 <text x="1614.6" y="725.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">11</text>
+<circle cx="523.0" cy="753.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="556.6" cy="719.4" r="14.4" fill="#e06c00"/>
+<text x="556.6" y="725.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">12</text>
+<circle cx="1259.0" cy="707.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1292.6" cy="673.4" r="14.4" fill="#e06c00"/>
+<text x="1292.6" y="679.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">12</text>
+<circle cx="1489.0" cy="753.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1522.6" cy="719.4" r="14.4" fill="#e06c00"/>
+<text x="1522.6" y="725.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">12</text>
+<circle cx="983.0" cy="799.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1016.6" cy="765.4" r="14.4" fill="#e06c00"/>
+<text x="1016.6" y="771.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">13</text>
+<circle cx="891.0" cy="845.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="924.6" cy="811.4" r="14.4" fill="#e06c00"/>
+<text x="924.6" y="817.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">13</text>
+<circle cx="1397.0" cy="799.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1430.6" cy="765.4" r="14.4" fill="#e06c00"/>
+<text x="1430.6" y="771.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">14</text>
+<circle cx="1029.0" cy="339.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1062.6" cy="305.4" r="14.4" fill="#e06c00"/>
+<text x="1062.6" y="311.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1213.0" cy="385.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1246.6" cy="351.4" r="14.4" fill="#e06c00"/>
+<text x="1246.6" y="357.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1581.0" cy="523.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1614.6" cy="489.4" r="14.4" fill="#e06c00"/>
+<text x="1614.6" y="495.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1995.0" cy="385.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="2028.6" cy="351.4" r="14.4" fill="#e06c00"/>
+<text x="2028.6" y="357.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="2041.0" cy="477.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="2074.6" cy="443.4" r="14.4" fill="#e06c00"/>
+<text x="2074.6" y="449.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="615.0" cy="753.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="648.6" cy="719.4" r="14.4" fill="#e06c00"/>
+<text x="648.6" y="725.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1305.0" cy="707.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1338.6" cy="673.4" r="14.4" fill="#e06c00"/>
+<text x="1338.6" y="679.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1351.0" cy="753.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1384.6" cy="719.4" r="14.4" fill="#e06c00"/>
+<text x="1384.6" y="725.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="247.0" cy="247.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="280.6" cy="213.4" r="14.4" fill="#e06c00"/>
+<text x="280.6" y="219.8" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1259.0" cy="431.0" r="38.400000000000006" fill="none" stroke="#e06c00" stroke-width="4.0"/>
+<circle cx="1292.6" cy="397.4" r="14.4" fill="#e06c00"/>
+<text x="1292.6" y="403.79999999999995" font-size="17.6" font-weight="bold" fill="#ffffff" text-anchor="middle">18</text>
 <rect x="40" y="994" width="18" height="18" fill="#6a3d9a"/>
 <text x="68" y="1010" font-size="20" fill="#333333">a sheet: its number and title; each is a file of its own</text>
 <rect x="40" y="1024" width="18" height="18" fill="#0b6e4f"/>
@@ -373,25 +427,32 @@
 <rect x="40" y="1054" width="18" height="18" fill="#c8102e"/>
 <text x="68" y="1070" font-size="20" fill="#333333">a signal name used more than once</text>
 <rect x="40" y="1084" width="18" height="18" fill="#1f4e9c"/>
-<text x="68" y="1100" font-size="20" fill="#333333">switch points (C), with the switch's name</text>
+<text x="68" y="1100" font-size="20" fill="#333333">turnout: a dot at its points, with its JMRI name</text>
 <rect x="40" y="1114" width="18" height="18" fill="#333333"/>
-<text x="68" y="1130" font-size="20" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
+<text x="68" y="1130" font-size="20" fill="#333333">track with a sensor; a tick is a block boundary</text>
 <rect x="40" y="1144" width="18" height="18" fill="#999999"/>
-<text x="68" y="1160" font-size="20" fill="#333333">dotted: undetected track</text>
+<text x="68" y="1160" font-size="20" fill="#333333">dotted: track with no sensor</text>
 <rect x="40" y="1174" width="18" height="18" fill="#777777"/>
 <text x="68" y="1190" font-size="20" fill="#333333">italic: station</text>
 <rect x="40" y="1204" width="18" height="18" fill="#9a5b00"/>
-<text x="68" y="1220" font-size="20" fill="#333333">detector (JMRI name) of the block below it</text>
-<text x="40" y="1280" font-size="20" fill="#e06c00" font-weight="bold">Questions and gaps, 11:</text>
-<text x="40" y="1310" font-size="20" fill="#333333">1. Which track is the main at the wye: the normal route of F043 (left, to F044) or its reverse route (right, to NI020)?</text>
-<text x="40" y="1340" font-size="20" fill="#333333">2. Two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should it be F043.AB?</text>
-<text x="40" y="1370" font-size="20" fill="#333333">3. The station is spelled Altmont here and Altamont elsewhere.</text>
-<text x="40" y="1400" font-size="20" fill="#333333">4. The CATS block is OS-NI023. JMRI already calls the switch NI010 and the detector OS.NI010.</text>
-<text x="40" y="1430" font-size="20" fill="#333333">5. SG.STAGE.ENTRY has a panel icon and no physical signal. Is that intended?</text>
-<text x="40" y="1460" font-size="20" fill="#333333">6. The four Stage-Exit signals have no head letter in their names; the others end in .A, .B or .AB.</text>
-<text x="40" y="1490" font-size="20" fill="#333333">7. The CATS block name OS-E-Hearst is on two separate blocks. JMRI calls their detectors OD.Pleasanton and OS.F039.</text>
-<text x="40" y="1520" font-size="20" fill="#333333">8. The CATS block is OD-Nummi-Sidint (a typo). Its JMRI name OD-Nummi-Siding has hyphens where the others have dots.</text>
-<text x="40" y="1550" font-size="20" fill="#333333">9. The JMRI name OD.Milpitas.A/D holds a slash, which a Codeline name may not; it is imported as OD.Milpitas.A-D.</text>
-<text x="40" y="1580" font-size="20" fill="#333333">10. BK-North-San-Jose and BK-Diridon: BK has no meaning. They could be renamed to match JMRI (OD.North.San.Jose, IS.Diridon.front).</text>
-<text x="40" y="1610" font-size="20" fill="#333333">11. Switch points with a single route: not a switch. Left over, or a placeholder?</text>
+<text x="68" y="1220" font-size="20" fill="#333333">sensor (JMRI name) of the block below it</text>
+<text x="40" y="1280" font-size="20" fill="#e06c00" font-weight="bold">Findings, 18:</text>
+<text x="40" y="1310" font-size="20" fill="#333333">1. Question: which track is the main at the wye, the normal route of F043 (left, to F044) or its reverse route (right, to NI020)?</text>
+<text x="40" y="1340" font-size="20" fill="#333333">2. Question: two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should it be F043.AB?</text>
+<text x="40" y="1370" font-size="20" fill="#333333">3. The station is spelled Altmont on this block and Altamont on the next.</text>
+<text x="40" y="1400" font-size="20" fill="#333333">4. Block names with an old milepost: OS-NI023 (JMRI: OS.NI010) and OS-MI017 (JMRI: OS.M019).</text>
+<text x="40" y="1430" font-size="20" fill="#333333">5. The block name OS-E-Hearst is on two separate blocks. JMRI calls their sensors OD.Pleasanton and OS.F039.</text>
+<text x="40" y="1460" font-size="20" fill="#333333">6. Block names that say something else: OS-M011 is the Milpitas main (JMRI: OD.Milpitas.Main); West Leg Wye is the OS block of NI020.</text>
+<text x="40" y="1490" font-size="20" fill="#333333">7. The block is OD-Nummi-Sidint (a typo). Its JMRI name OD-Nummi-Siding has hyphens where the others have dots.</text>
+<text x="40" y="1520" font-size="20" fill="#333333">8. BK-North-San-Jose and BK-Diridon: the only two BK- names. JMRI: OD.North.San.Jose and IS.Diridon.front.</text>
+<text x="40" y="1550" font-size="20" fill="#333333">9. The four Stage-Exit signals have no head letter in their names; every other signal ends in .A, .B, .AB, .BC or .D.</text>
+<text x="40" y="1580" font-size="20" fill="#333333">10. SG.STAGE.ENTRY has a panel icon and no signal on the layout. Read as the dummy mast of the staging throat.</text>
+<text x="40" y="1610" font-size="20" fill="#333333">11. A turnout with a single route. Left over, or a placeholder?</text>
+<text x="40" y="1640" font-size="20" fill="#333333">12. Three undetected blocks are marked ABS (Nummi Industrial, JPB, Milpitas Yard); the other five are CTC.</text>
+<text x="40" y="1670" font-size="20" fill="#333333">13. The flashing of SH.M009.B and SH.M009.AB_1 is done by CATS ("software assistance"); every other head leaves it to JMRI.</text>
+<text x="40" y="1700" font-size="20" fill="#333333">14. The name OD.Milpitas.A/D holds a slash. Harmless in CATS and JMRI.</text>
+<text x="40" y="1730" font-size="20" fill="#333333">15. Operating note: from here a train can reach a turnout on controlled track without passing a signal.</text>
+<text x="40" y="1760" font-size="20" fill="#333333">16. Operating note: turnouts do not report their position (two hand-thrown turnouts at Milpitas yard do). (whole layout: no ring)</text>
+<text x="40" y="1790" font-size="20" fill="#333333">17. Operating note: no time locking. (whole layout: no ring)</text>
+<text x="40" y="1820" font-size="20" fill="#333333">18. Operating note: Radum.Lead is the only turnout with lock lights, so the only place a crew is shown that it holds Track Authority.</text>
 </svg>

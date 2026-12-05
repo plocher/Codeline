@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1857 589 506 394" width="1000" height="779" font-family="Helvetica,Arial,sans-serif">
-<rect x="1857" y="589" width="506" height="394" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1857 589 506 426" width="1000" height="842" font-family="Helvetica,Arial,sans-serif">
+<rect x="1857" y="589" width="506" height="426" fill="#ffffff"/>
 <text x="1869" y="607" font-size="15" font-weight="bold" fill="#333333">10. San Jose and Diridon</text>
 <svg x="1857" y="615" width="506" height="322" viewBox="1857 615 506 322">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -744,9 +744,14 @@
 </svg>
 <text x="1860.0" y="838.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 9. Milpitas</text>
 <text x="2360.0" y="862.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 5. Back Connector and Berryessa →</text>
+<circle cx="1995.0" cy="845.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="2011.8" cy="828.2" r="7.2" fill="#e06c00"/>
+<text x="2011.8" y="831.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
 <circle cx="2133.0" cy="891.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
 <circle cx="2149.8" cy="874.2" r="7.2" fill="#e06c00"/>
-<text x="2149.8" y="877.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
-<text x="1869" y="953" font-size="12" fill="#333333">10. BK-North-San-Jose and BK-Diridon: BK has no meaning. They could be</text>
-<text x="1887" y="969" font-size="12" fill="#333333">renamed to match JMRI (OD.North.San.Jose, IS.Diridon.front).</text>
+<text x="2149.8" y="877.4000000000001" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
+<text x="1869" y="953" font-size="12" fill="#333333">4. Block names with an old milepost: OS-NI023 (JMRI: OS.NI010) and OS-MI017</text>
+<text x="1887" y="969" font-size="12" fill="#333333">(JMRI: OS.M019).</text>
+<text x="1869" y="985" font-size="12" fill="#333333">8. BK-North-San-Jose and BK-Diridon: the only two BK- names. JMRI:</text>
+<text x="1887" y="1001" font-size="12" fill="#333333">OD.North.San.Jose and IS.Diridon.front.</text>
 </svg>

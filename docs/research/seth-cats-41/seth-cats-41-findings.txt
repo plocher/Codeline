@@ -1,13 +1,22 @@
-# Questions and gaps for Seth, shown on the plan: x y [, x y ...] | text (grid tiles).
+# Findings of the layout review, shown on the plan: x y [, x y ...] | text (grid tiles).
 # Read by cats_plan_svg.py --findings. Each gets a numbered ring on the overview and on its sheet.
-20 5 | Which track is the main at the wye: the normal route of F043 (left, to F044) or its reverse route (right, to NI020)?
-20 6 | Two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should it be F043.AB?
-16 2 | The station is spelled Altmont here and Altamont elsewhere.
-41 2 | The CATS block is OS-NI023. JMRI already calls the switch NI010 and the detector OS.NI010.
-11 2 | SG.STAGE.ENTRY has a panel icon and no physical signal. Is that intended?
-9 3 | The four Stage-Exit signals have no head letter in their names; the others end in .A, .B or .AB.
-20 7, 29 8 | The CATS block name OS-E-Hearst is on two separate blocks. JMRI calls their detectors OD.Pleasanton and OS.F039.
-8 16 | The CATS block is OD-Nummi-Sidint (a typo). Its JMRI name OD-Nummi-Siding has hyphens where the others have dots.
-29 16 | The JMRI name OD.Milpitas.A/D holds a slash, which a Codeline name may not; it is imported as OD.Milpitas.A-D.
-38 17, 45 18 | BK-North-San-Jose and BK-Diridon: BK has no meaning. They could be renamed to match JMRI (OD.North.San.Jose, IS.Diridon.front).
-9 15, 13 15, 33 15 | Switch points with a single route: not a switch. Left over, or a placeholder?
+# The order is the numbering of UP-Oakland-Sub-layout-review.md, section 3: keep the two in step.
+# A line with no tiles before the bar is a finding about the whole layout: it is listed, with no ring.
+20 5 | Question: which track is the main at the wye, the normal route of F043 (left, to F044) or its reverse route (right, to NI020)?
+20 6 | Question: two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should it be F043.AB?
+16 2 | The station is spelled Altmont on this block and Altamont on the next.
+41 2, 42 17 | Block names with an old milepost: OS-NI023 (JMRI: OS.NI010) and OS-MI017 (JMRI: OS.M019).
+23 8, 29 8 | The block name OS-E-Hearst is on two separate blocks. JMRI calls their sensors OD.Pleasanton and OS.F039.
+30 17, 22 2 | Block names that say something else: OS-M011 is the Milpitas main (JMRI: OD.Milpitas.Main); West Leg Wye is the OS block of NI020.
+8 16 | The block is OD-Nummi-Sidint (a typo). Its JMRI name OD-Nummi-Siding has hyphens where the others have dots.
+38 17, 45 18 | BK-North-San-Jose and BK-Diridon: the only two BK- names. JMRI: OD.North.San.Jose and IS.Diridon.front.
+9 3 | The four Stage-Exit signals have no head letter in their names; every other signal ends in .A, .B, .AB, .BC or .D.
+11 2 | SG.STAGE.ENTRY has a panel icon and no signal on the layout. Read as the dummy mast of the staging throat.
+9 15, 13 15, 33 15 | A turnout with a single route. Left over, or a placeholder?
+10 15, 26 14, 31 15 | Three undetected blocks are marked ABS (Nummi Industrial, JPB, Milpitas Yard); the other five are CTC.
+20 16, 18 17 | The flashing of SH.M009.B and SH.M009.AB_1 is done by CATS ("software assistance"); every other head leaves it to JMRI.
+29 16 | The name OD.Milpitas.A/D holds a slash. Harmless in CATS and JMRI.
+21 6, 25 7, 33 10, 42 7, 43 9, 12 15, 27 14, 28 15, 4 4 | Operating note: from here a train can reach a turnout on controlled track without passing a signal.
+| Operating note: turnouts do not report their position (two hand-thrown turnouts at Milpitas yard do).
+| Operating note: no time locking.
+26 8 | Operating note: Radum.Lead is the only turnout with lock lights, so the only place a crew is shown that it holds Track Authority.

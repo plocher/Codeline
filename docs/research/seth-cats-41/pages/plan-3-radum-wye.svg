@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="707 221 644 458" width="1000" height="711" font-family="Helvetica,Arial,sans-serif">
-<rect x="707" y="221" width="644" height="458" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="707 221 644 522" width="1000" height="811" font-family="Helvetica,Arial,sans-serif">
+<rect x="707" y="221" width="644" height="522" fill="#ffffff"/>
 <text x="719" y="239" font-size="15" font-weight="bold" fill="#333333">3. Radum wye</text>
 <svg x="707" y="247" width="644" height="322" viewBox="707 247 644 322">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -751,13 +751,26 @@
 <circle cx="983.0" cy="339.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
 <circle cx="999.8" cy="322.2" r="7.2" fill="#e06c00"/>
 <text x="999.8" y="325.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
-<circle cx="983.0" cy="385.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
-<circle cx="999.8" cy="368.2" r="7.2" fill="#e06c00"/>
-<text x="999.8" y="371.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
-<text x="719" y="585" font-size="12" fill="#333333">1. Which track is the main at the wye: the normal route of F043 (left, to F044) or its reverse</text>
-<text x="737" y="601" font-size="12" fill="#333333">route (right, to NI020)?</text>
-<text x="719" y="617" font-size="12" fill="#333333">2. Two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should it be</text>
-<text x="737" y="633" font-size="12" fill="#333333">F043.AB?</text>
-<text x="719" y="649" font-size="12" fill="#333333">7. The CATS block name OS-E-Hearst is on two separate blocks. JMRI calls their detectors</text>
-<text x="737" y="665" font-size="12" fill="#333333">OD.Pleasanton and OS.F039.</text>
+<circle cx="1121.0" cy="431.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1137.8" cy="414.2" r="7.2" fill="#e06c00"/>
+<text x="1137.8" y="417.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<circle cx="1029.0" cy="339.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1045.8" cy="322.2" r="7.2" fill="#e06c00"/>
+<text x="1045.8" y="325.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1213.0" cy="385.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1229.8" cy="368.2" r="7.2" fill="#e06c00"/>
+<text x="1229.8" y="371.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="1259.0" cy="431.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="1275.8" cy="414.2" r="7.2" fill="#e06c00"/>
+<text x="1275.8" y="417.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">18</text>
+<text x="719" y="585" font-size="12" fill="#333333">1. Question: which track is the main at the wye, the normal route of F043 (left, to F044) or its</text>
+<text x="737" y="601" font-size="12" fill="#333333">reverse route (right, to NI020)?</text>
+<text x="719" y="617" font-size="12" fill="#333333">2. Question: two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should</text>
+<text x="737" y="633" font-size="12" fill="#333333">it be F043.AB?</text>
+<text x="719" y="649" font-size="12" fill="#333333">5. The block name OS-E-Hearst is on two separate blocks. JMRI calls their sensors OD.Pleasanton</text>
+<text x="737" y="665" font-size="12" fill="#333333">and OS.F039.</text>
+<text x="719" y="681" font-size="12" fill="#333333">15. Operating note: from here a train can reach a turnout on controlled track without passing a</text>
+<text x="737" y="697" font-size="12" fill="#333333">signal.</text>
+<text x="719" y="713" font-size="12" fill="#333333">18. Operating note: Radum.Lead is the only turnout with lock lights, so the only place a crew is</text>
+<text x="737" y="729" font-size="12" fill="#333333">shown that it holds Track Authority.</text>
 </svg>

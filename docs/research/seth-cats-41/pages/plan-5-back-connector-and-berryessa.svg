@@ -748,5 +748,5 @@
 <circle cx="1949.0" cy="155.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
 <circle cx="1965.8" cy="138.2" r="7.2" fill="#e06c00"/>
 <text x="1965.8" y="141.39999999999998" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
-<text x="1593" y="263" font-size="12" fill="#333333">4. The CATS block is OS-NI023. JMRI already calls the switch NI010 and the detector OS.NI010.</text>
+<text x="1593" y="263" font-size="12" fill="#333333">4. Block names with an old milepost: OS-NI023 (JMRI: OS.NI010) and OS-MI017 (JMRI: OS.M019).</text>
 </svg>

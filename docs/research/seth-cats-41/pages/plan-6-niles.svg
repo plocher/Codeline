@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1811 175 552 394" width="1000" height="714" font-family="Helvetica,Arial,sans-serif">
-<rect x="1811" y="175" width="552" height="394" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1811 175 552 440" width="1000" height="797" font-family="Helvetica,Arial,sans-serif">
+<rect x="1811" y="175" width="552" height="440" fill="#ffffff"/>
 <text x="1823" y="193" font-size="15" font-weight="bold" fill="#333333">6. Niles</text>
 <svg x="1811" y="201" width="552" height="368" viewBox="1811 201 552 368">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -746,4 +746,12 @@
 <text x="1814.0" y="516.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 4. Hearst</text>
 <text x="2093.0" y="216.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">↑ to 5. Back Connector and Berryessa</text>
 <text x="2360.0" y="448.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 7. Nummi →</text>
+<circle cx="1995.0" cy="385.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="2011.8" cy="368.2" r="7.2" fill="#e06c00"/>
+<text x="2011.8" y="371.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<circle cx="2041.0" cy="477.0" r="19.200000000000003" fill="none" stroke="#e06c00" stroke-width="2.0"/>
+<circle cx="2057.8" cy="460.2" r="7.2" fill="#e06c00"/>
+<text x="2057.8" y="463.4" font-size="8.8" font-weight="bold" fill="#ffffff" text-anchor="middle">15</text>
+<text x="1823" y="585" font-size="12" fill="#333333">15. Operating note: from here a train can reach a turnout on controlled track</text>
+<text x="1841" y="601" font-size="12" fill="#333333">without passing a signal.</text>
 </svg>
