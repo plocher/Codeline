@@ -154,6 +154,8 @@ m005 = dx["appliances"]["M005.AB"]["derived"]
 check(m005.get("circuits") == {"governed": f"{IX}:OS.M005", "approach": f"{IX}:OS.M009"}
       and m005.get("controlPoint") == f"{IX}:NUMI",
       "M005.AB on the double joint derives OS.M005 as governed and OS.M009 as approach, and NUMI as its control point")
+check(model["officeUnits"] == {"CATS": {"given": {"Style": "Digicon"}}},
+      "the office is stated as one unit, CATS, of Style Digicon: a screen office, with no columns and no levers")
 check(model["schema"] == "layout-model/v3.7.0" and not report.by_code("mast.signal") and not report.by_code("mast.lever")
       and not report.by_code("mast.letters"),
       "the file names schema 3.7.0, where a signal may be a name; no mast is asked for a lever number or a desk lever, "

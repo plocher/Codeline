@@ -22,12 +22,13 @@ What this slice writes
   * an end (Kind BUMPER) wherever the drawn track stops;
   * a track circuit for every block (CATS) that has an occupancy input, named by the JMRI
     user name of that input (CATS block names are not unique: two blocks may share one);
+  * one office unit, named CATS, of Style Digicon: CATS is the office of such a layout, a
+    screen office of that kind and not a lever machine with columns (the owner, 2026-12-05).
+    It states nothing else: no columns, no levers;
   * a GCOR Rule 10 sign on every block (CATS) whose discipline is CTC;
   * `geometry.track`: one run per track segment, in grid units, so the plan can be drawn.
 
 What it does not write yet
-  * an office unit: CATS is the office of such a layout, a screen and not a lever machine;
-    the word for its Style is not chosen yet;
   * head devices and their bindings, a flash rate (the mast's top end owns flashing; CATS's
     ASSISTANCE is read by nothing here), control points beyond the one house;
   * C/MRI bindings, the office, the Logix;
@@ -458,6 +459,7 @@ def document(cells, user, name, control_point=None):
         "schema": SCHEMA,
         "layout": {"name": name, "given": {"Kind": "RAILROAD"}},
         "interlockings": {name: interlocking},
+        "officeUnits": {"CATS": {"given": {"Style": "Digicon"}}},
         "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 2: track and signals (schema 3.7.0)"}},
     }
     return model, notes, counts

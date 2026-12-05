@@ -886,9 +886,10 @@ its head letters (`F044.AB`, `F044.A` and `F044.B` are the three masts of signal
 `SG.STAGE.ENTRY`) is its own signal under its whole name. The derivation finds no letter
 on two masts of one signal facing one way.
 
-Open: the owner's ruling is that CATS is the office unit of Seth's layout, not a US&S
-machine with columns. The importer states no office unit yet; the word for its Style is
-the owner's to choose (asked 2026-12-05). Gangs are still read from names as digits plus a
+The office: the owner's ruling is that CATS is the office unit of Seth's layout, not a
+US&S machine with columns. The importer states one office unit, named `CATS`, of Style
+`Digicon` (the owner's words for both, 2026-12-05), and nothing else in it: no columns and
+no levers. Gangs are still read from names as digits plus a
 letter (Codeline issue 13), which will matter for `M010` and `M010A`.
 
 Owner's review, 2026-12-05:
