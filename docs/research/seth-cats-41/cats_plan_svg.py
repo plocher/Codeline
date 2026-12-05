@@ -7,7 +7,13 @@ a busier drawing, so it is written as a second file.
 
 With --pages FILE the plan is also cut into pages, one SVG each, named OUT-<page>.svg. Each
 line of FILE is `Title | x0 y0 x1 y1`, a window of grid tiles, inclusive. Lines that are
-empty or start with # are skipped.
+empty or start with # are skipped. Where a track leaves a page, the page says which page it
+goes to, so the windows should not overlap and should cut the track between control points.
+OUT-overview.svg shows the whole plan with each page's window outlined and numbered, and
+carries the one copy of the legend; the pages have none.
+
+The drawing is the CATS panel's own grid: every tile is where CATS Designer put it. Only the
+connections between tiles are read as track; nothing here lays the plan out afresh.
 
 Research tool, not part of the importer. It reads the grid through tools/cats_import.py and
 draws what the CATS file states: track, block (CATS) boundaries, switch points, signals.
@@ -24,7 +30,7 @@ from tools import cats_import as ci  # noqa: E402
 
 S, M = 46, 40                                       # tile size and margin, px
 INK, DARK, SIGNAL, DUP, SWITCH, STATION = "#333333", "#999999", "#0b6e4f", "#c8102e", "#1f4e9c", "#777777"
-DETECTOR = "#9a5b00"
+DETECTOR, CUT = "#9a5b00", "#6a3d9a"
 
 
 LEGEND = [(SIGNAL, "signal mast: base at the joint, heads towards the way its trains move, on the engineer's right"),
@@ -33,10 +39,10 @@ LEGEND = [(SIGNAL, "signal mast: base at the joint, heads towards the way its tr
           (STATION, "italic: station"), (DETECTOR, "detector (JMRI name) of the block below it")]
 
 
-def frame(body, x, y, w, h, title, with_detectors, shown_width):
+def frame(body, x, y, w, h, title, with_detectors, shown_width, over=None, with_legend=True):
     """One SVG: the window (x, y, w, h) of the drawing, a title above it and the legend below, one entry a line."""
-    legend = LEGEND if with_detectors else LEGEND[:-1]
-    top, foot = (26 if title else 0), 16 * len(legend) + 14
+    legend = (LEGEND if with_detectors else LEGEND[:-1]) if with_legend else []
+    top, foot = (26 if title else 0), (16 * len(legend) + 14 if legend else 0)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y - top} {w} {h + top + foot}" width="{shown_width}" '
          f'height="{round(shown_width * (h + top + foot) / w)}" font-family="Helvetica,Arial,sans-serif">',
          f'<rect x="{x}" y="{y - top}" width="{w}" height="{h + top + foot}" fill="#ffffff"/>']
@@ -45,6 +51,7 @@ def frame(body, x, y, w, h, title, with_detectors, shown_width):
     o.append(f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}">')
     o += body
     o.append("</svg>")
+    o += over or []
     for k, (colour, text) in enumerate(legend):
         ly = y + h + 18 + 16 * k
         o.append(f'<rect x="{x + 12}" y="{ly - 9}" width="10" height="10" fill="{colour}"/>')
@@ -61,7 +68,7 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
     def at(x, y, edge):
         return M + (x + ci.MIDPOINT[edge][0]) * S, M + (y + ci.MIDPOINT[edge][1]) * S
 
-    o = []
+    o, track = [], []
 
     # which tiles are detected: a block (CATS) element with an occupancy input, spread over its block
     block = ci.Union()
@@ -92,7 +99,7 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
             a, b = ci.SEGMENT[t]
             (x1, y1), (x2, y2) = at(x, y, a), at(x, y, b)
             dark = not detected.get(block.find((x, y, a)), False)
-            o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{DARK if dark else INK}" stroke-width="3" '
+            track.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{DARK if dark else INK}" stroke-width="3" '
                      f'stroke-linecap="round"{" stroke-dasharray=\"2 6\"" if dark else ""}/>')
 
     names = collections.Counter()
@@ -167,16 +174,56 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
         o.append(f'<text x="{M + (x + 0.5) * S}" y="{M + y * S - 14}" font-size="11" fill="{STATION}" '
                  f'text-anchor="middle" font-style="italic">{name}</text>')
 
-    Path(out).write_text(frame(o, 0, 0, width, height, "", with_detectors, width), encoding="utf-8")
+    Path(out).write_text(frame(track + o, 0, 0, width, height, "", with_detectors, width), encoding="utf-8")
     written = [out]
+    sheets = []
     for line in Path(pages).read_text(encoding="utf-8").splitlines() if pages else ():
-        if not line.strip() or line.startswith("#"):
-            continue
-        title, _, window = line.partition("|")
-        x0, y0, x1, y1 = (int(v) for v in window.split())
-        name = Path(out).with_name(f"{Path(out).stem}-{title.strip().lower().replace(' ', '-').replace(',', '')}.svg")
-        name.write_text(frame(o, M + x0 * S - S // 2, M + y0 * S - S // 2, (x1 - x0 + 2) * S, (y1 - y0 + 2) * S,
-                              title.strip(), with_detectors, 1000), encoding="utf-8")
+        if line.strip() and not line.startswith("#"):
+            title, _, window = line.partition("|")
+            sheets.append((title.strip(), *(int(v) for v in window.split())))
+
+    def sheet_of(x, y):
+        return next((k for k, (_, x0, y0, x1, y1) in enumerate(sheets) if x0 <= x <= x1 and y0 <= y <= y1), None)
+
+    for k, (title, x0, y0, x1, y1) in enumerate(sheets):
+        over = []                                                            # where a track leaves this page, and to where
+        for (x, y), c in sorted(cells.items()):
+            if sheet_of(x, y) != k:
+                continue
+            for edge in sorted(c["edges"]):
+                n = ci.neighbour(cells, x, y, edge)
+                if n is None or sheet_of(*n) in (k, None):
+                    continue
+                px, py = at(x, y, edge)
+                to = f"{sheet_of(*n) + 1}. {sheets[sheet_of(*n)][0]}"
+                tx, ty, anchor, text = {"RIGHT": (px + 20, py + 17, "end", f"to {to} \u2192"),
+                                        "LEFT": (px - 20, py - 7, "start", f"\u2190 to {to}"),
+                                        "TOP": (px + 6, py - 8, "start", f"\u2191 to {to}"),
+                                        "BOTTOM": (px + 6, py + 16, "start", f"\u2193 to {to}")}[edge]
+                over.append(f'<text x="{tx}" y="{ty}" font-size="10" font-style="italic" font-weight="bold" fill="{CUT}" '
+                            f'text-anchor="{anchor}" stroke="#ffffff" stroke-width="3" paint-order="stroke">{text}</text>')
+        name = Path(out).with_name(f"{Path(out).stem}-{k + 1}-{title.lower().replace(' ', '-').replace(',', '')}.svg")
+        name.write_text(frame(track + o, M + x0 * S - S // 2, M + y0 * S - S // 2, (x1 - x0 + 2) * S, (y1 - y0 + 2) * S,
+                              f"{k + 1}. {title}", with_detectors, 1000, over, with_legend=False), encoding="utf-8")
+        written.append(str(name))
+    if sheets:                                                               # the whole plan, each page's window outlined
+        over = []
+        for k, (title, x0, y0, x1, y1) in enumerate(sheets):
+            rx, ry, rw, rh = M + x0 * S - 8, M + y0 * S - 8, (x1 - x0 + 1) * S + 16, (y1 - y0 + 1) * S + 16
+            over.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="8" fill="{CUT}" fill-opacity="0.06" '
+                        f'stroke="{CUT}" stroke-width="2"/>')
+            over.append(f'<text x="{rx + 10}" y="{ry + 24}" font-size="20" font-weight="bold" fill="{CUT}">{k + 1}. {title}</text>')
+        legend = [("#6a3d9a", "a sheet: its number and title; each is a file of its own")] + (LEGEND if with_detectors else LEGEND[:-1])
+        tall = height + 30 * len(legend) + 10
+        for n, (colour, text) in enumerate(legend):                         # the one copy of the legend, for every sheet
+            ly = height + 10 + 30 * n
+            over.append(f'<rect x="{M}" y="{ly - 16}" width="18" height="18" fill="{colour}"/>')
+            over.append(f'<text x="{M + 28}" y="{ly}" font-size="20" fill="#333333">{text}</text>')
+        o2 = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {tall}" width="1200" '
+              f'height="{round(1200 * tall / width)}" font-family="Helvetica,Arial,sans-serif">',
+              f'<rect width="{width}" height="{tall}" fill="#ffffff"/>'] + track + over + ["</svg>"]
+        name = Path(out).with_name(f"{Path(out).stem}-overview.svg")
+        name.write_text("\n".join(o2) + "\n", encoding="utf-8")
         written.append(str(name))
     dups = sorted(n for n, k in names.items() if k > 1)
     print(f"wrote {len(written)} file(s): {len(signals)} signals, duplicate names: {dups or 'none'}")

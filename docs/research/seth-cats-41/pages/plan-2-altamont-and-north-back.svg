@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1213 267 644 428" width="1000" height="665" font-family="Helvetica,Arial,sans-serif">
-<rect x="1213" y="267" width="644" height="428" fill="#ffffff"/>
-<text x="1225" y="285" font-size="15" font-weight="bold" fill="#333333">Hearst</text>
-<svg x="1213" y="293" width="644" height="276" viewBox="1213 293 644 276">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="707 37 920 256" width="1000" height="278" font-family="Helvetica,Arial,sans-serif">
+<rect x="707" y="37" width="920" height="256" fill="#ffffff"/>
+<text x="719" y="55" font-size="15" font-weight="bold" fill="#333333">2. Altamont and North Back</text>
+<svg x="707" y="63" width="920" height="230" viewBox="707 63 920 230">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="201.0" x2="132.0" y2="201.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="247.0" x2="132.0" y2="247.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -742,18 +742,9 @@
 <text x="898.6666666666667" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Trevarno</text>
 <text x="1006.0" y="762" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Warm Springs</text>
 </svg>
-<rect x="1225" y="578" width="10" height="10" fill="#0b6e4f"/>
-<text x="1240" y="587" font-size="11" fill="#333333">signal mast: base at the joint, heads towards the way its trains move, on the engineer's right</text>
-<rect x="1225" y="594" width="10" height="10" fill="#c8102e"/>
-<text x="1240" y="603" font-size="11" fill="#333333">a signal name used more than once</text>
-<rect x="1225" y="610" width="10" height="10" fill="#1f4e9c"/>
-<text x="1240" y="619" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
-<rect x="1225" y="626" width="10" height="10" fill="#333333"/>
-<text x="1240" y="635" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
-<rect x="1225" y="642" width="10" height="10" fill="#999999"/>
-<text x="1240" y="651" font-size="11" fill="#333333">dotted: undetected track</text>
-<rect x="1225" y="658" width="10" height="10" fill="#777777"/>
-<text x="1240" y="667" font-size="11" fill="#333333">italic: station</text>
-<rect x="1225" y="674" width="10" height="10" fill="#9a5b00"/>
-<text x="1240" y="683" font-size="11" fill="#333333">detector (JMRI name) of the block below it</text>
+<text x="710.0" y="148.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 1. Staging</text>
+<text x="897.0" y="286.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">↓ to 3. Radum wye</text>
+<text x="1081.0" y="286.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">↓ to 3. Radum wye</text>
+<text x="1357.0" y="286.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">↓ to 4. Hearst</text>
+<text x="1624.0" y="172.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 5. Back Connector and Berryessa →</text>
 </svg>

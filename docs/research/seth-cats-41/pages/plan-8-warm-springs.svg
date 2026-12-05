@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="753 635 414 428" width="1000" height="1034" font-family="Helvetica,Arial,sans-serif">
-<rect x="753" y="635" width="414" height="428" fill="#ffffff"/>
-<text x="765" y="653" font-size="15" font-weight="bold" fill="#333333">Warm Springs</text>
-<svg x="753" y="661" width="414" height="276" viewBox="753 661 414 276">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="845 589 276 348" width="1000" height="1261" font-family="Helvetica,Arial,sans-serif">
+<rect x="845" y="589" width="276" height="348" fill="#ffffff"/>
+<text x="857" y="607" font-size="15" font-weight="bold" fill="#333333">8. Warm Springs</text>
+<svg x="845" y="615" width="276" height="322" viewBox="845 615 276 322">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="201.0" x2="132.0" y2="201.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="247.0" x2="132.0" y2="247.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -742,18 +742,7 @@
 <text x="898.6666666666667" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Trevarno</text>
 <text x="1006.0" y="762" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Warm Springs</text>
 </svg>
-<rect x="765" y="946" width="10" height="10" fill="#0b6e4f"/>
-<text x="780" y="955" font-size="11" fill="#333333">signal mast: base at the joint, heads towards the way its trains move, on the engineer's right</text>
-<rect x="765" y="962" width="10" height="10" fill="#c8102e"/>
-<text x="780" y="971" font-size="11" fill="#333333">a signal name used more than once</text>
-<rect x="765" y="978" width="10" height="10" fill="#1f4e9c"/>
-<text x="780" y="987" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
-<rect x="765" y="994" width="10" height="10" fill="#333333"/>
-<text x="780" y="1003" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
-<rect x="765" y="1010" width="10" height="10" fill="#999999"/>
-<text x="780" y="1019" font-size="11" fill="#333333">dotted: undetected track</text>
-<rect x="765" y="1026" width="10" height="10" fill="#777777"/>
-<text x="780" y="1035" font-size="11" fill="#333333">italic: station</text>
-<rect x="765" y="1042" width="10" height="10" fill="#9a5b00"/>
-<text x="780" y="1051" font-size="11" fill="#333333">detector (JMRI name) of the block below it</text>
+<text x="848.0" y="838.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 7. Nummi</text>
+<text x="1118.0" y="816.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 9. Milpitas →</text>
+<text x="1118.0" y="862.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 9. Milpitas →</text>
 </svg>

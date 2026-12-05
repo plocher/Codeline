@@ -804,3 +804,34 @@ Questions for Seth, as of 2026-12-05:
 
 `seth-cats-41-trackplan.svg` is drawn by `cats_plan_svg.py` in this folder, with every
 signal and switch name written on it.
+
+### 11.3 The plan as sheets (2026-12-05)
+
+The track plan is drawn with every name on it, as a way to show Seth the gaps and
+inconsistencies where they are. The owner asked for it cut into sheets like SPCoast's:
+each cut on the track between control points, so that a control point is whole on one
+sheet and the connection to the next sheet is named.
+
+![Overview of the sheets](pages/plan-overview.svg)
+
+| Sheet | Holds |
+| :--- | :--- |
+| [1. Staging](pages/plan-1-staging.svg) | the staging tracks and their throat |
+| [2. Altamont and North Back](pages/plan-2-altamont-and-north-back.svg) | `F044`, `NI020`, `NCRY.Back`: the top of the wye |
+| [3. Radum wye](pages/plan-3-radum-wye.svg) | `F043`, `Radum.Sand`, `Radum.Lead`: the stem of the wye, to Pleasanton |
+| [4. Hearst](pages/plan-4-hearst.svg) | `F039`, `F038` and the siding |
+| [5. Back Connector and Berryessa](pages/plan-5-back-connector-and-berryessa.svg) | `NI010` |
+| [6. Niles](pages/plan-6-niles.svg) | `F030`, `NCRY.Niles`, `Niles.Industrial`, `Pabrico` |
+| [7. Nummi](pages/plan-7-nummi.svg) | `M004`, `M005` and the industrial tracks |
+| [8. Warm Springs](pages/plan-8-warm-springs.svg) | `M009` |
+| [9. Milpitas](pages/plan-9-milpitas.svg) | `M010`, `M012`, the yard |
+| [10. San Jose and Diridon](pages/plan-10-san-jose-and-diridon.svg) | `M019` |
+
+What the drawing is, and is not. It is the CATS panel's own grid: every tile is where CATS
+Designer put it. The connections between tiles are read as track, and that is how a sheet
+knows which sheet a track leaves for. Nothing lays the plan out afresh from the
+connections, as the SPCoast sheets are drawn. The sheets are windows cut from the one
+picture, listed in `seth-cats-41-pages.txt`.
+
+One cut is not on open track: sheets 7 and 8 meet at the joint where `M005.AB` and
+`M009.AB` stand back to back, because those two control points share that joint.

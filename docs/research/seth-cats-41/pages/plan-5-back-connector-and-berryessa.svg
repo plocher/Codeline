@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="523 37 828 612" width="1000" height="739" font-family="Helvetica,Arial,sans-serif">
-<rect x="523" y="37" width="828" height="612" fill="#ffffff"/>
-<text x="535" y="55" font-size="15" font-weight="bold" fill="#333333">Wye, Altamont to Pleasanton</text>
-<svg x="523" y="63" width="828" height="460" viewBox="523 63 828 460">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1581 37 782 210" width="1000" height="269" font-family="Helvetica,Arial,sans-serif">
+<rect x="1581" y="37" width="782" height="210" fill="#ffffff"/>
+<text x="1593" y="55" font-size="15" font-weight="bold" fill="#333333">5. Back Connector and Berryessa</text>
+<svg x="1581" y="63" width="782" height="184" viewBox="1581 63 782 184">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="201.0" x2="132.0" y2="201.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="247.0" x2="132.0" y2="247.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -742,18 +742,7 @@
 <text x="898.6666666666667" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Trevarno</text>
 <text x="1006.0" y="762" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Warm Springs</text>
 </svg>
-<rect x="535" y="532" width="10" height="10" fill="#0b6e4f"/>
-<text x="550" y="541" font-size="11" fill="#333333">signal mast: base at the joint, heads towards the way its trains move, on the engineer's right</text>
-<rect x="535" y="548" width="10" height="10" fill="#c8102e"/>
-<text x="550" y="557" font-size="11" fill="#333333">a signal name used more than once</text>
-<rect x="535" y="564" width="10" height="10" fill="#1f4e9c"/>
-<text x="550" y="573" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
-<rect x="535" y="580" width="10" height="10" fill="#333333"/>
-<text x="550" y="589" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
-<rect x="535" y="596" width="10" height="10" fill="#999999"/>
-<text x="550" y="605" font-size="11" fill="#333333">dotted: undetected track</text>
-<rect x="535" y="612" width="10" height="10" fill="#777777"/>
-<text x="550" y="621" font-size="11" fill="#333333">italic: station</text>
-<rect x="535" y="628" width="10" height="10" fill="#9a5b00"/>
-<text x="550" y="637" font-size="11" fill="#333333">detector (JMRI name) of the block below it</text>
+<text x="1584.0" y="148.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">← to 2. Altamont and North Back</text>
+<text x="2093.0" y="240.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="start" stroke="#ffffff" stroke-width="3" paint-order="stroke">↓ to 6. Niles</text>
+<text x="2360.0" y="172.0" font-size="10" font-style="italic" font-weight="bold" fill="#6a3d9a" text-anchor="end" stroke="#ffffff" stroke-width="3" paint-order="stroke">to 10. San Jose and Diridon →</text>
 </svg>

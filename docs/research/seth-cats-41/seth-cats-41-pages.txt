@@ -1,10 +1,13 @@
-# Pages of Seth's track plan: Title | x0 y0 x1 y1 (grid tiles, inclusive).
-# Read by cats_plan_svg.py --pages. Neighbouring pages overlap by a tile or two on purpose.
-Staging | 0 1 12 6
-Wye, Altamont to Pleasanton | 11 1 27 9
-Hearst | 26 6 38 10
-Niles and Berryessa | 37 1 49 10
-Nummi | 3 14 17 18
-Warm Springs | 16 14 23 18
-Milpitas | 22 14 38 18
-San Jose and Diridon | 37 14 49 18
+# Sheets of Seth's track plan: Title | x0 y0 x1 y1 (grid tiles, inclusive).
+# Read by cats_plan_svg.py --pages. The windows do not overlap, and each cut falls on the
+# track between two control points, so every control point is whole on one sheet.
+Staging | 0 1 14 6
+Altamont and North Back | 15 1 33 4
+Radum wye | 15 5 27 10
+Hearst | 28 5 38 10
+Back Connector and Berryessa | 34 1 49 3
+Niles | 39 4 49 10
+Nummi | 0 13 17 18
+Warm Springs | 18 13 22 18
+Milpitas | 23 13 39 18
+San Jose and Diridon | 40 13 49 18
