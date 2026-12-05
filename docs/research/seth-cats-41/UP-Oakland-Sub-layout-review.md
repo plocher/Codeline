@@ -1,71 +1,68 @@
 # UP Oakland Sub: a review of the layout as its CATS and JMRI files describe it
 
-For Seth Neumann, from John Plocher. Draft of 5 December 2026.
+Prepared for Seth Neumann. Draft of 5 December 2026.
 
 > Draft status: section 1 is written. Sections 2 to 6 are an outline, for John's review
 > before they are filled in. This note goes away when the report is complete.
 
 ## 1. Summary
 
-### What we read
+### Goal
 
-Three files that you sent, and nothing else about the track:
+Import a CATS and JMRI layout into Codeline, a CTC system under development. The import
+follows every track, block, turnout and signal, and matches each one to its JMRI name.
+Whatever does not line up along the way is recorded here, together with notes from a
+reading of the result against railroad rules and signal practice.
 
-| File | What it is | Used |
+### Sources
+
+Documents provided:
+
+| File | Contents | Used |
 | :--- | :--- | :--- |
-| `seth-cats-41.xml` | Your CATS layout: the track, blocks, turnouts and signals, and their C/MRI addresses. | Yes |
-| `StagingLogix8.xml` | Your JMRI PanelPro file: the names of the sensors, turnouts and signal heads, and the Logix for staging, the Diridon repeaters and the signal at F040. | Yes |
-| `UserPrefscatsConfig2.xml` | JMRI window preferences. It holds nothing about the railroad. | No |
+| `seth-cats-41.xml` | The CATS layout: track, blocks, turnouts and signals, with their C/MRI addresses. | Yes |
+| `StagingLogix8.xml` | The JMRI PanelPro file: the names of the sensors, turnouts and signal heads, and the Logix for staging, the Diridon repeaters and the signal at F040. | Yes |
+| `UserPrefscatsConfig2.xml` | JMRI window preferences. Nothing about the railroad. | No |
+| Two screenshots | The C/MRI connection and node setup in JMRI's Preferences. | Yes |
 
-We also had your answers of 4 December to our first questions, and your two screenshots
-of the C/MRI node setup.
+Discussions:
 
-We have not seen the layout. We have not run CATS with your files, and we have not
-watched an operating session. Where this report says "the layout", it means the layout
-as these files state it.
+- Seth's answers of 4 December 2026 to a first round of questions, relayed by John
+  Plocher.
 
-### Why
+Scope: the review covers the layout as these files state it. It is not based on the
+physical layout, on CATS running with these files, or on an operating session.
 
-John is writing a program that reads a CATS layout into the file format of his own CTC
-project. To do that, the program must follow every track, block, turnout and signal, and
-match each one to its JMRI name. A program that reads this closely notices whatever does
-not line up: a name used twice, a block spelled two ways, a turnout with only one route.
-
-We then read the result the way a signal maintainer or a rules examiner would, against
-railroad practice.
-
-This report gives you what turned up. You did not ask for it, so take from it what is
-useful to you.
-
-### What we found
+### Findings in brief
 
 - **The layout is sound.** The track joins up end to end. Every signal stands at a block
-  boundary. Every C/MRI address in use fits its node. Your names follow one scheme
-  closely enough that a program can tell, from the name alone, which control point a
-  turnout, sensor or signal head belongs to.
+  boundary. Every C/MRI address in use fits its node. The names follow one scheme
+  closely enough that the control point of a turnout, sensor or signal head can be told
+  from its name alone.
 - **CATS needs nothing changed.** Nothing in this report stops the layout from running
   as it runs today.
-- **Two questions only you can answer.** Which track is the main at the wye, and whether
-  the second signal named `F043.A` should be `F043.AB`.
-- **A short list of things you may wish to tidy in the files.** They are names, spellings
+- **Two questions that only the layout's owner can answer.** Which track is the main at
+  the wye, and whether the second signal named `F043.A` should be `F043.AB`.
+- **A short list of things that could be tidied in the files.** They are names, spellings
   and leftovers. None of them changes how the layout operates.
 - **A few operating notes.** These are what a rulebook reader notices. They are
-  observations, not faults. You have already told us that some are deliberate, and where
-  you have, the note says so and asks nothing.
+  observations, not faults. Where Seth has already said that one is deliberate, the note
+  says so and asks nothing.
 
-### How to use this report
+### How this report is laid out
 
-- Section 2 is the layout as we read it. Please correct anything we have wrong.
+- Section 2 is the layout as read from the files, for correction where the reading is
+  wrong.
 - Section 3 lists the findings. Each has a number.
 - Section 4 shows the track plan on ten sheets. Each finding is an orange ring on its
   sheet, with the same number.
-- Section 5 is one table. Mark it up and send it back, and that is all we need.
-- Section 6 lists every signal, turnout and sensor as we read them.
+- Section 5 is one table to mark up and return. Nothing else is needed back.
+- Section 6 lists every signal, turnout and sensor as read.
 
-## 2. Your railroad as we read it
+## 2. The railroad as read from the files
 
 *Outline.* The overview plan, then a short account and a few counts in Seth's words, each
-one a thing he can confirm or correct:
+one a thing to confirm or correct:
 
 - The setting: about 22 prototype miles of the East Bay in 1999, three UP subdivisions
   as a folded dogbone, east and north to the left of the plan. Names by subdivision
@@ -73,20 +70,20 @@ one a thing he can confirm or correct:
 - 17 stations, 48 blocks (40 with a sensor, 8 without), 31 turnouts (25 with a motor and
   a fascia switch, 6 without a motor command), 45 signals on the panel (44 on the
   layout), 6 C/MRI nodes.
-- How the turnouts are worked, as he told us: controlled sidings are dual control; spurs
+- How the turnouts are worked, as Seth described it: controlled sidings are dual control; spurs
   are locked; the dispatcher grants Track Authority in CATS.
 
 ## 3. Findings
 
-*Outline.* Each finding gets the same four short parts: what we saw; where (sheet and
-ring); why it matters; what you could do, and what it would cost you.
+*Outline.* Each finding gets the same four short parts: what was seen; where (sheet and
+ring); why it matters; what could be done, and at what cost to the owner.
 
-### 3.1 Questions only you can answer
+### 3.1 Questions only the owner can answer
 
 1. Which track is the main at the wye.
 2. Two signals are named `F043.A`.
 
-### 3.2 Things you may wish to tidy in the files
+### 3.2 Things that could be tidied in the files
 
 3. A station is spelled `Altmont` once and `Altamont` elsewhere.
 4. The CATS block `OS-NI023` is `NI010` in JMRI.
@@ -104,21 +101,21 @@ ring); why it matters; what you could do, and what it would cost you.
 
 14. Fourteen turnouts that a train can reach without passing a signal.
 15. Eight tracks without a sensor.
-16. Turnouts report no position (your choice; noted, nothing asked).
-17. No time locking (you said ten or twenty seconds "would be nice").
+16. Turnouts report no position (a deliberate choice; noted, nothing asked).
+17. No time locking (Seth: ten or twenty seconds "would be nice").
 18. Only `F040` shows a crew that it holds Track Authority.
 
-Not a finding: `SG.STAGE.ENTRY` has a panel icon and no signal on the layout. We read it
-as the dummy mast you described for the staging throat. It is named in section 2.
+Not a finding: `SG.STAGE.ENTRY` has a panel icon and no signal on the layout. It is read
+as the dummy mast Seth described for the staging throat. It is named in section 2.
 
 ## 4. The ten sheets
 
 *Outline.* The overview, then each sheet with its rings and a line saying which findings
 are on it.
 
-## 5. What we would like back
+## 5. Answers requested
 
-*Outline.* One table: finding number, the question in a few words, a blank for his answer.
+*Outline.* One table: finding number, the question in a few words, a blank for the answer.
 Only the findings that ask something are in it.
 
 ## 6. Appendix: signals, turnouts and sensors
