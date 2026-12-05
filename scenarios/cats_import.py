@@ -84,10 +84,11 @@ check(any(n.startswith("14 track ends are written as Kind BUMPER") for n in note
       "the kind of the track ends is the importer's choice, and that is reported")
 check(len(ix["geometry"]["track"]) == 301, "the grid's 301 track segments are written as geometry")
 
-ix2, notes2, _ = cats_import.build(cells, user, IX, "NUMI")
-check(list(ix2["houses"]) == ["NUMI"] and all(a["given"].get("CP Name") == "NUMI" for a in ix2["appliances"].values())
+ix2, _, _ = cats_import.build(cells, user, IX, "NUMI")
+check(list(ix2["houses"]) == ["NUMI"] and not any("CP Name" in a["given"] for a in ix2["appliances"].values())
       and "houses" not in ix,
-      "with a control point named, one house owns every appliance; with none, no owner is written")
+      "with a control point named, the interlocking has that one house and no appliance repeats its name; "
+      "with none, no house is written")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)

@@ -49,9 +49,9 @@ How each fact is read (nothing depends on the order of elements in the XML)
     so that a block whose discipline is not CTC inherits nothing (reported as having none).
 
   * Owner: the files name no control point for anything. With --control-point NAME the
-    interlocking gets one house of that name and every appliance states it as `CP Name`
-    (the form today's derivation accepts; FieldUnit-Subdivision issue 166 asks what the
-    intended statement is). Without it, no house and no `CP Name` are written.
+    interlocking gets one house of that name and nothing else: an appliance that states no
+    `CP Name` belongs to the single house of its interlocking (the owner's hierarchy,
+    FieldUnit-Subdivision issue 166; the derivation does reach every appliance this way).
 
 Every choice the files do not state is listed on stderr under "Invented or not stated".
 """
@@ -296,9 +296,6 @@ def build(cells, user, ix, control_point=None):
     interlocking = {"given": {"Kind": "INTERLOCKING"}, "appliances": appliances, "track": track, "geometry": geometry}
     if control_point:
         interlocking["houses"] = {control_point: {"given": {"Kind": "CONTROL_POINT"}}}
-        for a in appliances.values():
-            a["given"]["CP Name"] = control_point
-        notes.append(f"every appliance is given CP Name {control_point}, as --control-point says; the files name no owner")
     counts = {"switches": len(switches), "track circuits": len(appliances) - len(switches), "joints": len(joint_rows),
               "ends": len(end_rows), "rule signs": len(policies), "runs": len(runs)}
     return interlocking, notes, counts
@@ -309,7 +306,7 @@ def main():
     ap.add_argument("cats")
     ap.add_argument("jmri")
     ap.add_argument("--name", required=True, help="the layout's name, also the name of its one interlocking")
-    ap.add_argument("--control-point", help="one house of this name, which owns every appliance")
+    ap.add_argument("--control-point", help="the one house of the interlocking; it owns every appliance that names no other")
     ap.add_argument("-o", "--output", required=True)
     args = ap.parse_args()
     cells, user = read(args.cats, args.jmri)
