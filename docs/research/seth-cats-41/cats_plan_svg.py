@@ -1,0 +1,125 @@
+"""Draw a CATS track plan as an SVG with every name written on it (no hover needed).
+
+    uv run python docs/research/seth-cats-41/cats_plan_svg.py CATS.xml JMRI.xml OUT.svg
+
+Research tool, not part of the importer. It reads the grid through tools/cats_import.py and
+draws what the CATS file states: track, block (CATS) boundaries, switch points, signals.
+A signal is drawn as an arrow pointing the way its trains move, with the name the CATS file
+gives it. A signal name used more than once is drawn in red.
+"""
+import collections
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from tools import cats_import as ci  # noqa: E402
+
+S, M = 46, 40                                       # tile size and margin, px
+INK, DARK, SIGNAL, DUP, SWITCH, STATION = "#333333", "#999999", "#0b6e4f", "#c8102e", "#1f4e9c", "#777777"
+
+
+def main(cats, jmri, out):
+    cells, user = ci.read(cats, jmri)
+    xs, ys = [x for x, _ in cells], [y for _, y in cells]
+    width, height = (max(xs) + 1) * S + 2 * M, (max(ys) + 1) * S + 2 * M + 30
+
+    def at(x, y, edge):
+        return M + (x + ci.MIDPOINT[edge][0]) * S, M + (y + ci.MIDPOINT[edge][1]) * S
+
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
+         'font-family="Helvetica,Arial,sans-serif">', f'<rect width="{width}" height="{height}" fill="#ffffff"/>']
+
+    # which tiles are detected: a block (CATS) element with an occupancy input, spread over its block
+    block = ci.Union()
+    for (x, y), c in cells.items():
+        for t in c["tracks"]:
+            a, b = ci.SEGMENT[t]
+            block.join((x, y, a), (x, y, b))
+        for edge, e in c["edges"].items():
+            n = ci.neighbour(cells, x, y, edge)
+            if n and e.find("BLOCK") is None and cells[n]["edges"][ci.OPPOSITE[edge]].find("BLOCK") is None:
+                block.join((x, y, edge), (n[0], n[1], ci.OPPOSITE[edge]))
+    detected, station = {}, {}
+    for (x, y), c in cells.items():
+        for edge, e in c["edges"].items():
+            b = e.find("BLOCK")
+            if b is not None:
+                root = block.find((x, y, edge))
+                detected[root] = detected.get(root, False) or b.find("OCCUPIEDSPEC") is not None
+                if b.get("STATION"):
+                    station.setdefault(b.get("STATION"), []).append((x, y))
+
+    for (x, y), c in sorted(cells.items()):
+        for t in c["tracks"]:
+            a, b = ci.SEGMENT[t]
+            (x1, y1), (x2, y2) = at(x, y, a), at(x, y, b)
+            dark = not detected.get(block.find((x, y, a)), False)
+            o.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{DARK if dark else INK}" stroke-width="3" '
+                     f'stroke-linecap="round"{" stroke-dasharray=\"2 6\"" if dark else ""}/>')
+
+    names = collections.Counter()
+    signals = []
+    for (x, y), c in sorted(cells.items()):
+        for edge, e in sorted(c["edges"].items()):
+            px, py = at(x, y, edge)
+            if e.find("BLOCK") is not None:                                  # a block (CATS) boundary
+                dx, dy = (0, 7) if edge in ("LEFT", "RIGHT") else (7, 0)
+                o.append(f'<line x1="{px - dx}" y1="{py - dy}" x2="{px + dx}" y2="{py + dy}" stroke="{INK}" stroke-width="1.5"/>')
+            sp = e.find("SWITCHPOINTS")
+            if sp is not None and len(sp.findall("ROUTEINFO")) == 2:
+                address = None
+                for tag in ("ROUTECOMMAND", "ROUTEREQUEST", "SELECTEDREPORT"):
+                    for r in sp.iter(tag):
+                        i = r.find("IOSPEC")
+                        if i is not None and address is None:
+                            address = f'{i.get("JMRIPREFIX")}{i.get("DECADDR")}'
+                name = user.get(address, address or "?")
+                for p in ci.NAME_PREFIXES:
+                    name = name[len(p):] if name.startswith(p) else name
+                o.append(f'<circle cx="{px}" cy="{py}" r="4" fill="{SWITCH}"/>')
+                o.append(f'<text x="{px}" y="{py + 30}" font-size="10" fill="{SWITCH}" text-anchor="middle">{name}</text>')
+            sig = e.find("SECSIGNAL")
+            if sig is not None:
+                name = (sig.text or "").strip()
+                names[name] += 1
+                signals.append((x, y, edge, name, sig.find("PHYSIGNAL") is None))
+
+    for x, y, edge, name, panel_only in signals:
+        px, py = at(x, y, edge)
+        colour = DUP if names[name] > 1 else SIGNAL
+        label = name + (" (panel only)" if panel_only else "")
+        if edge == "LEFT":                                                   # trains move right; drawn below the track
+            tri, tx, ty, anchor = f"{px},{py + 6} {px},{py + 16} {px + 10},{py + 11}", px + 13, py + 15, "start"
+        elif edge == "RIGHT":                                                # trains move left; drawn above the track
+            tri, tx, ty, anchor = f"{px},{py - 6} {px},{py - 16} {px - 10},{py - 11}", px - 13, py - 8, "end"
+        elif edge == "BOTTOM":                                               # trains move up; drawn right of the track
+            tri, tx, ty, anchor = f"{px + 6},{py} {px + 16},{py} {px + 11},{py - 10}", px + 19, py - 1, "start"
+        else:                                                                # trains move down; drawn left of the track
+            tri, tx, ty, anchor = f"{px - 6},{py} {px - 16},{py} {px - 11},{py + 10}", px - 19, py + 8, "end"
+        o.append(f'<polygon points="{tri}" fill="{colour}"/>')
+        o.append(f'<text x="{tx}" y="{ty}" font-size="10" font-weight="bold" fill="{colour}" text-anchor="{anchor}">{label}</text>')
+
+    for name, where in sorted(station.items()):
+        x = sum(p[0] for p in where) / len(where)
+        y = min(p[1] for p in where)
+        o.append(f'<text x="{M + (x + 0.5) * S}" y="{M + y * S - 14}" font-size="11" fill="{STATION}" '
+                 f'text-anchor="middle" font-style="italic">{name}</text>')
+
+    ly = height - 22
+    legend = [(SIGNAL, "signal, with its CATS name; the arrow points the way its trains move"),
+              (DUP, "a signal name used more than once"), (SWITCH, "switch points (C), with the switch's name"),
+              (INK, "detected track; a tick is a block (CATS) boundary"), (DARK, "dotted: undetected track"),
+              (STATION, "italic: station")]
+    lx = M
+    for colour, text in legend:
+        o.append(f'<rect x="{lx}" y="{ly - 9}" width="10" height="10" fill="{colour}"/>')
+        o.append(f'<text x="{lx + 15}" y="{ly}" font-size="11" fill="#333333">{text}</text>')
+        lx += 15 + len(text) * 5.6 + 22
+    o.append("</svg>")
+    Path(out).write_text("\n".join(o) + "\n", encoding="utf-8")
+    dups = sorted(n for n, k in names.items() if k > 1)
+    print(f"wrote {out}: {len(signals)} signals, duplicate names: {dups or 'none'}")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:4])

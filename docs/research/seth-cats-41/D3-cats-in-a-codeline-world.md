@@ -787,5 +787,20 @@ Two things follow, both my reading:
   main, and the right-hand route the reverse loop, which matches the owner's reading that
   the left route is the high-traffic one.
 
-Questions for Seth, collected: which track is the main at the wye; which way is timetable
-west; what `BK-` means; whether the second `F043.A` should be `F043.AB`.
+Questions for Seth, as of 2026-12-05:
+
+- **Open:** which track is the main at the wye.
+- **Open:** whether the second signal named `F043.A` (on the vertical track below the
+  points of `F043`, with heads `SH.F043.AB_0` and `_1`) should be `F043.AB`. Both are
+  drawn in red on `seth-cats-41-trackplan.svg`.
+- **Answered (owner):** timetable west and south are to the right of the plan (Milpitas),
+  east and north to the left (Pleasanton, Radum).
+- **Answered (Seth):** `BK` has no meaning he knows of. In the file it is only the start
+  of two block (CATS) names, `BK-North-San-Jose` and `BK-Diridon`, the two blocks at the
+  right-hand end of the lower line. Nothing else refers to those names. Their detectors
+  have ordinary JMRI names (`OD.North.San.Jose`, `IS.Diridon.front`), and those are what
+  the importer uses, so `BK` never reaches Codeline. He could rename the two blocks to
+  match his `OD-` names, or leave them.
+
+`seth-cats-41-trackplan.svg` is drawn by `cats_plan_svg.py` in this folder, with every
+signal and switch name written on it.
