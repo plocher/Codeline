@@ -603,3 +603,40 @@ From the planning session (which owns the derivation and `tools/station_file.py`
 With `--control-point NUMI` the importer writes one house that owns every appliance. The
 donor's derivation then reports no error on the file: only the three `regime.none` at
 missing remain.
+
+### 10.2 The derivation is in Codeline (2026-12-04)
+
+The planning session harvested the derivation into Codeline and applied the owner's
+rulings (commits `5fb031f`, `4dc276f`, `9f49d8c`). The owner's rulings, as relayed:
+
+- **House** (FieldUnit-Subdivision issue 166): one explicit main house, `NUMI`. An
+  appliance with no CP Name belongs to the single house of its interlocking. Tested on
+  Seth's layout: the house alone reaches all 71 appliances.
+- **Switch without an OS** (issue 165): the derail's form, `derived.track` and
+  `derived.circuits.track`, and no `osCircuit`.
+- **`Authorization` and `Operation`** (issue 162): approved; the grammar reads them.
+
+The importer now writes schema `layout-model/v3.6.0` and only the house. The result is
+derived inside Codeline:
+
+```bash
+uv run python tools/derive_layout.py build/UP-Oakland-Sub.layout.json -o build/UP-Oakland-Sub.derived.layout.json
+```
+
+| Finding | Count | Meaning |
+|---|---|---|
+| error, warning | 0 | |
+| info `regime.limits` | 1 | which regimes the interlocking's limits lie under |
+| missing `switch.lever` | 24 | a powered switch has no office lever yet |
+| missing `switch.lock.local` | 24 | a powered switch has no crew's lever or lock yet |
+| missing `regime.none` | 3 | the three `ABS` blocks (CATS) |
+
+- `Radum.Lead` derives `track = OD.Pleasanton` and no `osCircuit`; `F039` derives
+  `osCircuit = OS.F039`. The lie of §10 item 8 is gone.
+- The 48 `switch.*` findings show the grammar now sees the `dual` and `locked` switches
+  as powered. They are the list of work for the slices that add levers.
+- `scenarios/cats_import.py` now also derives the file and checks these points.
+
+Not built yet elsewhere: `tools/station_file.py` reading 3.6.0 (Codeline issue 6), so no
+station file can be made from this output; the engine's part of the OS rule (Codeline
+issue 7); upper-case keyword values (FieldUnit-Subdivision issue 164).

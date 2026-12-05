@@ -4,8 +4,9 @@
 
 Reads a CATS Designer layout file and the JMRI panel file it includes, and writes what the
 two files state about the track as `given` and `relations`. It writes no `derived`: that is
-the derivation's work, and the derivation is not in Codeline yet (it is
-`tools/layout_model/derive.py` in the donor repository FieldUnit-Subdivision).
+the derivation's work. Derive and check the result with
+
+    uv run python tools/derive_layout.py OUT.layout.json -o OUT.derived.layout.json
 
 The whole layout is written as ONE interlocking, named by --name (the owner, 2026-12-04: an
 interlocking is one or more control points treated as a unit, and CATS treats a layout as
@@ -61,7 +62,7 @@ import json
 import sys
 import xml.etree.ElementTree as ET
 
-SCHEMA = "layout-model/v3.4.0"
+SCHEMA = "layout-model/v3.6.0"
 SEGMENT = {
     "HORIZONTAL": ("LEFT", "RIGHT"), "VERTICAL": ("TOP", "BOTTOM"),
     "UPPERSLASH": ("LEFT", "TOP"), "LOWERSLASH": ("RIGHT", "BOTTOM"),
@@ -301,6 +302,18 @@ def build(cells, user, ix, control_point=None):
     return interlocking, notes, counts
 
 
+def document(cells, user, name, control_point=None):
+    """The whole file: (model, what was invented or not stated, counts)."""
+    interlocking, notes, counts = build(cells, user, name, control_point)
+    model = {
+        "schema": SCHEMA,
+        "layout": {"name": name, "given": {"Kind": "RAILROAD"}},
+        "interlockings": {name: interlocking},
+        "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 1: track"}},
+    }
+    return model, notes, counts
+
+
 def main():
     ap = argparse.ArgumentParser(description="Write the track of a CATS layout as a Layout Data Model File.")
     ap.add_argument("cats")
@@ -310,13 +323,7 @@ def main():
     ap.add_argument("-o", "--output", required=True)
     args = ap.parse_args()
     cells, user = read(args.cats, args.jmri)
-    interlocking, notes, counts = build(cells, user, args.name, args.control_point)
-    model = {
-        "schema": SCHEMA,
-        "layout": {"name": args.name, "given": {"Kind": "RAILROAD"}},
-        "interlockings": {args.name: interlocking},
-        "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 1: track"}},
-    }
+    model, notes, counts = document(cells, user, args.name, args.control_point)
     with open(args.output, "w", encoding="utf-8") as f:
         json.dump(model, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")

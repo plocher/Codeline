@@ -4,8 +4,8 @@ only what the CATS and JMRI files state.
 
 tools/cats_import.py reads a CATS Designer file and the JMRI panel file it includes, and writes
 the track as `given` and `relations` of a Layout Data Model File. The input is Seth's layout
-(UP-Oakland-Sub), committed under docs/research/seth-cats-41/. The derivation is not run here:
-it is not in Codeline.
+(UP-Oakland-Sub), committed under docs/research/seth-cats-41/. The file is then derived, as
+tools/derive_layout.py does, to show that the derivation accepts it.
 
 Run from the repository root: uv run python scenarios/cats_import.py
 """
@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))
 
-import cats_import  # noqa: E402
+from tools import cats_import, layout_model  # noqa: E402
+from tools.layout_model import derive  # noqa: E402
 
 SOURCE = ROOT / "docs" / "research" / "seth-cats-41"
 IX = "UP-Oakland-Sub"
@@ -89,6 +90,19 @@ check(list(ix2["houses"]) == ["NUMI"] and not any("CP Name" in a["given"] for a 
       and "houses" not in ix,
       "with a control point named, the interlocking has that one house and no appliance repeats its name; "
       "with none, no house is written")
+
+model, _, _ = cats_import.document(cells, user, IX, "NUMI")
+derived, report = derive.derive(model)
+counts = report.counts()
+check(not layout_model.errors(derived), "the derived file is valid against the schema it names")
+check(counts["error"] == 0 and counts["warning"] == 0, "the derivation finds no error and no warning in it")
+dx = derived["interlockings"][IX]
+check(len(dx["track"]["pieces"]) == 48, "the derivation finds 48 pieces of track")
+check(len(report.by_code("regime.none")) == 3, "the three ABS blocks are reported as under no regime")
+f039, lead = dx["appliances"]["F039"]["derived"], dx["appliances"]["Radum.Lead"]["derived"]
+check(f039.get("osCircuit") == f"{IX}:OS.F039", "F039, which states its OS circuit, derives it")
+check("osCircuit" not in lead and lead.get("track") == f"{IX}:OD.Pleasanton",
+      "Radum.Lead, which states none, derives no OS circuit, only the circuit it stands in")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)
