@@ -9,6 +9,10 @@ With --pages FILE the plan is also cut into pages, one SVG each, named OUT-<page
 line of FILE is `Title | x0 y0 x1 y1`, a window of grid tiles, inclusive. Lines that are
 empty or start with # are skipped. Where a track leaves a page, the page says which page it
 goes to, so the windows should not overlap and should cut the track between control points.
+With --findings FILE, each line `x y [, x y ...] | text` is a question or gap to show on the
+plan: a numbered ring at each tile, on the overview and on the page that holds the tile, with
+the text listed below.
+
 OUT-overview.svg shows the whole plan with each page's window outlined and numbered, and
 carries the one copy of the legend; the pages have none.
 
@@ -23,6 +27,7 @@ CATS file gives it. A signal name used more than once is drawn in red.
 """
 import collections
 import sys
+import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -30,7 +35,7 @@ from tools import cats_import as ci  # noqa: E402
 
 S, M = 46, 40                                       # tile size and margin, px
 INK, DARK, SIGNAL, DUP, SWITCH, STATION = "#333333", "#999999", "#0b6e4f", "#c8102e", "#1f4e9c", "#777777"
-DETECTOR, CUT = "#9a5b00", "#6a3d9a"
+DETECTOR, CUT, FLAG = "#9a5b00", "#6a3d9a", "#e06c00"
 
 
 LEGEND = [(SIGNAL, "signal mast: base at the joint, heads towards the way its trains move, on the engineer's right"),
@@ -39,10 +44,11 @@ LEGEND = [(SIGNAL, "signal mast: base at the joint, heads towards the way its tr
           (STATION, "italic: station"), (DETECTOR, "detector (JMRI name) of the block below it")]
 
 
-def frame(body, x, y, w, h, title, with_detectors, shown_width, over=None, with_legend=True):
+def frame(body, x, y, w, h, title, with_detectors, shown_width, over=None, with_legend=True, notes=()):
     """One SVG: the window (x, y, w, h) of the drawing, a title above it and the legend below, one entry a line."""
     legend = (LEGEND if with_detectors else LEGEND[:-1]) if with_legend else []
-    top, foot = (26 if title else 0), (16 * len(legend) + 14 if legend else 0)
+    lines = [(k, part) for n in notes for k, part in enumerate(textwrap.wrap(n, max(30, int((w - 30) / 6.3))))]
+    top, foot = (26 if title else 0), (16 * len(legend) + 14 if legend else 0) + (16 * len(lines) + 14 if lines else 0)
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y - top} {w} {h + top + foot}" width="{shown_width}" '
          f'height="{round(shown_width * (h + top + foot) / w)}" font-family="Helvetica,Arial,sans-serif">',
          f'<rect x="{x}" y="{y - top}" width="{w}" height="{h + top + foot}" fill="#ffffff"/>']
@@ -56,11 +62,14 @@ def frame(body, x, y, w, h, title, with_detectors, shown_width, over=None, with_
         ly = y + h + 18 + 16 * k
         o.append(f'<rect x="{x + 12}" y="{ly - 9}" width="10" height="10" fill="{colour}"/>')
         o.append(f'<text x="{x + 27}" y="{ly}" font-size="11" fill="#333333">{text}</text>')
+    base = y + h + (16 * len(legend) + 14 if legend else 0)
+    for n, (k, part) in enumerate(lines):
+        o.append(f'<text x="{x + (12 if k == 0 else 30)}" y="{base + 16 + 16 * n}" font-size="12" fill="#333333">{part}</text>')
     o.append("</svg>")
     return "\n".join(o) + "\n"
 
 
-def main(cats, jmri, out, with_detectors=False, pages=None):
+def main(cats, jmri, out, with_detectors=False, pages=None, findings=None):
     cells, user = ci.read(cats, jmri)
     xs, ys = [x for x, _ in cells], [y for _, y in cells]
     width, height = (max(xs) + 1) * S + 2 * M, (max(ys) + 1) * S + 2 * M
@@ -182,6 +191,24 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
             title, _, window = line.partition("|")
             sheets.append((title.strip(), *(int(v) for v in window.split())))
 
+    flags = []                                                               # (number, [(x, y)], text)
+    for line in Path(findings).read_text(encoding="utf-8").splitlines() if findings else ():
+        if line.strip() and not line.startswith("#"):
+            where, _, text = line.partition("|")
+            flags.append((len(flags) + 1, [tuple(int(v) for v in w.split()) for w in where.split(",")], text.strip()))
+
+    def rings(inside, scale):
+        marks = []
+        for number, where, _ in flags:
+            for x, y in where:
+                if inside(x, y):
+                    cx, cy = M + (x + 0.5) * S, M + (y + 0.5) * S
+                    marks.append(f'<circle cx="{cx}" cy="{cy}" r="{24 * scale}" fill="none" stroke="{FLAG}" stroke-width="{2.5 * scale}"/>')
+                    marks.append(f'<circle cx="{cx + 21 * scale}" cy="{cy - 21 * scale}" r="{9 * scale}" fill="{FLAG}"/>')
+                    marks.append(f'<text x="{cx + 21 * scale}" y="{cy - 21 * scale + 4 * scale}" font-size="{11 * scale}" '
+                                 f'font-weight="bold" fill="#ffffff" text-anchor="middle">{number}</text>')
+        return marks
+
     def sheet_of(x, y):
         return next((k for k, (_, x0, y0, x1, y1) in enumerate(sheets) if x0 <= x <= x1 and y0 <= y <= y1), None)
 
@@ -204,7 +231,10 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
                             f'text-anchor="{anchor}" stroke="#ffffff" stroke-width="3" paint-order="stroke">{text}</text>')
         name = Path(out).with_name(f"{Path(out).stem}-{k + 1}-{title.lower().replace(' ', '-').replace(',', '')}.svg")
         name.write_text(frame(track + o, M + x0 * S - S // 2, M + y0 * S - S // 2, (x1 - x0 + 2) * S, (y1 - y0 + 2) * S,
-                              f"{k + 1}. {title}", with_detectors, 1000, over, with_legend=False), encoding="utf-8")
+                              f"{k + 1}. {title}", with_detectors, 1000, over + rings(lambda x, y: sheet_of(x, y) == k, 0.8),
+                              with_legend=False,
+                              notes=[f"{n}. {t}" for n, where, t in flags if any(sheet_of(*w) == k for w in where)]),
+                        encoding="utf-8")
         written.append(str(name))
     if sheets:                                                               # the whole plan, each page's window outlined
         over = []
@@ -214,11 +244,17 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
                         f'stroke="{CUT}" stroke-width="2"/>')
             over.append(f'<text x="{rx + 10}" y="{ry + 24}" font-size="20" font-weight="bold" fill="{CUT}">{k + 1}. {title}</text>')
         legend = [("#6a3d9a", "a sheet: its number and title; each is a file of its own")] + (LEGEND if with_detectors else LEGEND[:-1])
-        tall = height + 30 * len(legend) + 10
+        over += rings(lambda x, y: True, 1.6)
+        asks = [f"{n}. {t}" for n, _, t in flags]
+        tall = height + 30 * (len(legend) + len(asks) + (2 if asks else 0)) + 10
         for n, (colour, text) in enumerate(legend):                         # the one copy of the legend, for every sheet
             ly = height + 10 + 30 * n
             over.append(f'<rect x="{M}" y="{ly - 16}" width="18" height="18" fill="{colour}"/>')
             over.append(f'<text x="{M + 28}" y="{ly}" font-size="20" fill="#333333">{text}</text>')
+        for n, text in enumerate(([f"Questions and gaps, {len(asks)}:"] if asks else []) + asks):
+            ly = height + 10 + 30 * (len(legend) + 1 + n)
+            over.append(f'<text x="{M}" y="{ly}" font-size="20" fill="{FLAG if n == 0 else "#333333"}"'
+                        f'{" font-weight=\"bold\"" if n == 0 else ""}>{text}</text>')
         o2 = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {tall}" width="1200" '
               f'height="{round(1200 * tall / width)}" font-family="Helvetica,Arial,sans-serif">',
               f'<rect width="{width}" height="{tall}" fill="#ffffff"/>'] + track + over + ["</svg>"]
@@ -233,4 +269,5 @@ def main(cats, jmri, out, with_detectors=False, pages=None):
 
 if __name__ == "__main__":
     main(*sys.argv[1:4], with_detectors="--detectors" in sys.argv,
-         pages=sys.argv[sys.argv.index("--pages") + 1] if "--pages" in sys.argv else None)
+         pages=sys.argv[sys.argv.index("--pages") + 1] if "--pages" in sys.argv else None,
+         findings=sys.argv[sys.argv.index("--findings") + 1] if "--findings" in sys.argv else None)

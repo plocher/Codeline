@@ -835,3 +835,16 @@ picture, listed in `seth-cats-41-pages.txt`.
 
 One cut is not on open track: sheets 7 and 8 meet at the joint where `M005.AB` and
 `M009.AB` stand back to back, because those two control points share that joint.
+
+### 11.4 Questions and gaps, shown on the plan (2026-12-05)
+
+The owner's idea: the importer is in effect linting Seth's layout, and the plan is the
+place to show what it finds. `seth-cats-41-findings.txt` lists each question or gap with
+the tile it is at. Each gets a numbered orange ring on the overview and on its sheet, and
+its text is printed below. There are 11 now: two questions (the main at the wye, the
+second `F043.A`) and nine things Seth may wish to regularize (a station spelt two ways, a
+stale block name, a panel-only signal, signal names with no head letter, one block name on
+two blocks, a typo, a slash in a name, the `BK-` names, three single-route switch points).
+
+The list is kept by hand. The importer's own "Invented or not stated" notes are the
+natural source for it, and making the importer write this file is not done.

@@ -1,0 +1,13 @@
+# Questions and gaps for Seth, shown on the plan: x y [, x y ...] | text (grid tiles).
+# Read by cats_plan_svg.py --findings. Each gets a numbered ring on the overview and on its sheet.
+20 5 | Which track is the main at the wye: the normal route of F043 (left, to F044) or its reverse route (right, to NI020)?
+20 6 | Two signals are named F043.A. This one has two heads (SH.F043.AB_0 and _1). Should it be F043.AB?
+16 2 | The station is spelled Altmont here and Altamont elsewhere.
+41 2 | The CATS block is OS-NI023. JMRI already calls the switch NI010 and the detector OS.NI010.
+11 2 | SG.STAGE.ENTRY has a panel icon and no physical signal. Is that intended?
+9 3 | The four Stage-Exit signals have no head letter in their names; the others end in .A, .B or .AB.
+20 7, 29 8 | The CATS block name OS-E-Hearst is on two separate blocks. JMRI calls their detectors OD.Pleasanton and OS.F039.
+8 16 | The CATS block is OD-Nummi-Sidint (a typo). Its JMRI name OD-Nummi-Siding has hyphens where the others have dots.
+29 16 | The JMRI name OD.Milpitas.A/D holds a slash, which a Codeline name may not; it is imported as OD.Milpitas.A-D.
+38 17, 45 18 | BK-North-San-Jose and BK-Diridon: BK has no meaning. They could be renamed to match JMRI (OD.North.San.Jose, IS.Diridon.front).
+9 15, 13 15, 33 15 | Switch points with a single route: not a switch. Left over, or a placeholder?
