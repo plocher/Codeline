@@ -95,12 +95,14 @@
 // meanwhile: the situation is already known to be abnormal. When the
 // hardware answers, the state is reported again and judged by the standing
 // rule for a motor with no command out.
-// This relies on the board: between power-on and the first output write the
-// machine must not be driven (docs/BuildingAppliances.md). Where a board
-// lets a one-output machine run toward NORMAL meanwhile, it is driven back.
+// What a machine does between power-on and the first output write is the
+// board's, and it is not known here. Nothing relies on it: the feedback says
+// where the points are, and points that are not at the remembered end are
+// driven back by the standing rule. (Good practice for the board is in
+// docs/BuildingAppliances.md.)
 //   - The driver is told that end (resume()), and nothing is commanded. A
-//     driver with one held output sets it for that end, because "not
-//     asserted" is a drive to NORMAL there. No other driver drives anything:
+//     driver with one held output writes it for that end, because such an
+//     output always calls for one end or the other. No other driver drives anything:
 //     the points did not move while the power was off.
 //   - With no feedback and no memory (new from the factory) nothing is driven
 //     and the state is UNKNOWN.

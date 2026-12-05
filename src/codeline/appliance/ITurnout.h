@@ -59,9 +59,8 @@ struct ITurnoutDriver : IDriver {
   // pulsed burns out when it is held.
   virtual void setDrive(MotorControl /*mode*/, PulseLength /*pulse*/) {}
   // At restart, after setDrive(): the points are at `end` and must stay
-  // there. Not a command: nothing is to move. A driver for which doing nothing
-  // would be a drive (one held output: "not asserted" is the NORMAL drive)
-  // sets its output for `end`; a driver that keeps its own idea of where the
+  // there. Not a command: nothing is to move. A driver whose output always
+  // calls for one end or the other (one held output) writes it for `end`; a driver that keeps its own idea of where the
   // points are takes `end` as that idea. Not called when no end is known.
   virtual void resume(TurnoutCommand /*end*/) {}
 

@@ -3,29 +3,34 @@
 // remote node that does any of these (including a node that runs a servo
 // behind the bit). Implements the ITurnoutDriver port.
 //
-// What the bits are on is not this driver's business: it is handed bit
-// handles (codeline/io/Points.h). The same code runs on an I/O expander pin
-// and on a C/MRI bit, and the electrical sense is already applied in the
-// handle.
+// The driver's interface is NORMAL and REVERSE. What it writes are output
+// states, ON and OFF, of the outputs it was handed, and ONE function decides
+// them: outputsFor(). ON and OFF are this driver's words, not levels: what
+// level, bit value or polarity an ON output is on a given board is decided
+// below, by each link between here and the motor that is provisioned to
+// invert (the bit handle's sense, an I/O chip driver that inverts its
+// outputs, a machine driver board, how the builder connected the motor).
+// This driver knows none of them and assumes nothing about them. It also
+// does not know what an output does before it is first written: that is the
+// hardware's, and it differs from board to board.
 //
-// Outputs (how NORMAL and REVERSE become bits):
+// Outputs (how NORMAL and REVERSE become output states, in outputsFor()):
 //   none   no motor: a monitored hand-thrown switch. Commands do nothing.
-//   one    `reverse` alone, the M bit: asserted means REVERSE, not asserted
-//          means NORMAL. A held bit cannot be de-energized, and it is not
-//          asserted at power-on, so such a machine starts toward NORMAL until
-//          the core's resume() sets the bit for the remembered end. A machine
-//          that cannot tolerate that gap needs two outputs or a latching relay.
-//   two    `reverse` and `normal`, one per direction (an H-bridge, two coils).
+//   one    `reverse` alone, the M output. Held (CONSTANT): ON calls for
+//          REVERSE and OFF calls for NORMAL; the output always calls for one
+//          end and has no third state. Pulsed: see PULSED.
+//   two    `reverse` and `normal`, one per direction (an H-bridge, two coils):
+//          the output of the commanded end is ON, the other OFF; both OFF
+//          drives nothing.
 //
 // Drive (turnout.motor_control, set by the core through setDrive()):
-//   UNSET     the factory setting: every output is de-asserted and no command
-//             drives anything. Held drive burns out a coil that must be
-//             pulsed, so it exists only where someone wrote CONSTANT, and a
-//             mode this wiring cannot do is treated as UNSET, never replaced
-//             by another mode.
-//   CONSTANT  the output stays asserted until the next command.
-//   PULSED    the output is asserted for the pulse length (turnout.pulse:
-//             SHORT 50 ms, NORMAL 150 ms, LONG 300 ms) and then released.
+//   UNSET     the factory setting: no command drives anything. Held drive
+//             burns out a coil that must be pulsed, so it exists only where
+//             someone wrote CONSTANT, and a mode this wiring cannot do is
+//             treated as UNSET, never replaced by another mode.
+//   CONSTANT  the output stays as commanded until the next command.
+//   PULSED    the output is ON for the pulse length (turnout.pulse:
+//             SHORT 50 ms, NORMAL 150 ms, LONG 300 ms) and then OFF.
 //             With two outputs, the output of the commanded end is pulsed.
 //             With one output, each pulse changes the position (a latching
 //             or impulse relay), so the driver must know where the points
@@ -47,10 +52,10 @@
 namespace codeline {
 
 struct BitTurnoutPins {
-  io::IBitOut* reverse = nullptr;  // asserted: drive to REVERSE. Alone, it is the M bit.
-  io::IBitOut* normal = nullptr;   // asserted: drive to NORMAL (two-output machines only)
-  io::IBitIn* n = nullptr;         // asserted: the points are at NORMAL
-  io::IBitIn* r = nullptr;         // asserted: the points are at REVERSE
+  io::IBitOut* reverse = nullptr;  // the output for REVERSE. Alone, it is the M output (outputsFor()).
+  io::IBitOut* normal = nullptr;   // the output for NORMAL (two-output machines only)
+  io::IBitIn* n = nullptr;         // reads true: the points are at NORMAL
+  io::IBitIn* r = nullptr;         // reads true: the points are at REVERSE
   io::IBitOut* beacon = nullptr;   // the identify lamp, if there is one
 };
 
@@ -75,22 +80,19 @@ public:
       release();
       return;
     }
-    const bool to_reverse = dir == TurnoutCommand::Reverse;
     if (mode_ == MotorControl::Constant) {
-      pins_.reverse->write(to_reverse);
-      if (pins_.normal) pins_.normal->write(!to_reverse);
+      put(outputsFor(dir));
       return;
     }
     if (outputs() == 2) {
-      pins_.reverse->write(to_reverse);
-      pins_.normal->write(!to_reverse);
+      put(outputsFor(dir));
       startPulse();
       return;
     }
     // One output, pulsed: a pulse changes the position, so pulse only if the
     // points are not already where the command wants them.
     if (believedAt() != dir) {
-      pins_.reverse->write(true);
+      put(kPulse);
       startPulse();
     }
     believed_ = dir;
@@ -121,7 +123,7 @@ public:
     if (outputs() == 0) return;
     if (mode == MotorControl::Pulsed && !info().pulse) mode = MotorControl::Unset;  // cannot: drive nothing
     if (mode != mode_) {
-      // Nothing stays asserted across a change of mode. The next command sets the outputs.
+      // Nothing keeps driving across a change of mode. The next command sets the outputs.
       quiet();
       believed_ = TurnoutCommand::Unchanged;
     }
@@ -129,13 +131,14 @@ public:
     pulse_ms_ = pulseMs(pulse);
   }
 
-  // The points are at `end` after a restart. One held output is set for it:
-  // left not asserted it would drive to NORMAL. One pulsed output remembers it,
-  // so the next command knows whether to pulse. Two outputs do nothing: with
-  // both released the points stay where they are.
+  // The points are at `end` after a restart. One held output always calls
+  // for one end, so it is written for `end`: whatever it called for before
+  // this write is not known here. One pulsed output remembers `end`, so the
+  // next command knows whether to pulse. Two outputs are not written: with
+  // neither driven the points stay where they are.
   void resume(TurnoutCommand end) override {
     if (outputs() != 1 || end == TurnoutCommand::Unchanged) return;
-    if (mode_ == MotorControl::Constant) pins_.reverse->write(end == TurnoutCommand::Reverse);
+    if (mode_ == MotorControl::Constant) put(outputsFor(end));
     if (mode_ == MotorControl::Pulsed) believed_ = end;
   }
 
@@ -182,23 +185,45 @@ private:
 
   int outputs() const { return pins_.reverse == nullptr ? 0 : pins_.normal == nullptr ? 1 : 2; }
 
-  // Stop asserting. A single held output stays as it is: a bit is NORMAL or
-  // REVERSE and has no third state.
-  void release() {
-    pulsing_ = false;
-    if (outputs() == 2) {
-      pins_.reverse->write(false);
-      pins_.normal->write(false);
-    } else if (outputs() == 1 && mode_ == MotorControl::Pulsed) {
-      pins_.reverse->write(false);
-    }
+  // The state of each output: ON or OFF, this driver's words (see the head of this file).
+  struct Outputs {
+    bool reverse = false;
+    bool normal = false;
+  };
+  static constexpr Outputs kNoDrive{false, false};  // every output OFF: two outputs, or one pulsed, then drive nothing
+  static constexpr Outputs kPulse{true, false};     // one pulsed output: the pulse that changes the position
+
+  // THE mapping: what the outputs are for a command to an end. Nothing else
+  // in this driver turns NORMAL or REVERSE into an output state.
+  //   one output (held): ON calls for REVERSE, OFF for NORMAL.
+  //   two outputs:       the commanded end's output ON, the other OFF.
+  Outputs outputsFor(TurnoutCommand end) const {
+    const bool reverse = end == TurnoutCommand::Reverse;
+    return outputs() == 2 ? Outputs{reverse, !reverse} : Outputs{reverse, false};
   }
 
-  // De-assert every output, also a single held one.
+  // The one place an output is written. Each handle applies what is
+  // provisioned below it.
+  void put(Outputs o) {
+    pins_.reverse->write(o.reverse);
+    if (pins_.normal) pins_.normal->write(o.normal);
+  }
+
+  // The drive ends. One held output is not written: it calls for one end or
+  // the other and has no state that drives nothing.
+  void release() {
+    pulsing_ = false;
+    if (outputs() == 2 || mode_ == MotorControl::Pulsed) put(kNoDrive);
+  }
+
+  // The mode changes: every output OFF, also one held output. The driver
+  // cannot know that a held output is not a coil that someone provisioned
+  // CONSTANT by mistake, and OFF is the only state in which such a coil is
+  // not driven. On a machine whose one output is a polarity, OFF calls for
+  // NORMAL; the mode is changed only OFFLINE.
   void quiet() {
     pulsing_ = false;
-    pins_.reverse->write(false);
-    if (pins_.normal) pins_.normal->write(false);
+    put(kNoDrive);
   }
 
   void startPulse() {
@@ -206,8 +231,8 @@ private:
     pulse_timer_ = 0;
   }
 
-  // One output, pulsed: where the points are now. A feedback bit that is
-  // asserted settles it. Otherwise the driver's own memory does, and with no
+  // One output, pulsed: where the points are now. A feedback bit that reads
+  // true settles it. Otherwise the driver's own memory does, and with no
   // memory yet, the end that the one silent bit does not watch.
   TurnoutCommand believedAt() const {
     const TurnoutContacts c = readContacts();

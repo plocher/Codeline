@@ -334,7 +334,7 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 **What `feedback_bits` means.** It is a contract about how much the driver supplies and how much the appliance fakes. It says nothing about how true a bit is: a contact on the throwbar, a contact inside the machine and a servo's own ramp are all acceptable sources, and none of them is the points.
 
-- **`NORMAL` is where the points go when the appliance commands `NORMAL`.** The feedback bits are relative to that. Electrical polarity is applied below the driver port, on each bit; there is no invert attribute.
+- **`NORMAL` is where the points go when the appliance commands `NORMAL`.** The feedback bits are relative to that. What level, bit value or polarity carries `NORMAL` or `REVERSE` is decided below the driver port, by the driver and by whatever between it and the motor is provisioned to invert; the cluster has no invert attribute and states no level.
 - **With one bit**, the driver states which end its bit watches (`feedback_supplied` = `NORMAL` or `REVERSE`), and the appliance fakes the other end. If the driver supplies both, the Normal bit is used.
 - **A setting that asks for more bits than the driver supplies** raises `FAULT CONFIG_ERROR` at restart, and `state().alignment` is `UNKNOWN` until the setting is corrected.
 - **With `0` bits**, the state at power-on is the remembered end (`turnout.last_commanded`), and `UNKNOWN` on a turnout that was never commanded.
@@ -359,9 +359,9 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 - `turnout.motor_control` is `UNSET` from the factory. A turnout whose driver needs a mode, and has `UNSET`, drives nothing, drops its commands and raises `FAULT CONFIG_ERROR` at restart.
 - A mode the driver cannot do is treated the same way. One output with no feedback bit cannot be `PULSED`: each pulse changes the position, so the driver must know where the points are. No mode is ever substituted for another.
-- The mode is changed only in `OFFLINE`. A change writes "not asserted" to every output at once.
-- "Not asserted" is a level, not a disconnected pin: for an asserted-low bit it is a high pin, or a 1 in a C/MRI output byte. With two outputs, and with one pulsed output, that is no drive. With one held output it is the NORMAL drive: such a machine stays powered and goes to NORMAL. So `UNSET` guarantees that no output is held asserted, which is what protects a coil; it does not guarantee an unpowered motor.
-- Before the driver runs, a pin is at whatever level the hardware powers up with, and a write to a node that does not answer is lost.
+- The mode is changed only in `OFFLINE`. A change puts every output of the driver in its off state at once.
+- "Off" is the driver's own word for an output it is not driving, not a level and not a disconnected pin. With two outputs, and with one pulsed output, off drives nothing. One held output has no state that drives nothing: it calls for one end or the other, so such a machine stays powered. So `UNSET` guarantees that no output is held on, which is what protects a coil; it does not guarantee an unpowered motor.
+- What an output does before the driver first writes it is the hardware's and is not known to the appliance; a write to a node that does not answer is lost.
 - `state().alignment` still follows the feedback while the mode is wrong.
 - A driver for which the question has no meaning has no `turnout.motor_control`: a simulated machine, and a servo, whose own choice is [`position.idle_power`](#clusterposition).
 
@@ -383,7 +383,7 @@ In every case the appliance reports what the feedback shows. The vital logic of 
 
 **Restart: a turnout starts where it was left.** A switch left at REVERSE comes back at REVERSE. The appliance keeps the end it was last sent to in `turnout.last_commanded`, through power-off. It is saved when the command is given.
 
-- **The remembered end decides the outputs**, with or without feedback. The driver is told that end and nothing is commanded. A driver with one held output sets it for that end, because on such a machine "not asserted" is the NORMAL drive. No other driver drives anything: the points did not move while the power was off.
+- **The remembered end decides the outputs**, with or without feedback. The driver is told that end and nothing is commanded. A driver with one held output writes it for that end, because such an output always calls for one end or the other. No other driver drives anything: the points did not move while the power was off.
 - **The feedback is reported as it reads.** If it does not show the remembered end, that is the "motor, no command out" case above, as at any other time: `FEEDBACK_UNCOMMANDED` after `watchdog_ms`, unless the points are back by then.
 - **Where the feedback proves nothing**, the remembered end stands in for the faked bits: both with `0` bits, the faked end with `1` bit.
 - **A turnout that was never commanded** remembers nothing. Nothing is driven, and with no feedback the state is `UNKNOWN`.
@@ -414,7 +414,7 @@ For a turnout, in every cell:
 
 A layer below must report silence only when it has given up, not while it is still trying for the first time. Otherwise a node that starts a moment after its host would raise `CONFIG_ERROR` at every power-on.
 
-**What this assumes of the board.** Between power-on and the appliance's first output write, the machine is not driven. That is the board designer's part: see [Building Appliances](../BuildingAppliances.md). Where a board lets a one-output held machine run toward NORMAL in that time, the appliance drives it back to the remembered end. With remote I/O the same holds for the node, and the host must send no output frame before the appliances have written their outputs.
+**What this does not assume of the board.** What a machine does between power-on and the appliance's first output write is not known to the appliance, and nothing here relies on it. The point feedback exists for that uncertainty: points found away from the remembered end are driven back to it. Keeping the last commanded end in NV and not driving a machine before the first write are good practice for the driver writer and the board designer ([Building Appliances](../BuildingAppliances.md)), not requirements on hardware.
 
 The field unit has the matching rule: at restart it reads each switch before it commands anything, adopts the position the appliance reports, and sends nothing. A train on the switch's circuit locks it there, and a control from the office that would move it is refused by the field unit's vital logic, not by the appliance.
 
