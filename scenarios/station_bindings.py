@@ -4,11 +4,14 @@
 tools/station_file.py reads relations.bindings of the field devices and layout.processors:
 
 1. Every station that derives declares, for each of its switches with a machine device, a
-   turnout on driver `bit` with the device's M, N and R pins, whoever asks for its points (the
-   field unit drives every machine); and a `chip` record for every chip of the processors it names.
+   turnout with the device's M, N and R pins, each with the level at which the file says it is
+   asserted, whoever asks for its points (the field unit drives every machine); and a `chip`
+   record for every chip of the processors it names, a PCA9685 with the flavor its Kind states.
 2. A project file whose bindings are wrong on paper writes no station file, and says why:
    a pin bound twice, a chip its processor does not have, a pin its IC does not have, a binding
-   that is not processor/chip/pin, a commanded switch whose motor pin gives no bits.
+   that is not processor/chip/pin, a pin that goes the wrong way or states no sense, a servo on a
+   board that is not a servo driver.
+3. A project file of another schema version is refused by name, with no traceback.
 
 Run from the repository root: uv run python scenarios/station_bindings.py
 """
@@ -57,7 +60,11 @@ def says(problems: list[str], text: str) -> bool:
 
 
 # 1. what is declared
-for station in ("Corporal", "Sargent", "Luchessa", "Christopher"):
+def pin(m: dict, ix: str, name: str, key: str) -> dict:
+    return machine(m, ix, name)["relations"]["bindings"][key]
+
+
+for station in ("Corporal", "Sargent", "Luchessa", "Christopher", "Gilroy", "GCaltrain"):
     lines, problems = station_file.build(PROJECT, station)
     check(not problems, f"{station}: the bindings have no problem on paper")
     switches = [l.split()[1] for l in lines if l.startswith(("switch ", "follower "))]
@@ -71,31 +78,43 @@ for station in ("Corporal", "Sargent", "Luchessa", "Christopher"):
             good &= name not in decls                     # no machine device: no record
             continue
         pins = dict(p.split(":", 1) for p in decls[name].split("pins=")[1].split()[0].split(","))
-        want = {k: bound[k] for k in ("M", "N", "R") if k in bound}
-        ic = MODEL["layout"]["processors"][want["M"].split("/")[0]]["drivers"][want["M"].split("/")[1]]["given"]["IC"] \
-            if "M" in want else None
+        want = {k: f"{bound[k]['route']}:{bound[k]['sense']}" for k in ("M", "N", "R") if k in bound}
+        m = bound["M"]["route"].split("/") if "M" in bound else None
+        ic = MODEL["layout"]["processors"][m[0]]["drivers"][m[1]]["given"]["IC"] if m else None
         good &= pins == want and f"driver={'servo' if ic == 'PCA9685' else 'bit'}" in decls[name]
         good &= ("turnout.motor_control:CONSTANT" in decls[name]) == ("M" in pins)
-        good &= all(ref.rsplit("/", 1)[0] in chips for ref in pins.values())
+        good &= all(ref.rsplit(":", 1)[0].rsplit("/", 1)[0] in chips for ref in pins.values())
     check(good and bool(decls), f"{station}: every switch with a machine device is declared from its bindings")
 
+sargent, _ = station_file.build(PROJECT, "Sargent")
+check("chip Sargent 0x27 PCA9685 servo" in sargent and "chip Sargent 0x26 PCA9685 led" in sargent,
+      "Sargent: each PCA9685 board has the flavor its Kind states (SERVO, PWM)")
+check(any(l.startswith("appliance turnout Sargent:1 driver=servo pins=M:Sargent/0x27/A1:") and "position.speed:5000" in l
+          for l in sargent), "Sargent: switch 1, whose motor is a channel of the servo board, is declared on the servo driver")
+
 # 2. what is refused on paper
-check(says(problems_of(lambda m: machine(m, "Corporal", "829")["relations"]["bindings"].update(
-    N=machine(m, "Corporal", "827")["relations"]["bindings"]["N"])), "is already bound to"),
-      "a pin bound twice is a problem")
-check(says(problems_of(lambda m: machine(m, "Corporal", "829")["relations"]["bindings"].update(M="Corporal/0x2F/A1")),
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "N").update(route=pin(m, "Corporal", "827", "N")["route"])),
+           "is already bound to"), "a pin bound twice is a problem")
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(route="Corporal/0x2F/A1")),
            "processor Corporal has no chip 0x2F"), "a chip its processor does not have is a problem")
-check(says(problems_of(lambda m: machine(m, "Corporal", "829")["relations"]["bindings"].update(M="Nowhere/0x20/A1")),
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(route="Nowhere/0x20/A1")),
            "layout.processors has no Nowhere"), "a processor the layout does not have is a problem")
-check(says(problems_of(lambda m: machine(m, "Corporal", "829")["relations"]["bindings"].update(M="Corporal/0x21/A9")),
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(route="Corporal/0x21/A9")),
            "a MCP23017 has no pin A9"), "a pin its IC does not have is a problem")
-check(says(problems_of(lambda m: machine(m, "Corporal", "829")["relations"]["bindings"].update(M="0x21/B5")),
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(route="0x21/B5")),
            "is not processor/chip/pin"), "a binding that is not processor/chip/pin is a problem")
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(direction="input")),
+           "a turnout's M is an output"), "a motor pin the file calls an input is a problem")
+check(says(problems_of(lambda m: pin(m, "Corporal", "829", "N").pop("sense")),
+           "states sense None"), "a pin that states no sense is a problem: the asserted level is not assumed")
 
 
-def servo_motor(m: dict) -> None:
-    m["layout"]["processors"]["Corporal"]["drivers"]["0x50"] = {"given": {"IC": "PCA9685"}}
-    machine(m, "Corporal", "829")["relations"]["bindings"]["M"] = "Corporal/0x50/A1"
+def board(kind) -> callable:
+    """Corporal's 829 with its motor on a new PCA9685 at 0x50 of the given Kind (None: it states none)."""
+    def change(m: dict) -> None:
+        m["layout"]["processors"]["Corporal"]["drivers"]["0x50"] = {"given": {"IC": "PCA9685", **({"Kind": kind} if kind else {})}}
+        pin(m, "Corporal", "829", "M")["route"] = "Corporal/0x50/A1"
+    return change
 
 
 def lines_of(change) -> list[str]:
@@ -108,22 +127,19 @@ def lines_of(change) -> list[str]:
     return [] if problems else lines
 
 
-servo = lines_of(servo_motor)
-check(any(l.startswith("appliance turnout Corporal:829 driver=servo pins=M:Corporal/0x50/A1,") and
-          "position.speed:5000" in l for l in servo) and "chip Corporal 0x50 PCA9685 servo" in servo,
-      "a switch whose motor is a channel of a servo board is declared on the servo driver, with its board")
+servo = lines_of(board("SERVO"))
+check(any(l.startswith("appliance turnout Corporal:829 driver=servo pins=M:Corporal/0x50/A1:") for l in servo)
+      and "chip Corporal 0x50 PCA9685 servo" in servo,
+      "a switch whose motor is a channel of a board of Kind SERVO is declared on the servo driver, with its board")
+check(bool(lines_of(board("servo"))), "the board's Kind is read whatever its case")
+check(says(problems_of(board("PWM")), "a PCA9685 drives servos or LEDs, not both"),
+      "a servo on a board of Kind PWM is a problem: a board is of one flavor")
+check(says(problems_of(board(None)), "states no Kind this tool knows"),
+      "a PCA9685 that states no Kind is a problem: the flavor is not guessed from what is bound")
 
-
-
-def servo_and_lamp(m: dict) -> None:
-    servo_motor(m)
-    lamp = next(d for d in m["interlockings"]["Corporal"]["devices"] if d.get("given", {}).get("Appliance") == "lamp")
-    key = next(iter(lamp["relations"]["bindings"]))
-    lamp["relations"]["bindings"][key] = "Corporal/0x50/A2"
-
-
-check(says(problems_of(servo_and_lamp), "a PCA9685 drives servos or LEDs, not both"),
-      "a PCA9685 with a servo and an LED bound is a problem: a board is of one flavor")
+# 3. another schema version
+check(says(problems_of(lambda m: m.update(schema="layout-model/v3.4.0")), "is layout-model/v3.4.0; this tool reads layout-model/v3.6.0"),
+      "a project file of another schema version is refused by name")
 
 print("PASSED" if not failures else f"FAILED ({failures})")
 sys.exit(1 if failures else 0)

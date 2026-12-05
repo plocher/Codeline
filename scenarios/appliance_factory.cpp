@@ -3,7 +3,7 @@
 //
 //   829    commanded: driver bit, pins M, N and R on the MCP23017 at 0x21
 //   827    worked by its crew: driver bit, pins N and R only (no motor)
-//   827D   nothing bound in the project file: simulated whole
+//   827D   the derail that follows 827: driver bit, its own pins M, N and R
 //
 // What is checked: the declarations the station file carries; that a declared
 // turnout really runs on the bit driver and the pins named; and every
@@ -88,16 +88,18 @@ SCENARIO("the station file declares each bound turnout's driver, pins and provis
   CHECK(p.spec.chips.size() == 3);
   const station::ApplianceSpec* a = p.spec.appliance("turnout", "Corporal:829");
   CHECK(a != nullptr && a->driver == "bit" && a->pins.size() == 3);
-  CHECK(a != nullptr && a->pins[0].first == "M" && a->pins[0].second == kM);
+  CHECK(a != nullptr && a->pins[0].key == "M" && a->pins[0].ref == kM);
   CHECK(a != nullptr && a->nv.size() == 2);  // feedback_bits 2, motor_control CONSTANT
   // A switch its crew works has its motor pin like any other: the field unit drives it.
   const station::ApplianceSpec* crew = p.spec.appliance("turnout", "Corporal:827");
-  CHECK(crew != nullptr && crew->pins.size() == 3 && crew->pins[0].first == "M" && crew->nv.size() == 2);
+  CHECK(crew != nullptr && crew->pins.size() == 3 && crew->pins[0].key == "M" && crew->nv.size() == 2);
   CHECK(p.spec.switch_levers.size() == 2 && p.spec.switch_levers[0].sw == "827" &&
         p.spec.switch_levers[0].id == "Corporal:lever:827");
   // Switch 1 is in the plant though no signal protects a route over it: uncontrolled, with its machine and its lever.
   CHECK(p.spec.switch_levers[1].sw == "1" && p.spec.appliance("turnout", "Corporal:1") != nullptr);
-  CHECK(p.spec.appliance("turnout", "Corporal:827D") == nullptr);                  // nothing bound: simulated
+  const station::ApplianceSpec* derail = p.spec.appliance("turnout", "Corporal:827D");  // a follower has its own machine
+  CHECK(derail != nullptr && derail->driver == "bit" && derail->pins.size() == 3);
+  CHECK(a != nullptr && a->pins[0].sense == io::Sense::AssertedHigh && a->pins[1].sense == io::Sense::AssertedLow);
   CHECK(p.start());
 }
 
@@ -186,7 +188,7 @@ const char* kServo = "Corporal/0x50/A1";
 void onServo(Corporal& p) {
   p.spec.chips.push_back({"Corporal", "0x50", "PCA9685", "servo"});
   p.decl("Corporal:829").driver = "servo";
-  p.decl("Corporal:829").pins[0].second = kServo;
+  p.decl("Corporal:829").pins[0].ref = kServo;
   p.config.time_locking_ms = 3000;
 }
 uint16_t shaft(Corporal& p) {
@@ -264,14 +266,14 @@ SCENARIO("refused: a driver name that is not known for the kind of appliance") {
 
 SCENARIO("refused: a pin on a chip that is not declared, a pin the chip does not have, a chip that gives no bits") {
   Corporal p;
-  p.decl("Corporal:829").pins[0].second = "Corporal/0x29/B5";
+  p.decl("Corporal:829").pins[0].ref = "Corporal/0x29/B5";
   CHECK(p.refused("is on a chip that is not declared"));
   Corporal q;
-  q.decl("Corporal:829").pins[0].second = "Corporal/0x21/B9";
+  q.decl("Corporal:829").pins[0].ref = "Corporal/0x21/B9";
   CHECK(q.refused("a MCP23017 has no pin B9"));
   Corporal r;
   r.spec.chips.push_back({"Corporal", "0x50", "PCA9685", ""});
-  r.decl("Corporal:829").pins[0].second = "Corporal/0x50/A1";
+  r.decl("Corporal:829").pins[0].ref = "Corporal/0x50/A1";
   CHECK(r.refused("is on a PCA9685, which gives no bits"));
   Corporal s;
   s.spec.chips.push_back({"Corporal", "0x60", "TLC5947", ""});
@@ -283,10 +285,10 @@ SCENARIO("refused: a pin on a chip that is not declared, a pin the chip does not
 
 SCENARIO("refused: a pin claimed twice, by another appliance or by the same one") {
   Corporal p;
-  p.decl("Corporal:827").pins[1].second = "Corporal/0x21/B6";  // 829's N
+  p.decl("Corporal:827").pins[1].ref = "Corporal/0x21/B6";  // 829's N
   CHECK(p.refused("Corporal/0x21/B6 is already claimed by turnout Corporal:827 N"));
   Corporal q;
-  q.decl("Corporal:829").pins[2].second = q.decl("Corporal:829").pins[1].second;  // R on N's pin
+  q.decl("Corporal:829").pins[2].ref = q.decl("Corporal:829").pins[1].ref;  // R on N's pin
   CHECK(q.refused("is already claimed by turnout Corporal:829 N"));
 }
 

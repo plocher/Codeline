@@ -19,6 +19,7 @@
 #include "codeline/engine/Office.h"
 #include "codeline/engine/Types.h"
 #include "codeline/generated/Enums.h"
+#include "codeline/io/Points.h"
 
 namespace codeline::station {
 
@@ -113,12 +114,23 @@ struct ChipSpec {
   std::string flavor;
 };
 
+// One pin a driver is handed: "KEY:processor/chip/pin:low" or ":high", the
+// level at which the wire is asserted, as the layout file states it. With no
+// level it is asserted low, the norm on these layouts.
+struct PinSpec {
+  std::string key, ref;
+  io::Sense sense = io::Sense::AssertedLow;
+  PinSpec() = default;
+  PinSpec(std::string k, std::string r, io::Sense s = io::Sense::AssertedLow)
+      : key(std::move(k)), ref(std::move(r)), sense(s) {}
+};
+
 // What stands below one appliance: the name of its driver and the pins it is
-// handed, each "KEY:processor/chip/pin". An appliance with no such record has
-// the simulated driver of its kind. `nv` is what a maintainer has provisioned.
+// handed. An appliance with no such record has the simulated driver of its
+// kind. `nv` is what a maintainer has provisioned.
 struct ApplianceSpec {
   std::string role, id, driver;
-  std::vector<std::pair<std::string, std::string>> pins;
+  std::vector<PinSpec> pins;
   std::vector<NvSetting> nv;
 };
 
@@ -256,11 +268,21 @@ inline bool parseNv(const std::string& s, std::vector<NvSetting>& out) {
   return true;
 }
 
-inline bool parsePins(const std::string& s, std::vector<std::pair<std::string, std::string>>& out) {
+inline bool parsePins(const std::string& s, std::vector<PinSpec>& out) {
   for (const std::string& item : list(s)) {
     const size_t colon = item.find(':');
     if (colon == std::string::npos || colon == 0 || colon + 1 == item.size()) return false;
-    out.emplace_back(item.substr(0, colon), item.substr(colon + 1));
+    std::string ref = item.substr(colon + 1);
+    io::Sense sense = io::Sense::AssertedLow;
+    const size_t level = ref.find(':');
+    if (level != std::string::npos) {
+      const std::string word = ref.substr(level + 1);
+      if (word != "low" && word != "high") return false;
+      if (word == "high") sense = io::Sense::AssertedHigh;
+      ref.resize(level);
+      if (ref.empty()) return false;
+    }
+    out.emplace_back(item.substr(0, colon), ref, sense);
   }
   return true;
 }

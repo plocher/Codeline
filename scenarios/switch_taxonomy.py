@@ -52,15 +52,15 @@ def says(problems: list[str], text: str) -> bool:
 
 
 today, problems = build({}, drop_style=False)
-check(not problems and today.startswith("switch 829 controlled power "),
-      "829 as drawn (Style 'powered') is controlled and power, by the stopgap")
+check(not problems and today.startswith("switch 829 controlled spring "),
+      "829 as drawn (Style 'powered, spring') is controlled and spring, by the stopgap")
 
-line, problems = build({"Authorization": "controlled", "Operation": "power"})
+line, problems = build({"Authorization": "controlled", "Operation": "spring"})
 check(not problems and line == today,
       "829 with the two properties stated and no Style gives the same switch record")
 
-line, problems = build({"Authorization": "controlled", "Operation": "spring"}, drop_style=False)
-check(not problems and line.startswith("switch 829 controlled spring "),
+line, problems = build({"Authorization": "controlled", "Operation": "power"}, drop_style=False)
+check(not problems and line.startswith("switch 829 controlled power "),
       "where both are stated, the two properties win and Style is not read")
 
 line, problems = build({"Authorization": "uncontrolled", "Operation": "power"}, switch="1")

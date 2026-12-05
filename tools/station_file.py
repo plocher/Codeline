@@ -41,9 +41,11 @@ Record grammar (one record per line, fields separated by spaces, `#` starts a co
     call <name>                         a maintainer call with no lamp in the project file
     contact <name> <role> <id>          a field contact shown to the office as a lamp
     lamp <name>                         a chart lamp with no source in the project file: dark
-    chip <processor> <address> <ic> [<flavor>]     an I/O chip of a processor (address: I2C, or a processor pin)
-    appliance <role> <id> driver=<name> pins=<KEY:processor/chip/pin,...|-> nv=<path:value,...|->
-                                        what stands below an appliance: its driver and its pins.
+    chip <processor> <address> <ic> [servo|led]    an I/O chip of a processor (address: I2C, or a processor pin);
+                                        a PCA9685 board with the flavor its given.Kind states
+    appliance <role> <id> driver=<name> pins=<KEY:processor/chip/pin:low|high,...|-> nv=<path:value,...|->
+                                        what stands below an appliance: its driver and its pins, each
+                                        with the level at which its wire is asserted.
                                         An appliance with no such record has its simulated driver.
     route <name> mast=<mast> presents=<i1,...> caps=<i1,...|-> levers=<lever:DIR,...>
           align=<switch:POSITION:releasing circuit,...> clears=<c1,...> approach=<circuit|->
@@ -98,16 +100,24 @@ Plant rules (what this tool derives, and how):
     * a route whose ceiling (that least) is not an indication its mast presents is no route and
       is dropped: the engine would line and lock it, and the mast could never show it.
 - Circuits: the circuits any route or switch uses.
+- The project file is layout-model/v3.6.0; a file of another version is refused by name.
 - Bindings: a switch's machine is the one field device of Appliance `switch` that serves it
   (derived.serves); its relations.bindings give the pins M (the motor output), N and R (the
-  point contacts), each as processor/chip/pin, where the chip is one of layout.processors'
-  drivers. Its OCC pin is the OS circuit's, not the turnout's. The turnout is declared with
+  point contacts). A binding is an object: `route` is processor/chip/pin, where the chip is one
+  of layout.processors' drivers; `direction` must be what the turnout does with the pin (M an
+  output, N and R inputs); `sense` (low, high) is the level at which the wire is asserted and
+  is written with the pin, never assumed. Its OCC pin is the OS circuit's, not the turnout's. The turnout is declared with
   driver `bit`. A switch with no machine device gets no record, so it is simulated whole.
   A `chip` record is written for every chip of every processor a declaration names.
 - Checks on the bindings, over every device of the interlocking (problems; nothing is written):
   a binding that is not processor/chip/pin; a processor or chip layout.processors does not
   have; a pin its IC does not have; a pin bound twice. A motor pin on a servo board (a
   PCA9685 channel) declares the `servo` driver; on a chip that gives bits, the `bit` driver.
+  A PCA9685 states which board it is in given.Kind (SERVO, PWM; case is not compared): a
+  switch motor on a board that is not SERVO, anything else on one that is not PWM, and a
+  board that states neither are problems.
+- Not read yet: the interlocking's `encoders` rows (a mast's heads and the pins that drive
+  them), so every mast is simulated (plocher/Codeline issue 6).
 - Maintainer calls: the maintainer_call functions of the chart. A call is bound to a lamp when a
   house of the interlocking names it (relations.maintainerCall) and exactly one field device of
   Appliance `lamp` serves it (derived.serves); the lamp's id is <interlocking>:<given.Name>
@@ -196,12 +206,12 @@ STOPGAPS = {
         "A servo's ramp is its appliance's setting, and the project file gives none. The factory "
         "value (25 % per second) takes 2 s between the default ends, which is the whole travel "
         "timeout; 50 % per second takes 1 s."),
-    "chip.flavor": (
-        "from the bindings",
-        "A PCA9685 board is of the servo driver flavor or of the LED PWM flavor (same IC, another "
-        "output stage and frequency). The project file states only the IC. Until it states the "
-        "flavor, a board with a switch motor (M) bound is `servo`, one with anything else bound is "
-        "`led`, and one with both is a problem. This is a backup: the check belongs in the model."),
+    "pin.rest": (
+        "not asserted",
+        "The project file states the level at which each pin is asserted (a binding's sense) and "
+        "not what the wire does before anything drives it: a pull-up, a pull-down, or the chip's "
+        "power-on state. The host lets every pin rest not asserted until its owner writes it. A "
+        "motor output asserted high on a wire that rests high would call for REVERSE at power-on."),
     "lever.nv": (
         "lever.inputs:2,lever.outputs:2",
         "The crew's switch lever as a CONTROL: SW1 the lever at NORMAL (NWS), SW2 at REVERSE (RWS), "
@@ -262,12 +272,23 @@ IC_PINS = {"MCP23017": _AB, "MAX7313": _AB, "PCA9685": _AB, "GPIO": {"D"},
            "KnobEncoderRGB": {"BUTTON", "VALUE"}}
 AUTHORIZATIONS = ("controlled", "dual", "locked", "uncontrolled")     # engine/Types.h
 OPERATIONS = ("power", "spring", "automatic", "variable", "manual")
-SERVO_ICS = {"PCA9685"}                       # each channel positions one servo
+SERVO_ICS = {"PCA9685"}                       # each channel positions one servo, on a board built for servos
 BIT_ICS = {"MCP23017", "MAX7313", "GPIO"}     # the others give no plain bits
+# A PCA9685 is built as one of two boards (same IC, another output stage and frequency). The layout file states
+# which in the chip's given.Kind; the station file's word for each.
+FLAVORS = {"SERVO": "servo", "PWM": "led"}
+# What a turnout's driver does with each pin, which the binding's direction must agree with.
+TURNOUT_PINS = {"M": "output", "N": "input", "R": "input"}
+SENSES = ("low", "high")
 
 
-class Problem(Exception):
-    pass
+SCHEMA = "layout-model/v3.6.0"                # the one layout file version this tool reads
+
+
+def route(binding) -> str:
+    """The processor/chip/pin a binding names: its `route`. A binding is an object (route, pinNumber,
+    direction, sense; a pixel has chainAddress); one that is not is reported as it stands."""
+    return binding.get("route", "") if isinstance(binding, dict) else str(binding)
 
 
 def _split(qualified: str) -> tuple[str, str]:
@@ -297,7 +318,6 @@ class Station:
         self.problems: list[str] = []
         self.dropped: list[str] = []
         self.undriven: dict[str, str] = {}
-        self.chip_uses: dict[str, dict[str, str]] = {}   # a PCA9685: flavor -> one device that says so
         self.unused: list[str] = []
 
     # -- what the interlocking has
@@ -312,8 +332,13 @@ class Station:
         return out
 
     def switch_circuit(self, a: dict) -> str | None:
+        """The circuit that detects a train on a switch: its own OS circuit where it states one
+        (derived.osCircuit), else the circuit of the track it lies in (derived.circuits.track), as
+        a derail lies in its switch's OS circuit (827D in 827T1). For a switch of its own that
+        states none, the engine treats that covering circuit as an OS circuit; that it should
+        lock the office's demand and not the crew's lever is not built (plocher/Codeline issue 7)."""
         d = a.get("derived", {})
-        return _local(self.ix_name, d.get("osCircuit") or d.get("track"))
+        return _local(self.ix_name, d.get("osCircuit") or d.get("circuits", {}).get("track"))
 
     def controlled_masts(self) -> dict[str, dict]:
         return {n: a for n, a in self.apps.items()
@@ -350,12 +375,21 @@ class Station:
 
     # -- bindings
 
-    def chip_ic(self, ref: str) -> str | None:
-        """The IC of the chip a processor/chip/pin binding is on; None if it is not declared."""
+    def chip(self, ref: str) -> dict:
+        """What the chip a processor/chip/pin binding is on states (its given); empty if it is not declared."""
         parts = ref.split("/")
         if len(parts) != 3:
-            return None
-        return self.processors.get(parts[0], {}).get("drivers", {}).get(parts[1], {}).get("given", {}).get("IC")
+            return {}
+        return self.processors.get(parts[0], {}).get("drivers", {}).get(parts[1], {}).get("given", {})
+
+    def chip_ic(self, ref: str) -> str | None:
+        """The IC of the chip a processor/chip/pin binding is on; None if it is not declared."""
+        return self.chip(ref).get("IC")
+
+    def flavor(self, given: dict) -> str | None:
+        """The station file's word for a PCA9685 board's given.Kind (`servo`, `led`); None for a
+        chip that has no flavor or states none this tool knows. Case is not compared."""
+        return FLAVORS.get((given.get("Kind") or "").strip().upper()) if given.get("IC") in SERVO_ICS else None
 
     def check_bindings(self) -> None:
         """What can be seen on paper, over every device of the interlocking."""
@@ -363,8 +397,9 @@ class Station:
         for d in self.ix.get("devices", []):
             g = d.get("given", {})
             what = f"{g.get('Appliance')} device {g.get('Name') or d.get('derived', {}).get('serves') or '?'}"
-            for key, ref in (d.get("relations", {}).get("bindings") or {}).items():
+            for key, binding in (d.get("relations", {}).get("bindings") or {}).items():
                 who = f"{what} {key}"
+                ref = route(binding)
                 parts = ref.split("/")
                 if len(parts) != 3 or not all(parts) or " " in ref or "," in ref:
                     self.problems.append(f"{who}: {ref!r} is not processor/chip/pin")
@@ -385,13 +420,16 @@ class Station:
                     self.problems.append(f"{who}: {ref} is already bound to {claimed[ref]}")
                 claimed.setdefault(ref, who)
                 if ic in SERVO_ICS:
-                    servo = g.get("Appliance") == "switch" and key == "M"
-                    self.chip_uses.setdefault(f"{proc}/{chip}", {})["servo" if servo else "led"] = who
-        # A PCA9685 board is built to drive servos or to drive LEDs, never both.
-        for chip, uses in sorted(self.chip_uses.items()):
-            if len(uses) > 1:
-                self.problems.append(f"chip {chip}: a PCA9685 drives servos or LEDs, not both: {uses['servo']} is a "
-                                     f"servo, and {uses['led']} is not")
+                    # A PCA9685 board is built to drive servos or to drive LEDs, and states which.
+                    flavor = self.flavor(self.chip(ref))
+                    wants = "servo" if g.get("Appliance") == "switch" and key == "M" else "led"
+                    if flavor is None:
+                        self.problems.append(f"{who}: {ref}: the {ic} states no Kind this tool knows "
+                                             f"({self.chip(ref).get('Kind')!r}); it is {' or '.join(FLAVORS)}")
+                    elif flavor != wants:
+                        self.problems.append(f"{who}: {ref}: a PCA9685 drives servos or LEDs, not both: this board is "
+                                             f"Kind {self.chip(ref).get('Kind')}, and {who} is "
+                                             f"{'a servo' if wants == 'servo' else 'not a servo'}")
 
     def taxonomy(self, sw: str) -> tuple[str, str] | None:
         """(authorization, operation) of a switch; None, with the problem written, when the file does
@@ -454,8 +492,21 @@ class Station:
             self.problems.append(f"switch {sw}: {len(devices)} machine devices serve it; need at most one")
             return None
         b = devices[0]["relations"]["bindings"]
-        pins = {k: b[k] for k in ("M", "N", "R") if k in b}
+        pins = {k: route(b[k]) for k in TURNOUT_PINS if k in b}
         if not pins:
+            return None
+        ok = True
+        for k in pins:                                # the file states which way the pin goes and its asserted level
+            direction, sense = b[k].get("direction"), b[k].get("sense")
+            if direction != TURNOUT_PINS[k]:
+                self.problems.append(f"switch {sw}: its pin {k} ({pins[k]}) is {direction or 'of no direction'}; a "
+                                     f"turnout's {k} is an {TURNOUT_PINS[k]}")
+                ok = False
+            if sense not in SENSES:
+                self.problems.append(f"switch {sw}: its pin {k} ({pins[k]}) states sense {sense!r}; it is "
+                                     f"{' or '.join(SENSES)}")
+                ok = False
+        if not ok:
             return None
         # A motor on a servo board is a servo; on a chip that gives bits it is one held output.
         servo = "M" in pins and self.chip_ic(pins["M"]) in SERVO_ICS
@@ -469,7 +520,8 @@ class Station:
         if servo:
             nv.append(stopgap("servo.nv"))
         chips = sorted({ref.rsplit("/", 1)[0] for ref in pins.values()})
-        tail = f"driver={'servo' if servo else 'bit'} pins={','.join(f'{k}:{v}' for k, v in pins.items())} nv={','.join(nv)}"
+        tail = (f"driver={'servo' if servo else 'bit'} "
+                f"pins={','.join(f'{k}:{v}:{b[k]['sense']}' for k, v in pins.items())} nv={','.join(nv)}")
         return tail, chips
 
     # -- the track graph
@@ -758,10 +810,8 @@ class Station:
                     processors.append(chip.split("/")[0])
         for proc in processors:
             for address, chip in sorted(self.processors[proc].get("drivers", {}).items()):
-                # STOPGAP chip.flavor: the flavor of a PCA9685 board, from what is bound to it.
-                uses = self.chip_uses.get(f"{proc}/{address}", {})
-                flavor = f" {next(iter(uses))}" if len(uses) == 1 else ""
-                out.append(f"chip {proc} {address} {chip.get('given', {}).get('IC')}{flavor}")
+                flavor = self.flavor(chip.get("given", {}))
+                out.append(f"chip {proc} {address} {chip.get('given', {}).get('IC')}{' ' + flavor if flavor else ''}")
         out += declarations
         out += levers_of
         lock_fns = sorted({f["appliance"] for f in controls if f["class"] == "lock"})
@@ -816,6 +866,8 @@ class Station:
 def build(project: Path, station: str) -> tuple[list[str], list[str]]:
     raw = project.read_bytes()
     model = codeline_chart.load(project)
+    if model.get("schema") != SCHEMA:
+        return [], [f"{project} is {model.get('schema') or 'of no schema'}; this tool reads {SCHEMA}"]
     result = codeline_chart.derive(model)
     charts = [s for s in result["stations"] if s["station"] == station]
     if len(charts) != 1:

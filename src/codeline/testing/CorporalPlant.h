@@ -49,7 +49,7 @@ struct CorporalPlant {
   engine::TrackCircuit& tc832T = cp.addTrackCircuit("832T", s832T);
   engine::TrackCircuit& tc1T1 = cp.addTrackCircuit("1T1", s1T1);
   engine::Switch& sw829 =
-      cp.addSwitch("829", engine::Authorization::Controlled, engine::Operation::Power, t829, &tc829T1);
+      cp.addSwitch("829", engine::Authorization::Controlled, engine::Operation::Spring, t829, &tc829T1);
   engine::Switch& sw827 = cp.addSwitch("827", engine::Authorization::Locked, engine::Operation::Power, t827, &tc827T1);
   engine::Switch& sw827D = cp.addFollower("827D", sw827, t827D, &tc827T1);
   // Switch 1: no signal protects a route over it, and track reaches it all the

@@ -59,6 +59,9 @@ public:
   struct Pin {
     io::BitBank* bank = nullptr;
     size_t index = 0;
+    io::Sense sense = io::Sense::AssertedLow;  // the level at which the wire is asserted
+    io::WireBit& pin() const { return bank->pin(index, sense); }    // the driver's side
+    io::WireBit& wire() const { return bank->wire(index, sense); }  // the machine's side
   };
 
   struct Servo {
@@ -89,12 +92,16 @@ public:
     return true;
   }
 
-  // Claims "processor/chip/pin" for `who`. A pin can be claimed once.
-  bool claim(const std::string& ref, const std::string& who, Pin& out, std::string& error) {
+  // Claims "processor/chip/pin" for `who`, asserted at the level `sense`. A pin can be claimed once.
+  bool claim(const std::string& ref, const std::string& who, io::Sense sense, Pin& out, std::string& error) {
     Chip* chip = nullptr;
     size_t index = 0;
     if (!claimOn(ref, who, false, chip, index, error)) return false;
-    out = Pin{&chip->bank, index};
+    chip->sense[index] = sense;
+    out = Pin{&chip->bank, index, sense};
+    // STOPGAP pin.rest (tools/station_file.py): until its owner writes it, a pin rests not asserted, whatever
+    // its sense. The in-memory chip rests high, which is asserted for an asserted-high pin.
+    out.wire().write(false);
     return true;
   }
 
@@ -124,7 +131,8 @@ public:
     if (c == nullptr) return false;
     for (size_t i = 0; i < io::BitBank::kPins; ++i) {
       const std::string pin = std::string(1, i < 8 ? 'A' : 'B') + std::to_string(i % 8 + 1);
-      if ((c->bits == 1 ? "D" : pin) == ref.substr(slash + 1) && !c->claimed[i].empty()) return c->bank.wire(i).read();
+      if ((c->bits == 1 ? "D" : pin) == ref.substr(slash + 1) && !c->claimed[i].empty())
+        return c->bank.wire(i, c->sense[i]).read();
     }
     return false;
   }
@@ -144,6 +152,7 @@ private:
     io::BitBank bank;
     SimulatedServoBoard servos;  // a servo board's channels (a chip that gives no bits)
     std::string claimed[io::BitBank::kPins];
+    io::Sense sense[io::BitBank::kPins] = {};  // of each claimed pin (asserted low until claimed otherwise)
   };
   static int indexOf(const Chip& chip, const std::string& pin) {
     if (chip.bits == 1) return pin == "D" ? 0 : -1;
@@ -289,7 +298,7 @@ inline std::unique_ptr<TurnoutBelow> makeTurnoutBelow(const ApplianceSpec* decl,
 
   Hardware::Pin m, n, r;
   Hardware::Servo channel;
-  for (const auto& [key, ref] : decl->pins) {
+  for (const auto& [key, ref, sense] : decl->pins) {
     Hardware::Pin* to = key == "M" ? &m : key == "N" ? &n : key == "R" ? &r : nullptr;
     if (to == nullptr)
       return error = who + ": the " + decl->driver + " driver has no pin " + key + " (it has M, N and R)", nullptr;
@@ -297,7 +306,7 @@ inline std::unique_ptr<TurnoutBelow> makeTurnoutBelow(const ApplianceSpec* decl,
       return error = who + ": pin " + key + " is bound twice", nullptr;
     if (servo && key == "M") {
       if (!hw.claimServo(ref, who + " " + key, channel, error)) return nullptr;
-    } else if (!hw.claim(ref, who + " " + key, *to, error)) {
+    } else if (!hw.claim(ref, who + " " + key, sense, *to, error)) {
       return nullptr;
     }
   }
@@ -310,10 +319,10 @@ inline std::unique_ptr<TurnoutBelow> makeTurnoutBelow(const ApplianceSpec* decl,
                      " feedback pins are bound", nullptr;
     ServoTurnoutPins pins;
     pins.servo = &channel.board->channel(channel.index);
-    if (n.bank) pins.n = &n.bank->pin(n.index);
-    if (r.bank) pins.r = &r.bank->pin(r.index);
-    return std::make_unique<ServoTurnoutBelow>(pins, channel, n.bank ? &n.bank->wire(n.index) : nullptr,
-                                               r.bank ? &r.bank->wire(r.index) : nullptr,
+    if (n.bank) pins.n = &n.pin();
+    if (r.bank) pins.r = &r.pin();
+    return std::make_unique<ServoTurnoutBelow>(pins, channel, n.bank ? &n.wire() : nullptr,
+                                               r.bank ? &r.wire() : nullptr,
                                                static_cast<uint16_t>(detail::stored(nv, "position.normal", 2500)),
                                                static_cast<uint16_t>(detail::stored(nv, "position.reverse", 7500)));
   }
@@ -335,9 +344,9 @@ inline std::unique_ptr<TurnoutBelow> makeTurnoutBelow(const ApplianceSpec* decl,
 
   BitTurnoutPins pins;
   SimulatedTurnoutMachine::Wires wires;
-  if (m.bank) pins.reverse = &m.bank->pin(m.index), wires.reverse = &m.bank->wire(m.index);
-  if (n.bank) pins.n = &n.bank->pin(n.index), wires.n = &n.bank->wire(n.index);
-  if (r.bank) pins.r = &r.bank->pin(r.index), wires.r = &r.bank->wire(r.index);
+  if (m.bank) pins.reverse = &m.pin(), wires.reverse = &m.wire();
+  if (n.bank) pins.n = &n.pin(), wires.n = &n.wire();
+  if (r.bank) pins.r = &r.pin(), wires.r = &r.wire();
   return std::make_unique<BitTurnoutBelow>(pins, wires, travel_ms);
 }
 

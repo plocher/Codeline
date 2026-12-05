@@ -47,11 +47,12 @@ Simulated endpoints, direct microcontrollers, and legacy bus proxies can run sid
 
   ```text
   chip Corporal 0x21 MCP23017
-  appliance turnout Corporal:829 driver=bit pins=M:Corporal/0x21/B5,N:Corporal/0x21/B6,R:Corporal/0x21/B7 nv=turnout.feedback_bits:2,turnout.motor_control:CONSTANT
-  appliance turnout Sargent:1 driver=servo pins=M:Sargent/0x27/A1,N:Sargent/0x20/B4,R:Sargent/0x20/B5 nv=turnout.feedback_bits:2,turnout.motor_control:CONSTANT,position.speed:5000
+  chip Sargent 0x27 PCA9685 servo
+  appliance turnout Corporal:829 driver=bit pins=M:Corporal/0x21/B5:high,N:Corporal/0x21/B6:low,R:Corporal/0x21/B7:low nv=turnout.feedback_bits:2,turnout.motor_control:CONSTANT
+  appliance turnout Sargent:1 driver=servo pins=M:Sargent/0x27/A1:high,N:Sargent/0x20/B4:low,R:Sargent/0x20/B5:low nv=turnout.feedback_bits:2,turnout.motor_control:CONSTANT,position.speed:5000
   ```
 
-  A pin is `processor/chip/pin`, as `relations.bindings` writes it in the layout file; the chips are those of `layout.processors`. `nv` is what a maintainer has provisioned. An appliance with no declaration has the simulated driver of its kind.
+  A pin is `processor/chip/pin` and the level at which its wire is asserted (`low` or `high`): the `route` and the `sense` of the binding in the layout file's `relations.bindings`. The level is the file's; nothing assumes it. A pin written with no level is asserted low. The chips are those of `layout.processors`; a PCA9685 is `servo` or `led` as its `Kind` states (`SERVO`, `PWM`). The layout file does not say what a wire does before anything drives it, so the host lets every pin rest not asserted (stopgap `pin.rest`). `nv` is what a maintainer has provisioned. An appliance with no declaration has the simulated driver of its kind.
 
   | Driver | For | Pins |
   | :--- | :--- | :--- |
@@ -59,7 +60,7 @@ Simulated endpoints, direct microcontrollers, and legacy bus proxies can run sid
   | `bit` | a turnout (`BitTurnoutDriver`) | `M` (the one output: asserted means REVERSE), `N`, `R` (the point contacts); each optional. Without `M` the turnout has no motor: it is only read. |
   | `servo` | a turnout (`ServoTurnoutDriver`) | `M` (the servo's channel on a PCA9685 board of the **servo driver** flavor; required), `N`, `R` (the point contacts, on a chip that gives bits; each optional). With no contact bound the driver reports its own ramp. |
 
-  **What is refused before anything starts is only what can be seen on paper:** a driver name that is not known; a pin on a chip that is not declared, or on a chip that gives no bits; a servo on a PCA9685 that is not of the servo driver flavor (the same IC is on LED PWM boards; the model is where this is checked, the factory is the backup); a pin the chip does not have; a pin claimed twice; a pin key the driver does not know; and a provisioned setting the declared pins cannot honour (more `turnout.feedback_bits` than feedback pins; a `turnout.motor_control` with no output; one output `PULSED` with no feedback pin). Whether the hardware is really there cannot be known without talking to it: that is the appliance's `CONFIG_ERROR` ([`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance)), not a refusal.
+  **What is refused before anything starts is only what can be seen on paper:** a driver name that is not known; a pin on a chip that is not declared, or on a chip that gives no bits; a servo on a PCA9685 that is not of the servo driver flavor (the same IC is on LED PWM boards; `tools/station_file.py` checks the board's `Kind`, the factory is the backup); a turnout pin whose binding goes the wrong way or states no sense; a pin the chip does not have; a pin claimed twice; a pin key the driver does not know; and a provisioned setting the declared pins cannot honour (more `turnout.feedback_bits` than feedback pins; a `turnout.motor_control` with no output; one output `PULSED` with no feedback pin). Whether the hardware is really there cannot be known without talking to it: that is the appliance's `CONFIG_ERROR` ([`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance)), not a refusal.
 
   The factory is in `src/codeline/station/ApplianceFactory.h`. In the station host no chip is talked to: each declared chip is an in-memory stand-in, the real driver is handed its pins, and a simulated machine is put on the far side of them. On a processor the same declaration would hand the driver pins backed by the chip's library.
 

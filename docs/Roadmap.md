@@ -157,7 +157,7 @@ developed**; the donor's copy is not to be changed for Codeline's sake. The pack
 | `schema/layout-model/reference/` | same | The reference data tables and their schemas. |
 | `schema/layout-model/rules/` | same | `diagnostics.json` (the rule checks' registry) and `features/`: the model rules as 22 behave features, 258 scenarios that run (8 more are `@pending`). |
 | `tests/layout_model/` | `tests/` | The donor's unittest tests that need no KiCad: `test_derive`, `test_routes`, `test_layout_model_file`, `test_reference_data`, `test_reference_capacity`, `test_expression`, and the model halves of `test_rule_features` and `test_diagnostic_registries` (with `raised_codes.py`). |
-| `tests/layout_model/fixtures/spcoast.layout.json` | `schemas/layout-model/examples/spcoast.layout.json` | A frozen fixture, built from the Railroad drawing at the commit `spcoast.corpus.json` beside it names. It is **not** Codeline's layout file; that is `tools/spcoast.layout.json`, still schema 3.4.0. |
+| `tests/layout_model/fixtures/spcoast.layout.json` | `schemas/layout-model/examples/spcoast.layout.json` | A frozen fixture, built from the Railroad drawing at the commit `spcoast.corpus.json` beside it names. It is **not** Codeline's layout file; that is `tools/spcoast.layout.json`, built from the live drawing. |
 
 Left behind: the KiCad importer (`tools/layout_compiler`, `tools/kicad_services`, `tools/contract`), its features,
 registry and tests; the schemas before 3.6.0; the examples' builder `make_spcoast_layout.py`; the ADRs; everything about
@@ -191,8 +191,9 @@ Changed in Codeline since the harvest (each with its feature; the donor has none
 - `derived.osCircuit` only where a switch states its OS circuit in `given.TC` (FieldUnit-Subdivision issue 165, the
   owner: the derail's form is the right one). A switch that states none lies in its covering circuit in the derail's
   form, `derived.track` (the piece) and `derived.circuits.track` (its circuit). Every switch in the fixture and in
-  `tools/spcoast.layout.json` states a TC, so neither changes. `tools/station_file.py` still reads its own,
-  older-derived file, so nothing in Codeline reads the new form yet (plocher/Codeline issues 6 and 7).
+  `tools/spcoast.layout.json` states a TC, so neither changes. `tools/station_file.py` writes `os=` from
+  `derived.osCircuit`, else from `derived.circuits.track` (a derail lies in its switch's OS circuit); the engine
+  treats both alike, and the difference for a switch of its own is not built (plocher/Codeline issue 7).
 
 The donor's code needs Python 3.12 or later (an f-string with nested quotes in `derive.py`) and is tested there on
 3.14, so `pyproject.toml` now requires 3.14 and `.python-version` pins it, as the donor's does.
@@ -225,8 +226,8 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 
 Now issues, listed here because Codeline waits for them:
 
-- [FieldUnit-Subdivision 159](https://github.com/plocher/FieldUnit-Subdivision/issues/159): a PCA9685 states its board in `Kind` (`SERVO` | `PWM`). Until the layout file carries it, `tools/station_file.py` infers it (stopgap `chip.flavor`).
-- [FieldUnit-Subdivision 160](https://github.com/plocher/FieldUnit-Subdivision/issues/160): encoders are not imported, so a mast's heads have no bindings.
+- [FieldUnit-Subdivision 159](https://github.com/plocher/FieldUnit-Subdivision/issues/159): a PCA9685 states its board in `Kind` (`SERVO` | `PWM`). The layout file carries it and `tools/station_file.py` reads it; the check for the GPIO pair (`PIXEL` | `DIGITAL`) is not built.
+- [FieldUnit-Subdivision 160](https://github.com/plocher/FieldUnit-Subdivision/issues/160): encoders are imported (schema 3.6.0, PR 163, not merged), and the layout file has them. Nothing in Codeline reads them yet: a mast's heads are not bound to pins ([Codeline 6](https://github.com/plocher/Codeline/issues/6), its last step).
 - [FieldUnit-Subdivision 162](https://github.com/plocher/FieldUnit-Subdivision/issues/162): the switch taxonomy in the drawings (`Authorization`, `Operation`). Until then the stopgap `switch.taxonomy` reads `Style`. The same dated edit of `plocher/Railroad` adds `Kind` for issue 159.
 - [Codeline 1](https://github.com/plocher/Codeline/issues/1): a broker outage must have a deterministic and benign effect.
 - [Codeline 2](https://github.com/plocher/Codeline/issues/2): a turnout restarts in its last commanded position (built; the open points are in the issue).

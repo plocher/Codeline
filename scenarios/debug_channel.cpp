@@ -42,10 +42,17 @@ struct Corporal {
   using Initial = std::vector<std::pair<std::string, std::string>>;
 
   explicit Corporal(uint32_t turnout_travel_ms = 1000, const Initial& initial = {{"turnout/Corporal:829", "REVERSE"}},
-                    const char* file = "build/Corporal.station", bool lock_restores_switch = false) {
+                    const char* file = "build/Corporal.station", bool lock_restores_switch = false,
+                    const std::vector<std::string>& simulated = {}) {
     std::string error;
     ok = station::loadStationFile(file, spec, error);
     if (!ok) std::printf("    %s\n", error.c_str());
+    // A turnout named here loses its declaration and so has its simulated driver, whose points go where they are
+    // commanded. A bit-driven stall machine with one held output stays where a hand put it.
+    for (const std::string& id : simulated)
+      spec.appliances.erase(std::remove_if(spec.appliances.begin(), spec.appliances.end(),
+                                           [&id](const station::ApplianceSpec& a) { return a.role == "turnout" && a.id == id; }),
+                            spec.appliances.end());
     const std::string base = station::stationTopic(spec.codeline_channel, spec.chart.station);
     controls = base + "/controls";
     debug = base + "/debug";
@@ -171,7 +178,7 @@ SCENARIO("a signal demand that clears nothing is dropped, and the line names eac
   p.code("CHART 85973c19 829NWS (829RWS) (827WLS) (828WGS) (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)");
   p.run(100);
   CHECK(p.shows("lever 830 LEFT (nothing cleared yet)"));
-  CHECK(p.shows("switch 829 controlled power IN_TRANSIT moving to NORMAL, travel supervision 2 s remaining free"));
+  CHECK(p.shows("switch 829 controlled spring IN_TRANSIT moving to NORMAL, travel supervision 2 s remaining free"));
   p.run(2000);
   CHECK(p.said("switch 829 travel supervision started: to NORMAL within 2000 ms"));
   CHECK(p.said("switch 829 reports NORMAL (was IN_TRANSIT)"));
@@ -189,13 +196,13 @@ SCENARIO("a switch that does not settle: travel supervision expires and the drop
   for (const char* lever : {"828", "830"})
     CHECK(p.said(std::string("signal ") + lever + " LEFT demand dropped, nothing cleared: route 830WAB-829N-827N: "
                  "switch 829 is not proven NORMAL (it reports IN_TRANSIT, it did not settle within 2000 ms)"));
-  CHECK(p.shows("switch 829 controlled power IN_TRANSIT did not reach NORMAL free"));
+  CHECK(p.shows("switch 829 controlled spring IN_TRANSIT did not reach NORMAL free"));
 }
 
 SCENARIO("the plant snapshot is retained, changes when a route clears, and says what holds the route and its switches") {
   Corporal p;
   CHECK(p.shows(std::string(kRoute) + " Idle"));
-  CHECK(p.shows("switch 829 controlled power REVERSE free"));
+  CHECK(p.shows("switch 829 controlled spring REVERSE free"));
   CHECK(p.shows("switch 827 locked power NORMAL locked by lock 827"));
   CHECK(p.shows("lock 827 locked"));
   CHECK(p.shows("lever 830 STOP"));
@@ -208,7 +215,7 @@ SCENARIO("the plant snapshot is retained, changes when a route clears, and says 
   p.run(3000);
   CHECK(p.plant() != before);
   CHECK(p.shows(std::string(kRoute) + " Cleared: mast 830WAB demanded APPROACH, shows APPROACH"));
-  CHECK(p.shows("switch 829 controlled power NORMAL locked by route 830WAB-829N-827N (cleared), mast 830WAB not proven at STOP"));
+  CHECK(p.shows("switch 829 controlled spring NORMAL locked by route 830WAB-829N-827N (cleared), mast 830WAB not proven at STOP"));
   CHECK(p.shows("lever 830 LEFT"));
   CHECK(p.said(std::string(kRoute) + " Idle -> Cleared: signal 830WAB cleared, route locked"));
   struct Late final : mqtt::IMqttHandler {
@@ -241,14 +248,14 @@ SCENARIO("a cancel under an approaching train: the route's states and the time l
                                      "(mast 830WAB proven at STOP, a train may be approaching)"));
   CHECK(p.plant().find(std::string(kRoute) + " Timing: time locking ") != std::string::npos);
   CHECK(p.plant().find("lever 830 STOP, time locking ") != std::string::npos);
-  CHECK(p.shows("switch 829 controlled power NORMAL locked by route 830WAB-829N-827N (time locking)"));
+  CHECK(p.shows("switch 829 controlled spring NORMAL locked by route 830WAB-829N-827N (time locking)"));
   // While it times, a frame that would throw 829 is refused, and says the time locking holds it.
   p.code("CHART 85973c19 (829NWS) 829RWS (827WLS) (828WGS) (828EGS) (828HS) (830WGS) (830EGS) (830HS) (1MCS)");
   CHECK(p.said("control frame vital ignored: switch 829 to REVERSE: it is locked by route 830WAB-829N-827N (time locking)"));
   p.run(3000);
   CHECK(p.said(std::string(kRoute) + " Timing -> Idle: time locking expired, route released"));
   CHECK(p.shows(std::string(kRoute) + " Idle"));
-  CHECK(p.shows("switch 829 controlled power NORMAL free"));
+  CHECK(p.shows("switch 829 controlled spring NORMAL free"));
   std::printf("    %zu snapshots published over the cancel and 3 s of time locking (400 ticks)\n", p.snapshots());
   CHECK(p.snapshots() >= 4 && p.snapshots() <= 10);  // the states, and each whole second of the timer
 }
@@ -337,7 +344,7 @@ SCENARIO("what locks a switch names a route awaiting proof of STOP and a route a
   p.run(3000);
   p.code(kCancel);  // no train approaching
   p.run(50);        // the mast has not yet shown STOP
-  CHECK(p.shows("switch 829 controlled power NORMAL locked by route 830WAB-829N-827N (awaiting proof of STOP), mast 830WAB not proven at STOP"));
+  CHECK(p.shows("switch 829 controlled spring NORMAL locked by route 830WAB-829N-827N (awaiting proof of STOP), mast 830WAB not proven at STOP"));
   CHECK(p.shows("lever 830 STOP, time locking awaits proof of STOP"));
   p.run(1000);
   CHECK(p.said(std::string(kRoute) + " Releasing -> Idle: mast 830WAB proven at STOP and no train approaching, route released"));
@@ -345,7 +352,7 @@ SCENARIO("what locks a switch names a route awaiting proof of STOP and a route a
   p.run(1000);
   p.world("sensor/Corporal:829T1", "SHUNT");
   p.run(1000);
-  CHECK(p.shows("switch 829 controlled power NORMAL locked by detector locking (829T1 not proven clear), route 830WAB-829N-827N (train on the route)"));
+  CHECK(p.shows("switch 829 controlled spring NORMAL locked by detector locking (829T1 not proven clear), route 830WAB-829N-827N (train on the route)"));
   CHECK(p.shows("switch 827 locked power NORMAL locked by lock 827, route 830WAB-829N-827N (train on the route)"));
 }
 
@@ -356,7 +363,7 @@ SCENARIO("a switch demand the next scan's locks forbid is dropped, and said with
   CHECK(p.said("control frame applied"));  // safe as of the last scan
   p.run(100);
   CHECK(p.said("switch 829 demand NORMAL dropped: locked by detector locking (829T1 not proven clear)"));
-  CHECK(p.shows("switch 829 controlled power REVERSE locked by detector locking (829T1 not proven clear)"));
+  CHECK(p.shows("switch 829 controlled spring REVERSE locked by detector locking (829T1 not proven clear)"));
   CHECK(p.commands("turnout/Corporal:829") == 0);
 }
 
@@ -483,7 +490,7 @@ SCENARIO("the crew's lever moves nothing until the crew holds the lock; then the
 }
 
 SCENARIO("a derail forced away from its switch: the switch is not proven meanwhile, and the field unit commands the derail back at once") {
-  Corporal p;
+  Corporal p(1000, {{"turnout/Corporal:829", "REVERSE"}}, "build/Corporal.station", false, {"Corporal:827D"});
   p.world("turnout/Corporal:827D", "REVERSE");  // no lever of its own: forced by hand
   p.run(100);
   CHECK(p.said("switch 827D is not at its demand NORMAL (it reports REVERSE): commanded again"));
@@ -495,7 +502,7 @@ SCENARIO("a derail forced away from its switch: the switch is not proven meanwhi
 }
 
 SCENARIO("points forced away under a train are not moved: the correction waits for the OS circuit to clear") {
-  Corporal p;
+  Corporal p(1000, {{"turnout/Corporal:829", "REVERSE"}}, "build/Corporal.station", false, {"Corporal:827D"});
   p.world("sensor/Corporal:827T1", "SHUNT");
   p.run(200);
   p.world("turnout/Corporal:827D", "REVERSE");
