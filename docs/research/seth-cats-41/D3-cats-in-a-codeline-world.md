@@ -656,3 +656,63 @@ uv run python tools/derive_layout.py build/UP-Oakland-Sub.layout.json -o build/U
 Not built yet elsewhere: `tools/station_file.py` reading 3.6.0 (Codeline issue 6), so no
 station file can be made from this output; the engine's part of the OS rule (Codeline
 issue 7); upper-case keyword values (FieldUnit-Subdivision issue 164).
+
+## 11. The second slice: signals (2026-12-04)
+
+The importer now writes Seth's 45 signals as masts. All 45 stand at a block (CATS)
+boundary, so each lands on a joint the first slice already wrote.
+
+| What | Count | How it is read |
+| :--- | :--- | :--- |
+| Joints with one signal | 43 | Kind `IRJ_SIGNAL`, sides `governed` and `approach`, `relations.mast` |
+| Joints with two signals back to back | 1 | Kind `IRJ_SIGNALS`, sides `A` and `B`, `relations.masts` (`M005.AB` and `M009.AB`) |
+| Joints with no signal | 14 | Kind `IRJ`, as before |
+| Masts | 45 | all `CONTROLLED`; 24 with one head, 21 with two |
+
+How each fact is read:
+
+- **Governed side.** A CATS signal on a section's edge governs entry into that section
+  through that edge. The joint's `governed` side is the signal's own section.
+- **Facing.** The way such a train moves: a signal on a `LEFT` edge faces `RIGHT`. Two
+  signals (`F044.B`, `NI020.B`) are on vertical track; they face the way the track first
+  turns beyond them.
+- **Kind.** A signal with a panel icon is `CONTROLLED`. CATS itself makes a control point of
+  exactly these (`EdgeBuilder`: an icon makes a `CPEdge`, a physical signal with no icon
+  makes an `IntermediateEdge`). Seth has no intermediates.
+- **Name and heads.** The CATS signal name is the mast's name; the letters after its last
+  dot are the head letters (`F044.AB`: `A,B`).
+- **Style.** `single` or `double`, by the number of heads. Seth's template names (`dwarf`,
+  `single-low`, `dbl with low dwarf`, ...) are free text and are not read.
+
+Reported, not hidden:
+
+- **No `signal` number.** The model's `given.signal` is a desk lever's number, digits only.
+  A CATS signal has a name (`F044`) and no lever, so no mast states one. This is the open
+  question of this slice; see below.
+- **`F043.A` is on two signals.** The second has heads `SH.F043.AB_0` and `_1`, so it is
+  written as `F043.AB`. Probably a slip in the CATS file.
+- **`F043.AB` states no facing.** It stands at the stem of a wye: beyond it the track goes
+  both left and right. The model's `facing` has only `LEFT` and `RIGHT`.
+- **`SG.STAGE.ENTRY` has no physical signal**, only a two-lamp panel icon.
+- **The four `Stage-Exit-n` signals** have no head letter in their names; written as `A`.
+
+Not carried, on purpose: `ASSISTANCE` and any flash rate (the mast's generic top end owns
+flashing; Codeline issue 10).
+
+The derivation's findings on the result: 0 errors, 0 warnings, 1 info, 110 missing.
+
+| Finding | Count | Meaning |
+| :--- | :--- | :--- |
+| `mast.device` | 45 | no field device is bound to the mast yet (the bindings slice) |
+| `switch.lever`, `switch.lock.local` | 24 each | as before |
+| `switch.home` | 14 | a way into a dispatcher's switch from an end of track passes no signal |
+| `regime.none` | 3 | as before |
+
+The 14 `switch.home` findings are the derivation's own count of what D4 §9.2 called open
+legs, now made from the signals in the file and not by my throwaway walker.
+
+Open after this slice:
+
+- What a mast's `signal` is when the office has no levers (the question put to the owner).
+- A facing for a signal at the stem of a wye.
+- Head devices and bindings (slice 3).
