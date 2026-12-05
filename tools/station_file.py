@@ -43,9 +43,8 @@ Record grammar (one record per line, fields separated by spaces, `#` starts a co
     lamp <name>                         a chart lamp with no source in the project file: dark
     chip <processor> <address> <ic> [servo|led]    an I/O chip of a processor (address: I2C, or a processor pin);
                                         a PCA9685 board with the flavor its given.Kind states
-    appliance <role> <id> driver=<name> pins=<KEY:processor/chip/pin:low|high,...|-> nv=<path:value,...|->
-                                        what stands below an appliance: its driver and its pins, each
-                                        with the level at which its wire is asserted.
+    appliance <role> <id> driver=<name> pins=<KEY:processor/chip/pin,...|-> nv=<path:value,...|->
+                                        what stands below an appliance: its driver and its pins.
                                         An appliance with no such record has its simulated driver.
     route <name> mast=<mast> presents=<i1,...> caps=<i1,...|-> levers=<lever:DIR,...>
           align=<switch:POSITION:releasing circuit,...> clears=<c1,...> approach=<circuit|->
@@ -105,8 +104,11 @@ Plant rules (what this tool derives, and how):
   (derived.serves); its relations.bindings give the pins M (the motor output), N and R (the
   point contacts). A binding is an object: `route` is processor/chip/pin, where the chip is one
   of layout.processors' drivers; `direction` must be what the turnout does with the pin (M an
-  output, N and R inputs); `sense` (low, high) is the level at which the wire is asserted and
-  is written with the pin, never assumed. Its OCC pin is the OS circuit's, not the turnout's. The turnout is declared with
+  output, N and R inputs). `sense` is not read and no level is written: a station file says
+  which pin carries the motor's command and which carry the point contacts. Which level of a
+  wire means NORMAL or REVERSE is how a driver and its board are built (an I/O board that
+  inverts its outputs, a machine driver that turns a level into a polarity), not a fact of
+  the layout (the owner, 2026-12-04). Its OCC pin is the OS circuit's, not the turnout's. The turnout is declared with
   driver `bit`. A switch with no machine device gets no record, so it is simulated whole.
   A `chip` record is written for every chip of every processor a declaration names.
 - Checks on the bindings, over every device of the interlocking (problems; nothing is written):
@@ -206,12 +208,6 @@ STOPGAPS = {
         "A servo's ramp is its appliance's setting, and the project file gives none. The factory "
         "value (25 % per second) takes 2 s between the default ends, which is the whole travel "
         "timeout; 50 % per second takes 1 s."),
-    "pin.rest": (
-        "not asserted",
-        "The project file states the level at which each pin is asserted (a binding's sense) and "
-        "not what the wire does before anything drives it: a pull-up, a pull-down, or the chip's "
-        "power-on state. The host lets every pin rest not asserted until its owner writes it. A "
-        "motor output asserted high on a wire that rests high would call for REVERSE at power-on."),
     "lever.nv": (
         "lever.inputs:2,lever.outputs:2",
         "The crew's switch lever as a CONTROL: SW1 the lever at NORMAL (NWS), SW2 at REVERSE (RWS), "
@@ -279,15 +275,15 @@ BIT_ICS = {"MCP23017", "MAX7313", "GPIO"}     # the others give no plain bits
 FLAVORS = {"SERVO": "servo", "PWM": "led"}
 # What a turnout's driver does with each pin, which the binding's direction must agree with.
 TURNOUT_PINS = {"M": "output", "N": "input", "R": "input"}
-SENSES = ("low", "high")
 
 
 SCHEMA = "layout-model/v3.6.0"                # the one layout file version this tool reads
 
 
 def route(binding) -> str:
-    """The processor/chip/pin a binding names: its `route`. A binding is an object (route, pinNumber,
-    direction, sense; a pixel has chainAddress); one that is not is reported as it stands."""
+    """The processor/chip/pin a binding names: its `route`. A binding is an object; one that is not
+    is reported as it stands. Its `sense` is not read: which level of a wire means NORMAL or REVERSE
+    is how a driver and its board are built, not a fact of the layout."""
     return binding.get("route", "") if isinstance(binding, dict) else str(binding)
 
 
@@ -496,15 +492,11 @@ class Station:
         if not pins:
             return None
         ok = True
-        for k in pins:                                # the file states which way the pin goes and its asserted level
-            direction, sense = b[k].get("direction"), b[k].get("sense")
+        for k in pins:                                # the file states which way the pin goes
+            direction = b[k].get("direction")
             if direction != TURNOUT_PINS[k]:
                 self.problems.append(f"switch {sw}: its pin {k} ({pins[k]}) is {direction or 'of no direction'}; a "
                                      f"turnout's {k} is an {TURNOUT_PINS[k]}")
-                ok = False
-            if sense not in SENSES:
-                self.problems.append(f"switch {sw}: its pin {k} ({pins[k]}) states sense {sense!r}; it is "
-                                     f"{' or '.join(SENSES)}")
                 ok = False
         if not ok:
             return None
@@ -520,8 +512,7 @@ class Station:
         if servo:
             nv.append(stopgap("servo.nv"))
         chips = sorted({ref.rsplit("/", 1)[0] for ref in pins.values()})
-        tail = (f"driver={'servo' if servo else 'bit'} "
-                f"pins={','.join(f'{k}:{v}:{b[k]['sense']}' for k, v in pins.items())} nv={','.join(nv)}")
+        tail = f"driver={'servo' if servo else 'bit'} pins={','.join(f'{k}:{v}' for k, v in pins.items())} nv={','.join(nv)}"
         return tail, chips
 
     # -- the track graph

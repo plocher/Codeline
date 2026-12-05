@@ -150,6 +150,12 @@ in the repository.
   parentheses: `NORMAL (REVERSE)` is normal, `(NORMAL) REVERSE` is reverse,
   `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line frames use
   the same notation (`829NWS (829RWS) ...`).
+- **No 1 or 0 in the functional model.** A switch is commanded NORMAL or REVERSE. A bit, a
+  level (high, low) and "asserted" are how one driver on one board carries that, and they
+  differ from board to board (the owner's I/O expanders invert their outputs). They belong
+  below the driver port. The layout file's meaning, the station file and the engine never
+  state one, and never ask how a board behaves at power-on (owner, 2026-12-04). The layout
+  drawing is not an electrical circuit: do not read levels from its pin names.
 - **Vital logic trusts `/state`, never its own `/cmd`.** A switch is proven only by
   what its appliance reports. An unhealthy appliance reads as its restrictive state.
 - **Points that are not at the demand are a fault.** A motor-driven machine does not

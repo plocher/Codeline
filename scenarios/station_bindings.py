@@ -4,12 +4,12 @@
 tools/station_file.py reads relations.bindings of the field devices and layout.processors:
 
 1. Every station that derives declares, for each of its switches with a machine device, a
-   turnout with the device's M, N and R pins, each with the level at which the file says it is
-   asserted, whoever asks for its points (the field unit drives every machine); and a `chip`
-   record for every chip of the processors it names, a PCA9685 with the flavor its Kind states.
+   turnout with the device's M, N and R pins and nothing about their levels, whoever asks for
+   its points (the field unit drives every machine); and a `chip` record for every chip of the
+   processors it names, a PCA9685 with the flavor its Kind states.
 2. A project file whose bindings are wrong on paper writes no station file, and says why:
    a pin bound twice, a chip its processor does not have, a pin its IC does not have, a binding
-   that is not processor/chip/pin, a pin that goes the wrong way or states no sense, a servo on a
+   that is not processor/chip/pin, a pin that goes the wrong way, a servo on a
    board that is not a servo driver.
 3. A project file of another schema version is refused by name, with no traceback.
 
@@ -78,18 +78,18 @@ for station in ("Corporal", "Sargent", "Luchessa", "Christopher", "Gilroy", "GCa
             good &= name not in decls                     # no machine device: no record
             continue
         pins = dict(p.split(":", 1) for p in decls[name].split("pins=")[1].split()[0].split(","))
-        want = {k: f"{bound[k]['route']}:{bound[k]['sense']}" for k in ("M", "N", "R") if k in bound}
+        want = {k: bound[k]["route"] for k in ("M", "N", "R") if k in bound}
         m = bound["M"]["route"].split("/") if "M" in bound else None
         ic = MODEL["layout"]["processors"][m[0]]["drivers"][m[1]]["given"]["IC"] if m else None
         good &= pins == want and f"driver={'servo' if ic == 'PCA9685' else 'bit'}" in decls[name]
         good &= ("turnout.motor_control:CONSTANT" in decls[name]) == ("M" in pins)
-        good &= all(ref.rsplit(":", 1)[0].rsplit("/", 1)[0] in chips for ref in pins.values())
+        good &= all(ref.rsplit("/", 1)[0] in chips for ref in pins.values())
     check(good and bool(decls), f"{station}: every switch with a machine device is declared from its bindings")
 
 sargent, _ = station_file.build(PROJECT, "Sargent")
 check("chip Sargent 0x27 PCA9685 servo" in sargent and "chip Sargent 0x26 PCA9685 led" in sargent,
       "Sargent: each PCA9685 board has the flavor its Kind states (SERVO, PWM)")
-check(any(l.startswith("appliance turnout Sargent:1 driver=servo pins=M:Sargent/0x27/A1:") and "position.speed:5000" in l
+check(any(l.startswith("appliance turnout Sargent:1 driver=servo pins=M:Sargent/0x27/A1,") and "position.speed:5000" in l
           for l in sargent), "Sargent: switch 1, whose motor is a channel of the servo board, is declared on the servo driver")
 
 # 2. what is refused on paper
@@ -105,10 +105,6 @@ check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(route="0x
            "is not processor/chip/pin"), "a binding that is not processor/chip/pin is a problem")
 check(says(problems_of(lambda m: pin(m, "Corporal", "829", "M").update(direction="input")),
            "a turnout's M is an output"), "a motor pin the file calls an input is a problem")
-check(says(problems_of(lambda m: pin(m, "Corporal", "829", "N").pop("sense")),
-           "states sense None"), "a pin that states no sense is a problem: the asserted level is not assumed")
-
-
 def board(kind) -> callable:
     """Corporal's 829 with its motor on a new PCA9685 at 0x50 of the given Kind (None: it states none)."""
     def change(m: dict) -> None:
@@ -127,8 +123,20 @@ def lines_of(change) -> list[str]:
     return [] if problems else lines
 
 
+base = station_file.build(PROJECT, "Corporal")[0]
+
+
+def flipped(m: dict) -> None:
+    for key in ("M", "N", "R"):
+        b = pin(m, "Corporal", "829", key)
+        b["sense"] = "low" if b.get("sense") == "high" else "high"
+
+
+check([l for l in lines_of(flipped) if not l.startswith(("#", "source "))] == [l for l in base if not l.startswith(("#", "source "))],
+      "a binding's sense changes nothing in the station file: a wire's level is the driver's business, not the layout's")
+
 servo = lines_of(board("SERVO"))
-check(any(l.startswith("appliance turnout Corporal:829 driver=servo pins=M:Corporal/0x50/A1:") for l in servo)
+check(any(l.startswith("appliance turnout Corporal:829 driver=servo pins=M:Corporal/0x50/A1,") for l in servo)
       and "chip Corporal 0x50 PCA9685 servo" in servo,
       "a switch whose motor is a channel of a board of Kind SERVO is declared on the servo driver, with its board")
 check(bool(lines_of(board("servo"))), "the board's Kind is read whatever its case")
