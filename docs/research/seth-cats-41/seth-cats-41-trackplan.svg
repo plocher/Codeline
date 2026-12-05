@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2380 1030" width="2380" height="1030" font-family="Helvetica,Arial,sans-serif">
-<rect width="2380" height="1030" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2380 1110" width="2380" height="1110" font-family="Helvetica,Arial,sans-serif">
+<rect x="0" y="0" width="2380" height="1110" fill="#ffffff"/>
+<svg x="0" y="0" width="2380" height="1000" viewBox="0 0 2380 1000">
 <line x1="86.0" y1="155.0" x2="132.0" y2="155.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="201.0" x2="132.0" y2="201.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
 <line x1="86.0" y1="247.0" x2="132.0" y2="247.0" stroke="#333333" stroke-width="3" stroke-linecap="round"/>
@@ -699,16 +700,17 @@
 <text x="109.0" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Staging</text>
 <text x="898.6666666666667" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Trevarno</text>
 <text x="1006.0" y="762" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Warm Springs</text>
-<rect x="40" y="999" width="10" height="10" fill="#0b6e4f"/>
-<text x="55" y="1008" font-size="11" fill="#333333">signal mast: base at the joint, heads towards the way its trains move, on the engineer's right</text>
-<rect x="603.4" y="999" width="10" height="10" fill="#c8102e"/>
-<text x="618.4" y="1008" font-size="11" fill="#333333">a signal name used more than once</text>
-<rect x="825.1999999999999" y="999" width="10" height="10" fill="#1f4e9c"/>
-<text x="840.1999999999999" y="1008" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
-<rect x="1091.8" y="999" width="10" height="10" fill="#333333"/>
-<text x="1106.8" y="1008" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
-<rect x="1403.1999999999998" y="999" width="10" height="10" fill="#999999"/>
-<text x="1418.1999999999998" y="1008" font-size="11" fill="#333333">dotted: undetected track</text>
-<rect x="1574.6" y="999" width="10" height="10" fill="#777777"/>
-<text x="1589.6" y="1008" font-size="11" fill="#333333">italic: station</text>
+</svg>
+<rect x="12" y="1009" width="10" height="10" fill="#0b6e4f"/>
+<text x="27" y="1018" font-size="11" fill="#333333">signal mast: base at the joint, heads towards the way its trains move, on the engineer's right</text>
+<rect x="12" y="1025" width="10" height="10" fill="#c8102e"/>
+<text x="27" y="1034" font-size="11" fill="#333333">a signal name used more than once</text>
+<rect x="12" y="1041" width="10" height="10" fill="#1f4e9c"/>
+<text x="27" y="1050" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
+<rect x="12" y="1057" width="10" height="10" fill="#333333"/>
+<text x="27" y="1066" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
+<rect x="12" y="1073" width="10" height="10" fill="#999999"/>
+<text x="27" y="1082" font-size="11" fill="#333333">dotted: undetected track</text>
+<rect x="12" y="1089" width="10" height="10" fill="#777777"/>
+<text x="27" y="1098" font-size="11" fill="#333333">italic: station</text>
 </svg>

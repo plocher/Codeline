@@ -1,0 +1,10 @@
+# Pages of Seth's track plan: Title | x0 y0 x1 y1 (grid tiles, inclusive).
+# Read by cats_plan_svg.py --pages. Neighbouring pages overlap by a tile or two on purpose.
+Staging | 0 1 12 6
+Wye, Altamont to Pleasanton | 11 1 27 9
+Hearst | 26 6 38 10
+Niles and Berryessa | 37 1 49 10
+Nummi | 3 14 17 18
+Warm Springs | 16 14 23 18
+Milpitas | 22 14 38 18
+San Jose and Diridon | 37 14 49 18

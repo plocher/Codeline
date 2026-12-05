@@ -5,6 +5,10 @@
 With --detectors each detected block (CATS) also carries its detector's JMRI name; that is
 a busier drawing, so it is written as a second file.
 
+With --pages FILE the plan is also cut into pages, one SVG each, named OUT-<page>.svg. Each
+line of FILE is `Title | x0 y0 x1 y1`, a window of grid tiles, inclusive. Lines that are
+empty or start with # are skipped.
+
 Research tool, not part of the importer. It reads the grid through tools/cats_import.py and
 draws what the CATS file states: track, block (CATS) boundaries, switch points, signals.
 A signal is drawn as a mast, |-oo: its base at the joint, on the engineer's right, the mast
@@ -23,16 +27,41 @@ INK, DARK, SIGNAL, DUP, SWITCH, STATION = "#333333", "#999999", "#0b6e4f", "#c81
 DETECTOR = "#9a5b00"
 
 
-def main(cats, jmri, out, with_detectors=False):
+LEGEND = [(SIGNAL, "signal mast: base at the joint, heads towards the way its trains move, on the engineer's right"),
+          (DUP, "a signal name used more than once"), (SWITCH, "switch points (C), with the switch's name"),
+          (INK, "detected track; a tick is a block (CATS) boundary"), (DARK, "dotted: undetected track"),
+          (STATION, "italic: station"), (DETECTOR, "detector (JMRI name) of the block below it")]
+
+
+def frame(body, x, y, w, h, title, with_detectors, shown_width):
+    """One SVG: the window (x, y, w, h) of the drawing, a title above it and the legend below, one entry a line."""
+    legend = LEGEND if with_detectors else LEGEND[:-1]
+    top, foot = (26 if title else 0), 16 * len(legend) + 14
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y - top} {w} {h + top + foot}" width="{shown_width}" '
+         f'height="{round(shown_width * (h + top + foot) / w)}" font-family="Helvetica,Arial,sans-serif">',
+         f'<rect x="{x}" y="{y - top}" width="{w}" height="{h + top + foot}" fill="#ffffff"/>']
+    if title:
+        o.append(f'<text x="{x + 12}" y="{y - 8}" font-size="15" font-weight="bold" fill="#333333">{title}</text>')
+    o.append(f'<svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="{x} {y} {w} {h}">')
+    o += body
+    o.append("</svg>")
+    for k, (colour, text) in enumerate(legend):
+        ly = y + h + 18 + 16 * k
+        o.append(f'<rect x="{x + 12}" y="{ly - 9}" width="10" height="10" fill="{colour}"/>')
+        o.append(f'<text x="{x + 27}" y="{ly}" font-size="11" fill="#333333">{text}</text>')
+    o.append("</svg>")
+    return "\n".join(o) + "\n"
+
+
+def main(cats, jmri, out, with_detectors=False, pages=None):
     cells, user = ci.read(cats, jmri)
     xs, ys = [x for x, _ in cells], [y for _, y in cells]
-    width, height = (max(xs) + 1) * S + 2 * M, (max(ys) + 1) * S + 2 * M + 30
+    width, height = (max(xs) + 1) * S + 2 * M, (max(ys) + 1) * S + 2 * M
 
     def at(x, y, edge):
         return M + (x + ci.MIDPOINT[edge][0]) * S, M + (y + ci.MIDPOINT[edge][1]) * S
 
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
-         'font-family="Helvetica,Arial,sans-serif">', f'<rect width="{width}" height="{height}" fill="#ffffff"/>']
+    o = []
 
     # which tiles are detected: a block (CATS) element with an occupancy input, spread over its block
     block = ci.Union()
@@ -138,23 +167,23 @@ def main(cats, jmri, out, with_detectors=False):
         o.append(f'<text x="{M + (x + 0.5) * S}" y="{M + y * S - 14}" font-size="11" fill="{STATION}" '
                  f'text-anchor="middle" font-style="italic">{name}</text>')
 
-    ly = height - 22
-    legend = [(SIGNAL, "signal mast: base at the joint, heads towards the way its trains move, on the engineer's right"),
-              (DUP, "a signal name used more than once"), (SWITCH, "switch points (C), with the switch's name"),
-              (INK, "detected track; a tick is a block (CATS) boundary"), (DARK, "dotted: undetected track"),
-              (STATION, "italic: station")]
-    if with_detectors:
-        legend.append((DETECTOR, "detector (JMRI name) of the block below it"))
-    lx = M
-    for colour, text in legend:
-        o.append(f'<rect x="{lx}" y="{ly - 9}" width="10" height="10" fill="{colour}"/>')
-        o.append(f'<text x="{lx + 15}" y="{ly}" font-size="11" fill="#333333">{text}</text>')
-        lx += 15 + len(text) * 5.6 + 22
-    o.append("</svg>")
-    Path(out).write_text("\n".join(o) + "\n", encoding="utf-8")
+    Path(out).write_text(frame(o, 0, 0, width, height, "", with_detectors, width), encoding="utf-8")
+    written = [out]
+    for line in Path(pages).read_text(encoding="utf-8").splitlines() if pages else ():
+        if not line.strip() or line.startswith("#"):
+            continue
+        title, _, window = line.partition("|")
+        x0, y0, x1, y1 = (int(v) for v in window.split())
+        name = Path(out).with_name(f"{Path(out).stem}-{title.strip().lower().replace(' ', '-').replace(',', '')}.svg")
+        name.write_text(frame(o, M + x0 * S - S // 2, M + y0 * S - S // 2, (x1 - x0 + 2) * S, (y1 - y0 + 2) * S,
+                              title.strip(), with_detectors, 1000), encoding="utf-8")
+        written.append(str(name))
     dups = sorted(n for n, k in names.items() if k > 1)
-    print(f"wrote {out}: {len(signals)} signals, duplicate names: {dups or 'none'}")
+    print(f"wrote {len(written)} file(s): {len(signals)} signals, duplicate names: {dups or 'none'}")
+    for w in written:
+        print("  " + w)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4], with_detectors="--detectors" in sys.argv)
+    main(*sys.argv[1:4], with_detectors="--detectors" in sys.argv,
+         pages=sys.argv[sys.argv.index("--pages") + 1] if "--pages" in sys.argv else None)
