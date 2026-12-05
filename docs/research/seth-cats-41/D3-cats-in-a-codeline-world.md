@@ -460,6 +460,29 @@ For us, still open:
      out of the file until Codeline defines them. Report them beside the file meanwhile.
    - So: imitate first, keep a list of misfits, generalise only where a misfit is real.
 
+   *Owner's reply, 2026-12-04:* imitate where it makes sense, otherwise invent. The test
+   is that the resulting JSON file is correct and self-consistent.
+   - **Geometry is not to be dropped.** The KiCad track plan was designed to serve as the
+     model board of an office machine. CATS's panel does the same, with other symbols and
+     attributes. Both must end in a file that can draw the board. So the CATS grid becomes
+     the file's geometry, in whatever form is correct.
+   - **Grid positions as ids are fine**: they are just as unique as UUIDs.
+   - **Authority blocks: agreed**, they wait for Codeline to define them.
+   - **A switch with no OS of its own already exists on SPCoast: the derails.**
+
+   What the SPCoast file shows for that (read only, `tools/spcoast.layout.json`, Corporal):
+   switch `827` states `given.TC = 827T1` and gets `derived.osCircuit`. Its derail `827D`
+   states no `TC`; it gets `derived.track = 827T1`, the circuit its track lies in, and no
+   `osCircuit`. So the model can already say both things: an OS circuit is stated, and
+   the covering circuit is derived. The non-OS switch needs no new vocabulary in the file.
+   What the engine does with a switch that has a covering circuit and no OS circuit is the
+   part to check.
+
+   *From the other session, 2026-12-04:* `tools/station_file.py` now takes
+   `given.Authorization` and `given.Operation` at their word when a switch states either.
+   Both must be stated, in lowercase; `controlled` or `dual` with `manual` is refused;
+   `Style` is not read for such a switch. The importer writes the two properties directly.
+
 ## 9. A first sketch of the importer, for discussion
 
 Not a plan. It only names the stages that the evidence above implies.
