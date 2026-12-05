@@ -5,8 +5,9 @@ One sheet of Seth Neumann's layout (UP-Oakland-Sub, from CATS and JMRI files) dr
 `docs/research/seth-cats-41/KICAD-wye-worksheet.md`. KiCad is an interim step and Studio is the goal: what is
 proven here is the symbols and their fields, not the drawing tool.
 
-Three things here are not settled and are marked so below: where the project lives, how the wye divides into
-control points, and how the three outgoing tracks end.
+The owner has ruled on one point (2026-12-05, worksheet section 4.5): the wye is one interlocking with three
+control points, `F043`, `F044` and `NI020`. Not settled, and marked so below: where the project lives, how the
+three outgoing tracks end, the interlocking's name, and which control point the two spur switches go with.
 
 ## The files
 
@@ -108,17 +109,18 @@ symbol. Draw a wye switch as a wye, one leg to the left and one to the right alo
 is passed by trains moving right and the other by trains moving left; no pair of glyphs can then say the same
 word. `Switch_Dual_Wye` is a Y lying on its side for that reason, and the triangle is closed by the wires.
 
-## The three open questions, and the reading taken
+## The control points, and the questions still open
 
-The simplest reading that lets the sheet import was taken in each case. None is settled.
-
-- **Where the project lives.** `kicad/radum-wye/` in Codeline, with a library of its own.
-- **One interlocking or three.** One interlocking, `Radum`, with three houses, as the worksheet proposes: each
-  switch, its three joints and its OS circuit carry that house's `CP Name`, and the two spur switches go with
-  `F043`. The importer accepts three control points on one sheet. The masts carry no `CP Name` (the mast
-  symbols have no such field) and the derivation reaches each through its joint. The cost of this reading is
-  item 5 above.
-- **How the three outgoing tracks end.** `NextCP Not Modeled`, as an SPCoast sheet ends a track that goes to a
+- **One interlocking, three control points: settled.** The owner's ruling (2026-12-05; worksheet section 4.5).
+  The sheet has one `Interlocking` and three houses, `F043`, `F044` and `NI020`; each switch, its three joints
+  and its OS circuit carry that house's `CP Name`. The importer accepts three control points on one sheet. The
+  masts carry no `CP Name` (the mast symbols have no such field) and the derivation reaches each through its
+  joint. The cost of this ruling is item 5 above: someone must say which control point owns each leg circuit.
+- **The interlocking's name, `Radum`: not settled.** The CATS research session's suggestion.
+- **The two spur switches go with `F043`: not settled.** The same session's suggestion. `Radum.Sand` and
+  `Radum.Lead` carry `CP Name` `F043` on the sheet.
+- **Where the project lives: not settled.** `kicad/radum-wye/` in Codeline, with a library of its own.
+- **How the three outgoing tracks end: not settled.** `NextCP Not Modeled`, as an SPCoast sheet ends a track that goes to a
   place not drawn. The CATS file goes on to the next signal or switch instead.
 
 ## The comparison
@@ -134,10 +136,10 @@ markers and `OD.Pleasanton` stand on.
 | :--- | :--- | :--- |
 | The OS circuit has a marker in the CATS import and none in KiCad | the legs of `F044`, `NI020`, `F043`; three signal joints; `OS.*` (6) | Convention. CATS draws the block on one leg and the CATS importer hangs a marker there. An SPCoast sheet states the OS circuit in the switch's `TC` field. Both derive `osCircuit` `OS.F044` (and so on) and the same circuit on each joint's governed side. |
 | A switch says `Style: dual` or `lock` in KiCad, `Authorization` and `Operation` in the CATS import | 5 | Gap in the symbols. The switch symbols state one Style word; layout model 3.7.0 also has the two words of `engine/Types.h`. The derivation reads either. |
-| KiCad states more on a switch and a marker: `CP Name`, `Indication` | 5 + 6 | The symbols' default `Indication` (`${TC}K`, `${Name}K`) and the control point names of this reading. The CATS files state neither. |
+| KiCad states more on a switch and a marker: `CP Name`, `Indication` | 5 + 6 | The symbols' default `Indication` (`${TC}K`, `${Name}K`) and the control point names. The CATS files state neither. |
 | Track ends at the edge of the sheet | `Radum.Lead` C, joints of `F044.AB` and `NI020.AB`, `OD.Stockton`, `OD.North Back`, the three ends (8) | The drawing. One sheet stops where the CATS file goes on to `SG.STAGE.ENTRY`, `NCRY.Back` and `F039.AB`. |
 | One regime sign in KiCad, nine in the CATS import | 1 | Convention. The CATS importer writes a sign on every net; KiCad draws one and the rest inherit. Every piece derives GCOR Rule 10 on both sides. |
-| Three houses in KiCad, none in the CATS import | 1 | The reading of the control points, above. |
+| Three houses in KiCad, none in the CATS import | 1 | The owner's ruling on the control points, above; the CATS files name none. |
 | The interlocking is `Radum` in KiCad, `UP-Oakland-Sub` in the CATS import | 1 | The CATS importer writes the whole layout as one interlocking; this sheet is a part of it. |
 
 Not compared, because the sheet does not draw it: the office. The CATS import writes one office unit, `CATS`,
