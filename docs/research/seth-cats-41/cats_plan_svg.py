@@ -1,6 +1,9 @@
 """Draw a CATS track plan as an SVG with every name written on it (no hover needed).
 
-    uv run python docs/research/seth-cats-41/cats_plan_svg.py CATS.xml JMRI.xml OUT.svg
+    uv run python docs/research/seth-cats-41/cats_plan_svg.py CATS.xml JMRI.xml OUT.svg [--detectors]
+
+With --detectors each detected block (CATS) also carries its detector's JMRI name; that is
+a busier drawing, so it is written as a second file.
 
 Research tool, not part of the importer. It reads the grid through tools/cats_import.py and
 draws what the CATS file states: track, block (CATS) boundaries, switch points, signals.
@@ -17,9 +20,10 @@ from tools import cats_import as ci  # noqa: E402
 
 S, M = 46, 40                                       # tile size and margin, px
 INK, DARK, SIGNAL, DUP, SWITCH, STATION = "#333333", "#999999", "#0b6e4f", "#c8102e", "#1f4e9c", "#777777"
+DETECTOR = "#9a5b00"
 
 
-def main(cats, jmri, out):
+def main(cats, jmri, out, with_detectors=False):
     cells, user = ci.read(cats, jmri)
     xs, ys = [x for x, _ in cells], [y for _, y in cells]
     width, height = (max(xs) + 1) * S + 2 * M, (max(ys) + 1) * S + 2 * M + 30
@@ -40,13 +44,17 @@ def main(cats, jmri, out):
             n = ci.neighbour(cells, x, y, edge)
             if n and e.find("BLOCK") is None and cells[n]["edges"][ci.OPPOSITE[edge]].find("BLOCK") is None:
                 block.join((x, y, edge), (n[0], n[1], ci.OPPOSITE[edge]))
-    detected, station = {}, {}
+    detected, station, detector = {}, {}, {}
     for (x, y), c in cells.items():
         for edge, e in c["edges"].items():
             b = e.find("BLOCK")
             if b is not None:
                 root = block.find((x, y, edge))
                 detected[root] = detected.get(root, False) or b.find("OCCUPIEDSPEC") is not None
+                spec = b.find("OCCUPIEDSPEC/IOSPEC")
+                if spec is not None:
+                    address = f'{spec.get("JMRIPREFIX")}{spec.get("DECADDR")}'
+                    detector[root] = user.get(address, address)
                 if b.get("STATION"):
                     station.setdefault(b.get("STATION"), []).append((x, y))
 
@@ -109,6 +117,21 @@ def main(cats, jmri, out):
             tx, ty, anchor = bx + nx * 9, by + dy * length / 2 + 3.5, "start" if nx > 0 else "end"
         o.append(f'<text x="{tx}" y="{ty}" font-size="10" font-weight="bold" fill="{colour}" text-anchor="{anchor}">{label}</text>')
 
+    # each detector's JMRI name, once, over the middle of its block (CATS)
+    tiles = collections.defaultdict(set)
+    for (x, y), c in cells.items():
+        for t in c["tracks"]:
+            root = block.find((x, y, ci.SEGMENT[t][0]))
+            if root in detector:
+                tiles[root].add((x, y, t == "HORIZONTAL"))
+    for root, where in sorted(tiles.items()) if with_detectors else ():
+        flat = sorted(p for p in where if p[2]) or sorted(where)
+        row = collections.Counter(p[1] for p in flat).most_common(1)[0][0]
+        run = sorted(p[0] for p in flat if p[1] == row)
+        x = run[len(run) // 2] if len(run) % 2 else (run[len(run) // 2 - 1] + run[len(run) // 2]) / 2
+        o.append(f'<text x="{M + (x + 0.5) * S}" y="{M + (row + 0.5) * S - 22}" font-size="9" fill="{DETECTOR}" '
+                 f'text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">{detector[root]}</text>')
+
     for name, where in sorted(station.items()):
         x = sum(p[0] for p in where) / len(where)
         y = min(p[1] for p in where)
@@ -120,6 +143,8 @@ def main(cats, jmri, out):
               (DUP, "a signal name used more than once"), (SWITCH, "switch points (C), with the switch's name"),
               (INK, "detected track; a tick is a block (CATS) boundary"), (DARK, "dotted: undetected track"),
               (STATION, "italic: station")]
+    if with_detectors:
+        legend.append((DETECTOR, "detector (JMRI name) of the block below it"))
     lx = M
     for colour, text in legend:
         o.append(f'<rect x="{lx}" y="{ly - 9}" width="10" height="10" fill="{colour}"/>')
@@ -132,4 +157,4 @@ def main(cats, jmri, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:4], with_detectors="--detectors" in sys.argv)
