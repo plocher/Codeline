@@ -873,3 +873,20 @@ uv run python docs/research/seth-cats-41/cats_review_tables.py docs/research/set
 
 A finding about the whole layout has no tile in the findings file and no ring: the
 overview lists it as such.
+
+### 11.5 A mast's signal is a name (2026-12-05)
+
+Codeline issue 11 is implemented in the layout model as schema 3.7.0 (the planning
+session, commit ca8324f): a mast's `signal` may be any name, and the digits-only rule and
+the "no desk lever" finding are asked only where the office is a lever machine.
+
+The importer now writes schema 3.7.0 and states `signal` on every mast: the name without
+its head letters (`F044.AB`, `F044.A` and `F044.B` are the three masts of signal `F044`;
+`M010` has four). A signal whose name gives no head letters (`Stage-Exit-4`,
+`SG.STAGE.ENTRY`) is its own signal under its whole name. The derivation finds no letter
+on two masts of one signal facing one way.
+
+Open: the owner's ruling is that CATS is the office unit of Seth's layout, not a US&S
+machine with columns. The importer states no office unit yet; the word for its Style is
+the owner's to choose (asked 2026-12-05). Gangs are still read from names as digits plus a
+letter (Codeline issue 13), which will matter for `M010` and `M010A`.

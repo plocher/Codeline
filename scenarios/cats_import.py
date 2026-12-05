@@ -119,8 +119,12 @@ check(all("facing" in a["relations"] for a in masts.values()), "every mast state
 check(masts["SG.STAGE.ENTRY"]["given"]["heads"] == "A,B"
       and any(n.startswith("signal SG.STAGE.ENTRY: no physical signal") for n in notes),
       "a signal that is only on the panel takes its heads from its icon, and that is reported")
-check(not any("signal" in a["given"] for a in masts.values()) and any("state no `signal` number" in n for n in notes),
-      "no mast states a signal number, since a CATS signal has no desk lever, and that is reported")
+by_signal = collections.Counter(a["given"]["signal"] for a in masts.values())
+check(masts["F044.AB"]["given"]["signal"] == "F044" and by_signal["F044"] == 3 and by_signal["M010"] == 4,
+      "a mast's signal is its name without the head letters: F044.AB, F044.A and F044.B are the three masts of "
+      "signal F044, and M010 has four")
+check(masts["Stage-Exit-4"]["given"]["signal"] == "Stage-Exit-4" and masts["SG.STAGE.ENTRY"]["given"]["signal"] == "SG.STAGE.ENTRY",
+      "a signal whose name gives no head letters is its own signal, under its whole name")
 check('"flash' not in text.lower() and "ASSISTANCE" not in text, "no flash rate and no ASSISTANCE is carried")
 
 rules = [r for r in track["policies"] if r["given"]["Kind"] == "GCOR_RULE_10"]
@@ -150,6 +154,10 @@ m005 = dx["appliances"]["M005.AB"]["derived"]
 check(m005.get("circuits") == {"governed": f"{IX}:OS.M005", "approach": f"{IX}:OS.M009"}
       and m005.get("controlPoint") == f"{IX}:NUMI",
       "M005.AB on the double joint derives OS.M005 as governed and OS.M009 as approach, and NUMI as its control point")
+check(model["schema"] == "layout-model/v3.7.0" and not report.by_code("mast.signal") and not report.by_code("mast.lever")
+      and not report.by_code("mast.letters"),
+      "the file names schema 3.7.0, where a signal may be a name; no mast is asked for a lever number or a desk lever, "
+      "and no letter is on two masts of one signal facing one way")
 check(len(report.by_code("mast.device")) == 45, "every mast is reported as having no field device yet")
 check(len(report.by_code("switch.home")) == 14,
       "14 ways into a dispatcher's switch from an end of track pass no signal, and are reported")

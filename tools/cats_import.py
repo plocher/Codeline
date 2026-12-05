@@ -17,7 +17,8 @@ What this slice writes
     file states them, and `TC` where the switch has an OS circuit of its own;
   * a joint at every block (CATS) boundary: Kind IRJ, or IRJ_SIGNAL where one signal stands
     at it, or IRJ_SIGNALS where two do, back to back;
-  * a mast for every signal: its Kind, its head letters, its Style and the way it faces;
+  * a mast for every signal: its Kind, its signal, its head letters, its Style and the way
+    it faces;
   * an end (Kind BUMPER) wherever the drawn track stops;
   * a track circuit for every block (CATS) that has an occupancy input, named by the JMRI
     user name of that input (CATS block names are not unique: two blocks may share one);
@@ -25,8 +26,8 @@ What this slice writes
   * `geometry.track`: one run per track segment, in grid units, so the plan can be drawn.
 
 What it does not write yet
-  * a mast's `signal` number: the model's is a desk lever's number, digits only, and a CATS
-    signal has a name and no lever (reported once);
+  * an office unit: CATS is the office of such a layout, a screen and not a lever machine;
+    the word for its Style is not chosen yet;
   * head devices and their bindings, a flash rate (the mast's top end owns flashing; CATS's
     ASSISTANCE is read by nothing here), control points beyond the one house;
   * C/MRI bindings, the office, the Logix;
@@ -65,10 +66,13 @@ How each fact is read (nothing depends on the order of elements in the XML)
     is CONTROLLED; CATS itself makes a control point of exactly these. A signal with no icon
     is an intermediate; the file does not say whether it is ABSOLUTE or PERMISSIVE, so its
     Kind is not stated (reported).
-  * Mast name and heads: the CATS signal name. Letters after its last dot are the head
-    letters, top down (F044.AB: heads A,B) when there are as many as the signal has heads
+  * Mast name, signal and heads: the CATS signal name. Letters after its last dot are the
+    head letters, top down, and what stands before them is the signal, the name the office
+    knows the masts of one place by (F044.AB: signal F044, heads A,B; a screen office has
+    names where a lever machine has lever numbers), when there are as many letters as the
+    signal has heads
     (HEADSTATES; or the panel icon's lamps when the signal has no physical part, reported);
-    otherwise the letters are A, B, ... (reported). Style is single, double or triple by the
+    otherwise the letters are A, B, ... and the signal is the whole name (reported). Style is single, double or triple by the
     number of heads; the CATS template name (dwarf, single-low, ...) is free text and is not
     read. A second signal with a name already used takes the common stem of its JMRI signal
     head names if that is free (reported).
@@ -88,7 +92,7 @@ import json
 import sys
 import xml.etree.ElementTree as ET
 
-SCHEMA = "layout-model/v3.6.0"
+SCHEMA = "layout-model/v3.7.0"
 SEGMENT = {
     "HORIZONTAL": ("LEFT", "RIGHT"), "VERTICAL": ("TOP", "BOTTOM"),
     "UPPERSLASH": ("LEFT", "TOP"), "LOWERSLASH": ("RIGHT", "BOTTOM"),
@@ -185,10 +189,12 @@ def mast(cells, user, x, y, edge, sig, taken, notes):
         given["Kind"] = "CONTROLLED"
     else:
         notes.append(f"signal {name}: no panel icon, so an intermediate; the file does not say ABSOLUTE or PERMISSIVE; Kind not stated")
-    letters = name.rpartition(".")[2] if "." in name else ""
-    if not (letters.isalpha() and letters.isupper() and len(letters) == count and len(set(letters)) == count):
-        letters = "".join(chr(ord("A") + k) for k in range(count))
-        notes.append(f"signal {name}: its name does not give {count} head letter(s); heads written as {','.join(letters)}")
+    signal, _, letters = name.rpartition(".")
+    if not (signal and letters.isalpha() and letters.isupper() and len(letters) == count and len(set(letters)) == count):
+        signal, letters = name, "".join(chr(ord("A") + k) for k in range(count))
+        notes.append(f"signal {name}: its name does not give {count} head letter(s); heads written as {','.join(letters)}, "
+                     "and its signal is its whole name")
+    given["signal"] = signal
     if count:
         given["heads"] = ",".join(letters)
     if count in (1, 2, 3):
@@ -311,8 +317,6 @@ def build(cells, user, ix, control_point=None):
                 name, appliance = mast(cells, user, x, y, edge, sig, masts, notes)
                 masts[name] = appliance
                 mast_at[(x, y, edge)] = name
-    if masts:
-        notes.append(f"{len(masts)} masts state no `signal` number: a CATS signal has a name and no desk lever")
     on_joint = {n for pair in joints for n in pair}
     for node, name in mast_at.items():
         if node not in on_joint:
@@ -454,7 +458,7 @@ def document(cells, user, name, control_point=None):
         "schema": SCHEMA,
         "layout": {"name": name, "given": {"Kind": "RAILROAD"}},
         "interlockings": {name: interlocking},
-        "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 2: track and signals"}},
+        "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 2: track and signals (schema 3.7.0)"}},
     }
     return model, notes, counts
 
