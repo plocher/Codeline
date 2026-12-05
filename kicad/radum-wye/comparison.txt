@@ -6,29 +6,27 @@ Switches: the three legs
            KiCad: {"C": ["joint(NI020.AB).governed"], "N": ["joint(NI020.A).governed"], "R": ["joint(NI020.B).governed"]}
            CATS:  {"C": ["joint(NI020.AB).governed"], "N": ["OS.NI020.TC", "joint(NI020.A).governed"], "R": ["joint(NI020.B).governed"]}
   DIFF   F043 legs
-           KiCad: {"C": ["joint(F043.AB).approach"], "N": ["joint(F043.A).governed"], "R": ["joint(F043.B).governed"]}
+           KiCad: {"C": ["joint(F043.AB).governed"], "N": ["joint(F043.A).governed"], "R": ["joint(F043.B).governed"]}
            CATS:  {"C": ["joint(F043.AB).governed"], "N": ["OS.F043.TC", "joint(F043.A).governed"], "R": ["joint(F043.B).governed"]}
-  DIFF   Radum.Sand legs
-           KiCad: {"C": ["OD.Pleasanton.TC", "Radum.Lead.N"], "N": ["joint(F043.AB).governed"], "R": ["joint(Radum.Sand.R).A"]}
-           CATS:  {"C": ["OD.Pleasanton.TC", "Radum.Lead.N"], "N": ["joint(F043.AB).approach"], "R": ["joint(Radum.Sand.R).A"]}
+  same   Radum.Sand legs: {"C": ["OD.Pleasanton.TC", "Radum.Lead.N"], "N": ["joint(F043.AB).approach"], "R": ["joint(Radum.Sand.R).A"]}
   DIFF   Radum.Lead legs
            KiCad: {"C": ["joint(Radum.Lead.C).A"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
            CATS:  {"C": ["joint(F039.AB).approach"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
 Switches: what is stated about them
   DIFF   F044 given
-           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "F044T1K", "Style": "dual", "TC": "F044T1"}
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "OS.F044K", "Style": "dual", "TC": "OS.F044"}
            CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F044"}
   DIFF   NI020 given
-           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "NI020T1K", "Style": "dual", "TC": "NI020T1"}
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "OS.NI020K", "Style": "dual", "TC": "OS.NI020"}
            CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.NI020"}
   DIFF   F043 given
-           KiCad: {"Appliance": "switch", "Indication": "F043T1K", "Style": "dual", "TC": "F043T1"}
+           KiCad: {"Appliance": "switch", "Indication": "OS.F043K", "Style": "dual", "TC": "OS.F043"}
            CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F043"}
   DIFF   Radum.Sand given
-           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "", "Style": "lock"}
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Style": "lock"}
            CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
   DIFF   Radum.Lead given
-           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "", "Style": "lock"}
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Style": "lock"}
            CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
 Masts: Kind, Style, signal, heads
   same   F044.AB given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F044"}
@@ -63,9 +61,7 @@ Signal joints: governed side, approach side, mast
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N"], "mast": "NI020.A"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N", "OS.NI020.TC"], "mast": "NI020.A"}]
   same   joint(NI020.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.West Leg Wye.TC", "joint(F043.B).approach"], "governed": ["NI020.R"], "mast": "NI020.B"}]
-  DIFF   joint(F043.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["F043.C"], "governed": ["Radum.Sand.N"], "mast": "F043.AB"}]
-           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["Radum.Sand.N"], "governed": ["F043.C"], "mast": "F043.AB"}]
+  same   joint(F043.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["Radum.Sand.N"], "governed": ["F043.C"], "mast": "F043.AB"}]
   DIFF   joint(F043.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F044.B).approach"], "governed": ["F043.N"], "mast": "F043.A"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F044.B).approach"], "governed": ["F043.N", "OS.F043.TC"], "mast": "F043.A"}]
@@ -136,4 +132,4 @@ Regime signs, houses, office
            KiCad: "Radum"
            CATS:  "UP-Oakland-Sub"
 
-31 of 63 comparisons agree.
+33 of 63 comparisons agree.

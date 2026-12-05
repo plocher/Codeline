@@ -19,9 +19,9 @@ symbols, one house. This file describes the hand drawing and says what the first
 | `compare.py`, `comparison.txt` | The row-by-row comparison with the CATS import, and its output. |
 | `edits/2026-12-05-draw-wye.py` | Retired. The script that made the first drawing; it refuses to run without `--overwrite-the-hand-drawing`. |
 
-The project's library is not complete: the three wye switches are `Switch_Dual` from the owner's
-`Railroad-Trackplan` library. KiCad embeds every symbol in the sheet, so the sheet opens anywhere.
-`Switch_Dual_Wye` is still in the project's library and nothing uses it.
+The project's library is not complete: the three wye switches are `Switch_Dual`, and the two spur switches are the
+new `Switch_Lock_NO_TC`, from the owner's `Railroad-Trackplan` library. KiCad embeds every symbol in the sheet, so
+the sheet opens anywhere. `Switch_Dual_Wye` is still in the project's library and nothing uses it.
 
 Where the project lives, `kicad/radum-wye/` in Codeline, is a default the owner has not confirmed.
 
@@ -46,31 +46,23 @@ uv run python kicad/radum-wye/compare.py OUT.json CATS.json
 
 ## What is on the sheet
 
-- Three dual-control switches, `F044`, `NI020` and `F043`, drawn with the ordinary `Switch_Dual`. The wye is
-  made by the wires: each switch lies along the page and its diverging leg bends to meet the next.
+- Three dual-control switches, `F044`, `NI020` and `F043`, drawn with the ordinary `Switch_Dual`, each with
+  Seth's OS circuit in its `TC` field (`OS.${VALUE}`, so `OS.F044`). The wye is made by the wires: each switch
+  lies along the page and its diverging leg bends to meet the next.
 - Nine signal joints (`IRJ-Signal`), each with its mast: a `Signal Mast Double` at each switch's points
   (`F044.AB`, ...) and a `Signal Mast Single` on each leg (`F044.A`, `F044.B`, ...).
 - Six track circuit markers: `OD.South Leg Wye`, `OD.East Leg Wye`, `OD.West Leg Wye` on the legs (the East and
   West markers turned a quarter onto wires that run up the page), `OD.Stockton`, `OD.North Back` and
   `OD.Pleasanton`.
 - The lead toward Hearst, along the page from `F043`: the electric-lock switches `Radum.Sand` and `Radum.Lead`
-  (`Switch_Lock`), each with a spur of undetected track: a wire, a plain `IRJ`, a wire and a `Bumper`.
+  (`Switch_Lock_NO_TC`: they stand in `OD.Pleasanton` and have no circuit of their own), each with a spur of
+  undetected track: a wire, a plain `IRJ`, a wire and a `Bumper`.
 - Three exits, Stockton, North Back and Hearst. Each is a `NextCP Not Modeled` end, a plain `IRJ` inside it,
   and a `GCOR Rule 10 BEGIN_CTC` sign on the inner side of that joint.
 - One `Interlocking`, `Radum`, and one `House`, `Radum`.
 - Two blue bus lines lettered CTC, above the top row and below the lead. They are the owner's sketch of how a
   prototype plan states the control regime: a band along the page whose ends mark where the regime changes.
   The importer does not read a bus or a text; the three signs state the regime.
-
-## Two defects of the drawing as committed
-
-Both came in with the redrawing, and both show in `comparison.txt`.
-
-1. **The joint of `F043.AB` is the wrong way round.** Its governed side is `Radum.Sand` N and its approach side
-   is `F043` C; the other eight joints have the switch on the governed side. The mast's glyph is right.
-   Nothing reports it.
-2. **The three wye switches lost Seth's OS circuit names.** Their `TC` fields are the symbol's default
-   (`F044T1`, `NI020T1`, `F043T1`); Seth's circuits are `OS.F044`, `OS.NI020` and `OS.F043`.
 
 ## What the playtest found
 
@@ -90,7 +82,18 @@ Each judgement here is the drawing session's, unless it names the owner.
    [Codeline 12](https://github.com/plocher/Codeline/issues/12)). All nine masts import with the facing the
    worksheet asks for. Nothing checks a mast's glyph against its joint's governed side: three masts drawn the
    other way round imported without a word, because they still agreed with each other.
-5. **A mast cannot be turned a quarter.** The importer reads LEFT from an unturned glyph and RIGHT from a half
+5. **A signal joint can be the wrong way round and look right.** `IRJ-Signal` has a governed side (pin A) and
+   an approach side (pin B). Its body is nearly symmetric, so a joint turned a half turn to bring its SIGNAL
+   pin to the mast keeps the mast where it was and swaps A and B. The joint of `F043.AB` was so for one
+   commit: the mast right, the file saying it governed away from its switch, and no report. The owner's cue:
+   the joint's `CP Name` text belongs on the mast's side, between mast and track
+   ([FieldUnit-Subdivision 172](https://github.com/plocher/FieldUnit-Subdivision/issues/172)).
+6. **A switch inside someone else's circuit needs a symbol with no `TC`.** Every powered switch symbol
+   defaults its `TC` to `${VALUE}T1`, an OS circuit of its own, which is SPCoast's practice at a control
+   point. Seth's two spur switches stand in `OD.Pleasanton`; a `TC` on them is `circuit.names`, an error. They
+   are electric locks, crew operated and released by the dispatcher's block authority, so
+   `Switch_Powered_NO_TC` would say the wrong thing. The owner added `Switch_Lock_NO_TC` (2026-12-05).
+7. **A mast cannot be turned a quarter.** The importer reads LEFT from an unturned glyph and RIGHT from a half
    turn, and nothing from a quarter turn. The owner's rule (2026-12-05): WEST and NORTH are the same, EAST and
    SOUTH are the same, so a quarter turn should still state a facing (noted on FieldUnit-Subdivision 170).
 
@@ -132,16 +135,15 @@ nothing keeps the two in agreement.
 
 ## The comparison
 
-`comparison.txt` holds every row. 31 of 63 comparisons agree.
+`comparison.txt` holds every row. 33 of 63 comparisons agree.
 
-Agreeing, row for row: the nine masts (Kind, Style, signal, heads) and their nine facings; four of the nine
-signal joints entirely; both spurs (plain joint, then bumper); what the three leg markers and
+Agreeing, row for row: the nine masts (Kind, Style, signal, heads) and their nine facings; five of the nine
+signal joints entirely; the legs of `Radum.Sand`; both spurs (plain joint, then bumper); what the three leg markers and
 `OD.Pleasanton` stand on.
 
 | Difference | Rows | Why |
 | :--- | :--- | :--- |
-| The joint of `F043.AB` is reversed | that joint, the legs of `Radum.Sand` (2) | Defect 1 above. |
-| The OS circuit: a marker named `OS.F044` in the CATS import, a `TC` field `F044T1` and no marker in KiCad | the legs of the three wye switches, three signal joints, `OS.*` (12) | Convention, and defect 2. CATS draws the block on one leg and the CATS importer hangs a marker there; an SPCoast sheet states the OS circuit in the switch's `TC` field. With the names restored the two derive the same circuit. |
+| The OS circuit has a marker in the CATS import and none in KiCad | the legs of the three wye switches, three signal joints, `OS.*` (12) | Convention. CATS draws the block on one leg and the CATS importer hangs a marker there; an SPCoast sheet states the OS circuit in the switch's `TC` field. Both say `OS.F044` and so on. |
 | A switch says `Style: dual` or `lock` in KiCad, `Authorization` and `Operation` in the CATS import | the five switches' fields (5, shared with the rows above and below) | Gap in the symbols. The switch symbols state one Style word; layout model 3.7.0 also has the two words of `engine/Types.h`. The derivation reads either. |
 | KiCad states more on a switch and a marker: `CP Name`, `Indication` | the switches and the six markers (6 more) | The symbols' default `Indication` and the house's name. The CATS files state neither. |
 | Track stops at the edge of the sheet | `Radum.Lead` C, the joints of `F044.AB` and `NI020.AB`, `OD.Stockton`, `OD.North Back` (5) | The drawing. One sheet stops, at a plain joint and an end, where the CATS file goes on to `SG.STAGE.ENTRY`, `NCRY.Back` and `F039.AB`. |
@@ -159,7 +161,7 @@ of Style `Digicon`; the sheet has no office symbol.
 
 The worksheet's five predictions, then what else turned up.
 
-1. **Mast names: confirmed.** `mast.name` at missing for all nine; see items 3 and 5 of the findings.
+1. **Mast names: confirmed.** `mast.name` at missing for all nine; see items 3 and 7 of the findings.
 2. **No tangent, and vertical track: neither needed a shape.** The first drawing did find a defect: the
    importer's geometry mirrors before it turns and KiCad turns before it mirrors, so a symbol that is mirrored
    and turned a quarter is placed where KiCad does not place it
