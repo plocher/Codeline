@@ -4,8 +4,9 @@
 
 Research tool, not part of the importer. It reads the grid through tools/cats_import.py and
 draws what the CATS file states: track, block (CATS) boundaries, switch points, signals.
-A signal is drawn as an arrow pointing the way its trains move, with the name the CATS file
-gives it. A signal name used more than once is drawn in red.
+A signal is drawn as a mast, |-oo: its base at the joint, on the engineer's right, the mast
+laid along the way its trains move and one circle per head at the far end, with the name the
+CATS file gives it. A signal name used more than once is drawn in red.
 """
 import collections
 import sys
@@ -82,21 +83,30 @@ def main(cats, jmri, out):
             if sig is not None:
                 name = (sig.text or "").strip()
                 names[name] += 1
-                signals.append((x, y, edge, name, sig.find("PHYSIGNAL") is None))
+                physical, icon = sig.find("PHYSIGNAL"), sig.find("PANELSIGNAL")
+                lamps = (icon.get("SIGPANTYPE") if icon is not None else "") or ""
+                heads = (len(list(physical.iter("HEADSTATES"))) if physical is not None
+                         else int(lamps[4:]) if lamps[4:].isdigit() else 1)
+                signals.append((x, y, edge, name, physical is None, heads))
 
-    for x, y, edge, name, panel_only in signals:
+    # travel direction and the engineer's right-hand side, for a signal on each edge
+    WAY = {"LEFT": ((1, 0), (0, 1)), "RIGHT": ((-1, 0), (0, -1)), "BOTTOM": ((0, -1), (1, 0)), "TOP": ((0, 1), (-1, 0))}
+    for x, y, edge, name, panel_only, heads in signals:
         px, py = at(x, y, edge)
+        (dx, dy), (nx, ny) = WAY[edge]
         colour = DUP if names[name] > 1 else SIGNAL
         label = name + (" (panel only)" if panel_only else "")
-        if edge == "LEFT":                                                   # trains move right; drawn below the track
-            tri, tx, ty, anchor = f"{px},{py + 6} {px},{py + 16} {px + 10},{py + 11}", px + 13, py + 15, "start"
-        elif edge == "RIGHT":                                                # trains move left; drawn above the track
-            tri, tx, ty, anchor = f"{px},{py - 6} {px},{py - 16} {px - 10},{py - 11}", px - 13, py - 8, "end"
-        elif edge == "BOTTOM":                                               # trains move up; drawn right of the track
-            tri, tx, ty, anchor = f"{px + 6},{py} {px + 16},{py} {px + 11},{py - 10}", px + 19, py - 1, "start"
-        else:                                                                # trains move down; drawn left of the track
-            tri, tx, ty, anchor = f"{px - 6},{py} {px - 16},{py} {px - 11},{py + 10}", px - 19, py + 8, "end"
-        o.append(f'<polygon points="{tri}" fill="{colour}"/>')
+        bx, by = px + nx * 12, py + ny * 12                                  # the mast's base, beside the joint
+        o.append(f'<line x1="{bx - nx * 5}" y1="{by - ny * 5}" x2="{bx + nx * 5}" y2="{by + ny * 5}" stroke="{colour}" stroke-width="2"/>')
+        o.append(f'<line x1="{bx}" y1="{by}" x2="{bx + dx * 7}" y2="{by + dy * 7}" stroke="{colour}" stroke-width="1.5"/>')
+        for k in range(heads):
+            o.append(f'<circle cx="{bx + dx * (10.5 + 7 * k)}" cy="{by + dy * (10.5 + 7 * k)}" r="3.5" fill="#ffffff" '
+                     f'stroke="{colour}" stroke-width="1.5"/>')
+        length = 7 + 7 * heads
+        if dx:                                                               # the name follows the heads
+            tx, ty, anchor = bx + dx * (length + 4), by + 3.5, "start" if dx > 0 else "end"
+        else:                                                                # the name stands beside the mast
+            tx, ty, anchor = bx + nx * 9, by + dy * length / 2 + 3.5, "start" if nx > 0 else "end"
         o.append(f'<text x="{tx}" y="{ty}" font-size="10" font-weight="bold" fill="{colour}" text-anchor="{anchor}">{label}</text>')
 
     for name, where in sorted(station.items()):
@@ -106,7 +116,7 @@ def main(cats, jmri, out):
                  f'text-anchor="middle" font-style="italic">{name}</text>')
 
     ly = height - 22
-    legend = [(SIGNAL, "signal, with its CATS name; the arrow points the way its trains move"),
+    legend = [(SIGNAL, "signal mast: base at the joint, heads towards the way its trains move, on the engineer's right"),
               (DUP, "a signal name used more than once"), (SWITCH, "switch points (C), with the switch's name"),
               (INK, "detected track; a tick is a block (CATS) boundary"), (DARK, "dotted: undetected track"),
               (STATION, "italic: station")]

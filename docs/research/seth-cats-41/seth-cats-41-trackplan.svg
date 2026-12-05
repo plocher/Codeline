@@ -486,96 +486,201 @@
 <text x="2202.0" y="461.0" font-size="10" fill="#1f4e9c" text-anchor="middle">F030</text>
 <line x1="2248.0" y1="424.0" x2="2248.0" y2="438.0" stroke="#333333" stroke-width="1.5"/>
 <line x1="2248.0" y1="424.0" x2="2248.0" y2="438.0" stroke="#333333" stroke-width="1.5"/>
-<polygon points="270.0,851.0 270.0,861.0 280.0,856.0" fill="#0b6e4f"/>
-<text x="283.0" y="860.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M004.AB</text>
-<polygon points="408.0,793.0 408.0,783.0 398.0,788.0" fill="#0b6e4f"/>
-<text x="395.0" y="791.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M004.B</text>
-<polygon points="408.0,839.0 408.0,829.0 398.0,834.0" fill="#0b6e4f"/>
-<text x="395.0" y="837.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M004.A</text>
-<polygon points="454.0,161.0 454.0,171.0 464.0,166.0" fill="#0b6e4f"/>
-<text x="467.0" y="170.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-4</text>
-<polygon points="454.0,207.0 454.0,217.0 464.0,212.0" fill="#0b6e4f"/>
-<text x="467.0" y="216.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-3</text>
-<polygon points="454.0,253.0 454.0,263.0 464.0,258.0" fill="#0b6e4f"/>
-<text x="467.0" y="262.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-2</text>
-<polygon points="454.0,299.0 454.0,309.0 464.0,304.0" fill="#0b6e4f"/>
-<text x="467.0" y="308.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-1</text>
-<polygon points="592.0,149.0 592.0,139.0 582.0,144.0" fill="#0b6e4f"/>
-<text x="579.0" y="147.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">SG.STAGE.ENTRY (panel only)</text>
-<polygon points="730.0,805.0 730.0,815.0 740.0,810.0" fill="#0b6e4f"/>
-<text x="743.0" y="814.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M005.B</text>
-<polygon points="730.0,851.0 730.0,861.0 740.0,856.0" fill="#0b6e4f"/>
-<text x="743.0" y="860.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M005.A</text>
-<polygon points="776.0,161.0 776.0,171.0 786.0,166.0" fill="#0b6e4f"/>
-<text x="789.0" y="170.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F044.AB</text>
-<polygon points="851.0,224.0 861.0,224.0 856.0,214.0" fill="#0b6e4f"/>
-<text x="864.0" y="223.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F044.B</text>
-<polygon points="868.0,839.0 868.0,829.0 858.0,834.0" fill="#0b6e4f"/>
-<text x="855.0" y="837.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M005.AB</text>
-<polygon points="914.0,149.0 914.0,139.0 904.0,144.0" fill="#0b6e4f"/>
-<text x="901.0" y="147.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F044.A</text>
-<polygon points="868.0,851.0 868.0,861.0 878.0,856.0" fill="#0b6e4f"/>
-<text x="881.0" y="860.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M009.AB</text>
-<polygon points="914.0,299.0 914.0,309.0 924.0,304.0" fill="#c8102e"/>
-<text x="927.0" y="308.0" font-size="10" font-weight="bold" fill="#c8102e" text-anchor="start">F043.A</text>
-<polygon points="989.0,362.0 999.0,362.0 994.0,352.0" fill="#c8102e"/>
-<text x="1002.0" y="361.0" font-size="10" font-weight="bold" fill="#c8102e" text-anchor="start">F043.A</text>
-<polygon points="1006.0,793.0 1006.0,783.0 996.0,788.0" fill="#0b6e4f"/>
-<text x="993.0" y="791.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M009.B</text>
-<polygon points="1006.0,839.0 1006.0,829.0 996.0,834.0" fill="#0b6e4f"/>
-<text x="993.0" y="837.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M009.A</text>
-<polygon points="1052.0,287.0 1052.0,277.0 1042.0,282.0" fill="#0b6e4f"/>
-<text x="1039.0" y="285.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F043.B</text>
-<polygon points="1052.0,161.0 1052.0,171.0 1062.0,166.0" fill="#0b6e4f"/>
-<text x="1065.0" y="170.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">NI020.A</text>
-<polygon points="1127.0,224.0 1137.0,224.0 1132.0,214.0" fill="#0b6e4f"/>
-<text x="1140.0" y="223.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">NI020.B</text>
-<polygon points="1190.0,149.0 1190.0,139.0 1180.0,144.0" fill="#0b6e4f"/>
-<text x="1177.0" y="147.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">NI020.AB</text>
-<polygon points="1144.0,805.0 1144.0,815.0 1154.0,810.0" fill="#0b6e4f"/>
-<text x="1157.0" y="814.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M010.D</text>
-<polygon points="1236.0,851.0 1236.0,861.0 1246.0,856.0" fill="#0b6e4f"/>
-<text x="1249.0" y="860.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M010.AB</text>
-<polygon points="1374.0,793.0 1374.0,783.0 1364.0,788.0" fill="#0b6e4f"/>
-<text x="1361.0" y="791.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M010.BC</text>
-<polygon points="1374.0,839.0 1374.0,829.0 1364.0,834.0" fill="#0b6e4f"/>
-<text x="1361.0" y="837.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M010.A</text>
-<polygon points="1374.0,437.0 1374.0,447.0 1384.0,442.0" fill="#0b6e4f"/>
-<text x="1387.0" y="446.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F039.AB</text>
-<polygon points="1512.0,425.0 1512.0,415.0 1502.0,420.0" fill="#0b6e4f"/>
-<text x="1499.0" y="423.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F039.A</text>
-<polygon points="1512.0,471.0 1512.0,461.0 1502.0,466.0" fill="#0b6e4f"/>
-<text x="1499.0" y="469.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F039.B</text>
-<polygon points="1558.0,805.0 1558.0,815.0 1568.0,810.0" fill="#0b6e4f"/>
-<text x="1571.0" y="814.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M012.B</text>
-<polygon points="1558.0,851.0 1558.0,861.0 1568.0,856.0" fill="#0b6e4f"/>
-<text x="1571.0" y="860.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M012.A</text>
-<polygon points="1650.0,437.0 1650.0,447.0 1660.0,442.0" fill="#0b6e4f"/>
-<text x="1663.0" y="446.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F038.A</text>
-<polygon points="1650.0,483.0 1650.0,493.0 1660.0,488.0" fill="#0b6e4f"/>
-<text x="1663.0" y="492.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F038.B</text>
-<polygon points="1788.0,425.0 1788.0,415.0 1778.0,420.0" fill="#0b6e4f"/>
-<text x="1775.0" y="423.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F038.AB</text>
-<polygon points="1788.0,839.0 1788.0,829.0 1778.0,834.0" fill="#0b6e4f"/>
-<text x="1775.0" y="837.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M012.AB</text>
-<polygon points="1926.0,161.0 1926.0,171.0 1936.0,166.0" fill="#0b6e4f"/>
-<text x="1939.0" y="170.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">NI010.AB</text>
-<polygon points="1972.0,851.0 1972.0,861.0 1982.0,856.0" fill="#0b6e4f"/>
-<text x="1985.0" y="860.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M019.AB</text>
-<polygon points="2064.0,149.0 2064.0,139.0 2054.0,144.0" fill="#0b6e4f"/>
-<text x="2051.0" y="147.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">NI010.A</text>
-<polygon points="2064.0,195.0 2064.0,185.0 2054.0,190.0" fill="#0b6e4f"/>
-<text x="2051.0" y="193.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">NI010.B</text>
-<polygon points="2110.0,839.0 2110.0,829.0 2100.0,834.0" fill="#0b6e4f"/>
-<text x="2097.0" y="837.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M019.A</text>
-<polygon points="2110.0,885.0 2110.0,875.0 2100.0,880.0" fill="#0b6e4f"/>
-<text x="2097.0" y="883.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M019.B</text>
-<polygon points="2110.0,391.0 2110.0,401.0 2120.0,396.0" fill="#0b6e4f"/>
-<text x="2123.0" y="400.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F030.B</text>
-<polygon points="2110.0,437.0 2110.0,447.0 2120.0,442.0" fill="#0b6e4f"/>
-<text x="2123.0" y="446.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F030.A</text>
-<polygon points="2248.0,425.0 2248.0,415.0 2238.0,420.0" fill="#0b6e4f"/>
-<text x="2235.0" y="423.0" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F030.AB</text>
+<line x1="270.0" y1="852.0" x2="270.0" y2="862.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="270.0" y1="857.0" x2="277.0" y2="857.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="280.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="287.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="295.0" y="860.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M004.AB</text>
+<line x1="408.0" y1="792.0" x2="408.0" y2="782.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="408.0" y1="787.0" x2="401.0" y2="787.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="397.5" cy="787.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="390.0" y="790.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M004.B</text>
+<line x1="408.0" y1="838.0" x2="408.0" y2="828.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="408.0" y1="833.0" x2="401.0" y2="833.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="397.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="390.0" y="836.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M004.A</text>
+<line x1="454.0" y1="162.0" x2="454.0" y2="172.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="454.0" y1="167.0" x2="461.0" y2="167.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="464.5" cy="167.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="472.0" y="170.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-4</text>
+<line x1="454.0" y1="208.0" x2="454.0" y2="218.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="454.0" y1="213.0" x2="461.0" y2="213.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="464.5" cy="213.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="472.0" y="216.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-3</text>
+<line x1="454.0" y1="254.0" x2="454.0" y2="264.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="454.0" y1="259.0" x2="461.0" y2="259.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="464.5" cy="259.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="472.0" y="262.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-2</text>
+<line x1="454.0" y1="300.0" x2="454.0" y2="310.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="454.0" y1="305.0" x2="461.0" y2="305.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="464.5" cy="305.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="472.0" y="308.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">Stage-Exit-1</text>
+<line x1="592.0" y1="148.0" x2="592.0" y2="138.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="592.0" y1="143.0" x2="585.0" y2="143.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="581.5" cy="143.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="574.5" cy="143.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="567.0" y="146.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">SG.STAGE.ENTRY (panel only)</text>
+<line x1="730.0" y1="806.0" x2="730.0" y2="816.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="730.0" y1="811.0" x2="737.0" y2="811.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="740.5" cy="811.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="748.0" y="814.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M005.B</text>
+<line x1="730.0" y1="852.0" x2="730.0" y2="862.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="730.0" y1="857.0" x2="737.0" y2="857.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="740.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="748.0" y="860.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M005.A</text>
+<line x1="776.0" y1="162.0" x2="776.0" y2="172.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="776.0" y1="167.0" x2="783.0" y2="167.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="786.5" cy="167.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="793.5" cy="167.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="801.0" y="170.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F044.AB</text>
+<line x1="852.0" y1="224.0" x2="862.0" y2="224.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="857.0" y1="224.0" x2="857.0" y2="217.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="857.0" cy="213.5" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="866.0" y="220.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F044.B</text>
+<line x1="868.0" y1="838.0" x2="868.0" y2="828.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="868.0" y1="833.0" x2="861.0" y2="833.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="857.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="850.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="843.0" y="836.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M005.AB</text>
+<line x1="914.0" y1="148.0" x2="914.0" y2="138.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="914.0" y1="143.0" x2="907.0" y2="143.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="903.5" cy="143.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="896.0" y="146.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F044.A</text>
+<line x1="868.0" y1="852.0" x2="868.0" y2="862.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="868.0" y1="857.0" x2="875.0" y2="857.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="878.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="885.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="893.0" y="860.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M009.AB</text>
+<line x1="914.0" y1="300.0" x2="914.0" y2="310.0" stroke="#c8102e" stroke-width="2"/>
+<line x1="914.0" y1="305.0" x2="921.0" y2="305.0" stroke="#c8102e" stroke-width="1.5"/>
+<circle cx="924.5" cy="305.0" r="3.5" fill="#ffffff" stroke="#c8102e" stroke-width="1.5"/>
+<text x="932.0" y="308.5" font-size="10" font-weight="bold" fill="#c8102e" text-anchor="start">F043.A</text>
+<line x1="990.0" y1="362.0" x2="1000.0" y2="362.0" stroke="#c8102e" stroke-width="2"/>
+<line x1="995.0" y1="362.0" x2="995.0" y2="355.0" stroke="#c8102e" stroke-width="1.5"/>
+<circle cx="995.0" cy="351.5" r="3.5" fill="#ffffff" stroke="#c8102e" stroke-width="1.5"/>
+<circle cx="995.0" cy="344.5" r="3.5" fill="#ffffff" stroke="#c8102e" stroke-width="1.5"/>
+<text x="1004.0" y="355.0" font-size="10" font-weight="bold" fill="#c8102e" text-anchor="start">F043.A</text>
+<line x1="1006.0" y1="792.0" x2="1006.0" y2="782.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1006.0" y1="787.0" x2="999.0" y2="787.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="995.5" cy="787.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="988.0" y="790.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M009.B</text>
+<line x1="1006.0" y1="838.0" x2="1006.0" y2="828.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1006.0" y1="833.0" x2="999.0" y2="833.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="995.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="988.0" y="836.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M009.A</text>
+<line x1="1052.0" y1="286.0" x2="1052.0" y2="276.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1052.0" y1="281.0" x2="1045.0" y2="281.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1041.5" cy="281.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1034.0" y="284.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F043.B</text>
+<line x1="1052.0" y1="162.0" x2="1052.0" y2="172.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1052.0" y1="167.0" x2="1059.0" y2="167.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1062.5" cy="167.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1070.0" y="170.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">NI020.A</text>
+<line x1="1128.0" y1="224.0" x2="1138.0" y2="224.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1133.0" y1="224.0" x2="1133.0" y2="217.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1133.0" cy="213.5" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1142.0" y="220.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">NI020.B</text>
+<line x1="1190.0" y1="148.0" x2="1190.0" y2="138.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1190.0" y1="143.0" x2="1183.0" y2="143.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1179.5" cy="143.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1172.5" cy="143.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1165.0" y="146.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">NI020.AB</text>
+<line x1="1144.0" y1="806.0" x2="1144.0" y2="816.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1144.0" y1="811.0" x2="1151.0" y2="811.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1154.5" cy="811.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1162.0" y="814.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M010.D</text>
+<line x1="1236.0" y1="852.0" x2="1236.0" y2="862.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1236.0" y1="857.0" x2="1243.0" y2="857.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1246.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1253.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1261.0" y="860.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M010.AB</text>
+<line x1="1374.0" y1="792.0" x2="1374.0" y2="782.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1374.0" y1="787.0" x2="1367.0" y2="787.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1363.5" cy="787.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1356.5" cy="787.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1349.0" y="790.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M010.BC</text>
+<line x1="1374.0" y1="838.0" x2="1374.0" y2="828.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1374.0" y1="833.0" x2="1367.0" y2="833.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1363.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1356.0" y="836.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M010.A</text>
+<line x1="1374.0" y1="438.0" x2="1374.0" y2="448.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1374.0" y1="443.0" x2="1381.0" y2="443.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1384.5" cy="443.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1391.5" cy="443.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1399.0" y="446.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F039.AB</text>
+<line x1="1512.0" y1="424.0" x2="1512.0" y2="414.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1512.0" y1="419.0" x2="1505.0" y2="419.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1501.5" cy="419.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1494.0" y="422.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F039.A</text>
+<line x1="1512.0" y1="470.0" x2="1512.0" y2="460.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1512.0" y1="465.0" x2="1505.0" y2="465.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1501.5" cy="465.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1494.0" y="468.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F039.B</text>
+<line x1="1558.0" y1="806.0" x2="1558.0" y2="816.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1558.0" y1="811.0" x2="1565.0" y2="811.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1568.5" cy="811.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1576.0" y="814.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M012.B</text>
+<line x1="1558.0" y1="852.0" x2="1558.0" y2="862.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1558.0" y1="857.0" x2="1565.0" y2="857.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1568.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1576.0" y="860.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M012.A</text>
+<line x1="1650.0" y1="438.0" x2="1650.0" y2="448.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1650.0" y1="443.0" x2="1657.0" y2="443.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1660.5" cy="443.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1668.0" y="446.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F038.A</text>
+<line x1="1650.0" y1="484.0" x2="1650.0" y2="494.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1650.0" y1="489.0" x2="1657.0" y2="489.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1660.5" cy="489.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1668.0" y="492.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F038.B</text>
+<line x1="1788.0" y1="424.0" x2="1788.0" y2="414.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1788.0" y1="419.0" x2="1781.0" y2="419.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1777.5" cy="419.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1770.5" cy="419.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1763.0" y="422.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F038.AB</text>
+<line x1="1788.0" y1="838.0" x2="1788.0" y2="828.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1788.0" y1="833.0" x2="1781.0" y2="833.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1777.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1770.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1763.0" y="836.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M012.AB</text>
+<line x1="1926.0" y1="162.0" x2="1926.0" y2="172.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1926.0" y1="167.0" x2="1933.0" y2="167.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1936.5" cy="167.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1943.5" cy="167.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1951.0" y="170.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">NI010.AB</text>
+<line x1="1972.0" y1="852.0" x2="1972.0" y2="862.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="1972.0" y1="857.0" x2="1979.0" y2="857.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1982.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="1989.5" cy="857.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="1997.0" y="860.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">M019.AB</text>
+<line x1="2064.0" y1="148.0" x2="2064.0" y2="138.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2064.0" y1="143.0" x2="2057.0" y2="143.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2053.5" cy="143.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2046.0" y="146.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">NI010.A</text>
+<line x1="2064.0" y1="194.0" x2="2064.0" y2="184.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2064.0" y1="189.0" x2="2057.0" y2="189.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2053.5" cy="189.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2046.0" y="192.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">NI010.B</text>
+<line x1="2110.0" y1="838.0" x2="2110.0" y2="828.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2110.0" y1="833.0" x2="2103.0" y2="833.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2099.5" cy="833.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2092.0" y="836.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M019.A</text>
+<line x1="2110.0" y1="884.0" x2="2110.0" y2="874.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2110.0" y1="879.0" x2="2103.0" y2="879.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2099.5" cy="879.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2092.0" y="882.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">M019.B</text>
+<line x1="2110.0" y1="392.0" x2="2110.0" y2="402.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2110.0" y1="397.0" x2="2117.0" y2="397.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2120.5" cy="397.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2128.0" y="400.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F030.B</text>
+<line x1="2110.0" y1="438.0" x2="2110.0" y2="448.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2110.0" y1="443.0" x2="2117.0" y2="443.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2120.5" cy="443.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2128.0" y="446.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="start">F030.A</text>
+<line x1="2248.0" y1="424.0" x2="2248.0" y2="414.0" stroke="#0b6e4f" stroke-width="2"/>
+<line x1="2248.0" y1="419.0" x2="2241.0" y2="419.0" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2237.5" cy="419.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<circle cx="2230.5" cy="419.0" r="3.5" fill="#ffffff" stroke="#0b6e4f" stroke-width="1.5"/>
+<text x="2223.0" y="422.5" font-size="10" font-weight="bold" fill="#0b6e4f" text-anchor="end">F030.AB</text>
 <text x="615.0" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Altamont</text>
 <text x="799.0" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Altmont</text>
 <text x="1949.0" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Back Connector</text>
@@ -595,15 +700,15 @@
 <text x="898.6666666666667" y="118" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Trevarno</text>
 <text x="1006.0" y="762" font-size="11" fill="#777777" text-anchor="middle" font-style="italic">Warm Springs</text>
 <rect x="40" y="999" width="10" height="10" fill="#0b6e4f"/>
-<text x="55" y="1008" font-size="11" fill="#333333">signal, with its CATS name; the arrow points the way its trains move</text>
-<rect x="457.79999999999995" y="999" width="10" height="10" fill="#c8102e"/>
-<text x="472.79999999999995" y="1008" font-size="11" fill="#333333">a signal name used more than once</text>
-<rect x="679.5999999999999" y="999" width="10" height="10" fill="#1f4e9c"/>
-<text x="694.5999999999999" y="1008" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
-<rect x="946.1999999999999" y="999" width="10" height="10" fill="#333333"/>
-<text x="961.1999999999999" y="1008" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
-<rect x="1257.6" y="999" width="10" height="10" fill="#999999"/>
-<text x="1272.6" y="1008" font-size="11" fill="#333333">dotted: undetected track</text>
-<rect x="1429.0" y="999" width="10" height="10" fill="#777777"/>
-<text x="1444.0" y="1008" font-size="11" fill="#333333">italic: station</text>
+<text x="55" y="1008" font-size="11" fill="#333333">signal mast: base at the joint, heads towards the way its trains move, on the engineer's right</text>
+<rect x="603.4" y="999" width="10" height="10" fill="#c8102e"/>
+<text x="618.4" y="1008" font-size="11" fill="#333333">a signal name used more than once</text>
+<rect x="825.1999999999999" y="999" width="10" height="10" fill="#1f4e9c"/>
+<text x="840.1999999999999" y="1008" font-size="11" fill="#333333">switch points (C), with the switch's name</text>
+<rect x="1091.8" y="999" width="10" height="10" fill="#333333"/>
+<text x="1106.8" y="1008" font-size="11" fill="#333333">detected track; a tick is a block (CATS) boundary</text>
+<rect x="1403.1999999999998" y="999" width="10" height="10" fill="#999999"/>
+<text x="1418.1999999999998" y="1008" font-size="11" fill="#333333">dotted: undetected track</text>
+<rect x="1574.6" y="999" width="10" height="10" fill="#777777"/>
+<text x="1589.6" y="1008" font-size="11" fill="#333333">italic: station</text>
 </svg>
