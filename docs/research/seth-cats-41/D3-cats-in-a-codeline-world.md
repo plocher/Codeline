@@ -848,3 +848,28 @@ two blocks, a typo, a slash in a name, the `BK-` names, three single-route switc
 
 The list is kept by hand. The importer's own "Invented or not stated" notes are the
 natural source for it, and making the importer write this file is not done.
+
+### 11.5 The review written for Seth (2026-12-05)
+
+The findings are now a report for Seth: [UP-Oakland-Sub-layout-review.md](UP-Oakland-Sub-layout-review.md).
+It is written in his words and says nothing of Codeline's model. The list grew from 11 to
+18 and was renumbered, so the numbers in §11.4 are superseded: two questions (1, 2),
+twelve things to tidy (3 to 14) and four operating notes (15 to 18). The order of
+`seth-cats-41-findings.txt` is the report's numbering; keep the two in step.
+
+New since §11.4, all read from the files while making the report's tables:
+
+- `OS-MI017` is the block (CATS) of `M019`, a second stale milepost beside `OS-NI023`.
+- `OS-M011` is the Milpitas main and holds no switch; `West Leg Wye` is the OS of `NI020`.
+- Three of the eight undetected blocks (CATS) are `ABS`; the other five are `CTC`.
+- The staging crossover is two motor commands (`CT21`, `CT22`) on one fascia input (`CS21`).
+- The lock lights are on `Radum.Lead`, at tile (26,8).
+
+The report's appendix is printed by `cats_review_tables.py` in this folder:
+
+```bash
+uv run python docs/research/seth-cats-41/cats_review_tables.py docs/research/seth-cats-41/seth-cats-41.xml docs/research/seth-cats-41/StagingLogix8.xml docs/research/seth-cats-41/seth-cats-41-pages.txt
+```
+
+A finding about the whole layout has no tile in the findings file and no ring: the
+overview lists it as such.
