@@ -478,6 +478,11 @@ For us, still open:
    What the engine does with a switch that has a covering circuit and no OS circuit is the
    part to check.
 
+   *Corrected after the first import run (§10):* that holds only for a derail. For any
+   other switch that states no `TC`, the donor's derivation still writes the circuit it
+   stands in as `derived.osCircuit`. So the difference is visible in `given` (a `TC` is
+   stated or not) and lost in `derived`.
+
    *From the other session, 2026-12-04:* `tools/station_file.py` now takes
    `given.Authorization` and `given.Operation` at their word when a switch states either.
    Both must be stated, in lowercase; `controlled` or `dual` with `manual` is refused;
@@ -518,3 +523,53 @@ Not a plan. It only names the stages that the evidence above implies.
 Stages 1 and 2 already run as a throwaway script in this study, kept here as
 [cats_topo.py](cats_topo.py), and stage 10 as [cats_legs.py](cats_legs.py). The Hearst west end
 (`CP.F038`) would make a good first control point: one switch, three signals, four blocks.
+
+## 10. The first slice, run on 2026-12-04
+
+`tools/cats_import.py` (in Codeline's `tools/`, on the owner's word) writes the track of
+Seth's layout as one interlocking. Its header says what it reads and how.
+
+```bash
+uv run python tools/cats_import.py docs/research/seth-cats-41/seth-cats-41.xml docs/research/seth-cats-41/StagingLogix8.xml --name SethCATS41 -o build/SethCATS41.layout.json
+```
+
+What it wrote: 31 switches, 40 track circuits, 58 joints, 14 ends, 45 rule signs and 301
+track runs as geometry. The name `SethCATS41` is a working name; the files give none.
+
+What happened downstream:
+
+| Check | Result |
+|---|---|
+| Schema `layout-model/v3.4.0` | valid, no errors |
+| Donor derivation (`FieldUnit-Subdivision/tools/layout_model/derive.py`) | ran; 48 pieces of track, 45 under GCOR Rule 10, 3 with no regime |
+| Errors | 71 `control_point.unreached`: one for every appliance, because none states a CP Name |
+| Missing | 3 `regime.none`: the three `ABS` blocks (CATS) |
+| `make check` in Codeline | passes (the importer is not yet part of it) |
+
+What the run taught:
+
+1. **A track-only file is not accepted cleanly.** D1 §5 says a track-only import is a
+   legitimate first slice. The derivation reports every appliance without a control point
+   as an error, not as missing. Either the next slice (control points) comes before
+   anything else, or that rule is too strict for a second source.
+2. **CATS block names are not unique.** `OS-E-Hearst` is on two separate blocks with two
+   detectors, whose JMRI names are `OS.F039` and `OD.Pleasanton`. The importer therefore
+   names a track circuit by the JMRI user name of its occupancy input. This also puts the
+   two Radum spur switches in `OD.Pleasanton`, a longer circuit, and not in an OS.
+3. **Three "switch points" are not switches.** At (9,15), (13,15) and (33,15) the file has
+   a `SWITCHPOINTS` with one route. They are read as plain track. Seth's layout has 31
+   switches, not 34. Earlier counts in this file and in D4 that say 34 include them.
+4. **A name may not hold a slash.** `OD.Milpitas.A/D` is written as `OD.Milpitas.A-D`.
+5. **The crossover `M010` is written as a gang**: `M010` and `M010A`. Which point is the
+   leader is the importer's choice, and it is reported.
+6. **A track end must state a Kind.** The files do not say what lies beyond an end, so
+   all 14 are written as `BUMPER`, and reported.
+7. **Codeline has no derivation of its own.** The importer is in Codeline, but `derived`
+   can only be computed by the donor's code, which also needs a newer Python than
+   Codeline's tools use. Checked here with a throwaway script, not committed.
+8. **`derived.osCircuit` does not tell an OS circuit from a covering circuit** (see the
+   correction in §8).
+
+Not done in this slice: signals, control points, bindings, glyph placements, and a
+scenario in `make check`. A scenario needs input files in the repository, and Seth's files
+are not committed.
