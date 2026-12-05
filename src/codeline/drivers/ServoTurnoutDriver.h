@@ -92,6 +92,7 @@ public:
     TurnoutDriverInfo i;
     i.motor = true;
     i.position = true;
+    i.contacts = pins_.n || pins_.r;
     i.feedback = pins_.n && pins_.r ? FeedbackSupplied::Both
                  : pins_.n          ? FeedbackSupplied::Normal
                  : pins_.r          ? FeedbackSupplied::Reverse

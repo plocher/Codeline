@@ -40,14 +40,21 @@ struct TurnoutDriverInfo {
   // has no meaning (a servo, a simulated machine) leaves this false.
   bool drive = false;
   bool pulse = false;  // it can do PULSED (turnout.pulse is the length)
+  // Its feedback bits are contacts someone connected, which can be connected
+  // the other way round (turnout.swap_feedback). False where the driver
+  // supplies the bits from its own belief (a servo's ramp, a simulated machine).
+  bool contacts = false;
   // It has a positioning actuator (a servo): Cluster:POSITION is present.
   bool position = false;
 };
 
 // A driver is written against NORMAL and REVERSE and turns them into whatever
 // its machine needs: a held bit, a pulse, a servo position, a bit on a remote
-// node. NORMAL is where the points go when the core says NORMAL; the feedback
-// bits are relative to that. Polarity is applied below this port, never above.
+// node. At this port NORMAL and REVERSE are the machine's own two ends as it
+// is connected. They are the railroad's NORMAL and REVERSE unless the
+// maintainer has swapped them: the core exchanges the two words on the way
+// down (turnout.swap_command) and the two bits on the way up
+// (turnout.swap_feedback), so a driver never knows of a swap.
 struct ITurnoutDriver : IDriver {
   virtual void driveMotor(TurnoutCommand dir) = 0;  // Unchanged = de-energize
   // The bits the driver supplies (info().feedback); the others read false.

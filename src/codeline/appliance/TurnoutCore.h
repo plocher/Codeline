@@ -190,6 +190,33 @@ private:
   // The setting asks for more feedback bits than the driver supplies.
   bool asksTooMuch() const { return feedbackBits() > suppliedBits(); }
 
+  // ---- the swap: the one place the railroad's NORMAL and REVERSE meet the machine's ----
+  //
+  // A motor or a pair of contacts can be connected either way round. The
+  // maintainer says so here, and nothing below or above knows of it: the
+  // driver sees its machine's own ends, the engine sees the railroad's.
+
+  bool swapCommand() const { return info_.drive && get(Attr::TurnoutSwapCommand) != 0; }
+  bool swapFeedback() const { return info_.contacts && get(Attr::TurnoutSwapFeedback) != 0; }
+
+  static TurnoutCommand otherEnd(TurnoutCommand c) {
+    return c == TurnoutCommand::Normal ? TurnoutCommand::Reverse : c == TurnoutCommand::Reverse ? TurnoutCommand::Normal : c;
+  }
+  // The end the machine is told, for the end the railroad asks for.
+  TurnoutCommand toMachine(TurnoutCommand c) const { return swapCommand() ? otherEnd(c) : c; }
+  // The feedback as the railroad names it.
+  TurnoutContacts contacts() const {
+    const TurnoutContacts c = driver_.readContacts();
+    return swapFeedback() ? TurnoutContacts{c.reverse, c.normal} : c;
+  }
+  // Which bits the driver supplies, as the railroad names them.
+  FeedbackSupplied supplied() const {
+    if (!swapFeedback()) return info_.feedback;
+    return info_.feedback == FeedbackSupplied::Normal    ? FeedbackSupplied::Reverse
+           : info_.feedback == FeedbackSupplied::Reverse ? FeedbackSupplied::Normal
+                                                         : info_.feedback;
+  }
+
   MotorControl motorControl() const { return static_cast<MotorControl>(get(Attr::TurnoutMotorControl)); }
   // The driver must be told how to drive and has not been, or was told a mode
   // it cannot do. Nothing is driven: no mode is ever substituted for another.
@@ -215,6 +242,8 @@ private:
   bool present(int i) const override {
     if (i == idx(Attr::TurnoutMotorControl)) return info_.drive;
     if (i == idx(Attr::TurnoutPulse)) return info_.pulse;
+    if (i == idx(Attr::TurnoutSwapCommand)) return info_.drive;
+    if (i == idx(Attr::TurnoutSwapFeedback)) return info_.contacts;
     if (i == idx(Attr::PositionCurrent) || i == idx(Attr::PositionNormal) || i == idx(Attr::PositionReverse) ||
         i == idx(Attr::PositionSpeed) || i == idx(Attr::PositionIdlePower))
       return info_.position;
@@ -226,7 +255,7 @@ private:
     if (i == idx(Attr::TurnoutFeedbackBits)) {
       forgetEmulation();
       endWatch();
-      report(evaluate(driver_.readContacts()));  // under the new setting, at once: the points did not move
+      report(evaluate(contacts()));  // under the new setting, at once: the points did not move
     }
     if (i == idx(Attr::TurnoutMotorControl)) {
       // The driver drops its outputs on a change of mode: no move survives it.
@@ -236,6 +265,28 @@ private:
       endWatch();
     }
     if (i == idx(Attr::TurnoutMotorControl) || i == idx(Attr::TurnoutPulse)) configureDrive();
+    if (i == idx(Attr::TurnoutSwapCommand)) {
+      // Nothing moves and no output changes: the machine stays at the end it
+      // was sent to, and that end now has the other name. So the remembered
+      // end changes its name with it.
+      cycle_.throws_left = 0;
+      moving_ = false;
+      endWatch();
+      const TurnoutCommand end = otherEnd(lastCommanded());
+      remember(end);
+      if (end != TurnoutCommand::Unchanged) {
+        target_ = end;
+        if (emulated_ != TurnoutCommand::Unchanged) emulated_ = end;
+      }
+      report(evaluate(contacts()));
+    }
+    if (i == idx(Attr::TurnoutSwapFeedback)) {
+      // The contacts read as before; what they are called changes at once.
+      forgetEmulation();
+      endWatch();
+      mirror(Attr::TurnoutFeedbackSupplied, static_cast<uint32_t>(supplied()));
+      report(evaluate(contacts()));
+    }
     if (i == idx(Attr::PositionNormal) || i == idx(Attr::PositionReverse) || i == idx(Attr::PositionSpeed) ||
         i == idx(Attr::PositionIdlePower))
       configurePosition();
@@ -268,19 +319,19 @@ private:
     configureDrive();
     configurePosition();
     mirror(Attr::TurnoutMotor, info_.motor ? 1 : 0);
-    mirror(Attr::TurnoutFeedbackSupplied, static_cast<uint32_t>(info_.feedback));
+    mirror(Attr::TurnoutFeedbackSupplied, static_cast<uint32_t>(supplied()));
     if (asksTooMuch()) raiseFault<FaultType::ConfigError>("turnout.feedback_bits asks for more bits than the driver supplies");
     if (driveInvalid()) {
       raiseFault<FaultType::ConfigError>(motorControl() == MotorControl::Unset
                                              ? "turnout.motor_control is not set: the motor is not driven"
                                              : "turnout.motor_control asks for PULSED, which this turnout cannot do");
     }
-    shorted_ = contactsShorted(driver_.readContacts());
+    shorted_ = contactsShorted(contacts());
     if (shorted_) raiseFault<FaultType::ShortedContacts>("both point contacts closed");
   }
 
   bool faultConditionPresent() const override {
-    return contactsShorted(driver_.readContacts()) || stalled_ || astray_faulted_ || asksTooMuch() || driveInvalid() ||
+    return contactsShorted(contacts()) || stalled_ || astray_faulted_ || asksTooMuch() || driveInvalid() ||
            (info_.position && driver_.jammed());
   }
 
@@ -289,7 +340,7 @@ private:
   // Startup State: the turnout is where it was left.
   void enterStartup() override {
     resumePosition();  // first: a driver that supplies feedback from its own belief is told the end
-    const TurnoutContacts c = driver_.readContacts();
+    const TurnoutContacts c = contacts();
     fakeFarEndByHand(c, true);
     alignment_ = evaluate(c);
     if (observer_) observer_->onStateChanged(alignment_);
@@ -343,18 +394,18 @@ private:
     emulated_ = end;  // stands in for the faked bits, already arrived
     emulating_ = false;
     target_ = end;
-    if (canDrive()) driver_.resume(end);
+    if (canDrive()) driver_.resume(toMachine(end));
   }
 
   void command(TurnoutCommand cmd) {
-    driver_.driveMotor(cmd);
+    driver_.driveMotor(toMachine(cmd));
     motor_on_ = true;
     nudged_ = false;
     jam_raised_ = false;
     remember(cmd);
     target_ = cmd;
     moving_ = true;
-    at_command_ = driver_.readContacts();
+    at_command_ = contacts();
     fb_changed_ = false;
     // Emulated contacts take sim_transit_ms only if the points must move.
     emulated_ = cmd;
@@ -414,7 +465,7 @@ private:
       case 1: {
         // The driver's one bit is the Reverse bit only if that is all it supplies;
         // otherwise the Normal bit is used. The core fakes the other end.
-        const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
+        const bool reverse_bit = supplied() == FeedbackSupplied::Reverse;
         const TurnoutCommand real_end = reverse_bit ? TurnoutCommand::Reverse : TurnoutCommand::Normal;
         const TurnoutCommand faked_end = reverse_bit ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
         if (reverse_bit ? c.reverse : c.normal) {
@@ -452,7 +503,7 @@ private:
   // after it opened (at once, at a restart).
   void fakeFarEndByHand(TurnoutContacts c, bool at_restart) {
     if (feedbackBits() != 1 || info_.motor || blind(c)) return;
-    const bool reverse_bit = info_.feedback == FeedbackSupplied::Reverse;
+    const bool reverse_bit = supplied() == FeedbackSupplied::Reverse;
     const TurnoutCommand far_end = reverse_bit ? TurnoutCommand::Normal : TurnoutCommand::Reverse;
     if (reverse_bit ? c.reverse : c.normal) {
       forgetEmulation();  // the contact speaks for itself
@@ -465,7 +516,7 @@ private:
 
   void updateAlignment() {
     if (emulating_ && emulated_timer_ >= simTransitMs()) emulating_ = false;
-    const TurnoutContacts c = driver_.readContacts();
+    const TurnoutContacts c = contacts();
     fakeFarEndByHand(c, false);
     TurnoutState end = TurnoutState::Unknown;
     const bool at_end = provenEnd(c, end);

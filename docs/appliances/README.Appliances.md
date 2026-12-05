@@ -42,7 +42,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Alternates physical throws between `NORMAL` and `REVERSE` for `count` cycles, pausing `dwell_ms` at each locked end-stop while reporting live `state().alignment`.
-- **Direct Calibration & `VITAL` Writes**: Unlocks `turnout.feedback_bits`, `turnout.sim_transit_ms`, `turnout.watchdog_ms`, `turnout.motor_control` (where the driver must be told how to drive its outputs) and `turnout.pulse` (where it can pulse them), and (when `Cluster:POSITION` is composed) direct actuator positioning (`setAttribute("position.current", ASSIGN | INCREMENT | DECREMENT, ...)`) and preset saves (`setAttribute("position.presets.NORMAL", ASSIGN, pct)` / `REVERSE`).
+- **Direct Calibration & `VITAL` Writes**: Unlocks `turnout.feedback_bits`, `turnout.sim_transit_ms`, `turnout.watchdog_ms`, `turnout.motor_control` (where the driver must be told how to drive its outputs) `turnout.pulse` (where it can pulse them), `turnout.swap_command` and `turnout.swap_feedback` (where a motor or contacts can be connected the other way round), and (when `Cluster:POSITION` is composed) direct actuator positioning (`setAttribute("position.current", ASSIGN | INCREMENT | DECREMENT, ...)`) and preset saves (`setAttribute("position.presets.NORMAL", ASSIGN, pct)` / `REVERSE`).
 
 ---
 

@@ -11,8 +11,8 @@ namespace codeline {
 inline constexpr const char* kTurnoutRole = "turnout";
 
 // Appliance:TURNOUT attributes (MAINTENANCE, TURNOUT, POSITION), indexed into kTurnoutAttributes.
-enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded, PositionCurrent, PositionNormal, PositionReverse, PositionSpeed, PositionIdlePower };
-inline constexpr uint8_t kTurnoutAttrCount = 19;
+enum class TurnoutAttr : uint8_t { MaintenanceOffline, MaintenanceId, MaintenanceFaulted, MaintenanceFaultCount, MaintenancePost, MaintenanceRemoteIo, TurnoutFeedbackBits, TurnoutSimTransitMs, TurnoutWatchdogMs, TurnoutMotor, TurnoutFeedbackSupplied, TurnoutMotorControl, TurnoutPulse, TurnoutLastCommanded, TurnoutSwapCommand, TurnoutSwapFeedback, PositionCurrent, PositionNormal, PositionReverse, PositionSpeed, PositionIdlePower };
+inline constexpr uint8_t kTurnoutAttrCount = 21;
 static_assert(kTurnoutAttrCount <= AttrMap::kCapacity, "one AttrMap must carry every attribute");
 
 inline constexpr AttributeInfo kTurnoutAttributes[] = {
@@ -30,6 +30,8 @@ inline constexpr AttributeInfo kTurnoutAttributes[] = {
     {"turnout.motor_control", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 0u /* UNSET */, 0u, 2u, kMotorControlNames},
     {"turnout.pulse", AttrType::Enum, Persistence::NvConfig, Access::Vital, false, 1u /* NORMAL */, 0u, 2u, kPulseLengthNames},
     {"turnout.last_commanded", AttrType::Enum, Persistence::NvState, Access::RO, false, 2u /* UNCHANGED */, 0u, 2u, kTurnoutCommandNames},
+    {"turnout.swap_command", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 0u /* false */, 0u, 1u, nullptr},
+    {"turnout.swap_feedback", AttrType::Bool, Persistence::NvConfig, Access::Vital, false, 0u /* false */, 0u, 1u, nullptr},
     {"position.current", AttrType::Hundredths, Persistence::Volatile, Access::Vital, false, 0u /* 0 */, 0u, 10000u, nullptr},
     {"position.normal", AttrType::Hundredths, Persistence::NvConfig, Access::Vital, false, 2500u /* 25 */, 0u, 10000u, nullptr},
     {"position.reverse", AttrType::Hundredths, Persistence::NvConfig, Access::Vital, false, 7500u /* 75 */, 0u, 10000u, nullptr},

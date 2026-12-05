@@ -64,7 +64,7 @@ Simulated endpoints, direct microcontrollers, and legacy bus proxies can run sid
 
   The factory is in `src/codeline/station/ApplianceFactory.h`. In the station host no chip is talked to: each declared chip is an in-memory stand-in, the real driver is handed its pins, and a simulated machine is put on the far side of them. On a processor the same declaration would hand the driver pins backed by the chip's library.
 
-  *Not built yet:* a driver for the owner's boards (a cpNode I/O expander that inverts its outputs, with an SMC12-style machine driver: writing 1 gives NORMAL and 0 gives REVERSE, the opposite of the reference bit driver's choice); a machine with two outputs has no pin keys; sensors, masts, controls and lamps have only `sim`; and the crew's lever for a switch is a `CONTROL` with only its simulated driver, although the layout file binds its four pins.
+  *Not built yet:* chip code for a real I/O expander (the host only simulates one; a machine that goes the other way than the reference bit driver's choice, as on the owner's boards, is described by `turnout.swap_command`, not by a driver of its own); a machine with two outputs has no pin keys; sensors, masts, controls and lamps have only `sim`; and the crew's lever for a switch is a `CONTROL` with only its simulated driver, although the layout file binds its four pins.
 - **Migrating Existing JMRI, CATS, or C/MRI Layouts**: Rather than re-entering hundreds of hardware addresses—or keeping JMRI running solely as a middleman—existing JMRI, CATS, or C/MRI configuration files map directly onto **Proxy Appliances** (§1.3) to drive `C/MRI`, `LocoNet`, and `LCC` buses natively.
 
 ---

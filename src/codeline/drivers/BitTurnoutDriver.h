@@ -115,6 +115,7 @@ public:
                  : pins_.n          ? FeedbackSupplied::Normal
                  : pins_.r          ? FeedbackSupplied::Reverse
                                     : FeedbackSupplied::None;
+    i.contacts = pins_.n || pins_.r;
     i.pulse = outputs() == 2 || (outputs() == 1 && i.feedback != FeedbackSupplied::None);
     return i;
   }

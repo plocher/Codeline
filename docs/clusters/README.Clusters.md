@@ -331,10 +331,12 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 | `turnout.motor_control` | `MotorControl` (`UNSET` \| `CONSTANT` \| `PULSED`), NV config, `VITAL` | `UNSET` | *Present only where the driver must be told how to drive its outputs.* `UNSET`: nothing is driven. `CONSTANT`: the output stays asserted until the next command (a stall motor). `PULSED`: the output is asserted for the pulse length and released (a twin-coil machine, a latching relay). See **Drive mode** below. |
 | `turnout.pulse` | `PulseLength` (`SHORT` \| `NORMAL` \| `LONG`), NV config, `VITAL` | `NORMAL` | *Present only where the driver can pulse its outputs.* `SHORT` = 50 ms, `NORMAL` = 150 ms, `LONG` = 300 ms. |
 | `turnout.last_commanded` | `TurnoutCommand`, NV state, `RO` | `UNCHANGED` | The end the turnout was last sent to; `UNCHANGED` if never. Kept through power-off so that the turnout restarts where it was left. Corrected at restart to what the feedback proves. State, not configuration: not in `EXPORT CONFIG`, not importable, written only when it changes. |
+| `turnout.swap_command` | `bool`, NV config, `VITAL` | `false` | *Present only where `turnout.motor_control` is.* The motor is connected the other way round: the appliance exchanges `NORMAL` and `REVERSE` in what it tells the driver. See *Swaps* below. |
+| `turnout.swap_feedback` | `bool`, NV config, `VITAL` | `false` | *Present only where the feedback bits are contacts someone connected.* The contacts are connected the other way round: the appliance exchanges the two feedback bits it reads from the driver. |
 
 **What `feedback_bits` means.** It is a contract about how much the driver supplies and how much the appliance fakes. It says nothing about how true a bit is: a contact on the throwbar, a contact inside the machine and a servo's own ramp are all acceptable sources, and none of them is the points.
 
-- **`NORMAL` is where the points go when the appliance commands `NORMAL`.** The feedback bits are relative to that. What level, bit value or polarity carries `NORMAL` or `REVERSE` is decided below the driver port, by the driver and by whatever between it and the motor is provisioned to invert; the cluster has no invert attribute and states no level.
+- **`NORMAL` is where the points go when the appliance commands `NORMAL`.** The feedback bits are relative to that. What level, bit value or polarity carries `NORMAL` or `REVERSE` is decided below the driver port and the cluster states no level. Which of the machine's two ends is the railroad's `NORMAL` is a different question, answered by the two swaps.
 - **With one bit**, the driver states which end its bit watches (`feedback_supplied` = `NORMAL` or `REVERSE`), and the appliance fakes the other end. If the driver supplies both, the Normal bit is used.
 - **A setting that asks for more bits than the driver supplies** raises `FAULT CONFIG_ERROR` at restart, and `state().alignment` is `UNKNOWN` until the setting is corrected.
 - **With `0` bits**, the state at power-on is the remembered end (`turnout.last_commanded`), and `UNKNOWN` on a turnout that was never commanded.
@@ -354,6 +356,14 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 - When both contacts are closed (`SHORTED_CONTACTS`).
 - While nothing answers below the driver (see below). A stale contact proves nothing.
 - When `feedback_bits` asks for more than the driver supplies (`CONFIG_ERROR`).
+
+**Swaps.** A motor and a pair of contacts can each be connected either way round, and an installer should not have to care. The two swaps are the appliance's version of two reversing switches on a machine driver board, one on the command and one on the feedback: connect things however they fall, set the swaps on the bench until a `NORMAL` command gives `NORMAL` points and a `NORMAL` report, and everything above works in the railroad's words.
+
+- The swaps exchange roles, not levels. With `swap_command`, the driver is told `REVERSE` when the appliance is commanded `NORMAL`; with `swap_feedback`, the bit the driver calls Normal is read as the Reverse bit. The driver does not know of either, so every driver has them without code of its own.
+- The two are independent: a motor connected backwards with contacts in the right places needs only `swap_command`.
+- With feedback, a wrong `swap_command` shows at once: the points arrive at the other contact. With `feedback_bits` `0` nothing in the appliance can show it; someone must look at the points.
+- Both are written only in `OFFLINE`. Writing one moves nothing and changes no output. After `swap_command` is written, the end the machine was last sent to has the other name, so `turnout.last_commanded` changes with it. After `swap_feedback` is written, `state().alignment` is evaluated again at once.
+- A servo has no `swap_command`: its two positions are provisioned one by one ([`Cluster:POSITION`](#clusterposition)). It has `swap_feedback` when contacts are bound to it.
 
 **Drive mode.** A coil that must be pulsed burns out when its output is held. So held drive exists only where a person wrote `CONSTANT`:
 

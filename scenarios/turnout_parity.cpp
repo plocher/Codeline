@@ -214,9 +214,11 @@ TURNOUT_SCENARIO("EXPORT CONFIG and EXPORT ATTRIBUTES report every attribute onc
   boot(rig, rec);
   rig.turnout().exportConfig();
   const Recorder::Event* config = rec.last(EventKind::Config);
-  // post, feedback_bits, sim_transit_ms, watchdog_ms; and motor_control and pulse where the driver can pulse.
+  // post, feedback_bits, sim_transit_ms, watchdog_ms; motor_control, pulse and swap_command where the
+  // driver can pulse its outputs; swap_feedback where its feedback comes from contacts.
   const bool pulses = rec.lastValue(EventKind::Config, "turnout.motor_control") != UINT32_MAX;
-  CHECK(config && config->data.count == (pulses ? 6 : 4));
+  const bool contacts = rec.lastValue(EventKind::Config, "turnout.swap_feedback") != UINT32_MAX;
+  CHECK(config && config->data.count == 4u + (pulses ? 3 : 0) + (contacts ? 1 : 0));
   CHECK(rec.lastValue(EventKind::Config, "maintenance.post") == 0);
   CHECK(rec.lastValue(EventKind::Config, "turnout.feedback_bits") ==
         2u);
