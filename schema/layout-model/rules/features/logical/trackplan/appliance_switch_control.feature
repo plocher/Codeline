@@ -162,6 +162,36 @@ Feature: What works a switch
       | local   |
 
   @switch.lever
+  Scenario Outline: a screen office works the dispatcher's switches with no lever
+    A screen office (CATS) has no desk levers: the dispatcher works a switch from the screen. (Codeline issue 11)
+    Given office unit "CATS" has Style "Digicon"
+    And interlocking "X" has these appliances:
+      | Name | Appliance | Style   |
+      | 5    | switch    | <style> |
+    And interlocking "X" has these wires:
+      | Pins      |
+      | 5.N 1T.TC |
+    When the layout is derived
+    Then it is not reported
+
+    Examples: the dispatcher's regimes
+      | style   |
+      | powered |
+      | dual    |
+
+  @switch.lever
+  Scenario: under a screen office a crew's switch still needs its lever in the field
+    Given office unit "CATS" has Style "Digicon"
+    And interlocking "X" has these appliances:
+      | Name | Appliance | Style |
+      | 5    | switch    | local |
+    And interlocking "X" has these wires:
+      | Pins      |
+      | 5.N 1T.TC |
+    When the layout is derived
+    Then it is reported as missing on "5"
+
+  @switch.lever
   Scenario: a lock lever alone does not work a powered switch
     Given interlocking "X" has these appliances:
       | Name | Appliance | Style   |

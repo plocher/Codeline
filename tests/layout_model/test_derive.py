@@ -283,8 +283,6 @@ class Checks(unittest.TestCase):
         like switch.lever. A desk signal lever of the number clears it; an automatic mast has none; a mast that states
         no signal number is not asked. Asked only under a lever machine (schema 3.7.0, Codeline issue 11)."""
         m = layout(X=interlocking(atoms(ONE_SWITCH), ONE_SWITCH_WIRES, "East"))
-        self.assertEqual(only(run(m)[1], "mast.lever"), [])                              # no office unit says what the office is
-        m["officeUnits"] = {"Desk": {"given": {"Style": "US&S"}}}                        # a lever machine with nothing drawn yet
         self.assertEqual(only(run(m)[1], "mast.lever"), [("mast.lever", "836NAB"), ("mast.lever", "836SA"), ("mast.lever", "836SB")])
         (d,) = [d for d in derive.derive(m)[1].by_code("mast.lever") if d.where.endswith("836SB")]
         self.assertEqual((d.severity, d.entities), ("missing", ("interlockings/X/appliances/836SB", "interlockings/X")))

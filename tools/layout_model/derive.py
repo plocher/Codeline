@@ -1380,14 +1380,24 @@ class _Derivation:
         return sorted((qualify(m, b) for m, a in apps.items()
                        if a.get("given", {}).get("Appliance") == "mast" and a["given"].get("signal") == n), key=sort_key)
 
-    def _lever_machine_works(self, name: str) -> bool:
-        """Interlocking ``name`` is worked from a lever machine (``grammar.lever_machine``): by the office units a column
-        of which names it, or, when no column of any office unit names it, by every office unit of the file. A file
-        that states no office unit does not say what its office is, so nothing is asked of it."""
+    def _offices(self, name: str) -> list[dict[str, Any]]:
+        """The office units interlocking ``name`` is worked from: those a column of which names it, or, when no column
+        of any office unit names it, every office unit of the file."""
         units = self.m.get("officeUnits", {})
         mine = [ou for ou in units.values()
                 if any(c.get("derived", {}).get("interlocking") == name for c in ou.get("columns", {}).values())]
-        return any(lever_machine(ou) for ou in (mine or units.values()))
+        return mine or list(units.values())
+
+    def _lever_machine_works(self, name: str) -> bool:
+        """Interlocking ``name`` is worked from a lever machine (``grammar.lever_machine``), stated or drawn."""
+        return any(lever_machine(ou) for ou in self._offices(name))
+
+    def _screen_office_works(self, name: str) -> bool:
+        """Interlocking ``name`` is worked from an office that is stated and is no lever machine (a screen, such as
+        CATS): it has no desk levers, so none is asked for. A file that states no office unit is not one: its office
+        is not drawn yet, and what is missing there is still missing."""
+        offices = self._offices(name)
+        return bool(offices) and not any(lever_machine(ou) for ou in offices)
 
     def levers(self) -> None:
         """A CONTROLLED mast is the dispatcher's (ADR 0013 §5). On a lever machine a desk signal lever of its signal
@@ -1396,23 +1406,23 @@ class _Derivation:
         2026-11-12). An ABSOLUTE or PERMISSIVE mast is automatic and has no lever; a mast that states no signal is
         incomplete and not asked.
 
-        A lever machine's signal is its lever's number, so there a signal that is no number is ``mast.signal`` at
-        error. Neither is asked where the office is no lever machine: a screen office (CATS) has no levers and names
-        its signals as it likes (schema 3.7.0; the owner, 2026-12-05; Codeline issue 11)."""
+        A lever machine's signal is its lever's number, so where the office is a lever machine a signal that is no
+        number is ``mast.signal`` at error. A screen office (CATS) has no levers and names its signals as it likes:
+        there no lever is asked for (schema 3.7.0; the owner, 2026-12-05; Codeline issue 11). Where no office unit
+        is stated, the office is not drawn yet: the lever is still missing, and nothing is said of the signal."""
         served = {dev.get("derived", {}).get("serves") for ou in self.m.get("officeUnits", {}).values() for dev in ou.get("devices", [])
                   if dev.get("given", {}).get("Appliance") == "lever" and "signal" in styles(dev.get("given", {}))}
         for name, ix in self.m.get("interlockings", {}).items():
-            if not self._lever_machine_works(name):
-                continue
+            machine, screen = self._lever_machine_works(name), self._screen_office_works(name)
             for mast, a in ix.get("appliances", {}).items():
                 g = a.get("given", {})
                 if g.get("Appliance") != "mast" or not g.get("signal"):
                     continue
                 where = f"interlockings/{name}/appliances/{mast}"
-                if not g["signal"].isdigit():
+                if machine and not g["signal"].isdigit():
                     self.r.add("mast.signal", f"{name}: mast {mast} states signal {g['signal']!r}, but {name} is worked from a lever "
                                "machine, where a signal is its lever's number", where, (f"interlockings/{name}",))
-                if g.get("Kind") == "CONTROLLED" and qualify(g["signal"], name) not in served:
+                if not screen and g.get("Kind") == "CONTROLLED" and qualify(g["signal"], name) not in served:
                     self.r.add("mast.lever", f"{name}: mast {mast} is CONTROLLED, signal {g['signal']}, but no desk signal lever {g['signal']} "
                                f"serves {name} on any column; what works it is not drawn yet", where, (f"interlockings/{name}",))
 
@@ -1604,7 +1614,10 @@ class _Derivation:
                     continue
                 r, levers = regime(n, plan.appliances), desk[q] + local[q]
                 words = sorted(set().union(*levers)) if levers else []
-                if r in POWERED and not any("lock" not in st for st in levers) and q not in self.selected:
+                # A screen office works the dispatcher's switches from the screen: no desk lever. A local switch is
+                # the crew's, and its lever is in the field whatever the office is (Codeline issue 11).
+                screen_works = r in ("powered", "dual") and self._screen_office_works(b)
+                if r in POWERED and not any("lock" not in st for st in levers) and q not in self.selected and not screen_works:
                     self.r.add("switch.lever", f"{b}: {what} is {r} but no switch lever is named for it, on the desk or in the field; "
                                "what works it is not drawn yet", where)
                 if q in self.selected and any("lock" not in st for st in desk[q]):            # two dispatcher control sources (the owner, 2026-11-14)

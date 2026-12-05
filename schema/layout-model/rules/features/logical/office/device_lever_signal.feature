@@ -125,6 +125,14 @@ Feature: A signal lever works the masts of its signal
     When the layout is derived
     Then it is not reported
 
+  @mast.signal
+  Scenario: where no office unit is stated nothing is said of a named signal
+    Given interlocking "Sargent" has these appliances:
+      | Name    | Appliance | Style  | Kind       | signal | heads |
+      | M010.AB | mast      | double | CONTROLLED | M010   | A,B   |
+    When the layout is derived
+    Then it is not reported
+
   @mast.lever
   Scenario: a controlled mast under a screen office is asked for no lever
     Given office unit "CATS" has Style "DigiCon"
