@@ -120,11 +120,11 @@ STOPGAPS = {
         "trackplan geometry; a track-circuit lamp lights the track drawn for that circuit, and a lamp "
         "whose function has no drawn element is listed in `unplaced` and shown as a loose jewel."),
     "mast.lever": (
-        "<number><E|W>...: lever <number>, E is RIGHT, W is LEFT",
+        "the mast's stated signal and facing",
         "The code line has no per-mast function, so the office cannot know an aspect. The model board shows "
         "a mast red while its lever's signals in its direction are not indicated clear and unlit while they "
-        "are (every mast of that lever and direction alike, so no colour is claimed for any one of them). Which lever and direction is read from the "
-        "mast's name. No document says so yet."),
+        "are (every mast of that lever and direction alike, so no colour is claimed for any one of them). Which lever and direction is the "
+        "mast's stated signal and facing (never its name). No document says so yet."),
     "mast.aspects": (
         "by permissiveness",
         "Neither file says which lights a mast shows for an indication (that is MastCore's rulebook). "
@@ -427,9 +427,6 @@ def _appliances(records: dict, channels: dict) -> list[dict]:
     return out
 
 
-MAST_NAME = re.compile(r"(\d+)([EW])")                   # STOPGAP mast.lever
-
-
 def _bind(model: dict, chart: dict, index: Index, appliances: list[dict], drawing: dict) -> None:
     """Give every tagged element the indication that lights it (office) and the appliance that
     colours it (field)."""
@@ -467,9 +464,10 @@ def _bind(model: dict, chart: dict, index: Index, appliances: list[dict], drawin
         elif kind == "mast":
             # The code line carries no per-mast function (README.CodeLine sections 3, 9): the office
             # knows only whether the lever's signals in the mast's direction are indicated clear.
-            m = MAST_NAME.match(name)
-            if m:
-                put("clear", index.ref(ix_name, "signal", m.group(1), "RIGHT" if m.group(2) == "E" else "LEFT"))
+            mast = model["interlockings"][ix_name].get("appliances", {}).get(name, {})          # STOPGAP mast.lever
+            signal, facing = mast.get("given", {}).get("signal"), mast.get("relations", {}).get("facing")
+            if signal and facing in ("LEFT", "RIGHT"):
+                put("clear", index.ref(ix_name, "signal", signal, facing))
             if ("mast", name) in by_kind:
                 field["appliance"] = by_kind[("mast", name)]
         elif kind == "maintainer_call":

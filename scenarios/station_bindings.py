@@ -146,7 +146,7 @@ check(says(problems_of(board(None)), "states no Kind this tool knows"),
       "a PCA9685 that states no Kind is a problem: the flavor is not guessed from what is bound")
 
 # 3. another schema version
-check(says(problems_of(lambda m: m.update(schema="layout-model/v3.4.0")), "is layout-model/v3.4.0; this tool reads layout-model/v3.6.0"),
+check(says(problems_of(lambda m: m.update(schema="layout-model/v3.4.0")), "is layout-model/v3.4.0; this tool reads layout-model/v3.7.0"),
       "a project file of another schema version is refused by name")
 
 print("PASSED" if not failures else f"FAILED ({failures})")

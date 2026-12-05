@@ -31,7 +31,7 @@ CP Corporal.
 | `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
 | `src/codeline_host.cpp` | The station host's `main`, the only program linked with libmosquitto. |
 | `schema/` | JSON definitions of clusters, appliances, bindings and rulebooks (the source of `generated/`). |
-| `schema/layout-model/` | The Layout Data Model File: schema 3.6.0, its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
+| `schema/layout-model/` | The Layout Data Model File: schema 3.7.0, its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `tools/layout_model/`, `tools/railroad/` | The layout model derivation (`derive.py`: `given` and `relations` to `derived`) and the domain libraries over a derived file, imported as `tools.layout_model` and `tools.railroad` with the repository root on `sys.path` (a script under `tools/` adds it, as `derive_layout.py` does; a flat `import layout_model` fails, because the package imports `tools.railroad`). `tools/derive_layout.py IN -o OUT` runs it. Harvested from FieldUnit-Subdivision. |

@@ -281,8 +281,10 @@ class Checks(unittest.TestCase):
     def test_a_controlled_mast_with_no_desk_lever_is_missing(self):
         """The owner, 2026-11-12: Sargent's 836NAB, 836SA and 836SB are CONTROLLED and no desk lever 836 exists; reported
         like switch.lever. A desk signal lever of the number clears it; an automatic mast has none; a mast that states
-        no signal number is not asked."""
+        no signal number is not asked. Asked only under a lever machine (schema 3.7.0, Codeline issue 11)."""
         m = layout(X=interlocking(atoms(ONE_SWITCH), ONE_SWITCH_WIRES, "East"))
+        self.assertEqual(only(run(m)[1], "mast.lever"), [])                              # no office unit says what the office is
+        m["officeUnits"] = {"Desk": {"given": {"Style": "US&S"}}}                        # a lever machine with nothing drawn yet
         self.assertEqual(only(run(m)[1], "mast.lever"), [("mast.lever", "836NAB"), ("mast.lever", "836SA"), ("mast.lever", "836SB")])
         (d,) = [d for d in derive.derive(m)[1].by_code("mast.lever") if d.where.endswith("836SB")]
         self.assertEqual((d.severity, d.entities), ("missing", ("interlockings/X/appliances/836SB", "interlockings/X")))

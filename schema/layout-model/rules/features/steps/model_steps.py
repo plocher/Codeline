@@ -618,6 +618,13 @@ def on_code_line_of(context, name, article, kind):
     _interlocking(context, name).setdefault("relations", {})["codeline"] = "Line"
 
 
+@given('office unit "{name}" has Style "{style}"')
+def office_unit_style(context, name, style):
+    """An office unit and what kind of office it is (``given.Style``): ``US&S`` or ``GRS`` a lever machine, anything
+    else a screen office. It has no column and no lever unless another step gives it one."""
+    _model(context).setdefault("officeUnits", {}).setdefault(name, {})["given"] = {"Style": style}
+
+
 def _desk(context) -> dict:
     return _model(context).setdefault("officeUnits", {}).setdefault("Desk", {"columns": {}, "devices": []})
 

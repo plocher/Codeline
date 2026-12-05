@@ -99,7 +99,7 @@ Plant rules (what this tool derives, and how):
     * a route whose ceiling (that least) is not an indication its mast presents is no route and
       is dropped: the engine would line and lock it, and the mast could never show it.
 - Circuits: the circuits any route or switch uses.
-- The project file is layout-model/v3.6.0; a file of another version is refused by name.
+- The project file is layout-model/v3.7.0; a file of another version is refused by name.
 - Bindings: a switch's machine is the one field device of Appliance `switch` that serves it
   (derived.serves); its relations.bindings give the pins M (the motor output), N and R (the
   point contacts). A binding is an object: `route` is processor/chip/pin, where the chip is one
@@ -277,7 +277,7 @@ FLAVORS = {"SERVO": "servo", "PWM": "led"}
 TURNOUT_PINS = {"M": "output", "N": "input", "R": "input"}
 
 
-SCHEMA = "layout-model/v3.6.0"                # the one layout file version this tool reads
+SCHEMA = "layout-model/v3.7.0"                # the one layout file version this tool reads
 
 
 def route(binding) -> str:

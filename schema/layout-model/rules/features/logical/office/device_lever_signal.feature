@@ -9,6 +9,11 @@ Feature: A signal lever works the masts of its signal
   missing, like a lever with no masts is an error (the owner, 2026-11-13: Corporal's lever 832 before the renumber,
   its masts PERMISSIVE).
 
+  A lever machine's signal is its lever's number. An office that is no lever machine (a screen office, such as
+  CATS) has no levers and names its signals as it likes: there a signal is a name, and a CONTROLLED mast is asked
+  for no lever. What an office is, its office unit states: Style US&S or GRS is a lever machine, and so is any
+  office unit drawn with a column or a lever. (Schema 3.7.0; the owner 2026-12-05; Codeline issue 11)
+
   Background: Luchessa's signal 784, two masts
     Given interlocking "Luchessa" has these appliances:
       | Name   | Appliance | Style  | Kind       | signal | heads | relations.facing |
@@ -90,3 +95,51 @@ Feature: A signal lever works the masts of its signal
       | 832  | signal |
     When the layout is derived
     Then it is not reported
+
+  @mast.signal
+  Scenario: a named signal under a lever machine
+    Given office unit "Desk" has Style "US&S"
+    And interlocking "Sargent" has these appliances:
+      | Name   | Appliance | Style  | Kind       | signal | heads |
+      | M010AB | mast      | double | CONTROLLED | M010   | A,B   |
+    When the layout is derived
+    Then it is reported as an error on "M010AB"
+
+  @mast.signal
+  Scenario: a lever machine drawn with a lever and no Style is still a lever machine
+    Given interlocking "Sargent" has these appliances:
+      | Name   | Appliance | Style  | Kind       | signal | heads |
+      | M010AB | mast      | double | CONTROLLED | M010   | A,B   |
+    And the desk has these levers for interlocking "Luchessa":
+      | Name | Style  |
+      | 784  | signal |
+    When the layout is derived
+    Then it is reported as an error on "M010AB"
+
+  @mast.signal
+  Scenario: a named signal under a screen office is accepted
+    Given office unit "CATS" has Style "DigiCon"
+    And interlocking "Sargent" has these appliances:
+      | Name    | Appliance | Style  | Kind       | signal | heads |
+      | M010.AB | mast      | double | CONTROLLED | M010   | A,B   |
+    When the layout is derived
+    Then it is not reported
+
+  @mast.lever
+  Scenario: a controlled mast under a screen office is asked for no lever
+    Given office unit "CATS" has Style "DigiCon"
+    And interlocking "Sargent" has these appliances:
+      | Name    | Appliance | Style  | Kind       | signal | heads |
+      | M010.AB | mast      | double | CONTROLLED | M010   | A,B   |
+    When the layout is derived
+    Then it is not reported
+
+  @mast.letters
+  Scenario: the masts of a named signal share its head letters by the same rule
+    Given office unit "CATS" has Style "DigiCon"
+    And interlocking "Sargent" has these appliances:
+      | Name    | Appliance | Style  | Kind       | signal | heads | relations.facing |
+      | M010.AB | mast      | double | CONTROLLED | M010   | A,B   | RIGHT            |
+      | M010.BC | mast      | double | CONTROLLED | M010   | B,C   | RIGHT            |
+    When the layout is derived
+    Then it is reported as an error on "M010.BC"

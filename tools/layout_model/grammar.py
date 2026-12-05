@@ -51,6 +51,10 @@ def driver_flavor(ic: str, kind: str):
         if board.casefold() == (kind or "").strip().casefold():
             return board, capability
     return None
+# An office unit of one of these Styles is a lever machine (US&S, GRS): its signals and switches are worked by
+# numbered levers on columns, so a signal there is a number. Any other office (a screen, such as CATS) names its
+# signals as it likes (the owner, 2026-12-05; Codeline issue 11). Case is not compared.
+LEVER_MACHINES = frozenset({"us&s", "grs"})
 LEVER = re.compile(r"^\d+")
 MAST_NAME = re.compile(r"^(0?[1-9]\d{0,3}[LRNSEW])([A-Z]+)$")
 GANG = re.compile(r"(?<=\d)[A-Z]$")
@@ -66,6 +70,15 @@ def direction_of(letter: str) -> str | None:
 
 def styles(given: dict[str, str]) -> list[str]:
     return sorted(x.strip() for x in given.get("Style", "").split(",") if x.strip())
+
+
+def lever_machine(office_unit: dict[str, Any]) -> bool:
+    """An office unit that is a lever machine: its Style says so, or it has a column or a lever (a lever machine drawn
+    with no Style is still one). An office unit that states another Style and has neither is a screen office."""
+    if any(s.casefold() in LEVER_MACHINES for s in styles(office_unit.get("given", {}))):
+        return True
+    return bool(office_unit.get("columns")) or any(d.get("given", {}).get("Appliance") == "lever"
+                                                   for d in office_unit.get("devices", []))
 
 
 def _given(name: str, appliances: dict[str, dict[str, Any]]) -> dict[str, str]:

@@ -352,6 +352,13 @@
       "feature": "logical/office/device_lever_signal.feature#Sargent's 836NAB, 836SA and 836SB are controlled but no desk lever 836 exists",
       "replacedBy": null
     },
+    "mast.signal": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/office/device_lever_signal.feature#a named signal under a lever machine",
+      "replacedBy": null
+    },
     "mast.powered": {
       "level": "warning",
       "lifecycle": "active",

@@ -176,7 +176,7 @@ from tools.railroad import codeline, ladders
 
 from . import expression, reference
 from . import reference_data as refdata
-from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, in_control_point, is_derail, regime, regime_word, stated_kind, states_kind, styles
+from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, in_control_point, is_derail, lever_machine, regime, regime_word, stated_kind, states_kind, styles
 from . import bound, route_of, sort_key
 from .report import Report
 
@@ -1380,23 +1380,41 @@ class _Derivation:
         return sorted((qualify(m, b) for m, a in apps.items()
                        if a.get("given", {}).get("Appliance") == "mast" and a["given"].get("signal") == n), key=sort_key)
 
+    def _lever_machine_works(self, name: str) -> bool:
+        """Interlocking ``name`` is worked from a lever machine (``grammar.lever_machine``): by the office units a column
+        of which names it, or, when no column of any office unit names it, by every office unit of the file. A file
+        that states no office unit does not say what its office is, so nothing is asked of it."""
+        units = self.m.get("officeUnits", {})
+        mine = [ou for ou in units.values()
+                if any(c.get("derived", {}).get("interlocking") == name for c in ou.get("columns", {}).values())]
+        return any(lever_machine(ou) for ou in (mine or units.values()))
+
     def levers(self) -> None:
-        """A CONTROLLED mast is the dispatcher's (ADR 0013 §5): a desk signal lever of its signal number is on a column
-        of the office, serving it. One with none is ``mast.lever`` at missing (what works it is not drawn yet, as
-        ``switch.lever`` says of a powered switch): Sargent's 836NAB, 836SA and 836SB (the owner, 2026-11-12). An
-        ABSOLUTE or PERMISSIVE mast is automatic and has no lever; a mast that states no signal number is incomplete
-        and not asked."""
+        """A CONTROLLED mast is the dispatcher's (ADR 0013 §5). On a lever machine a desk signal lever of its signal
+        number is on a column of the office, serving it. One with none is ``mast.lever`` at missing (what works it is
+        not drawn yet, as ``switch.lever`` says of a powered switch): Sargent's 836NAB, 836SA and 836SB (the owner,
+        2026-11-12). An ABSOLUTE or PERMISSIVE mast is automatic and has no lever; a mast that states no signal is
+        incomplete and not asked.
+
+        A lever machine's signal is its lever's number, so there a signal that is no number is ``mast.signal`` at
+        error. Neither is asked where the office is no lever machine: a screen office (CATS) has no levers and names
+        its signals as it likes (schema 3.7.0; the owner, 2026-12-05; Codeline issue 11)."""
         served = {dev.get("derived", {}).get("serves") for ou in self.m.get("officeUnits", {}).values() for dev in ou.get("devices", [])
                   if dev.get("given", {}).get("Appliance") == "lever" and "signal" in styles(dev.get("given", {}))}
         for name, ix in self.m.get("interlockings", {}).items():
+            if not self._lever_machine_works(name):
+                continue
             for mast, a in ix.get("appliances", {}).items():
                 g = a.get("given", {})
-                if g.get("Appliance") != "mast" or g.get("Kind") != "CONTROLLED" or not g.get("signal"):
+                if g.get("Appliance") != "mast" or not g.get("signal"):
                     continue
-                if qualify(g["signal"], name) not in served:
+                where = f"interlockings/{name}/appliances/{mast}"
+                if not g["signal"].isdigit():
+                    self.r.add("mast.signal", f"{name}: mast {mast} states signal {g['signal']!r}, but {name} is worked from a lever "
+                               "machine, where a signal is its lever's number", where, (f"interlockings/{name}",))
+                if g.get("Kind") == "CONTROLLED" and qualify(g["signal"], name) not in served:
                     self.r.add("mast.lever", f"{name}: mast {mast} is CONTROLLED, signal {g['signal']}, but no desk signal lever {g['signal']} "
-                               f"serves {name} on any column; what works it is not drawn yet", f"interlockings/{name}/appliances/{mast}",
-                               (f"interlockings/{name}",))
+                               f"serves {name} on any column; what works it is not drawn yet", where, (f"interlockings/{name}",))
 
     def derails(self) -> None:
         """A dependent derail states its switch (ADR 0003 D8; the owner, 2026-11-13): ``relations.switch``, the switch or
