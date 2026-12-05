@@ -207,15 +207,13 @@ Each interlocking names its code line (`interlockings.<ix>.relations.codeline`),
 Functions are ordered by, in turn:
 
 1. **Class**: `switch`, `lock`, `signal`, `maintainer_call`, `track_circuit`, `lamp`.
-2. **Panel column** of the lever, ascending; functions with no column (selectors, model-board lamps) after those with one.
-3. **Appliance name**, in natural order (`9` before `11`).
+2. **Appliance name**, in natural order (`9` before `11`).
+3. **Plain name**, by Unicode code point, when two names have the same natural order (`01` before `1`).
 4. **Word**, in the class's order: `NORMAL, REVERSE`; `RELEASE, RELEASED, REQUEST`; `LEFT, RIGHT, STOP, TIME`.
 
-5. **Plain name**, by Unicode code point, when two names have the same natural order (`01` before `1`).
+Where a lever stands on a panel is no part of the order. A column is how one kind of office presents a function; an office with no columns (a screen) has the same chart. A function still records the smallest column of the levers that reflect it, for an office that draws columns.
 
-A function reflected by several levers takes the **smallest** of their columns.
-
-Lever functions therefore come first and model-board lamps last, and within the levers all switches precede all signals, as on the [**Walkthrough**](../Walkthrough.md) packets. The ordering rule and the positive-control groups of §5.2 are each stated once, in `tools/codeline_chart.py`. Encoders and decoders never sort: they read the chart's order. A runtime in another language reads the chart the deriver emits; it does not restate the rule.
+Lever functions therefore come first and model-board lamps last, and all switches precede all signals, as on the [**Walkthrough**](../Walkthrough.md) packets. The ordering rule and the positive-control groups of §5.2 are each stated once, in `tools/codeline_chart.py`. Encoders and decoders never sort: they read the chart's order. A runtime in another language reads the chart the deriver emits; it does not restate the rule.
 
 ### 7.5 Output
 

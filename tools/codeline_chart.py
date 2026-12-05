@@ -313,11 +313,11 @@ class Deriver:
 
 
 def _order(fn: dict) -> tuple:
-    """The chart ordering rule: class, then panel column (lamps and selectors have none and sort
-    after), then appliance name in natural order, then the plain name (so "01" and "1" are ordered
-    by code point, not by file order), then the word's place in its class."""
-    col = fn.get("column")
-    return (CLASS_ORDER.index(fn["class"]), col is None, col or 0, _natural(fn["appliance"]), fn["appliance"],
+    """The chart ordering rule: class, then appliance name in natural order, then the plain name
+    (so "01" and "1" are ordered by code point, not by file order), then the word's place in its
+    class. Where a lever stands on a panel is no part of it: a column is how one kind of office
+    presents a function, and an office with no columns has the same chart (Codeline issue 14)."""
+    return (CLASS_ORDER.index(fn["class"]), _natural(fn["appliance"]), fn["appliance"],
             WORD_ORDER[fn["class"]].index(fn["word"]))
 
 
