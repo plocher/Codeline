@@ -131,17 +131,28 @@ SCENARIO("both connected the other way round: both swaps, and the turnout works 
   CHECK(b.rec.count(EventKind::Fault) == 0);
 }
 
-SCENARIO("setting swap_command moves nothing: the end the machine is at takes the other name") {
+SCENARIO("setting swap_command acts at once: the points run to the end that was last commanded") {
   Bench b(true, false);
   b.boot();
-  uint32_t t = b.throwTo(TurnoutCommand::Reverse, 0);  // the machine ran to its NORMAL end
+  uint32_t t = b.throwTo(TurnoutCommand::Reverse, 0);  // the machine ran the wrong way
   CHECK(b.points() == SimPoints::Normal);
+  b.core->offline();
+  b.core->setAttribute("turnout.swap_command", SetOp::Assign, AttrValue::boolean(true));
+  b.run(t, t + 2 * kTravel);                           // still OFFLINE: the maintainer watches the points
+  CHECK(b.points() == SimPoints::Reverse);
+  CHECK(b.state() == TurnoutState::Reverse);
+  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Reverse));
+  b.rec.clear();
+  b.run(t + 2 * kTravel, t + 2 * kTravel + kWatchdog + 200, 100);
+  CHECK(b.rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("setting swap_command on a turnout that was never commanded sends nothing") {
+  Bench b(true, false);
+  b.boot();
   b.swap("turnout.swap_command", true);
-  b.run(t, t + kWatchdog + 200, 100);
-  CHECK(b.points() == SimPoints::Normal);              // nothing moved
-  CHECK(b.state() == TurnoutState::Normal);
-  CHECK(b.attribute("turnout.last_commanded") == static_cast<uint32_t>(TurnoutCommand::Normal));
-  CHECK(b.rec.last(EventKind::Fault) == nullptr || b.rec.last(EventKind::Fault)->fault != FaultType::FeedbackUncommanded);
+  b.run(0, 2 * kTravel);
+  CHECK(b.driver->driveCount() == 0);
 }
 
 SCENARIO("setting swap_feedback changes the reported end at once, with no move") {
@@ -168,6 +179,48 @@ SCENARIO("swap_feedback exists only where the feedback comes from contacts") {
   b.boot();
   CHECK(b.config("turnout.swap_command") == 0);
   CHECK(b.config("turnout.swap_feedback") == UINT32_MAX);
+}
+
+// Which route through a switch is NORMAL is a functional choice, so every
+// turnout with a motor has swap_command, whatever moves its points. A driver
+// that supplies its feedback from its own belief names the end it was told,
+// and the appliance exchanges that feedback together with the command.
+SCENARIO("swap_command on a turnout whose driver reports its own position: NORMAL is the machine's other end") {
+  SimulatedTurnoutDriver driver(kTravel);  // its machine starts at its own NORMAL end
+  InMemoryNvStore nv;
+  nv.save("turnout.feedback_bits", 2);
+  TurnoutCore core(driver, nv);
+  Recorder rec;
+  core.setObserver(&rec);
+  core.tick(0);
+  core.exportConfig();
+  CHECK(rec.lastValue(EventKind::Config, "turnout.swap_command") == 0);
+  CHECK(rec.lastValue(EventKind::Config, "turnout.swap_feedback") == UINT32_MAX);
+  core.setAlignment(TurnoutCommand::Normal);
+  CHECK(driver.points() == SimPoints::Normal);
+  core.offline();
+  core.setAttribute("turnout.swap_command", SetOp::Assign, AttrValue::boolean(true));
+  for (uint32_t t = 10; t <= 2 * kTravel; t += 10) driver.tick(t), core.tick(t);
+  core.online();
+  CHECK(driver.points() == SimPoints::Reverse);            // the machine's other end
+  CHECK(core.state() == TurnoutState::Normal);             // and the railroad's NORMAL
+  CHECK(rec.count(EventKind::Fault) == 0);
+}
+
+SCENARIO("a turnout with no motor has no swap_command") {
+  BitBank bank;
+  BitTurnoutPins pins;
+  pins.n = &bank.pin(kN), pins.r = &bank.pin(kR);
+  BitTurnoutDriver driver(pins);
+  InMemoryNvStore nv;
+  nv.save("turnout.feedback_bits", 2);
+  TurnoutCore core(driver, nv);
+  Recorder rec;
+  core.setObserver(&rec);
+  core.tick(0);
+  core.exportConfig();
+  CHECK(rec.lastValue(EventKind::Config, "turnout.swap_command") == UINT32_MAX);
+  CHECK(rec.lastValue(EventKind::Config, "turnout.swap_feedback") == 0);
 }
 
 int main() { return codeline::scenario::run(); }

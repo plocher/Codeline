@@ -32,6 +32,11 @@ struct IBitIn {
 struct IBitOut {
   virtual ~IBitOut() = default;
   virtual void write(bool asserted) = 0;
+  // The third state of an output: not driven at all. Some devices can do it
+  // (a pin made an input, an output disabled, its power removed) and some
+  // cannot; one that cannot ignores this and stays as it was last written.
+  // The next write() drives the output again.
+  virtual void release() {}
   // False while the thing the bit is on cannot be reached. A write then goes
   // to the owner's image of its outputs and reaches the pin when the thing
   // answers again: whoever owns the pins restores them (a C/MRI host sends
@@ -77,6 +82,18 @@ public:
     if (answering_) level_[i] = high;
   }
 
+  // The owner stops driving an output, where the chip or node can: the wire
+  // goes to its undriven level and the owner's image forgets the output.
+  void releaseOutput(size_t i) {
+    if (i >= kMaxBits || !releasable_) return;
+    written_[i] = false;
+    image_[i] = true;
+    if (answering_) level_[i] = true;
+  }
+  // Whether the owner can stop driving an output at all (a C/MRI node's
+  // output bit is always one value or the other).
+  void setReleasable(bool on) { releasable_ = on; }
+
   BitImage() {
     for (bool& l : level_) l = true;
     for (bool& l : image_) l = true;
@@ -89,6 +106,7 @@ private:
   bool written_[kMaxBits];  // which of them the owner has ever written
   bool answering_ = true;
   bool proxy_ = false;
+  bool releasable_ = true;
 };
 
 // One wire of a BitImage, as a handle. A NEAR handle goes through the chip or
@@ -118,6 +136,10 @@ public:
     const bool high = asserted == (sense_ == Sense::AssertedHigh);
     if (side_ == Side::Near) image_->writeOutput(index_, high);
     else image_->setLevel(index_, high);
+  }
+
+  void release() override {
+    if (connected() && side_ == Side::Near) image_->releaseOutput(index_);
   }
 
   bool healthy() const override { return connected() && (side_ == Side::Far || image_->answering()); }

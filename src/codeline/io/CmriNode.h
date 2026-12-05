@@ -34,6 +34,7 @@ public:
         output_bits_(8 * (output_bytes < kMaxBytes ? output_bytes : kMaxBytes)) {
     ib_.setProxy(true);  // a node stands in for the hardware
     ob_.setProxy(true);
+    ob_.setReleasable(false);  // an output bit of a node is always 0 or 1
   }
 
   size_t inputBits() const { return input_bits_; }

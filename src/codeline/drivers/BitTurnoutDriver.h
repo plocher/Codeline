@@ -4,8 +4,11 @@
 // behind the bit). Implements the ITurnoutDriver port.
 //
 // The driver's interface is NORMAL and REVERSE. What it writes are output
-// states, ON and OFF, of the outputs it was handed, and ONE function decides
-// them: outputsFor(). ON and OFF are this driver's words, not levels: what
+// states of the outputs it was handed, and ONE function decides them for a
+// command: outputsFor(). An output has three states: ON, OFF and NOT DRIVEN.
+// NOT DRIVEN is for the device below to carry out (a pin made an input, an
+// output disabled, power removed); a device that cannot ignores it and stays
+// as it was. ON and OFF are this driver's words, not levels: what
 // level, bit value or polarity an ON output is on a given board is decided
 // below, by each link between here and the motor that is provisioned to
 // invert (the bit handle's sense, an I/O chip driver that inverts its
@@ -17,8 +20,8 @@
 // Outputs (how NORMAL and REVERSE become output states, in outputsFor()):
 //   none   no motor: a monitored hand-thrown switch. Commands do nothing.
 //   one    `reverse` alone, the M output. Held (CONSTANT): ON calls for
-//          REVERSE and OFF calls for NORMAL; the output always calls for one
-//          end and has no third state. Pulsed: see PULSED.
+//          REVERSE and OFF calls for NORMAL. To stop driving such a machine
+//          the output is NOT DRIVEN, where the device can. Pulsed: see PULSED.
 //   two    `reverse` and `normal`, one per direction (an H-bridge, two coils):
 //          the output of the commanded end is ON, the other OFF; both OFF
 //          drives nothing.
@@ -187,44 +190,52 @@ private:
   int outputs() const { return pins_.reverse == nullptr ? 0 : pins_.normal == nullptr ? 1 : 2; }
 
   // The state of each output: ON or OFF, this driver's words (see the head of this file).
+  enum class Out : uint8_t { Off, On, NotDriven };
   struct Outputs {
-    bool reverse = false;
-    bool normal = false;
+    Out reverse = Out::Off;
+    Out normal = Out::Off;
   };
-  static constexpr Outputs kNoDrive{false, false};  // every output OFF: two outputs, or one pulsed, then drive nothing
-  static constexpr Outputs kPulse{true, false};     // one pulsed output: the pulse that changes the position
+  static constexpr Outputs kNoDrive{Out::Off, Out::Off};  // every output OFF: two outputs, or one pulsed, then drive nothing
+  static constexpr Outputs kPulse{Out::On, Out::Off};     // one pulsed output: the pulse that changes the position
+  static constexpr Outputs kNotDriven{Out::NotDriven, Out::NotDriven};
 
   // THE mapping: what the outputs are for a command to an end. Nothing else
   // in this driver turns NORMAL or REVERSE into an output state.
   //   one output (held): ON calls for REVERSE, OFF for NORMAL.
   //   two outputs:       the commanded end's output ON, the other OFF.
   Outputs outputsFor(TurnoutCommand end) const {
-    const bool reverse = end == TurnoutCommand::Reverse;
-    return outputs() == 2 ? Outputs{reverse, !reverse} : Outputs{reverse, false};
+    const Out reverse = end == TurnoutCommand::Reverse ? Out::On : Out::Off;
+    const Out normal = end == TurnoutCommand::Reverse ? Out::Off : Out::On;
+    return outputs() == 2 ? Outputs{reverse, normal} : Outputs{reverse, Out::Off};
   }
 
   // The one place an output is written. Each handle applies what is
   // provisioned below it.
   void put(Outputs o) {
-    pins_.reverse->write(o.reverse);
-    if (pins_.normal) pins_.normal->write(o.normal);
+    put(pins_.reverse, o.reverse);
+    put(pins_.normal, o.normal);
+  }
+  static void put(io::IBitOut* pin, Out state) {
+    if (pin == nullptr) return;
+    if (state == Out::NotDriven) pin->release();
+    else pin->write(state == Out::On);
   }
 
-  // The drive ends. One held output is not written: it calls for one end or
-  // the other and has no state that drives nothing.
+  // The drive ends after a move. One held output is not touched: holding it
+  // is how such a machine is kept at its end.
   void release() {
     pulsing_ = false;
     if (outputs() == 2 || mode_ == MotorControl::Pulsed) put(kNoDrive);
   }
 
-  // The mode changes: every output OFF, also one held output. The driver
-  // cannot know that a held output is not a coil that someone provisioned
-  // CONSTANT by mistake, and OFF is the only state in which such a coil is
-  // not driven. On a machine whose one output is a polarity, OFF calls for
-  // NORMAL; the mode is changed only OFFLINE.
+  // The mode changes: stop driving the motor. With two outputs, and with one
+  // pulsed output, every output OFF does that. One held output has no ON or
+  // OFF that drives nothing, so it is NOT DRIVEN: a device that can do that
+  // stops driving, and one that cannot stays as it was. (mode_ is still the
+  // mode that is ending.)
   void quiet() {
     pulsing_ = false;
-    put(kNoDrive);
+    put(outputs() == 1 && mode_ == MotorControl::Constant ? kNotDriven : kNoDrive);
   }
 
   void startPulse() {

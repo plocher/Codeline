@@ -32,7 +32,7 @@ SCENARIO("mqtt    boot publishes retained state and an unretained CONFIG event")
   rig.tick(0);
   CHECK(sent(rig, rig.topic("state"), "NORMAL (REVERSE)", true));
   CHECK(sent(rig, rig.topic("event"),
-             "CONFIG maintenance.post=false turnout.feedback_bits=2 turnout.sim_transit_ms=1000 turnout.watchdog_ms=30000",
+             "CONFIG maintenance.post=false turnout.feedback_bits=2 turnout.sim_transit_ms=1000 turnout.watchdog_ms=30000 turnout.swap_command=false",
              false));
   CHECK(rig.broker().retained(rig.topic("event")) == nullptr);
 }

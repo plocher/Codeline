@@ -865,6 +865,35 @@ SCENARIO("one output with no feedback bit cannot be PULSED, and is never held in
   CHECK(b.state() == TurnoutState::Unknown);
 }
 
+// To stop driving, one held output is NOT DRIVEN, the third state of an
+// output. An I/O chip can do that. A C/MRI node's output bit is always 0 or 1,
+// so the node ignores it and the bit stays as it was last written.
+SCENARIO("a mode change stops driving one held output where the device can, and leaves it where it cannot") {
+  Bench chip(1, false, false, Kind::Stall, 0);
+  chip.boot();
+  chip.core->setAlignment(TurnoutCommand::Reverse);
+  CHECK(chip.drivesReverse());
+  chip.core->offline();
+  chip.set("turnout.motor_control", AttrValue::enumerator(MotorControl::Unset));
+  CHECK(!chip.drivesReverse());  // the pin is no longer driven
+
+  io::CmriNode node(3, 6);
+  BitTurnoutPins pins;
+  pins.reverse = &node.out(1);
+  BitTurnoutDriver driver(pins);
+  InMemoryNvStore nv;
+  nv.save("turnout.motor_control", static_cast<uint32_t>(MotorControl::Constant));
+  TurnoutCore core(driver, nv);
+  core.tick(0);
+  core.setAlignment(TurnoutCommand::Reverse);
+  CHECK((node.outputByte(0) & 1u) == 0u);  // asserted: REVERSE
+  core.offline();
+  core.setAttribute("turnout.motor_control", SetOp::Assign, AttrValue::enumerator(MotorControl::Unset));
+  CHECK((node.outputByte(0) & 1u) == 0u);  // the node cannot stop driving a bit: it stays
+  core.setAlignment(TurnoutCommand::Normal);
+  CHECK((node.outputByte(0) & 1u) == 0u);  // and UNSET sends no command
+}
+
 SCENARIO("writing a mode the turnout cannot do drops a held output at once") {
   Bench b(1, false, false, Kind::Stall, 0);
   b.boot();

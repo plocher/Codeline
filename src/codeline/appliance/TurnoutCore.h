@@ -196,8 +196,12 @@ private:
   // maintainer says so here, and nothing below or above knows of it: the
   // driver sees its machine's own ends, the engine sees the railroad's.
 
-  bool swapCommand() const { return info_.drive && get(Attr::TurnoutSwapCommand) != 0; }
-  bool swapFeedback() const { return info_.contacts && get(Attr::TurnoutSwapFeedback) != 0; }
+  // Every turnout with a motor has swap_command: which route is NORMAL is a
+  // functional choice, whatever moves the points. Feedback from contacts has
+  // its own swap. Feedback that is the driver's own belief names the end the
+  // driver was told, so it is exchanged whenever the command is.
+  bool swapCommand() const { return info_.motor && get(Attr::TurnoutSwapCommand) != 0; }
+  bool swapFeedback() const { return info_.contacts ? get(Attr::TurnoutSwapFeedback) != 0 : swapCommand(); }
 
   static TurnoutCommand otherEnd(TurnoutCommand c) {
     return c == TurnoutCommand::Normal ? TurnoutCommand::Reverse : c == TurnoutCommand::Reverse ? TurnoutCommand::Normal : c;
@@ -242,7 +246,7 @@ private:
   bool present(int i) const override {
     if (i == idx(Attr::TurnoutMotorControl)) return info_.drive;
     if (i == idx(Attr::TurnoutPulse)) return info_.pulse;
-    if (i == idx(Attr::TurnoutSwapCommand)) return info_.drive;
+    if (i == idx(Attr::TurnoutSwapCommand)) return info_.motor;
     if (i == idx(Attr::TurnoutSwapFeedback)) return info_.contacts;
     if (i == idx(Attr::PositionCurrent) || i == idx(Attr::PositionNormal) || i == idx(Attr::PositionReverse) ||
         i == idx(Attr::PositionSpeed) || i == idx(Attr::PositionIdlePower))
@@ -266,17 +270,17 @@ private:
     }
     if (i == idx(Attr::TurnoutMotorControl) || i == idx(Attr::TurnoutPulse)) configureDrive();
     if (i == idx(Attr::TurnoutSwapCommand)) {
-      // Nothing moves and no output changes: the machine stays at the end it
-      // was sent to, and that end now has the other name. So the remembered
-      // end changes its name with it.
+      // The maintainer sees the result at once: the turnout is sent again
+      // to the end it was last commanded to, which is now the machine's
+      // other end, so the points move. Never commanded: nothing to send.
       cycle_.throws_left = 0;
-      moving_ = false;
-      endWatch();
-      const TurnoutCommand end = otherEnd(lastCommanded());
-      remember(end);
-      if (end != TurnoutCommand::Unchanged) {
-        target_ = end;
-        if (emulated_ != TurnoutCommand::Unchanged) emulated_ = end;
+      const TurnoutCommand end = lastCommanded();
+      if (end != TurnoutCommand::Unchanged && canDrive()) {
+        // What the feedback and the faked bits said was about the other end.
+        emulated_ = otherEnd(end);
+        emulating_ = false;
+        alignment_ = evaluate(contacts());
+        command(end);
       }
       report(evaluate(contacts()));
     }

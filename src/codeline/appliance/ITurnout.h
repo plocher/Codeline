@@ -42,7 +42,9 @@ struct TurnoutDriverInfo {
   bool pulse = false;  // it can do PULSED (turnout.pulse is the length)
   // Its feedback bits are contacts someone connected, which can be connected
   // the other way round (turnout.swap_feedback). False where the driver
-  // supplies the bits from its own belief (a servo's ramp, a simulated machine).
+  // supplies the bits from its own belief (a servo's ramp, a simulated
+  // machine): those bits name the end the driver was told, so they follow
+  // turnout.swap_command.
   bool contacts = false;
   // It has a positioning actuator (a servo): Cluster:POSITION is present.
   bool position = false;
@@ -61,7 +63,9 @@ struct ITurnoutDriver : IDriver {
   virtual TurnoutContacts readContacts() const = 0;
   virtual TurnoutDriverInfo info() const = 0;
   // Only for a driver whose info().drive is true: how it drives its outputs.
-  // UNSET, or a mode it cannot do, de-asserts every output and drives nothing.
+  // UNSET, or a mode it cannot do, means: stop driving the motor, and drive
+  // nothing. How a driver stops is its own business; one whose device cannot
+  // stop driving says so in its documentation and leaves the output as it is.
   // A driver never substitutes one mode for another: a coil that must be
   // pulsed burns out when it is held.
   virtual void setDrive(MotorControl /*mode*/, PulseLength /*pulse*/) {}
