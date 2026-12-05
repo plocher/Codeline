@@ -60,10 +60,19 @@ connected pieces, and each carries exactly one of the 48 block (CATS) names.
 
 ## 3. What the files omit
 
-1. **The real railroad's shape.** Only the panel picture exists. No lengths, no geometry.
-2. **Mileposts as data.** They exist only inside names and labels.
-3. **Direction.** East and west are two labels on the panel. No signal or track says which
-   way it faces except by where its icon points.
+1. **The real railroad's shape.** No track length and no geometry is stated: only the
+   panel picture exists, and nothing gives a model distance. The names do give positions
+   along the prototype line, though: a milepost at each control point (`F030` to `F057`,
+   `M004` to `M019`, `NI010`, `NI020`). That is an order and a rough spacing along each
+   line, in prototype miles on a compressed layout. (Corrected 2026-12-05; I had written
+   "no lengths, no geometry" before I laid the mileposts out, §11.2.)
+2. **Mileposts as data.** They exist only inside names and labels, about one per control
+   point, and not on the track between. Seth says some need adjusting (`NI023` is really
+   `NI10`).
+3. **Direction.** East and west are two labels on the panel, and no signal or track has
+   a field that says which way it faces. The names state one all the same: along each
+   line the milepost rises one way (`F` to the left, `M` to the right), so "towards the
+   higher milepost" can be read from them (§11.2).
 4. **Switch position feedback.** Of the 31 switch points that have any binding, 2 have real
    point contacts. One crossover reads its own command back, and the staging switches
    report what Logix last asked for.
