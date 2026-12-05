@@ -853,8 +853,8 @@ natural source for it, and making the importer write this file is not done.
 
 The findings are now a report for Seth: [UP-Oakland-Sub-layout-review.md](UP-Oakland-Sub-layout-review.md).
 It is written in his words and says nothing of Codeline's model. The list grew from 11 to
-18 and was renumbered, so the numbers in §11.4 are superseded: two questions (1, 2),
-twelve things to tidy (3 to 14) and four operating notes (15 to 18). The order of
+17 and was renumbered, so the numbers in §11.4 are superseded: two questions (1, 2),
+eleven things to tidy (3 to 13) and four operating notes (14 to 17). The order of
 `seth-cats-41-findings.txt` is the report's numbering; keep the two in step.
 
 New since §11.4, all read from the files while making the report's tables:
@@ -890,3 +890,13 @@ Open: the owner's ruling is that CATS is the office unit of Seth's layout, not a
 machine with columns. The importer states no office unit yet; the word for its Style is
 the owner's to choose (asked 2026-12-05). Gangs are still read from names as digits plus a
 letter (Codeline issue 13), which will matter for `M010` and `M010A`.
+
+Owner's review, 2026-12-05:
+
+- The slash in `OD.Milpitas.A/D` is not a finding for Seth. It is something the importer
+  must deal with, and does. It was removed from the report.
+- The three single-route switch points read like SPCoast's hand-operated switches in dark
+  track: no part in the logic or the office, but a record of where a crew does work. The
+  report now puts that reading to Seth for confirmation.
+- The report must not leak the importer ("the import writes..."). Where an answer is
+  asked for, it says what Codeline would use the answer for.

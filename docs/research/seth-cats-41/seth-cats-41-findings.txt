@@ -12,10 +12,9 @@
 38 17, 45 18 | BK-North-San-Jose and BK-Diridon: the only two BK- names. JMRI: OD.North.San.Jose and IS.Diridon.front.
 9 3 | The four Stage-Exit signals have no head letter in their names; every other signal ends in .A, .B, .AB, .BC or .D.
 11 2 | SG.STAGE.ENTRY has a panel icon and no signal on the layout. Read as the dummy mast of the staging throat.
-9 15, 13 15, 33 15 | A turnout with a single route. Left over, or a placeholder?
+9 15, 13 15, 33 15 | A turnout with a single route. Read as a hand-thrown turnout in industry or yard track.
 10 15, 26 14, 31 15 | Three undetected blocks are marked ABS (Nummi Industrial, JPB, Milpitas Yard); the other five are CTC.
 20 16, 18 17 | The flashing of SH.M009.B and SH.M009.AB_1 is done by CATS ("software assistance"); every other head leaves it to JMRI.
-29 16 | The name OD.Milpitas.A/D holds a slash. Harmless in CATS and JMRI.
 21 6, 25 7, 33 10, 42 7, 43 9, 12 15, 27 14, 28 15, 2 4, 2 5 | Operating note: from here a train can reach a turnout on controlled track without passing a signal.
 | Operating note: turnouts do not report their position (two hand-thrown turnouts at Milpitas yard do).
 | Operating note: no time locking.

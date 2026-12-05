@@ -42,7 +42,7 @@ physical layout, on CATS running with these files, or on an operating session.
   as it runs today.
 - **Two questions that only the layout's owner can answer.** Which track is the main at
   the wye, and whether the second signal named `F043.A` should be `F043.AB`.
-- **Twelve things that could be tidied in the files.** They are names, spellings
+- **Eleven things that could be tidied in the files.** They are names, spellings
   and leftovers. None of them changes how the layout operates.
 - **Four operating notes.** These are what a rulebook reader notices. They are
   observations, not faults. Where Seth has already said that one is deliberate, the note
@@ -141,13 +141,13 @@ The Logix in `StagingLogix8.xml` is read as doing four jobs:
 
 ## 3. Findings
 
-There are 18. The number of a finding is the number in its orange ring on the plan.
+There are 17. The number of a finding is the number in its orange ring on the plan.
 Every finding has the same parts: what was seen, where, why it matters, and what could
 be done. Where Seth has already spoken to it, his response is given and nothing more is
 asked.
 
 CATS block names and JMRI sensor names are two separate sets of names for the same
-track. The import takes the JMRI names. The appendix lists both side by side.
+track. The appendix lists both side by side.
 
 ### 3.1 Questions only the owner can answer
 
@@ -164,7 +164,9 @@ track. The import takes the JMRI names. The appendix lists both side by side.
 - **Reading, to confirm.** The main is the stem from Hearst, then the normal route of
   `F043`, then `F044` and Altamont. The route to the right is the connection to the
   Niles Sub.
-- **What could be done.** Answer the question. Nothing changes in the files.
+- **What the answer is used for.** Codeline would use it to decide which route the upper
+  head of each signal at the wye speaks for, and which way those signals face by the
+  timetable. Nothing changes in the files.
 
 #### 2. Two signals are named `F043.A`
 
@@ -175,8 +177,7 @@ track. The import takes the JMRI names. The appendix lists both side by side.
 - **Where.** Sheet 3, ring 2. Both signals are drawn in red.
 - **Why it matters.** Two signals share one name. Anything that looks a signal up by its
   name finds the wrong one half the time.
-- **Reading, to confirm.** The signal on the stem should be `F043.AB`. The import writes
-  it that way.
+- **Reading, to confirm.** The signal on the stem should be `F043.AB`.
 - **What could be done.** Rename the one signal in CATS Designer. The JMRI signal heads
   already have the right names.
 
@@ -245,7 +246,7 @@ a JMRI table. All of them can be left alone.
 - **Where.** Sheet 9, ring 8 (`BK-North-San-Jose`). Sheet 10, ring 8 (`BK-Diridon`).
 - **Response on file.** Seth: not sure what `BK` stands for; it is not a CATS or JMRI
   term.
-- **Why it matters.** It does not, beyond the puzzle. The import never sees `BK`.
+- **Why it matters.** It is only cosmetic.
 - **What could be done.** Rename them to match the `OD-` names, or leave them.
 
 #### 9. The staging exit signals have no head letter
@@ -266,7 +267,8 @@ a JMRI table. All of them can be left alone.
   mast is better than Stop, the exit shows Restricting.
 - **Reading, to confirm.** `SG.STAGE.ENTRY` is that dummy mast. It exists so that CATS
   has a signal to clear into staging, and the Logix reads it.
-- **What could be done.** Confirm the reading. Nothing changes in the files.
+- **What the answer is used for.** Codeline would treat the signal as a panel indication
+  with no lamps to drive. Nothing changes in the files.
 
 #### 11. Three turnouts with a single route
 
@@ -274,13 +276,13 @@ a JMRI table. All of them can be left alone.
   address. Two are at the ends of the Nummi industrial track. One is at the east end of
   the Milpitas yard. All three are in track with no sensor.
 - **Where.** Sheet 7, two rings 11. Sheet 9, ring 11.
-- **Why it matters.** A turnout with one route is plain track to CATS. If there are real
-  hand-thrown turnouts at these places, the file does not show where their other tracks
-  go.
-- **Reading, to confirm.** They are left over from drawing, or stand for yard and
-  industry tracks that the panel does not show. The import reads them as plain track.
-- **What could be done.** Say which it is. To clean up, remove the points in CATS
-  Designer.
+- **Reading, to confirm.** Each marks a hand-thrown turnout in industry or yard track.
+  The dispatcher and the signals have nothing to do with it, so CATS needs only one
+  route. The mark is still worth having: it shows a place where a crew does work.
+- **Why it matters.** It does not affect operation. If the reading is right, these three
+  places belong in a list of the layout's turnouts as hand thrown.
+- **What could be done.** Nothing is needed. A word on whether the reading is right
+  would settle it.
 
 #### 12. Three blocks without a sensor are marked `ABS`
 
@@ -309,21 +311,13 @@ a JMRI table. All of them can be left alone.
 - **What could be done.** If it was not intended, clear it on the two heads. It is
   presumably a setting on the signal's head in Designer; its label was not confirmed.
 
-#### 14. A slash in `OD.Milpitas.A/D`
-
-- **Seen.** The sensor `OD.Milpitas.A/D` and its block `OD-Milpitas-A/D` hold a slash.
-- **Where.** Sheet 9, ring 14.
-- **Why it matters.** It is harmless in CATS and JMRI. A program that uses names as
-  paths trips on it. The import writes `OD.Milpitas.A-D`.
-- **What could be done.** Nothing is needed.
-
 ### 3.3 Operating notes
 
 These come from reading the plan as a rules examiner would. They are observations, not
 faults. A model railroad chooses how much of the prototype's locking it wants, and the
 radio and the rulebook cover the rest.
 
-#### 15. Fourteen turnouts can be reached without passing a signal
+#### 14. Fourteen turnouts can be reached without passing a signal
 
 - **Seen.** At 14 turnouts on controlled track, a train can arrive at the turnout from
   one side without passing a signal. In 12 cases it comes off track with no sensor, so
@@ -341,7 +335,7 @@ radio and the rulebook cover the rest.
 | `Milpitas Yard`, east end | `West Milpitas Yard`, `M012` | 9 |
 | the far end of staging tracks 1 and 2 | `Staging 1-6 XO`, `Staging 6-1 XO` | 1 |
 
-- **Where.** Ring 15, ten times: on each track in the first column, and on both staging tracks.
+- **Where.** Ring 14, ten times: on each track in the first column, and on both staging tracks.
 - **Response on file.** Seth: spur turnouts are locked; the dispatcher must grant
   authority and cannot line them. That covers the seven spur turnouts. He also called
   the NCRY turnout "definitely funky".
@@ -353,7 +347,7 @@ radio and the rulebook cover the rest.
 - **What could be done.** Nothing is needed while the rule is kept. The alternative is a
   sensor and a signal on the track coming out, which is hardware.
 
-#### 16. Turnouts do not report their position
+#### 15. Turnouts do not report their position
 
 - **Seen.** The 25 motor turnouts have no position report of their own. `M010` reads
   back its own motor command. The staging ladder reports what Logix last asked for. The
@@ -365,7 +359,7 @@ radio and the rulebook cover the rest.
   With a record of three failed machines in the layout's life, the choice is reasonable.
 - **What could be done.** Nothing is asked.
 
-#### 17. No time locking
+#### 16. No time locking
 
 - **Seen.** The CATS timers for time lock, turnout safety, code delay and debounce are
   all 0. A dispatcher can take a signal away from an approaching train and line a
@@ -378,12 +372,12 @@ radio and the rulebook cover the rest.
 - **What could be done.** The CATS file has a `TIMELOCK` counter, now 0. A value there
   is presumably how CATS runs time. This was not tested.
 
-#### 18. Only `Radum.Lead` shows a crew that it holds Track Authority
+#### 17. Only `Radum.Lead` shows a crew that it holds Track Authority
 
 - **Seen.** `Radum.Lead` is the one turnout with lock lights. They drive the switching
   signal at `F040` through Logix: flashing red when unlocked and reversed. At the other
   motor turnouts nothing tells a crew whether its fascia switch is live.
-- **Where.** Sheet 3, ring 18.
+- **Where.** Sheet 3, ring 17.
 - **Response on file.** Seth: `F040` is a switching signal. It lets the local work the
   long Radum spur with the main as a lead, and keeps `F039` from clearing if the local
   vanishes into the spur.
@@ -400,18 +394,18 @@ sheet, the sheet names the one it goes to. The legend is on the overview in sect
 
 | Sheet | Findings on it |
 | :--- | :--- |
-| 1. Staging | 9, 10, 15 |
+| 1. Staging | 9, 10, 14 |
 | 2. Altamont and North Back | 3, 6 |
-| 3. Radum wye | 1, 2, 5, 15, 18 |
-| 4. Hearst | 5, 15 |
+| 3. Radum wye | 1, 2, 5, 14, 17 |
+| 4. Hearst | 5, 14 |
 | 5. Back Connector and Berryessa | 4 |
-| 6. Niles | 15 |
-| 7. Nummi | 7, 11, 12, 15 |
+| 6. Niles | 14 |
+| 7. Nummi | 7, 11, 12, 14 |
 | 8. Warm Springs | 13 |
-| 9. Milpitas | 6, 8, 11, 12, 14, 15 |
+| 9. Milpitas | 6, 8, 11, 12, 14 |
 | 10. San Jose and Diridon | 4, 8 |
 
-Findings 16 and 17 are about the whole layout and are on no sheet.
+Findings 15 and 16 are about the whole layout and are on no sheet.
 
 ![Sheet 1, Staging](pages/plan-1-staging.svg)
 
@@ -444,7 +438,7 @@ enough.
 | 1 | Is the main at the wye the normal route of `F043`, to `F044` and Altamont? | |
 | 2 | Should the two-head signal on the stem be `F043.AB`? | |
 | 10 | Is `SG.STAGE.ENTRY` the dummy mast of the staging throat? | |
-| 11 | The three turnouts with one route: left over, or real turnouts whose tracks are not drawn? | |
+| 11 | Do the three turnouts with one route mark hand-thrown turnouts in industry and yard track? | |
 | 12 | What are `Nummi Industrial`, `JPB` and `Milpitas Yard` by the rules: yard limits, or other than main track? | |
 | 13 | Is CATS meant to flash the two heads at `M009`? | |
 | 3 to 8 | Which of these names, if any, will be changed in the files? | |
