@@ -2,10 +2,10 @@ Feature: Block track between control points
   Block track is drawn from one control point to the next, across sheets where needed, and
   belongs to the layout, not to an interlocking. A track wire that joins two interlockings is
   block track when it is plain track: the other interlocking's marker names the circuit on
-  this side, and no consumer and no token come of it. A dispatcher-controlled switch or derail
-  (Style powered or dual) lies within a control point, never in block track; a hand-throw,
-  spring, electrically locked or local switch (the last two are machines the crew works from a
-  fascia lever, not the dispatcher's) may lie in a block whatever CP Name it states. Inside CTC the drawn
+  this side, and no consumer and no token come of it. A switch or derail the dispatcher
+  controls or releases (Style powered, dual or lock) is protected by home signals: it lies within
+  a control point, never in block track. An uncontrolled switch, by hand (hand-throw, spring) or
+  with a motor the crew alone works (local), may lie in a block whatever CP Name it states. Inside CTC the drawn
   block replaces the NextCP; a NextCP stays for a neighbour that is not drawn, and one marked
   off_layout says its neighbour never will be. A wire that joins the legs of two interlockings'
   local switches with no joint between them is not reported: neither interlocking claims track that
@@ -44,13 +44,24 @@ Feature: Block track between control points
     When the layout is derived
     Then it is not reported
 
-    Examples: hand-throw, sensed hand-throw, spring, electrically locked and local
+    Examples: hand-throw, sensed hand-throw, spring and local
       | style         |
       | manual        |
       | manual_sensed |
       | spring        |
-      | lock          |
       | local         |
+
+  @reference.track
+  Scenario: an electrically locked switch on the wire that joins the interlockings
+    Given interlocking "Y" has these appliances:
+      | Name | Appliance | Style | CP Name |
+      | 5    | switch    | lock  | West    |
+    And interlocking "X" has these wires:
+      | Wire | Pins                |
+      | g    | J1.governed 1SAT.TC |
+      | b    | J1.approach Y:5.R   |
+    When the layout is derived
+    Then it is reported as an error on "X"
 
   @reference.track
   Scenario: a dispatcher-controlled switch on the wire that joins the interlockings

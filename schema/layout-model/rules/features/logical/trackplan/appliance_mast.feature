@@ -65,7 +65,7 @@ Feature: What a mast is
     And "832SA" belongs to no control point
 
   @mast.powered
-  Scenario: an automatic mast whose route passes a powered switch
+  Scenario: an automatic mast whose route passes a switch the dispatcher controls
     Given interlocking "X" has these appliances:
       | Name | Appliance | Style   |
       | 9    | switch    | powered |
@@ -76,7 +76,7 @@ Feature: What a mast is
     Then it is reported as a warning on "832SA"
 
   @mast.powered
-  Scenario Outline: a switch that is not powered may lie in an automatic mast's route
+  Scenario Outline: an uncontrolled switch may lie in an automatic mast's route
     Given interlocking "X" has these appliances:
       | Name | Appliance | Style   | CP Name |
       | 9    | switch    | <style> | East    |
@@ -86,14 +86,15 @@ Feature: What a mast is
     When the layout is derived
     Then it is not reported
 
-    Examples: hand-throw, sensed hand-throw and spring
+    Examples: hand-throw, sensed hand-throw, spring and a motor the crew alone works
       | style         |
       | manual        |
       | manual_sensed |
       | spring        |
+      | local         |
 
   @mast.powered
-  Scenario: an electrically locked switch has a motor, so an automatic mast over it is reported
+  Scenario: the dispatcher releases an electrically locked switch, so an automatic mast over it is reported
     Given interlocking "X" has these appliances:
       | Name | Appliance | Style |
       | 9    | switch    | lock  |

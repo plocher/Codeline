@@ -356,7 +356,7 @@
       "level": "warning",
       "lifecycle": "active",
       "since": "0.1.0",
-      "feature": "logical/trackplan/appliance_mast.feature#an automatic mast whose route passes a powered switch",
+      "feature": "logical/trackplan/appliance_mast.feature#an automatic mast whose route passes a switch the dispatcher controls",
       "replacedBy": null
     },
     "mast.presents": {

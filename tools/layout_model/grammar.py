@@ -181,10 +181,22 @@ def is_powered(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
 def dispatcher_controlled(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
     """A dispatcher-controlled switch or derail: one whose regime is ``powered`` or ``dual``, a machine the dispatcher
     throws from the desk, which must lie within a control point (the owner, 2026-11-09). A ``local`` switch is powered
-    (``is_powered``) but not the dispatcher's: the crew works it from a fascia lever, and like a hand-throw, spring or
-    electrically locked switch it may lie in a station-to-station block (ADR 0013 §4). A dependent derail
-    follows its switch. False for a switch that states no regime word and for anything that is no switch."""
+    (``is_powered``) but not the dispatcher's: the crew works it from a fascia lever. A ``lock`` switch is not thrown
+    from the desk either, though the dispatcher releases it; where a switch may lie is ``in_control_point``, not this.
+    A dependent derail follows its switch. False for a switch that states no regime word and for anything that is no switch."""
     return regime(name, appliances) in ("powered", "dual")
+
+
+def in_control_point(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
+    """A switch or derail the dispatcher has a part in: ``controlled``, ``dual`` or ``locked`` (Style ``powered``,
+    ``dual`` or ``lock``). Signals protect it, so it is a controlled point: it lies within a control point, never in
+    block track, and the masts over it are ``CONTROLLED`` (the owner, 2026-12-04: "switches protected by signals ARE
+    controlled points"; Sargent's 835 is a lock under the home signals 836). An ``uncontrolled`` switch is not one,
+    with a motor (``local``) or by hand: it may lie in ABS or APB block track under automatic masts, where its point
+    contacts are tied into the block signals. A dependent derail follows its switch. False for a switch that states no
+    kind and for anything that is no switch."""
+    k = kind(name, appliances)
+    return k is not None and k[0] != "uncontrolled"
 
 
 def leads_gang(name: str, switches: set[str] | frozenset[str]) -> bool:

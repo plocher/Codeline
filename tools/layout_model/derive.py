@@ -26,11 +26,12 @@ names every other track pin its wire reaches, so the relation is symmetric):
   none, or with another word, is reported ``mast.kind`` at missing; nothing is inferred from a CP Name or a plate.
   An ``ABSOLUTE`` or ``PERMISSIVE`` mast that states a CP Name is ``mast.control_point`` at warning: the field is not
   read, since an automatic mast belongs to no control point.
-- **A mast that is not CONTROLLED over a powered switch** (ADR 0013 §5): an ``ABSOLUTE`` or ``PERMISSIVE`` mast whose
-  governed circuit (the side its joint pin names) holds a powered switch's or derail's port (``grammar.is_powered``,
-  §4: one with a motor, by Style ``powered``, ``dual``, ``local`` or ``lock``, or by an Operation other than
-  ``manual``; spring and hand-throw switches by Style, and a CP Name, make nothing powered) is reported
-  ``mast.powered`` at warning. A check, never a source: it sets nothing.
+- **A mast that is not CONTROLLED over a switch of a control point** (ADR 0013 §5): an ``ABSOLUTE`` or ``PERMISSIVE``
+  mast whose governed circuit (the side its joint pin names) holds the port of a switch or derail the dispatcher has
+  a part in (``grammar.in_control_point``: ``controlled``, ``dual`` or ``locked``, by Style ``powered``, ``dual`` or
+  ``lock``) is reported ``mast.powered`` at warning: signals that protect such a switch are home signals. An
+  ``uncontrolled`` switch, with a motor (``local``) or by hand, may lie under an automatic mast, and a CP Name makes
+  nothing the dispatcher's (the owner, 2026-12-04). A check, never a source: it sets nothing.
 - **A virtual circuit's members** (ADR 0013 §7.2): a track circuit of Style ``virtual`` is the one indication of the
   circuits its ``Members`` lists, resolved into ``derived.members``. One that lists none is ``circuit.members`` at
   missing; a member that is no circuit of this interlocking is ``circuit.member`` at error (one of another
@@ -128,12 +129,12 @@ names every other track pin its wire reaches, so the relation is symmetric):
 - **Block track across sheets** (ADR 0013 §7.1, amending ADR 0009 §3.12): a track net that joins two interlockings
   (a pin of one names a pin of the other) is block track and is accepted when it is plain track; a foreign marker's
   TC on it names the component as a marker would (Sargent's 834 joint has ``Corporal:834T`` on its side A). It stays
-  ``reference.track`` at error when the joining net holds a dispatcher-controlled switch or derail port of either
-  interlocking (``grammar.dispatcher_controlled``: regime ``powered`` or ``dual``): such a switch lies within a
-  control point, never in block track (§4), and interlocking track leaves an interlocking at a NextCP, a regime
-  boundary or an end.
-  A ``local`` switch is the crew's, not the dispatcher's, and like a hand-throw, spring or electrically locked
-  hand-throw switch it may lie in the block (the owner, 2026-11-09). A wire that joins the legs of two
+  ``reference.track`` at error when the joining net holds the port of a switch or derail of either interlocking
+  that the dispatcher has a part in (``grammar.in_control_point``: ``controlled``, ``dual`` or ``locked``): such a
+  switch lies within a control point, never in block track (§4), and interlocking track leaves an interlocking at a
+  NextCP, a regime boundary or an end.
+  An ``uncontrolled`` switch is the crew's alone, with a motor (``local``) or by hand, and may lie in the block (the
+  owner, 2026-11-09 and 2026-12-04). A wire that joins the legs of two
   interlockings' switches with no joint between them is accepted when neither port is dispatcher-controlled (the
   owner, 2026-11-13: Corporal's and Sargent's switch 1 are two crew-worked switches on the Beet Loader spur): no
   interlocking claims track that only a non-dispatcher switch stands on. The net creates no consumer and no
@@ -180,7 +181,7 @@ from tools.railroad import codeline, ladders
 
 from . import expression, reference
 from . import reference_data as refdata
-from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, is_derail, is_powered, regime, regime_word, stated_kind, states_kind, styles
+from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, in_control_point, is_derail, regime, regime_word, stated_kind, states_kind, styles
 from . import bound, route_of, sort_key
 from .report import Report
 
@@ -720,9 +721,9 @@ class _Plan:
                 if mast:
                     masts_of[mast] += 1
                     governed[mast] = f"{prefix}.{side}"
-        powered_at: dict[str, list[str]] = defaultdict(list)          # region -> the powered switches with a port on it
+        powered_at: dict[str, list[str]] = defaultdict(list)          # region -> the control point's switches with a port on it
         for n, a in self.appliances.items():
-            if is_powered(n, self.appliances):
+            if in_control_point(n, self.appliances):
                 for p in ports_of(a):
                     if (r := self.region(self.pin(n, p))) and n not in powered_at[r]:
                         powered_at[r].append(n)
@@ -768,10 +769,10 @@ class _Plan:
             if g.get("Kind") in MAST_KINDS - {"CONTROLLED"} and n == 1:                    # a check, never a source (ADR 0013 §5)
                 over = powered_at.get(self.region(governed[qualify(name, self.name)]) or "", [])
                 if over:
-                    self.r.add("mast.powered", f"{self.name}: mast {name} is {g['Kind']} but its route passes powered "
+                    self.r.add("mast.powered", f"{self.name}: mast {name} is {g['Kind']} but its route passes "
                                f"{'switch' if len(over) == 1 else 'switches'} {', '.join(sorted(over, key=sort_key))} on "
-                               f"{self.circuit(governed[qualify(name, self.name)]) or 'dark track'}; a mast over a powered switch "
-                               "or derail is CONTROLLED (ADR 0013 §5)", where, tuple(self.where("appliances", s) for s in sorted(over, key=sort_key)))
+                               f"{self.circuit(governed[qualify(name, self.name)]) or 'dark track'}, which the dispatcher controls or releases; "
+                               "a mast over such a switch or derail is CONTROLLED (ADR 0013 §5)", where, tuple(self.where("appliances", s) for s in sorted(over, key=sort_key)))
             letters = head_letters(a)                                                   # the stated atoms, never the Name (the owner, 2026-11-12)
             if not letters:
                 continue
@@ -983,13 +984,13 @@ class _Derivation:
         return (f"interlockings/{b}/appliances/{n}",) if plan is not None and n in plan.appliances else ()
 
     def dispatcher_port(self, ref: str) -> bool:
-        """Whether a switch port, by its qualified name, is a dispatcher-controlled switch's or derail's (ADR 0013 §4,
-        ``grammar.dispatcher_controlled``: regime ``powered`` or ``dual``). A port of a switch the file does not have
+        """Whether a switch port, by its qualified name, is that of a switch or derail the dispatcher has a part in
+        (ADR 0013 §4, ``grammar.in_control_point``: ``controlled``, ``dual`` or ``locked``). A port of a switch the file does not have
         cannot be shown not to be: it counts as one."""
         thing, _, side = ref.rpartition(".")
         b, _, n = thing.partition(":")
         plan = self.plans.get(b)
-        return True if plan is None or n not in plan.appliances else dispatcher_controlled(n, plan.appliances)
+        return True if plan is None or n not in plan.appliances else in_control_point(n, plan.appliances)
 
     def resolve_references(self) -> None:
         """A qualified name for another interlocking's thing. A track net that joins two interlockings (a pin of one
@@ -997,8 +998,8 @@ class _Derivation:
         with no consumer and no token (the block's token is the codeline library's, R12). It is ``reference.track`` at
         error when the joining net holds a dispatcher-controlled switch or derail port of either interlocking: such a
         switch lies within a control point, never in block track (§4), and interlocking track leaves an interlocking
-        at a NextCP, a regime boundary or an end (ADR 0009 §3.12, which §7.1 narrows to interlocking track). A local, hand-throw,
-        spring or electrically locked switch may lie in the block (the owner, 2026-11-09). A track row named for another interlocking is that error too (the
+        at a NextCP, a regime boundary or an end (ADR 0009 §3.12, which §7.1 narrows to interlocking track). An uncontrolled
+        switch, local or by hand, may lie in the block (the owner, 2026-11-09 and 2026-12-04). A track row named for another interlocking is that error too (the
         owner, 2026-10-28). A circuit named in a field (a switch's TC, a virtual circuit's members) names one that
         exists: an interlocking not in the file is a warning, a circuit missing from one that is an error. Each finding
         names the referring thing, then the interlocking and appliance it names when the file has them."""
@@ -1011,7 +1012,7 @@ class _Derivation:
                     if controlled:
                         self.r.add("reference.track", f"{a}: {what} {name} joins this interlocking's track to {b}'s on a wire that holds "
                                    f"dispatcher-controlled switch port{'s' if len(controlled) > 1 else ''} {', '.join(controlled)}; a "
-                                   "dispatcher-controlled switch or derail (powered or dual) lies within a control point, never in block "
+                                   "switch or derail the dispatcher controls or releases (powered, dual or lock) lies within a control point, never in block "
                                    "track (ADR 0013 §4), and interlocking track leaves an interlocking at a NextCP, a regime "
                                    "boundary or an end (ADR 0009 §3.12)", where, target + self._appliance_path(b, n))
                     continue                                              # plain track across sheets: block track (§7.1)
@@ -1061,7 +1062,7 @@ class _Derivation:
         ``ABSOLUTE`` is ``regime.absolute`` at warning: an automatic signal gives no authority and Chapter 10 gives
         signal-indication authority (§4). Interlocking limits are a derived fact independent of regime (GCOR glossary:
         the tracks between outer opposing absolute signals; §13), read here as a piece a ``CONTROLLED`` mast governs
-        into or that holds a dispatcher-controlled switch's or derail's port (``grammar.dispatcher_controlled``): the
+        into or that holds the port of a switch or derail of a control point (``grammar.in_control_point``): the
         regimes those pieces lie under are told at info, ``regime.limits``, one note per interlocking, never an error.
         Each interlocking's ``track.pieces`` lists the pieces its track touches, each named as the interlocking names
         its track (``piece``), with its circuit, its regime and how it was found (``marker``, ``inherited``). The
@@ -1104,7 +1105,7 @@ class _Derivation:
                     if len(on) == 1:                                            # its net holds one joint face: it stands at that face
                         pinned |= on
             for n, app in plan.appliances.items():
-                if dispatcher_controlled(n, plan.appliances):
+                if in_control_point(n, plan.appliances):
                     for p in ports_of(app):
                         if (node := plan.pin(n, p)) in union:
                             limits[union.find(node)].add(a)

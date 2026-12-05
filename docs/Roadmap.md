@@ -176,6 +176,11 @@ Changed in Codeline since the harvest (each with its feature; the donor has none
 - Style `lock` is `locked power` (the owner, 2026-12-04: on a layout a locked switch always has a motor, worked from
   a fascia lever that the field unit locks out). The donor reads the prototype's electric lock on a hand-throw
   switch. A locked switch is therefore powered, and an automatic mast over one is `mast.powered` at warning.
+- Where a switch may lie asks who has authority, not whether it has a motor (the owner, 2026-12-04: "switches
+  protected by signals ARE controlled points"). A `controlled`, `dual` or `locked` switch lies in a control point under
+  CONTROLLED masts: in block track it is `reference.track`, and an automatic mast over it is `mast.powered`. An
+  `uncontrolled` switch, by hand or with a motor the crew alone works, may lie in ABS or APB block track under
+  automatic masts. The donor let a locked switch lie in the block and reported an automatic mast over a `local` one.
 - A switch may state `Authorization` and `Operation` (FieldUnit-Subdivision issue 162, approved). `grammar.py` reads
   them when either is stated and the Style word otherwise; each Style word derives as one kind (`STYLE_KINDS`), and the
   fixture restated that way derives byte for byte the same. A pair that is no switch is `switch.kind` at error.
