@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "Radum-Trackplan")(type "KiCad")(uri "${KIPRJMOD}/Radum-Trackplan.kicad_sym")(options "")(descr "The Radum wye playtest: symbols copied from Railroad-Trackplan, and the new shapes"))
+)
