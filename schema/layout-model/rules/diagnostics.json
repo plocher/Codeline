@@ -576,6 +576,13 @@
       "feature": "logical/office/device_lever_station.feature#one house on two columns of a US&S 506 line",
       "replacedBy": null
     },
+    "switch.kind": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_kind.feature#a switch whose Authorization and Operation are no switch",
+      "replacedBy": null
+    },
     "switch.lever": {
       "level": "missing",
       "lifecycle": "active",

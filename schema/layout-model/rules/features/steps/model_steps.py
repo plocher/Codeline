@@ -547,6 +547,31 @@ def not_powered(context, name):
     assert not grammar.is_powered(name, _appliances_of(context, name)), f"{name} is powered"
 
 
+@then('"{name}" is the dispatcher\'s')
+def dispatchers(context, name):
+    """A dispatcher-controlled switch (``grammar.dispatcher_controlled``): it must lie within a control point."""
+    assert grammar.dispatcher_controlled(name, _appliances_of(context, name)), f"{name} is not the dispatcher's"
+
+
+@then('"{name}" is not the dispatcher\'s')
+def not_dispatchers(context, name):
+    assert not grammar.dispatcher_controlled(name, _appliances_of(context, name)), f"{name} is the dispatcher's"
+
+
+@then('"{name}" has the same kind as Style "{style}"')
+def same_kind_as_style(context, name, style):
+    """Issue 162: a switch that states Authorization and Operation is read as the Style word of the same kind."""
+    apps = _appliances_of(context, name)
+    as_style = {**apps, name: {**apps[name], "given": {k: v for k, v in apps[name]["given"].items()
+                                                      if k not in ("Authorization", "Operation")} | {"Style": style}}}
+    def read(a):          # what the rules read of a switch's kind; the word itself only names it in a finding's text
+        r = grammar.regime(name, a)
+        return {"kind": grammar.kind(name, a), "powered": grammar.is_powered(name, a), "dispatcher's": grammar.dispatcher_controlled(name, a),
+                "lever class": grammar.lever_class(name, a), "by hand": r in grammar.HAND, "powered word": r in grammar.POWERED,
+                "lock": r in grammar.LOCKED, "local": r == "local", "dual": r == "dual"}
+    assert read(apps) == read(as_style), f"{name}: {read(apps)}, by Style {style!r} {read(as_style)}"
+
+
 @then('"{name}" follows switch "{switch}"')
 def follows(context, name, switch):
     """A dependent derail (ADR 0003 D8) and the switch whose regime it takes."""

@@ -169,6 +169,12 @@ The model rules come as behave features and run as they are from `make check`; b
 `tests/layout_model/` is different: it is unittest, against rule 2, kept as harvested test coverage of this one
 package, not a new convention for Codeline's own code.
 
+Changed in Codeline since the harvest (each with its feature; the donor has none of them):
+
+- A switch may state `Authorization` and `Operation` (FieldUnit-Subdivision issue 162, approved). `grammar.py` reads
+  them when either is stated and the Style word otherwise; each Style word derives as one kind (`STYLE_KINDS`), and the
+  fixture restated that way derives byte for byte the same. A pair that is no switch is `switch.kind` at error.
+
 The donor's code needs Python 3.12 or later (an f-string with nested quotes in `derive.py`) and is tested there on
 3.14, so `pyproject.toml` now requires 3.14 and `.python-version` pins it, as the donor's does.
 

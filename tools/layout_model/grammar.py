@@ -21,6 +21,18 @@ LOCKED = frozenset({"lock"})                       # an electric lock on a hand-
 UNPOWERED = frozenset({"manual", "manual_sensed", "spring"}) | LOCKED   # by hand; may lie in a station-to-station block (ADR 0013 §4)
 REGIMES = POWERED | UNPOWERED                      # the switch words; one of them states how a switch or derail is worked
 HAND = UNPOWERED - LOCKED                          # worked by hand with no lever device at all
+# The railroad's two questions, which a switch states as given.Authorization and given.Operation (FieldUnit-Subdivision
+# issue 162, approved by the owner; Codeline docs/Codeline.md "Kinds of Switches"): who may ask for the points, and how
+# they move. Anything but ``manual`` has a motor; ``controlled`` or ``dual`` with ``manual`` is not a switch.
+AUTHORIZATIONS = ("controlled", "dual", "locked", "uncontrolled")
+OPERATIONS = ("power", "spring", "automatic", "variable", "manual")
+# A switch that states neither property is read from its Style word, as the derivation always has: each word is the
+# kind it has always derived as. ``lock`` is an electric lock on a hand-throw switch here (not powered), where
+# Codeline's station file reads it as ``locked power`` (its STOPGAP switch.taxonomy); a file that means a motor states
+# ``Operation: power``. ``spring`` alone is a hand-thrown spring switch, worked by hand with no lever.
+STYLE_KINDS = {"powered": ("controlled", "power"), "dual": ("dual", "power"), "local": ("uncontrolled", "power"),
+               "lock": ("locked", "manual"), "manual": ("uncontrolled", "manual"),
+               "manual_sensed": ("uncontrolled", "manual"), "spring": ("uncontrolled", "manual")}
 DERAIL = "derail"
 LADDER = "LADDER"                                  # a ladder marker's Kind, a POLICY on its start leg (issue #145)
 SELECTOR = "selector"                              # the device that serves a ladder by its Name, a knob's ordered choices (issue #145)
@@ -69,9 +81,44 @@ def is_derail(given: dict[str, str]) -> bool:
     return is_switch(given) and DERAIL in styles(given)
 
 
+def states_kind(given: dict[str, str]) -> bool:
+    """A switch that states its Authorization or its Operation: then its Style's switch word is not read."""
+    return "Authorization" in given or "Operation" in given
+
+
+def stated_kind(given: dict[str, str]) -> tuple[str, str] | None:
+    """(Authorization, Operation) as a switch states them; None when it states neither, or a pair that is no switch:
+    one missing, a word not in the vocabulary, or ``controlled`` or ``dual`` with ``manual`` (``switch.kind``)."""
+    a, o = given.get("Authorization"), given.get("Operation")
+    if a not in AUTHORIZATIONS or o not in OPERATIONS or (o == "manual" and a in ("controlled", "dual")):
+        return None
+    return a, o
+
+
+def own_kind(given: dict[str, str]) -> tuple[str, str] | None:
+    """(Authorization, Operation) of a switch or derail by what it states itself: the two properties when it states
+    either, else its Style word's (``STYLE_KINDS``); None when it states neither and no one switch word."""
+    if states_kind(given):
+        return stated_kind(given)
+    words = REGIMES & set(styles(given))
+    return STYLE_KINDS[next(iter(words))] if len(words) == 1 else None
+
+
+def word_of(kind: tuple[str, str] | None) -> str | None:
+    """The switch word the rules name a kind by: ``powered`` (controlled), ``dual``, ``lock`` (locked), ``local``
+    (uncontrolled with a motor) or ``manual`` (uncontrolled, by hand)."""
+    if kind is None:
+        return None
+    a, o = kind
+    return {"controlled": "powered", "dual": "dual", "locked": "lock"}.get(a) or ("manual" if o == "manual" else "local")
+
+
 def regime_word(given: dict[str, str]) -> str | None:
-    """The one switch word a switch or derail states in its Style (``powered``, ``dual``, ``local``, ``lock``,
-    ``manual_sensed``, ``manual``, ``spring``); None when it states none or more than one."""
+    """The one switch word a switch or derail states: in its Style (``powered``, ``dual``, ``local``, ``lock``,
+    ``manual_sensed``, ``manual``, ``spring``), or, when it states Authorization or Operation, the word of that kind
+    (``word_of``); None when it states none, more than one, or a pair that is no switch."""
+    if states_kind(given):
+        return word_of(stated_kind(given))
     words = REGIMES & set(styles(given))
     return next(iter(words)) if len(words) == 1 else None
 
@@ -109,13 +156,26 @@ def regime(name: str, appliances: dict[str, dict[str, Any]]) -> str | None:
     return regime(lead, appliances) if lead else regime_word(g)
 
 
+def kind(name: str, appliances: dict[str, dict[str, Any]]) -> tuple[str, str] | None:
+    """(Authorization, Operation) of a switch or derail (``own_kind``), or for a dependent derail its switch's. None for
+    a switch that states no kind and for anything that is no switch."""
+    g = _given(name, appliances)
+    if not is_switch(g):
+        return None
+    lead = depends_on(name, appliances)
+    return kind(lead, appliances) if lead else own_kind(g)
+
+
 def is_powered(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
-    """A powered switch or derail (ADR 0013 §4): one whose regime is ``powered``, ``dual`` or ``local``, so the field
-    unit knows its position and may move it. A hand-throw switch (``manual``, ``manual_sensed``), a spring switch and
-    an electrically locked hand-throw switch (``lock``) are not powered, whatever CP Name they state: §4 lets them lie
-    in a station-to-station block, and a CP Name makes nothing powered. A dependent derail is powered when its switch
-    is. False for a switch that states no regime word and for anything that is no switch."""
-    return regime(name, appliances) in POWERED
+    """A powered switch or derail (ADR 0013 §4): one with a motor, any Operation but ``manual``, so the field unit
+    knows its position and may move it: by Style word ``powered``, ``dual`` or ``local``; by the two properties also
+    ``locked`` with a motor (the field unit drives every switch that has a motor). A hand-throw switch (``manual``,
+    ``manual_sensed``), a spring switch thrown by hand and an electrically locked hand-throw switch (Style ``lock``,
+    ``locked manual``) are not powered, whatever CP Name they state: §4 lets them lie in a station-to-station block,
+    and a CP Name makes nothing powered. A dependent derail is powered when its switch is. False for a switch that
+    states no kind and for anything that is no switch."""
+    k = kind(name, appliances)
+    return k is not None and k[1] != "manual"
 
 
 def dispatcher_controlled(name: str, appliances: dict[str, dict[str, Any]]) -> bool:

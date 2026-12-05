@@ -28,7 +28,8 @@ names every other track pin its wire reaches, so the relation is symmetric):
   read, since an automatic mast belongs to no control point.
 - **A mast that is not CONTROLLED over a powered switch** (ADR 0013 §5): an ``ABSOLUTE`` or ``PERMISSIVE`` mast whose
   governed circuit (the side its joint pin names) holds a powered switch's or derail's port (``grammar.is_powered``,
-  §4: Style ``powered`` or ``dual``, or a CP Name; spring and hand-throw switches are not powered) is reported
+  §4: one with a motor, by Style ``powered``, ``dual`` or ``local``, or by an Operation other than ``manual``, a
+  ``locked`` one too; spring and hand-throw switches by Style, and a CP Name, make nothing powered) is reported
   ``mast.powered`` at warning. A check, never a source: it sets nothing.
 - **A virtual circuit's members** (ADR 0013 §7.2): a track circuit of Style ``virtual`` is the one indication of the
   circuits its ``Members`` lists, resolved into ``derived.members``. One that lists none is ``circuit.members`` at
@@ -179,7 +180,7 @@ from tools.railroad import codeline, ladders
 
 from . import expression, reference
 from . import reference_data as refdata
-from .grammar import GANG, HAND, LADDER, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, is_derail, is_powered, regime, regime_word, styles
+from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, is_derail, is_powered, regime, regime_word, stated_kind, states_kind, styles
 from . import bound, route_of, sort_key
 from .report import Report
 
@@ -1526,7 +1527,9 @@ class _Derivation:
         serves, ``switch.lever.desk`` at error; a ``dual`` or ``lock`` one with no Local-Lock, ``switch.lock.local`` at
         missing; a hand-throw one (``manual``,
         ``manual_sensed``, ``spring``) any lever serves, ``switch.lever.hand`` at error; a dependent derail drawn
-        ``local`` or ``manual``, ``derail.regime`` at error (it takes its switch's regime)."""
+        ``local`` or ``manual``, ``derail.regime`` at error (it takes its switch's regime). A switch that states its
+        Authorization and Operation (issue 162) is read by the word of its kind (``grammar.word_of``); one whose pair
+        is no switch, ``switch.kind`` at error, and it is then read as stating no word."""
         def levers_of(devices: list[dict[str, Any]]) -> dict[str, list[set[str]]]:
             """Served appliance -> each lever device's Style words. A lever works the switch unless it is a lock lever."""
             out: dict[str, list[set[str]]] = defaultdict(list)
@@ -1543,6 +1546,11 @@ class _Derivation:
             for n in sorted(switches, key=sort_key):
                 g, q, where = plan.appliances[n]["given"], f"{b}:{n}", plan.where("appliances", n)
                 what = f"derail {n}" if is_derail(g) else f"switch {n}"
+                if states_kind(g) and stated_kind(g) is None:
+                    self.r.add("switch.kind", f"{b}: {what} states Authorization {g.get('Authorization')!r} and Operation "
+                               f"{g.get('Operation')!r}; a switch states both, Authorization one of {', '.join(AUTHORIZATIONS)}, "
+                               f"Operation one of {', '.join(OPERATIONS)}, and is not controlled or dual with manual "
+                               "(the dispatcher could ask for points that no motor moves)", where)
                 if (lead := depends_on(n, plan.appliances)):
                     if regime_word(g) in ("local", "manual"):
                         self.r.add("derail.regime", f"{b}: {what} is drawn {regime_word(g)} but follows switch {lead} (ADR 0003 D8) and "
