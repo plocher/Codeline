@@ -62,8 +62,10 @@ Plant rules (what this tool derives, and how):
   or not a signal protects a route over it (Corporal's switch 1 lies past the last signal,
   beyond 827 reverse and its derail). Each states who may ask for its points
   (authorization: controlled, dual, locked, uncontrolled) and how they move (operation: power,
-  spring, automatic, variable, manual), read from given.Style until the drawings carry the two
-  properties themselves (STOPGAP switch.taxonomy). The field unit drives every switch that has
+  spring, automatic, variable, manual). A switch that states given.Authorization and
+  given.Operation is taken at its word, and its Style is not read; both must be stated, in those
+  words, and controlled or dual with manual is refused. A switch that states neither is read
+  from given.Style, as the drawings still are (STOPGAP switch.taxonomy). The field unit drives every switch that has
   a motor, whoever asks. A switch has switch controls in the chart exactly when the dispatcher
   may ask (controlled, dual); anything else is a problem.
 - Gangs: the name says it. A switch named XXX[A-Z] is ganged with switch XXX of the same
@@ -183,8 +185,8 @@ STOPGAPS = {
          "lock": "locked power", "local": "uncontrolled power", "manual": "uncontrolled manual",
          "manual_sensed": "uncontrolled manual"},
         "The drawings still say one word, given.Style, where the railroad asks two questions: who may "
-        "ask for the points (Authorization) and how they move (Operation). Until the symbols carry "
-        "the two properties, they are read from Style by this table."),
+        "ask for the points (Authorization) and how they move (Operation). A switch that states the "
+        "two properties is taken at its word; one that does not is read from Style by this table."),
     "id.lever": (
         "{interlocking}:lever:{name}",
         "The crew's switch lever device has the switch's Name; the project file states no appliance "
@@ -258,6 +260,8 @@ def project_codeline_channel(project: Path | str = codeline_chart.DEFAULT_PROJEC
 _AB = {f"{port}{n}" for port in "AB" for n in range(1, 9)}
 IC_PINS = {"MCP23017": _AB, "MAX7313": _AB, "PCA9685": _AB, "GPIO": {"D"},
            "KnobEncoderRGB": {"BUTTON", "VALUE"}}
+AUTHORIZATIONS = ("controlled", "dual", "locked", "uncontrolled")     # engine/Types.h
+OPERATIONS = ("power", "spring", "automatic", "variable", "manual")
 SERVO_ICS = {"PCA9685"}                       # each channel positions one servo
 BIT_ICS = {"MCP23017", "MAX7313", "GPIO"}     # the others give no plain bits
 
@@ -390,16 +394,34 @@ class Station:
                                      f"servo, and {uses['led']} is not")
 
     def taxonomy(self, sw: str) -> tuple[str, str] | None:
-        """(authorization, operation) of a switch; None for a Style the table lacks. A derail that
+        """(authorization, operation) of a switch; None, with the problem written, when the file does
+        not say. given.Authorization and given.Operation are taken at their word when either is
+        stated; otherwise the two are read from given.Style (STOPGAP switch.taxonomy). A derail that
         leads its own name (it is in no gang) is a switch like any other: the dispatcher works it
         if the chart has switch controls for it, otherwise its crew does."""
-        style = self.apps[sw].get("given", {}).get("Style", "")
+        given = self.apps[sw].get("given", {})
+        if "Authorization" in given or "Operation" in given:      # the file states them: Style is not read
+            authorization, operation = given.get("Authorization"), given.get("Operation")
+            if authorization not in AUTHORIZATIONS or operation not in OPERATIONS:
+                self.problems.append(f"switch {sw}: Authorization {authorization!r} and Operation {operation!r} must be "
+                                     f"one of {', '.join(AUTHORIZATIONS)} and one of {', '.join(OPERATIONS)}")
+                return None
+            if operation == "manual" and authorization in ("controlled", "dual"):
+                self.problems.append(f"switch {sw}: it is {authorization} and manual: the dispatcher could ask for "
+                                     f"points that no motor moves")
+                return None
+            return authorization, operation
+        style = given.get("Style", "")
         words = [w.strip() for w in style.split(",")]
         if "derail" in words:
             return ("controlled" if sw in self.commanded else "uncontrolled",
                     "power" if "powered" in words else "manual")
         words = stopgap("switch.taxonomy").get(style)
-        return tuple(words.split()) if words else None
+        if not words:
+            self.problems.append(f"switch {sw}: Style {style!r} says neither who may ask for its points nor how they "
+                                 f"move")
+            return None
+        return tuple(words.split())
 
     def follows(self, sw: str) -> str | None:
         """The leader XXX of the gang a switch named XXX[A-Z] is in; None where the interlocking
@@ -711,8 +733,6 @@ class Station:
             else:
                 words = self.taxonomy(sw)
                 if words is None:
-                    self.problems.append(f"switch {sw}: Style {self.apps[sw].get('given', {}).get('Style')!r} says "
-                                         f"neither who may ask for its points nor how they move")
                     continue
                 authorization, operation = words
                 if (authorization in ("controlled", "dual")) != (sw in commanded):
