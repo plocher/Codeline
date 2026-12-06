@@ -17,7 +17,7 @@ from behave import given, then, when
 
 from tools import layout_model
 from tools.layout_model import derive, grammar, reference
-from tools.railroad import codeline, routes
+from tools.railroad import codeline, office, routes
 
 LEVELS = {"an error": "error", "a warning": "warning", "information": "info", "missing": "missing"}
 
@@ -1198,3 +1198,21 @@ def desk_device_binds(context, device, ixn, verb, pin, route):
         dev = {"given": {"Appliance": "lever", "Style": "switch", "Name": device}, "relations": {"interlocking": ixn}}
         devices.append(dev)
     dev["relations"].setdefault("bindings", {})[pin] = _binding(route, direction)
+
+
+@then('the dispatcher\'s set of "{interlocking}" is')
+def dispatchers_set(context, interlocking):
+    """The whole set (Codeline issue 14): one row per thing, its class, and its control and indication words."""
+    got = office.functions(context.derived, interlocking)
+    want = set()
+    for row in context.table:
+        for direction, cell in (("control", row["Controls"]), ("indication", row["Indications"])):
+            want |= {office.Function(row["Class"].strip(), row["Name"].strip(), w.strip(), direction) for w in cell.split(",") if w.strip()}
+    missing, extra = sorted(want - got), sorted(got - want)
+    assert not missing and not extra, f"{interlocking}: missing {missing}; not expected {extra}"
+
+
+@then('the dispatcher\'s set of "{interlocking}" is empty')
+def dispatchers_set_empty(context, interlocking):
+    got = office.functions(context.derived, interlocking)
+    assert not got, f"{interlocking}: {sorted(got)}"
