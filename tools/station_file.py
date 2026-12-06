@@ -87,8 +87,13 @@ Plant rules (what this tool derives, and how):
     * a route whose exit circuit carries a GCOR rule 9.14 policy for the other direction is
       dropped (no signal leads against the current of traffic);
     * levers: the mast's own lever in the mast's facing direction, then the lever of every other
-      controlled mast whose signal joint governs a circuit the route crosses, same direction
-      (there is no home signal between them, Walkthrough section 1);
+      controlled mast whose signal joint governs a circuit the route crosses (there is no home
+      signal between them, Walkthrough section 1). That lever's direction is its own: a
+      mast's facing is a label within its signal and need not agree with another signal's
+      (round a wye it cannot). It is the other mast's facing where the route meets a switch the
+      way that mast's walks meet it (both facing or both trailing: they move the same way), and
+      the other direction where they meet it the opposite way. A lever whose direction the
+      track does not determine is a problem, never a guess;
     * align: each switch crossed at the position crossed, releasing with its own circuit; a
       crossed switch's derived.derails not otherwise crossed are required NORMAL (derailing);
     * clears: the circuits crossed in order, then the exit circuit when this interlocking has it;
@@ -544,8 +549,10 @@ class Station:
             exits = [(p, w) for p, w in (("N", "NORMAL"), ("R", "REVERSE")) if p in rel]
         else:
             exits = [("C", "NORMAL" if port_in == "N" else "REVERSE")]
+        # The third item is how the points are met: facing (entered at C) or trailing.
+        sense = "facing" if port_in == "C" else "trailing"
         for port_out, word in exits:
-            self._follow(sw, port_out, path + [(sw, word)], results, depth)
+            self._follow(sw, port_out, path + [(sw, word, sense)], results, depth)
 
     def _follow(self, sw: str, port: str, path: list, results: list, depth: int) -> None:
         refs = self.apps[sw].get("relations", {}).get(port, [])
@@ -584,7 +591,7 @@ class Station:
             self.problems.append(f"joint {jid}: no single switch port or intermediate circuit beyond side {side}")
             return
         # An entry with no word is a track circuit the route runs through between two switches.
-        self._cross(far[0][1], far[0][2], path + [(circuit, "")], results, depth + 1)
+        self._cross(far[0][1], far[0][2], path + [(circuit, "", "")], results, depth + 1)
 
     # -- routes
 
@@ -606,16 +613,60 @@ class Station:
                     return True
         return False
 
-    def governing_levers(self, circuit: str, masts: dict[str, dict]) -> list[str]:
+    def governing_masts(self, circuit: str, masts: dict[str, dict]) -> list[str]:
         out = []
-        for name, m in masts.items():
+        for name in masts:
             j = self.signal_joint(name)
             if j and _local(self.ix_name, j.get("derived", {}).get("circuits", {}).get("governed")) == circuit:
-                out.append(m["given"]["signal"])
+                out.append(name)
         return out
+
+    def walks(self, mast_name: str) -> list:
+        """Every walk of the track from a mast's signal joint: (path, exit joint, its side)."""
+        results: list = []
+        joint = self.signal_joint(mast_name)
+        if joint is not None:
+            for t in self._targets(joint.get("relations", {}).get("governed", [])):
+                if t[0] == "port":
+                    self._walk(t[1], t[2], [], results)
+        return results
+
+    def lever_direction(self, desc: str, path: list, other: str, masts: dict[str, dict],
+                        met: dict[str, dict[str, set]]) -> str | None:
+        """The direction of another mast's lever that a route depends on. A mast's facing is a
+        label of its own signal: it says nothing of another signal (round a wye two signals
+        cannot agree). So the direction is found from the track. Where the route meets a switch
+        the way the other mast's own walks meet it (both facing, or both trailing), the two
+        move the same way and the lever is asked in that mast's facing; where they meet it the
+        opposite way, in the other direction. Anything else is reported: the levers of a route
+        are stated, never guessed."""
+        facing = masts[other].get("relations", {}).get("facing")
+        if facing not in ("LEFT", "RIGHT"):
+            self.problems.append(f"route {desc}: mast {other} states no facing, so the direction of lever "
+                                 f"{masts[other]['given']['signal']} is not known")
+            return None
+        # One verdict for each switch the route and the other mast's walks both meet.
+        verdicts = {"same" if met[other][sw] == {sense} else "opposite" if sense not in met[other][sw] else "both"
+                    for sw, word, sense in path if word and sw in met[other]}
+        if verdicts == {"same"}:
+            return facing
+        if verdicts == {"opposite"}:
+            return "RIGHT" if facing == "LEFT" else "LEFT"
+        self.problems.append(f"route {desc}: it shares no switch with mast {other}, or meets one both ways, so the "
+                             f"direction of lever {masts[other]['given']['signal']} is not determined")
+        return None
 
     def routes(self, masts: dict[str, dict], circuits: set[str]) -> list[dict]:
         out = []
+        # How each mast's walks meet each switch: mast -> switch -> {"facing", "trailing"}.
+        walked = {name: self.walks(name) for name in masts}
+        met: dict[str, dict[str, set]] = {}
+        for name, results in walked.items():
+            for path, _, _ in results:
+                for sw, word, sense in path:
+                    if word:
+                        met.setdefault(name, {}).setdefault(sw, set()).add(sense)
+            met.setdefault(name, {})
         for mast_name in sorted(masts, key=codeline_chart._natural):
             mast = masts[mast_name]
             facing = mast.get("relations", {}).get("facing")
@@ -623,15 +674,12 @@ class Station:
             joint = self.signal_joint(mast_name)
             if joint is None or facing not in ("LEFT", "RIGHT"):
                 continue
-            results: list = []
-            for t in self._targets(joint.get("relations", {}).get("governed", [])):
-                if t[0] == "port":
-                    self._walk(t[1], t[2], [], results)
+            results = walked[mast_name]
             heads = [p.get("presents", []) for p in mast.get("derived", {}).get("positions", {}).values()]
             presents = sorted(set.intersection(*map(set, heads)) - {"DARK"}) if heads else []
             for path, exit_joint, side in results:
                 exit_c = self.exit_circuit(exit_joint, side)
-                desc = "-".join([mast_name] + [f"{s}{w[0]}" for s, w in path if w])
+                desc = "-".join([mast_name] + [f"{s}{w[0]}" for s, w, _ in path if w])
                 if exit_joint is None:
                     self.dropped.append(f"{desc} because the track ends without a signal joint")
                     continue
@@ -640,7 +688,7 @@ class Station:
                                         f"other direction")
                     continue
                 align, crossed, caps = [], [], []
-                for sw, word in path:
+                for sw, word, _ in path:
                     if not word:                    # an intermediate track circuit
                         if sw not in crossed:
                             crossed.append(sw)
@@ -654,7 +702,7 @@ class Station:
                     if ceiling:
                         n, _, r = ceiling.partition("/")
                         caps.append(n if word == "NORMAL" else r)
-                for sw, word in path:
+                for sw, word, _ in path:
                     if not word:
                         continue
                     for d in self.apps[sw].get("derived", {}).get("derails", []):
@@ -663,9 +711,13 @@ class Station:
                             align.append((dn, "NORMAL", self.switch_circuit(self.apps[dn])))
                 levers = [(lever, facing)]
                 for c in crossed:
-                    for other in self.governing_levers(c, masts):
-                        if (other, facing) not in levers:
-                            levers.append((other, facing))
+                    for other in self.governing_masts(c, masts):
+                        other_lever = masts[other]["given"]["signal"]
+                        if other_lever == lever:    # the route's own signal: its own lever, already asked
+                            continue
+                        way = self.lever_direction(desc, path, other, masts, met)
+                        if way and (other_lever, way) not in levers:
+                            levers.append((other_lever, way))
                 clears = list(crossed)
                 exit_local = _local(self.ix_name, exit_c)
                 if exit_local in circuits and exit_local not in clears:
