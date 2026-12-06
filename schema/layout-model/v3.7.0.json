@@ -1538,7 +1538,7 @@
                     "LEFT",
                     "RIGHT"
                   ],
-                  "description": "Which way a mast faces, LEFT or RIGHT (the owner, 2026-11-08 and 2026-11-12). On Appliance mast it is the Name's side letter as the KiCad importer states it (ADR 0003 D1: N and W LEFT, S and E RIGHT), one of the mast's three atoms with given.signal and given.heads; the glyph's turn must agree (the importer's geometry.facing). On Appliance train_order, and on a mast whose Name is not the grammar, it is the glyph's turn: unturned faces the LEFT trains, a half turn RIGHT, a mirror across y swaps them; absent for a quarter turn. A single train order board's one face takes this direction."
+                  "description": "Which way a mast faces, LEFT or RIGHT (the owner, 2026-11-08 and 2026-11-12). It is a label within the mast's own signal, as a lever's L and R are (the owner, 2026-12-05; Codeline issue 12): it tells the masts of one signal apart and must agree only among them. Two signals need not agree, and round a wye they cannot; nothing reads it as a direction along the track or compares it between signals. On Appliance mast it is the Name's side letter as the KiCad importer states it (ADR 0003 D1: N and W LEFT, S and E RIGHT), one of the mast's three atoms with given.signal and given.heads; the glyph's turn must agree (the importer's geometry.facing). On Appliance train_order, and on a mast whose Name is not the grammar, it is the glyph's turn: unturned faces the LEFT trains, a half turn RIGHT, a mirror across y swaps them; absent for a quarter turn. A single train order board's one face takes this direction."
                 }
               }
             }

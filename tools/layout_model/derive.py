@@ -71,7 +71,8 @@ names every other track pin its wire reaches, so the relation is symmetric):
   outside every interlocking): it derives no ``controlPoint``, under one house as under several, and no chain runs
   through it. A mast with no Kind keeps today's handling (``mast.kind`` reports it).
 - **A mast states its atoms** (ADR 0003 rules 5 to 7; the owner, 2026-11-12): ``given.signal``, the signal number;
-  ``relations.facing``, the way it faces; ``given.heads``, the head letters top down, a comma list. The Name is a label
+  ``relations.facing``, the way it faces, a label within its own signal that need not agree with another signal's
+  (the owner, 2026-12-05; Codeline issue 12); ``given.heads``, the head letters top down, a comma list. The Name is a label
   composed of them, which the KiCad importer decomposes and nothing here reads. The k-th letter is the k-th position,
   the field mast device's pin A, B, C top down. ``mast.heads`` at error: a head device names a letter the mast does not
   state;
