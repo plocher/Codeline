@@ -14,7 +14,6 @@ symbols, one house. This file describes the hand drawing and says what the first
 | File | What it is |
 | :--- | :--- |
 | `Radum.kicad_sch` | The sheet, drawn by hand; one sheet of the project `UP-Oakland-Sub` (see `README.md`). Opens in KiCad 10; `kicad-cli sch erc` reports no violation. |
-| `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own symbol library and the table that names it. Only the two mast symbols are still used from it. |
 | `UP-Oakland-Sub.pdf` | The project as KiCad plots it, for a reader without KiCad; the wye is its second page. |
 | `compare.py`, `Radum.comparison.txt` | The row-by-row comparison with the CATS import, and its output. The script also compares another segment when given its switches and circuits. |
 | `edits/2026-12-05-draw-wye.py` | Retired. The script that made the first drawing; it refuses to run without `--overwrite-the-hand-drawing`. |

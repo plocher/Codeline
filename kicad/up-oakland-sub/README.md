@@ -8,25 +8,34 @@ Open `UP-Oakland-Sub.kicad_pro`. `UP-Oakland-Sub.pdf` is the same for a reader w
 
 | Sheet | Segment (CATS tiles) | How it was drawn | Checked by the owner |
 | :--- | :--- | :--- | :--- |
-| `UP-Oakland-Sub.kicad_sch` | the root: a sheet symbol per segment and the wires that join them | by the owner; the five new sheets and their joins by `kicad/add_cats_sheets.py` | his part |
+| `UP-Oakland-Sub.kicad_sch` | the root: a sheet symbol per segment and the wires that join them | by the owner; the generated sheets were added by `kicad/add_cats_sheets.py` and their joins tidied by him | yes, but for Staging's end |
 | `Radum.kicad_sch` | the Radum wye | by a script first, then by the owner's hand (`Radum.md`) | yes |
 | `Hearst.kicad_sch` | Hearst, 28 5 38 10 | `kicad/draw_cats_segment.py`, then the owner's exits (`Hearst.md`) | yes |
-| `Berryessa.kicad_sch` | North Back and Berryessa, 26 1 49 3 | `kicad/draw_cats_segment.py` | no |
-| `Niles.kicad_sch` | Niles, 39 4 49 10 | the same | no |
-| `Nummi.kicad_sch` | Nummi and Warm Springs, 0 13 22 18 | the same | no |
-| `Milpitas.kicad_sch` | Milpitas, 23 13 39 18 | the same | no |
-| `San-Jose.kicad_sch` | San Jose and Diridon, 40 13 49 18 | the same | no |
+| `Berryessa.kicad_sch` | North Back and Berryessa, 26 1 49 3 | `kicad/draw_cats_segment.py`, then cleaned up by the owner | yes |
+| `Niles.kicad_sch` | Niles, 39 4 49 10 | the same | yes |
+| `Nummi.kicad_sch` | Nummi, 0 13 18 18 | the same | yes |
+| `Milpitas.kicad_sch` | Warm Springs and Milpitas, 19 13 39 18 | the same; the owner moved `M009` here from Nummi | yes |
+| `San-Jose.kicad_sch` | San Jose and Diridon, 40 13 49 18 | the same | yes |
 
-Not drawn: **Staging** (tiles 0 1 14 6). The generator draws it, but its yard ladder stacks four switches in one
-column of tiles, and the switch symbols drawn one below the other touch pin on pin; the importer then sees two
-switches shorted. It wants laying out by hand, or a rule for ladders. The wye's Stockton exit therefore still
-ends on the root sheet.
+| `Staging.kicad_sch` | Staging, 0 1 14 6 | `kicad/draw_cats_segment.py`, as it came out | no: it is there for him to fix by hand |
+
+**Staging wants the owner's hand.** It is drawn so that he has something to fix, not because it is right:
+
+- Its yard ladder stacks four switches in one column of tiles. Drawn one below the other, `STAGING.2` and
+  `STAGING.3` have C and N on one wire, and their R legs reach the wrong neighbour. The donor importer reports
+  both (`track.shorted`); the comparison shows the three ladder switches' legs differing from the CATS import.
+  `Staging.Spur` and the crossover's two switches want tidying too.
+- It is not joined to the wye. Its `EMT` ends on the root sheet in a `NextCP Not Modeled`, and the wye's `WMT`
+  keeps the owner's end with its CTC sign. Staging's `EMT` and the wye's `WMT` are the same track (my reading of
+  the CATS grid: the Stockton line on row 2). Both sheets carry a marker for `OD.Stockton`; joined, one of the
+  two must go, or the circuit is named twice.
+- Every piece of it derives under no regime (`regime.none`), since no sign reaches it.
 
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on its
-own sheet. Imported, the project is one layout of seven interlockings. On a copy of the project as committed:
+own sheet. Imported, the project is one layout of eight interlockings. On a copy of the project as committed:
 
-- Codeline's derivation reports no error and no warning;
-- the donor importer's own log has three errors, all one retired rule (`reference.track`; see North Back below);
+- Codeline's derivation reports no error and no warning (it does not see Staging's shorted ladder; the donor importer does);
+- the donor importer's own log has three errors of one retired rule (`reference.track`; see North Back below) and two for Staging's ladder;
 - every mast on the five generated sheets has the facing the CATS import gives it, and every signal joint the
   same governed side;
 - `kicad-cli sch erc` reports no violation.
@@ -101,7 +110,6 @@ an end that a new join replaces, and it says what it removed. It rewrites the ro
 | `compare.py`, `*.comparison.txt` | The row-by-row comparison of a sheet with the CATS import, and its output for each sheet. |
 | `*.placed.json` | What the generator placed on a sheet and where its exits lead: read by `add_cats_sheets.py` and `compare.py`. |
 | `hand-exits.json` | The same for the exits of the two sheets drawn by hand. |
-| `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own library: the two mast symbols the wye sheet still uses. |
 | `edits/` | One-time edits and the retired first drawing of the wye; each file's head says what it did. |
 
 `kicad/draw_cats_root.py` wrote the first root sheet. It refuses to write over one that is there.
@@ -117,7 +125,7 @@ No row differs in what joins what, or in which way a mast faces.
 ## Open, for the whole project
 
 - **`*.placed.json` for Nummi and Milpitas were corrected by hand** after the owner moved `M009`; the generator, run again on its old windows, would not reproduce his sheets.
-- **Staging**, and with it the wye's Stockton exit.
+- **Staging** is drawn but not right, and not joined to the wye (above).
 - **The names of the interlockings** are the research pages' titles, shortened.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.
 - **CTC signs.** The owner's signs stand at the wye's Stockton and North Back ends. The other ends are joins now,

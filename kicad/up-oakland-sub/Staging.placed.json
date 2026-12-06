@@ -1,0 +1,47 @@
+{
+ "name": "Staging",
+ "window": [
+  0,
+  1,
+  14,
+  6
+ ],
+ "exits": [
+  {
+   "name": "EMT",
+   "inside": [
+    14,
+    2,
+    "RIGHT"
+   ],
+   "outside": [
+    15,
+    2,
+    "LEFT"
+   ]
+  }
+ ],
+ "switches": [
+  "STAGING.2",
+  "STAGING.3",
+  "STAGING.4",
+  "Staging 1-6 XO",
+  "Staging 6-1 XO",
+  "Staging.Spur"
+ ],
+ "masts": [
+  "SG.STAGE.ENTRY.AB",
+  "Stage-Exit-1.A",
+  "Stage-Exit-2.A",
+  "Stage-Exit-3.A",
+  "Stage-Exit-4.A"
+ ],
+ "circuits": [
+  "OD.Staging 1",
+  "OD.Staging 2",
+  "OD.Staging 3",
+  "OD.Staging 4",
+  "OD.Staging.Throat",
+  "OD.Stockton"
+ ]
+}

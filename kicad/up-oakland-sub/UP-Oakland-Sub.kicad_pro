@@ -253,9 +253,7 @@
   },
   "libraries": {
     "pinned_footprint_libs": [],
-    "pinned_symbol_libs": [
-      "Radum-Trackplan"
-    ]
+    "pinned_symbol_libs": []
   },
   "meta": {
     "filename": "UP-Oakland-Sub.kicad_pro",

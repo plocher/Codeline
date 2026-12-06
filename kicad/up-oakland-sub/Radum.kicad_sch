@@ -13,7 +13,7 @@
 		(comment 2 "A playtest of the Railroad-Trackplan symbols on a CATS layout")
 	)
 	(lib_symbols
-		(symbol "Radum-Trackplan:Signal Mast Double"
+		(symbol "Railroad-Trackplan:Signal Mast Double"
 			(pin_numbers
 				(hide yes)
 			)
@@ -166,6 +166,17 @@
 					)
 				)
 			)
+			(property "direction" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
 			(property "heads" ""
 				(at 0 0 0)
 				(show_name no)
@@ -257,7 +268,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Radum-Trackplan:Signal Mast Single"
+		(symbol "Railroad-Trackplan:Signal Mast Single"
 			(pin_numbers
 				(hide yes)
 			)
@@ -400,6 +411,17 @@
 				)
 			)
 			(property "signal" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "direction" ""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2878,7 +2900,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Double")
+		(lib_id "Railroad-Trackplan:Signal Mast Double")
 		(at 143.51 58.42 0)
 		(unit 1)
 		(body_style 1)
@@ -3596,7 +3618,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Single")
+		(lib_id "Railroad-Trackplan:Signal Mast Single")
 		(at 87.63 58.42 0)
 		(unit 1)
 		(body_style 1)
@@ -4060,7 +4082,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Single")
+		(lib_id "Railroad-Trackplan:Signal Mast Single")
 		(at 111.76 82.55 180)
 		(unit 1)
 		(body_style 1)
@@ -4915,7 +4937,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Single")
+		(lib_id "Railroad-Trackplan:Signal Mast Single")
 		(at 111.76 120.65 180)
 		(unit 1)
 		(body_style 1)
@@ -5409,7 +5431,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Single")
+		(lib_id "Railroad-Trackplan:Signal Mast Single")
 		(at 111.76 104.14 180)
 		(unit 1)
 		(body_style 1)
@@ -5598,7 +5620,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Double")
+		(lib_id "Railroad-Trackplan:Signal Mast Double")
 		(at 55.88 66.04 180)
 		(unit 1)
 		(body_style 1)
@@ -5786,7 +5808,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Single")
+		(lib_id "Railroad-Trackplan:Signal Mast Single")
 		(at 87.63 74.93 0)
 		(unit 1)
 		(body_style 1)
@@ -6247,7 +6269,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Double")
+		(lib_id "Railroad-Trackplan:Signal Mast Double")
 		(at 147.32 113.03 0)
 		(unit 1)
 		(body_style 1)
@@ -6855,7 +6877,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Radum-Trackplan:Signal Mast Single")
+		(lib_id "Railroad-Trackplan:Signal Mast Single")
 		(at 111.76 66.04 180)
 		(unit 1)
 		(body_style 1)
