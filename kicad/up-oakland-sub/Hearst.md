@@ -1,9 +1,10 @@
 # Hearst as a KiCad sheet: the second segment of the playtest
 
 The passing siding at Hearst on Seth Neumann's layout (UP-Oakland-Sub), drawn by script on 2026-12-05 from the
-CATS and JMRI files. **Not yet checked by the owner**; the sheet's title block says so.
+CATS and JMRI files. The owner's first look (2026-12-05): nothing he would need to edit by hand. The sheet's title block still says
+"not yet checked"; that line is the generator's.
 
-The first segment was the Radum wye (`kicad/radum-wye/README.md`), which a script drew and the owner corrected
+The first segment was the Radum wye (`Radum.md`), which a script drew and the owner corrected
 by hand. This sheet is the same script idea with his corrections built in, on the next segment along the
 track, to see how much of a sheet a tool gets right when nothing about the segment is unusual.
 
@@ -11,18 +12,18 @@ track, to see how much of a sheet a tool gets right when nothing about the segme
 
 | File | What it is |
 | :--- | :--- |
-| `hearst.kicad_pro`, `hearst.kicad_sch` | The project and its one sheet. `kicad-cli sch erc` reports no violation. |
-| `hearst.pdf` | The sheet as KiCad plots it. |
-| `comparison.txt` | The row-by-row comparison with the CATS import. |
+| `Hearst.kicad_sch` | The sheet; one sheet of the project `UP-Oakland-Sub` (see `README.md`). `kicad-cli sch erc` reports no violation. |
+| `UP-Oakland-Sub.pdf` | The project as KiCad plots it; Hearst is its third page. |
+| `Hearst.comparison.txt` | The row-by-row comparison with the CATS import. |
 | `../draw_cats_segment.py` | The generator. It takes a window of CATS tiles and a name. |
 
-There is no symbol library here. Every symbol is the owner's, from `Railroad-Trackplan`, and KiCad embeds
+The sheet uses no symbol of the project's own library. Every symbol is the owner's, from `Railroad-Trackplan`, and KiCad embeds
 them in the sheet.
 
 ## How to draw it again and check it
 
 ```bash
-uv run python kicad/draw_cats_segment.py docs/research/seth-cats-41/seth-cats-41.xml docs/research/seth-cats-41/StagingLogix8.xml --window 28 5 38 10 --name Hearst --out kicad/hearst --pages docs/research/seth-cats-41/seth-cats-41-pages.txt
+uv run python kicad/draw_cats_segment.py docs/research/seth-cats-41/seth-cats-41.xml docs/research/seth-cats-41/StagingLogix8.xml --window 28 5 38 10 --name Hearst --out kicad/up-oakland-sub --project UP-Oakland-Sub --first-reference 201 --pages docs/research/seth-cats-41/seth-cats-41-pages.txt
 ```
 
 A second run writes the same file. Once the owner edits the sheet by hand, do not run it again: it overwrites.
@@ -30,7 +31,7 @@ A second run writes the same file. Once the owner edits the sheet by hand, do no
 The import, the derivation and the comparison are run as for the wye (its README, "How to check it"), with:
 
 ```bash
-uv run python kicad/radum-wye/compare.py OUT.json CATS.json --switches F039,F038 --circuits "OS.F039,OS.F038,OD.Hearst Main,OD.Hearst Siding,OD.Niles"
+uv run python kicad/up-oakland-sub/compare.py OUT.json CATS.json --interlocking Hearst --switches F039,F038 --circuits "OS.F039,OS.F038,OD.Hearst Main,OD.Hearst Siding,OD.Niles"
 ```
 
 ## What is on the sheet
@@ -52,7 +53,7 @@ No signal of Hearst reaches it inside the window, and it runs up the page, which
 - KiCad ERC: no violation. The importer: no error. Codeline's derivation: no error, no warning.
 - All six masts have the facing the CATS import gives them, and all six joints the same governed and approach
   sides.
-- `comparison.txt`: 12 of 35 rows agree, and the 23 that differ are the conventions already listed for the
+- `Hearst.comparison.txt`: 12 of 35 rows agree, and the 23 that differ are the conventions already listed for the
   wye, none a fault of the track: the OS circuit as a `TC` field and not a marker (6); `Style` where the CATS
   import says `Authorization` and `Operation`, with `CP Name` and `Indication` (2 switches, 3 markers); the
   masts' `direction`, which the CATS import does not state (6); track that stops at the sheet's edge (3);

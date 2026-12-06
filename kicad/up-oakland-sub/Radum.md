@@ -13,10 +13,10 @@ symbols, one house. This file describes the hand drawing and says what the first
 
 | File | What it is |
 | :--- | :--- |
-| `radum-wye.kicad_pro`, `radum-wye.kicad_sch` | The project and its one sheet, drawn by hand. Opens in KiCad 10; `kicad-cli sch erc` reports no violation. |
+| `Radum.kicad_sch` | The sheet, drawn by hand; one sheet of the project `UP-Oakland-Sub` (see `README.md`). Opens in KiCad 10; `kicad-cli sch erc` reports no violation. |
 | `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own symbol library and the table that names it. Only the two mast symbols are still used from it. |
-| `radum-wye.pdf` | The sheet as KiCad plots it, for a reader without KiCad. |
-| `compare.py`, `comparison.txt` | The row-by-row comparison with the CATS import, and its output. The script also compares another segment when given its switches and circuits. |
+| `UP-Oakland-Sub.pdf` | The project as KiCad plots it, for a reader without KiCad; the wye is its second page. |
+| `compare.py`, `Radum.comparison.txt` | The row-by-row comparison with the CATS import, and its output. The script also compares another segment when given its switches and circuits. |
 | `edits/2026-12-05-draw-wye.py` | Retired. The script that made the first drawing; it refuses to run without `--overwrite-the-hand-drawing`. |
 
 Every symbol on the sheet except the masts now comes from the owner's `Railroad-Trackplan` library, among them
@@ -24,14 +24,15 @@ the new `Switch_Lock_NO_TC` and the `IRJ-Signal` that shows the direction of tra
 in the sheet, so the sheet opens anywhere. The nine masts keep the project's two mast symbols, for the fields
 described under the findings; the owner has removed everything else from the project's library.
 
-Where the project lives, `kicad/radum-wye/` in Codeline, is a default the owner has not confirmed.
+Where the project lives, `kicad/up-oakland-sub/` in Codeline, is a default the owner has not confirmed. It was
+`kicad/radum-wye/` until the Hearst sheet joined it; the issues filed that day name the old directory.
 
 ## How to check it
 
 The KiCad importer is not in Codeline yet. It was run from FieldUnit-Subdivision at `feat/kicad-encoders`:
 
 ```bash
-uv run python tools/compile_layout.py <Codeline>/kicad/radum-wye/radum-wye.kicad_sch -o OUT.json --symbols <Codeline>/kicad/radum-wye
+uv run python tools/compile_layout.py <Codeline>/kicad/up-oakland-sub/UP-Oakland-Sub.kicad_sch -o OUT.json --symbols <Codeline>/kicad/up-oakland-sub
 ```
 
 That command writes no file today: the importer's own schema (3.6.0) refuses a signal that is not a number
@@ -42,7 +43,7 @@ with no error and no warning:
 ```bash
 uv run python tools/derive_layout.py OUT.json -o OUT.derived.json
 uv run python tools/cats_import.py docs/research/seth-cats-41/seth-cats-41.xml docs/research/seth-cats-41/StagingLogix8.xml --name UP-Oakland-Sub -o CATS.json
-uv run python kicad/radum-wye/compare.py OUT.json CATS.json
+uv run python kicad/up-oakland-sub/compare.py OUT.json CATS.json --interlocking Radum
 ```
 
 ## What is on the sheet
@@ -144,7 +145,7 @@ nothing keeps the two in agreement.
 
 ## The comparison
 
-`comparison.txt` holds every row. 24 of 63 comparisons agree. A mast is matched by its signal and heads, not by
+`Radum.comparison.txt` holds every row. 24 of 63 comparisons agree. A mast is matched by its signal and heads, not by
 its name, so `F044EA,B` on the sheet is compared with `F044.AB` of the CATS import.
 
 Agreeing, row for row: the nine masts' facings; five of the nine
@@ -205,4 +206,4 @@ interactively. So a generator's sheet is a sound start that a person adjusts, no
 CATS importer already writes the same model directly, so such a tool buys a drawing and the review that a
 drawing allows, not data.
 
-The second segment, Hearst, is drawn by a generator with his corrections built in: `kicad/hearst/README.md`.
+The second segment, Hearst, is drawn by a generator with his corrections built in: `Hearst.md`.

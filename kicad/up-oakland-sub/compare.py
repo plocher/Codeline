@@ -2,8 +2,9 @@
 """Compare the Radum wye as the KiCad importer reads it from this sheet with the same wye as tools/cats_import.py
 reads it from the CATS files, row by row.
 
-    uv run python kicad/radum-wye/compare.py KICAD.layout.json CATS.layout.json
-    uv run python kicad/radum-wye/compare.py KICAD.layout.json CATS.layout.json --switches F039,F038 --circuits "OS.F039,OD.Hearst Main"
+    uv run python kicad/up-oakland-sub/compare.py KICAD.layout.json CATS.layout.json --interlocking Radum
+    uv run python kicad/up-oakland-sub/compare.py KICAD.layout.json CATS.layout.json --interlocking Hearst \
+        --switches F039,F038 --circuits "OS.F039,OD.Hearst Main"
 
 With no option it compares the Radum wye. For another segment, name its switches and its track circuits; its masts
 are those of the switches' signals, heads AB, A and B.
@@ -34,9 +35,12 @@ OFF_SHEET = re.compile(r"^(STAGING|NCRY|F039|OS\.F039|SG\.)")        # the CATS 
 
 
 class Side:
-    def __init__(self, path):
+    def __init__(self, path, interlocking=None):
         model = json.load(open(path, encoding="utf-8"))
-        (self.name, self.ix), = model["interlockings"].items()
+        if interlocking:
+            self.name, self.ix = interlocking, model["interlockings"][interlocking]
+        else:
+            (self.name, self.ix), = model["interlockings"].items()
         self.appliances = self.ix["appliances"]
         self.track = self.ix["track"]
         self.alias, self.actual = {}, {}                                 # a mast's own name <-> signal.heads
@@ -98,13 +102,14 @@ def main():
     ap.add_argument("cats")
     ap.add_argument("--switches", help="comma list; the first three of the wye have masts, here every one named has")
     ap.add_argument("--circuits", help="comma list")
+    ap.add_argument("--interlocking", help="the KiCad file's interlocking to compare, when it holds more than one")
     a = ap.parse_args()
     wye = not (a.switches or a.circuits)
     if not wye:
         SWITCHES = [s for s in (a.switches or "").split(",") if s]
         MASTS = [f"{s}.{h}" for s in SWITCHES for h in ("AB", "A", "B")]
         CIRCUITS = [s for s in (a.circuits or "").split(",") if s]
-    k, c = Side(a.kicad), Side(a.cats)
+    k, c = Side(a.kicad, a.interlocking), Side(a.cats)
     same = total = 0
 
     def both(title, get):

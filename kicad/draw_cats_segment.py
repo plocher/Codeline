@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Draw one segment of a CATS layout as a KiCad sheet of Railroad-Trackplan symbols. A playtest, 2026-12-05.
 
-    uv run python kicad/draw_cats_segment.py CATS.xml JMRI.xml --window X0 Y0 X1 Y1 --name Hearst --out kicad/hearst
-        [--pages PAGES.txt] [--donor DIR]
+    uv run python kicad/draw_cats_segment.py CATS.xml JMRI.xml --window X0 Y0 X1 Y1 --name Hearst --out DIR
+        [--project UP-Oakland-Sub --first-reference 201] [--pages PAGES.txt] [--donor DIR]
 
-Writes OUT/<name>.kicad_sch and OUT/<name>.kicad_pro, and prints what it drew and what it did not. It refuses
-(exit 1, nothing written) a segment that holds something it cannot draw, and says what.
+Alone, it writes a project of one sheet: OUT/<name>.kicad_sch and OUT/<name>.kicad_pro. With --project it writes
+OUT/<Name>.kicad_sch as one sheet of that project, whose root sheet kicad/draw_cats_root.py writes; references
+then start at --first-reference so that no two sheets of the project share one. It prints what it drew and what
+it did not, and it refuses (exit 1, nothing written) a segment that holds something it cannot draw.
 
-The second drawing of this playtest; the first was the Radum wye (kicad/radum-wye/README.md), which the owner
+The second drawing of this playtest; the first was the Radum wye (kicad/up-oakland-sub/Radum.md), which the owner
 corrected by hand. What he changed there is built in here:
 
   * the owner's own symbols, taken from his library (read, never written) and embedded in the sheet: a switch
@@ -109,14 +111,28 @@ def num(v):
 
 # ------------------------------------------------------------------------------------------ the sheet
 
+def project_ids(project, sheet=None):
+    """The root sheet's id of a project of several sheets, and the id of the sheet symbol that holds `sheet`. Derived
+    from the names, so that this script and draw_cats_root.py agree without reading each other's files."""
+    ns = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/plocher/Codeline/kicad/{project}")
+    return str(uuid.uuid5(ns, "root")), str(uuid.uuid5(ns, f"sheet/{sheet}")) if sheet else None
+
+
+def sheet_path(project, sheet):
+    root, symbol = project_ids(project, sheet)
+    return f"/{root}/{symbol}"
+
+
 class Sheet:
     """Symbols placed through KiCad's own transform, and wires drawn from pin to pin."""
 
-    def __init__(self, library, project, title):
+    def __init__(self, library, project, title, child=None, first=1):
+        """`child`: the sheet's name when it is one sheet of `project`, not a project of its own."""
         self.lib = {s[1]: s for s in find(library, "symbol")}
-        self.project, self.title = project, title
-        self.ns = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/plocher/Codeline/kicad/{project}")
+        self.project, self.title, self.child, self.first = project, title, child, first
+        self.ns = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/plocher/Codeline/kicad/{project}" + (f"/{child}" if child else ""))
         self.root = self.uid("sheet")
+        self.path = sheet_path(project, child) if child else f"/{self.root}"
         self.items, self.used, self.count, self.pins, self.right = [], [], {}, {}, 0.0
 
     def uid(self, *parts):
@@ -145,7 +161,7 @@ class Sheet:
             self.used.append(symbol)
         fields = dict(fields or {})
         prefix = next(p[2] for p in find(lib, "property") if p[1] == "Reference")
-        n = self.count[prefix] = self.count.get(prefix, 0) + 1
+        n = self.count[prefix] = self.count.get(prefix, self.first - 1) + 1
         fields["Reference"] = f"{prefix}{n}"
         out = ["symbol", ["lib_id", Q(f"{LIB}:{symbol}")], ["at", num(at[0]), num(at[1]), str(rot)]]
         if mirror:
@@ -180,7 +196,7 @@ class Sheet:
                 where = one(pn, "at")
                 self.pins[(key, one(pn, "name")[1])] = self.transform(at, rot, mirror, (float(where[1]), float(where[2])))
                 out.append(["pin", Q(one(pn, "number")[1]), ["uuid", self.uid("pin", key, one(pn, "number")[1])]])
-        out.append(["instances", ["project", Q(self.project), ["path", Q(f"/{self.root}"), ["reference", Q(f"{prefix}{n}")],
+        out.append(["instances", ["project", Q(self.project), ["path", Q(self.path), ["reference", Q(f"{prefix}{n}")],
                                                                ["unit", "1"]]]])
         self.items.append(out)
         self.right = max(self.right, at[0])
@@ -212,8 +228,8 @@ class Sheet:
                 ["title_block", ["title", Q(self.title)], ["date", Q("2026-12-05")], ["rev", Q("playtest")],
                  ["company", Q(source)], ["comment", "1", Q("drawn by kicad/draw_cats_segment.py; not yet checked by the owner")],
                  ["comment", "2", Q("A playtest of the Railroad-Trackplan symbols on a CATS layout")]],
-                ["lib_symbols"] + symbols] + self.items + [
-                ["sheet_instances", ["path", Q("/"), ["page", Q("1")]]], ["embedded_fonts", "no"]]
+                ["lib_symbols"] + symbols] + self.items + (
+                [] if self.child else [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]]]) + [["embedded_fonts", "no"]]
 
 
 # ------------------------------------------------------------------------------------------ the segment
@@ -518,6 +534,8 @@ def main():
     ap.add_argument("--window", nargs=4, type=int, required=True, metavar=("X0", "Y0", "X1", "Y1"), help="grid tiles, inclusive")
     ap.add_argument("--name", required=True, help="the interlocking's and the house's name, and the files' (lower case, hyphens)")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--project", help="write one sheet of this project of several sheets, not a project of its own")
+    ap.add_argument("--first-reference", type=int, default=1, help="the first reference number on this sheet")
     ap.add_argument("--pages", type=Path, help="a file of 'Title | x0 y0 x1 y1' lines, to name where an exit leads")
     ap.add_argument("--donor", type=Path, default=Path.home() / "Dropbox/KiCad/Railroad/symbols",
                     help="the directory that holds Railroad-Trackplan.kicad_sym (read only)")
@@ -536,8 +554,9 @@ def main():
     cells, user = cats_import.read(a.cats, a.jmri)
     model, _, _ = cats_import.document(cells, user, "layout")
     library = parse((a.donor / f"{LIB}.kicad_sym").read_text(encoding="utf-8"))
-    project = a.name.lower().replace(" ", "-")
-    sheet = Sheet(library, project, a.name)
+    project = a.project or a.name.lower().replace(" ", "-")
+    stem = a.name.replace(" ", "-") if a.project else project
+    sheet = Sheet(library, project, a.name, child=a.name if a.project else None, first=a.first_reference)
     try:
         segment = Segment(cells, model, a.window, a.name, pages)
         width = segment.draw(sheet)
@@ -551,13 +570,14 @@ def main():
         sys.exit("refused: nothing written")
     paper = next((p for p, w in (("USLetter", 279.4), ("USLedger", 431.8), ("A2", 594.0), ("A1", 841.0)) if width + 16 <= w), "A0")
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / f"{project}.kicad_sch").write_text(dump(sheet.write(paper, "UP Oakland Sub (Seth Neumann), from CATS")) + "\n", encoding="utf-8")
-    (a.out / f"{project}.kicad_pro").write_text(json.dumps(
-        {"board": {}, "boards": [], "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
-         "meta": {"filename": f"{project}.kicad_pro", "version": 3}, "net_settings": {"classes": [], "meta": {"version": 4}},
-         "schematic": {"legacy_lib_dir": "", "legacy_lib_list": [], "meta": {"version": 1}},
-         "sheets": [[str(sheet.root), "Root"]], "text_variables": {}}, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {a.out}/{project}.kicad_sch on {paper}: {len(segment.switch_at)} switches, "
+    (a.out / f"{stem}.kicad_sch").write_text(dump(sheet.write(paper, "UP Oakland Sub (Seth Neumann), from CATS")) + "\n", encoding="utf-8")
+    if not a.project:
+        (a.out / f"{project}.kicad_pro").write_text(json.dumps(
+            {"board": {}, "boards": [], "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
+             "meta": {"filename": f"{project}.kicad_pro", "version": 3}, "net_settings": {"classes": [], "meta": {"version": 4}},
+             "schematic": {"legacy_lib_dir": "", "legacy_lib_list": [], "meta": {"version": 1}},
+             "sheets": [[str(sheet.root), "Root"]], "text_variables": {}}, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {a.out}/{stem}.kicad_sch on {paper}: {len(segment.switch_at)} switches, "
           f"{sum(1 for i in sheet.items if i[0] == 'symbol')} symbols, {sum(1 for i in sheet.items if i[0] == 'wire')} wires")
 
 

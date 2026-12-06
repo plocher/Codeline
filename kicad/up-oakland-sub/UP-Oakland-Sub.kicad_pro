@@ -258,7 +258,7 @@
     ]
   },
   "meta": {
-    "filename": "radum-wye.kicad_pro",
+    "filename": "UP-Oakland-Sub.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -464,6 +464,18 @@
           "label": "#",
           "name": "${ITEM_NUMBER}",
           "show": false
+        },
+        {
+          "group_by": false,
+          "label": "direction",
+          "name": "direction",
+          "show": false
+        },
+        {
+          "group_by": false,
+          "label": "direction E",
+          "name": "direction E",
+          "show": false
         }
       ],
       "filter_string": "",
@@ -519,8 +531,8 @@
   },
   "sheets": [
     [
-      "867a32cd-c491-5cfb-a5f5-a19c38a784eb",
-      "radum-wye"
+      "e6eab1c5-7349-5706-bcb1-793e3b724541",
+      "Root"
     ]
   ],
   "text_variables": {},

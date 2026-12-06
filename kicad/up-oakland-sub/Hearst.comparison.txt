@@ -38,12 +38,12 @@ Masts: facing
   same   F038.B facing: {"facing": "RIGHT"}
 Signal joints: governed side, approach side, mast
   DIFF   joint(F039.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["joint(8bf69bce-078d-54a2-8fa4-2252beeedbf8).B"], "governed": [], "mast": "F039.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["joint(7499bcd2-6537-5c34-aba0-7b05208a0a3d).B"], "governed": [], "mast": "F039.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["Radum.Lead.C"], "governed": [], "mast": "F039.AB"}]
   same   joint(F039.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F038.A).approach"], "governed": [], "mast": "F039.A"}]
   same   joint(F039.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Siding.TC", "joint(F038.B).approach"], "governed": [], "mast": "F039.B"}]
   DIFF   joint(F038.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC", "joint(61b8d423-d3c1-57a4-a392-b291a61a6f6e).A"], "governed": ["F038.C"], "mast": "F038.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC", "joint(0d0b2423-c955-5502-aa9f-57a23d2bc432).A"], "governed": ["F038.C"], "mast": "F038.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC"], "governed": ["F038.C"], "mast": "F038.AB"}]
   DIFF   joint(F038.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F039.A).approach"], "governed": ["F038.N"], "mast": "F038.A"}]
@@ -60,7 +60,7 @@ Track circuits: what each marker stands on
   same   OD.Hearst Main: {"TC": ["joint(F038.A).approach", "joint(F039.A).approach"]}
   same   OD.Hearst Siding: {"TC": ["joint(F038.B).approach", "joint(F039.B).approach"]}
   DIFF   OD.Niles
-           KiCad: {"TC": ["joint(61b8d423-d3c1-57a4-a392-b291a61a6f6e).A", "joint(F038.AB).approach"]}
+           KiCad: {"TC": ["joint(0d0b2423-c955-5502-aa9f-57a23d2bc432).A", "joint(F038.AB).approach"]}
            CATS:  {"TC": ["joint(F038.AB).approach"]}
 Track circuits: what is stated about them
   DIFF   OS.F039 given
