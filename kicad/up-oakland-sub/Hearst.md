@@ -1,8 +1,9 @@
 # Hearst as a KiCad sheet: the second segment of the playtest
 
 The passing siding at Hearst on Seth Neumann's layout (UP-Oakland-Sub), drawn by script on 2026-12-05 from the
-CATS and JMRI files. The owner's first look (2026-12-05): nothing he would need to edit by hand. The sheet's title block still says
-"not yet checked"; that line is the generator's.
+CATS and JMRI files. The owner's first look (2026-12-05): nothing he would need to edit by hand. He then changed one thing on every
+sheet, the exits: each is now a hierarchical label, joined on the root sheet. So this sheet is the generator's
+drawing with his exits; the generator has since been changed to draw exits the same way.
 
 The first segment was the Radum wye (`Radum.md`), which a script drew and the owner corrected
 by hand. This sheet is the same script idea with his corrections built in, on the next segment along the
@@ -40,8 +41,8 @@ uv run python kicad/up-oakland-sub/compare.py OUT.json CATS.json --interlocking 
 - Six signal joints with their masts. Each mast states `signal`, `direction` and `heads`, and its Value is
   formed from them: `F039EA,B`, `F039WA`, `F039WB`, `F038EA`, `F038EB`, `F038WA,B`.
 - Three track circuit markers: `OD.Hearst Main`, `OD.Hearst Siding`, `OD.Niles`.
-- Two exits, toward the Radum wye and toward Niles: a `NextCP Not Modeled` end, a plain `IRJ` inside it, and
-  a CTC sign on the joint's inner side.
+- Two exits, each a hierarchical label: `WMT` toward the Radum wye, wired on the root sheet to the wye's `EMT2`,
+  and `EMT` toward Niles, which ends on the root sheet in a `NextCP Not Modeled`.
 - One `Interlocking` and one `House`, both `Hearst`. The name is the page's title in the research notes, not
   the owner's or Seth's ruling.
 
@@ -53,10 +54,10 @@ No signal of Hearst reaches it inside the window, and it runs up the page, which
 - KiCad ERC: no violation. The importer: no error. Codeline's derivation: no error, no warning.
 - All six masts have the facing the CATS import gives them, and all six joints the same governed and approach
   sides.
-- `Hearst.comparison.txt`: 12 of 35 rows agree, and the 23 that differ are the conventions already listed for the
+- `Hearst.comparison.txt`: 13 of 35 rows agree, and the 22 that differ are the conventions already listed for the
   wye, none a fault of the track: the OS circuit as a `TC` field and not a marker (6); `Style` where the CATS
   import says `Authorization` and `Operation`, with `CP Name` and `Indication` (2 switches, 3 markers); the
-  masts' `direction`, which the CATS import does not state (6); track that stops at the sheet's edge (3);
+  masts' `direction`, which the CATS import does not state (6); track that stops toward Niles (2);
   one sign, one house and the interlocking's name (3).
 
 ## What the generator does, and does not
@@ -82,6 +83,6 @@ needs it.
   `direction` and `heads` yet ([FieldUnit-Subdivision 170](https://github.com/plocher/FieldUnit-Subdivision/issues/170)).
 - **`direction` is W for LEFT and E for RIGHT**, as on the wye sheet. Whether Hearst's masts are E and W or N
   and S is the owner's or Seth's to say.
-- **How two sheets join.** Each exit is a `NextCP Not Modeled` that names the next page. The wye's Hearst exit
-  and this sheet's Radum wye exit are the same track, and nothing says so to a tool.
+- **How two sheets join** is settled: by hierarchical labels (the project's `README.md`). The joint of `F039`'s
+  mast now has `Radum.Lead` C on its approach side, as the CATS import has.
 - **`OD.Niles` has a marker here** and will have one on the Niles sheet: the circuit runs across the cut.

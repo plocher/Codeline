@@ -10,7 +10,7 @@ Switches: the three legs
            CATS:  {"C": ["joint(F043.AB).governed"], "N": ["OS.F043.TC", "joint(F043.A).governed"], "R": ["joint(F043.B).governed"]}
   same   Radum.Sand legs: {"C": ["OD.Pleasanton.TC", "Radum.Lead.N"], "N": ["joint(F043.AB).approach"], "R": ["joint(Radum.Sand.R).A"]}
   DIFF   Radum.Lead legs
-           KiCad: {"C": ["joint(Radum.Lead.C).A"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
+           KiCad: {"C": ["55a83d71-74ed-5697-bad5-2d6df4be2639.approach"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
            CATS:  {"C": ["joint(F039.AB).approach"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
 Switches: what is stated about them
   DIFF   F044 given
@@ -68,13 +68,11 @@ Masts: facing
   same   F043.B facing: {"facing": "RIGHT"}
 Signal joints: governed side, approach side, mast
   DIFF   joint(F044.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(c2bb217a-efc7-4337-9286-233f6f8bcda8).B"], "governed": ["F044.C"], "mast": "F044.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(d71597b1-8974-4f70-9943-34084670dc0c).B"], "governed": ["F044.C"], "mast": "F044.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(SG.STAGE.ENTRY.AB).approach"], "governed": ["F044.C", "OS.F044.TC"], "mast": "F044.AB"}]
   same   joint(F044.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(NI020.A).approach"], "governed": ["F044.N"], "mast": "F044.A"}]
   same   joint(F044.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F043.A).approach"], "governed": ["F044.R"], "mast": "F044.B"}]
-  DIFF   joint(NI020.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC", "joint(0f48542f-f0fd-442f-8e09-5a834df589be).A"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
-           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
+  same   joint(NI020.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
   DIFF   joint(NI020.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N"], "mast": "NI020.A"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N", "OS.NI020.TC"], "mast": "NI020.A"}]
@@ -101,11 +99,9 @@ Track circuits: what each marker stands on
   same   OD.East Leg Wye: {"TC": ["joint(F043.A).approach", "joint(F044.B).approach"]}
   same   OD.West Leg Wye: {"TC": ["joint(F043.B).approach", "joint(NI020.B).approach"]}
   DIFF   OD.Stockton
-           KiCad: {"TC": ["joint(F044.AB).approach", "joint(c2bb217a-efc7-4337-9286-233f6f8bcda8).B"]}
+           KiCad: {"TC": ["joint(F044.AB).approach", "joint(d71597b1-8974-4f70-9943-34084670dc0c).B"]}
            CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY.AB).approach"]}
-  DIFF   OD.North Back
-           KiCad: {"TC": ["joint(0f48542f-f0fd-442f-8e09-5a834df589be).A", "joint(NI020.AB).approach"]}
-           CATS:  {"TC": ["joint(NI020.AB).approach"]}
+  same   OD.North Back: {"TC": ["joint(NI020.AB).approach"]}
   same   OD.Pleasanton: {"TC": ["Radum.Lead.N", "Radum.Sand.C"]}
 Track circuits: what is stated about them
   DIFF   OS.F044 given
@@ -141,7 +137,7 @@ Ends of the three tracks that leave the sheet
   same   end toward Hearst: []
 Regime signs, houses, office
   DIFF   GCOR_RULE_10 signs on these nets
-           KiCad: 3
+           KiCad: 1
            CATS:  9
   DIFF   houses
            KiCad: ["Radum"]
@@ -150,4 +146,4 @@ Regime signs, houses, office
            KiCad: "Radum"
            CATS:  "UP-Oakland-Sub"
 
-24 of 63 comparisons agree.
+26 of 63 comparisons agree.

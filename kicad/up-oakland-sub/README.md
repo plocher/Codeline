@@ -13,8 +13,9 @@ Open `UP-Oakland-Sub.kicad_pro`. `UP-Oakland-Sub.pdf` is the same for a reader w
 | `Hearst.kicad_sch` | the passing siding at Hearst | `kicad/draw_cats_segment.py` | `Hearst.md` |
 
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on
-its own sheet. Imported, the project is one layout of two interlockings, `Radum` and `Hearst`; `kicad-cli sch
-erc` reports no violation on any sheet, and the import and the derivation report no error.
+its own sheet. Imported, the project is one layout of two interlockings, `Radum` and `Hearst`, and the import
+and the derivation report no error. `kicad-cli sch erc` reports one violation: the wye's `EMT1` pin (North Back)
+is not yet joined or ended on the root sheet.
 
 ## Adding a segment
 

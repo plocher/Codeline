@@ -521,9 +521,9 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "radum-wye.kicad_sch",
-        "name": "radum-wye",
-        "uuid": "867a32cd-c491-5cfb-a5f5-a19c38a784eb"
+        "filename": "UP-Oakland-Sub.kicad_sch",
+        "name": "UP-Oakland-Sub",
+        "uuid": "e6eab1c5-7349-5706-bcb1-793e3b724541"
       }
     ],
     "used_designators": "Rule1-4,B1,B3-4,B6-16,S1,S3-4,S6-9,Proc1,CP1-4,TC1-6,SW1-9",
@@ -532,7 +532,15 @@
   "sheets": [
     [
       "e6eab1c5-7349-5706-bcb1-793e3b724541",
-      "Root"
+      "UP-Oakland-Sub"
+    ],
+    [
+      "1bde0a6e-f0b8-5b88-9a71-0250f8febec9",
+      "Radum"
+    ],
+    [
+      "79a7c467-6c27-5451-8798-8613e4165a2f",
+      "Hearst"
     ]
   ],
   "text_variables": {},

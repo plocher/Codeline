@@ -61,8 +61,9 @@ uv run python kicad/up-oakland-sub/compare.py OUT.json CATS.json --interlocking 
 - The lead toward Hearst, along the page from `F043`: the electric-lock switches `Radum.Sand` and `Radum.Lead`
   (`Switch_Lock_NO_TC`: they stand in `OD.Pleasanton` and have no circuit of their own), each with a spur of
   undetected track: a wire, a plain `IRJ`, a wire and a `Bumper`.
-- Three exits, Stockton, North Back and Hearst. Each is a `NextCP Not Modeled` end, a plain `IRJ` inside it,
-  and a `GCOR Rule 10 BEGIN_CTC` sign on the inner side of that joint.
+- Three exits, each a hierarchical label: `WMT` toward Stockton, `EMT1` toward North Back, `EMT2` toward
+  Hearst. On the root sheet `WMT` ends in a `NextCP Not Modeled`, a plain `IRJ` and the project's one CTC sign;
+  `EMT2` is wired to Hearst's `WMT`; `EMT1` is not yet joined or ended, which is the project's one ERC violation.
 - One `Interlocking`, `Radum`, and one `House`, `Radum`.
 - Two blue bus lines lettered CTC, above the top row and below the lead. They are the owner's sketch of how a
   prototype plan states the control regime: a band along the page whose ends mark where the regime changes.
@@ -126,6 +127,10 @@ Not settled: the interlocking's name, `Radum`, which is the CATS research sessio
 
 ## The regime signs
 
+As now drawn, the project has one CTC sign, on the root sheet at the Stockton end, and both sheets derive GCOR
+Rule 10 from it by inheritance. What follows describes the wye sheet before the sheets were joined, when each of
+its three exits had its own end, joint and sign. The finding stands.
+
 The owner's rule (2026-12-05): on the prototype a regime changes at an insulated joint, so a BEGIN or END sign
 lands on one pin of an `IRJ`, and the regime is on that pin's side. That is why each exit has a plain `IRJ`
 with the sign on its inner side. The whole wye derives GCOR Rule 10.
@@ -145,10 +150,10 @@ nothing keeps the two in agreement.
 
 ## The comparison
 
-`Radum.comparison.txt` holds every row. 24 of 63 comparisons agree. A mast is matched by its signal and heads, not by
+`Radum.comparison.txt` holds every row. 26 of 63 comparisons agree. A mast is matched by its signal and heads, not by
 its name, so `F044EA,B` on the sheet is compared with `F044.AB` of the CATS import.
 
-Agreeing, row for row: the nine masts' facings; five of the nine
+Agreeing, row for row: the nine masts' facings; six of the nine
 signal joints entirely; the legs of `Radum.Sand`; both spurs (plain joint, then bumper); what the three leg markers and
 `OD.Pleasanton` stand on.
 
@@ -158,8 +163,8 @@ signal joints entirely; the legs of `Radum.Sand`; both spurs (plain joint, then 
 | A switch says `Style: dual` or `lock` in KiCad, `Authorization` and `Operation` in the CATS import | the five switches' fields (5, shared with the rows above and below) | Gap in the symbols. The switch symbols state one Style word; layout model 3.7.0 also has the two words of `engine/Types.h`. The derivation reads either. |
 | KiCad states a mast's `direction` | the nine masts' fields (9) | The new field. Kind, Style, signal and heads agree on all nine; the CATS import states no direction, only the facing, which agrees. |
 | KiCad states more on a switch and a marker: `CP Name`, `Indication` | the switches and the six markers (6 more) | The symbols' default `Indication` and the house's name. The CATS files state neither. |
-| Track stops at the edge of the sheet | `Radum.Lead` C, the joints of `F044.AB` and `NI020.AB`, `OD.Stockton`, `OD.North Back` (5) | The drawing. One sheet stops, at a plain joint and an end, where the CATS file goes on to `SG.STAGE.ENTRY`, `NCRY.Back` and `F039.AB`. |
-| Three regime signs in KiCad, nine in the CATS import | 1 | Convention. The CATS importer writes a sign on every net; KiCad draws three and the rest inherit. |
+| Track leaves the sheet | `Radum.Lead` C, the joint of `F044.AB`, `OD.Stockton` (3) | The drawing. At Stockton the layout as drawn stops at an end where the CATS file goes on to `SG.STAGE.ENTRY`. `Radum.Lead` C agrees in fact: it reaches the joint of `F039`'s mast, which is on the Hearst sheet, and the script does not name a joint of another sheet. |
+| One regime sign in KiCad, nine in the CATS import | 1 | Convention. The CATS importer writes a sign on every net; KiCad draws one, on the root sheet, and the rest inherit. |
 | One house in KiCad, none in the CATS import | 1 | Codeline 15. |
 | The interlocking is `Radum` in KiCad, `UP-Oakland-Sub` in the CATS import | 1 | The CATS importer writes the whole layout as one interlocking; this sheet is a part of it. |
 
