@@ -19,7 +19,9 @@ corrected by hand. What he changed there is built in here:
     RIGHT is E. The fields are added to each placed mast; the library's mast symbols do not have them yet;
   * a signal joint is turned so that its pin A is on the side its mast governs, and the mast stands on its
     SIGNAL pin: nothing is turned a quarter;
-  * where track leaves the segment: a NextCP end, a plain IRJ inside it, and a CTC sign on the joint's inner side.
+  * where track leaves the segment: a hierarchical label, WMT on the left edge and EMT on the right (numbered
+    down the page when a side has more than one). The root sheet joins the label to the next sheet's, or ends
+    it; the owner made the exits so on 2026-12-05, in place of an end, a joint and a CTC sign on each sheet.
 
 How it lays the sheet out. The CATS grid gives the order: a column of tiles is a column of the sheet, a row a
 row. A column that holds a switch is as wide as the switch symbol; a row is as high as the symbol's diverging
@@ -111,28 +113,38 @@ def num(v):
 
 # ------------------------------------------------------------------------------------------ the sheet
 
-def project_ids(project, sheet=None):
-    """The root sheet's id of a project of several sheets, and the id of the sheet symbol that holds `sheet`. Derived
-    from the names, so that this script and draw_cats_root.py agree without reading each other's files."""
+def project_ids(project, sheet=None, directory=None):
+    """The root sheet's id of a project of several sheets, and the id of the sheet symbol that holds `sheet`. Read
+    from the project's root sheet in `directory` when it is there, since the owner may have placed the sheet symbol by
+    hand; otherwise derived from the names, as draw_cats_root.py writes them."""
     ns = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/plocher/Codeline/kicad/{project}")
-    return str(uuid.uuid5(ns, "root")), str(uuid.uuid5(ns, f"sheet/{sheet}")) if sheet else None
+    root, symbol = str(uuid.uuid5(ns, "root")), str(uuid.uuid5(ns, f"sheet/{sheet}")) if sheet else None
+    path = Path(directory) / f"{project}.kicad_sch" if directory else None
+    if path and path.exists():
+        drawn = parse(path.read_text(encoding="utf-8"))
+        root = one(drawn, "uuid")[1]
+        for s in find(drawn, "sheet"):
+            if any(p[1] == "Sheetfile" and p[2] == f"{(sheet or '').replace(' ', '-')}.kicad_sch" for p in find(s, "property")):
+                symbol = one(s, "uuid")[1]
+    return root, symbol
 
 
-def sheet_path(project, sheet):
-    root, symbol = project_ids(project, sheet)
+def sheet_path(project, sheet, directory=None):
+    root, symbol = project_ids(project, sheet, directory)
     return f"/{root}/{symbol}"
 
 
 class Sheet:
     """Symbols placed through KiCad's own transform, and wires drawn from pin to pin."""
 
-    def __init__(self, library, project, title, child=None, first=1):
-        """`child`: the sheet's name when it is one sheet of `project`, not a project of its own."""
+    def __init__(self, library, project, title, child=None, first=1, directory=None):
+        """`child`: the sheet's name when it is one sheet of `project`, not a project of its own; `directory` holds
+        that project's root sheet."""
         self.lib = {s[1]: s for s in find(library, "symbol")}
         self.project, self.title, self.child, self.first = project, title, child, first
         self.ns = uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/plocher/Codeline/kicad/{project}" + (f"/{child}" if child else ""))
         self.root = self.uid("sheet")
-        self.path = sheet_path(project, child) if child else f"/{self.root}"
+        self.path = sheet_path(project, child, directory) if child else f"/{self.root}"
         self.items, self.used, self.count, self.pins, self.right = [], [], {}, {}, 0.0
 
     def uid(self, *parts):
@@ -211,6 +223,12 @@ class Sheet:
     def no_connect(self, key, pin_name):
         x, y = self.pins[(key, pin_name)]
         self.items.append(["no_connect", ["at", num(x), num(y)], ["uuid", self.uid("nc", key, pin_name)]])
+
+    def label(self, name, at, left):
+        """A hierarchical label: the sheet's pin of that name on the root sheet."""
+        self.items.append(["hierarchical_label", Q(name), ["shape", "bidirectional"], ["at", num(at[0]), num(at[1]), "180" if left else "0"],
+                           ["effects", ["font", ["size", "1.27", "1.27"]], ["justify", "right" if left else "left"]],
+                           ["uuid", self.uid("label", name)]])
 
     def text(self, key, words, at, size=1.27, justify="left"):
         self.items.append(["text", Q(words), ["exclude_from_sim", "no"], ["at", num(at[0]), num(at[1]), "0"],
@@ -431,6 +449,7 @@ class Segment:
                 ends[at] = s.pins[(row["id"], "EoT")]
 
         # ---- exits: where track of the segment crosses the window's edge
+        exits = collections.defaultdict(list)
         for (x, y) in self.drawn:
             for edge in self.cells[(x, y)]["edges"]:
                 n = cats_import.neighbour(self.cells, x, y, edge)
@@ -439,17 +458,14 @@ class Segment:
                 if edge not in ("LEFT", "RIGHT"):
                     self.refusals.append(f"track leaves the window through the {edge} edge of tile {(x, y)}")
                     continue
-                key, py = f"exit-{x}-{y}-{edge[0]}", self.track_y[y]
-                inward = 1 if edge == "LEFT" else -1
-                jx = self.edge_x(x, edge) + inward * 3 * G
-                s.place(key, "IRJ", (jx, py))
-                s.place(key + "-sign", "GCOR Rule 10 BEGIN_CTC", (jx, py), rot=0 if edge == "LEFT" else 180)
-                s.place(key + "-next", "NextCP Not Modeled", (jx - inward * 3 * G, py), rot=180 if edge == "LEFT" else 0,
-                        fields={"Value": self.pages(n) or f"tile {n[0]},{n[1]}"},
-                        show={"Value": (-inward * 3 * G, 0, "left")})
-                outer, inner = ("A", "B") if edge == "LEFT" else ("B", "A")
-                s.wire((key + "-next", "To"), (key, outer))
-                ends[(x, y, edge)] = s.pins[(key, inner)]
+                exits[edge].append((y, x, n))
+        for edge, found in exits.items():
+            for k, (y, x, n) in enumerate(sorted(found)):
+                name = ("WMT" if edge == "LEFT" else "EMT") + (str(k + 1) if len(found) > 1 else "")
+                at = (self.edge_x(x, edge) + (3 * G if edge == "LEFT" else -3 * G), self.track_y[y])
+                s.label(name, at, edge == "LEFT")
+                ends[(x, y, edge)] = at
+                self.notes.append(f"exit {name}: toward {self.pages(n) or f'tile {n[0]},{n[1]}'}; join or end it on the root sheet")
 
         def point(x, y, edge):
             """Where track that reaches this edge of this tile is drawn to."""
@@ -556,7 +572,7 @@ def main():
     library = parse((a.donor / f"{LIB}.kicad_sym").read_text(encoding="utf-8"))
     project = a.project or a.name.lower().replace(" ", "-")
     stem = a.name.replace(" ", "-") if a.project else project
-    sheet = Sheet(library, project, a.name, child=a.name if a.project else None, first=a.first_reference)
+    sheet = Sheet(library, project, a.name, child=a.name if a.project else None, first=a.first_reference, directory=a.out)
     try:
         segment = Segment(cells, model, a.window, a.name, pages)
         width = segment.draw(sheet)

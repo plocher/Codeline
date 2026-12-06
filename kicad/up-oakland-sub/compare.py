@@ -37,6 +37,7 @@ OFF_SHEET = re.compile(r"^(STAGING|NCRY|F039|OS\.F039|SG\.)")        # the CATS 
 class Side:
     def __init__(self, path, interlocking=None):
         model = json.load(open(path, encoding="utf-8"))
+        self.others = [f"{n}:" for n in model["interlockings"]]            # track joined across sheets names the other's pins
         if interlocking:
             self.name, self.ix = interlocking, model["interlockings"][interlocking]
         else:
@@ -64,7 +65,7 @@ class Side:
             self.label[row["id"]] = "end"
 
     def bare(self, ref):
-        ref = ref.split(":", 1)[1] if ref.startswith(self.name + ":") else ref
+        ref = ref.split(":", 1)[1] if ref.startswith(tuple(self.others)) else ref
         return self.alias.get(ref, ref)
 
     def is_port(self, ref):

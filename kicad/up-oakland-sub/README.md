@@ -18,15 +18,24 @@ erc` reports no violation on any sheet, and the import and the derivation report
 
 ## Adding a segment
 
+1. Close the project in KiCad.
+2. Draw the segment's sheet:
+
 ```bash
 uv run python kicad/draw_cats_segment.py docs/research/seth-cats-41/seth-cats-41.xml docs/research/seth-cats-41/StagingLogix8.xml --window X0 Y0 X1 Y1 --name NAME --out kicad/up-oakland-sub --project UP-Oakland-Sub --first-reference N01 --pages docs/research/seth-cats-41/seth-cats-41-pages.txt
-uv run python kicad/draw_cats_root.py --project UP-Oakland-Sub --out kicad/up-oakland-sub Radum Hearst NAME
 ```
 
+3. In KiCad, place a sheet symbol for `NAME.kicad_sch` on the root sheet, import its pins, and wire them to the
+   neighbouring sheets' pins.
+
 The windows are the pages of `docs/research/seth-cats-41/seth-cats-41-pages.txt`. Give each sheet its own
-hundred of references (Hearst has 201 on), so no two sheets share one. The segment generator refuses a segment
-it cannot draw and says why (`Hearst.md`). Close the project in KiCad first: both scripts write files KiCad
-holds open, and the segment generator overwrites a sheet of the same name, hand edits included.
+hundred of references (Hearst has 201 on), so no two sheets share one. Where track leaves the segment the
+generator draws a hierarchical label, `WMT` on the left and `EMT` on the right, numbered when a side has more
+than one; it prints where each leads. The generator refuses a segment it cannot draw and says why
+(`Hearst.md`), and it overwrites a sheet of the same name, hand edits included.
+
+`kicad/draw_cats_root.py` wrote the first root sheet. It refuses to write over one that is there, because the
+owner joins the sheets on it by hand.
 
 ## The other files
 
@@ -36,11 +45,13 @@ holds open, and the segment generator overwrites a sheet of the same name, hand 
 | `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own library: the two mast symbols the wye sheet uses, until the owner's library has the mast fields. |
 | `edits/2026-12-05-draw-wye.py` | Retired: the script that made the first drawing of the wye. |
 | `edits/2026-12-05-join-project.py` | The one-time edit that made the wye sheet, drawn as a project of its own, a sheet of this project. |
+| `edits/2026-12-05-root-id.py` | The one-time edit that makes the project file and the sheets agree on the root sheet's id; its head says why. |
 
 ## Open, for the whole project
 
-- **How two sheets say they join.** The wye's Hearst exit and Hearst's Radum wye exit are the same track. Each is
-  a `NextCP Not Modeled` end that names the other page, and nothing tells a tool so.
+- **How two sheets join: by hierarchical labels**, the owner's answer (2026-12-05). Each exit is a label on
+  its sheet and a pin on the root sheet, and a wire on the root joins two pins. The importer follows it: the
+  joint of Hearst's `F039` mast has `Radum.Lead` C on its approach side, as the CATS import has.
 - **A circuit that crosses a cut** has a marker on both sheets (`OD.Niles` will).
 - **The names of the interlockings**, `Radum` and `Hearst`, are the research pages' titles.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.

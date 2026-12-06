@@ -8,7 +8,9 @@ file OUT/<Name>.kicad_sch, in the order given. It draws no track. The ids of the
 come from the names (draw_cats_segment.project_ids), so a sheet that kicad/draw_cats_segment.py writes with
 --project already carries the path this root gives it; a sheet drawn by hand is given that path once, by hand.
 
-A sheet added later: run this again with every name. It overwrites the root sheet, which holds nothing else.
+It refuses to write over a root sheet that is there: the owner joins the sheets on it by hand (each sheet's
+hierarchical labels are its pins there), and may draw more on it. A sheet added later: place its sheet symbol on
+the root sheet in KiCad, naming the file; draw_cats_segment.py reads the symbol's id from the root sheet.
 """
 import argparse
 import json
@@ -48,6 +50,8 @@ def main():
               ["comment", "1", Q("written by kicad/draw_cats_root.py: one sheet per segment")]],
              ["lib_symbols"]] + items + [["sheet_instances", ["path", Q("/"), ["page", Q("1")]]], ["embedded_fonts", "no"]]
     a.out.mkdir(parents=True, exist_ok=True)
+    if (a.out / f"{a.project}.kicad_sch").exists():
+        sys.exit(f"refused: {a.out}/{a.project}.kicad_sch is there, and may hold the owner's drawing; add a sheet symbol to it in KiCad")
     (a.out / f"{a.project}.kicad_sch").write_text(dump(sheet) + "\n", encoding="utf-8")
     pro = a.out / f"{a.project}.kicad_pro"
     if pro.exists():
