@@ -272,3 +272,50 @@ Feature: What works a switch
       | 815  | switch |
     When the layout is derived
     Then nothing is reported on "815A"
+
+  Scenario: a follower that states its leader is worked through it, whatever the two are named
+    Given interlocking "X" has these appliances:
+      | Name | Appliance | Style   | TC   | relations.switch |
+      | M010 | switch    | powered | M0T1 |                  |
+      | 22   | switch    | powered | M0T1 | X:M010           |
+    And interlocking "X" has these wires:
+      | Pins         |
+      | M010.N 1T.TC |
+      | M010.R 22.R  |
+    And the desk has these levers for interlocking "X":
+      | Name | Style  |
+      | M010 | switch |
+    When the layout is derived
+    Then nothing is reported on "22"
+
+  @switch.lever
+  Scenario: a switch that states no leader and whose name names none needs a lever of its own
+    Given interlocking "X" has these appliances:
+      | Name | Appliance | Style   | TC   |
+      | M010 | switch    | powered | M0T1 |
+      | 22   | switch    | powered | M0T1 |
+    And interlocking "X" has these wires:
+      | Pins         |
+      | M010.N 1T.TC |
+      | M010.R 22.R  |
+    And the desk has these levers for interlocking "X":
+      | Name | Style  |
+      | M010 | switch |
+    When the layout is derived
+    Then it is reported as missing on "22"
+
+  @switch.gang
+  Scenario: a follower that states a leader its interlocking does not have
+    Given interlocking "X" has these appliances:
+      | Name | Appliance | Style   | TC   | relations.switch |
+      | M010 | switch    | powered | M0T1 |                  |
+      | 22   | switch    | powered | M0T1 | X:M011           |
+    And interlocking "X" has these wires:
+      | Pins         |
+      | M010.N 1T.TC |
+      | M010.R 22.R  |
+    And the desk has these levers for interlocking "X":
+      | Name | Style  |
+      | M010 | switch |
+    When the layout is derived
+    Then it is reported as an error on "22"

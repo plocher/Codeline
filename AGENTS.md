@@ -132,11 +132,12 @@ in the repository.
   `variable`, `manual`. Anything but `manual` has a motor. Controlled or dual with
   `manual` is refused. See `engine/Types.h` and "Kinds of Switches" in
   `docs/Codeline.md`.
-- **Gang, leader, followers.** Switches named `XXX` and `XXX[A-Z]` in one interlocking
-  are a gang: `815` and `815A`, `827` and its derail `827D`. `XXX` is the leader, the
-  lettered ones are its followers. One demand, each member its own motor and its own
+- **Gang, leader, followers.** A follower states the switch it follows
+  (`relations.switch`); that switch is the leader. Where none is stated the names are
+  still read: `XXX` and `XXX[A-Z]` in one interlocking are a gang led by `XXX` (`815`
+  and `815A`, `827` and its derail `827D`). One demand, each member its own motor and its own
   N/R feedback, and the leader is proven at an end only when every member is proven
-  there. A derail with a name of its own is simply a switch.
+  there. A derail that follows no switch is simply a switch.
 - **Plant.** A field unit's plant is everything associated with its processor, inside
   or outside its interlocking limits. That is why appliances in the layout file carry
   a `CP Name`. A switch is in the plant because the field unit drives or reads it,

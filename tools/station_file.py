@@ -69,12 +69,14 @@ Plant rules (what this tool derives, and how):
   from given.Style, as the drawings still are (STOPGAP switch.taxonomy). The field unit drives every switch that has
   a motor, whoever asks. A switch has switch controls in the chart exactly when the dispatcher
   may ask (controlled, dual); anything else is a problem.
-- Gangs: the name says it. A switch named XXX[A-Z] is ganged with switch XXX of the same
-  interlocking (815A with 815, the derail 827D with 827): the field unit drives each machine
-  from the one demand made of XXX, and XXX is proven only when every member agrees. A member
-  is written as a `follower` of its leader XXX. A follower with switch controls of its
-  own is a problem. A switch or derail whose name is in no gang (no switch XXX) is a switch of
-  its own: it needs its own controls, in the chart or as a crew lever.
+- Gangs: the file states them. A follower states the switch of its interlocking it follows,
+  relations.switch (815A follows 815, the derail 827D follows 827), whatever the two are
+  named. Where a switch states none, its name is still read (STOPGAP switch.gang): XXX[A-Z]
+  follows switch XXX of the same interlocking. The field unit drives each machine from the
+  one demand made of the leader, and the leader is proven only when every member agrees. A
+  member is written as a `follower` of its leader. A follower with switch controls of its
+  own is a problem. A switch or derail that follows none is a switch of its own: it needs
+  its own controls, in the chart or as a crew lever.
 - Crew levers: a switch the crew works (locked, or uncontrolled with a motor) has the one lever
   device of Style `switch` that serves it (contacts NWS, RWS; lamps NWK, RWK), a CONTROL with id
   <interlocking>:lever:<name> (STOPGAP id.lever). A locked switch with no such lever is a
@@ -151,6 +153,11 @@ WRITER = "station_file/1"
 # Facts the engine or host needs that tools/spcoast.layout.json does not contain. Each
 # entry: value used, and why it is a stopgap. Nothing else in this file or in C++ invents a fact.
 STOPGAPS = {
+    "switch.gang": (
+        True,
+        "A gang is stated: a follower's relations.switch names its leader (Codeline issue 13). The "
+        "KiCad importer states it for a derail only, so a follower switch that states none is still "
+        "read from its name, XXX[A-Z] following XXX, until the importer states every follower."),
     "channel.appliances": (
         "/layout/SPCoast/appliances",
         "The project file names no Smart Appliance channel; docs/bindings/MQTT.md uses this one."),
@@ -465,8 +472,22 @@ class Station:
         return tuple(words.split())
 
     def follows(self, sw: str) -> str | None:
-        """The leader XXX of the gang a switch named XXX[A-Z] is in; None where the interlocking
-        has no switch XXX (the name is then its own, and so is the switch)."""
+        """The leader of the gang a switch or derail is in; None where it is in none. The file
+        states it: relations.switch, the switch of this interlocking it follows (Codeline issue
+        13). Stated, the name is not read; a stated leader that is no switch here is a problem.
+        Where nothing is stated the name is still read (STOPGAP switch.gang): XXX of XXX[A-Z],
+        when the interlocking has a switch XXX."""
+        stated = self.apps[sw].get("relations", {}).get("switch")
+        if stated:
+            ix, _, leader = stated.rpartition(":")
+            if ix in ("", self.ix_name) and leader != sw and \
+                    self.apps.get(leader, {}).get("given", {}).get("Appliance") == "switch":
+                return leader
+            self.problems.append(f"switch {sw}: it states that it follows {stated}, which is no switch of "
+                                 f"{self.ix_name}")
+            return None
+        if not stopgap("switch.gang"):
+            return None
         m = re.fullmatch(r"(\d+)[A-Z]", sw)
         if m and self.apps.get(m.group(1), {}).get("given", {}).get("Appliance") == "switch":
             return m.group(1)

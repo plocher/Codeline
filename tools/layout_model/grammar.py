@@ -211,10 +211,33 @@ def in_control_point(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
     return k is not None and k[0] != "uncontrolled"
 
 
-def leads_gang(name: str, switches: set[str] | frozenset[str]) -> bool:
-    """A switch that is no gang follower: its name is its gang id, or no switch is named by the id alone."""
+def gang_lead(name: str, appliances: dict[str, dict[str, Any]]) -> str | None:
+    """The leader a gang follower follows, by bare name (Codeline issue 13; the owner, 2026-12-05: a gang is stated,
+    not parsed from a name). A follower states it as a dependent derail does, ``relations.switch``: the switch of its
+    own interlocking whose demand moves it too. Stated, the name is not read, so ``M010B`` may follow ``M010`` and
+    ``22`` may follow ``21``. A stated leader that is no switch of the interlocking, is a derail, is the switch itself
+    or itself follows another is ``switch.gang`` (the derivation reports it), and the switch is then on its own.
+    Where nothing is stated the drawn name is still read, until every writer states the relation: a name less its
+    trailing letter that names another switch (``815`` of ``815A``). None for a leader, a switch in no gang, a derail
+    (``depends_on`` is its reading) and anything that is no switch."""
+    a = appliances.get(name, {})
+    g = a.get("given", {})
+    if not is_switch(g) or is_derail(g):
+        return None
+    stated = a.get("relations", {}).get("switch")
+    if stated:
+        lead = stated.rpartition(":")[2]
+        other = appliances.get(lead, {})
+        ok = lead != name and is_switch(other.get("given", {})) and not is_derail(other.get("given", {})) \
+            and not other.get("relations", {}).get("switch")
+        return lead if ok else None
     lead = GANG.sub("", name)
-    return lead == name or lead not in switches
+    return lead if lead != name and is_switch(_given(lead, appliances)) else None
+
+
+def leads_gang(name: str, appliances: dict[str, dict[str, Any]]) -> bool:
+    """A switch that is no gang follower (``gang_lead``)."""
+    return gang_lead(name, appliances) is None
 
 
 def mast_atoms(name: str) -> tuple[str, str, tuple[str, ...]] | None:
@@ -236,8 +259,7 @@ def lever_class(name: str, appliances: dict[str, dict[str, Any]]) -> str | None:
     g = _given(name, appliances)
     if not is_switch(g) or depends_on(name, appliances):
         return None
-    switches = {n for n, a in appliances.items() if is_switch(a.get("given", {}))}
-    if not leads_gang(name, switches):
+    if not leads_gang(name, appliances):
         return None
     r = regime(name, appliances)
     return "lock" if r in LOCKED else "switch" if r in ("powered", "dual") else None

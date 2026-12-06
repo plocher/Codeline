@@ -177,7 +177,7 @@ from tools.railroad import codeline, ladders
 
 from . import expression, reference
 from . import reference_data as refdata
-from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, in_control_point, is_derail, lever_machine, regime, regime_word, stated_kind, states_kind, styles
+from .grammar import AUTHORIZATIONS, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, gang_lead, direction_of, dispatcher_controlled, in_control_point, is_derail, lever_machine, regime, regime_word, stated_kind, states_kind, styles
 from . import bound, route_of, sort_key
 from .report import Report
 
@@ -575,10 +575,10 @@ class _Plan:
 
     def lead_of(self, name: str) -> str:
         """The switch a switch or derail follows for its control point: a derail its stated switch (``relations.switch``;
-        the owner, 2026-11-13), a lettered switch its gang's id (ADR 0003 D8); itself when it follows none."""
+        the owner, 2026-11-13), a gang follower its leader (``grammar.gang_lead``); itself when it follows none."""
         if is_derail(self.appliances.get(name, {}).get("given", {})):
             return depends_on(name, self.appliances) or name
-        return GANG.sub("", name)
+        return gang_lead(name, self.appliances) or name
 
     # -------------------------------------------------------------------------------------------------- write
 
@@ -1611,7 +1611,11 @@ class _Derivation:
                                    f"takes its regime, {regime(n, plan.appliances) or 'unstated'}; a dependent derail is not worked on its own", where,
                                    (plan.where("appliances", lead),))
                     continue
-                if GANG.sub("", n) != n and GANG.sub("", n) in switches:                       # a gang follower
+                stated = plan.appliances[n].get("relations", {}).get("switch")
+                if stated and not gang_lead(n, plan.appliances):                              # a stated leader that is none
+                    self.r.add("switch.gang", f"{b}: switch {n} states that it follows {stated}, which is no switch of {b} that leads "
+                               "a gang; a follower follows a switch of its own interlocking that follows no other", where, (plan.where(),))
+                if gang_lead(n, plan.appliances):                                              # a gang follower
                     continue
                 r, levers = regime(n, plan.appliances), desk[q] + local[q]
                 words = sorted(set().union(*levers)) if levers else []

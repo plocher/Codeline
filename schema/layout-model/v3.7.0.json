@@ -1526,7 +1526,7 @@
                 },
                 "switch": {
                   "$ref": "#/$defs/qualifiedName",
-                  "description": "The switch or lock a dependent derail follows (ADR 0003 D8; the owner, 2026-11-13): Luchessa:795 on 795D. Stated by the writer: the KiCad importer reads the drawn Name's gang id once and states it here; the derivation and every consumer read this relation and never a Name. Absent on an independent derail and on every switch."
+                  "description": "The switch this one follows. On a dependent derail, the switch or lock it follows (ADR 0003 D8; the owner, 2026-11-13): Luchessa:795 on 795D. On a switch that is a gang follower, the leader of its gang, a switch of its own interlocking that follows no other (Codeline issue 13; the owner, 2026-12-05): Christopher:815 on 815A. Stated by the writer; the derivation and every consumer read this relation, whatever the two are named. Absent on an independent derail, on a leader and on a switch in no gang. Until every writer states it for a follower switch, a follower switch that states none is read from its Name (a name less its trailing letter that names another switch)."
                 },
                 "station": {
                   "$ref": "#/$defs/layoutName",
