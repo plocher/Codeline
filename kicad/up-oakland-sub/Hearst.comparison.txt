@@ -41,7 +41,7 @@ Signal joints: governed side, approach side, mast
   same   joint(F039.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F038.A).approach"], "governed": [], "mast": "F039.A"}]
   same   joint(F039.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Siding.TC", "joint(F038.B).approach"], "governed": [], "mast": "F039.B"}]
   DIFF   joint(F038.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC", "end.track"], "governed": ["F038.C"], "mast": "F038.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC", "joint(e9b58770-0c21-4cc9-938f-d9f23e239167).B"], "governed": ["F038.C"], "mast": "F038.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC"], "governed": ["F038.C"], "mast": "F038.AB"}]
   DIFF   joint(F038.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F039.A).approach"], "governed": ["F038.N"], "mast": "F038.A"}]
@@ -58,7 +58,7 @@ Track circuits: what each marker stands on
   same   OD.Hearst Main: {"TC": ["joint(F038.A).approach", "joint(F039.A).approach"]}
   same   OD.Hearst Siding: {"TC": ["joint(F038.B).approach", "joint(F039.B).approach"]}
   DIFF   OD.Niles
-           KiCad: {"TC": ["end.track", "joint(F038.AB).approach"]}
+           KiCad: {"TC": ["joint(F038.AB).approach", "joint(e9b58770-0c21-4cc9-938f-d9f23e239167).B"]}
            CATS:  {"TC": ["joint(F038.AB).approach"]}
 Track circuits: what is stated about them
   DIFF   OS.F039 given
@@ -79,7 +79,7 @@ Track circuits: what is stated about them
 Ends of the three tracks that leave the sheet
 Regime signs, houses, office
   DIFF   GCOR_RULE_10 signs on these nets
-           KiCad: 0
+           KiCad: 1
            CATS:  5
   DIFF   houses
            KiCad: ["Hearst"]

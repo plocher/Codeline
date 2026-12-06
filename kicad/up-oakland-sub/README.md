@@ -14,8 +14,9 @@ Open `UP-Oakland-Sub.kicad_pro`. `UP-Oakland-Sub.pdf` is the same for a reader w
 
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on
 its own sheet. Imported, the project is one layout of two interlockings, `Radum` and `Hearst`, and the import
-and the derivation report no error. `kicad-cli sch erc` reports one violation: the wye's `EMT1` pin (North Back)
-is not yet joined or ended on the root sheet.
+the derivation and `kicad-cli sch erc` report no error. Each of the three ends on the root sheet (Stockton, North
+Back, Niles) has a plain `IRJ` and a CTC sign, the owner's, for documentation and safety: one would spread CTC
+everywhere, as the rules stand.
 
 ## Adding a segment
 
