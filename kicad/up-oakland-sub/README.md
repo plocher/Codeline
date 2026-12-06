@@ -49,13 +49,16 @@ from the CATS file, each on a lane of its own between the two rows of sheets:
 | Milpitas `EMT` to San Jose `WMT` | the main |
 | Berryessa `EMT` to San Jose `EMT` | the right ends of the upper and the lower line are one track |
 
-Not joined, on purpose: **Radum `EMT1` and Berryessa `WMT`**, the two sides of North Back. Each ends on the root
-sheet. Joined, the track between the wye's `NI020` signal and Berryessa's `NI010` signal would be block track
-that holds `NCRY.Back`, a dual-control switch with no signal of its own, and the importer refuses a
-dispatcher-controlled switch in block track (`reference.track`; ADR 0013 section 4). That is a fact of Seth's
-layout, already in the research review as an operating note (a train reaches a switch on controlled track
-without passing a signal), not a fault of the drawing. What the model should say of such a switch is the owner's
-to rule.
+Not joined yet: **Radum `EMT1` and Berryessa `WMT`**, the two sides of North Back. Each ends on the root
+sheet. Joined, the track between the wye's `NI020` signal and Berryessa's `NI010` signal holds `NCRY.Back`, a
+dual-control switch with no signal of its own. I left the join out because the donor importer reports that as an
+error (`reference.track`). That was the wrong reason. The drawing would be well formed, and the error is the
+importer's opinion of the railroad, not a fault in the file. Codeline's derivation no longer has that rule (the
+owner, 2026-12-04): a track net that joins two sheets is a fact of the drawing, and any switch may stand on it.
+Whether signals protect a dispatcher's switch is asked of every such switch alike (`home_signals`). The donor
+importer's own log still prints the old error; Codeline does not read it. The join waits only for the owner's
+word and a closed KiCad. `NCRY.Back` itself is a fact of Seth's layout, already in the research review as an
+operating note (a train reaches a switch on controlled track without passing a signal).
 
 ## Adding or redrawing a sheet
 
@@ -116,7 +119,7 @@ No row differs in what joins what, or in which way a mast faces.
 
 - **The five new sheets are unchecked by the owner**, and their layout is the CATS grid's: correct, not tidy.
 - **Staging**, and with it the wye's Stockton exit.
-- **`NCRY.Back`**: a dual-control switch in block track (above).
+- **`NCRY.Back`**: the join of Radum `EMT1` and Berryessa `WMT` is not drawn yet (above).
 - **The names of the interlockings** are the research pages' titles, shortened.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.
 - **CTC signs.** The owner's signs stand at the wye's Stockton and North Back ends. The other ends are joins now,
