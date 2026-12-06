@@ -198,7 +198,7 @@ The controls are the dispatcher's set (`tools/railroad/office.py`), worked out f
 - A **switch the dispatcher releases** (locked) contributes `RELEASE`.
 - A **signal**, which is the `CONTROLLED` masts that state it, contributes `STOP`, and `LEFT` or `RIGHT` for each way a mast of it faces — per signal, not per mast.
 - A **maintainer call** contributes `CALL`.
-- Where a **desk lever** serves the thing (`derived.serves`), the function goes to the station of that lever (on a 506 line, the house its panel column resolves to) and records its column. With no lever drawn, it goes to the thing's own station. A lever that serves nothing the dispatcher controls is a **problem**.
+- Where a **desk lever** serves the thing (`derived.serves`), the function goes to the station of that lever (on a 506 line, the house its panel column resolves to) and records its column. With no lever drawn, it goes to the thing's own station, and the station derives all the same: what the field needs does not wait for a lever machine. A panel then has nothing that asserts the function, and every frame it sends states it dropped, which leaves the field's demand unchanged (§5.1). Watsonville's signal `840` is so today. A lever that serves nothing the dispatcher controls is a **problem**.
 - Each **selector** contributes `switch` / `NORMAL` and `REVERSE` for every switch named in any of its choices, to the station of that switch.
 
 ### 7.3 Indications: from the Field, and from Model-Board Lamps

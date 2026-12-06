@@ -231,5 +231,5 @@ Now issues, listed here because Codeline waits for them:
 - [FieldUnit-Subdivision 162](https://github.com/plocher/FieldUnit-Subdivision/issues/162): the switch taxonomy in the drawings (`Authorization`, `Operation`). Until then the stopgap `switch.taxonomy` reads `Style`. The same dated edit of `plocher/Railroad` adds `Kind` for issue 159.
 - [Codeline 1](https://github.com/plocher/Codeline/issues/1): a broker outage must have a deterministic and benign effect.
 - [Codeline 2](https://github.com/plocher/Codeline/issues/2): a turnout restarts in its last commanded position (built; the open points are in the issue).
-- [Codeline 3](https://github.com/plocher/Codeline/issues/3): Watsonville does not derive a station file and is skipped by the launcher (yard-entry authority).
+- [Codeline 3](https://github.com/plocher/Codeline/issues/3): Watsonville derives and runs: the field has every switch and both signals. Its lever machine cannot work the yard yet: the selector's twelve ladder switches and signal `840` have no lever, so the page lists them as unplaced and never asks for them (NX / yard-entry authority).
 - [Codeline 4](https://github.com/plocher/Codeline/issues/4): a servo turnout's two positions are the factory defaults.
