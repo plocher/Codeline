@@ -514,7 +514,7 @@
         "uuid": "867a32cd-c491-5cfb-a5f5-a19c38a784eb"
       }
     ],
-    "used_designators": "Rule1-3,B1,B3-4,B6-16,S1,S3-4,S6-9,Proc1,CP1-4,TC1-6,SW1-9",
+    "used_designators": "Rule1-4,B1,B3-4,B6-16,S1,S3-4,S6-9,Proc1,CP1-4,TC1-6,SW1-9",
     "variants": []
   },
   "sheets": [

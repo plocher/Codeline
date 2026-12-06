@@ -14,14 +14,15 @@ symbols, one house. This file describes the hand drawing and says what the first
 | File | What it is |
 | :--- | :--- |
 | `radum-wye.kicad_pro`, `radum-wye.kicad_sch` | The project and its one sheet, drawn by hand. Opens in KiCad 10; `kicad-cli sch erc` reports no violation. |
-| `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own symbol library and the table that names it. |
+| `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own symbol library and the table that names it. Only the two mast symbols are still used from it. |
 | `radum-wye.pdf` | The sheet as KiCad plots it, for a reader without KiCad. |
 | `compare.py`, `comparison.txt` | The row-by-row comparison with the CATS import, and its output. |
 | `edits/2026-12-05-draw-wye.py` | Retired. The script that made the first drawing; it refuses to run without `--overwrite-the-hand-drawing`. |
 
-The project's library is not complete: the three wye switches are `Switch_Dual`, and the two spur switches are the
-new `Switch_Lock_NO_TC`, from the owner's `Railroad-Trackplan` library. KiCad embeds every symbol in the sheet, so
-the sheet opens anywhere. `Switch_Dual_Wye` is still in the project's library and nothing uses it.
+Every symbol on the sheet except the masts now comes from the owner's `Railroad-Trackplan` library, among them
+the new `Switch_Lock_NO_TC` and the `IRJ-Signal` that shows the direction of traffic. KiCad embeds every symbol
+in the sheet, so the sheet opens anywhere. The nine masts keep the project's two mast symbols, for the fields
+described under the findings. The rest of the project's library, `Switch_Dual_Wye` included, is unused.
 
 Where the project lives, `kicad/radum-wye/` in Codeline, is a default the owner has not confirmed.
 
@@ -50,7 +51,9 @@ uv run python kicad/radum-wye/compare.py OUT.json CATS.json
   Seth's OS circuit in its `TC` field (`OS.${VALUE}`, so `OS.F044`). The wye is made by the wires: each switch
   lies along the page and its diverging leg bends to meet the next.
 - Nine signal joints (`IRJ-Signal`), each with its mast: a `Signal Mast Double` at each switch's points
-  (`F044.AB`, ...) and a `Signal Mast Single` on each leg (`F044.A`, `F044.B`, ...).
+  and a `Signal Mast Single` on each leg. Each mast states `signal`, `direction` and `heads` as fields, and its
+  Value is formed from them (`${signal}${direction}${heads}`): `F044EA,B` at the points of `F044`, `F044WA` and
+  `F044WB` on its legs, and so on. Seth's names for them are `F044.AB`, `F044.A`, `F044.B`.
 - Six track circuit markers: `OD.South Leg Wye`, `OD.East Leg Wye`, `OD.West Leg Wye` on the legs (the East and
   West markers turned a quarter onto wires that run up the page), `OD.Stockton`, `OD.North Back` and
   `OD.Pleasanton`.
@@ -73,10 +76,16 @@ Each judgement here is the drawing session's, unless it names the owner.
 2. **No new shape is needed for track that runs up the page.** A wire turns a corner; a track circuit marker
    turned a quarter imports correctly. The first drawing also turned switches and joints a quarter and met two
    importer defects doing so (below). The hand drawing turns none.
-3. **Fields `signal` and `heads` on the two mast symbols** are still needed. A Name such as `F044.AB` is not
-   the SPCoast form (`784WBC`), so the importer reads nothing from it. It does copy every field into `given`
-   as it is spelt, so fields with the model's own lower-case names reach the file. That works by accident
-   ([FieldUnit-Subdivision 170](https://github.com/plocher/FieldUnit-Subdivision/issues/170)).
+3. **A mast states its facts as fields, and nothing reads them out of its name.** The importer takes a mast's
+   signal, direction and heads by parsing its Name, which fits only the SPCoast form (`784WBC`). Seth's names
+   fit no grammar (`F044.AB`, but also `SG.STAGE.ENTRY`, and `F043.A` used for two masts). The owner's rulings
+   (2026-12-05): the facts are three fields, `signal`, `direction` and `heads`; the Value is drawing, formed
+   from them; the Name is identity; nothing that ingests a mast depends on the text of either. `direction` is
+   N, S, E or W, the letter that on the prototype separates the masts one signal lever governs: N or W faces
+   LEFT, S or E faces RIGHT, and Codeline does not care which pair a layout uses. `heads` is the model's comma
+   list (`A,B`), so a two-head mast's Value carries the comma; the owner accepts that. On this sheet the three
+   fields reach the file only because the importer copies every field as it is spelt, and `mast.name` still
+   reports all nine ([FieldUnit-Subdivision 170](https://github.com/plocher/FieldUnit-Subdivision/issues/170)).
 4. **East meets West.** Facing is LEFT or RIGHT and need only agree inside one control point: the mast at a
    switch's points faces one way and the masts on its two legs the other (the owner, 2026-12-05;
    [Codeline 12](https://github.com/plocher/Codeline/issues/12)). All nine masts import with the facing the
@@ -135,9 +144,10 @@ nothing keeps the two in agreement.
 
 ## The comparison
 
-`comparison.txt` holds every row. 33 of 63 comparisons agree.
+`comparison.txt` holds every row. 24 of 63 comparisons agree. A mast is matched by its signal and heads, not by
+its name, so `F044EA,B` on the sheet is compared with `F044.AB` of the CATS import.
 
-Agreeing, row for row: the nine masts (Kind, Style, signal, heads) and their nine facings; five of the nine
+Agreeing, row for row: the nine masts' facings; five of the nine
 signal joints entirely; the legs of `Radum.Sand`; both spurs (plain joint, then bumper); what the three leg markers and
 `OD.Pleasanton` stand on.
 
@@ -145,6 +155,7 @@ signal joints entirely; the legs of `Radum.Sand`; both spurs (plain joint, then 
 | :--- | :--- | :--- |
 | The OS circuit has a marker in the CATS import and none in KiCad | the legs of the three wye switches, three signal joints, `OS.*` (12) | Convention. CATS draws the block on one leg and the CATS importer hangs a marker there; an SPCoast sheet states the OS circuit in the switch's `TC` field. Both say `OS.F044` and so on. |
 | A switch says `Style: dual` or `lock` in KiCad, `Authorization` and `Operation` in the CATS import | the five switches' fields (5, shared with the rows above and below) | Gap in the symbols. The switch symbols state one Style word; layout model 3.7.0 also has the two words of `engine/Types.h`. The derivation reads either. |
+| KiCad states a mast's `direction` | the nine masts' fields (9) | The new field. Kind, Style, signal and heads agree on all nine; the CATS import states no direction, only the facing, which agrees. |
 | KiCad states more on a switch and a marker: `CP Name`, `Indication` | the switches and the six markers (6 more) | The symbols' default `Indication` and the house's name. The CATS files state neither. |
 | Track stops at the edge of the sheet | `Radum.Lead` C, the joints of `F044.AB` and `NI020.AB`, `OD.Stockton`, `OD.North Back` (5) | The drawing. One sheet stops, at a plain joint and an end, where the CATS file goes on to `SG.STAGE.ENTRY`, `NCRY.Back` and `F039.AB`. |
 | Three regime signs in KiCad, nine in the CATS import | 1 | Convention. The CATS importer writes a sign on every net; KiCad draws three and the rest inherit. |

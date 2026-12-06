@@ -29,15 +29,33 @@ Switches: what is stated about them
            KiCad: {"Appliance": "switch", "CP Name": "Radum", "Style": "lock"}
            CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
 Masts: Kind, Style, signal, heads
-  same   F044.AB given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F044"}
-  same   F044.A given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F044"}
-  same   F044.B given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F044"}
-  same   NI020.AB given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "NI020"}
-  same   NI020.A given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "NI020"}
-  same   NI020.B given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "NI020"}
-  same   F043.AB given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F043"}
-  same   F043.A given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F043"}
-  same   F043.B given: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F043"}
+  DIFF   F044.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "E", "heads": "A,B", "signal": "F044"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F044"}
+  DIFF   F044.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "F044"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F044"}
+  DIFF   F044.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "F044"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F044"}
+  DIFF   NI020.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "NI020"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "NI020"}
+  DIFF   NI020.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "NI020"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "NI020"}
+  DIFF   NI020.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "NI020"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "NI020"}
+  DIFF   F043.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "F043"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F043"}
+  DIFF   F043.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "F043"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F043"}
+  DIFF   F043.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "F043"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F043"}
 Masts: facing
   same   F044.AB facing: {"facing": "RIGHT"}
   same   F044.A facing: {"facing": "LEFT"}
@@ -51,7 +69,7 @@ Masts: facing
 Signal joints: governed side, approach side, mast
   DIFF   joint(F044.AB)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(c2bb217a-efc7-4337-9286-233f6f8bcda8).B"], "governed": ["F044.C"], "mast": "F044.AB"}]
-           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(SG.STAGE.ENTRY).approach"], "governed": ["F044.C", "OS.F044.TC"], "mast": "F044.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(SG.STAGE.ENTRY.AB).approach"], "governed": ["F044.C", "OS.F044.TC"], "mast": "F044.AB"}]
   same   joint(F044.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(NI020.A).approach"], "governed": ["F044.N"], "mast": "F044.A"}]
   same   joint(F044.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F043.A).approach"], "governed": ["F044.R"], "mast": "F044.B"}]
   DIFF   joint(NI020.AB)
@@ -84,7 +102,7 @@ Track circuits: what each marker stands on
   same   OD.West Leg Wye: {"TC": ["joint(F043.B).approach", "joint(NI020.B).approach"]}
   DIFF   OD.Stockton
            KiCad: {"TC": ["joint(F044.AB).approach", "joint(c2bb217a-efc7-4337-9286-233f6f8bcda8).B"]}
-           CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY).approach"]}
+           CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY.AB).approach"]}
   DIFF   OD.North Back
            KiCad: {"TC": ["joint(0f48542f-f0fd-442f-8e09-5a834df589be).A", "joint(NI020.AB).approach"]}
            CATS:  {"TC": ["joint(NI020.AB).approach"]}
@@ -132,4 +150,4 @@ Regime signs, houses, office
            KiCad: "Radum"
            CATS:  "UP-Oakland-Sub"
 
-33 of 63 comparisons agree.
+24 of 63 comparisons agree.
