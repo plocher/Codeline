@@ -3,7 +3,7 @@ Switches: the three legs
            KiCad: {"C": ["joint(F030.AB).governed"], "N": ["joint(F030.A).governed"], "R": ["joint(F030.B).governed"]}
            CATS:  {"C": ["joint(F030.AB).governed"], "N": ["joint(F030.A).governed"], "R": ["OS.F030.TC", "joint(F030.B).governed"]}
   DIFF   NCRY.Niles legs
-           KiCad: {"C": ["Niles.Industrial.C"], "N": ["10807585-cc81-5938-a664-51e1b825f190.approach", "OD.Niles.TC"], "R": ["joint(NCRY.Niles.R).A"]}
+           KiCad: {"C": ["Niles.Industrial.C"], "N": ["10807585-cc81-5938-a664-51e1b825f190.approach", "OD.Niles.TC"], "R": ["joint(NCRY.Niles.R).B"]}
            CATS:  {"C": ["Niles.Industrial.C"], "N": ["OD.Niles.TC", "joint(F038.AB).approach"], "R": ["joint(NCRY.Niles.R).A"]}
   same   Niles.Industrial legs: {"C": [], "N": ["Pabrico.N"], "R": ["joint(Niles.Industrial.R).A"]}
   same   Pabrico legs: {"C": ["joint(F030.A).approach"], "N": ["Niles.Industrial.N"], "R": ["joint(Pabrico.R).B"]}

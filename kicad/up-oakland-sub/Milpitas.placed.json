@@ -1,34 +1,21 @@
 {
  "name": "Milpitas",
  "window": [
-  23,
+  19,
   13,
   39,
   18
  ],
  "exits": [
   {
-   "name": "WMT1",
+   "name": "WMT",
    "inside": [
-    23,
-    16,
-    "LEFT"
-   ],
-   "outside": [
-    22,
-    16,
-    "RIGHT"
-   ]
-  },
-  {
-   "name": "WMT2",
-   "inside": [
-    23,
+    19,
     17,
     "LEFT"
    ],
    "outside": [
-    22,
+    18,
     17,
     "RIGHT"
    ]
@@ -49,6 +36,7 @@
  ],
  "switches": [
   "JPB.Track",
+  "M009",
   "M010",
   "M010A",
   "M012",
@@ -56,6 +44,8 @@
   "Yard.Throat"
  ],
  "masts": [
+  "M009.A",
+  "M009.B",
   "M010.A",
   "M010.AB",
   "M010.BC",
@@ -68,6 +58,9 @@
   "OD.Milpitas.A-D",
   "OD.Milpitas.Main",
   "OD.North.San.Jose",
+  "OD.Warm Springs",
+  "OD.Yard.Lead",
+  "OS.M009",
   "OS.M010.A",
   "OS.M010.B",
   "OS.M012",

@@ -113,8 +113,7 @@
 			(symbol "Bumper_0_1"
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy 0 -1.27)
+						(xy 0 1.27) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -126,10 +125,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.905 1.27)
-						(xy 0.635 1.27)
-						(xy 0.635 -1.27)
-						(xy 1.905 -1.27)
+						(xy 1.905 1.27) (xy 0.635 1.27) (xy 0.635 -1.27) (xy 1.905 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -276,8 +272,7 @@
 			(symbol "House_0_1"
 				(polyline
 					(pts
-						(xy 0 5.715)
-						(xy 5.08 1.905)
+						(xy 0 5.715) (xy 5.08 1.905)
 					)
 					(stroke
 						(width 0)
@@ -291,10 +286,7 @@
 			(symbol "House_1_1"
 				(polyline
 					(pts
-						(xy -3.81 2.794)
-						(xy -3.81 -3.175)
-						(xy 3.81 -3.175)
-						(xy 3.81 2.794)
+						(xy -3.81 2.794) (xy -3.81 -3.175) (xy 3.81 -3.175) (xy 3.81 2.794)
 					)
 					(stroke
 						(width 0)
@@ -306,8 +298,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 5.715)
-						(xy -5.08 1.905)
+						(xy 0 5.715) (xy -5.08 1.905)
 					)
 					(stroke
 						(width 0)
@@ -483,10 +474,7 @@
 			(symbol "IRJ-Signal_0_1"
 				(polyline
 					(pts
-						(xy -1.905 1.27)
-						(xy -0.635 1.27)
-						(xy -0.635 -1.27)
-						(xy -1.905 -1.27)
+						(xy -1.905 1.27) (xy -0.635 1.27) (xy -0.635 -1.27) (xy -1.905 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -498,8 +486,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.762 3.048)
-						(xy -0.508 3.302)
+						(xy -0.762 3.048) (xy -0.508 3.302)
 					)
 					(stroke
 						(width 0)
@@ -511,8 +498,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.762 3.048)
-						(xy -0.508 2.794)
+						(xy -0.762 3.048) (xy -0.508 2.794)
 					)
 					(stroke
 						(width 0)
@@ -524,8 +510,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 3.048)
-						(xy -0.762 3.048)
+						(xy 0 3.048) (xy -0.762 3.048)
 					)
 					(stroke
 						(width 0)
@@ -537,10 +522,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.905 1.27)
-						(xy 0.635 1.27)
-						(xy 0.635 -1.27)
-						(xy 1.905 -1.27)
+						(xy 1.905 1.27) (xy 0.635 1.27) (xy 0.635 -1.27) (xy 1.905 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -1000,8 +982,7 @@
 				)
 				(polyline
 					(pts
-						(xy -3.81 2.54)
-						(xy -2.54 2.54)
+						(xy -3.81 2.54) (xy -2.54 2.54)
 					)
 					(stroke
 						(width 0.254)
@@ -1013,8 +994,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 3.81)
-						(xy 0 1.27)
+						(xy 0 3.81) (xy 0 1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -1026,8 +1006,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 2.54)
-						(xy -2.54 2.54)
+						(xy 0 2.54) (xy -2.54 2.54)
 					)
 					(stroke
 						(width 0.254)
@@ -1247,8 +1226,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 3.81)
-						(xy 0 1.27)
+						(xy 0 3.81) (xy 0 1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -1260,8 +1238,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 2.54)
-						(xy -5.08 2.54)
+						(xy 0 2.54) (xy -5.08 2.54)
 					)
 					(stroke
 						(width 0.254)
@@ -1455,8 +1432,7 @@
 			(symbol "Switch_Dual_1_1"
 				(polyline
 					(pts
-						(xy -11.43 0)
-						(xy -1.27 0)
+						(xy -11.43 0) (xy -1.27 0)
 					)
 					(stroke
 						(width 0.4064)
@@ -1468,8 +1444,7 @@
 				)
 				(polyline
 					(pts
-						(xy -0.635 1.905)
-						(xy -0.635 3.175)
+						(xy -0.635 1.905) (xy -0.635 3.175)
 					)
 					(stroke
 						(width 0)
@@ -1481,8 +1456,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.905)
-						(xy 0 3.175)
+						(xy 0 1.905) (xy 0 3.175)
 					)
 					(stroke
 						(width 0)
@@ -1506,8 +1480,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0.635 1.905)
-						(xy 0.635 3.175)
+						(xy 0.635 1.905) (xy 0.635 3.175)
 					)
 					(stroke
 						(width 0)
@@ -1519,8 +1492,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy 17.78 0)
+						(xy 1.27 0) (xy 17.78 0)
 					)
 					(stroke
 						(width 0.4064)
@@ -1532,10 +1504,7 @@
 				)
 				(polyline
 					(pts
-						(xy 17.78 16.51)
-						(xy 15.24 16.51)
-						(xy 1.27 1.905)
-						(xy -0.635 1.905)
+						(xy 17.78 16.51) (xy 15.24 16.51) (xy 1.27 1.905) (xy -0.635 1.905)
 					)
 					(stroke
 						(width 0.4064)
@@ -1784,260 +1753,74 @@
 			(embedded_fonts no)
 		)
 	)
-	(symbol
-		(lib_id "Railroad-Trackplan:Interlocking")
-		(at 38.1 26.67 0)
-		(unit 1)
-		(body_style 1)
+	(text "San Jose"
 		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "490045ce-286a-52df-b2dd-472cf3d76054")
-		(property "Reference" "Interlocking701"
-			(at 23.876 23.368 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+		(at 257.302 21.082 0)
+		(effects
+			(font
+				(size 5.08 5.08)
 			)
+			(justify right top)
 		)
-		(property "Value" "San Jose"
-			(at 36.83 22.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 38.1 26.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 26.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 38.1 26.67 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "STRUCTURE"
-			(at 26.797 17.018 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "INTERLOCKING"
-			(at 28.194 18.669 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Name" "${Value}"
-			(at 22.86 27.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.016 1.016)
-				)
-				(justify left)
-			)
-		)
-		(property "Milepost" ""
-			(at 38.1 32.385 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6f53c110-a545-59a9-a84b-febeb87c3973")
-		)
-		(pin "2"
-			(uuid "6ab3d8b6-5f79-5531-83e5-b4ab9f9548d3")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
-					(reference "Interlocking701")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "b6d302b0-344d-5ebd-a71c-f3be2245b306")
 	)
-	(symbol
-		(lib_id "Railroad-Trackplan:House")
-		(at 55.88 38.1 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9b0c0589-1150-551d-ad98-263064121c97")
-		(property "Reference" "HOUSE701"
-			(at 54.991 42.418 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "San Jose"
-			(at 55.88 43.815 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 55.88 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 55.88 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "The Control Point Maintainer Bungalow (plus optional Maintainer Call)"
-			(at 55.88 43.815 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 55.88 43.815 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "STRUCTURE"
-			(at 40.64 35.56 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "CONTROL_POINT"
-			(at 42.545 37.592 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" "${Value}"
-			(at 55.88 38.1 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b9eaec19-df05-50cb-8bb5-2f342601f0e6")
-		)
-		(pin "2"
-			(uuid "c837e1c6-98e2-501b-b285-def8a6e300b4")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
-					(reference "HOUSE701")
-					(unit 1)
-				)
-			)
-		)
+	(junction
+		(at 143.51 100.33)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "052f1d47-9d3b-4707-abd4-b9556f606312")
+	)
+	(no_connect
+		(at 62.23 40.64)
+		(uuid "a2e20277-ec5b-560a-93b6-43578d531c00")
+	)
+	(no_connect
+		(at 62.23 27.94)
+		(uuid "c4504bf7-8aed-5a86-b4ce-84ec841a5719")
 	)
 	(wire
 		(pts
-			(xy 55.88 27.94)
-			(xy 55.88 33.02)
+			(xy 129.54 100.33) (xy 143.51 100.33)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "13da790d-5209-51d8-bf97-8139794cf120")
+	)
+	(wire
+		(pts
+			(xy 85.09 83.82) (xy 95.25 83.82)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "33b007b4-35a8-548a-83fb-886e4d15306a")
+	)
+	(wire
+		(pts
+			(xy 143.51 100.33) (xy 165.1 100.33)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "55b8cb15-df19-4f0f-8d22-289fb26260c7")
+	)
+	(wire
+		(pts
+			(xy 128.27 83.82) (xy 163.83 83.82)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "752d4ffd-e450-4646-ae87-174a83e1aab9")
+	)
+	(wire
+		(pts
+			(xy 62.23 30.48) (xy 62.23 35.56)
 		)
 		(stroke
 			(width 0.4064)
@@ -2045,334 +1828,41 @@
 		)
 		(uuid "ae2e1c9b-6d69-5fc3-b43c-f550afc30c56")
 	)
-	(no_connect
-		(at 55.88 25.4)
-		(uuid "c4504bf7-8aed-5a86-b4ce-84ec841a5719")
+	(wire
+		(pts
+			(xy 127 83.82) (xy 125.73 83.82)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "fdc133e8-7027-5388-9301-bdde324b59d4")
 	)
-	(no_connect
-		(at 55.88 38.1)
-		(uuid "a2e20277-ec5b-560a-93b6-43578d531c00")
+	(hierarchical_label "EMT"
+		(shape bidirectional)
+		(at 163.83 83.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e483fe58-1ecc-59b3-b44a-03d10c1c18ef")
 	)
-	(symbol
-		(lib_id "Railroad-Trackplan:IRJ-Signal")
-		(at 63.5 63.5 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4b98cf1f-e7a0-5e4f-ad38-bf039a7f1e6f")
-		(property "Reference" "B701"
-			(at 63.5 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+	(hierarchical_label "WMT"
+		(shape bidirectional)
+		(at 85.09 83.82 180)
+		(effects
+			(font
+				(size 1.27 1.27)
 			)
+			(justify right)
 		)
-		(property "Value" ""
-			(at 63.5 63.5 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 63.5 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Insulated Rail Joint with Signal"
-			(at 63.5 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" "San Jose"
-			(at 65.405 65.405 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.508 0.508)
-					(color 72 72 72 1)
-				)
-				(justify right)
-			)
-		)
-		(property "Role" "TRACK"
-			(at 63.5 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "IRJ_SIGNAL"
-			(at 63.5 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 63.5 57.785 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "180a318c-89c5-565b-94ab-c18ea301d356")
-		)
-		(pin "2"
-			(uuid "c39c43fd-4922-5d35-b86b-30fa28eddf83")
-		)
-		(pin "3"
-			(uuid "9773e5b7-aaeb-5e84-a7a6-06f214dc6573")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
-					(reference "B701")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:Signal Mast Double")
-		(at 63.5 67.31 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c72d3eb5-84cf-5ffa-b3b2-7e80feedf6bf")
-		(property "Reference" "S701"
-			(at 64.77 67.945 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "${signal}${direction}${heads}"
-			(at 62.865 69.977 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Signal mast with two heads."
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "APPLIANCE"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Name" "${Value}"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Appliance" "mast"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Style" "double"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "CONTROLLED"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Indications" ""
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 63.5 61.595 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "signal" "M019"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "direction" "E"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "heads" "A,B"
-			(at 63.5 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ad95eb3a-9fe5-57b4-abb9-d7319635ab15")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
-					(reference "S701")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "fe788ed1-886e-5554-9daf-fb6f8a44bc02")
 	)
 	(symbol
 		(lib_id "Railroad-Trackplan:IRJ-Signal")
-		(at 134.62 63.5 0)
+		(at 127 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2382,7 +1872,7 @@
 		(dnp no)
 		(uuid "2ad0f0d5-d243-54ea-ab65-5931006ab1f5")
 		(property "Reference" "B702"
-			(at 134.62 66.04 0)
+			(at 127 86.36 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2393,7 +1883,7 @@
 			)
 		)
 		(property "Value" ""
-			(at 134.62 63.5 0)
+			(at 127 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2403,7 +1893,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 134.62 63.5 0)
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2414,7 +1904,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 63.5 0)
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2425,7 +1915,7 @@
 			)
 		)
 		(property "Description" "Insulated Rail Joint with Signal"
-			(at 134.62 63.5 0)
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2436,7 +1926,7 @@
 			)
 		)
 		(property "CP Name" "San Jose"
-			(at 132.715 61.595 0)
+			(at 125.095 81.915 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2448,7 +1938,7 @@
 			)
 		)
 		(property "Role" "TRACK"
-			(at 134.62 63.5 0)
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2459,7 +1949,7 @@
 			)
 		)
 		(property "Kind" "IRJ_SIGNAL"
-			(at 134.62 63.5 0)
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2470,7 +1960,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 134.62 69.215 0)
+			(at 127 89.535 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2499,8 +1989,373 @@
 		)
 	)
 	(symbol
+		(lib_id "Railroad-Trackplan:Interlocking")
+		(at 44.45 29.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "490045ce-286a-52df-b2dd-472cf3d76054")
+		(property "Reference" "Interlocking701"
+			(at 30.226 25.908 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "San Jose"
+			(at 43.18 25.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 44.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 44.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 44.45 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "STRUCTURE"
+			(at 33.147 19.558 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Kind" "INTERLOCKING"
+			(at 34.544 21.209 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Name" "${Value}"
+			(at 29.21 30.48 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(property "Milepost" ""
+			(at 44.45 34.925 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6f53c110-a545-59a9-a84b-febeb87c3973")
+		)
+		(pin "2"
+			(uuid "6ab3d8b6-5f79-5531-83e5-b4ab9f9548d3")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
+					(reference "Interlocking701")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Railroad-Trackplan:Bumper")
+		(at 166.37 100.33 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4b358576-8d1c-5511-a2fa-c777468c45ad")
+		(property "Reference" "B704"
+			(at 166.37 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 166.37 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 166.37 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "End of Track Bumper/Stop"
+			(at 166.37 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "TRACK"
+			(at 166.37 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Kind" "BUMPER"
+			(at 166.37 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Milepost" ""
+			(at 166.37 94.615 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "8dc827a1-f6b3-5fdd-8275-928ef874dbe9")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
+					(reference "B704")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Railroad-Trackplan:IRJ-Signal")
+		(at 96.52 83.82 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4b98cf1f-e7a0-5e4f-ad38-bf039a7f1e6f")
+		(property "Reference" "B701"
+			(at 96.52 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 96.52 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 96.52 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Insulated Rail Joint with Signal"
+			(at 96.52 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CP Name" "San Jose"
+			(at 98.425 85.725 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.508 0.508)
+					(color 72 72 72 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Role" "TRACK"
+			(at 96.52 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Kind" "IRJ_SIGNAL"
+			(at 96.52 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Milepost" ""
+			(at 96.52 78.105 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "180a318c-89c5-565b-94ab-c18ea301d356")
+		)
+		(pin "2"
+			(uuid "c39c43fd-4922-5d35-b86b-30fa28eddf83")
+		)
+		(pin "3"
+			(uuid "9773e5b7-aaeb-5e84-a7a6-06f214dc6573")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
+					(reference "B701")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Railroad-Trackplan:Signal Mast Single")
-		(at 134.62 59.69 0)
+		(at 127 80.01 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2510,7 +2365,7 @@
 		(dnp no)
 		(uuid "57ff0f97-f986-50c6-98a3-a2e747d352b0")
 		(property "Reference" "S702"
-			(at 133.35 59.055 0)
+			(at 125.73 79.375 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2522,7 +2377,7 @@
 			)
 		)
 		(property "Value" "${signal}${direction}${heads}"
-			(at 135.255 56.896 0)
+			(at 127.635 77.216 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2533,7 +2388,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2544,7 +2399,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2555,7 +2410,7 @@
 			)
 		)
 		(property "Description" "Signal mast with one head."
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2566,7 +2421,7 @@
 			)
 		)
 		(property "Role" "APPLIANCE"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2577,7 +2432,7 @@
 			)
 		)
 		(property "Name" "${Value}"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2588,7 +2443,7 @@
 			)
 		)
 		(property "Appliance" "mast"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2599,7 +2454,7 @@
 			)
 		)
 		(property "Style" "single"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2610,7 +2465,7 @@
 			)
 		)
 		(property "Kind" "CONTROLLED"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2621,7 +2476,7 @@
 			)
 		)
 		(property "Indications" ""
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2632,7 +2487,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 134.62 65.405 0)
+			(at 127 85.725 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2643,7 +2498,7 @@
 			)
 		)
 		(property "signal" "M019"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2654,7 +2509,7 @@
 			)
 		)
 		(property "direction" "W"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2665,7 +2520,7 @@
 			)
 		)
 		(property "heads" "A"
-			(at 134.62 59.69 0)
+			(at 127 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2689,7 +2544,7 @@
 	)
 	(symbol
 		(lib_id "Railroad-Trackplan:IRJ-Signal")
-		(at 134.62 80.01 0)
+		(at 128.27 100.33 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2699,7 +2554,7 @@
 		(dnp no)
 		(uuid "69b2d95f-bbe2-5fcd-aaf3-6f952e51369c")
 		(property "Reference" "B703"
-			(at 134.62 82.55 0)
+			(at 128.27 102.87 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2710,7 +2565,7 @@
 			)
 		)
 		(property "Value" ""
-			(at 134.62 80.01 0)
+			(at 128.27 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2720,7 +2575,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 134.62 80.01 0)
+			(at 128.27 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2731,7 +2586,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 80.01 0)
+			(at 128.27 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2742,7 +2597,7 @@
 			)
 		)
 		(property "Description" "Insulated Rail Joint with Signal"
-			(at 134.62 80.01 0)
+			(at 128.27 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2753,7 +2608,7 @@
 			)
 		)
 		(property "CP Name" "San Jose"
-			(at 132.715 78.105 0)
+			(at 126.365 98.425 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2765,7 +2620,7 @@
 			)
 		)
 		(property "Role" "TRACK"
-			(at 134.62 80.01 0)
+			(at 128.27 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2776,7 +2631,7 @@
 			)
 		)
 		(property "Kind" "IRJ_SIGNAL"
-			(at 134.62 80.01 0)
+			(at 128.27 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2787,7 +2642,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 134.62 85.725 0)
+			(at 128.27 106.045 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2816,8 +2671,276 @@
 		)
 	)
 	(symbol
+		(lib_id "Railroad-Trackplan:Track Circuit")
+		(at 143.51 100.33 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "80a71c7b-9c72-45f5-b021-3b74bfd187bd")
+		(property "Reference" "TC701"
+			(at 143.51 95.885 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "IS.Diridon.front"
+			(at 143.51 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 143.51 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 143.51 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 143.51 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CP Name" ""
+			(at 143.51 102.235 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.508 0.508)
+					(color 72 72 72 1)
+				)
+			)
+		)
+		(property "Role" "APPLIANCE"
+			(at 143.51 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Name" "${Value}"
+			(at 143.51 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Appliance" "track_circuit"
+			(at 143.51 104.14 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Indication" "${Name}K"
+			(at 144.78 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Milepost" ""
+			(at 143.51 106.045 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "da5350af-a2b3-4d56-a232-afc12270a1e4")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
+					(reference "TC701")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Railroad-Trackplan:House")
+		(at 62.23 40.64 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9b0c0589-1150-551d-ad98-263064121c97")
+		(property "Reference" "HOUSE701"
+			(at 61.341 44.958 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "San Jose"
+			(at 62.23 46.355 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 62.23 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 62.23 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "The Control Point Maintainer Bungalow (plus optional Maintainer Call)"
+			(at 62.23 46.355 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Milepost" ""
+			(at 62.23 46.355 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "STRUCTURE"
+			(at 46.99 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Kind" "CONTROL_POINT"
+			(at 48.895 40.132 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CP Name" "${Value}"
+			(at 62.23 40.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b9eaec19-df05-50cb-8bb5-2f342601f0e6")
+		)
+		(pin "2"
+			(uuid "c837e1c6-98e2-501b-b285-def8a6e300b4")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
+					(reference "HOUSE701")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Railroad-Trackplan:Signal Mast Single")
-		(at 134.62 76.2 0)
+		(at 128.27 96.52 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2827,7 +2950,7 @@
 		(dnp no)
 		(uuid "b94950c3-776d-510d-b87d-822fa0c4ec6b")
 		(property "Reference" "S703"
-			(at 133.35 75.565 0)
+			(at 127 95.885 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2839,7 +2962,7 @@
 			)
 		)
 		(property "Value" "${signal}${direction}${heads}"
-			(at 135.255 73.406 0)
+			(at 128.905 93.726 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2850,7 +2973,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2861,7 +2984,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2872,7 +2995,7 @@
 			)
 		)
 		(property "Description" "Signal mast with one head."
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2883,7 +3006,7 @@
 			)
 		)
 		(property "Role" "APPLIANCE"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2894,7 +3017,7 @@
 			)
 		)
 		(property "Name" "${Value}"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2905,7 +3028,7 @@
 			)
 		)
 		(property "Appliance" "mast"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2916,7 +3039,7 @@
 			)
 		)
 		(property "Style" "single"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2927,7 +3050,7 @@
 			)
 		)
 		(property "Kind" "CONTROLLED"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2938,7 +3061,7 @@
 			)
 		)
 		(property "Indications" ""
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2949,7 +3072,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 134.62 81.915 0)
+			(at 128.27 102.235 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2960,7 +3083,7 @@
 			)
 		)
 		(property "signal" "M019"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2971,7 +3094,7 @@
 			)
 		)
 		(property "direction" "W"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2982,7 +3105,7 @@
 			)
 		)
 		(property "heads" "B"
-			(at 134.62 76.2 0)
+			(at 128.27 96.52 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3005,8 +3128,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Railroad-Trackplan:Bumper")
-		(at 186.69 80.01 180)
+		(lib_id "Railroad-Trackplan:Signal Mast Double")
+		(at 96.52 87.63 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3014,9 +3137,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "4b358576-8d1c-5511-a2fa-c777468c45ad")
-		(property "Reference" "B704"
-			(at 186.69 77.47 0)
+		(uuid "c72d3eb5-84cf-5ffa-b3b2-7e80feedf6bf")
+		(property "Reference" "S701"
+			(at 97.79 88.265 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3024,21 +3147,22 @@
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" ""
-			(at 186.69 80.01 0)
-			(hide yes)
+		(property "Value" "${signal}${direction}${heads}"
+			(at 95.885 90.297 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
-			(at 186.69 80.01 0)
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3049,7 +3173,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 186.69 80.01 0)
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3059,163 +3183,9 @@
 				)
 			)
 		)
-		(property "Description" "End of Track Bumper/Stop"
-			(at 186.69 80.01 0)
+		(property "Description" "Signal mast with two heads."
+			(at 96.52 87.63 0)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "TRACK"
-			(at 186.69 80.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "BUMPER"
-			(at 186.69 80.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 186.69 74.295 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "8dc827a1-f6b3-5fdd-8275-928ef874dbe9")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
-					(reference "B704")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(hierarchical_label "WMT"
-		(shape bidirectional)
-		(at 27.94 63.5 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "fe788ed1-886e-5554-9daf-fb6f8a44bc02")
-	)
-	(hierarchical_label "EMT"
-		(shape bidirectional)
-		(at 223.52 63.5 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "e483fe58-1ecc-59b3-b44a-03d10c1c18ef")
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:Switch_Dual")
-		(at 95.25 63.5 0)
-		(mirror x)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "ddaa2a01-039c-53b8-80a6-b353064e250f")
-		(property "Reference" "SW701"
-			(at 92.71 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M019"
-			(at 95.25 60.96 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 95.25 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 95.25 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Dual-control switch: a powered switch the crew may also work by hand at the location, under a release from the dispatcher; while released the control is ignored and the switch is out of correspondence (E63)."
-			(at 93.345 57.658 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" "San Jose"
-			(at 95.25 59.055 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.508 0.508)
-					(color 72 72 72 1)
-				)
-			)
-		)
-		(property "TC" "OS.${VALUE}"
-			(at 102.87 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3225,7 +3195,7 @@
 			)
 		)
 		(property "Role" "APPLIANCE"
-			(at 86.995 71.12 0)
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3236,7 +3206,7 @@
 			)
 		)
 		(property "Name" "${Value}"
-			(at 95.25 63.5 0)
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3246,18 +3216,8 @@
 				)
 			)
 		)
-		(property "IndicationCeiling" ""
-			(at 108.585 64.135 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.508 0.508)
-				)
-			)
-		)
-		(property "Appliance" "switch"
-			(at 86.995 71.12 0)
+		(property "Appliance" "mast"
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3267,8 +3227,8 @@
 				)
 			)
 		)
-		(property "Style" "dual"
-			(at 86.995 71.12 0)
+		(property "Style" "double"
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3278,8 +3238,19 @@
 				)
 			)
 		)
-		(property "Indication" "${TC}K"
-			(at 95.25 63.5 0)
+		(property "Kind" "CONTROLLED"
+			(at 96.52 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Indications" ""
+			(at 96.52 87.63 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3290,7 +3261,215 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 95.25 57.785 0)
+			(at 96.52 81.915 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "signal" "M019"
+			(at 96.52 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "direction" "E"
+			(at 96.52 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "heads" "A,B"
+			(at 96.52 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ad95eb3a-9fe5-57b4-abb9-d7319635ab15")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
+					(reference "S701")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Railroad-Trackplan:Switch_Dual")
+		(at 109.22 83.82 0)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ddaa2a01-039c-53b8-80a6-b353064e250f")
+		(property "Reference" "SW701"
+			(at 106.68 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M019"
+			(at 109.22 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 109.22 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 109.22 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual-control switch: a powered switch the crew may also work by hand at the location, under a release from the dispatcher; while released the control is ignored and the switch is out of correspondence (E63)."
+			(at 107.315 77.978 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "CP Name" "San Jose"
+			(at 109.22 79.375 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.508 0.508)
+					(color 72 72 72 1)
+				)
+			)
+		)
+		(property "TC" "OS.${VALUE}"
+			(at 116.84 86.36 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "APPLIANCE"
+			(at 100.965 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Name" "${Value}"
+			(at 109.22 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "IndicationCeiling" ""
+			(at 122.555 84.455 0)
+			(show_name no)
+			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 0.508 0.508)
+				)
+			)
+		)
+		(property "Appliance" "switch"
+			(at 100.965 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Style" "dual"
+			(at 100.965 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Indication" "${TC}K"
+			(at 109.22 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Milepost" ""
+			(at 109.22 78.105 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3318,479 +3497,4 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 81.28 63.5)
-			(xy 83.82 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "e6392f64-48dd-5301-85b4-49f84461e3cf")
-	)
-	(wire
-		(pts
-			(xy 113.03 63.5)
-			(xy 116.84 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "fdc133e8-7027-5388-9301-bdde324b59d4")
-	)
-	(wire
-		(pts
-			(xy 27.94 63.5)
-			(xy 36.83 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "33b007b4-35a8-548a-83fb-886e4d15306a")
-	)
-	(wire
-		(pts
-			(xy 36.83 63.5)
-			(xy 45.72 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "c0476d74-dfbb-5415-8d93-b28a01449cd2")
-	)
-	(wire
-		(pts
-			(xy 45.72 63.5)
-			(xy 54.61 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "a25d3cce-b2b5-5184-95f0-d0bc4518fd07")
-	)
-	(wire
-		(pts
-			(xy 54.61 63.5)
-			(xy 62.23 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "727a2f48-0abc-5cf0-ba86-bb1057fa4ec5")
-	)
-	(wire
-		(pts
-			(xy 64.77 63.5)
-			(xy 72.39 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "fd417164-b6f5-5546-8e51-fc2574152ac7")
-	)
-	(wire
-		(pts
-			(xy 72.39 63.5)
-			(xy 81.28 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "a3a5a2f1-430c-57a4-9fa0-b64db2d297c6")
-	)
-	(wire
-		(pts
-			(xy 116.84 80.01)
-			(xy 113.03 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "11b0a06f-827a-5799-ac67-77b1e27d30ee")
-	)
-	(wire
-		(pts
-			(xy 116.84 63.5)
-			(xy 125.73 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "c1655965-edcd-5a04-9989-a487102e1965")
-	)
-	(wire
-		(pts
-			(xy 125.73 63.5)
-			(xy 133.35 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "80bce8c6-1248-5dea-96e7-478fd35a3ac0")
-	)
-	(wire
-		(pts
-			(xy 116.84 80.01)
-			(xy 125.73 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "f558c677-4cbc-5117-8570-31834b398050")
-	)
-	(wire
-		(pts
-			(xy 125.73 80.01)
-			(xy 133.35 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "ac22d6f7-3149-5275-878c-baa95b327836")
-	)
-	(wire
-		(pts
-			(xy 135.89 63.5)
-			(xy 143.51 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "c900b344-d9cc-52ba-88fb-749b8b090f08")
-	)
-	(wire
-		(pts
-			(xy 143.51 63.5)
-			(xy 152.4 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "b723f3a2-0f8e-51eb-8d70-568623cdea4e")
-	)
-	(wire
-		(pts
-			(xy 135.89 80.01)
-			(xy 143.51 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "714b415f-8867-5db7-b400-73b82a9f86cd")
-	)
-	(wire
-		(pts
-			(xy 143.51 80.01)
-			(xy 152.4 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "a32c5755-bd91-5dc5-94a5-3f406268a425")
-	)
-	(wire
-		(pts
-			(xy 152.4 63.5)
-			(xy 161.29 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "a39cb643-5015-5eb4-88ef-d0d0a50abeff")
-	)
-	(wire
-		(pts
-			(xy 161.29 63.5)
-			(xy 170.18 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "dffb2632-8212-567d-943b-dc16c816d0df")
-	)
-	(wire
-		(pts
-			(xy 152.4 80.01)
-			(xy 161.29 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "9b6ff344-b0ad-558b-803e-53b463fd1ce1")
-	)
-	(wire
-		(pts
-			(xy 161.29 80.01)
-			(xy 170.18 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "13da790d-5209-51d8-bf97-8139794cf120")
-	)
-	(wire
-		(pts
-			(xy 170.18 63.5)
-			(xy 179.07 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "865a0603-5bce-571b-8fed-60abdd1275c4")
-	)
-	(wire
-		(pts
-			(xy 179.07 63.5)
-			(xy 187.96 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "6c921916-1d5f-5874-b3a7-85403dbe22a4")
-	)
-	(wire
-		(pts
-			(xy 170.18 80.01)
-			(xy 179.07 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "00e7f7b7-0ce3-502d-8058-577c4b2d9aeb")
-	)
-	(wire
-		(pts
-			(xy 179.07 80.01)
-			(xy 185.42 80.01)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "617d30ac-57a0-5fab-8cc9-d0241af8e1e4")
-	)
-	(wire
-		(pts
-			(xy 187.96 63.5)
-			(xy 196.85 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "4210587a-ec9c-5603-b5a5-fdf4f0df45fb")
-	)
-	(wire
-		(pts
-			(xy 196.85 63.5)
-			(xy 205.74 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "159adb40-2725-58d9-8192-fb46da0614ed")
-	)
-	(wire
-		(pts
-			(xy 205.74 63.5)
-			(xy 214.63 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "8f6694fe-fafb-508b-bc37-1c84b6ff2839")
-	)
-	(wire
-		(pts
-			(xy 214.63 63.5)
-			(xy 223.52 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "cf3c9653-d561-5538-ab06-f01e3a8e6350")
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:Track Circuit")
-		(at 161.29 80.01 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "3c32e685-6f9a-5086-bf1e-df21fc401f3e")
-		(property "Reference" "TC701"
-			(at 161.29 75.565 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "IS.Diridon.front"
-			(at 161.29 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 161.29 80.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 161.29 80.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 161.29 80.01 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" ""
-			(at 161.29 81.915 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.508 0.508)
-					(color 72 72 72 1)
-				)
-			)
-		)
-		(property "Role" "APPLIANCE"
-			(at 161.29 83.82 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Name" "${Value}"
-			(at 161.29 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Appliance" "track_circuit"
-			(at 161.29 83.82 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Indication" "${Name}K"
-			(at 162.56 86.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 161.29 85.725 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dda2b81c-dc24-5370-8cb8-13d46862e31a")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/b807010a-7349-5e2b-a7bd-060c3e12d4e0"
-					(reference "TC701")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(text "San Jose"
-		(exclude_from_sim no)
-		(at 223.52 15.24 0)
-		(effects
-			(font
-				(size 5.08 5.08)
-			)
-			(justify right top)
-		)
-		(uuid "b6d302b0-344d-5ebd-a71c-f3be2245b306")
-	)
-	(embedded_fonts no)
 )

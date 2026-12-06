@@ -1,6 +1,6 @@
 Switches: the three legs
   DIFF   NCRY.Back legs
-           KiCad: {"C": ["end.track"], "N": ["joint(NI010.AB).approach"], "R": ["joint(NCRY.Back.R).A"]}
+           KiCad: {"C": ["OD.North Back.TC", "ee8cd793-d768-4216-b275-b27cd1f5218f.approach"], "N": ["joint(NI010.AB).approach"], "R": ["joint(NCRY.Back.R).A"]}
            CATS:  {"C": ["OD.North Back.TC", "joint(NI020.AB).approach"], "N": ["joint(NI010.AB).approach"], "R": ["joint(NCRY.Back.R).A"]}
   DIFF   NI010 legs
            KiCad: {"C": ["joint(NI010.AB).governed"], "N": ["joint(NI010.A).governed"], "R": ["joint(NI010.B).governed"]}

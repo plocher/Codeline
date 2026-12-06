@@ -526,7 +526,7 @@
         "uuid": "e6eab1c5-7349-5706-bcb1-793e3b724541"
       }
     ],
-    "used_designators": "Rule1-4,B1,B3-4,B6-17,S1,S3-4,S6-9,Proc1,CP1-4,TC1-6,SW1-9",
+    "used_designators": "Rule1-4,B1,B3-4,B6-17,B509-510,S1,S3-4,S6-9,S508-509,Proc1,CP1-4,TC1-6,TC301,TC303,TC401,TC502-504,TC601-603,TC701,SW1-9,SW505",
     "variants": []
   },
   "sheets": [
@@ -541,6 +541,26 @@
     [
       "79a7c467-6c27-5451-8798-8613e4165a2f",
       "Hearst"
+    ],
+    [
+      "bb834407-ec4e-5962-bf21-c6d26908d577",
+      "Berryessa"
+    ],
+    [
+      "af3b7159-66ed-552c-9558-6eb472db36b1",
+      "Niles"
+    ],
+    [
+      "5f7306b4-3b39-5286-a43a-b943eb46a2ab",
+      "Nummi"
+    ],
+    [
+      "ba6bc249-8721-53f0-9c55-f6291c265cb5",
+      "Milpitas"
+    ],
+    [
+      "b807010a-7349-5e2b-a7bd-060c3e12d4e0",
+      "San Jose"
     ]
   ],
   "text_variables": {},

@@ -25,12 +25,11 @@ ends on the root sheet.
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on its
 own sheet. Imported, the project is one layout of seven interlockings. On a copy of the project as committed:
 
-- the importer reports no error, and Codeline's derivation no error and no warning;
-- every mast on the five new sheets has the facing the CATS import gives it, and every signal joint the same
-  governed side;
-- `kicad-cli sch erc` reports six warnings and no error. The warnings are Hearst's six masts, whose embedded
-  symbol no longer matches the library since the library's masts were given their three fields the same day.
-  "Update symbols from library" on that sheet clears them.
+- Codeline's derivation reports no error and no warning;
+- the donor importer's own log has three errors, all one retired rule (`reference.track`; see North Back below);
+- every mast on the five generated sheets has the facing the CATS import gives it, and every signal joint the
+  same governed side;
+- `kicad-cli sch erc` reports no violation.
 
 ## How the sheets join
 
@@ -45,20 +44,20 @@ from the CATS file, each on a lane of its own between the two rows of sheets:
 | Berryessa `SMT1` to Niles `WMT2` | the dark back connector, which no sheet draws between the two |
 | Berryessa `SMT2` to Niles `NMT` | the Niles cutoff |
 | Niles `EMT` to Nummi `WMT` | the layout wraps: the right end of the middle line is the left end of the lower one |
-| Nummi `EMT1`, `EMT2` to Milpitas `WMT1`, `WMT2` | the main and the yard lead |
+| Nummi `EMT1` to Milpitas `WMT` | the main, cut at the points of `M009`: the owner moved the switch and its two westward masts to Milpitas, so the yard lead no longer crosses a sheet |
+| Radum `EMT1` to Berryessa `WMT` | North Back, joined by the owner |
 | Milpitas `EMT` to San Jose `WMT` | the main |
 | Berryessa `EMT` to San Jose `EMT` | the right ends of the upper and the lower line are one track |
 
-Not joined yet: **Radum `EMT1` and Berryessa `WMT`**, the two sides of North Back. Each ends on the root
-sheet. Joined, the track between the wye's `NI020` signal and Berryessa's `NI010` signal holds `NCRY.Back`, a
-dual-control switch with no signal of its own. I left the join out because the donor importer reports that as an
-error (`reference.track`). That was the wrong reason. The drawing would be well formed, and the error is the
-importer's opinion of the railroad, not a fault in the file. Codeline's derivation no longer has that rule (the
-owner, 2026-12-04): a track net that joins two sheets is a fact of the drawing, and any switch may stand on it.
-Whether signals protect a dispatcher's switch is asked of every such switch alike (`home_signals`). The donor
-importer's own log still prints the old error; Codeline does not read it. The join waits only for the owner's
-word and a closed KiCad. `NCRY.Back` itself is a fact of Seth's layout, already in the research review as an
-operating note (a train reaches a switch on controlled track without passing a signal).
+**North Back.** The track between the wye's `NI020` signal and Berryessa's `NI010` signal holds `NCRY.Back`, a
+dual-control switch with no signal of its own. I first left this join out because the donor importer reports it
+as an error (`reference.track`). That was the wrong reason: the drawing is well formed, and the error is the
+importer's opinion of the railroad. Codeline's derivation has no such rule (the owner, 2026-12-04): a track net
+that joins two sheets is a fact of the drawing, and any switch may stand on it. The donor importer's own log
+still prints the old error, three times (for `NCRY.Back` and for `M009` at the Nummi and Milpitas cut); Codeline
+does not read that log. What Codeline's derivation does say is true of Seth's layout and is reported as not yet
+drawn, not as an error (`switch.home`): a train can reach `NCRY.Back` from the spur's end without passing a
+signal.
 
 ## Adding or redrawing a sheet
 
@@ -117,9 +116,8 @@ No row differs in what joins what, or in which way a mast faces.
 
 ## Open, for the whole project
 
-- **The five new sheets are unchecked by the owner**, and their layout is the CATS grid's: correct, not tidy.
+- **`*.placed.json` for Nummi and Milpitas were corrected by hand** after the owner moved `M009`; the generator, run again on its old windows, would not reproduce his sheets.
 - **Staging**, and with it the wye's Stockton exit.
-- **`NCRY.Back`**: the join of Radum `EMT1` and Berryessa `WMT` is not drawn yet (above).
 - **The names of the interlockings** are the research pages' titles, shortened.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.
 - **CTC signs.** The owner's signs stand at the wye's Stockton and North Back ends. The other ends are joins now,

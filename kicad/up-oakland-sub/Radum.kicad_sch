@@ -3580,17 +3580,6 @@
 				)
 			)
 		)
-		(property "CP Name" "Radum"
-			(at 184.15 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "1"
 			(uuid "375d601f-8d9e-44ff-923b-3973de19c9ad")
 		)
@@ -3885,17 +3874,6 @@
 		)
 		(property "Milepost" ""
 			(at 144.78 94.615 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" "Radum"
-			(at 144.78 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4902,7 +4880,7 @@
 		(property "Name" "${Value}"
 			(at 22.86 27.94 0)
 			(show_name no)
-			(do_not_autoplace no)
+			(do_not_autoplace yes)
 			(effects
 				(font
 					(size 1.016 1.016)
@@ -4912,17 +4890,6 @@
 		)
 		(property "Milepost" ""
 			(at 38.1 32.385 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" "Radum"
-			(at 38.1 26.67 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6566,17 +6533,6 @@
 				)
 			)
 		)
-		(property "CP Name" "Radum"
-			(at 138.43 100.33 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
 		(pin "2"
 			(uuid "30b571f9-284b-4f32-9239-d3e63b40bd6c")
 		)
@@ -7794,17 +7750,6 @@
 		)
 		(property "Milepost" ""
 			(at 177.8 106.045 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" "Radum"
-			(at 177.8 100.33 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

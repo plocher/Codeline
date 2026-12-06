@@ -117,8 +117,7 @@
 			(symbol "GCOR Rule 10 BEGIN_CTC_0_1"
 				(polyline
 					(pts
-						(xy 0 3.81)
-						(xy 0 3.175)
+						(xy 0 3.81) (xy 0 3.175)
 					)
 					(stroke
 						(width 0)
@@ -130,8 +129,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 2.54)
-						(xy 0 1.905)
+						(xy 0 2.54) (xy 0 1.905)
 					)
 					(stroke
 						(width 0)
@@ -143,8 +141,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy 0 0.635)
+						(xy 0 1.27) (xy 0 0.635)
 					)
 					(stroke
 						(width 0)
@@ -156,8 +153,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 0.3175)
-						(xy 0 -0.3175)
+						(xy 0 0.3175) (xy 0 -0.3175)
 					)
 					(stroke
 						(width 0)
@@ -169,8 +165,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -0.635)
-						(xy 0 -1.27)
+						(xy 0 -0.635) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -182,8 +177,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -1.905)
-						(xy 0 -2.54)
+						(xy 0 -1.905) (xy 0 -2.54)
 					)
 					(stroke
 						(width 0)
@@ -195,8 +189,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -3.175)
-						(xy 0 -3.81)
+						(xy 0 -3.175) (xy 0 -3.81)
 					)
 					(stroke
 						(width 0)
@@ -345,10 +338,7 @@
 			(symbol "IRJ_0_1"
 				(polyline
 					(pts
-						(xy -1.905 1.27)
-						(xy -0.635 1.27)
-						(xy -0.635 -1.27)
-						(xy -1.905 -1.27)
+						(xy -1.905 1.27) (xy -0.635 1.27) (xy -0.635 -1.27) (xy -1.905 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -360,10 +350,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.905 1.27)
-						(xy 0.635 1.27)
-						(xy 0.635 -1.27)
-						(xy 1.905 -1.27)
+						(xy 1.905 1.27) (xy 0.635 1.27) (xy 0.635 -1.27) (xy 1.905 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -542,8 +529,7 @@
 			(symbol "NextCP Not Modeled_0_1"
 				(polyline
 					(pts
-						(xy -1.27 0)
-						(xy 0 -1.27)
+						(xy -1.27 0) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -556,8 +542,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy -1.27 0)
+						(xy 0 1.27) (xy -1.27 0)
 					)
 					(stroke
 						(width 0.3048)
@@ -570,8 +555,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy 1.27 0)
+						(xy 0 1.27) (xy 1.27 0)
 					)
 					(stroke
 						(width 0.3048)
@@ -584,8 +568,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 1.27)
-						(xy 1.27 -1.27)
+						(xy 1.27 1.27) (xy 1.27 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -598,8 +581,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy 0 -1.27)
+						(xy 1.27 0) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -612,8 +594,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.778 1.27)
-						(xy 1.778 -1.27)
+						(xy 1.778 1.27) (xy 1.778 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -656,6 +637,16 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "Altamont and North Back"
+		(exclude_from_sim no)
+		(at 86.106 67.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "caf6c681-d5fb-40e0-8ce1-a83bc2dbf807")
+	)
 	(text "UP-Oakland-Sub"
 		(exclude_from_sim no)
 		(at 25.4 25.4 0)
@@ -668,186 +659,154 @@
 		(uuid "f8016b70-ad22-5d07-b762-1c1847e960b1")
 	)
 	(junction
-		(at 57.15 71.12)
+		(at 34.29 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "64723cb2-d226-4374-b0ac-64064ca371b0")
 	)
-	(junction
-		(at 83.82 55.88)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f4f44fb7-0de8-4454-920a-7278d27e3e0b")
-	)
 	(wire
 		(pts
-			(xy 81.28 55.88)
-			(xy 83.82 55.88)
+			(xy 59.69 76.2) (xy 105.41 76.2)
 		)
 		(stroke
-			(width 0)
+			(width 0.4064)
 			(type default)
 		)
 		(uuid "028ca34c-daba-4d1d-85c9-824f753ac064")
 	)
 	(wire
 		(pts
-			(xy 52.07 71.12)
-			(xy 54.61 71.12)
+			(xy 29.21 76.2) (xy 31.75 76.2)
 		)
 		(stroke
-			(width 0)
+			(width 0.4064)
 			(type default)
 		)
 		(uuid "0c911eb7-abc9-49fa-b182-66973576a712")
 	)
 	(wire
 		(pts
-			(xy 81.28 71.12)
-			(xy 90.17 71.12)
+			(xy 209.55 114.3) (xy 215.9 114.3)
 		)
 		(stroke
-			(width 0)
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "112dbab9-579f-48d7-906c-e6fc0f0c351d")
+	)
+	(wire
+		(pts
+			(xy 92.71 114.3) (xy 116.84 114.3)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "20ba88eb-2723-5558-b963-1c1b5405b06f")
+	)
+	(wire
+		(pts
+			(xy 247.65 114.3) (xy 247.65 76.2)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "400e8bcc-b7dd-421e-b9bd-b8bcd8a0b6a8")
+	)
+	(wire
+		(pts
+			(xy 129.54 90.17) (xy 129.54 101.6)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "45d23a4d-587f-531e-9700-92f5cedd715f")
+	)
+	(wire
+		(pts
+			(xy 59.69 114.3) (xy 68.58 114.3)
+		)
+		(stroke
+			(width 0.4064)
 			(type default)
 		)
 		(uuid "511db542-40ee-4666-8440-eb27f29758dd")
 	)
 	(wire
 		(pts
-			(xy 88.9 55.88)
-			(xy 86.36 55.88)
+			(xy 247.65 76.2) (xy 137.16 76.2)
 		)
 		(stroke
-			(width 0)
+			(width 0.4064)
 			(type default)
 		)
-		(uuid "de1e7c0b-3ea7-40a6-8846-9a288332053a")
+		(uuid "8fbadeec-238e-46bf-8ceb-f2a68215c429")
 	)
 	(wire
 		(pts
-			(xy 57.15 71.12)
-			(xy 59.69 71.12)
+			(xy 242.57 114.3) (xy 247.65 114.3)
 		)
 		(stroke
-			(width 0)
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "a1fbad6c-d0ae-4ed0-9d21-044237cbe3ed")
+	)
+	(wire
+		(pts
+			(xy 111.76 107.95) (xy 116.84 107.95)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "ad76b977-e892-44ef-92b0-43c929dcab9a")
+	)
+	(wire
+		(pts
+			(xy 111.76 90.17) (xy 111.76 107.95)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "cdcf46c0-1149-4dc6-a026-9a80eb71dadb")
+	)
+	(wire
+		(pts
+			(xy 182.88 114.3) (xy 187.96 114.3)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "efa06f96-1c63-43ee-85cb-d5032f7c57fd")
+	)
+	(wire
+		(pts
+			(xy 34.29 76.2) (xy 38.1 76.2)
+		)
+		(stroke
+			(width 0.4064)
 			(type default)
 		)
 		(uuid "f3135ba8-7e0e-4344-ae35-a570b52156e4")
 	)
-	(symbol
-		(lib_id "Railroad-Trackplan:GCOR Rule 10 BEGIN_CTC")
-		(at 85.09 55.88 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2ea0db2d-b40b-41b5-92cc-04d1371eda32")
-		(property "Reference" "Rule2"
-			(at 85.09 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
+	(wire
+		(pts
+			(xy 154.94 114.3) (xy 160.02 114.3)
 		)
-		(property "Value" "CTC"
-			(at 85.09 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace yes)
-			(effects
-				(font
-					(size 0.762 0.762)
-				)
-			)
+		(stroke
+			(width 0.4064)
+			(type default)
 		)
-		(property "Footprint" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "GCOR Chapter 10 governs Centralized Traffic Control (CTC)."
-			(at 85.09 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "GCOR_RULE_10"
-			(at 85.09 64.135 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "POLICY"
-			(at 85.09 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 85.09 50.165 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d0db6be5-4e60-4adf-adc1-5a338f27e836")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(reference "Rule2")
-					(unit 1)
-				)
-			)
-		)
+		(uuid "fd2d71ee-6d52-4f68-8b7e-9d2754d50b56")
 	)
 	(symbol
 		(lib_id "Railroad-Trackplan:GCOR Rule 10 BEGIN_CTC")
-		(at 55.88 71.12 0)
+		(at 33.02 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -857,7 +816,7 @@
 		(dnp no)
 		(uuid "3a3556b1-7b7e-45fd-8fde-85bd52f8d474")
 		(property "Reference" "Rule1"
-			(at 55.88 66.04 0)
+			(at 33.02 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -868,7 +827,7 @@
 			)
 		)
 		(property "Value" "CTC"
-			(at 55.88 77.47 0)
+			(at 33.02 82.55 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
@@ -879,7 +838,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -890,7 +849,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -901,7 +860,7 @@
 			)
 		)
 		(property "Description" "GCOR Chapter 10 governs Centralized Traffic Control (CTC)."
-			(at 55.88 78.74 0)
+			(at 33.02 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -912,7 +871,7 @@
 			)
 		)
 		(property "Kind" "GCOR_RULE_10"
-			(at 55.88 62.865 0)
+			(at 33.02 67.945 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -923,7 +882,7 @@
 			)
 		)
 		(property "Role" "POLICY"
-			(at 55.88 60.96 0)
+			(at 33.02 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -934,7 +893,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 55.88 76.835 0)
+			(at 33.02 81.915 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -957,257 +916,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Railroad-Trackplan:IRJ")
-		(at 85.09 55.88 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "6b3a4b5b-51a4-4369-b576-034fc2ef876f")
-		(property "Reference" "B16"
-			(at 85.09 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Insulated Rail Joint"
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "TRACK"
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "IRJ"
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 85.09 50.165 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "e6e47de7-2c26-4ddb-9bfc-848f97f49c7b")
-		)
-		(pin "1"
-			(uuid "05584ecf-c1f6-4288-8e76-f9321cfacd74")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(reference "B16")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Railroad-Trackplan:NextCP Not Modeled")
-		(at 88.9 55.88 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "70c5b072-b04e-4c3d-92a0-eeaa5ea0796d")
-		(property "Reference" "CP2"
-			(at 88.9 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Stockton"
-			(at 95.25 56.134 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(color 0 0 0 1)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 85.09 55.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Documents the logical connection of this track that isn't actually modeled"
-			(at 85.725 62.865 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "TRACK"
-			(at 88.9 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "NEXT_CP"
-			(at 90.17 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Interlocking" "NONE"
-			(at 91.44 64.77 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Style" "off_layout"
-			(at 100.33 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 88.9 61.595 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "8ffcc2d9-30be-41cd-8daa-916eb1c43e9b")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(reference "CP2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:NextCP Not Modeled")
-		(at 52.07 71.12 180)
+		(at 29.21 76.2 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1217,7 +927,7 @@
 		(dnp no)
 		(uuid "a40657bd-3bc3-4836-aa8d-dc03bfa736ac")
 		(property "Reference" "CP1"
-			(at 52.07 73.66 0)
+			(at 29.21 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1228,7 +938,7 @@
 			)
 		)
 		(property "Value" "Stockton"
-			(at 45.72 70.866 0)
+			(at 22.86 75.946 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1240,7 +950,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1251,7 +961,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1262,7 +972,7 @@
 			)
 		)
 		(property "Description" "Documents the logical connection of this track that isn't actually modeled"
-			(at 55.245 64.135 0)
+			(at 32.385 69.215 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1273,7 +983,7 @@
 			)
 		)
 		(property "Role" "TRACK"
-			(at 52.07 78.74 0)
+			(at 29.21 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1284,7 +994,7 @@
 			)
 		)
 		(property "Kind" "NEXT_CP"
-			(at 50.8 76.2 0)
+			(at 27.94 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1295,7 +1005,7 @@
 			)
 		)
 		(property "Interlocking" "NONE"
-			(at 49.53 62.23 0)
+			(at 26.67 67.31 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1306,7 +1016,7 @@
 			)
 		)
 		(property "Style" "off_layout"
-			(at 40.64 76.2 0)
+			(at 17.78 81.28 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1317,7 +1027,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 52.07 65.405 0)
+			(at 29.21 70.485 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1341,7 +1051,7 @@
 	)
 	(symbol
 		(lib_id "Railroad-Trackplan:IRJ")
-		(at 55.88 71.12 0)
+		(at 33.02 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1352,7 +1062,7 @@
 		(fields_autoplaced yes)
 		(uuid "d71597b1-8974-4f70-9943-34084670dc0c")
 		(property "Reference" "B15"
-			(at 55.88 73.66 0)
+			(at 33.02 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1363,7 +1073,7 @@
 			)
 		)
 		(property "Value" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1374,7 +1084,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1385,7 +1095,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1396,7 +1106,7 @@
 			)
 		)
 		(property "Description" "Insulated Rail Joint"
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1407,7 +1117,7 @@
 			)
 		)
 		(property "Role" "TRACK"
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1418,7 +1128,7 @@
 			)
 		)
 		(property "Kind" "IRJ"
-			(at 55.88 71.12 0)
+			(at 33.02 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1429,7 +1139,7 @@
 			)
 		)
 		(property "Milepost" ""
-			(at 55.88 76.835 0)
+			(at 33.02 81.915 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1455,8 +1165,8 @@
 		)
 	)
 	(sheet
-		(at 59.69 50.8)
-		(size 21.59 25.4)
+		(at 38.1 69.85)
+		(size 21.59 52.07)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1470,7 +1180,7 @@
 		)
 		(uuid "1bde0a6e-f0b8-5b88-9a71-0250f8febec9")
 		(property "Sheetname" "Radum"
-			(at 59.69 50.1 0)
+			(at 38.1 69.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1481,7 +1191,7 @@
 			)
 		)
 		(property "Sheetfile" "Radum.kicad_sch"
-			(at 59.69 76.8 0)
+			(at 37.846 118.872 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1492,7 +1202,7 @@
 			)
 		)
 		(pin "EMT2" bidirectional
-			(at 81.28 71.12 0)
+			(at 59.69 114.3 0)
 			(uuid "86197276-c9e9-4c5b-a91f-d45450843b47")
 			(effects
 				(font
@@ -1502,7 +1212,7 @@
 			)
 		)
 		(pin "WMT" bidirectional
-			(at 59.69 71.12 180)
+			(at 38.1 76.2 180)
 			(uuid "b079a6d5-7299-455d-af7d-9ddcf8639457")
 			(effects
 				(font
@@ -1512,7 +1222,7 @@
 			)
 		)
 		(pin "EMT1" bidirectional
-			(at 81.28 55.88 0)
+			(at 59.69 76.2 0)
 			(uuid "547077f3-2d4f-4091-942f-36c6c61e09b2")
 			(effects
 				(font
@@ -1530,8 +1240,73 @@
 		)
 	)
 	(sheet
-		(at 90.17 67.31)
-		(size 24.13 25.4)
+		(at 160.02 101.6)
+		(size 22.86 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5f7306b4-3b39-5286-a43a-b943eb46a2ab")
+		(property "Sheetname" "Nummi"
+			(at 160.274 99.568 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "Nummi.kicad_sch"
+			(at 160.02 124.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT1" bidirectional
+			(at 182.88 114.3 0)
+			(uuid "5921392c-9975-5c8f-8b45-c9fb586610e2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 160.02 114.3 180)
+			(uuid "cf90a3ea-88c1-53e1-8306-a81b81f79fba")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 68.58 92.71)
+		(size 24.13 29.21)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1545,7 +1320,7 @@
 		)
 		(uuid "79a7c467-6c27-5451-8798-8613e4165a2f")
 		(property "Sheetname" "Hearst"
-			(at 90.17 66.61 0)
+			(at 68.58 92.01 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1556,7 +1331,7 @@
 			)
 		)
 		(property "Sheetfile" "Hearst.kicad_sch"
-			(at 90.17 93.31 0)
+			(at 68.58 118.71 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1567,7 +1342,7 @@
 			)
 		)
 		(pin "WMT" bidirectional
-			(at 90.17 71.12 180)
+			(at 68.58 114.3 180)
 			(uuid "15683402-dc86-468f-be28-13f49d02c6bf")
 			(effects
 				(font
@@ -1577,7 +1352,7 @@
 			)
 		)
 		(pin "EMT" bidirectional
-			(at 114.3 83.82 0)
+			(at 92.71 114.3 0)
 			(uuid "5ccc0345-60a8-42f9-8451-226de29cca93")
 			(effects
 				(font
@@ -1595,92 +1370,7 @@
 		)
 	)
 	(sheet
-		(at 25.4 120.65)
-		(size 38.1 20.32)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "bb834407-ec4e-5962-bf21-c6d26908d577")
-		(property "Sheetname" "Berryessa"
-			(at 25.4 141.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Sheetfile" "Berryessa.kicad_sch"
-			(at 25.4 143.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(pin "EMT" bidirectional
-			(at 30.48 120.65 90)
-			(uuid "61853c1b-224d-5188-b047-e73cfd7336ac")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "SMT1" bidirectional
-			(at 38.1 120.65 90)
-			(uuid "f9de6bf8-d64f-5a70-8036-aba8ce5a241e")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "SMT2" bidirectional
-			(at 45.72 120.65 90)
-			(uuid "bea4edf8-d92c-5871-bea2-27fce7e86119")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "WMT" bidirectional
-			(at 53.34 120.65 90)
-			(uuid "dcdf06b8-a4ef-527c-ad13-8c25457706b9")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(page "4")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 71.12 120.65)
+		(at 116.84 101.6)
 		(size 38.1 20.32)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -1695,7 +1385,7 @@
 		)
 		(uuid "af3b7159-66ed-552c-9558-6eb472db36b1")
 		(property "Sheetname" "Niles"
-			(at 71.12 141.57 0)
+			(at 117.094 99.568 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1706,7 +1396,7 @@
 			)
 		)
 		(property "Sheetfile" "Niles.kicad_sch"
-			(at 71.12 143.57 0)
+			(at 116.84 124.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1717,7 +1407,7 @@
 			)
 		)
 		(pin "EMT" bidirectional
-			(at 76.2 120.65 90)
+			(at 154.94 114.3 0)
 			(uuid "312ac33e-3c94-52ee-9bc6-1b13a8f8ad11")
 			(effects
 				(font
@@ -1727,7 +1417,7 @@
 			)
 		)
 		(pin "NMT" bidirectional
-			(at 83.82 120.65 90)
+			(at 129.54 101.6 90)
 			(uuid "055c87ed-e533-56c0-87fc-2e865d68e7b8")
 			(effects
 				(font
@@ -1737,23 +1427,23 @@
 			)
 		)
 		(pin "WMT1" bidirectional
-			(at 91.44 120.65 90)
+			(at 116.84 114.3 180)
 			(uuid "67e44753-f621-5f01-a464-d67aed218a31")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(pin "WMT2" bidirectional
-			(at 99.06 120.65 90)
+			(at 116.84 107.95 180)
 			(uuid "a78d315b-267c-57c4-bb59-fdf259fd5b32")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(instances
@@ -1765,158 +1455,8 @@
 		)
 	)
 	(sheet
-		(at 116.84 120.65)
-		(size 38.1 20.32)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "5f7306b4-3b39-5286-a43a-b943eb46a2ab")
-		(property "Sheetname" "Nummi"
-			(at 116.84 141.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Sheetfile" "Nummi.kicad_sch"
-			(at 116.84 143.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(pin "EMT1" bidirectional
-			(at 121.92 120.65 90)
-			(uuid "5921392c-9975-5c8f-8b45-c9fb586610e2")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "EMT2" bidirectional
-			(at 129.54 120.65 90)
-			(uuid "44758587-e82a-55f5-8cfe-dc9707301e66")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "WMT" bidirectional
-			(at 137.16 120.65 90)
-			(uuid "cf90a3ea-88c1-53e1-8306-a81b81f79fba")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(page "6")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 162.56 120.65)
-		(size 38.1 20.32)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "ba6bc249-8721-53f0-9c55-f6291c265cb5")
-		(property "Sheetname" "Milpitas"
-			(at 162.56 141.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Sheetfile" "Milpitas.kicad_sch"
-			(at 162.56 143.57 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(pin "EMT" bidirectional
-			(at 167.64 120.65 90)
-			(uuid "36432c2d-2664-5c84-a220-19b0fde14cc6")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "WMT1" bidirectional
-			(at 175.26 120.65 90)
-			(uuid "d4d92909-d0a3-5bf3-adcd-9448e264332f")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(pin "WMT2" bidirectional
-			(at 182.88 120.65 90)
-			(uuid "69a31f96-a652-50b2-a4ab-30e71176f0be")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(page "7")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 208.28 120.65)
-		(size 38.1 20.32)
+		(at 215.9 101.6)
+		(size 26.67 20.32)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1930,7 +1470,7 @@
 		)
 		(uuid "b807010a-7349-5e2b-a7bd-060c3e12d4e0")
 		(property "Sheetname" "San Jose"
-			(at 208.28 141.57 0)
+			(at 215.9 122.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1941,7 +1481,7 @@
 			)
 		)
 		(property "Sheetfile" "San-Jose.kicad_sch"
-			(at 208.28 143.57 0)
+			(at 215.9 124.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1952,7 +1492,7 @@
 			)
 		)
 		(pin "EMT" bidirectional
-			(at 213.36 120.65 90)
+			(at 242.57 114.3 0)
 			(uuid "754a47ab-d2f0-5c4c-bcba-a6ad8d5316a1")
 			(effects
 				(font
@@ -1962,13 +1502,13 @@
 			)
 		)
 		(pin "WMT" bidirectional
-			(at 220.98 120.65 90)
+			(at 215.9 114.3 180)
 			(uuid "9e9b7a0f-eb75-57f2-bb84-7f1ead6a5576")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(instances
@@ -1979,433 +1519,152 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 30.48 120.65)
-			(xy 30.48 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a999ad5c-b879-5f3d-9ecf-cf87e9abbfc6")
-	)
-	(wire
-		(pts
-			(xy 30.48 97.79)
-			(xy 213.36 97.79)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "40923b7b-4a18-5074-b3ac-52817841f68e")
-	)
-	(wire
-		(pts
-			(xy 213.36 97.79)
-			(xy 213.36 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fb705c77-0f55-5101-9bd1-81fd9bedc28e")
-	)
-	(wire
-		(pts
-			(xy 38.1 120.65)
-			(xy 38.1 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "25caabd3-a8fe-5e4f-8a2e-4c06b387f9fa")
-	)
-	(wire
-		(pts
-			(xy 38.1 100.33)
-			(xy 99.06 100.33)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f29f6624-afbe-530b-9b37-77a8c4f5fd75")
-	)
-	(wire
-		(pts
-			(xy 99.06 100.33)
-			(xy 99.06 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1f2713d5-cdd6-53c9-8aeb-0e1466095d93")
-	)
-	(wire
-		(pts
-			(xy 45.72 120.65)
-			(xy 45.72 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cd1d6d27-5831-5beb-aac2-dcf83b3bdd88")
-	)
-	(wire
-		(pts
-			(xy 45.72 102.87)
-			(xy 83.82 102.87)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5a6b191d-2daf-55ec-a79e-ce752683cb8b")
-	)
-	(wire
-		(pts
-			(xy 83.82 102.87)
-			(xy 83.82 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "45d23a4d-587f-531e-9700-92f5cedd715f")
-	)
-	(wire
-		(pts
-			(xy 114.3 83.82)
-			(xy 118.11 83.82)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "35cc6a03-caba-5059-9ac3-3288267e8360")
-	)
-	(wire
-		(pts
-			(xy 118.11 83.82)
-			(xy 118.11 105.41)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "94d6fb27-9ed6-52cb-a2d6-a8ddc5deb4d9")
-	)
-	(wire
-		(pts
-			(xy 118.11 105.41)
-			(xy 91.44 105.41)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "20ba88eb-2723-5558-b963-1c1b5405b06f")
-	)
-	(wire
-		(pts
-			(xy 91.44 105.41)
-			(xy 91.44 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "edf5a1b0-4555-528f-a687-510ea72da055")
-	)
-	(wire
-		(pts
-			(xy 167.64 120.65)
-			(xy 167.64 107.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6c5c2ce0-6202-53d0-bef8-51e885409b72")
-	)
-	(wire
-		(pts
-			(xy 167.64 107.95)
-			(xy 220.98 107.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ae92fb60-230a-5bbe-9aac-5e883c47192e")
-	)
-	(wire
-		(pts
-			(xy 220.98 107.95)
-			(xy 220.98 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5b667391-f028-5764-8dd1-4b99e4995379")
-	)
-	(wire
-		(pts
-			(xy 175.26 120.65)
-			(xy 175.26 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e0d05d42-9959-55cb-853b-157702331cef")
-	)
-	(wire
-		(pts
-			(xy 175.26 110.49)
-			(xy 121.92 110.49)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "881f0258-f494-5517-b274-ecffb856f268")
-	)
-	(wire
-		(pts
-			(xy 121.92 110.49)
-			(xy 121.92 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c2a0539d-d3e5-542c-9735-9f40b6229ef8")
-	)
-	(wire
-		(pts
-			(xy 182.88 120.65)
-			(xy 182.88 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bfad0d69-d289-5e38-aa11-7fb966381c7b")
-	)
-	(wire
-		(pts
-			(xy 182.88 113.03)
-			(xy 129.54 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e0285636-0d71-519c-baec-541b34651324")
-	)
-	(wire
-		(pts
-			(xy 129.54 113.03)
-			(xy 129.54 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dc34ee50-f629-5e7c-b76b-e477607e495b")
-	)
-	(wire
-		(pts
-			(xy 76.2 120.65)
-			(xy 76.2 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1572110c-1148-5efa-a44c-716f19fc45fa")
-	)
-	(wire
-		(pts
-			(xy 76.2 115.57)
-			(xy 137.16 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9580763-cd22-51bd-8ce0-fdce92464f59")
-	)
-	(wire
-		(pts
-			(xy 137.16 115.57)
-			(xy 137.16 120.65)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a85e1d94-d385-5f03-9c98-406f8fce583a")
-	)
-	(wire
-		(pts
-			(xy 53.34 120.65)
-			(xy 53.34 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2b060c88-3afb-50a4-9115-4809a00468b1")
-	)
-	(wire
-		(pts
-			(xy 53.34 118.11)
-			(xy 55.88 118.11)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d08f15c9-3d58-5257-a212-de3ff10e939c")
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:NextCP Not Modeled")
-		(at 55.88 118.11 0)
-		(unit 1)
-		(body_style 1)
+	(sheet
+		(at 187.96 101.6)
+		(size 21.59 20.32)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
 		(dnp no)
-		(uuid "39d36d91-db52-574a-aa21-f1afd2993247")
-		(property "Reference" "CP901"
-			(at 55.88 115.57 0)
-			(hide yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ba6bc249-8721-53f0-9c55-f6291c265cb5")
+		(property "Sheetname" "Milpitas"
+			(at 188.214 99.568 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left top)
 			)
 		)
-		(property "Value" "Altamont and North Back"
-			(at 59.69 118.11 0)
+		(property "Sheetfile" "Milpitas.kicad_sch"
+			(at 187.96 124.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
-					(color 0 0 0 1)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 209.55 114.3 0)
+			(uuid "36432c2d-2664-5c84-a220-19b0fde14cc6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 187.96 114.3 180)
+			(uuid "e298d95e-3f49-487b-8636-621ccd6c08a8")
+			(effects
+				(font
+					(size 1.27 1.27)
 				)
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 52.07 118.11 0)
-			(hide yes)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 105.41 69.85)
+		(size 31.75 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "bb834407-ec4e-5962-bf21-c6d26908d577")
+		(property "Sheetname" "Berryessa"
+			(at 105.156 67.818 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left top)
 			)
 		)
-		(property "Datasheet" ""
-			(at 52.07 118.11 0)
-			(hide yes)
+		(property "Sheetfile" "Berryessa.kicad_sch"
+			(at 105.41 92.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left top)
 			)
 		)
-		(property "Description" "Documents the logical connection of this track that isn't actually modeled"
-			(at 52.705 125.095 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
+		(pin "EMT" bidirectional
+			(at 137.16 76.2 0)
+			(uuid "61853c1b-224d-5188-b047-e73cfd7336ac")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Role" "TRACK"
-			(at 55.88 110.49 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
+		(pin "SMT1" bidirectional
+			(at 111.76 90.17 270)
+			(uuid "f9de6bf8-d64f-5a70-8036-aba8ce5a241e")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Kind" "NEXT_CP"
-			(at 57.15 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
+		(pin "SMT2" bidirectional
+			(at 129.54 90.17 270)
+			(uuid "bea4edf8-d92c-5871-bea2-27fce7e86119")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Interlocking" "NONE"
-			(at 58.42 127 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
+		(pin "WMT" bidirectional
+			(at 105.41 76.2 180)
+			(uuid "dcdf06b8-a4ef-527c-ad13-8c25457706b9")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
-		)
-		(property "Style" "off_layout"
-			(at 67.31 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 55.88 123.825 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c27219a7-8b66-560d-9b43-d3f3f6139bf9")
 		)
 		(instances
 			(project "UP-Oakland-Sub"
 				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(reference "CP901")
-					(unit 1)
+					(page "4")
 				)
 			)
 		)

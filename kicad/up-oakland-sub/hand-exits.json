@@ -1,5 +1,5 @@
 {
- "_note": "Exits of the sheets drawn by hand, for kicad/add_cats_sheets.py. Radum's EMT1 (North Back) is left out on purpose: joined to Berryessa, the track between would hold the dual-control switch NCRY.Back in block track, which the importer refuses (reference.track); see README.md.",
+ "_note": "Exits of the sheets drawn by hand, as kicad/add_cats_sheets.py read them when it added the five generated sheets. Radum's EMT1 (North Back) is not listed: the owner joined it to Berryessa's WMT by hand afterwards; see README.md.",
  "Radum": {
   "WMT": {
    "inside": [

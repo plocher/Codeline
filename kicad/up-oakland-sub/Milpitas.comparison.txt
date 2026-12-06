@@ -1,7 +1,10 @@
 Switches: the three legs
   DIFF   JPB.Track legs
-           KiCad: {"C": ["joint(M010.D).governed"], "N": ["Yard.Throat.C"], "R": ["joint(JPB.Track.R).B"]}
+           KiCad: {"C": ["joint(M010.D).governed"], "N": ["Yard.Throat.C"], "R": ["joint(JPB.Track.R).A"]}
            CATS:  {"C": ["OS.Yard.Lead.TC", "joint(M010.D).governed"], "N": ["Yard.Throat.C"], "R": ["joint(JPB.Track.R).B"]}
+  DIFF   M009 legs
+           KiCad: {"C": ["e301df32-398d-5a81-8b2d-3735a265df09.B"], "N": ["joint(M009.A).governed"], "R": ["joint(M009.B).governed"]}
+           CATS:  {"C": ["OS.M009.TC", "joint(M005.C).B"], "N": ["joint(M009.A).governed"], "R": ["joint(M009.B).governed"]}
   DIFF   M010 legs
            KiCad: {"C": ["joint(M010.BC).governed"], "N": ["joint(M010.N).B"], "R": ["joint(M010.R).A"]}
            CATS:  {"C": ["joint(M010.BC).governed"], "N": ["joint(M010.N).B"], "R": ["OS.M010.B.TC", "joint(M010.R).A"]}
@@ -10,13 +13,18 @@ Switches: the three legs
            CATS:  {"C": ["OS.M010.A.TC", "joint(M010.AB).governed"], "N": ["joint(M010.A).governed"], "R": ["joint(M010.R).B"]}
   same   M012 legs: {"C": ["joint(M012.AB).governed"], "N": ["joint(M012.A).governed"], "R": ["West Milpitas Yard.C"]}
   DIFF   West Milpitas Yard legs
-           KiCad: {"C": ["M012.R"], "N": ["joint(M012.B).governed"], "R": ["joint(West Milpitas Yard.R).B"]}
+           KiCad: {"C": ["M012.R"], "N": ["joint(M012.B).governed"], "R": ["end.EoT", "joint(West Milpitas Yard.R).B"]}
            CATS:  {"C": ["M012.R"], "N": ["OS.M012.TC", "joint(M012.B).governed"], "R": ["joint(West Milpitas Yard.R).B"]}
-  same   Yard.Throat legs: {"C": ["JPB.Track.N"], "N": ["joint(M010.N).A"], "R": ["joint(Yard.Throat.R).B"]}
+  DIFF   Yard.Throat legs
+           KiCad: {"C": ["JPB.Track.N"], "N": ["joint(M010.N).A"], "R": ["joint(Yard.Throat.R).A"]}
+           CATS:  {"C": ["JPB.Track.N"], "N": ["joint(M010.N).A"], "R": ["joint(Yard.Throat.R).B"]}
 Switches: what is stated about them
   DIFF   JPB.Track given
            KiCad: {"Appliance": "switch", "CP Name": "Milpitas", "Indication": "", "Style": "manual", "TC": "OS.Yard.Lead"}
            CATS:  {"Appliance": "switch", "TC": "OS.Yard.Lead"}
+  DIFF   M009 given
+           KiCad: {"Appliance": "switch", "CP Name": "Milpitas", "Indication": "OS.M009K", "Style": "dual", "TC": "OS.M009"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.M009"}
   DIFF   M010 given
            KiCad: {"Appliance": "switch", "CP Name": "Milpitas", "Indication": "OS.M010.BK", "Style": "dual", "TC": "OS.M010.B"}
            CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.M010.B"}
@@ -33,6 +41,12 @@ Switches: what is stated about them
            KiCad: {"Appliance": "switch", "CP Name": "Milpitas", "Indication": "", "Style": "manual", "TC": "OS.Yard.Lead"}
            CATS:  {"Appliance": "switch", "TC": "OS.Yard.Lead"}
 Masts: Kind, Style, signal, heads
+  DIFF   M009.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "M009"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "M009"}
+  DIFF   M009.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "M009"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "M009"}
   DIFF   M010.A given
            KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "M010"}
            CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "M010"}
@@ -55,6 +69,8 @@ Masts: Kind, Style, signal, heads
            KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "M012"}
            CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "M012"}
 Masts: facing
+  same   M009.A facing: {"facing": "LEFT"}
+  same   M009.B facing: {"facing": "LEFT"}
   same   M010.A facing: {"facing": "LEFT"}
   same   M010.AB facing: {"facing": "RIGHT"}
   same   M010.BC facing: {"facing": "LEFT"}
@@ -63,13 +79,15 @@ Masts: facing
   same   M012.AB facing: {"facing": "LEFT"}
   same   M012.B facing: {"facing": "RIGHT"}
 Signal joints: governed side, approach side, mast
+  same   joint(M009.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Warm Springs.TC", "joint(M010.AB).approach"], "governed": ["M009.N"], "mast": "M009.A"}]
+  same   joint(M009.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Yard.Lead.TC", "joint(M010.D).approach"], "governed": ["M009.R"], "mast": "M009.B"}]
   same   joint(M010.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Milpitas.Main.TC", "joint(M012.A).approach"], "governed": ["M010A.N"], "mast": "M010.A"}]
   DIFF   joint(M010.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Warm Springs.TC", "aafc4dc7-bb3e-5ae0-88f9-868990aea5ea.approach"], "governed": ["M010A.C"], "mast": "M010.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Warm Springs.TC", "joint(M009.A).approach"], "governed": ["M010A.C"], "mast": "M010.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Warm Springs.TC", "joint(M009.A).approach"], "governed": ["M010A.C", "OS.M010.A.TC"], "mast": "M010.AB"}]
   same   joint(M010.BC): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Milpitas.A-D.TC", "joint(M012.B).approach"], "governed": ["M010.C"], "mast": "M010.BC"}]
   DIFF   joint(M010.D)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["17cd4671-54ec-581d-9d68-6f19e8639650.approach", "OD.Yard.Lead.TC"], "governed": ["JPB.Track.C"], "mast": "M010.D"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Yard.Lead.TC", "joint(M009.B).approach"], "governed": ["JPB.Track.C"], "mast": "M010.D"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Yard.Lead.TC", "joint(M009.B).approach"], "governed": ["JPB.Track.C", "OS.Yard.Lead.TC"], "mast": "M010.D"}]
   same   joint(M012.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Milpitas.Main.TC", "joint(M010.A).approach"], "governed": ["M012.N"], "mast": "M012.A"}]
   DIFF   joint(M012.AB)
@@ -85,6 +103,11 @@ Track circuits: what each marker stands on
   DIFF   OD.North.San.Jose
            KiCad: {"TC": ["4b98cf1f-e7a0-5e4f-ad38-bf039a7f1e6f.approach", "joint(M012.AB).approach"]}
            CATS:  {"TC": ["joint(M012.AB).approach", "joint(M019.AB).approach"]}
+  same   OD.Warm Springs: {"TC": ["joint(M009.A).approach", "joint(M010.AB).approach"]}
+  same   OD.Yard.Lead: {"TC": ["joint(M009.B).approach", "joint(M010.D).approach"]}
+  DIFF   OS.M009
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["M009.C", "joint(M005.C).B"]}
   DIFF   OS.M010.A
            KiCad: "no such appliance"
            CATS:  {"TC": ["M010A.C", "joint(M010.AB).governed"]}
@@ -107,6 +130,15 @@ Track circuits: what is stated about them
   DIFF   OD.North.San.Jose given
            KiCad: {"Appliance": "track_circuit", "Indication": "OD.North.San.JoseK"}
            CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Warm Springs given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Warm SpringsK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Yard.Lead given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Yard.LeadK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.M009 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
   DIFF   OS.M010.A given
            KiCad: "no such appliance"
            CATS:  {"Appliance": "track_circuit"}
@@ -123,7 +155,7 @@ Ends of the three tracks that leave the sheet
 Regime signs, houses, office
   DIFF   GCOR_RULE_10 signs on these nets
            KiCad: 0
-           CATS:  7
+           CATS:  10
   DIFF   houses
            KiCad: ["Milpitas"]
            CATS:  []
@@ -131,4 +163,4 @@ Regime signs, houses, office
            KiCad: "Milpitas"
            CATS:  "UP-Oakland-Sub"
 
-14 of 50 comparisons agree.
+19 of 64 comparisons agree.

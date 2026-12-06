@@ -3,7 +3,7 @@
  "window": [
   0,
   13,
-  22,
+  18,
   18
  ],
  "exits": [
@@ -23,25 +23,12 @@
   {
    "name": "EMT1",
    "inside": [
-    22,
-    16,
-    "RIGHT"
-   ],
-   "outside": [
-    23,
-    16,
-    "LEFT"
-   ]
-  },
-  {
-   "name": "EMT2",
-   "inside": [
-    22,
+    18,
     17,
     "RIGHT"
    ],
    "outside": [
-    23,
+    19,
     17,
     "LEFT"
    ]
@@ -50,7 +37,6 @@
  "switches": [
   "M004",
   "M005",
-  "M009",
   "Nummi.Industrial.East",
   "Nummi.Industry.West"
  ],
@@ -61,17 +47,12 @@
   "M005.A",
   "M005.AB",
   "M005.B",
-  "M009.A",
-  "M009.AB",
-  "M009.B"
+  "M009.AB"
  ],
  "circuits": [
   "OD-Nummi-Siding",
   "OD.Nummi.Main",
-  "OD.Warm Springs",
-  "OD.Yard.Lead",
   "OS.M004",
-  "OS.M005",
-  "OS.M009"
+  "OS.M005"
  ]
 }

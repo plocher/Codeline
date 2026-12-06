@@ -72,9 +72,7 @@ Signal joints: governed side, approach side, mast
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(SG.STAGE.ENTRY.AB).approach"], "governed": ["F044.C", "OS.F044.TC"], "mast": "F044.AB"}]
   same   joint(F044.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(NI020.A).approach"], "governed": ["F044.N"], "mast": "F044.A"}]
   same   joint(F044.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F043.A).approach"], "governed": ["F044.R"], "mast": "F044.B"}]
-  DIFF   joint(NI020.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC", "joint(6b3a4b5b-51a4-4369-b576-034fc2ef876f).B"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
-           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
+  same   joint(NI020.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
   DIFF   joint(NI020.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N"], "mast": "NI020.A"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N", "OS.NI020.TC"], "mast": "NI020.A"}]
@@ -103,9 +101,7 @@ Track circuits: what each marker stands on
   DIFF   OD.Stockton
            KiCad: {"TC": ["joint(F044.AB).approach", "joint(d71597b1-8974-4f70-9943-34084670dc0c).B"]}
            CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY.AB).approach"]}
-  DIFF   OD.North Back
-           KiCad: {"TC": ["joint(6b3a4b5b-51a4-4369-b576-034fc2ef876f).B", "joint(NI020.AB).approach"]}
-           CATS:  {"TC": ["joint(NI020.AB).approach"]}
+  same   OD.North Back: {"TC": ["joint(NI020.AB).approach"]}
   same   OD.Pleasanton: {"TC": ["Radum.Lead.N", "Radum.Sand.C"]}
 Track circuits: what is stated about them
   DIFF   OS.F044 given
@@ -141,7 +137,7 @@ Ends of the three tracks that leave the sheet
   same   end toward Hearst: []
 Regime signs, houses, office
   DIFF   GCOR_RULE_10 signs on these nets
-           KiCad: 2
+           KiCad: 1
            CATS:  9
   DIFF   houses
            KiCad: ["Radum"]
@@ -150,4 +146,4 @@ Regime signs, houses, office
            KiCad: "Radum"
            CATS:  "UP-Oakland-Sub"
 
-24 of 63 comparisons agree.
+26 of 63 comparisons agree.
