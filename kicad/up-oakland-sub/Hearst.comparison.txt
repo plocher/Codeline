@@ -40,9 +40,7 @@ Signal joints: governed side, approach side, mast
   same   joint(F039.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["Radum.Lead.C"], "governed": [], "mast": "F039.AB"}]
   same   joint(F039.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F038.A).approach"], "governed": [], "mast": "F039.A"}]
   same   joint(F039.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Siding.TC", "joint(F038.B).approach"], "governed": [], "mast": "F039.B"}]
-  DIFF   joint(F038.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC", "joint(e9b58770-0c21-4cc9-938f-d9f23e239167).B"], "governed": ["F038.C"], "mast": "F038.AB"}]
-           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC"], "governed": ["F038.C"], "mast": "F038.AB"}]
+  same   joint(F038.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC"], "governed": ["F038.C"], "mast": "F038.AB"}]
   DIFF   joint(F038.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F039.A).approach"], "governed": ["F038.N"], "mast": "F038.A"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F039.A).approach"], "governed": ["F038.N", "OS.F038.TC"], "mast": "F038.A"}]
@@ -57,9 +55,7 @@ Track circuits: what each marker stands on
            CATS:  {"TC": ["F038.N", "joint(F038.A).governed"]}
   same   OD.Hearst Main: {"TC": ["joint(F038.A).approach", "joint(F039.A).approach"]}
   same   OD.Hearst Siding: {"TC": ["joint(F038.B).approach", "joint(F039.B).approach"]}
-  DIFF   OD.Niles
-           KiCad: {"TC": ["joint(F038.AB).approach", "joint(e9b58770-0c21-4cc9-938f-d9f23e239167).B"]}
-           CATS:  {"TC": ["joint(F038.AB).approach"]}
+  same   OD.Niles: {"TC": ["joint(F038.AB).approach"]}
 Track circuits: what is stated about them
   DIFF   OS.F039 given
            KiCad: "no such appliance"
@@ -79,7 +75,7 @@ Track circuits: what is stated about them
 Ends of the three tracks that leave the sheet
 Regime signs, houses, office
   DIFF   GCOR_RULE_10 signs on these nets
-           KiCad: 1
+           KiCad: 0
            CATS:  5
   DIFF   houses
            KiCad: ["Hearst"]
@@ -88,4 +84,4 @@ Regime signs, houses, office
            KiCad: "Hearst"
            CATS:  "UP-Oakland-Sub"
 
-13 of 35 comparisons agree.
+15 of 35 comparisons agree.

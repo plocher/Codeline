@@ -1,0 +1,138 @@
+Switches: the three legs
+  DIFF   M004 legs
+           KiCad: {"C": ["joint(M004.AB).governed"], "N": ["joint(M004.A).governed"], "R": ["joint(M004.B).governed"]}
+           CATS:  {"C": ["OS.M004.TC", "joint(M004.AB).governed"], "N": ["joint(M004.A).governed"], "R": ["joint(M004.B).governed"]}
+  DIFF   M005 legs
+           KiCad: {"C": ["joint(M005.C).A"], "N": ["joint(M005.A).governed"], "R": ["joint(M005.B).governed"]}
+           CATS:  {"C": ["joint(M005.C).A"], "N": ["joint(M005.A).governed"], "R": ["OS.M005.TC", "joint(M005.B).governed"]}
+  DIFF   M009 legs
+           KiCad: {"C": ["joint(M005.C).B"], "N": ["joint(M009.A).governed"], "R": ["joint(M009.B).governed"]}
+           CATS:  {"C": ["OS.M009.TC", "joint(M005.C).B"], "N": ["joint(M009.A).governed"], "R": ["joint(M009.B).governed"]}
+  same   Nummi.Industrial.East legs: {"C": ["OD-Nummi-Siding.TC", "joint(M004.B).approach"], "N": ["Nummi.Industry.West.N"], "R": ["joint(Nummi.Industrial.East.R).B"]}
+  same   Nummi.Industry.West legs: {"C": ["joint(M005.B).approach"], "N": ["Nummi.Industrial.East.N"], "R": ["joint(Nummi.Industry.West.R).B"]}
+Switches: what is stated about them
+  DIFF   M004 given
+           KiCad: {"Appliance": "switch", "CP Name": "Nummi", "Indication": "OS.M004K", "Style": "dual", "TC": "OS.M004"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.M004"}
+  DIFF   M005 given
+           KiCad: {"Appliance": "switch", "CP Name": "Nummi", "Indication": "OS.M005K", "Style": "dual", "TC": "OS.M005"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.M005"}
+  DIFF   M009 given
+           KiCad: {"Appliance": "switch", "CP Name": "Nummi", "Indication": "OS.M009K", "Style": "dual", "TC": "OS.M009"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.M009"}
+  DIFF   Nummi.Industrial.East given
+           KiCad: {"Appliance": "switch", "CP Name": "Nummi", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+  DIFF   Nummi.Industry.West given
+           KiCad: {"Appliance": "switch", "CP Name": "Nummi", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+Masts: Kind, Style, signal, heads
+  DIFF   M004.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "M004"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "M004"}
+  DIFF   M004.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "E", "heads": "A,B", "signal": "M004"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "M004"}
+  DIFF   M004.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "M004"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "M004"}
+  DIFF   M005.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "M005"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "M005"}
+  DIFF   M005.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "M005"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "M005"}
+  DIFF   M005.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "M005"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "M005"}
+  DIFF   M009.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "M009"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "M009"}
+  DIFF   M009.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "E", "heads": "A,B", "signal": "M009"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "M009"}
+  DIFF   M009.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "M009"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "M009"}
+Masts: facing
+  same   M004.A facing: {"facing": "LEFT"}
+  same   M004.AB facing: {"facing": "RIGHT"}
+  same   M004.B facing: {"facing": "LEFT"}
+  same   M005.A facing: {"facing": "RIGHT"}
+  same   M005.AB facing: {"facing": "LEFT"}
+  same   M005.B facing: {"facing": "RIGHT"}
+  same   M009.A facing: {"facing": "LEFT"}
+  same   M009.AB facing: {"facing": "RIGHT"}
+  same   M009.B facing: {"facing": "LEFT"}
+Signal joints: governed side, approach side, mast
+  same   joint(M004.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Nummi.Main.TC", "joint(M005.A).approach"], "governed": ["M004.N"], "mast": "M004.A"}]
+  DIFF   joint(M004.AB)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Irvington.TC", "c0562e23-b1d0-5e6c-b5cb-224f86066711.approach"], "governed": ["M004.C"], "mast": "M004.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Irvington.TC", "joint(F030.AB).approach"], "governed": ["M004.C", "OS.M004.TC"], "mast": "M004.AB"}]
+  same   joint(M004.B): [{"Kind": "IRJ_SIGNAL", "approach": ["Nummi.Industrial.East.C", "OD-Nummi-Siding.TC"], "governed": ["M004.R"], "mast": "M004.B"}]
+  same   joint(M005.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Nummi.Main.TC", "joint(M004.A).approach"], "governed": ["M005.N"], "mast": "M005.A"}]
+  same   joint(M005.AB): []
+  DIFF   joint(M005.B)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["Nummi.Industry.West.C"], "governed": ["M005.R"], "mast": "M005.B"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["Nummi.Industry.West.C"], "governed": ["M005.R", "OS.M005.TC"], "mast": "M005.B"}]
+  DIFF   joint(M009.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Warm Springs.TC", "fdf088bb-2a37-5571-92bb-ed33fd21ccbf.approach"], "governed": ["M009.N"], "mast": "M009.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Warm Springs.TC", "joint(M010.AB).approach"], "governed": ["M009.N"], "mast": "M009.A"}]
+  same   joint(M009.AB): []
+  DIFF   joint(M009.B)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["280282af-9760-54f5-8f07-08659fe04116.approach", "OD.Yard.Lead.TC"], "governed": ["M009.R"], "mast": "M009.B"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Yard.Lead.TC", "joint(M010.D).approach"], "governed": ["M009.R"], "mast": "M009.B"}]
+Plain joints and ends on the spurs
+Track circuits: what each marker stands on
+  same   OD-Nummi-Siding: {"TC": ["Nummi.Industrial.East.C", "joint(M004.B).approach"]}
+  same   OD.Nummi.Main: {"TC": ["joint(M004.A).approach", "joint(M005.A).approach"]}
+  DIFF   OD.Warm Springs
+           KiCad: {"TC": ["fdf088bb-2a37-5571-92bb-ed33fd21ccbf.approach", "joint(M009.A).approach"]}
+           CATS:  {"TC": ["joint(M009.A).approach", "joint(M010.AB).approach"]}
+  DIFF   OD.Yard.Lead
+           KiCad: {"TC": ["280282af-9760-54f5-8f07-08659fe04116.approach", "joint(M009.B).approach"]}
+           CATS:  {"TC": ["joint(M009.B).approach", "joint(M010.D).approach"]}
+  DIFF   OS.M004
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["M004.C", "joint(M004.AB).governed"]}
+  DIFF   OS.M005
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["M005.R", "joint(M005.B).governed"]}
+  DIFF   OS.M009
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["M009.C", "joint(M005.C).B"]}
+Track circuits: what is stated about them
+  DIFF   OD-Nummi-Siding given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD-Nummi-SidingK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Nummi.Main given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Nummi.MainK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Warm Springs given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Warm SpringsK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Yard.Lead given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Yard.LeadK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.M004 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.M005 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.M009 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+Ends of the three tracks that leave the sheet
+Regime signs, houses, office
+  DIFF   GCOR_RULE_10 signs on these nets
+           KiCad: 0
+           CATS:  7
+  DIFF   houses
+           KiCad: ["Nummi"]
+           CATS:  []
+  DIFF   interlocking
+           KiCad: "Nummi"
+           CATS:  "UP-Oakland-Sub"
+
+18 of 54 comparisons agree.

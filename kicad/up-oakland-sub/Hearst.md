@@ -42,7 +42,7 @@ uv run python kicad/up-oakland-sub/compare.py OUT.json CATS.json --interlocking 
   formed from them: `F039EA,B`, `F039WA`, `F039WB`, `F038EA`, `F038EB`, `F038WA,B`.
 - Three track circuit markers: `OD.Hearst Main`, `OD.Hearst Siding`, `OD.Niles`.
 - Two exits, each a hierarchical label: `WMT` toward the Radum wye, wired on the root sheet to the wye's `EMT2`,
-  and `EMT` toward Niles, which ends on the root sheet in a `NextCP Not Modeled`.
+  and `EMT` toward Niles, wired on the root sheet to the Niles sheet's `WMT1`.
 - One `Interlocking` and one `House`, both `Hearst`. The name is the page's title in the research notes, not
   the owner's or Seth's ruling.
 
@@ -54,10 +54,10 @@ No signal of Hearst reaches it inside the window, and it runs up the page, which
 - KiCad ERC: no violation. The importer: no error. Codeline's derivation: no error, no warning.
 - All six masts have the facing the CATS import gives them, and all six joints the same governed and approach
   sides.
-- `Hearst.comparison.txt`: 13 of 35 rows agree, and the 22 that differ are the conventions already listed for the
+- `Hearst.comparison.txt`: 15 of 35 rows agree, and the 20 that differ are the conventions already listed for the
   wye, none a fault of the track: the OS circuit as a `TC` field and not a marker (6); `Style` where the CATS
   import says `Authorization` and `Operation`, with `CP Name` and `Indication` (2 switches, 3 markers); the
-  masts' `direction`, which the CATS import does not state (6); track that stops toward Niles (2);
+  masts' `direction`, which the CATS import does not state (6); 
   one sign, one house and the interlocking's name (3).
 
 ## What the generator does, and does not

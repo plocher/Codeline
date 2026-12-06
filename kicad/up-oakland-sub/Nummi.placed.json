@@ -1,0 +1,77 @@
+{
+ "name": "Nummi",
+ "window": [
+  0,
+  13,
+  22,
+  18
+ ],
+ "exits": [
+  {
+   "name": "WMT",
+   "inside": [
+    1,
+    17,
+    "LEFT"
+   ],
+   "outside": [
+    49,
+    8,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "EMT1",
+   "inside": [
+    22,
+    16,
+    "RIGHT"
+   ],
+   "outside": [
+    23,
+    16,
+    "LEFT"
+   ]
+  },
+  {
+   "name": "EMT2",
+   "inside": [
+    22,
+    17,
+    "RIGHT"
+   ],
+   "outside": [
+    23,
+    17,
+    "LEFT"
+   ]
+  }
+ ],
+ "switches": [
+  "M004",
+  "M005",
+  "M009",
+  "Nummi.Industrial.East",
+  "Nummi.Industry.West"
+ ],
+ "masts": [
+  "M004.A",
+  "M004.AB",
+  "M004.B",
+  "M005.A",
+  "M005.AB",
+  "M005.B",
+  "M009.A",
+  "M009.AB",
+  "M009.B"
+ ],
+ "circuits": [
+  "OD-Nummi-Siding",
+  "OD.Nummi.Main",
+  "OD.Warm Springs",
+  "OD.Yard.Lead",
+  "OS.M004",
+  "OS.M005",
+  "OS.M009"
+ ]
+}

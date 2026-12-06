@@ -103,10 +103,14 @@ def main():
     ap.add_argument("cats")
     ap.add_argument("--switches", help="comma list; the first three of the wye have masts, here every one named has")
     ap.add_argument("--circuits", help="comma list")
+    ap.add_argument("--placed", help="a JSON file of switches, masts and circuits, as kicad/draw_cats_segment.py --placed writes")
     ap.add_argument("--interlocking", help="the KiCad file's interlocking to compare, when it holds more than one")
     a = ap.parse_args()
-    wye = not (a.switches or a.circuits)
-    if not wye:
+    wye = not (a.switches or a.circuits or a.placed)
+    if a.placed:
+        placed = json.load(open(a.placed, encoding="utf-8"))
+        SWITCHES, MASTS, CIRCUITS = placed["switches"], placed["masts"], placed["circuits"]
+    elif not wye:
         SWITCHES = [s for s in (a.switches or "").split(",") if s]
         MASTS = [f"{s}.{h}" for s in SWITCHES for h in ("AB", "A", "B")]
         CIRCUITS = [s for s in (a.circuits or "").split(",") if s]

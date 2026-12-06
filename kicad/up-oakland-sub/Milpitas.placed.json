@@ -1,0 +1,76 @@
+{
+ "name": "Milpitas",
+ "window": [
+  23,
+  13,
+  39,
+  18
+ ],
+ "exits": [
+  {
+   "name": "WMT1",
+   "inside": [
+    23,
+    16,
+    "LEFT"
+   ],
+   "outside": [
+    22,
+    16,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "WMT2",
+   "inside": [
+    23,
+    17,
+    "LEFT"
+   ],
+   "outside": [
+    22,
+    17,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "EMT",
+   "inside": [
+    39,
+    17,
+    "RIGHT"
+   ],
+   "outside": [
+    40,
+    17,
+    "LEFT"
+   ]
+  }
+ ],
+ "switches": [
+  "JPB.Track",
+  "M010",
+  "M010A",
+  "M012",
+  "West Milpitas Yard",
+  "Yard.Throat"
+ ],
+ "masts": [
+  "M010.A",
+  "M010.AB",
+  "M010.BC",
+  "M010.D",
+  "M012.A",
+  "M012.AB",
+  "M012.B"
+ ],
+ "circuits": [
+  "OD.Milpitas.A-D",
+  "OD.Milpitas.Main",
+  "OD.North.San.Jose",
+  "OS.M010.A",
+  "OS.M010.B",
+  "OS.M012",
+  "OS.Yard.Lead"
+ ]
+}
