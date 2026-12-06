@@ -85,7 +85,9 @@ Plant rules (what this tool derives, and how):
   governed port, switch by switch (C -> N/R, N/R -> C), across plain insulated joints, until it
   leaves through another signal joint (a walk that ends anywhere else gives no route). Then:
     * a route whose exit circuit carries a GCOR rule 9.14 policy for the other direction is
-      dropped (no signal leads against the current of traffic);
+      dropped (no signal leads against the current of traffic). The sign's Direction is a
+      direction on the drawing, so it is compared with the way the route leaves on the drawn
+      track beyond its exit joint (left or up the sheet is LEFT), never with a mast's facing;
     * levers: the mast's own lever in the mast's facing direction, then the lever of every other
       controlled mast whose signal joint governs a circuit the route crosses (there is no home
       signal between them, Walkthrough section 1). That lever's direction is its own: a
@@ -605,13 +607,45 @@ class Station:
             other = "B" if side == "A" else "A"
         return circuits.get(other)
 
-    def against_traffic(self, circuit: str | None, facing: str) -> bool:
-        for p in self.policies:
-            if p.get("given", {}).get("Kind") == "GCOR_RULE_9_14" and \
-                    p.get("derived", {}).get("circuits", {}).get("track") == circuit:
-                if p["given"].get("Direction") not in (None, facing):
-                    return True
-        return False
+    def leaves(self, joint: dict, side: str) -> str | None:
+        """Which way on the drawing a route leaves through a joint it arrived at on `side`:
+        LEFT or RIGHT, read from the drawn run of track beyond the joint. Along the sheet, left
+        is LEFT; up the sheet, up is LEFT (north goes with west, south with east; the sheet is
+        drawn north up, y growing downward). None where no run is drawn there, or the runs
+        there disagree."""
+        if joint.get("given", {}).get("Kind") == "IRJ_SIGNAL":
+            other = "approach" if side == "governed" else "governed"
+        else:
+            other = "B" if side == "A" else "A"
+        ref, ways = f"{joint.get('id')}.{other}", set()
+        for run in self.ix.get("geometry", {}).get("track", []):
+            ends = run.get("relations", {})
+            if ref not in (ends.get("from"), ends.get("to")):
+                continue
+            pts = [tuple(float(v) for v in xy.split(",")) for xy in run.get("points", "").split()]
+            if len(pts) < 2:
+                continue
+            if ends.get("to") == ref:
+                pts.reverse()
+            dx, dy = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
+            ways.add(("LEFT" if dx < 0 else "RIGHT") if abs(dx) >= abs(dy) else ("LEFT" if dy < 0 else "RIGHT"))
+        return ways.pop() if len(ways) == 1 else None
+
+    def against_traffic(self, desc: str, circuit: str | None, joint: dict, side: str) -> bool:
+        """A route leaves into a circuit whose GCOR rule 9.14 sign states the other direction. The
+        sign's Direction is a direction on the drawing, so it is compared with the way the
+        route leaves on the drawing, never with a mast's facing, which is a label of its signal."""
+        currents = {p["given"].get("Direction") for p in self.policies
+                    if p.get("given", {}).get("Kind") == "GCOR_RULE_9_14"
+                    and p.get("derived", {}).get("circuits", {}).get("track") == circuit} - {None}
+        if not currents:
+            return False
+        way = self.leaves(joint, side)
+        if way is None:
+            self.problems.append(f"route {desc}: it exits into {circuit}, which has a current of traffic (GCOR rule "
+                                 f"9.14), and the drawing does not say which way the route leaves there")
+            return False
+        return way not in currents
 
     def governing_masts(self, circuit: str, masts: dict[str, dict]) -> list[str]:
         out = []
@@ -683,7 +717,7 @@ class Station:
                 if exit_joint is None:
                     self.dropped.append(f"{desc} because the track ends without a signal joint")
                     continue
-                if self.against_traffic(exit_c, facing):
+                if self.against_traffic(desc, exit_c, exit_joint, side):
                     self.dropped.append(f"{desc} because it exits into {exit_c}, GCOR rule 9.14 for the "
                                         f"other direction")
                     continue
