@@ -3,6 +3,10 @@
 reads it from the CATS files, row by row.
 
     uv run python kicad/radum-wye/compare.py KICAD.layout.json CATS.layout.json
+    uv run python kicad/radum-wye/compare.py KICAD.layout.json CATS.layout.json --switches F039,F038 --circuits "OS.F039,OD.Hearst Main"
+
+With no option it compares the Radum wye. For another segment, name its switches and its track circuits; its masts
+are those of the switches' signals, heads AB, A and B.
 
 Both files are Layout Data Model Files (given and relations; derived is not read). Row ids differ by source (a KiCad
 UUID, a CATS grid cell), so every reference is first rewritten to a name both sides share:
@@ -18,9 +22,9 @@ with heads A and B, whatever each side calls it (F043.AB in the CATS import, F04
 KICAD-wye-worksheet.md, section 4) is printed once when the two sides agree and twice, marked, when they do not.
 Exit status is 0 always: this is a report, and README.md explains each difference.
 """
+import argparse
 import json
 import re
-import sys
 
 SWITCHES = ["F044", "NI020", "F043", "Radum.Sand", "Radum.Lead"]
 MASTS = [f"{s}.{h}" for s in SWITCHES[:3] for h in ("AB", "A", "B")]
@@ -88,7 +92,19 @@ def show(title, kicad, cats):
 
 
 def main():
-    k, c = Side(sys.argv[1]), Side(sys.argv[2])
+    global SWITCHES, MASTS, CIRCUITS
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("kicad")
+    ap.add_argument("cats")
+    ap.add_argument("--switches", help="comma list; the first three of the wye have masts, here every one named has")
+    ap.add_argument("--circuits", help="comma list")
+    a = ap.parse_args()
+    wye = not (a.switches or a.circuits)
+    if not wye:
+        SWITCHES = [s for s in (a.switches or "").split(",") if s]
+        MASTS = [f"{s}.{h}" for s in SWITCHES for h in ("AB", "A", "B")]
+        CIRCUITS = [s for s in (a.circuits or "").split(",") if s]
+    k, c = Side(a.kicad), Side(a.cats)
     same = total = 0
 
     def both(title, get):
@@ -121,7 +137,7 @@ def main():
             return [{"Kind": r["given"].get("Kind"), **side.relations(r["relations"])} for r in rows]
         both(f"joint({m})", joint)
     print("Plain joints and ends on the spurs")
-    for s in ("Radum.Sand", "Radum.Lead"):
+    for s in ("Radum.Sand", "Radum.Lead") if wye else ():
         def spur(side):
             out = []
             for r in side.track["joints"]:
@@ -140,7 +156,7 @@ def main():
     for t in CIRCUITS:
         both(f"{t} given", lambda side: appliance(side, t, "given"))
     print("Ends of the three tracks that leave the sheet")
-    for t, at in (("Stockton", "OD.Stockton.TC"), ("North Back", "OD.North Back.TC"), ("Hearst", "Radum.Lead.C")):
+    for t, at in (("Stockton", "OD.Stockton.TC"), ("North Back", "OD.North Back.TC"), ("Hearst", "Radum.Lead.C")) if wye else ():
         def end(side):
             return sorted(r["given"].get("Kind") for r in side.track.get("ends", [])
                           if any(side.bare(x) == at for v in r["relations"].values() for x in v))

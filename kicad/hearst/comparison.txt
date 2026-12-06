@@ -1,0 +1,93 @@
+Switches: the three legs
+  same   F039 legs: {"C": ["joint(F039.AB).governed"], "N": ["joint(F039.A).governed"], "R": ["joint(F039.B).governed"]}
+  DIFF   F038 legs
+           KiCad: {"C": ["joint(F038.AB).governed"], "N": ["joint(F038.A).governed"], "R": ["joint(F038.B).governed"]}
+           CATS:  {"C": ["joint(F038.AB).governed"], "N": ["OS.F038.TC", "joint(F038.A).governed"], "R": ["joint(F038.B).governed"]}
+Switches: what is stated about them
+  DIFF   F039 given
+           KiCad: {"Appliance": "switch", "CP Name": "Hearst", "Indication": "OS.F039K", "Style": "dual", "TC": "OS.F039"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F039"}
+  DIFF   F038 given
+           KiCad: {"Appliance": "switch", "CP Name": "Hearst", "Indication": "OS.F038K", "Style": "dual", "TC": "OS.F038"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F038"}
+Masts: Kind, Style, signal, heads
+  DIFF   F039.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "E", "heads": "A,B", "signal": "F039"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F039"}
+  DIFF   F039.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "F039"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F039"}
+  DIFF   F039.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "F039"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F039"}
+  DIFF   F038.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "F038"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F038"}
+  DIFF   F038.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "F038"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F038"}
+  DIFF   F038.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "F038"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F038"}
+Masts: facing
+  same   F039.AB facing: {"facing": "RIGHT"}
+  same   F039.A facing: {"facing": "LEFT"}
+  same   F039.B facing: {"facing": "LEFT"}
+  same   F038.AB facing: {"facing": "LEFT"}
+  same   F038.A facing: {"facing": "RIGHT"}
+  same   F038.B facing: {"facing": "RIGHT"}
+Signal joints: governed side, approach side, mast
+  DIFF   joint(F039.AB)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["joint(8bf69bce-078d-54a2-8fa4-2252beeedbf8).B"], "governed": [], "mast": "F039.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["Radum.Lead.C"], "governed": [], "mast": "F039.AB"}]
+  same   joint(F039.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F038.A).approach"], "governed": [], "mast": "F039.A"}]
+  same   joint(F039.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Siding.TC", "joint(F038.B).approach"], "governed": [], "mast": "F039.B"}]
+  DIFF   joint(F038.AB)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC", "joint(61b8d423-d3c1-57a4-a392-b291a61a6f6e).A"], "governed": ["F038.C"], "mast": "F038.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.TC"], "governed": ["F038.C"], "mast": "F038.AB"}]
+  DIFF   joint(F038.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F039.A).approach"], "governed": ["F038.N"], "mast": "F038.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Main.TC", "joint(F039.A).approach"], "governed": ["F038.N", "OS.F038.TC"], "mast": "F038.A"}]
+  same   joint(F038.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Hearst Siding.TC", "joint(F039.B).approach"], "governed": ["F038.R"], "mast": "F038.B"}]
+Plain joints and ends on the spurs
+Track circuits: what each marker stands on
+  DIFF   OS.F039
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["joint(F039.AB).governed"]}
+  DIFF   OS.F038
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["F038.N", "joint(F038.A).governed"]}
+  same   OD.Hearst Main: {"TC": ["joint(F038.A).approach", "joint(F039.A).approach"]}
+  same   OD.Hearst Siding: {"TC": ["joint(F038.B).approach", "joint(F039.B).approach"]}
+  DIFF   OD.Niles
+           KiCad: {"TC": ["joint(61b8d423-d3c1-57a4-a392-b291a61a6f6e).A", "joint(F038.AB).approach"]}
+           CATS:  {"TC": ["joint(F038.AB).approach"]}
+Track circuits: what is stated about them
+  DIFF   OS.F039 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.F038 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Hearst Main given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Hearst MainK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Hearst Siding given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.Hearst SidingK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Niles given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.NilesK"}
+           CATS:  {"Appliance": "track_circuit"}
+Ends of the three tracks that leave the sheet
+Regime signs, houses, office
+  DIFF   GCOR_RULE_10 signs on these nets
+           KiCad: 1
+           CATS:  5
+  DIFF   houses
+           KiCad: ["Hearst"]
+           CATS:  []
+  DIFF   interlocking
+           KiCad: "Hearst"
+           CATS:  "UP-Oakland-Sub"
+
+12 of 35 comparisons agree.

@@ -16,13 +16,13 @@ symbols, one house. This file describes the hand drawing and says what the first
 | `radum-wye.kicad_pro`, `radum-wye.kicad_sch` | The project and its one sheet, drawn by hand. Opens in KiCad 10; `kicad-cli sch erc` reports no violation. |
 | `Radum-Trackplan.kicad_sym`, `sym-lib-table` | The project's own symbol library and the table that names it. Only the two mast symbols are still used from it. |
 | `radum-wye.pdf` | The sheet as KiCad plots it, for a reader without KiCad. |
-| `compare.py`, `comparison.txt` | The row-by-row comparison with the CATS import, and its output. |
+| `compare.py`, `comparison.txt` | The row-by-row comparison with the CATS import, and its output. The script also compares another segment when given its switches and circuits. |
 | `edits/2026-12-05-draw-wye.py` | Retired. The script that made the first drawing; it refuses to run without `--overwrite-the-hand-drawing`. |
 
 Every symbol on the sheet except the masts now comes from the owner's `Railroad-Trackplan` library, among them
 the new `Switch_Lock_NO_TC` and the `IRJ-Signal` that shows the direction of traffic. KiCad embeds every symbol
 in the sheet, so the sheet opens anywhere. The nine masts keep the project's two mast symbols, for the fields
-described under the findings. The rest of the project's library, `Switch_Dual_Wye` included, is unused.
+described under the findings; the owner has removed everything else from the project's library.
 
 Where the project lives, `kicad/radum-wye/` in Codeline, is a default the owner has not confirmed.
 
@@ -198,7 +198,11 @@ every connection (each wire drawn from pin to pin through KiCad's placement tran
 switch, a mast's turn. Not mechanical: every position, the labels (four rounds of plotting and looking), and
 the decisions the CATS files do not hold: the houses, where the sheet stops, where a regime sign stands.
 
-The owner's redrawing is the stronger evidence. The script's sheet imported correctly and he still redrew it:
-other symbols, one house, the wye laid out along the page, the exits remade. A generator would produce sheets
-that import and that a person then redraws. Since the CATS importer already writes the same model directly,
-such a tool buys a drawing, not data.
+The owner, who redrew it, judges it differently from the drawing session's first reading (2026-12-05): the
+original trackwork was almost completely right. All he did was refactor the three wye switches onto ordinary
+symbols, flip the left and right of `Radum.Sand` and `Radum.Lead`, and work through a few defects
+interactively. So a generator's sheet is a sound start that a person adjusts, not one a person redraws. The
+CATS importer already writes the same model directly, so such a tool buys a drawing and the review that a
+drawing allows, not data.
+
+The second segment, Hearst, is drawn by a generator with his corrections built in: `kicad/hearst/README.md`.
