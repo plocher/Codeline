@@ -58,8 +58,8 @@ Earlier code is misaligned with this design at two seams, and nowhere else of co
 
 On a US&S machine, each panel column was one code-line transaction, and the slots available (switch, signal, maintainer call, one extra) fixed its content. A digital code line removes the slot limit but keeps the connection:
 
-- **Controls reflect levers. Indications reflect lamps** — on the panel and on the model board.
-- A station's code chart is therefore *derived* from the office description in the project file, not written beside it.
+- **Controls are what the dispatcher controls in the field; a lever reflects one. Indications are those, plus the lamps** on the model board.
+- A station's code chart is therefore *derived* from the project file, not written beside it.
 - The content is a list of functions (an appliance and a word, such as switch `829` / normal). Tokens such as `829NWS` are how one encoding spells them. The 16-step US&S 506 limit belongs to one encoding, not to the contract.
 - Indications are a superset of what the levers imply: the model board shows track occupancy and other lamps that have no lever.
 

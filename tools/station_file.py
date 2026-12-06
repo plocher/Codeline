@@ -146,6 +146,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codeline_chart  # noqa: E402  (the one chart deriver)
+from tools.railroad import office  # noqa: E402  (codeline_chart puts the repository root on sys.path)
 
 WRITER = "station_file/1"
 
@@ -316,6 +317,7 @@ def _local(ix_name: str, qualified: str | None) -> str | None:
 
 class Station:
     def __init__(self, model: dict, chart: dict):
+        self.model = model
         self.processors = model.get("layout", {}).get("processors", {})
         self.chart = chart
         self.ix_name = chart["interlocking"]
@@ -828,6 +830,15 @@ class Station:
         for n, m in all_masts.items():
             if n not in masts:
                 self.problems.append(f"mast {n}: its signal {m['given'].get('signal')} has no lever in the chart")
+        # The chart's controls come from the field (Codeline issue 14). On a lever machine the
+        # dispatcher has only what a lever or a selector gives, so a control that no office
+        # device reflects cannot be worked yet: what works it is not drawn.
+        if office.lever_machine_works(self.model, self.ix_name):
+            unworked = sorted({(f["class"], f["appliance"]) for f in controls
+                               if not any(s.startswith("officeUnits/") for s in f["sources"])})
+            for cls, name in unworked:
+                self.problems.append(f"{cls} {name}: the dispatcher controls it, and the lever machine that works "
+                                     f"{self.ix_name} has no lever or selector for it")
         circuits = self.circuit_names()
         routes = self.routes(masts, circuits)
 

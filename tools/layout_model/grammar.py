@@ -33,6 +33,9 @@ OPERATIONS = ("power", "spring", "automatic", "variable", "manual")
 STYLE_KINDS = {"powered": ("controlled", "power"), "dual": ("dual", "power"), "local": ("uncontrolled", "power"),
                "lock": ("locked", "power"), "manual": ("uncontrolled", "manual"),
                "manual_sensed": ("uncontrolled", "manual"), "spring": ("uncontrolled", "manual")}
+# Two switch words that together state one kind (Codeline issue 17): Corporal's 829 is drawn ``powered, spring``, a
+# spring switch the dispatcher controls. Read as that kind, and named by the word ``powered``.
+STYLE_PAIRS = {frozenset({"powered", "spring"}): ("controlled", "spring")}
 DERAIL = "derail"
 LADDER = "LADDER"                                  # a ladder marker's Kind, a POLICY on its start leg (issue #145)
 SELECTOR = "selector"                              # the device that serves a ladder by its Name, a knob's ordered choices (issue #145)
@@ -114,7 +117,7 @@ def own_kind(given: dict[str, str]) -> tuple[str, str] | None:
     if states_kind(given):
         return stated_kind(given)
     words = REGIMES & set(styles(given))
-    return STYLE_KINDS[next(iter(words))] if len(words) == 1 else None
+    return STYLE_KINDS[next(iter(words))] if len(words) == 1 else STYLE_PAIRS.get(frozenset(words))
 
 
 def word_of(kind: tuple[str, str] | None) -> str | None:
@@ -133,7 +136,7 @@ def regime_word(given: dict[str, str]) -> str | None:
     if states_kind(given):
         return word_of(stated_kind(given))
     words = REGIMES & set(styles(given))
-    return next(iter(words)) if len(words) == 1 else None
+    return next(iter(words)) if len(words) == 1 else word_of(STYLE_PAIRS.get(frozenset(words)))
 
 
 def derail_switch(name: str, switches: Iterable[str]) -> str | None:

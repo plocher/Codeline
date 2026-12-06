@@ -173,7 +173,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
-from tools.railroad import codeline, ladders
+from tools.railroad import codeline, ladders, office
 
 from . import expression, reference
 from . import reference_data as refdata
@@ -1384,14 +1384,11 @@ class _Derivation:
     def _offices(self, name: str) -> list[dict[str, Any]]:
         """The office units interlocking ``name`` is worked from: those a column of which names it, or, when no column
         of any office unit names it, every office unit of the file."""
-        units = self.m.get("officeUnits", {})
-        mine = [ou for ou in units.values()
-                if any(c.get("derived", {}).get("interlocking") == name for c in ou.get("columns", {}).values())]
-        return mine or list(units.values())
+        return office.offices(self.m, name)
 
     def _lever_machine_works(self, name: str) -> bool:
         """Interlocking ``name`` is worked from a lever machine (``grammar.lever_machine``), stated or drawn."""
-        return any(lever_machine(ou) for ou in self._offices(name))
+        return office.lever_machine_works(self.m, name)
 
     def _screen_office_works(self, name: str) -> bool:
         """Interlocking ``name`` is worked from an office that is stated and is no lever machine (a screen, such as

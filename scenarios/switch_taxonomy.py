@@ -73,8 +73,8 @@ check(says(build({"Authorization": "powered", "Operation": "power"})[1], "must b
       "a word that is not in the taxonomy is a problem")
 check(says(build({"Authorization": "controlled", "Operation": "manual"})[1], "it is controlled and manual"),
       "controlled with manual is refused: no motor could answer the dispatcher")
-check(says(build({"Authorization": "uncontrolled", "Operation": "power"})[1], "it is uncontrolled, and the chart has switch controls"),
-      "a stated authorization is still checked against the chart's switch controls")
+check(says(build({"Authorization": "uncontrolled", "Operation": "power"})[1], "lever Corporal:829 (Style 'switch') serves nothing the dispatcher controls"),
+      "829 stated uncontrolled has no switch controls in the chart, and its drawn desk lever is then a problem")
 check(says(build({})[1], "Style '' says neither who may ask"),
       "a switch that states neither property nor a Style is a problem")
 

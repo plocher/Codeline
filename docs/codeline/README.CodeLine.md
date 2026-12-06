@@ -17,9 +17,9 @@ It defines only the **logical contract**: functions, charts, transactions, and t
 
 On a US&S machine each panel column was one code-line transaction, and the slots in the column (switch, signal, maintainer call, one extra) fixed what it carried. A digital code line removes the slot limit and keeps the connection:
 
-- **Controls reflect levers.** Every position of a switch or signal lever is a control function. A two-position lever with one function (a lock lever, a maintainer call) asserts it in one position and drops it in the other: the lock lever's locked position is `RELEASE` dropped.
+- **Controls are what the dispatcher controls.** They come from the field: each switch the dispatcher throws or releases, each signal, each maintainer call. A lever machine reflects them as levers, a screen as things to click; both have the same chart. Every position of a switch or signal lever is a control function. A two-position lever with one function (a lock lever, a maintainer call) asserts it in one position and drops it in the other: the lock lever's locked position is `RELEASE` dropped.
 - **Indications reflect lamps** — on the panel and on the model board. Indications are therefore a superset of what the levers imply: the model board shows track occupancy and other lamps that have no lever.
-- **A station's chart is derived** from the office description in the project file. Nobody writes it by hand, and neither end builds its own: the office, the field, and every test tool read the same derived chart.
+- **A station's chart is derived** from the project file: the controls from the field, the lamps from the office description. Nobody writes it by hand, and neither end builds its own: the office, the field, and every test tool read the same derived chart.
 - **Content is functions, not spellings.** A function is an appliance and a word (switch `829` / `NORMAL`). `829NWS` is how the AAR encoding spells it; a US&S 506 encoding sends the same function as a step. Capacity limits such as the 506's seven function steps belong to an encoding, not to this contract.
 - **The office holds no logic.** It never knows how many masts stand at a control point, how routes are wired, or whether a demand is safe. The field decides; the office learns the result only from indications.
 - **One office per station.** Exactly one office is the source of a station's controls. Any number of listen-only repeaters (a second model board, a logger, a test tool) may read its indications; none of them sends controls. What stands behind the controls is the office's own business: its executive logic may pass panel levers straight through or add to them (an automated dispatcher, route stacking), but the field sees one source.
@@ -190,15 +190,20 @@ Each interlocking names its code line (`interlockings.<ix>.relations.codeline`),
 | AAR tokens | The interlocking | `Corporal` |
 | US&S 506 | One house of the interlocking | `Luchessa:Gilroy` |
 
-### 7.2 Controls: from Levers and Selectors
+### 7.2 Controls: from the Field, and from Selectors
 
-- Each **desk lever** that serves an appliance (`derived.serves`) contributes the control functions of its positions, to the station of its interlocking (on a 506 line, the house its panel column resolves to).
-- A **signal lever** contributes `LEFT`, `RIGHT`, and `STOP` for the signal named by the lever — not per mast.
+The controls are the dispatcher's set (`tools/railroad/office.py`), worked out from the field and not from drawn levers:
+
+- A **switch the dispatcher throws** (controlled or dual) contributes `NORMAL` and `REVERSE`. A gang follower and a dependent derail contribute nothing: they are worked through their leader.
+- A **switch the dispatcher releases** (locked) contributes `RELEASE`.
+- A **signal**, which is the `CONTROLLED` masts that state it, contributes `STOP`, and `LEFT` or `RIGHT` for each way a mast of it faces — per signal, not per mast.
+- A **maintainer call** contributes `CALL`.
+- Where a **desk lever** serves the thing (`derived.serves`), the function goes to the station of that lever (on a 506 line, the house its panel column resolves to) and records its column. With no lever drawn, it goes to the thing's own station. A lever that serves nothing the dispatcher controls is a **problem**.
 - Each **selector** contributes `switch` / `NORMAL` and `REVERSE` for every switch named in any of its choices, to the station of that switch.
 
-### 7.3 Indications: from Panel and Model-Board Lamps
+### 7.3 Indications: from the Field, and from Model-Board Lamps
 
-- A lever's **own lamps** contribute the indication functions of its appliance (switch `NORMAL`/`REVERSE`, signal `LEFT`/`RIGHT`/`TIME`, lock `RELEASED`/`REQUEST`, maintainer `CALL`). A lever with no lamp for a word contributes no indication for it.
+- What the dispatcher controls is also indicated, from the same set: switch `NORMAL`/`REVERSE`, signal `LEFT`/`RIGHT`/`TIME`, lock `RELEASED`/`REQUEST`, maintainer `CALL`.
 - A **model-board lamp** contributes, for each token it consumes, the function of the one appliance that reports that token: a track circuit, a switch's OS circuit (the circuit is the appliance), or a field lamp. The function goes to the **reporter's** station, wherever on the board the lamp sits. A lamp lit by an expression over several tokens contributes each token's function.
 - A token that no appliance reports, or that several report, is a **problem**: the deriver lists it and exits non-zero. It never invents a function.
 

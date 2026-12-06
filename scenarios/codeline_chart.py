@@ -94,8 +94,10 @@ for st in result["stations"]:
     for direction, bucket in (("control", "controls"), ("indication", "indications")):
         for fn in st[bucket]:
             for src in fn["sources"]:
-                stated = devices[src].get("derived", {}).get(bucket)
-                if stated is None:                                  # a selector states no tokens
+                # A function no lever is drawn for names the thing in the field as its source; that
+                # states no tokens, and neither does a selector.
+                stated = devices.get(src, {}).get("derived", {}).get(bucket)
+                if stated is None:
                     continue
                 token = f"{st['interlocking']}:{fn['aar']}"
                 if token in stated:

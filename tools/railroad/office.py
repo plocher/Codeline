@@ -33,7 +33,7 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
-from tools.layout_model.grammar import depends_on, gang_lead, kind, styles
+from tools.layout_model.grammar import depends_on, gang_lead, kind, lever_machine, styles
 
 
 class Function(NamedTuple):
@@ -52,6 +52,21 @@ WORDS = {
     "lock": (("RELEASE",), ("RELEASED", "REQUEST")),
     "maintainer_call": (("CALL",), ("CALL",)),
 }
+
+
+def offices(model: dict[str, Any], interlocking: str) -> list[dict[str, Any]]:
+    """The office units an interlocking is worked from: those a column of which names it, or, when no column of any
+    office unit names it, every office unit of the file."""
+    units = model.get("officeUnits", {})
+    mine = [ou for ou in units.values()
+            if any(c.get("derived", {}).get("interlocking") == interlocking for c in ou.get("columns", {}).values())]
+    return mine or list(units.values())
+
+
+def lever_machine_works(model: dict[str, Any], interlocking: str) -> bool:
+    """The interlocking is worked from a lever machine (``grammar.lever_machine``), stated or drawn. There the
+    dispatcher has only what a lever or a selector gives: a function of the set with none is not workable yet."""
+    return any(lever_machine(ou) for ou in offices(model, interlocking))
 
 
 def _both(cls: str, name: str, controls: tuple[str, ...], indications: tuple[str, ...]) -> set[Function]:

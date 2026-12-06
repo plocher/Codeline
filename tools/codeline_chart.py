@@ -6,19 +6,24 @@ A chart is the ordered list of control functions and indication functions of one
 829 / NORMAL. This tool also spells each function as its AAR token (docs/bindings/CodeLineMQTT.md),
 because that is the encoding in use today; the spelled token is included in the chart's identity.
 
-Where the functions come from (the office description in the project file):
+Where the functions come from:
 
-- Controls reflect levers. A desk lever in officeUnits.<unit>.devices gives the controls of the
-  appliance it serves (derived.serves). A selector gives a NORMAL or REVERSE control for every
-  switch in any of its choices.
-- Indications reflect lamps. A lever's own lamps give the indications of its appliance. A
-  model-board lamp gives the indication its token names, for the appliance that reports it.
+- Controls, and the indications of what is controlled, come from the field: the dispatcher's set
+  (tools/railroad/office.py; Codeline issue 14). A switch the dispatcher throws or releases, a
+  signal (its CONTROLLED masts) and a maintainer call each give their functions, whatever office
+  works them: a lever machine and a screen have the same chart. A desk lever in
+  officeUnits.<unit>.devices that serves the thing (derived.serves) gives the function its station
+  and its column; a lever that serves nothing in the set is a problem. A selector gives a NORMAL
+  or REVERSE control for every switch in any of its choices.
+- The other indications reflect lamps. A model-board lamp gives the indication its token names,
+  for the appliance that reports it. (Which track circuits and field lamps are the dispatcher's
+  is not stated in the file yet, so a screen office has none of these.)
 
-The fixture still states lever and lamp content as FieldUnit tokens (derived.controls,
-derived.indications). This tool decodes each one into a function with one table (SUFFIXES) and
-spells it again with another (spell). No token is copied through.
+The fixture still states lamp content as FieldUnit tokens (derived.indications). This tool reads
+the token to find the reporting appliance and spells the function again (spell). No token is
+copied through.
 
-Standard library only. Usage:
+Usage (through uv; the tools packages need the project's dependencies):
 
     python3 tools/codeline_chart.py [project.json] [--station NAME]
 
@@ -32,6 +37,10 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))     # the repository root, for the tools packages
+
+from tools.railroad import office  # noqa: E402
 
 DERIVER = "codeline_chart/1"
 DEFAULT_PROJECT = Path(__file__).resolve().parent / "spcoast.layout.json"
@@ -180,51 +189,59 @@ class Deriver:
                 return self.stations[(ix_name, hn)]
         return None
 
-    def _timetable(self, ix_name: str, lever: str, masts: list[str], where: str) -> dict[str, str]:
-        """For a signal lever: the timetable direction letter of its LEFT and RIGHT sides. The file's
-        convention is fixed (TIMETABLE): LEFT is timetable west, RIGHT is timetable east. A writer
-        of the file makes that so; no mast's name is read for it. A side has functions only where a
-        mast of the signal faces that way."""
+    def _field_station(self, ix_name: str, fn, where: str) -> dict | None:
+        """The station of a function no lever is drawn for: the interlocking where that is the station;
+        on a line whose station is a house, the house of the thing (for a signal, of its CONTROLLED
+        masts, which must be one house)."""
+        scope = self._scope(ix_name)
+        if scope == "interlocking":
+            return self._station(ix_name, None)
         apps = self.ixs.get(ix_name, {}).get("appliances", {})
-        facing = {apps.get(_split(q)[1], {}).get("relations", {}).get("facing") for q in masts}
-        letters = {}
-        for side, letter in TIMETABLE.items():
-            if side in facing:
-                letters[side] = letter
-            else:
-                self._problem(where, f"signal {ix_name}:{lever}: no mast faces {side}; "
-                                     f"need one to have its {side} functions")
-        return letters
+        if fn.cls == "signal":
+            things = [a for a in apps.values() if a.get("given", {}).get("Appliance") == "mast"
+                      and a["given"].get("Kind") == "CONTROLLED" and a["given"].get("signal") == fn.appliance]
+        else:
+            things = [apps.get(fn.appliance, {})]
+        houses = {a.get("derived", {}).get("controlPoint", "") for a in things}
+        if len(houses) != 1:
+            self._problem(where, f"{fn.cls} {ix_name}:{fn.appliance} is in {len(houses)} houses; need one to know its station")
+            return None
+        return self._reporter_station(ix_name, houses.pop())
 
     def levers(self) -> None:
+        """Controls, and the indications of what is controlled: the dispatcher's set, from the field
+        (tools/railroad/office.py). A desk lever that serves the thing gives the function its
+        station (the lever's column) and its column; with no lever drawn, the station is the
+        thing's own. A lever that serves nothing in the set is a problem."""
+        served: dict[tuple[str, str, str], list[tuple[dict, str]]] = {}
         for unit_name, unit in self.model.get("officeUnits", {}).items():
             for i, dev in enumerate(unit.get("devices", [])):
                 g, d = dev.get("given", {}), dev.get("derived", {})
                 if g.get("Appliance") != "lever" or not d.get("serves"):
                     continue
-                where = f"officeUnits/{unit_name}/devices/{i}"
                 ix_name, name = _split(d["serves"])
-                style = g.get("Style", "")
-                table = SUFFIXES.get(style)
-                if table is None:
-                    self._problem(where, f"lever {d['serves']} has Style {style!r}, which has no code line functions")
-                    continue
-                station = self._lever_station(dev, ix_name)
-                letters = self._timetable(ix_name, name, d.get("masts", []), where) if style == "signal" else {}
-                for direction, key in (("control", "controls"), ("indication", "indications")):
-                    for token in d.get(key, []):
-                        tb, bare = _split(token)
-                        suffix = bare[len(name):] if bare.startswith(name) else None
-                        if tb != ix_name or suffix not in table or table[suffix][0] != direction:
-                            self._problem(where, f"lever {d['serves']}: {direction} {token} decodes to no function of a {style} lever")
-                            continue
-                        word = table[suffix][1]
-                        fn = {"class": style, "appliance": name, "word": word, "column": _column_number(dev), "sources": [where]}
-                        if style == "signal" and word in ("LEFT", "RIGHT"):
-                            if word not in letters:
-                                continue                     # reported by _timetable
-                            fn["timetable"] = letters[word]
-                        self._add(station, direction, fn)
+                served.setdefault((ix_name, g.get("Style", ""), name), []).append((dev, f"officeUnits/{unit_name}/devices/{i}"))
+        used = set()
+        for ix_name in self.ixs:
+            if self._scope(ix_name) is None:
+                continue
+            for f in sorted(office.functions(self.model, ix_name)):
+                key = (ix_name, f.cls, f.appliance)
+                fn = {"class": f.cls, "appliance": f.appliance, "word": f.word}
+                if f.cls == "signal" and f.word in TIMETABLE:
+                    fn["timetable"] = TIMETABLE[f.word]
+                if key in served:
+                    used.add(key)
+                    for dev, where in served[key]:
+                        self._add(self._lever_station(dev, ix_name), f.direction,
+                                  {**fn, "column": _column_number(dev), "sources": [where]})
+                else:
+                    where = f"interlockings/{ix_name}/appliances/{f.appliance}" if f.cls != "signal" \
+                        else f"interlockings/{ix_name}/signals/{f.appliance}"
+                    self._add(self._field_station(ix_name, f, where), f.direction, {**fn, "column": None, "sources": [where]})
+        for key in sorted(set(served) - used):
+            for _, where in served[key]:
+                self._problem(where, f"lever {key[0]}:{key[2]} (Style {key[1]!r}) serves nothing the dispatcher controls there")
 
     def selectors(self) -> None:
         for unit_name, unit in self.model.get("officeUnits", {}).items():

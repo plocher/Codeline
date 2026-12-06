@@ -68,3 +68,12 @@ Feature: The dispatcher's set comes from the field
       | 4EA  | mast      | single | ABSOLUTE   |     | 4      | A     | RIGHT            |
     When the layout is derived
     Then the dispatcher's set of "X" is empty
+
+  Scenario: a spring switch the dispatcher controls, drawn with the two words powered and spring
+    Given interlocking "X" has these appliances:
+      | Name | Appliance | Style           | TC  |
+      | 5    | switch    | powered, spring | 5T1 |
+    When the layout is derived
+    Then the dispatcher's set of "X" is
+      | Class  | Name | Controls        | Indications     |
+      | switch | 5    | NORMAL, REVERSE | NORMAL, REVERSE |
