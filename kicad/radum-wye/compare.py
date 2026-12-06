@@ -12,7 +12,9 @@ UUID, a CATS grid cell), so every reference is first rewritten to a name both si
     end(...)                    an end of track, by what it stands on
     sign                        a regime sign (which one does not matter: see README.md)
 
-and the interlocking's name is dropped. Then each item of the worksheet (docs/research/seth-cats-41/
+and the interlocking's name is dropped. A mast is known by its signal and its head letters, never by its name
+(the owner, 2026-12-05: nothing depends on a mast symbol's Value): `F043.AB` below means the mast of signal F043
+with heads A and B, whatever each side calls it (F043.AB in the CATS import, F043WAB on the sheet). Then each item of the worksheet (docs/research/seth-cats-41/
 KICAD-wye-worksheet.md, section 4) is printed once when the two sides agree and twice, marked, when they do not.
 Exit status is 0 always: this is a report, and README.md explains each difference.
 """
@@ -33,6 +35,12 @@ class Side:
         (self.name, self.ix), = model["interlockings"].items()
         self.appliances = self.ix["appliances"]
         self.track = self.ix["track"]
+        self.alias, self.actual = {}, {}                                 # a mast's own name <-> signal.heads
+        for name, a in self.appliances.items():
+            g = a.get("given", {})
+            if g.get("Appliance") == "mast" and g.get("signal") and g.get("heads"):
+                known = f"{g['signal']}.{g['heads'].replace(',', '')}"
+                self.alias[name], self.actual[known] = known, name
         self.label = {}
         for row in self.track.get("joints", []):
             rel = row["relations"]
@@ -48,7 +56,8 @@ class Side:
             self.label[row["id"]] = "end"
 
     def bare(self, ref):
-        return ref.split(":", 1)[1] if ref.startswith(self.name + ":") else ref
+        ref = ref.split(":", 1)[1] if ref.startswith(self.name + ":") else ref
+        return self.alias.get(ref, ref)
 
     def is_port(self, ref):
         return self.bare(ref).rsplit(".", 1)[0] in self.appliances and ref.rsplit(".", 1)[-1] in ("C", "N", "R")
@@ -88,7 +97,7 @@ def main():
         same += show(title, get(k), get(c))
 
     def appliance(side, name, part):
-        a = side.appliances.get(name)
+        a = side.appliances.get(side.actual.get(name, name))
         if a is None:
             return "no such appliance"
         return a.get("given", {}) if part == "given" else side.relations(a.get("relations", {}))
