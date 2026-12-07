@@ -33,8 +33,10 @@ hand, two of its switches drawn up the page, and Codeline's derivation now repor
   Read from the fields instead, the five masts' `direction` agrees with the CATS import: the four exits E, the
   entry W.
 - The owner joined its `EMT` to the wye's `WMT` on the root sheet and removed the wye's duplicate `OD.Stockton`
-  marker. With that the root sheet has no end and no sign left, and until a CTC sign is placed again every piece
-  of the layout derives under no regime (`regime.none`).
+  marker. With that the root sheet had no end and no sign left.
+- The owner then placed one `BEGIN CTC` sign on this sheet, on the throat (2026-12-06). All eight interlockings
+  now derive under GCOR Rule 10 (CTC), and one piece is left under no regime: `OD.Staging 4`. Why that one track
+  does not inherit is not looked into.
 
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on its
 own sheet. Imported, the project is one layout of eight interlockings. On a copy of the project as committed:
@@ -134,4 +136,5 @@ No row differs in what joins what, or in which way a mast faces.
 - **Staging's ladder** is drawn manual; its motors and rotary selector are plocher/Codeline#18. Its masts' facings wait on the importer's fix (above).
 - **The names of the interlockings** are the research pages' titles, shortened.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.
-- **CTC signs.** None is drawn now that the last end is a join; where the sign goes is being settled with the owner.
+- **CTC signs.** One, on Staging's throat. `OD.Staging 4` does not inherit it, and the three blocks the CATS file marks ABS (`Nummi Industrial`, `JPB`, `Milpitas Yard`) inherit CTC; neither is settled.
+- **The donor importer's output no longer derives as it is**: it stamps its own schema version and Codeline's schema is `layout-model/v0.0.1` only. The check above was read past that one schema error. This project waits for the reader of the new data model.
