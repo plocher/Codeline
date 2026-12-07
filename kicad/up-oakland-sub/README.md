@@ -32,11 +32,9 @@ hand, two of its switches drawn up the page, and Codeline's derivation now repor
   mirrored wrongly (plocher/FieldUnit-Subdivision#174). So `Staging.comparison.txt` cannot check the facings.
   Read from the fields instead, the five masts' `direction` agrees with the CATS import: the four exits E, the
   entry W.
-- It is not joined to the wye. Its `EMT` ends on the root sheet in a `NextCP Not Modeled`, and the wye's `WMT`
-  keeps the owner's end with its CTC sign. Staging's `EMT` and the wye's `WMT` are the same track (my reading of
-  the CATS grid: the Stockton line on row 2). Both sheets carry a marker for `OD.Stockton`; joined, one of the
-  two must go, or the circuit is named twice.
-- Every piece of it derives under no regime (`regime.none`), since no sign reaches it.
+- The owner joined its `EMT` to the wye's `WMT` on the root sheet and removed the wye's duplicate `OD.Stockton`
+  marker. With that the root sheet has no end and no sign left, and until a CTC sign is placed again every piece
+  of the layout derives under no regime (`regime.none`).
 
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on its
 own sheet. Imported, the project is one layout of eight interlockings. On a copy of the project as committed:
@@ -56,6 +54,7 @@ from the CATS file, each on a lane of its own between the two rows of sheets:
 | Joined | The track |
 | :--- | :--- |
 | Radum `EMT2` to Hearst `WMT` | the lead from the wye (the owner's wire) |
+| Staging `EMT` to Radum `WMT` | the Stockton line, joined by the owner |
 | Hearst `EMT` to Niles `WMT1` | the main; the owner's end there (joint, sign, NextCP) gave way to the join |
 | Berryessa `SMT1` to Niles `WMT2` | the dark back connector, which no sheet draws between the two |
 | Berryessa `SMT2` to Niles `NMT` | the Niles cutoff |
@@ -132,8 +131,7 @@ No row differs in what joins what, or in which way a mast faces.
 ## Open, for the whole project
 
 - **`*.placed.json` for Nummi and Milpitas were corrected by hand** after the owner moved `M009`; the generator, run again on its old windows, would not reproduce his sheets.
-- **Staging** is not joined to the wye, and its masts' facings wait on the importer's fix (above).
+- **Staging's ladder** is drawn manual; its motors and rotary selector are plocher/Codeline#18. Its masts' facings wait on the importer's fix (above).
 - **The names of the interlockings** are the research pages' titles, shortened.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.
-- **CTC signs.** The owner's signs stand at the wye's Stockton and North Back ends. The other ends are joins now,
-  and the new end at Berryessa's North Back side has no sign. Every piece still derives GCOR Rule 10.
+- **CTC signs.** None is drawn now that the last end is a join; where the sign goes is being settled with the owner.

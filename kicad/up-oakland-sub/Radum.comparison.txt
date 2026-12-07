@@ -68,7 +68,7 @@ Masts: facing
   same   F043.B facing: {"facing": "RIGHT"}
 Signal joints: governed side, approach side, mast
   DIFF   joint(F044.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(d71597b1-8974-4f70-9943-34084670dc0c).B"], "governed": ["F044.C"], "mast": "F044.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "fa9a67d0-5ae6-50b6-b387-5780104060b7.approach"], "governed": ["F044.C"], "mast": "F044.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(SG.STAGE.ENTRY.AB).approach"], "governed": ["F044.C", "OS.F044.TC"], "mast": "F044.AB"}]
   same   joint(F044.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(NI020.A).approach"], "governed": ["F044.N"], "mast": "F044.A"}]
   same   joint(F044.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F043.A).approach"], "governed": ["F044.R"], "mast": "F044.B"}]
@@ -99,7 +99,7 @@ Track circuits: what each marker stands on
   same   OD.East Leg Wye: {"TC": ["joint(F043.A).approach", "joint(F044.B).approach"]}
   same   OD.West Leg Wye: {"TC": ["joint(F043.B).approach", "joint(NI020.B).approach"]}
   DIFF   OD.Stockton
-           KiCad: {"TC": ["joint(F044.AB).approach", "joint(d71597b1-8974-4f70-9943-34084670dc0c).B"]}
+           KiCad: {"TC": ["fa9a67d0-5ae6-50b6-b387-5780104060b7.approach", "joint(F044.AB).approach"]}
            CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY.AB).approach"]}
   same   OD.North Back: {"TC": ["joint(NI020.AB).approach"]}
   same   OD.Pleasanton: {"TC": ["Radum.Lead.N", "Radum.Sand.C"]}
@@ -137,7 +137,7 @@ Ends of the three tracks that leave the sheet
   same   end toward Hearst: []
 Regime signs, houses, office
   DIFF   GCOR_RULE_10 signs on these nets
-           KiCad: 1
+           KiCad: 0
            CATS:  9
   DIFF   houses
            KiCad: ["Radum"]

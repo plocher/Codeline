@@ -68,7 +68,7 @@ Masts: facing
            CATS:  {"facing": "RIGHT"}
 Signal joints: governed side, approach side, mast
   DIFF   joint(SG.STAGE.ENTRY.AB)
-           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "end.track"], "governed": [], "mast": "SG.STAGE.ENTRY.AB"}]
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "c50493dd-4c75-4eb7-a201-cf202633f1ae.approach"], "governed": [], "mast": "SG.STAGE.ENTRY.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(F044.AB).approach"], "governed": [], "mast": "SG.STAGE.ENTRY.AB"}]
   DIFF   joint(Stage-Exit-1.A)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Staging 1.TC", "Staging 1-6 XO.C"], "governed": ["Staging.Spur.C"], "mast": "Stage-Exit-1.A"}]
@@ -90,7 +90,7 @@ Track circuits: what each marker stands on
   same   OD.Staging 4: {"TC": ["end.EoT", "joint(Stage-Exit-4.A).approach"]}
   same   OD.Staging.Throat: {"TC": ["joint(Stage-Exit-4.A).governed"]}
   DIFF   OD.Stockton
-           KiCad: {"TC": ["end.track", "joint(SG.STAGE.ENTRY.AB).approach"]}
+           KiCad: "no such appliance"
            CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY.AB).approach"]}
 Track circuits: what is stated about them
   DIFF   OD.Staging 1 given
@@ -109,7 +109,7 @@ Track circuits: what is stated about them
            KiCad: {"Appliance": "track_circuit", "Indication": "OD.Staging.ThroatK"}
            CATS:  {"Appliance": "track_circuit"}
   DIFF   OD.Stockton given
-           KiCad: {"Appliance": "track_circuit", "Indication": "OD.StocktonK"}
+           KiCad: "no such appliance"
            CATS:  {"Appliance": "track_circuit"}
 Ends of the three tracks that leave the sheet
 Regime signs, houses, office

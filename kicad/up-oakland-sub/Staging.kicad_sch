@@ -2650,7 +2650,7 @@
 	)
 	(wire
 		(pts
-			(xy 260.35 63.5) (xy 285.75 63.5)
+			(xy 260.35 63.5) (xy 267.97 63.5)
 		)
 		(stroke
 			(width 0.4064)
@@ -2690,16 +2690,6 @@
 	)
 	(wire
 		(pts
-			(xy 285.75 63.5) (xy 312.42 63.5)
-		)
-		(stroke
-			(width 0.4064)
-			(type default)
-		)
-		(uuid "cfe7ced5-0d94-5919-8b19-bddd051625fa")
-	)
-	(wire
-		(pts
 			(xy 168.91 100.33) (xy 189.23 100.33)
 		)
 		(stroke
@@ -2720,7 +2710,7 @@
 	)
 	(hierarchical_label "EMT"
 		(shape bidirectional)
-		(at 312.42 63.5 0)
+		(at 267.97 63.5 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2728,150 +2718,6 @@
 			(justify left)
 		)
 		(uuid "73ce51bc-a727-5bf2-90e0-4e70fe47c817")
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:Track Circuit")
-		(at 285.75 63.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "04efd72d-8ddb-58a2-93e3-6128600f9686")
-		(property "Reference" "TC806"
-			(at 285.75 59.055 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "OD.Stockton"
-			(at 285.75 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 285.75 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 285.75 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 285.75 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "CP Name" ""
-			(at 285.75 65.405 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 0.508 0.508)
-					(color 72 72 72 1)
-				)
-			)
-		)
-		(property "Role" "APPLIANCE"
-			(at 285.75 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Name" "${Value}"
-			(at 285.75 66.04 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Appliance" "track_circuit"
-			(at 285.75 67.31 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Indication" "${Name}K"
-			(at 287.02 69.85 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 285.75 69.215 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "db31515b-cb99-5ad5-8bd8-e2f63bbb5263")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541/d6d5d70e-d90b-553f-b8a4-b06aa8c4e656"
-					(reference "TC806")
-					(unit 1)
-				)
-			)
-		)
 	)
 	(symbol
 		(lib_id "Railroad-Trackplan:Signal Mast Single")
