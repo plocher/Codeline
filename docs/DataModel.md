@@ -3,17 +3,17 @@
 ↳ **▸ Data Model**
 ---
 
-# The Functional Data Model
+# The Functional Data Model: Design
 
-This document describes Codeline's Functional Data Model from the big picture down. A
-part is written when it is mature enough to state, and a part that is not yet written
-says so.
+**Status: draft.** Sections 1 to 7 are the spine of the design. The catalogue of
+objects and the other parts in section 8 are written against the spine and do not
+exist yet. The railroad definitions in section 2 are the owner's. The engineering
+argument in sections 3 to 7 is Claude's proposal and stands until the owner overrules
+it.
 
-A line marked *(mine)* is Claude's proposal and awaits the owner's confirmation.
+## 1. Purpose
 
-## 1. Context, Problem and Scope
-
-### 1.1 The problem
+### 1.1 What we are building
 
 We are building a model railroad layout design tool that supports historical
 prototypical railroad operation. It will validate and simulate the design, and it will
@@ -28,15 +28,27 @@ API with a behavioural contract. These are collected into:
 - an **implementation model**, which describes the relationships of those logical
   objects to the physical devices, sensors and actuators that are used on the layout.
 
-### 1.2 Scope
+### 1.2 The design in brief
 
-This document is about the design of the Functional Data Model. When the model is
-defined, its form in the filesystem will be fixed. Other documents will address the
-implementation model and the design tool.
+A layout is a graph of functional objects, anchored to a linear description of the
+railroad. Each object is an API with a behavioural contract. Validation, simulation,
+the generated artifacts and the firmware all use that one graph and nothing else.
 
-### 1.3 Who uses the design
+The rest of this document defends that statement.
 
-| Person | Uses it to |
+### 1.3 What this document is for
+
+This document is the authority on the Functional Data Model. It is used to settle a
+disagreement about what the model means, and to judge whether a new idea fits the
+design. Section 6 gives the tests for both.
+
+It describes the Functional Data Model only. The form of the model in the filesystem
+is fixed after the model is defined. Other documents describe the implementation model
+and the design tool.
+
+### 1.4 Who relies on the design
+
+| Person | Relies on it to |
 | :--- | :--- |
 | Layout designer | State the railroad: its lines, its places, its control. |
 | Builder and electrician | Know what to install and how to wire it. |
@@ -44,227 +56,261 @@ implementation model and the design tool.
 | Dispatcher | Control traffic from the office. |
 | Crew | Know where an instruction takes force, and work switches on the ground. |
 
-### 1.4 Requirements
+## 2. The Railroad in Brief
 
-*(mine, all of this section: a draft from our discussion, for the owner to correct. The
-measures are proposals.)*
+The model describes a railroad. This section gives the railroad's terms that the rest
+of the document uses.
 
-Each requirement gives its reason and the measure that shows it is met.
+### 2.1 Lines and locations
 
-| # | Requirement | Reason | Measure |
-| :--- | :--- | :--- | :--- |
-| R1 | **One owner for each fact.** A fact about the railroad is given once, to the object that owns it. | A fact given in two places can disagree with itself, and every reader must then choose which to believe. | For a complete reference layout, the count of facts given in more than one place is zero. |
-| R2 | **An object owns its behaviour.** A question about the layout is answered by an attribute or a command of the object that the question is about. An object that needs another's answer asks that object. | The knowledge of how to answer stays with the data it needs. A change to one kind of object does not reach into another. | Each generated artifact (plans, wiring diagrams, operating documents, firmware) is produced through the objects' APIs alone. |
-| R3 | **Function and implementation are apart.** The Functional Data Model makes no statement about a physical device. | The same railroad can be simulated, built with one kind of hardware, or rebuilt with another. Each person in 1.3 reads the layer that concerns them. | A layout with an empty implementation model validates and simulates. A change of implementation changes no functional object. |
-| R4 | **A design is usable at every stage.** A partial design validates and simulates. What is absent is reported as absent. | A designer starts with a few lines on a page and adds to them for months. The tool must be of use on the first day. | The design simulates after each stage of section 2.4. |
-| R5 | **The prototype is the reference.** The model states a historical railroad's operation in the railroad's own terms. | The purpose is prototypical operation. A model that cannot say what the prototype did will be worked around. | The reference layouts are stated in full with nothing held outside the model. |
-| R6 | **One model, large and small.** The same objects serve the design tool on a host computer and a field unit on a small processor. | Two models of one railroad are two things to keep in agreement. | One interlocking's objects run on the smallest supported processor. |
+A railroad is a set of **lines**: main lines and branch lines. Along a line the
+railroad names **locations**. A location is a place name (San Jose, Gilroy), often the
+name of a building or of a railroad presence there. Positions along a line are
+measured by mileposts.
 
-Limits that the design does not cross:
+Beside the main track of a line there can be **sidings**, where trains meet and pass,
+and **industrial spurs**, where cars are delivered.
 
-- **The functional model states positions and aspects, never a bit, a level or a pin.**
-  Those belong to the implementation model.
-- **Safety logic acts on what an appliance reports**, never on what was commanded.
+### 2.2 Authority and regimes
 
-The Functional Data Model is done when every requirement's measure is met for the
-reference layout, SPCoast from Gilroy to Watsonville.
+A train occupies main track only with authority. The rulebook gives several ways to
+grant authority, and this document calls each a **regime**:
 
-Not yet stated: which processor is the smallest supported one (R6), and whether a
-second reference layout is required (R5).
+| Regime | How a train gets authority |
+| :--- | :--- |
+| CTC, centralized traffic control | From signals that a dispatcher controls. |
+| DTC, direct traffic control | From the dispatcher by voice, for named blocks. |
+| TWC, track warrant control | From the dispatcher by a warrant between named points. |
+| Current of traffic | On double track, by moving in the assigned direction under block signals. |
+| Rule 6.28 | None is needed. On track other than main track a train moves prepared to stop. |
 
-## 2. System Context and High-Level Architecture
-
-### 2.1 Command and control
-
-![Command and control](datamodel/command.svg)
-
-The railroad is controlled as a prototype CTC installation is:
-
-- The **office** is where the dispatcher works. It sends controls and shows
-  indications.
-- The **code line** carries controls from the office and indications to it, as frames.
-- A **field unit** holds the vital logic for its part of the railroad. It decides what
-  is safe, commands its appliances and reads their state.
-- The **appliances** are the things on the railroad that act or sense: switch
-  machines, signals, detectors.
-
-A crew on the ground is a second source of demands on a field unit.
-
-[Codeline](Codeline.md) describes this architecture in full.
-
-### 2.2 The model, its views and its controllers
-
-![The Functional Data Model in its context](datamodel/context.svg)
-
-The objects and their relationships are the model.
-
-- A **controller** turns a person's action into a command on an object: the
-  dispatcher's lever and CODE button, a crew's lever, the designer's work in the design
-  tool.
-- A **view** reads attributes and receives events: a track plan, the face of a CTC
-  machine, a model board, a chart, a wiring list.
-
-A CTC machine in the office is both. It is a machine with lamps and levers, and it is
-the office unit where the office logic is.
-
-### 2.3 The functional and the implementation model
-
-An appliance is reached through a typed interface, the Smart Appliance contract
-([Smart Appliances](SmartAppliances.md)). The Functional Data Model ends at that
-contract. It assumes that every appliance meets it.
-
-The implementation model is below the contract. For each appliance it says how the
-contract is met in one place. Examples are processor pins and I2C devices, a C/MRI
-node, and JMRI. An appliance that speaks MQTT itself needs no entry.
-
-A layout made only of Smart Appliances on MQTT is complete with an empty implementation
-model. So is a simulated layout.
-
-### 2.4 How a design grows
-
-![The model grows from the linear structure](datamodel/layers.svg)
-
-- **A. The linear structure** (section 3.3), with switches where the owner wants
-  stations, industries and branches, and the first location names.
-- **B. Regimes.** The rulebook authority on each part of the linear structure.
-- **C. Detail.** Signals, switches, passing sidings, industry spurs, animation,
-  lighting.
-- **D.** Stages A to C are the Functional Data Model. Each can be simulated as it
-  stands.
-- **E. The implementation model.** Wiring, proxies, field units and firmware follow
-  from A to C.
-
-An existing layout is imported in the reverse order. The importer finds the linear
-structure in its source. Where it cannot, it asks a person.
-
-## 3. Objects
-
-### 3.1 The form of an object
-
-The data model is a set of objects. An object has one or more capability clusters, and
-each cluster has:
-
-- **attributes**, which are its state;
-- **commands**, which change its attributes;
-- **events**, which tell others that an attribute changed.
-
-An object supports one or more functional patterns (clusters), as a light bulb is an
-on/off device, a level device and a colour device at once.
-
-An object owns its logic. A value that follows from other values is an attribute that
-only the object writes.
-
-### 3.2 Relationships
-
-A relationship is a line between two objects. It has a kind, and it can be followed
-from either end where both ends need it. A relationship that has attributes or
-behaviour of its own is an object. *(mine)* The joint between two pieces of track is
-such an object.
-
-Most of the model's logic comes from relationships, so the blocks that hold that logic
-are objects themselves.
-
-### 3.3 The linear structure
-
-The logical model is a linear view of the railroad. It follows the geographical
-progression of the railroad's main lines and branch lines, sidings and industrial
-spurs. It is the anchor for the details that describe control points and
-interlockings, appliances, and everything else in the model.
-
-It has these objects *(mine, the names)*:
-
-- A **line**: a main or a branch.
-- A **location**: a place name on a line (San Jose, Gilroy). It is often the name of a
-  building or of a railroad presence there.
-- A **span**: the part of a line between two locations.
-
-A **regime** is the rulebook authority in force: CTC, DTC, track warrant control,
-current of traffic, and others. A regime belongs to a span. Every track in that span,
-single or double, takes it.
-
-![Regimes as spans of a line](datamodel/regimes.svg)
-
-A track has a position along its line, and the tracks side by side at one position are
-known to be so. A sign at one place along a track drawing therefore speaks for every
-track at that place. *(mine)* The position along the line belongs to the model. The
-sheet, the page and the spacing of a drawing belong to a view.
-
-An industrial spur, for example one under rule 6.28, carries its own rulebook
+The railroad assigns a regime to a stretch of a line between two locations. Every
+track in that stretch, single or double, is under it. A spur carries its own
 designation.
 
-In DTC or track warrant territory there can be automatic block signals. They give
-safety, not authority. The rulebook's operating limits there do not show directly in
-the track diagram.
+![Regimes along a line](datamodel/regimes.svg)
 
-### 3.4 Control points and interlockings
+In DTC or TWC territory there can be automatic block signals. They give safety, not
+authority.
 
-- A **control point** is one point where absolute signals control traffic.
-- An **interlocking** is one or more related control points. One control point alone,
-  such as Sargent, is an interlocking.
-- Control points and interlockings take names from locations, so that crews and the
-  dispatcher can say exactly where an instruction takes force. The place Gilroy gives
-  "Gilroy North" and "Gilroy South".
+### 2.3 Control points and interlockings
 
-The limits of an interlocking are set by its home signals: the absolute masts that
-protect the routes into and through its trackwork. In the simplest case they are the
-three signals around one switch in automatic block territory.
+- A **control point** is one point where absolute signals control traffic. An absolute
+  signal is one that a train does not pass at stop.
+- An **interlocking** is one or more related control points. One control point alone
+  is an interlocking.
+- Both take their names from locations, so that crews and the dispatcher can say
+  exactly where an instruction takes force. The place Gilroy gives "Gilroy North" and
+  "Gilroy South".
+
+The limits of an interlocking are set by its **home signals**: the absolute signals
+that protect the routes into and through its trackwork. In the simplest case they are
+the three signals around one switch.
 
 ![Interlocking limits set by home signals](datamodel/interlocking.svg)
 
 Any switch on a main line under CTC has signals, even where only a crew works the
 switch.
 
-| | Regime | Interlocking |
+### 2.4 Command and control
+
+![Command and control](datamodel/command.svg)
+
+- The **office** is where the dispatcher works. A CTC machine in the office has levers
+  that send controls and lamps that show indications.
+- The **code line** carries controls from the office and indications to it.
+- A **field unit** holds the safety logic for one interlocking. It decides what is
+  safe, commands its appliances and reads their state.
+- The **appliances** are the things on the railroad that act or sense: switch
+  machines, signals, detectors.
+
+A **crew** on the ground is a second source of demands on a field unit. A crew can
+always work a switch.
+
+[Codeline](Codeline.md) describes command and control in full.
+
+## 3. Requirements
+
+Each requirement comes from the statement in 1.1. Each has a measure that shows when
+it is met.
+
+| # | Requirement | From 1.1 | Measure |
+| :--- | :--- | :--- | :--- |
+| R1 | **Fidelity.** The model states a railroad's operation in the railroad's own terms. | "historical prototypical railroad operation" | The reference layout is stated in full, with no fact held outside the model. |
+| R2 | **Executable.** The model contains enough to operate the layout without hardware. | "validate and simulate the design" | The reference layout operates in simulation from the Functional Data Model alone. |
+| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What is absent is reported as absent. | "design tool" | The running example (section 4) simulates after each stage of 5.7. |
+| R4 | **Single source.** Every artifact is generated from the model, and each fact is in the model once. | "generate derivative artifacts" | Each artifact is produced through the objects' APIs. No fact of the reference layout is given twice. |
+| R5 | **One definition, host and field.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
+| R6 | **Independent of implementation.** The Functional Data Model states nothing about a physical device. | "a Functional Data Model ... and an implementation model" | A change of implementation changes no functional object. |
+| R7 | **Extensible by rule.** A new kind of thing is added without a change to the kinds that exist. | "functional objects that combine an API with a behavioural contract" | A new kind of appliance is added, and no existing definition changes. |
+
+Limits that the design does not cross:
+
+- **The functional model states positions and aspects.** It does not state a bit, a
+  level or a pin. Those belong to the implementation model.
+- **Safety logic acts on what an appliance reports.** It does not act on what was
+  commanded.
+
+The Functional Data Model is done when every measure is met for the reference layout,
+SPCoast from Gilroy to Watsonville.
+
+## 4. The Running Example
+
+This document uses one small railroad throughout: a single main line with one passing
+siding at the place Alder.
+
+![The running example: Alder siding](datamodel/example.svg)
+
+Each later part shows this railroad again: as a line with two locations, under a
+regime, with signals, in simulation, and wired.
+
+## 5. Architecture
+
+The design has seven principles. Each names the requirements it serves.
+
+### 5.1 An object is an API with a behavioural contract
+
+*Serves R2, R5, R7.*
+
+The model is a set of objects. An object has one or more **clusters**. A cluster is one
+capability that an object has, and that other kinds of object can also have. A light
+bulb shows the pattern: it is an on/off device, a level device and a colour device at
+once, and each of those is a cluster.
+
+Each cluster has:
+
+- **attributes**, which are its state;
+- **commands**, which change its attributes;
+- **events**, which tell others that an attribute changed.
+
+This is the object model of Matter and ZigBee, and the Smart Appliances use it already
+([Smart Appliances](SmartAppliances.md)). This design extends it to every object in
+the model.
+
+The API says what can be asked. The **contract** says what the object promises:
+
+- what is true after each command;
+- what the object requires of the objects it depends on;
+- what it does when a requirement is not met. An object that cannot be trusted reads
+  as its most restrictive state.
+
+### 5.2 An object owns its facts and its logic
+
+*Serves R4, R7.*
+
+Each fact has one owner: the object that the fact is about. A value that follows from
+other values is an attribute that only its owner writes. An object that needs another
+object's answer asks that object.
+
+A change to one kind of object therefore stays inside that kind.
+
+### 5.3 A relationship is part of the model
+
+*Serves R1, R4.*
+
+A relationship is a line between two objects. It has a kind, and it can be followed
+from either end. A relationship that has attributes or behaviour of its own is an
+object.
+
+Most of what the model computes comes from relationships: which signals bound an
+interlocking, which regime a track is under. The model holds each relationship once,
+and both ends see it.
+
+### 5.4 The linear structure anchors everything
+
+*Serves R1, R3.*
+
+The model begins with the railroad's lines and the locations along them (2.1). This is
+the **linear structure**. It follows the geographical progression of the main lines
+and branch lines, sidings and industrial spurs.
+
+Every other object is placed in relation to it. A regime is on a stretch of a line. A
+control point is at a location. A track has a position along its line, and the tracks
+side by side at one position are known to be so.
+
+This is how the railroad describes itself, and it is the first thing a designer knows.
+
+### 5.5 One graph, many users
+
+*Serves R2, R4.*
+
+![The Functional Data Model in its context](datamodel/context.svg)
+
+The objects and their relationships are the model. Everything else uses it and does
+not add to it:
+
+- A **controller** turns a person's action into a command on an object: a dispatcher's
+  lever, a crew's lever, the designer's work in the design tool.
+- A **view** reads attributes and receives events: a track plan, the face of a CTC
+  machine, a chart, a wiring list.
+- Validation, simulation and each generator are views or controllers of the same
+  graph.
+
+A CTC machine is a view and a controller at once.
+
+### 5.6 Function above the contract, implementation below
+
+*Serves R5, R6.*
+
+An appliance is reached through a typed interface, the Smart Appliance contract. The
+Functional Data Model ends at that contract and assumes that every appliance meets it.
+
+The implementation model is below the contract. For each appliance it says how the
+contract is met in one place: processor pins and I2C devices, a C/MRI node, JMRI. This
+is the pattern known as ports and adapters. The contract is the port, and each
+implementation is an adapter.
+
+A simulated appliance is one more adapter. A simulated layout is therefore the
+complete Functional Data Model with an empty implementation model, and it is the proof
+that the functional model is sufficient.
+
+### 5.7 A design grows in stages
+
+*Serves R3.*
+
+![The model grows from the linear structure](datamodel/layers.svg)
+
+- **A.** The linear structure, with switches where the owner wants stations,
+  industries and branches.
+- **B.** Regimes on the linear structure.
+- **C.** Detail: signals, switches, sidings, spurs, animation, lighting.
+- **D.** Stages A to C are the Functional Data Model. Each simulates as it stands.
+- **E.** The implementation model, and from it the wiring and the firmware.
+
+An existing layout is imported in the reverse order. The importer finds the linear
+structure in its source. Where it cannot, it asks a person.
+
+## 6. Tests
+
+These tests settle a disagreement and judge a new idea.
+
+| # | Question | Test |
 | :--- | :--- | :--- |
-| Is on | the linear structure | the full track diagram |
-| Is bounded by | locations along the line | home signals, track by track |
-| Covers | all tracks side by side | the track between its signals |
+| T1 | Is it an object, a cluster or an attribute? | It is an **object** if the railroad names it and it has relationships of its own. It is a **cluster** if it is a capability that more than one kind of object can have. It is an **attribute** if it is one fact about one object. |
+| T2 | Is a relationship an object? | Yes, if it has an attribute or behaviour of its own, or more than two ends. |
+| T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional. |
+| T4 | Which object owns a fact? | The object that the railroad would ask. If the fact can change while that object stays the same, the owner is wrong. |
+| T5 | Is an attribute given, state or computed? | **Given**: a designer chooses it, and it does not change in operation. **State**: it changes in operation, by command. **Computed**: it follows from other values, and only its owner writes it. A computed value is never given. |
+| T6 | Is it model or view? | If two presentations must agree about it, it is model. If one presentation can differ, it belongs to that view. |
+| T7 | What is it called? | By the railroad's term where one exists. A term of this project is defined by its function where it first appears. |
 
-### 3.5 The switch
+## 7. Open Design Questions
 
-A switch answers three questions. A crew can always work it.
+Each has a recommendation. None is decided.
 
-| Question | In the model | Behind it on a layout |
+| # | Question | Recommendation |
 | :--- | :--- | :--- |
-| Can it be worked from a distance? | It has a motor. | A turnout motor. Without one, the crew moves the points by hand, as on the prototype. |
-| Is it safe? | It is locked, and its points are proven. | A fascia switch plays the lock: a request to unlock, or a statement that the crew has unlocked. Point feedback is used where it exists. |
-| Is it occupied? | An optional relationship to a track circuit. | A detector. |
+| Q1 | What ties a piece of track to the linear structure? | Each track has a relationship to its line, with the stretch of the line that it covers. A siding or a spur is tied at the point where it leaves the main. |
+| Q2 | Is the object in the design tool the object in the field unit? | They are two realizations of one definition. The definition is the authority, and R5's scenarios test both. |
+| Q3 | Can a given value change during an object's life? | No. A change of a given value makes a new object. The design tool does this freely. A field unit builds its objects once. |
+| Q4 | How is an object named? | As the railroad names it, unique within the location that anchors it. |
+| Q5 | What does an object do when another is absent or at fault? | An optional dependency that is absent removes a capability. A required dependency that is absent or at fault gives the most restrictive state, and validation reports it. |
 
-On a layout, a fascia switch into the field unit lets the local crew use the same
-motor.
+## 8. Parts Not Yet Written
 
-Where the points cannot be fully proven, the layout still operates. The shortfall is a
-maintenance matter.
-
-The words `dispatcher`, `locked`, `dual` and `crew` are mapped onto these answers.
-
-The Switch is the model's object. The Smart Appliance that implements it meets that
-contract.
-
-### 3.6 Other objects
-
-Not yet written: the signal and its masts, the track circuit, the track itself in
-detail, the office unit and its parts, the code line, the field unit.
-
-## 4. Flows
-
-Not yet written. This section will show, step by step, how a demand becomes a command,
-a changed attribute and an event, and what happens when a step fails.
-
-## 5. Supporting Parts
-
-| Part | State |
+| Part | Contents |
 | :--- | :--- |
-| Interfaces | The Smart Appliance contract is in [Smart Appliances](SmartAppliances.md), with its bindings in [C++](bindings/Cpp.md) and [MQTT](bindings/MQTT.md). The code line is in [the code line interface](codeline/README.CodeLine.md). The interfaces of the other objects are not yet written. |
-| Decisions and trade-offs | Not yet written. |
-| Deployment and operation | Not yet written. |
-| Form in the filesystem | Not yet written. It follows the model. |
-
-## 6. Open
-
-- The mapping of the four `Authorization` words onto the switch's three questions.
-- How an industrial spur carries its rulebook designation.
-- Whether an object's given values can change during its life, or the object is built
-  again. *(mine)* On a field unit it is built once.
-- How the KiCad Railroad symbols inform the kinds of object. They are one input, and
-  changes to them are pending.
+| The objects | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
+| Flows | How a demand becomes a command, a changed attribute and an event, and what happens when a step fails. |
+| Decision records | Each choice, the alternatives and the reason. |
+| Form in the filesystem | How the model is stored. It follows the model. |
