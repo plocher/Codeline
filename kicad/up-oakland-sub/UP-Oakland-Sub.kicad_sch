@@ -117,8 +117,7 @@
 			(symbol "GCOR Rule 10 BEGIN_CTC_0_1"
 				(polyline
 					(pts
-						(xy 0 3.81)
-						(xy 0 3.175)
+						(xy 0 3.81) (xy 0 3.175)
 					)
 					(stroke
 						(width 0)
@@ -130,8 +129,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 2.54)
-						(xy 0 1.905)
+						(xy 0 2.54) (xy 0 1.905)
 					)
 					(stroke
 						(width 0)
@@ -143,8 +141,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy 0 0.635)
+						(xy 0 1.27) (xy 0 0.635)
 					)
 					(stroke
 						(width 0)
@@ -156,8 +153,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 0.3175)
-						(xy 0 -0.3175)
+						(xy 0 0.3175) (xy 0 -0.3175)
 					)
 					(stroke
 						(width 0)
@@ -169,8 +165,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -0.635)
-						(xy 0 -1.27)
+						(xy 0 -0.635) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -182,8 +177,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -1.905)
-						(xy 0 -2.54)
+						(xy 0 -1.905) (xy 0 -2.54)
 					)
 					(stroke
 						(width 0)
@@ -195,8 +189,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -3.175)
-						(xy 0 -3.81)
+						(xy 0 -3.175) (xy 0 -3.81)
 					)
 					(stroke
 						(width 0)
@@ -345,10 +338,7 @@
 			(symbol "IRJ_0_1"
 				(polyline
 					(pts
-						(xy -1.905 1.27)
-						(xy -0.635 1.27)
-						(xy -0.635 -1.27)
-						(xy -1.905 -1.27)
+						(xy -1.905 1.27) (xy -0.635 1.27) (xy -0.635 -1.27) (xy -1.905 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -360,10 +350,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.905 1.27)
-						(xy 0.635 1.27)
-						(xy 0.635 -1.27)
-						(xy 1.905 -1.27)
+						(xy 1.905 1.27) (xy 0.635 1.27) (xy 0.635 -1.27) (xy 1.905 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -542,8 +529,7 @@
 			(symbol "NextCP Not Modeled_0_1"
 				(polyline
 					(pts
-						(xy -1.27 0)
-						(xy 0 -1.27)
+						(xy -1.27 0) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -556,8 +542,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy -1.27 0)
+						(xy 0 1.27) (xy -1.27 0)
 					)
 					(stroke
 						(width 0.3048)
@@ -570,8 +555,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy 1.27 0)
+						(xy 0 1.27) (xy 1.27 0)
 					)
 					(stroke
 						(width 0.3048)
@@ -584,8 +568,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 1.27)
-						(xy 1.27 -1.27)
+						(xy 1.27 1.27) (xy 1.27 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -598,8 +581,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy 0 -1.27)
+						(xy 1.27 0) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -612,8 +594,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.778 1.27)
-						(xy 1.778 -1.27)
+						(xy 1.778 1.27) (xy 1.778 -1.27)
 					)
 					(stroke
 						(width 0.3048)
@@ -685,8 +666,7 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 76.2)
-			(xy 105.41 76.2)
+			(xy 59.69 76.2) (xy 105.41 76.2)
 		)
 		(stroke
 			(width 0.4064)
@@ -696,8 +676,7 @@
 	)
 	(wire
 		(pts
-			(xy 29.21 76.2)
-			(xy 31.75 76.2)
+			(xy 29.21 76.2) (xy 31.75 76.2)
 		)
 		(stroke
 			(width 0.4064)
@@ -707,8 +686,7 @@
 	)
 	(wire
 		(pts
-			(xy 209.55 114.3)
-			(xy 215.9 114.3)
+			(xy 209.55 114.3) (xy 215.9 114.3)
 		)
 		(stroke
 			(width 0.4064)
@@ -718,8 +696,7 @@
 	)
 	(wire
 		(pts
-			(xy 92.71 114.3)
-			(xy 116.84 114.3)
+			(xy 92.71 114.3) (xy 116.84 114.3)
 		)
 		(stroke
 			(width 0.4064)
@@ -729,8 +706,7 @@
 	)
 	(wire
 		(pts
-			(xy 247.65 114.3)
-			(xy 247.65 76.2)
+			(xy 247.65 114.3) (xy 247.65 76.2)
 		)
 		(stroke
 			(width 0.4064)
@@ -740,8 +716,7 @@
 	)
 	(wire
 		(pts
-			(xy 129.54 90.17)
-			(xy 129.54 101.6)
+			(xy 129.54 90.17) (xy 129.54 101.6)
 		)
 		(stroke
 			(width 0.4064)
@@ -751,8 +726,7 @@
 	)
 	(wire
 		(pts
-			(xy 59.69 114.3)
-			(xy 68.58 114.3)
+			(xy 59.69 114.3) (xy 68.58 114.3)
 		)
 		(stroke
 			(width 0.4064)
@@ -762,8 +736,7 @@
 	)
 	(wire
 		(pts
-			(xy 247.65 76.2)
-			(xy 137.16 76.2)
+			(xy 247.65 76.2) (xy 137.16 76.2)
 		)
 		(stroke
 			(width 0.4064)
@@ -773,8 +746,7 @@
 	)
 	(wire
 		(pts
-			(xy 242.57 114.3)
-			(xy 247.65 114.3)
+			(xy 242.57 114.3) (xy 247.65 114.3)
 		)
 		(stroke
 			(width 0.4064)
@@ -784,8 +756,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 107.95)
-			(xy 116.84 107.95)
+			(xy 111.76 107.95) (xy 116.84 107.95)
 		)
 		(stroke
 			(width 0.4064)
@@ -795,8 +766,27 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 90.17)
-			(xy 111.76 107.95)
+			(xy 30.48 147.32) (xy 33.02 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbb9e70c-3846-5bbb-be46-35ead015f54b")
+	)
+	(wire
+		(pts
+			(xy 30.48 149.86) (xy 30.48 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c00c5afa-513a-5945-9cb6-bfb1fe62fc99")
+	)
+	(wire
+		(pts
+			(xy 111.76 90.17) (xy 111.76 107.95)
 		)
 		(stroke
 			(width 0.4064)
@@ -806,8 +796,7 @@
 	)
 	(wire
 		(pts
-			(xy 182.88 114.3)
-			(xy 187.96 114.3)
+			(xy 182.88 114.3) (xy 187.96 114.3)
 		)
 		(stroke
 			(width 0.4064)
@@ -817,8 +806,7 @@
 	)
 	(wire
 		(pts
-			(xy 34.29 76.2)
-			(xy 38.1 76.2)
+			(xy 34.29 76.2) (xy 38.1 76.2)
 		)
 		(stroke
 			(width 0.4064)
@@ -828,8 +816,7 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 114.3)
-			(xy 160.02 114.3)
+			(xy 154.94 114.3) (xy 160.02 114.3)
 		)
 		(stroke
 			(width 0.4064)
@@ -1192,6 +1179,140 @@
 			(project "UP-Oakland-Sub"
 				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
 					(reference "B15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Railroad-Trackplan:NextCP Not Modeled")
+		(at 33.02 147.32 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d8f3fe7e-5338-5cef-97e1-e2239a1e39f2")
+		(property "Reference" "CP901"
+			(at 33.02 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Altamont and North Back"
+			(at 36.83 147.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+					(color 0 0 0 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 29.21 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 29.21 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Documents the logical connection of this track that isn't actually modeled"
+			(at 29.845 154.305 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Role" "TRACK"
+			(at 33.02 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Kind" "NEXT_CP"
+			(at 34.29 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Interlocking" "NONE"
+			(at 35.56 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Style" "off_layout"
+			(at 44.45 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Milepost" ""
+			(at 33.02 153.035 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "366a0110-048f-578a-bdde-a220b5a3aff0")
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(reference "CP901")
 					(unit 1)
 				)
 			)
@@ -1753,162 +1874,6 @@
 			(project "UP-Oakland-Sub"
 				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
 					(page "9")
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 30.48 149.86)
-			(xy 30.48 147.32)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c00c5afa-513a-5945-9cb6-bfb1fe62fc99")
-	)
-	(wire
-		(pts
-			(xy 30.48 147.32)
-			(xy 33.02 147.32)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bbb9e70c-3846-5bbb-be46-35ead015f54b")
-	)
-	(symbol
-		(lib_id "Railroad-Trackplan:NextCP Not Modeled")
-		(at 33.02 147.32 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d8f3fe7e-5338-5cef-97e1-e2239a1e39f2")
-		(property "Reference" "CP901"
-			(at 33.02 144.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "Altamont and North Back"
-			(at 36.83 147.32 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(color 0 0 0 1)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 29.21 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 29.21 147.32 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Documents the logical connection of this track that isn't actually modeled"
-			(at 29.845 154.305 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Role" "TRACK"
-			(at 33.02 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Kind" "NEXT_CP"
-			(at 34.29 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Interlocking" "NONE"
-			(at 35.56 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Style" "off_layout"
-			(at 44.45 142.24 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Milepost" ""
-			(at 33.02 153.035 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "366a0110-048f-578a-bdde-a220b5a3aff0")
-		)
-		(instances
-			(project "UP-Oakland-Sub"
-				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
-					(reference "CP901")
-					(unit 1)
 				)
 			)
 		)

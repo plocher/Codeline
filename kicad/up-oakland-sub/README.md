@@ -17,14 +17,21 @@ Open `UP-Oakland-Sub.kicad_pro`. `UP-Oakland-Sub.pdf` is the same for a reader w
 | `Milpitas.kicad_sch` | Warm Springs and Milpitas, 19 13 39 18 | the same; the owner moved `M009` here from Nummi | yes |
 | `San-Jose.kicad_sch` | San Jose and Diridon, 40 13 49 18 | the same | yes |
 
-| `Staging.kicad_sch` | Staging, 0 1 14 6 | `kicad/draw_cats_segment.py`, as it came out | no: it is there for him to fix by hand |
+| `Staging.kicad_sch` | Staging, 0 1 14 6 | `kicad/draw_cats_segment.py`, then its ladder and crossover laid out by the owner | yes |
 
-**Staging wants the owner's hand.** It is drawn so that he has something to fix, not because it is right:
+**Staging** came out of the generator with its yard ladder stacked and shorted. The owner laid the ladder out by
+hand, two of its switches drawn up the page, and Codeline's derivation now reports no error on it.
 
-- Its yard ladder stacks four switches in one column of tiles. Drawn one below the other, `STAGING.2` and
-  `STAGING.3` have C and N on one wire, and their R legs reach the wrong neighbour. The donor importer reports
-  both (`track.shorted`); the comparison shows the three ladder switches' legs differing from the CATS import.
-  `Staging.Spur` and the crossover's two switches want tidying too.
+- No Staging switch has a circuit of its own. Neither the CATS file nor the JMRI sensor table gives one an OS
+  detector; the ladder lies in `OD.Staging.Throat`. The four ladder switches are manual; the crossover's two are
+  `Switch_Powered_NO_TC`. JMRI does give the ladder motors (`TO.Staging.12.34`, `TO.Staging.34`,
+  `TO.Staging.12`, `TO.Staging.Spur`), named as a tree where CATS draws a ladder, and worked, by their names,
+  from a local rotary selector. How to say that in the drawing is open.
+- The donor importer reports three runs of track ending at nothing on this sheet and gives its masts no facing.
+  That is its fault, not the drawing's: it places the pins of a symbol that is both turned a quarter and
+  mirrored wrongly (plocher/FieldUnit-Subdivision#174). So `Staging.comparison.txt` cannot check the facings.
+  Read from the fields instead, the five masts' `direction` agrees with the CATS import: the four exits E, the
+  entry W.
 - It is not joined to the wye. Its `EMT` ends on the root sheet in a `NextCP Not Modeled`, and the wye's `WMT`
   keeps the owner's end with its CTC sign. Staging's `EMT` and the wye's `WMT` are the same track (my reading of
   the CATS grid: the Stockton line on row 2). Both sheets carry a marker for `OD.Stockton`; joined, one of the
@@ -34,8 +41,8 @@ Open `UP-Oakland-Sub.kicad_pro`. `UP-Oakland-Sub.pdf` is the same for a reader w
 Each segment is its own interlocking with its own house, as the SPCoast project draws each control point on its
 own sheet. Imported, the project is one layout of eight interlockings. On a copy of the project as committed:
 
-- Codeline's derivation reports no error and no warning (it does not see Staging's shorted ladder; the donor importer does);
-- the donor importer's own log has three errors of one retired rule (`reference.track`; see North Back below) and two for Staging's ladder;
+- Codeline's derivation reports no error and no warning;
+- the donor importer's own log has three errors of one retired rule (`reference.track`; see North Back below) and three on Staging that are its own fault with turned and mirrored symbols;
 - every mast on the five generated sheets has the facing the CATS import gives it, and every signal joint the
   same governed side;
 - `kicad-cli sch erc` reports no violation.
@@ -125,7 +132,7 @@ No row differs in what joins what, or in which way a mast faces.
 ## Open, for the whole project
 
 - **`*.placed.json` for Nummi and Milpitas were corrected by hand** after the owner moved `M009`; the generator, run again on its old windows, would not reproduce his sheets.
-- **Staging** is drawn but not right, and not joined to the wye (above).
+- **Staging** is not joined to the wye, and its masts' facings wait on the importer's fix (above).
 - **The names of the interlockings** are the research pages' titles, shortened.
 - **No `Railroad` symbol** states the layout's name, region, era and rulebook; the importer reports it missing.
 - **CTC signs.** The owner's signs stand at the wye's Stockton and North Back ends. The other ends are joins now,

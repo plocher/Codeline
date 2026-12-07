@@ -524,7 +524,7 @@
         "uuid": "e6eab1c5-7349-5706-bcb1-793e3b724541"
       }
     ],
-    "used_designators": "Rule1-4,B1,B3-4,B6-17,B509-510,S1,S3-4,S6-9,S508-509,Proc1,CP1-4,TC1-6,TC301,TC303,TC401,TC502-504,TC601-603,TC701,SW1-9,SW505",
+    "used_designators": "Rule1-4,B1,B3-4,B6-17,B509-510,B801,B803,B808-809,B812,S1,S3-4,S6-9,S508-509,S802,S806,Proc1,CP1-4,TC1-6,TC301,TC303,TC401,TC502-504,TC601-603,TC701,TC801-804,SW1-9,SW505,SW801,SW804,SW807",
     "variants": []
   },
   "sheets": [
@@ -559,6 +559,10 @@
     [
       "b807010a-7349-5e2b-a7bd-060c3e12d4e0",
       "San Jose"
+    ],
+    [
+      "d6d5d70e-d90b-553f-b8a4-b06aa8c4e656",
+      "Staging"
     ]
   ],
   "text_variables": {},

@@ -1,31 +1,35 @@
 Switches: the three legs
   DIFF   STAGING.2 legs
-           KiCad: {"C": ["joint(Stage-Exit-2.A).governed"], "N": ["joint(Stage-Exit-2.A).governed"], "R": ["Staging.Spur.N"]}
+           KiCad: {"C": [], "N": ["Staging.Spur.R"], "R": ["joint(Stage-Exit-2.A).governed"]}
            CATS:  {"C": [], "N": ["joint(Stage-Exit-2.A).governed"], "R": ["Staging.Spur.N"]}
   DIFF   STAGING.3 legs
-           KiCad: {"C": ["joint(Stage-Exit-3.A).governed"], "N": ["joint(Stage-Exit-3.A).governed"], "R": ["joint(Stage-Exit-2.A).governed"]}
+           KiCad: {"C": ["joint(Stage-Exit-3.A).governed"], "N": [], "R": []}
            CATS:  {"C": [], "N": ["joint(Stage-Exit-3.A).governed"], "R": []}
-  DIFF   STAGING.4 legs
-           KiCad: {"C": ["joint(SG.STAGE.ENTRY.AB).governed"], "N": ["OD.Staging.Throat.TC", "joint(Stage-Exit-4.A).governed"], "R": ["joint(Stage-Exit-3.A).governed"]}
-           CATS:  {"C": ["joint(SG.STAGE.ENTRY.AB).governed"], "N": ["OD.Staging.Throat.TC", "joint(Stage-Exit-4.A).governed"], "R": []}
-  same   Staging 1-6 XO legs: {"C": ["joint(Stage-Exit-1.A).approach"], "N": ["OD.Staging 1.TC", "end.EoT"], "R": ["joint(Staging 1-6 XO.R).B"]}
-  same   Staging 6-1 XO legs: {"C": ["OD.Staging 2.TC", "end.EoT"], "N": ["joint(Stage-Exit-2.A).approach"], "R": ["joint(Staging 1-6 XO.R).A"]}
-  same   Staging.Spur legs: {"C": ["joint(Stage-Exit-1.A).governed"], "N": [], "R": ["end.EoT"]}
+  same   STAGING.4 legs: {"C": ["joint(SG.STAGE.ENTRY.AB).governed"], "N": ["OD.Staging.Throat.TC", "joint(Stage-Exit-4.A).governed"], "R": []}
+  DIFF   Staging 1-6 XO legs
+           KiCad: {"C": ["OD.Staging 1.TC", "joint(Stage-Exit-1.A).approach"], "N": ["end.EoT"], "R": ["joint(Staging 1-6 XO.R).B"]}
+           CATS:  {"C": ["joint(Stage-Exit-1.A).approach"], "N": ["OD.Staging 1.TC", "end.EoT"], "R": ["joint(Staging 1-6 XO.R).B"]}
+  DIFF   Staging 6-1 XO legs
+           KiCad: {"C": ["end.EoT"], "N": ["OD.Staging 2.TC", "joint(Stage-Exit-2.A).approach"], "R": ["joint(Staging 1-6 XO.R).A"]}
+           CATS:  {"C": ["OD.Staging 2.TC", "end.EoT"], "N": ["joint(Stage-Exit-2.A).approach"], "R": ["joint(Staging 1-6 XO.R).A"]}
+  DIFF   Staging.Spur legs
+           KiCad: {"C": ["joint(Stage-Exit-1.A).governed"], "N": ["end.EoT"], "R": []}
+           CATS:  {"C": ["joint(Stage-Exit-1.A).governed"], "N": [], "R": ["end.EoT"]}
 Switches: what is stated about them
   DIFF   STAGING.2 given
            KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "manual"}
            CATS:  {"Appliance": "switch"}
   DIFF   STAGING.3 given
-           KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "manual"}
+           KiCad: {"Appliance": "switch", "CP Name": "Staging", "Style": "manual"}
            CATS:  {"Appliance": "switch"}
   DIFF   STAGING.4 given
            KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "manual"}
            CATS:  {"Appliance": "switch"}
   DIFF   Staging 1-6 XO given
-           KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "dual"}
+           KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "powered"}
            CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power"}
   DIFF   Staging 6-1 XO given
-           KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "dual"}
+           KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "powered"}
            CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power"}
   DIFF   Staging.Spur given
            KiCad: {"Appliance": "switch", "CP Name": "Staging", "Indication": "", "Style": "manual"}
@@ -47,23 +51,41 @@ Masts: Kind, Style, signal, heads
            KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "Stage-Exit-4"}
            CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "Stage-Exit-4"}
 Masts: facing
-  same   SG.STAGE.ENTRY.AB facing: {"facing": "LEFT"}
-  same   Stage-Exit-1.A facing: {"facing": "RIGHT"}
-  same   Stage-Exit-2.A facing: {"facing": "RIGHT"}
-  same   Stage-Exit-3.A facing: {"facing": "RIGHT"}
-  same   Stage-Exit-4.A facing: {"facing": "RIGHT"}
+  DIFF   SG.STAGE.ENTRY.AB facing
+           KiCad: {}
+           CATS:  {"facing": "LEFT"}
+  DIFF   Stage-Exit-1.A facing
+           KiCad: {}
+           CATS:  {"facing": "RIGHT"}
+  DIFF   Stage-Exit-2.A facing
+           KiCad: {}
+           CATS:  {"facing": "RIGHT"}
+  DIFF   Stage-Exit-3.A facing
+           KiCad: {}
+           CATS:  {"facing": "RIGHT"}
+  DIFF   Stage-Exit-4.A facing
+           KiCad: {}
+           CATS:  {"facing": "RIGHT"}
 Signal joints: governed side, approach side, mast
   DIFF   joint(SG.STAGE.ENTRY.AB)
            KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "end.track"], "governed": [], "mast": "SG.STAGE.ENTRY.AB"}]
            CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(F044.AB).approach"], "governed": [], "mast": "SG.STAGE.ENTRY.AB"}]
-  same   joint(Stage-Exit-1.A): [{"Kind": "IRJ_SIGNAL", "approach": ["Staging 1-6 XO.C"], "governed": ["Staging.Spur.C"], "mast": "Stage-Exit-1.A"}]
-  same   joint(Stage-Exit-2.A): [{"Kind": "IRJ_SIGNAL", "approach": ["Staging 6-1 XO.N"], "governed": [], "mast": "Stage-Exit-2.A"}]
+  DIFF   joint(Stage-Exit-1.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Staging 1.TC", "Staging 1-6 XO.C"], "governed": ["Staging.Spur.C"], "mast": "Stage-Exit-1.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["Staging 1-6 XO.C"], "governed": ["Staging.Spur.C"], "mast": "Stage-Exit-1.A"}]
+  DIFF   joint(Stage-Exit-2.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Staging 2.TC", "Staging 6-1 XO.N"], "governed": [], "mast": "Stage-Exit-2.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["Staging 6-1 XO.N"], "governed": [], "mast": "Stage-Exit-2.A"}]
   same   joint(Stage-Exit-3.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Staging 3.TC", "end.EoT"], "governed": [], "mast": "Stage-Exit-3.A"}]
   same   joint(Stage-Exit-4.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Staging 4.TC", "end.EoT"], "governed": ["OD.Staging.Throat.TC"], "mast": "Stage-Exit-4.A"}]
 Plain joints and ends on the spurs
 Track circuits: what each marker stands on
-  same   OD.Staging 1: {"TC": ["Staging 1-6 XO.N", "end.EoT"]}
-  same   OD.Staging 2: {"TC": ["Staging 6-1 XO.C", "end.EoT"]}
+  DIFF   OD.Staging 1
+           KiCad: {"TC": ["Staging 1-6 XO.C", "joint(Stage-Exit-1.A).approach"]}
+           CATS:  {"TC": ["Staging 1-6 XO.N", "end.EoT"]}
+  DIFF   OD.Staging 2
+           KiCad: {"TC": ["Staging 6-1 XO.N", "joint(Stage-Exit-2.A).approach"]}
+           CATS:  {"TC": ["Staging 6-1 XO.C", "end.EoT"]}
   same   OD.Staging 3: {"TC": ["end.EoT", "joint(Stage-Exit-3.A).approach"]}
   same   OD.Staging 4: {"TC": ["end.EoT", "joint(Stage-Exit-4.A).approach"]}
   same   OD.Staging.Throat: {"TC": ["joint(Stage-Exit-4.A).governed"]}
@@ -101,4 +123,4 @@ Regime signs, houses, office
            KiCad: "Staging"
            CATS:  "UP-Oakland-Sub"
 
-17 of 42 comparisons agree.
+6 of 42 comparisons agree.
