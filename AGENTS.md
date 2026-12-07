@@ -125,10 +125,12 @@ in the repository.
   the owner) and `ready` (it can be fixed from the issue alone). File tech debt when you find it, with
   as much as is known; you need not ask first, and backlog grooming refines it. Tell the
   owner what you filed. A doc links an issue; it does not repeat its text.
-- **The schema is `layout-model/v0.0.1` and stays so** (owner, 2026-12-06) while Codeline
-  is its only user. It is not meant to be compatible with the donors' schemas, and it is
-  changed in place: no new version, no migration note. A change that breaks a reader is
-  made together with every reader and every stamped file in this repository, in one commit.
+- **The schema has one user, Codeline** (owner, 2026-12-06). It is not meant to be
+  compatible with the donors' schemas, its number promises nothing to anyone outside this
+  repository, and it needs no migration notes. That is reasoning, not a policy on numbers:
+  today it is `layout-model/v0.0.1`. A small breaking change is made in place, together
+  with every reader and every stamped file. A large one may take a new number so that the
+  gate passes at each step, and the old number is removed when its last reader has moved.
 - **One list of open items**: section 6 of `docs/Roadmap.md`. An item stays there only
   until the problem can be stated well enough for an issue; then the issue holds it.
   Do not keep a second list here or in another doc.
