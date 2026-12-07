@@ -1,7 +1,7 @@
 """Every rule check code the derivation and the domain libraries raise, read from their source: the gate's evidence for
 the registry (ADR 0012 §3.3). A rule check is raised through the derivation's reporter (``self.r.add("code", ...)``,
-``add("code", ...)``) or a domain library's problem kind (``derive._Derivation.PROBLEM_CODES``). (The donor's copy also
-reads the KiCad importer's import diagnostics; Codeline did not harvest the importer.)"""
+``add("code", ...)``) or a domain library's problem kind (``derive._Derivation.PROBLEM_CODES``). (The KiCad
+importer's import diagnostics are read by ``tests/layout_compiler/raised_codes.py``.)"""
 from __future__ import annotations
 
 import ast

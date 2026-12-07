@@ -35,6 +35,8 @@ CP Corporal.
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `tools/layout_model/`, `tools/railroad/` | The layout model derivation (`derive.py`: `given` and `relations` to `derived`) and the domain libraries over a derived file, imported as `tools.layout_model` and `tools.railroad` with the repository root on `sys.path` (a script under `tools/` adds it, as `derive_layout.py` does; a flat `import layout_model` fails, because the package imports `tools.railroad`). `tools/derive_layout.py IN -o OUT` runs it. Harvested from FieldUnit-Subdivision. |
+| `tools/layout_compiler/`, `tools/kicad_services/` | The KiCad importer: a KiCad project to a layout file's `given` and `relations` (`source`, `seams`, `trackplan`, `geometry`, `emit`), reading netlists, sheets and symbol libraries through `kicad_services` (jBOM and sexpdata below it). It calls `tools/layout_model/derive.py` for `derived`. Imported as `tools.layout_compiler` and `tools.kicad_services`. `tools/import_kicad.py PROJECT.kicad_sch -o OUT` runs it and needs `kicad-cli`. Its own diagnostics are registered in `tools/layout_compiler/diagnostics.json`; its behave features are under `tools/layout_compiler/features`. Harvested from FieldUnit-Subdivision; developed here. |
+| `tests/layout_compiler/` | Unit tests of the importer's implementation details (geometry transform, readers, the netlist snapshot check) and the gate of its diagnostic registry. |
 | `tests/layout_model/` | Unit tests of the derivation's implementation details (unittest, harvested), against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
 | `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
@@ -50,7 +52,11 @@ This is the gate. It writes the station and panel files from the layout file, bu
 every `scenarios/*.cpp` and the host with `-Wall -Wextra -Werror -fno-exceptions
 -fno-rtti`, runs every C++ scenario, then runs every `scenarios/*.py` through `uv`,
 then the layout model's two harvested suites: the behave features under
-`schema/layout-model/rules/features` and the unittest tests in `tests/layout_model`.
+`schema/layout-model/rules/features` and the unittest tests in `tests/layout_model`,
+then the KiCad importer's two: the behave features under `tools/layout_compiler/features`
+and the unittest tests in `tests/layout_compiler`. The importer's `corpus/` feature imports
+the SPCoast drawing at a pinned commit; it needs `kicad-cli` and the Railroad repository
+(`~/Dropbox/KiCad/Railroad`) and is skipped without them.
 It ends with `ALL SCENARIOS PASSED` or `SCENARIOS FAILED`. Nothing is done until it
 passes.
 
@@ -68,6 +74,8 @@ everything. Options are in the script's header.
   harvested derivation needs 3.12 or later.
 - One layout file derived by hand:
   `uv run python tools/derive_layout.py IN.layout.json -o OUT.layout.json`.
+- One KiCad project imported by hand:
+  `uv run python tools/import_kicad.py PROJECT.kicad_sch -o OUT.layout.json`.
 - The host needs libmosquitto and the launcher needs the `mosquitto` broker (Homebrew
   paths by default; see the Makefile).
 - One station file by hand:
@@ -88,8 +96,9 @@ in the repository.
   the one chosen for functional tests, behave (below).
 - **Functional scenarios through the simulator.** A scenario's name states the
   behaviour in a sentence. Behave features are the form for functional tests of the
-  layout model (owner, 2026-12-04: "behave is the right choice for functional tests in
-  Codeline"); they are under `schema/layout-model/rules/features`.
+  layout model and of the KiCad importer (owner, 2026-12-04: "behave is the right choice
+  for functional tests in Codeline"); they are under `schema/layout-model/rules/features`
+  and `tools/layout_compiler/features`.
 - **Unit tests and functional tests do not overlap** (owner, 2026-12-04). A unit test
   validates an implementation detail, never functional behaviour. A scenario or a behave
   feature states functional behaviour and the public, committed API that exposes it,
@@ -102,13 +111,16 @@ in the repository.
   tree (for example under `docs/research/`).
 - **Codeline holds all new code.** The `FieldUnit*` and KiCad repositories are
   donors: harvest from them, do not develop in them. Where they and the Codeline docs
-  conflict, the Codeline docs win.
+  conflict, the Codeline docs win. The KiCad importer is Codeline's since its harvest
+  (2026-12-06): fix it here, never in FieldUnit-Subdivision.
 - **Outward-facing actions only on the owner's word**, one step at a time: filing
   GitHub issues, editing another repository, anything in Cloudflare or DNS, opening
   ports. Filing an issue is the exception (next rule).
 - **Bugs and open tasks are GitHub issues**, not text files in the repository (owner,
-  2026-12-04). Codeline's own go to `plocher/Codeline`; the importer's and the
-  drawings' go to `plocher/FieldUnit-Subdivision`. File tech debt when you find it, with
+  2026-12-04). Codeline's own go to `plocher/Codeline`, and the KiCad importer's with
+  them since its harvest (the owner: importer bugs met while importing into Codeline are
+  Codeline's). The older importer issues are still in `plocher/FieldUnit-Subdivision`,
+  not transferred; the drawings' go there as before. File tech debt when you find it, with
   as much as is known; you need not ask first, and backlog grooming refines it. Tell the
   owner what you filed. A doc links an issue; it does not repeat its text.
 - **One list of open items**: section 6 of `docs/Roadmap.md`. An item stays there only

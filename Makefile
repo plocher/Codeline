@@ -14,6 +14,14 @@
 # tests/layout_model                   the donor's unittest tests of the derivation
 #                  against a frozen fixture; they also check the feature registry
 #
+# The KiCad importer (tools/layout_compiler, tools/kicad_services), harvested from the
+# same donor, has the same two forms, run last:
+# tools/layout_compiler/features       how a drawing becomes facts, as behave features;
+#                  corpus/ imports the SPCoast drawing at its pinned commit and needs
+#                  kicad-cli and the Railroad repository (skipped without them)
+# tests/layout_compiler                unit tests of the importer's implementation
+#                  details, and the gate of its diagnostic registry
+#
 # Everything under src/ is header-only C++17 for now, except the host's main
 # (src/codeline_host.cpp), the one program linked with libmosquitto.
 #
@@ -36,6 +44,7 @@ PY_SCENARIOS := $(wildcard scenarios/*.py)
 STATIONS     := build/Corporal.station build/Sargent.station build/Luchessa.station
 PROJECT      := tools/spcoast.layout.json
 LAYOUT_RULES := schema/layout-model/rules/features
+IMPORT_RULES := tools/layout_compiler/features
 
 # libmosquitto, for build/codeline_host only (Homebrew's prefix by default).
 MOSQUITTO_PREFIX ?= /opt/homebrew
@@ -52,6 +61,10 @@ check: build
 	(cd $(LAYOUT_RULES) && $(PYTHON) -m behave --no-color --format progress --tags='not @pending') || fail=1; \
 	echo "tests/layout_model (unittest)"; \
 	$(PYTHON) -m unittest discover -s tests/layout_model -t . || fail=1; \
+	echo "$(IMPORT_RULES) (behave)"; \
+	(cd $(IMPORT_RULES) && $(PYTHON) -m behave --no-color --format progress --tags='not @pending') || fail=1; \
+	echo "tests/layout_compiler (unittest)"; \
+	$(PYTHON) -m unittest discover -s tests/layout_compiler -t . || fail=1; \
 	if [ $$fail -eq 0 ]; then echo "ALL SCENARIOS PASSED"; else echo "SCENARIOS FAILED"; exit 1; fi
 
 build: $(STATIONS) $(CPP_PROGRAMS) build/codeline_host build/panels.json

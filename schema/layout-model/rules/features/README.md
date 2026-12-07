@@ -3,8 +3,8 @@
 The derivation rules of the Layout Data Model File, as Gherkin features (ADR 0012 §3). Every writer of the file
 must pass them: the reference derivation here, Studio later. A feature in this tree starts from facts of the file
 (`given`, `relations`) and ends at `derived` facts or a rule check. Nothing here names a KiCad wire, pin, sheet or
-symbol. The rules for reading a drawing are the KiCad importer's, in FieldUnit-Subdivision's
-`tools/layout_compiler/features/`; Codeline did not harvest the importer.
+symbol. The rules for reading a drawing are the KiCad importer's, in
+`tools/layout_compiler/features/`.
 
 ## Layout
 

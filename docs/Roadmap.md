@@ -29,7 +29,7 @@ The documents in this repository describe what Codeline is. This roadmap describ
 | :--- | :--- |
 | **Project file** | One JSON file is the Layout Data Model, the chosen reference data, and derived data together. It is Studio's native project file. |
 | **Source vs. cache** | Within that file, `given` and `relations` are the source. `derived` is a reproducible cache, rebuilt and validated as editing happens. Vital logic consumes `derived`. |
-| **Authoring today** | KiCad schematics, compiled by the Subdivision importer. The importer is one producer of the project file among several future ones (JMRI, CATS, C/MRI import); Codeline code never depends on KiCad. |
+| **Authoring today** | KiCad schematics, read by the KiCad importer (`tools/layout_compiler`, harvested from Subdivision on 2026-12-06 and developed here). The importer is one producer of the project file among several future ones (JMRI, CATS, C/MRI import); Codeline code never depends on KiCad. |
 | **Layout model status** | Schema v3.4 from Subdivision is the starting point. It came from play-testing real designs and has not had an outside design review. It is open to change. |
 | **Runtime configuration** | A runtime loads the project file (or a slice of it) at startup. An embedded logic editor on the field unit is not a goal. |
 | **Schema format** | JSON source, checked by JSON Schema, with generators written in plain Python. Not YAML. |
@@ -137,7 +137,7 @@ Three pieces that do not depend on each other.
 | :--- | :--- | :--- |
 | **FieldUnit** `src/` | `InterlockingPlant`, `ControlTable`, appliance logic, scenario tests; `AarTextCodec` grammar; `ControlTransaction` / `IndicationVector`; `cTcMachine`'s panel-hardware split *(rulebook-to-head translation from `SignalAspectPolicy` moves below the seam into `MastCore`; the engine emits `SignalIndication` only)* | Both driver paths; `MqttCodeLine` and its topics; declaration-order wire schemas; fixed `MAX_*` arrays; the `millis()` fallback |
 | **FieldUnit** `docs/` | `GLOSSARY.md`, the AAR primer, accepted ADRs | — |
-| **FieldUnit-Subdivision** | Schema v3.4 and reference tables; `spcoast.layout.json` as a fixture; `codeline.py`; the plant host's switch-motor model and self-test pattern | The KiCad importer chain (stays there as a tool); the older per-plant JSON formats; empty `runtime/*` placeholders |
+| **FieldUnit-Subdivision** | Schema v3.4 and reference tables; `spcoast.layout.json` as a fixture; `codeline.py`; the plant host's switch-motor model and self-test pattern | The symbol lint and manual (`tools/contract`); the older per-plant JSON formats and their proof-of-concept compilers; empty `runtime/*` placeholders. (The KiCad importer was left at first and harvested on 2026-12-06, below.) |
 | **FieldUnit-Studio** | Ideas: route synthesis (conflicts, aspect ceiling), the corridor matrix, console behavior rules, lever and jewel artwork | The code |
 | **KiCad `Railroad`** | Symbol libraries as the record of what appliances and bindings exist in practice | — |
 
@@ -159,8 +159,8 @@ developed**; the donor's copy is not to be changed for Codeline's sake. The pack
 | `tests/layout_model/` | `tests/` | The donor's unittest tests that need no KiCad: `test_derive`, `test_routes`, `test_layout_model_file`, `test_reference_data`, `test_reference_capacity`, `test_expression`, and the model halves of `test_rule_features` and `test_diagnostic_registries` (with `raised_codes.py`). |
 | `tests/layout_model/fixtures/spcoast.layout.json` | `schemas/layout-model/examples/spcoast.layout.json` | A frozen fixture, built from the Railroad drawing at the commit `spcoast.corpus.json` beside it names. It is **not** Codeline's layout file; that is `tools/spcoast.layout.json`, built from the live drawing. |
 
-Left behind: the KiCad importer (`tools/layout_compiler`, `tools/kicad_services`, `tools/contract`), its features,
-registry and tests; the schemas before 3.6.0; the examples' builder `make_spcoast_layout.py`; the ADRs; everything about
+Left behind at this harvest: the KiCad importer (`tools/layout_compiler`, `tools/kicad_services`, `tools/contract`), its
+features, registry and tests (the importer came on 2026-12-06, next section); the schemas before 3.6.0; the examples' builder `make_spcoast_layout.py`; the ADRs; everything about
 FieldUnit's `layoutgen`. Nothing harvested imports the importer: the cut is at `derive.derive(model)`, which the
 importer calls with the facts it read.
 
@@ -198,6 +198,63 @@ Changed in Codeline since the harvest (each with its feature; the donor has none
 The donor's code needs Python 3.12 or later (an f-string with nested quotes in `derive.py`) and is tested there on
 3.14, so `pyproject.toml` now requires 3.14 and `.python-version` pins it, as the donor's does.
 
+### Harvested: the KiCad Importer (2026-12-06)
+
+Leaving the importer in the donor blocked work: its bugs could not be fixed, because nobody develops in a donor. The
+owner: importer bugs met while importing into Codeline are Codeline's. It was taken from FieldUnit-Subdivision at the
+same commit as the derivation, `13aac9e` (branch `feat/kicad-encoders`, PR 163), not from its `main` (`7de2390`): the
+branch is what wrote `tools/spcoast.layout.json` and what the drawing sessions ran, it reads encoders and a PCA9685's
+board, and the derivation it was written against is the one Codeline already holds. **Codeline's copy is now the one
+that is developed.**
+
+| Codeline | From the donor | What it is |
+| :--- | :--- | :--- |
+| `tools/layout_compiler/` | `tools/layout_compiler/` | The importer: `source` (symbols with fields, nets with pin names), `seams` (every relation by its wire), `trackplan`, `geometry`, `emit`. It writes `given` and `relations` and calls `tools/layout_model/derive.py` for `derived`: no second copy of the derivation. `diagnostics.json` is the registry of its own import diagnostics. |
+| `tools/kicad_services/` | `tools/kicad_services/` | The readers below it: the kicad-cli netlist export, sheets, symbol libraries, KiCad's library tables, a drawing pinned at a commit, the netlist snapshot check. They need `jbom` and `sexpdata` (`pyproject.toml`; `uv.lock` holds jBOM at the donor's 7.10.2). |
+| `tools/import_kicad.py` | `tools/compile_layout.py` | `PROJECT.kicad_sch -o OUT`: the donor's command line, unchanged but for its name and import paths. |
+| `tools/layout_compiler/features/` | same, and `tests/test_trackplan.py`, `tests/test_layout_compiler.py`, the SPCoast gates of `tests/test_geometry.py` | The importer's functional behaviour as behave features: 47 features, 177 scenarios. |
+| `tests/layout_compiler/` | `tests/test_geometry.py` (its in-memory rules), `test_snapshot.py`, `test_symbol_units.py` (the readers' half), the importer's halves of `test_diagnostic_registries.py`, `test_rule_features.py` and `raised_codes.py` | Unit tests of implementation details, 33 tests. |
+
+Changed in the copy, and nothing else:
+
+- The packages import each other as `tools.kicad_services` and `tools.layout_compiler`, with the repository root on
+  `sys.path`. The donor put `tools/` on the path too and imported `kicad_services` flat.
+- `emit.SCHEMA` is `layout_model.SCHEMA_ID`, so the file says 3.7.0. The donor's importer wrote 3.6.0
+  ([FieldUnit-Subdivision 168](https://github.com/plocher/FieldUnit-Subdivision/issues/168)), which Codeline's schema
+  gate refuses, so its file had to be stamped by hand.
+
+**No change of behaviour, shown twice.** The live SPCoast drawing (`~/Dropbox/KiCad/Railroad`, with the owner's
+uncommitted edits of that day) imported by `tools/import_kicad.py` and by the donor's `tools/compile_layout.py` at
+`13aac9e` gives the same file but for the one line `"schema"`, and the same diagnostics (7 info, 8 missing). The
+drawing at the pinned commit `9905c8e` imports byte for byte as `tests/layout_model/fixtures/spcoast.layout.json`,
+which `make check` now proves on every run (`features/corpus/spcoast.feature`).
+
+**The tests, sorted by the owner's rule.** The donor kept the importer's rules in two forms that overlapped. Here a
+scenario is a behave feature and `tests/` holds only implementation details:
+
+- The donor's 86 import scenarios run as they are.
+- Its unittest scenarios of a drawing in memory (`test_trackplan.py`, 48 tests; `test_layout_compiler.py`, 24) are
+  now 85 scenarios in 28 new feature files, with the same drawings and the same expectations, stated on the file
+  the importer writes and on its diagnostics. Steps for that were added at the end of `steps/import_steps.py` (the
+  file's value at a path, the diagnostics as a table, a drawing with no scaffolding) and in three small step files.
+  Some of them state again, more exactly, what one of the donor's 86 scenarios states; they were not merged.
+- Its 45 SPCoast gates are one feature of six scenarios: the corpus imports as the frozen fixture, which states
+  every fact those gates read one by one; then what is reported, that nothing but geometry comes from a coordinate,
+  that a sheet moved on the page changes nothing, that every pin lands where KiCad puts it, and the PCA9685 check.
+- Left out of the conversion: `reference.track` on a switch named for another interlocking (a rule check of the
+  derivation, and Codeline's no longer reports it there); the message text of `lever.faces`; that the schema refuses
+  any other empty field (a fact of the schema, not of the importer); the canonical round trip of a small model
+  (`tests/layout_model` has it).
+
+Left behind: `tools/contract` (the symbol lint, the symbols manual, the netlist diff) with its tests, which the
+importer does not import; `tools/kicad_library_overview.py`; the proof-of-concept compilers (`plant_graph`,
+`controller_graph`, `link`, `legacy_import`) and the examples' builder. The harvested comments and feature texts
+still cite the donor's ADRs and issue numbers (`#159`, `#160`): those are FieldUnit-Subdivision's.
+
+Open after the harvest: the importer's registry names a scenario for only some of its codes (twelve more now have
+one that could be tagged); two step files each have a step for a field drawn empty; and the importer issues in
+FieldUnit-Subdivision are about code Codeline now holds, and have not been transferred.
+
 ### What the First Studio Taught
 
 - Geometry and topology were stored as one thing, and the canvas paid for it in special cases.
@@ -211,7 +268,7 @@ M3 is shaped to avoid each of these.
 
 ## 6. Open Questions
 
-This is the one list of open items that are not yet GitHub issues. An item stays here only until the problem can be stated well enough for an issue; then the issue holds it and the item goes. Issues: [`plocher/Codeline`](https://github.com/plocher/Codeline/issues) and, for the importer and the drawings, [`plocher/FieldUnit-Subdivision`](https://github.com/plocher/FieldUnit-Subdivision/issues).
+This is the one list of open items that are not yet GitHub issues. An item stays here only until the problem can be stated well enough for an issue; then the issue holds it and the item goes. Issues: [`plocher/Codeline`](https://github.com/plocher/Codeline/issues), which takes the KiCad importer's since its harvest, and [`plocher/FieldUnit-Subdivision`](https://github.com/plocher/FieldUnit-Subdivision/issues) for the drawings and for the importer issues filed before the harvest.
 
 1. **Stale `derived` data.** How does a consumer know the cache matches the source — a deriver version stamp, a content hash, or both? Runtimes should refuse a stale file.
 2. **Where derivation lives.** It is Python in Subdivision today. Studio needs it on every edit. Port, embed, or call out?

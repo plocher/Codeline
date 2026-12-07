@@ -1,6 +1,6 @@
 """The rules as features (ADR 0012 §3). The model features, what any writer of the Layout Data Model File must pass, are
-with the schema. (The donor, FieldUnit-Subdivision, has a second root, the KiCad importer's features; Codeline did not
-harvest the importer, so this gate has the model root only.) A scenario's diagnostic code is its tag; a registry
+with the schema. (The second root, the KiCad importer's features under ``tools/layout_compiler/features``, has
+its gate in ``tests/layout_compiler/test_import_registry.py``.) A scenario's diagnostic code is its tag; a registry
 entry's ``feature`` is ``file#scenario``.
 The gate: every link resolves both ways, every step has a definition, and behave passes every scenario not tagged
 ``@pending`` (a rule stated before its implementation)."""
