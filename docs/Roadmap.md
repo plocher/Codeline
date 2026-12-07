@@ -153,7 +153,7 @@ developed**; the donor's copy is not to be changed for Codeline's sake. The pack
 | `tools/layout_model/` | `tools/layout_model/` | The file's reader and canonical writer, and the reference derivation `derive.py`: a pure function from `given` and `relations` to every `derived` map and the diagnostics. `grammar.py`, `reference.py`, `reference_data.py`, `expression.py`, `report.py` beside it. |
 | `tools/railroad/` | `tools/railroad/` | Domain libraries over a derived file: `codeline.py`, `routes.py`, `ladders.py`. |
 | `tools/derive_layout.py` | (new; the donor has only the KiCad importer's command line) | `IN -o OUT`: derive a file, check it against its schema, print the diagnostics, exit 1 on an error. |
-| `schema/layout-model/v3.7.0.json`, `v3.7.0-migration.md` | `schemas/layout-model/` (at 3.6.0) | The schema. 3.7.0 is Codeline's own step ([issue 11](https://github.com/plocher/Codeline/issues/11)): a mast's signal is a name, and digits are required only under a lever machine. Only this version's schema is kept; `v3.6.0-migration.md` stays as the record of what 3.6.0 changed (encoders, a part device's identity). |
+| `schema/layout-model/v0.0.1.json` | `schemas/layout-model/` (at 3.6.0) | The schema. Codeline is its only user, so it is `v0.0.1` and is changed in place (owner, 2026-12-06): not compatible with the donors' schemas, no version steps, no migration notes. What Codeline changed since the harvest: a mast's signal is a name ([issue 11](https://github.com/plocher/Codeline/issues/11)), a gang follower states its leader ([issue 13](https://github.com/plocher/Codeline/issues/13)), and an interlocking's `derived.functions` ([issue 14](https://github.com/plocher/Codeline/issues/14)). |
 | `schema/layout-model/reference/` | same | The reference data tables and their schemas. |
 | `schema/layout-model/rules/` | same | `diagnostics.json` (the rule checks' registry) and `features/`: the model rules as 22 behave features, 258 scenarios that run (8 more are `@pending`). |
 | `tests/layout_model/` | `tests/` | The donor's unittest tests that need no KiCad: `test_derive`, `test_routes`, `test_layout_model_file`, `test_reference_data`, `test_reference_capacity`, `test_expression`, and the model halves of `test_rule_features` and `test_diagnostic_registries` (with `raised_codes.py`). |
@@ -219,7 +219,7 @@ Changed in the copy, and nothing else:
 
 - The packages import each other as `tools.kicad_services` and `tools.layout_compiler`, with the repository root on
   `sys.path`. The donor put `tools/` on the path too and imported `kicad_services` flat.
-- `emit.SCHEMA` is `layout_model.SCHEMA_ID`, so the file says 3.7.0. The donor's importer wrote 3.6.0
+- `emit.SCHEMA` is `layout_model.SCHEMA_ID`, so the file says Codeline's schema (`v0.0.1`). The donor's importer wrote 3.6.0
   ([FieldUnit-Subdivision 168](https://github.com/plocher/FieldUnit-Subdivision/issues/168)), which Codeline's schema
   gate refuses, so its file had to be stamped by hand.
 

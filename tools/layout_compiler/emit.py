@@ -24,7 +24,7 @@ from .seams import Seams, token_field
 from .source import Symbol
 from .seams import loc as seams_loc
 
-SCHEMA = layout_model.SCHEMA_ID                    # the version of Codeline's schema and derivation (3.7.0; the donor wrote 3.6.0, its issue 168). 3.5.0 states each binding's pin number, direction and sense; 3.6.0 a part device's appliance and part, and the encoders (#160)
+SCHEMA = layout_model.SCHEMA_ID                    # Codeline's one schema (v0.0.1; the donor wrote 3.6.0). In the donor's numbering: 3.5.0 states each binding's pin number, direction and sense; 3.6.0 a part device's appliance and part, and the encoders (#160)
 WRITER = {"name": "layout_compiler", "version": "0.4.0"}
 FACING = ("mast", "train_order")                  # the appliances whose glyph turn the file states (the owner, 2026-11-08)
 

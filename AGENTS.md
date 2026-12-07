@@ -31,7 +31,7 @@ CP Corporal.
 | `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
 | `src/codeline_host.cpp` | The station host's `main`, the only program linked with libmosquitto. |
 | `schema/` | JSON definitions of clusters, appliances, bindings and rulebooks (the source of `generated/`). |
-| `schema/layout-model/` | The Layout Data Model File: schema 3.7.0, its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
+| `schema/layout-model/` | The Layout Data Model File: its schema (`v0.0.1.json`, the only version; see section 4), its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `tools/layout_model/`, `tools/railroad/` | The layout model derivation (`derive.py`: `given` and `relations` to `derived`) and the domain libraries over a derived file, imported as `tools.layout_model` and `tools.railroad` with the repository root on `sys.path` (a script under `tools/` adds it, as `derive_layout.py` does; a flat `import layout_model` fails, because the package imports `tools.railroad`). `tools/derive_layout.py IN -o OUT` runs it. Harvested from FieldUnit-Subdivision. |
@@ -119,10 +119,16 @@ in the repository.
 - **Bugs and open tasks are GitHub issues**, not text files in the repository (owner,
   2026-12-04). Codeline's own go to `plocher/Codeline`, and the KiCad importer's with
   them since its harvest (the owner: importer bugs met while importing into Codeline are
-  Codeline's). The older importer issues are still in `plocher/FieldUnit-Subdivision`,
-  not transferred; the drawings' go there as before. File tech debt when you find it, with
+  Codeline's). The importer's open issues were moved to `plocher/Codeline` on 2026-12-06; the
+  drawings' and the symbol library's stay in `plocher/FieldUnit-Subdivision`. Three labels
+  order the work: `blocker` (something is stopped on it now), `needs-ruling` (it waits on
+  the owner) and `ready` (it can be fixed from the issue alone). File tech debt when you find it, with
   as much as is known; you need not ask first, and backlog grooming refines it. Tell the
   owner what you filed. A doc links an issue; it does not repeat its text.
+- **The schema is `layout-model/v0.0.1` and stays so** (owner, 2026-12-06) while Codeline
+  is its only user. It is not meant to be compatible with the donors' schemas, and it is
+  changed in place: no new version, no migration note. A change that breaks a reader is
+  made together with every reader and every stamped file in this repository, in one commit.
 - **One list of open items**: section 6 of `docs/Roadmap.md`. An item stays there only
   until the problem can be stated well enough for an issue; then the issue holds it.
   Do not keep a second list here or in another doc.

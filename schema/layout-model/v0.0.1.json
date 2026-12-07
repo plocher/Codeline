@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spcoast.com/schemas/layout-model/v3.7.0.json",
+  "$id": "https://spcoast.com/schemas/layout-model/v0.0.1.json",
   "title": "Layout Data Model File",
-  "description": "ADR 0008 rev 4 on ADR 0009, reshaped by ADR 0011 and ADR 0012. One file holds one layout: every entity and row holds three maps, given (what a person stated as fields, as drawn), relations (what a person stated as connections, each the name it reaches) and derived (what the rules compute, stamped by provenance.rules). Readers take meaning from derived, then relations, then given. Collections, identities (map keys, a row's name and id) and geometry stay outside the maps. Absent is absent. Nothing here names a sheet, a net, a reference or a KiCad symbol unit. Version 3.1.0 is a working schema, reshaped in place (2026-10-27; v3.1.0-migration.md); 3.2.0 adds the head positions of issue #80 (2026-11-12; v3.2.0-migration.md); 3.3.0 states a mast's atoms (given.signal, given.heads, relations.facing) and keys its positions by pin with the letter (2026-11-12; v3.3.0-migration.md). 3.4.0 resolves the reference data per entity and names each table's file (2026-11-13; v3.4.0-migration.md). 3.5.0 states each device binding as an object: its route, the driver pin's number, its direction and its sense (2026-11-14; v3.5.0-migration.md). 3.6.0 identifies a part device by the appliance it serves and the part (relations.appliance, relations.part) and writes each encoder as a row of its own, in a device row's form, in the unit's encoders[] with its bindings, a pixel encoder's with its chainAddress (issue #160; 2026-12-04; v3.6.0-migration.md).",
+  "description": "ADR 0008 rev 4 on ADR 0009, reshaped by ADR 0011 and ADR 0012. One file holds one layout: every entity and row holds three maps, given (what a person stated as fields, as drawn), relations (what a person stated as connections, each the name it reaches) and derived (what the rules compute, stamped by provenance.rules). Readers take meaning from derived, then relations, then given. Collections, identities (map keys, a row's name and id) and geometry stay outside the maps. Absent is absent. Nothing here names a sheet, a net, a reference or a KiCad symbol unit. This is Codeline's one schema, v0.0.1, changed in place while Codeline is its only user (the owner, 2026-12-06): no version steps and no migration notes. The donor's version history (3.1.0 to 3.6.0) is in FieldUnit-Subdivision.",
   "type": "object",
   "required": [
     "schema",
@@ -11,7 +11,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
-      "const": "layout-model/v3.7.0"
+      "const": "layout-model/v0.0.1"
     },
     "layout": {
       "$ref": "#/$defs/layout"
