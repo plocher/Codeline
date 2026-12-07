@@ -8,8 +8,8 @@ because that is the encoding in use today; the spelled token is included in the 
 
 Where the functions come from:
 
-- Controls, and the indications of what is controlled, come from the field: the dispatcher's set
-  (tools/railroad/office.py; Codeline issue 14). A switch the dispatcher throws or releases, a
+- Controls, and the indications of what is controlled, come from the plant as the data model states
+  it: the dispatcher's functions (tools/railroad/office.py; Codeline issue 14). A switch the dispatcher throws or releases, a
   signal (its CONTROLLED masts) and a maintainer call each give their functions, whatever office
   works them: a lever machine and a screen have the same chart. A desk lever in
   officeUnits.<unit>.devices that serves the thing (derived.serves) gives the function its station
@@ -209,8 +209,8 @@ class Deriver:
         return self._reporter_station(ix_name, houses.pop())
 
     def levers(self) -> None:
-        """Controls, and the indications of what is controlled: the dispatcher's set, from the field
-        (tools/railroad/office.py). A desk lever that serves the thing gives the function its
+        """Controls, and the indications of what is controlled: the dispatcher's functions, which follow
+        from the plant as the model states it (tools/railroad/office.py). A desk lever that serves the thing gives the function its
         station (the lever's column) and its column; with no lever drawn, the station is the
         thing's own. A lever that serves nothing in the set is a problem."""
         served: dict[tuple[str, str, str], list[tuple[dict, str]]] = {}

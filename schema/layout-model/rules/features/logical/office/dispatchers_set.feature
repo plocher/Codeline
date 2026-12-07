@@ -1,13 +1,14 @@
-Feature: The dispatcher's set comes from the field
-  The office's functions come from the field (the owner, 2026-12-05; Codeline issue 14). What the dispatcher controls
+Feature: The dispatcher's functions follow from the plant, and a derived file holds them
+  The office's functions follow from the plant as the data model states it (the owner, 2026-12-05 and 06; Codeline
+  issue 14). What the dispatcher controls
   and is shown is a fact of the switches, signals and calls of an interlocking, whatever office works it: a lever
   machine and a screen are the same office drawn two ways. So the set is the same with levers drawn and with none.
   A switch the dispatcher throws gives NORMAL and REVERSE, as controls and as indications. A switch the dispatcher
   releases gives the control RELEASE and the indications RELEASED and REQUEST. A signal is the CONTROLLED masts that
   state it: the control STOP, the indication TIME, and LEFT or RIGHT as both for each way a mast of it faces. A
   maintainer call gives CALL as both. A gang follower and a dependent derail give nothing of their own, nor does an
-  uncontrolled switch or an automatic mast. The set is computed on demand (tools/railroad/office.py) and stored
-  nowhere. Not in it yet: the indications of track circuits and field lamps, since the file does not say which of
+  uncontrolled switch or an automatic mast. One library works the set out (tools/railroad/office.py) and the
+  derivation writes it into the interlocking's derived.functions, where every consumer reads it. Not in it yet: the indications of track circuits and field lamps, since the file does not say which of
   those are the dispatcher's.
 
   Background:

@@ -1203,7 +1203,7 @@ def desk_device_binds(context, device, ixn, verb, pin, route):
 @then('the dispatcher\'s set of "{interlocking}" is')
 def dispatchers_set(context, interlocking):
     """The whole set (Codeline issue 14): one row per thing, its class, and its control and indication words."""
-    got = office.functions(context.derived, interlocking)
+    got = office.stored(context.derived, interlocking)
     want = set()
     for row in context.table:
         for direction, cell in (("control", row["Controls"]), ("indication", row["Indications"])):
@@ -1214,5 +1214,5 @@ def dispatchers_set(context, interlocking):
 
 @then('the dispatcher\'s set of "{interlocking}" is empty')
 def dispatchers_set_empty(context, interlocking):
-    got = office.functions(context.derived, interlocking)
+    got = office.stored(context.derived, interlocking)
     assert not got, f"{interlocking}: {sorted(got)}"

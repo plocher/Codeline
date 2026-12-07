@@ -377,6 +377,202 @@
           }
         }
       },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "2MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "2MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "813",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "813",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "813",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          },
+          {
+            "appliance": "814",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "814",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "814",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "814",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "814",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "814",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "815",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "815",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "815",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "815",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "816",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "816",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "816",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "816",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "816",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "816",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "817",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "817",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "817",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          },
+          {
+            "appliance": "818",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "818",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "818",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "818",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "818",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "818",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          }
+        ]
+      },
       "devices": [
         {
           "derived": {
@@ -2415,6 +2611,136 @@
           }
         }
       },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "827",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "827",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "827",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          },
+          {
+            "appliance": "828",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "828",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "828",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "828",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "828",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "828",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "829",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "829",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "829",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "829",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "830",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "830",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "830",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "830",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "830",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "830",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          }
+        ]
+      },
       "devices": [
         {
           "derived": {
@@ -4270,6 +4596,118 @@
           }
         }
       },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "771",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "771",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "771",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "771",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "773",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "773",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "773",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "773",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "774",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "774",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "774",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "774",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "774",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "774",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "775",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "775",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "775",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "775",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          }
+        ]
+      },
       "devices": [
         {
           "derived": {
@@ -5999,6 +6437,106 @@
           }
         }
       },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "2MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "2MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "777",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "777",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "777",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          },
+          {
+            "appliance": "778",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "778",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "778",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "778",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "778",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "778",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "781",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "781",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "781",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          }
+        ]
+      },
       "devices": [
         {
           "derived": {
@@ -7642,6 +8180,124 @@
             "Style": "repeater"
           }
         }
+      },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "783",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "783",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "783",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "783",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "784",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "784",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "784",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "784",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "784",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "784",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "795",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "795",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "795",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          },
+          {
+            "appliance": "799",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "799",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "799",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "799",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          }
+        ]
       },
       "devices": [
         {
@@ -9434,6 +10090,76 @@
             "Milepost": "83.5"
           }
         }
+      },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "control",
+            "word": "CALL"
+          },
+          {
+            "appliance": "1MC",
+            "class": "maintainer_call",
+            "direction": "indication",
+            "word": "CALL"
+          },
+          {
+            "appliance": "835",
+            "class": "lock",
+            "direction": "control",
+            "word": "RELEASE"
+          },
+          {
+            "appliance": "835",
+            "class": "lock",
+            "direction": "indication",
+            "word": "RELEASED"
+          },
+          {
+            "appliance": "835",
+            "class": "lock",
+            "direction": "indication",
+            "word": "REQUEST"
+          },
+          {
+            "appliance": "836",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "836",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "836",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "836",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "836",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "836",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          }
+        ]
       },
       "devices": [
         {
@@ -11900,6 +12626,394 @@
             "Style": "repeater"
           }
         }
+      },
+      "derived": {
+        "functions": [
+          {
+            "appliance": "3",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "3",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "3",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "3",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "5",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "5",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "5",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "5",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "7",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "7",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "7",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "7",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "9",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "9",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "9",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "9",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "11",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "11",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "11",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "11",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "13",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "13",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "13",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "13",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "15",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "15",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "15",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "15",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "17",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "17",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "17",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "17",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "19",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "19",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "19",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "19",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "21",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "21",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "21",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "21",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "23",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "23",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "23",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "23",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "25",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "25",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "25",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "25",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "837",
+            "class": "switch",
+            "direction": "control",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "837",
+            "class": "switch",
+            "direction": "control",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "837",
+            "class": "switch",
+            "direction": "indication",
+            "word": "NORMAL"
+          },
+          {
+            "appliance": "837",
+            "class": "switch",
+            "direction": "indication",
+            "word": "REVERSE"
+          },
+          {
+            "appliance": "838",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "838",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "838",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "838",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "838",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "838",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          },
+          {
+            "appliance": "840",
+            "class": "signal",
+            "direction": "control",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "840",
+            "class": "signal",
+            "direction": "control",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "840",
+            "class": "signal",
+            "direction": "control",
+            "word": "STOP"
+          },
+          {
+            "appliance": "840",
+            "class": "signal",
+            "direction": "indication",
+            "word": "LEFT"
+          },
+          {
+            "appliance": "840",
+            "class": "signal",
+            "direction": "indication",
+            "word": "RIGHT"
+          },
+          {
+            "appliance": "840",
+            "class": "signal",
+            "direction": "indication",
+            "word": "TIME"
+          }
+        ]
       },
       "devices": [
         {

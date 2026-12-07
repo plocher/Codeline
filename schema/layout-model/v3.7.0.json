@@ -524,8 +524,26 @@
             },
             {
               "additionalProperties": false,
-              "properties": {},
-              "description": "Nothing yet. A station's controls and indications are not stored (the owner, 2026-10-28): tools/railroad/codeline.py computes them on demand."
+              "properties": {
+                "functions": {
+                  "description": "The dispatcher's functions: what every office of this interlocking controls and is shown, which follows from its switches, signals and maintainer calls and from no lever or lamp (tools/railroad/office.py; the owner, 2026-12-06; Codeline issue 14). A function states no hardware and no token.",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["class", "appliance", "word", "direction"],
+                    "properties": {
+                      "class": {"enum": ["switch", "lock", "signal", "maintainer_call"]},
+                      "appliance": {"$ref": "#/$defs/name", "description": "The switch, the signal (not a mast) or the call, by its bare name."},
+                      "word": {"enum": ["NORMAL", "REVERSE", "RELEASE", "RELEASED", "REQUEST", "LEFT", "RIGHT", "STOP", "TIME", "CALL"]},
+                      "direction": {"enum": ["control", "indication"]}
+                    }
+                  }
+                }
+              },
+              "description": "The dispatcher's functions. A station's chart (the order, tokens and groups of its controls and indications) is not stored (the owner, 2026-10-28): tools/codeline_chart.py computes it on demand."
             }
           ]
         }
@@ -577,8 +595,26 @@
             },
             {
               "additionalProperties": false,
-              "properties": {},
-              "description": "Nothing yet. A station's controls and indications are not stored (the owner, 2026-10-28): tools/railroad/codeline.py computes them on demand."
+              "properties": {
+                "functions": {
+                  "description": "The dispatcher's functions: what every office of this interlocking controls and is shown, which follows from its switches, signals and maintainer calls and from no lever or lamp (tools/railroad/office.py; the owner, 2026-12-06; Codeline issue 14). A function states no hardware and no token.",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["class", "appliance", "word", "direction"],
+                    "properties": {
+                      "class": {"enum": ["switch", "lock", "signal", "maintainer_call"]},
+                      "appliance": {"$ref": "#/$defs/name", "description": "The switch, the signal (not a mast) or the call, by its bare name."},
+                      "word": {"enum": ["NORMAL", "REVERSE", "RELEASE", "RELEASED", "REQUEST", "LEFT", "RIGHT", "STOP", "TIME", "CALL"]},
+                      "direction": {"enum": ["control", "indication"]}
+                    }
+                  }
+                }
+              },
+              "description": "The dispatcher's functions. A station's chart (the order, tokens and groups of its controls and indications) is not stored (the owner, 2026-10-28): tools/codeline_chart.py computes it on demand."
             }
           ]
         }

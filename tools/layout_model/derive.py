@@ -902,8 +902,19 @@ class _Derivation:
         self.jmri_masts()
         self.outputs()
         self.inputs()
+        self.functions()
         if "provenance" in self.m:
             self.m["provenance"]["rules"] = RULES
+
+    # ------------------------------------------------------------------------------------------ functions
+
+    def functions(self) -> None:
+        """Each interlocking's ``derived.functions``: the dispatcher's control and indication functions, which follow
+        from its switches, signals and calls (``tools/railroad/office.py``; Codeline issue 14). Written so that every
+        consumer reads them and none works them out again (the owner, 2026-12-06). An interlocking with none has no
+        ``derived``."""
+        for name, ix in self.m.get("interlockings", {}).items():
+            _set_derived(ix, {"functions": office.rows(self.m, name)})
 
     # -------------------------------------------------------------------------------------------- next cp
 

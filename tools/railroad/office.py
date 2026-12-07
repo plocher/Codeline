@@ -1,14 +1,19 @@
-"""The dispatcher's set (domain library; Codeline issue 14): for each interlocking, the control and indication functions
-its office needs, worked out from the field and from nothing drawn on a desk.
+"""The dispatcher's functions (domain library; Codeline issue 14): for each interlocking, the control and indication
+functions every office of it presents, worked out from the plant as the data model states it and from nothing drawn
+on a desk.
 
-The owner, 2026-12-05: the office's functions come from the field. A lever machine and a screen are the same office
-drawn two ways, so what the dispatcher controls is a fact of the switches, signals and calls, not of the levers someone
-drew. An importer states what each thing is; this library says what follows, once, for every layout; a reader (the
-chart, a panel, a station file) reads the result and works nothing out.
+The owner, 2026-12-05 and 06: what the dispatcher controls is a fact of the plant's switches, signals and calls, not
+of the levers someone drew. The data model is the plant's statement, from the first design on. One plant has one set
+of functions and one or more offices at the same time, all presenting it: a screen office always (Studio, a web view),
+a lever or NX machine where one is built. An importer states what each thing is; this library says what follows,
+once, for every layout.
 
-Computed on demand from a derived model and stored nowhere, as the stations of a code line are
-(``tools/railroad/codeline.py``; the owner, 2026-10-28). On a lever machine the drawn levers and lamps stay what they
-are, stated devices with their hardware bindings; a function here states no hardware.
+Computed here and nowhere else, and stored: the derivation writes the result into each interlocking's
+``derived.functions`` (the owner, 2026-12-06), so a consumer in any language reads it from the file and none works it
+out again. ``functions`` computes; ``stored`` reads what a derived file holds. What is not stored is a station's
+chart (its order, tokens and groups; ``tools/codeline_chart.py``), still computed on demand as the stations of a code
+line are (the owner, 2026-10-28). A function states no hardware: an office's devices and their bindings are stated
+apart, where an office has them.
 
 What gives a function:
 
@@ -96,3 +101,15 @@ def functions(model: dict[str, Any], interlocking: str) -> frozenset[Function]:
     for signal, ways in sides.items():
         out |= _both("signal", signal, (*sorted(ways), "STOP"), (*sorted(ways), "TIME"))
     return frozenset(out)
+
+
+def rows(model: dict[str, Any], interlocking: str) -> list[dict[str, str]]:
+    """The functions as rows for the file (``derived.functions``); the file's writer puts them in its canonical order."""
+    return [{"class": f.cls, "appliance": f.appliance, "word": f.word, "direction": f.direction}
+            for f in sorted(functions(model, interlocking), key=lambda f: (f.direction, f.cls, f.appliance, f.word))]
+
+
+def stored(model: dict[str, Any], interlocking: str) -> frozenset[Function]:
+    """What a derived file holds for one interlocking. Nothing is worked out: a file that was not derived holds none."""
+    held = model.get("interlockings", {}).get(interlocking, {}).get("derived", {}).get("functions", [])
+    return frozenset(Function(r["class"], r["appliance"], r["word"], r["direction"]) for r in held)

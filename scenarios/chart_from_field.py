@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Functional scenario: a station's chart is the same with its levers drawn and with none.
 
-The office's functions come from the field (Codeline issue 14): what the dispatcher controls is a
+The office's functions follow from the plant as the data model states it (Codeline issue 14): what the dispatcher controls is a
 fact of the switches, signals and maintainer calls, not of the levers someone drew. So
 tools/codeline_chart.py gives a lever machine and an office with no levers the same chart, with
 the same identity.

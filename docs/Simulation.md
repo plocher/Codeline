@@ -31,6 +31,8 @@ Whatever is missing or out of date is built first through `make`. A stop is clea
 
 **The broker is anonymous. Anyone who can reach it can operate the layout.** Keep it on `127.0.0.1`, or put it behind a proxy that controls who gets in.
 
+**One office at a time on a code line.** A layout can have several offices at once: this page, a second page, a lever machine on the same topics. Only one of them may send controls on a code line at a time. Nothing enforces it, and nothing will (owner, 2026-12-06; [Codeline 21](https://github.com/plocher/Codeline/issues/21)): the field unit obeys the last well-formed frame, so two offices working one code line overwrite each other. Do not use two at once.
+
 ### 1.1 An appliance that two stations share
 
 A track circuit between two stations is one appliance on the wire. The first station's host simulates it. The launcher starts each later host with `--remote` for that appliance: that host binds its vital logic to the appliance's topics and simulates nothing for it.

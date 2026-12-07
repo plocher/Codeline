@@ -663,7 +663,8 @@ class Codeline(unittest.TestCase):
         self.assertEqual(got, {("X", None): (["1MCS", "835WLS", "836HS", "836NGS", "836SGS"],
                                              ["1MCK", "1NATK", "835T1K", "835WLK", "835WLQK", "836NGK", "836SGK", "836TEK"])})
         out, _ = derive.derive(m)
-        self.assertNotIn("derived", out["interlockings"]["X"])
+        # A station's controls and indications are not stored; the interlocking's derived holds only its functions.
+        self.assertEqual(sorted(out["interlockings"]["X"]["derived"]), ["functions"])
         self.assertNotIn("derived", out["interlockings"]["X"]["houses"]["East"])
         self.assertEqual(layout_model.errors(out), [])
 
