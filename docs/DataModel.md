@@ -302,9 +302,9 @@ object, its turnout appliance, which has a cluster of its own. A hand-thrown swi
 that no field unit reads has no turnout appliance. Nothing can command it, and it
 reports nothing. It is a switch like any other.
 
-An object's entry says what the object is and what it does. A switch is a switch when
-it is the only thing on the diagram. What it is connected to, and how an office or a
-code line uses it, is stated above the object (4.3, 4.4, 4.8).
+An object's entry states what the object is and what it does. The linear structure
+(4.4) states what it is connected to, and 4.8 states how an office and a code line use
+it.
 
 The [Cluster Reference](clusters/README.Clusters.md) fixes how a cluster is described,
 and the data model uses it for every object. A cluster has these parts:

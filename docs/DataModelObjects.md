@@ -10,7 +10,7 @@ written against [the design](DataModel.md), which defines the terms used here an
 gives the principles and tests that each entry follows. Section numbers such as 4.8
 and T1 refer to the design.
 
-One object is written: the switch. The others follow its form.
+Two objects are written: the switch and the derail. The others follow their form.
 
 ## 1. The form of an entry
 
@@ -30,7 +30,7 @@ An object has these parts:
 | :--- | :--- |
 | ROLE | What the object is, in the prototype's terms. |
 | COMPOSED CLUSTERS | The clusters the object has, required or optional. |
-| BEHAVIOR | The contract, as scenarios. A scenario uses only the commands and the attributes of the object's clusters. |
+| BEHAVIOR | The contract, as behave features. A Background creates the object with its provisioning attributes. A scenario uses only the commands and the attributes of the object's clusters. |
 | EXAMPLE | The object on the Alder siding. |
 
 A cluster has these parts:
@@ -57,8 +57,8 @@ the complete functional state of the object. An attribute's classes say who writ
 
 ### ROLE
 
-`switch`: a railroad track switch (`829`, `827`) or a derail (`827D`). It guides a
-train from one track to another. Its parts are:
+`switch`: a railroad track switch (`829`, `827`). It guides a train from one track to
+another. Its parts are:
 
 | Part | What it is |
 | :--- | :--- |
@@ -76,9 +76,6 @@ A switch has three ends and two paths:
 | `normal` | `common` to `normal` | `NORMAL` |
 | `reverse` | `common` to `reverse` | `REVERSE` |
 
-A switch is a switch when it is the only thing on the diagram. What is joined to each
-end is stated above the switch, in the linear structure (4.4).
-
 ### COMPOSED CLUSTERS
 
 - [`Cluster:SWITCH`](#clusterswitch) *(required)*
@@ -86,24 +83,39 @@ end is stated above the switch, in the linear structure (4.4).
 ### BEHAVIOR
 
 A switch is **proven** at an end when `switch.reported` equals `switch.demanded` and
-is `NORMAL` or `REVERSE`. The word is shorthand for that comparison. It is not an
-attribute.
+is `NORMAL` or `REVERSE`.
+
+A Background creates the switch. Its table gives the provisioning attributes, and an
+attribute that the table leaves out has its default.
 
 ```gherkin
-Feature: A switch
+Feature: A switch about which nothing has been said
 
-  Scenario: A new switch grants nothing
-    Given a new switch
+  Background:
+    Given a switch created with:
+      | attribute | value |
+
+  Scenario: It grants nothing
     Then switch.authorization is CREW
     And switch.operation is MANUAL
     And switch.demanded is UNKNOWN
     And switch.reported is UNKNOWN
+    And switch.occupied is false
     And switch.locked is false
 
+
+Feature: A power switch that the dispatcher works
+
+  Background:
+    Given a switch created with:
+      | attribute            | value      |
+      | switch.name          | 1          |
+      | switch.authorization | DISPATCHER |
+      | switch.operation     | POWER      |
+    And setDemand(NORMAL)
+    And the points are reported NORMAL
+
   Scenario: A demand is followed to proof
-    Given a switch with switch.operation POWER
-    And switch.demanded is NORMAL
-    And switch.reported is NORMAL
     When setDemand(REVERSE)
     Then switch.demanded is REVERSE
     And switch.reported is NORMAL
@@ -114,57 +126,54 @@ Feature: A switch
     And switch.demanded is REVERSE
 
   Scenario: The report is believed, whatever was demanded
-    Given a switch with switch.operation POWER
-    And switch.demanded is NORMAL
     When the points are reported REVERSE
     Then switch.reported is REVERSE
     And switch.demanded is NORMAL
 
   Scenario: Points that cannot be trusted are reported UNKNOWN
-    Given a switch with switch.reported NORMAL
     When the report of the points is lost
     Then switch.reported is UNKNOWN
 
   Scenario: Only an end can be demanded
-    Given a switch with switch.operation POWER
-    And switch.demanded is NORMAL
     When setDemand(IN_TRANSIT)
     Then switch.demanded is NORMAL
 
-  Scenario: A hand-thrown switch takes no demand
-    Given a switch with switch.operation MANUAL
-    When setDemand(REVERSE)
-    Then switch.demanded is UNKNOWN
-
-  Scenario: A hand-thrown switch is read
-    Given a switch with switch.operation MANUAL
-    When the points are reported REVERSE
-    Then switch.reported is REVERSE
-
   Scenario: A demand made on a locked switch stands
-    Given a switch with switch.operation POWER
-    And switch.demanded is NORMAL
     When setLocked(true)
     And setDemand(REVERSE)
     Then switch.locked is true
     And switch.demanded is REVERSE
 
   Scenario: A demand made on an occupied switch stands
-    Given a switch with switch.operation POWER
-    And switch.demanded is NORMAL
     When the switch is reported occupied
     And setDemand(REVERSE)
     Then switch.occupied is true
     And switch.demanded is REVERSE
 
+
+Feature: A hand-thrown switch
+
+  Background:
+    Given a switch created with:
+      | attribute            | value  |
+      | switch.name          | 5      |
+      | switch.authorization | CREW   |
+      | switch.operation     | MANUAL |
+
+  Scenario: It takes no demand
+    When setDemand(REVERSE)
+    Then switch.demanded is UNKNOWN
+
+  Scenario: It is read
+    When the points are reported REVERSE
+    Then switch.reported is REVERSE
+
   Scenario: A dispatcher cannot work points that have no motor
-    Given a switch with switch.operation MANUAL
     When switch.authorization is written DISPATCHER
     Then switch.authorization is CREW
 ```
 
-The scenarios are the contract. They become behave features in the gate when the
-object is built.
+The features enter the gate when the object is built.
 
 ### EXAMPLE: Switch 1 at Alder North
 
@@ -184,10 +193,36 @@ A dispatcher who wants a train to take the siding moves lever 1 to reverse.
 points move and are reported: `switch.reported` becomes `IN_TRANSIT` and then
 `REVERSE`. The switch is then proven at reverse.
 
+## 3. `Object:DERAIL`
+*A device that puts a car off the rails before it can foul another track.*
+
+### ROLE
+
+`derail`: a derail (`827D`). It has two ends and one path:
+
+| End | Path | Open when the derail is at |
+| :--- | :--- | :--- |
+| `common` | | |
+| `normal` | `common` to `normal` | `NORMAL` |
+
+At `REVERSE` there is no path, and a car that passes the derail leaves the rails.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SWITCH`](#clusterswitch) *(required)*
+
+### BEHAVIOR
+
+The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
+
+### EXAMPLE
+
+None. The Alder siding has no derail.
+
 ---
 
 ## `Cluster:SWITCH`
-*A switch as the railroad states it: who may ask for its points, how they move, where they are asked to be, where they are, and whether a train is on them.*
+*Points that lie at one of two ends: who may ask for them, how they move, where they are asked to be, where they are, and whether a train is on them. A switch and a derail compose it.*
 
 ### TYPES
 
