@@ -248,6 +248,19 @@ has, and that other kinds of object can also have. A Matter light bulb shows the
 pattern: it is an on/off device, a level device and a color device at once, and each
 of those is a cluster.
 
+A switch shows the same pattern on a layout. Each of its capabilities is a cluster,
+and a switch has those that it was given:
+
+| Cluster | A switch has it when |
+| :--- | :--- |
+| Position | Always. The points are at normal or at reverse, and a person can throw them by hand. |
+| Drive | A motor moves the points. |
+| Position report | The points report where they are. |
+| Lock | Something can hold the points against a crew. |
+| Occupancy | A track circuit covers the points. |
+
+A hand-thrown switch has the position cluster alone. It is a switch like any other.
+
 Each cluster has:
 
 - **attributes**, which are its state;
@@ -459,28 +472,38 @@ far the design is from its goal.
 
 A switch is one object in the data model. What it is depends on where one stands:
 
-- From the field unit it is a Smart Appliance. The field unit commands it and reads
-  its state.
+- From the field unit it is a Smart Appliance. The Smart Appliance is how a field unit
+  reaches the clusters that the switch has: it commands the drive and reads the
+  position report.
 - From the office it is a lever and lamps. These are objects of their own, because
   someone builds, names and wires them. Each has a relationship to the appliance it
   works.
 - Between the two it is controls and indications on the code line.
 
-Only some appliances are worked from the office: powered switches, absolute signals,
-the maintainer call and selected trackside appliances such as alarms and OS track
-circuits. Who works an appliance decides what the data model must hold for it:
+An appliance is defined by what it promises, whatever is behind it. An appliance that
+promises nothing to a field unit is still an appliance: a hand-thrown switch with no
+point feedback and no detection is one, and so are the lights of the layout room. It
+meets its contract, which toward a field unit is empty.
 
-- Every appliance that a dispatcher controls or monitors has levers and lamps in the
-  office, controls and indications on the code line, and a Smart Appliance reachable
+Only some capabilities are worked from the office: the drive of a powered switch, an
+absolute signal, the maintainer call, and selected trackside appliances such as alarms
+and OS track circuits. Who uses a capability decides what the data model must hold for
+it:
+
+- Every capability that a dispatcher controls or monitors has a lever or a lamp in the
+  office, a control or an indication on the code line, and a Smart Appliance reachable
   from a field unit.
-- Every appliance that a crew controls or monitors has levers and lamps at the field
-  unit or on the fascia, and a Smart Appliance reachable from a field unit.
+- Every capability that a crew controls or monitors through a field unit has a lever
+  or a lamp at the field unit or on the fascia, and a Smart Appliance reachable from a
+  field unit.
 - An appliance that both work, such as a locked or a dual-control switch, has one
   Smart Appliance, and both use it.
-- An appliance that is worked entirely by hand and that no field unit drives or reads
-  has none of these. A switch with no detection and no point feedback is one, and so
-  are the lights of the layout room. Such a thing can be in the data model as a detail
-  of the design. The rules above pass over it.
+- An appliance with no such capability needs none of these.
+
+Position and position report are two facts. Every switch has a position, and a throw
+by hand changes it. Safety logic uses the position report alone. A simulation carries
+both: it simulates the hand that throws a hand-thrown switch as it simulates a motor,
+and the position decides where a train goes.
 
 Validation uses these rules to report what is missing. The generators use them to
 produce the code line's controls and indications and the face of the machine from the
