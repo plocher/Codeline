@@ -5,13 +5,7 @@
 
 # The Functional Data Model: Design
 
-**Status: draft.** Sections 1 to 6 are the spine of the design. The catalog of
-objects and the other parts in section 7 are written against the spine and do not
-exist yet. The prototype definitions in section 2 are the owner's. The engineering
-argument in sections 3 to 6 is Claude's proposal and stands until the owner overrules
-it.
-
-## 1. Purpose
+## 1. Purpose and Scope
 
 ### 1.1 What we are building
 
@@ -56,9 +50,17 @@ This document is the authority on the Functional Data Model. It is used to settl
 disagreement about what the data model means, and to judge whether a new idea fits the
 design. Section 5 gives the tests for both.
 
-It describes the Functional Data Model only. The form of the model in the filesystem
-is fixed after the data model is defined. Other documents describe the implementation model
-and the design tool.
+It states the purpose of the Functional Data Model, the prototype's terms that the
+data model uses, the requirements, the principles of the architecture and the tests.
+Three parts are written against it and are separate from it:
+
+| Part | Contents |
+| :--- | :--- |
+| The objects | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
+| Flows | How a demand becomes a command, a changed attribute and an event, and what happens when a step fails. |
+| Form in the filesystem | How the data model is stored. It follows the data model. |
+
+Other documents describe the implementation model and the design tool.
 
 ### 1.4 Who relies on the design
 
@@ -171,8 +173,8 @@ interlocked the levers and prevented an unsafe action, and they gave the interlo
 its name.
 
 Relay logic let the levers and the interlocking logic be separated by distance. The
-levers moved to a CTC machine, and a code line connected them to a field bungalow that
-held the safety logic.
+levers moved to a CTC machine, and a code line connected them to a bungalow beside the
+track that held the safety logic. The prototype calls this safety logic vital logic.
 
 ![Command and control](datamodel/command.svg)
 
@@ -201,22 +203,33 @@ it is met.
 | R2 | **Executable.** The data model contains enough to operate the layout without hardware. | "validate and simulate the design" | The reference layout operates in simulation from the Functional Data Model alone. |
 | R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What conflicts is reported, with a way forward. | "design tool" | The running example (2.1) simulates after each stage of 4.7. |
 | R4 | **Single source.** Every artifact is generated from the data model, and each fact is in the data model once. | "generate derivative artifacts" | Each artifact is produced through the objects' APIs. No fact of the reference layout is given twice. |
-| R5 | **One definition, host and field.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
+| R5 | **One definition, host and field unit.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
 | R6 | **Independent of implementation.** The Functional Data Model states nothing about a physical device. | "a Functional Data Model ... and an implementation model" | A change of implementation changes no functional object. |
 | R7 | **Extensible by rule.** A new kind of thing is added without a change to the kinds that exist. | "functional objects that combine an API with a behavioral contract" | A new kind of appliance is added, and no existing definition changes. |
 
-Limits that the design does not cross:
+Two constraints bind every part of the design:
 
 - **The Functional Data Model says what, never how.** It states positions and
   aspects. A bit, a level or a pin is how one device carries them, and it belongs to
   the implementation model.
-- **Safety logic acts on what an appliance reports.** It does not act on what was
-  commanded.
+- **Safety logic acts on what an appliance reports**, never on what was commanded.
 
-The Functional Data Model is done when every measure is met for the reference layout,
-SPCoast from Gilroy to Watsonville.
+The reference layout is SPCoast, from Gilroy to Watsonville. The Functional Data Model
+is done when every measure is met for it.
 
 ## 4. Architecture
+
+The data model is one graph of objects and relationships. The diagram shows the graph
+in its context.
+
+![The Functional Data Model in its context](datamodel/context.svg)
+
+- The graph holds the linear structure and the layout's objects, which are placed on
+  it (4.4).
+- Controllers change the graph, and views read it (4.5).
+- Below the graph is the Smart Appliance contract. A **Smart Appliance** is an
+  appliance as a field unit reaches it: through a typed interface with a contract.
+  Below the contract is the implementation model (4.6).
 
 The design has eight principles. Each names the requirements it serves.
 
@@ -224,7 +237,12 @@ The design has eight principles. Each names the requirements it serves.
 
 *Serves R2, R5, R7.*
 
-The data model is a set of objects, in a pattern inspired by the Matter IoT system.
+The data model is a set of objects. The pattern is that of Matter, a standard for
+home IoT devices. The design takes the pattern from Matter and does not use Matter
+itself. The Smart Appliances are defined in this pattern
+([Smart Appliances](SmartAppliances.md)), and the design applies it to every object in
+the data model.
+
 An object has one or more **clusters**. A cluster is one capability that an object
 has, and that other kinds of object can also have. A Matter light bulb shows the
 pattern: it is an on/off device, a level device and a color device at once, and each
@@ -236,9 +254,16 @@ Each cluster has:
 - **commands**, which change its attributes;
 - **events**, which tell others that an attribute changed.
 
-The design takes the pattern from Matter and does not use Matter itself. The Smart
-Appliances follow the pattern already ([Smart Appliances](SmartAppliances.md)), and
-this design extends it to every object in the data model.
+An attribute is one of three kinds:
+
+| Kind | What it is |
+| :--- | :--- |
+| Given | A designer chooses it. It does not change in operation, and no command changes it. |
+| State | It changes in operation, by command. |
+| Computed | It follows from other values. Only its owner writes it. A computed value is never given. |
+
+How and when a running implementation takes new given values belongs to that
+implementation.
 
 The API says what can be asked. The **contract** says what the object promises:
 
@@ -255,9 +280,9 @@ one.
 
 *Serves R4, R7.*
 
-Each fact has one owner: the object that the fact is about. A value that follows from
-other values is an attribute that only its owner writes. An object that needs another
-object's answer asks that object.
+Each fact has one owner: the object that the fact is about. A computed attribute is
+written only by its owner. An object that needs another object's answer asks that
+object.
 
 A change to one kind of object therefore stays inside that kind.
 
@@ -278,12 +303,12 @@ source turns it into the relationship.
 *Serves R1, R4.*
 
 A relationship is a line between two objects. It has a kind, and it can be followed
-from either end. A relationship that has attributes or behaviour of its own is an
-object.
+from either end. A relationship that has attributes or behavior of its own, or more
+than two ends, is an object.
 
 Most of what the data model computes comes from relationships: which signals bound an
-interlocking, which regime a track is under. The data model holds each relationship once,
-and both ends see it.
+interlocking, which regime a track is under. The data model holds each relationship
+once, and both ends see it.
 
 ### 4.4 The linear structure anchors everything
 
@@ -291,7 +316,8 @@ and both ends see it.
 
 The data model begins with the layout's lines and the locations along them (2.1). This
 is the **linear structure**. It follows the geographical progression of the main lines
-and branch lines, sidings and industrial spurs.
+and branch lines, sidings and industrial spurs. This is how the prototype describes
+itself, and it is the first thing a designer knows.
 
 Every other object is placed in relation to it:
 
@@ -308,21 +334,18 @@ Every other object is placed in relation to it:
 - A line meets other things at a location: a branch, another subdivision, an
   interchange with another railroad, a crossing of another railroad.
 
-All the trackage of a layout is in the data model, including a track that no office
-controls. The linear structure gives every view one common axis of position. An office
-model board shows this: its overview and its detailed track diagram are two views,
-one above the other and aligned along that axis. Each shows only what the dispatcher
-interacts with, so a spur whose switches only a crew works is in the data model and on
-the builder's plan, and is on neither diagram.
+All the trackage of a layout is in the data model, including a track that no
+dispatcher controls.
 
-This is how the prototype describes itself, and it is the first thing a designer
-knows.
+The linear structure gives every view one common axis of position. An office model
+board shows this: its overview and its detailed track diagram are two views, one above
+the other and aligned along that axis. Each shows only what the dispatcher interacts
+with. A spur whose switches only a crew works is therefore in the data model and on
+the builder's plan, and is on neither diagram.
 
 ### 4.5 One graph, many users
 
 *Serves R2, R4.*
-
-![The Functional Data Model in its context](datamodel/context.svg)
 
 The objects and their relationships are the data model, and a fact about the layout
 is held there and nowhere else. The data model changes all the time. A designer adds,
@@ -339,9 +362,8 @@ change goes through a controller, and every reader is a view:
 
 A CTC machine is a view and a controller at once.
 
-The set of views is open: appliance views, wiring views and maintainer views will join
-the ones named here. Each view is defined by a rule that the data model can evaluate.
-Four are known now:
+Each view is defined by a rule that the data model can evaluate. Four views are
+defined here:
 
 | View | Shows |
 | :--- | :--- |
@@ -349,6 +371,9 @@ Four are known now:
 | Model board | The same track, expanded, with lamps, names and mileposts. |
 | Field unit | The track that one field unit manages through its appliances. |
 | Everything | All of the data model. It is the basis for the layout's documentation. |
+
+The set of views is open. Appliance views, wiring views and maintainer views are added
+in the same way, each by its rule.
 
 ### 4.6 Function above the contract, implementation below
 
@@ -364,7 +389,7 @@ implementation is an adapter.
 
 A simulated appliance is one more adapter. A simulated layout is therefore the
 complete Functional Data Model with an empty implementation model, and it is the proof
-that the functional model is sufficient.
+that the Functional Data Model is sufficient.
 
 ### 4.7 A design grows in stages
 
@@ -372,26 +397,34 @@ that the functional model is sufficient.
 
 ![The data model grows from the linear structure](datamodel/layers.svg)
 
-- **A.** The linear structure, with switches where the owner wants stations,
-  industries and branches.
-- **B.** Regimes on the linear structure.
-- **C.** Detail: signals, switches, sidings, spurs, animation, lighting.
-- **D.** Stages A to C are the Functional Data Model. Each simulates as it stands.
-- **E.** The implementation model, and from it the wiring and the firmware.
+| Stage | What the designer states |
+| :--- | :--- |
+| A | The linear structure, with switches where the designer wants stations, industries and branches. |
+| B | Regimes on the linear structure. |
+| C | Detail: signals, switches, sidings, spurs, animation, lighting. |
+| D | Stages A to C together are the Functional Data Model. Each simulates as it stands. |
+| E | The implementation model, and from it the wiring and the firmware. |
 
-A design means what it says. The data model takes the stated objects and
-relationships as they are and simulates them. A design that can be simulated is not
-yet a complete one, and the two are kept apart.
-Three masts in a row are a stretch of automatic block signals, whether or not the
-designer meant to put a switch among them. The simulation then shows a wrong answer,
-and that is how the designer finds the omission.
+An existing layout is imported in the reverse order. The importer finds the linear
+structure in its source. Where it cannot, it asks a person.
+
+**A design means what it says.** The data model takes the stated objects and
+relationships as they are and simulates them. Three masts in a row are a stretch of
+automatic block signals, whether or not the designer meant to put a switch among them.
+The simulation then shows a wrong answer, and that is how the designer finds the
+omission.
 
 A thin design is therefore more permissive than a detailed one. A signal with no
 detection behind it clears into an occupied block. The prototype's history is the
 same: the first railroads had no signals and no track circuits, trains collided, and
 each new safeguard was added in answer.
 
-Validation produces findings. It never stops a simulation.
+Failing safe (4.1) answers a fault in operation. An omission in the design is a
+different thing, and findings answer it. An appliance that stops reporting makes the
+objects that depend on it restrictive. A track circuit that was never drawn makes
+nothing restrictive.
+
+**Validation produces findings. It never stops a simulation.**
 
 - A finding is a conflict between stated facts: a rule of the prototype that is broken
   (a switch on a CTC main with no signals), or a rule of 4.8 that is unmet (a switch
@@ -402,28 +435,32 @@ Validation produces findings. It never stops a simulation.
   mast is on a track. Any other dependency is optional. Its absence changes what the
   object does.
 
-Completeness is measured. The data model cannot see a thing that the designer never
-drew, but it can count what a drawn thing still lacks: a switch with no field unit, an
-appliance with no Smart Appliance behind it, a switch that a dispatcher works with no
-lever. A linear structure alone can be simulated, and the count says how far it is from
-a layout that can be built. These are findings too. They state what remains, and they
-are not errors.
+**Completeness is measured.** A design that can be simulated is not yet a complete
+one, and the two are kept apart. The data model cannot see a thing that the designer
+never drew, but it can count what a drawn thing still lacks: a switch with no field
+unit, an appliance with no Smart Appliance behind it, a switch that a dispatcher works
+with no lever. These are findings too. They state what remains, and they are not
+errors.
 
-Failing safe (4.1) is about a fault in operation, and an omission in the design is a
-different thing. An appliance that stops reporting makes the objects that depend on it
-restrictive. A track circuit that was never drawn makes nothing restrictive.
+Completeness is measured against a goal, and there are at least three:
 
-An existing layout is imported in the reverse order. The importer finds the linear
-structure in its source. Where it cannot, it asks a person.
+| Goal | The design is complete enough when |
+| :--- | :--- |
+| To simulate | Always. A linear structure alone can be simulated. |
+| To operate from an office | The rules of 4.8 are met. |
+| To build | Every appliance has its place in the implementation model. |
 
-### 4.8 One object, seen from the office, the code line and the field
+The count differs for each goal, and a designer sees all three. Each count says how
+far the design is from its goal.
+
+### 4.8 One object, seen from the office, the code line and the field unit
 
 *Serves R3, R4, R5.*
 
 A switch is one object in the data model. What it is depends on where one stands:
 
-- From the field it is a Smart Appliance. The field unit commands it and reads its
-  state.
+- From the field unit it is a Smart Appliance. The field unit commands it and reads
+  its state.
 - From the office it is a lever and lamps. These are objects of their own, because
   someone builds, names and wires them. Each has a relationship to the appliance it
   works.
@@ -435,9 +472,9 @@ circuits. Who works an appliance decides what the data model must hold for it:
 
 - Every appliance that a dispatcher controls or monitors has levers and lamps in the
   office, controls and indications on the code line, and a Smart Appliance reachable
-  from the field.
+  from a field unit.
 - Every appliance that a crew controls or monitors has levers and lamps at the field
-  unit or on the fascia, and a Smart Appliance reachable from the field.
+  unit or on the fascia, and a Smart Appliance reachable from a field unit.
 - An appliance that both work, such as a locked or a dual-control switch, has one
   Smart Appliance, and both use it.
 - An appliance that is worked entirely by hand and that no field unit drives or reads
@@ -455,35 +492,16 @@ is therefore a true statement about the firmware.
 
 ## 5. Tests
 
-These tests settle a disagreement and judge a new idea.
+The principles of section 4 are applied through seven tests. A disagreement about what
+the data model means is settled by the test for its question. A new idea fits the
+design when it passes every test that applies to it.
 
 | # | Question | Test |
 | :--- | :--- | :--- |
 | T1 | Is it an object, a cluster or an attribute? | It is an **object** if the prototype names it and it has relationships of its own. It is a **cluster** if it is a capability that more than one kind of object can have. It is an **attribute** if it is one fact about one object. |
-| T2 | Is a relationship an object? | Yes, if it has an attribute or behaviour of its own, or more than two ends. |
-| T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional. |
-| T4 | Which object owns a fact? | The object that a railroader would ask. If the fact can change while that object stays the same, the owner is wrong. |
-| T5 | Is an attribute given, state or computed? | **Given**: a designer chooses it, and it does not change in operation. **State**: it changes in operation, by command. **Computed**: it follows from other values, and only its owner writes it. A computed value is never given. |
-| T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view. |
+| T2 | Is a relationship an object? | Yes, if it has an attribute or behavior of its own, or more than two ends (4.3). |
+| T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional (4.6). |
+| T4 | Which object owns a fact? | The object that a railroader would ask. If the fact can change while that object stays the same, the owner is wrong (4.2). |
+| T5 | Is an attribute given, state or computed? | **Given** if a designer chooses it and it does not change in operation. **State** if it changes in operation, by command. **Computed** if it follows from other values (4.1). |
+| T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view (4.5). |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
-
-## 6. Design Questions
-
-These are the questions that the first draft of the spine left open. Each is now decided or closed, and none is open. They become decision records (section 7).
-
-| # | Question | Outcome |
-| :--- | :--- | :--- |
-| Q1 | What ties a piece of track to the linear structure? | **Decided (4.4).** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
-| Q2 | Is the object in the design tool the object in the field unit? | **Decided (4.8).** One definition of clusters and contract serves both. The office does not hold the appliance; it holds the levers and lamps that work it. |
-| Q3 | Can a given value change during an object's life? | **Closed: out of scope.** The data model says only that no command changes a given value (T5). How and when a realization takes new given values is a matter for that implementation. |
-| Q4 | How is an object named? | **Decided (4.2).** A name is a label, unique on the layout. Nothing is read out of it; what it would encode is stated as attributes and relationships. |
-| Q5 | What does an object do when another is absent or at fault? | **Decided.** Absent: the design means what it says, and validation reports conflicts without stopping simulation (4.7). At fault in operation: the object fails safe (4.1). |
-
-## 7. Parts Not Yet Written
-
-| Part | Contents |
-| :--- | :--- |
-| The objects | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
-| Flows | How a demand becomes a command, a changed attribute and an event, and what happens when a step fails. |
-| Decision records | Each choice, the alternatives and the reason. |
-| Form in the filesystem | How the data model is stored. It follows the data model. |

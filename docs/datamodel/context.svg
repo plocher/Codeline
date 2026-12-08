@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" font-family="Helvetica, Arial, sans-serif">
 <title>The Functional Data Model in its context</title>
-<desc>Controllers (dispatcher, crew, designer) send commands to the Functional Data Model. It holds the linear structure and the railroad objects. Views (track plan, machine face, chart and wiring list) read its attributes and receive its events. Below it is the Smart Appliance contract, and below that the implementation model.</desc>
+<desc>Controllers (dispatcher, crew, designer) send commands to the Functional Data Model. It holds the linear structure and the layout objects. Views (track plan, machine face, chart and wiring list) read its attributes and receive its events. Below it is the Smart Appliance contract, and below that the implementation model.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="680" height="340" fill="#FFFFFF"/>
 <rect x="40" y="70" width="150" height="110" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>

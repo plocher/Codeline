@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" font-family="Helvetica, Arial, sans-serif">
-<title>Rulebook regimes as spans of a line</title>
-<desc>The line from Lick to Watsonville is divided at named locations into spans: CTC from Lick to Gilroy, DTC to Luchessa, current of traffic to Corporal, CTC to Watsonville. The tracks below, single or double, all take the regime of their span. The Hollister branch is DTC and an industry track is under rule 6.28. The example is the owner's illustration, not a statement of the SPCoast layout.</desc>
+<title>Regimes as stretches of a line</title>
+<desc>The line from Lick to Watsonville is divided at named locations into stretches: CTC from Lick to Gilroy, DTC to Luchessa, current of traffic to Corporal, CTC to Watsonville. The tracks below, single or double, all take the regime of their stretch. The Hollister branch is DTC and an industry track is under rule 6.28. The example is the owner's illustration, not a statement of the SPCoast layout.</desc>
 <rect width="680" height="290" fill="#FFFFFF"/>
 <rect x="60" y="80" width="140" height="36" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="130" y="103" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">CTC</text>
@@ -16,7 +16,7 @@
 </g>
 <g font-size="12" fill="#2C2C2A" text-anchor="middle">
 <text x="60" y="56">Lick</text><text x="200" y="56">Gilroy</text><text x="340" y="56">Luchessa</text><text x="480" y="56">Corporal</text><text x="620" y="56">Watsonville</text>
-<text x="340" y="184">The tracks, single or double: each takes the regime of its span</text>
+<text x="340" y="184">The tracks, single or double: each takes the regime of its stretch</text>
 </g>
 <rect x="60" y="214" width="250" height="36" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
 <text x="185" y="237" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Hollister branch: DTC</text>
