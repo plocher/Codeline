@@ -595,8 +595,11 @@ that is allowed, and the switch does not know who asks:
 | `LOCKED` | | The crew's lever, while the lock is released. |
 | `CREW` | | The crew's lever. |
 
-The safety logic that takes a crew's demand makes every route over that switch unsafe.
-No signal clears over a switch while a crew works it.
+While a crew works a switch, the dispatcher no longer decides what happens there. The
+safety logic that takes the crew's demand therefore gives the signals that protect
+the switch their only safe value that still lets the crew use it: stop and proceed.
+The signal for a trailing movement on the path that the points are not lined for is at
+stop in any case, by the route logic.
 
 An appliance is defined by what it promises, whatever is behind it. An appliance that
 promises nothing to a field unit is still an appliance: a hand-thrown switch with no
