@@ -204,6 +204,14 @@ Relay logic let the levers and the interlocking logic be separated by distance. 
 levers moved to a CTC machine, and a code line connected them to a bungalow beside the
 track that held the safety logic. The prototype calls this safety logic vital logic.
 
+Towers and CTC offices worked side by side for many years. The railroad divided
+authority by geography: a dispatcher had long stretches of main line, and a tower
+operator had a junction, a yard or an interlocking within reach of the levers. Where
+the two met, the dispatcher lined a train up to the boundary signal and arranged with
+the tower operator, by telephone, telegraph or radio, for the route beyond it. The
+tower operator also reported passing trains to the dispatcher, which is the origin of
+"OS". Many towers later became named control points on a CTC machine.
+
 ![Command and control](datamodel/command.svg)
 
 - The **office** is where the dispatcher works. A CTC machine in the office has levers
@@ -397,16 +405,22 @@ A position belongs to a line. It is a line and a place along it: at a location, 
 between two locations in their order, with a milepost where one is known. A branch is
 a line with positions of its own, and it meets its parent at a location.
 
-The track that one CTC machine covers is its **territory**, and within a territory the
-linear structure gives every view one common axis of position. An office model board
+The track that one office covers is its **territory**. The office is a CTC machine or
+a tower. Within a territory the linear structure gives every view one common axis of
+position. An office model board
 shows this: its overview and its detailed track diagram are two views, one above the
 other and aligned along that axis. Each shows only what the dispatcher works through
 that machine.
 
 A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
 train order, or it has a CTC machine and a code line of its own. The same dispatcher
-can be responsible for both. A territory therefore belongs to a machine, and a
+can be responsible for both. A territory therefore belongs to an office, and a
 dispatcher can have more than one.
+
+Two territories meet at a boundary, which is at a location and is marked by a signal.
+The people on each side are different, and a train is handed from one to the other
+there. The safety logic on each side is in its own field units and does not depend on
+the handoff.
 
 The switch where a spur leaves a CTC main line is on both diagrams, because it
 is powered, locked or dual (2.3). A switch further along the spur that only a crew
@@ -436,7 +450,7 @@ defined here:
 
 | View | Shows |
 | :--- | :--- |
-| Overview | The track in one CTC machine's territory that the dispatcher controls or monitors, drawn small to orient a person. |
+| Overview | The track in one office's territory that its dispatcher or operator controls or monitors, drawn small to orient a person. |
 | Model board | The same track, expanded, with lamps, names and mileposts. |
 | Field unit | The track that one field unit manages through its appliances. |
 | Everything | All of the data model. It is the basis for the layout's documentation. |
