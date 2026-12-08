@@ -199,7 +199,7 @@ it is met.
 | :--- | :--- | :--- | :--- |
 | R1 | **Fidelity.** The data model states a layout's operation in the prototype's own terms. | "historical prototypical railroad operation" | The reference layout is stated in full, with no fact held outside the data model. |
 | R2 | **Executable.** The data model contains enough to operate the layout without hardware. | "validate and simulate the design" | The reference layout operates in simulation from the Functional Data Model alone. |
-| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What is absent is reported as absent. | "design tool" | The running example (2.1) simulates after each stage of 4.7. |
+| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What conflicts is reported, with a way forward. | "design tool" | The running example (2.1) simulates after each stage of 4.7. |
 | R4 | **Single source.** Every artifact is generated from the data model, and each fact is in the data model once. | "generate derivative artifacts" | Each artifact is produced through the objects' APIs. No fact of the reference layout is given twice. |
 | R5 | **One definition, host and field.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
 | R6 | **Independent of implementation.** The Functional Data Model states nothing about a physical device. | "a Functional Data Model ... and an implementation model" | A change of implementation changes no functional object. |
@@ -379,6 +379,32 @@ that the functional model is sufficient.
 - **D.** Stages A to C are the Functional Data Model. Each simulates as it stands.
 - **E.** The implementation model, and from it the wiring and the firmware.
 
+A design means what it says. The data model takes the stated objects and
+relationships as they are and simulates them, and it has no state called "incomplete".
+Three masts in a row are a stretch of automatic block signals, whether or not the
+designer meant to put a switch among them. The simulation then shows a wrong answer,
+and that is how the designer finds the omission.
+
+A thin design is therefore more permissive than a detailed one. A signal with no
+detection behind it clears into an occupied block. The prototype's history is the
+same: the first railroads had no signals and no track circuits, trains collided, and
+each new safeguard was added in answer.
+
+Validation produces findings. It never stops a simulation.
+
+- A finding is a conflict between stated facts: a rule of the prototype that is broken
+  (a switch on a CTC main with no signals), or a rule of 4.8 that is unmet (a switch
+  that a dispatcher works, with no lever).
+- A finding comes with a way forward: a correction that the tool offers, or a stand-in
+  that lets the work go on. A stand-in is visible and is listed with its reason.
+- A dependency is required only where an object has no meaning without it: a signal
+  mast is on a track. Any other dependency is optional. Its absence changes what the
+  object does.
+
+Failing safe (4.1) is about a fault in operation, and an omission in the design is a
+different thing. An appliance that stops reporting makes the objects that depend on it
+restrictive. A track circuit that was never drawn makes nothing restrictive.
+
 An existing layout is imported in the reverse order. The importer finds the linear
 structure in its source. Where it cannot, it asks a person.
 
@@ -433,17 +459,17 @@ These tests settle a disagreement and judge a new idea.
 | T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view. |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
 
-## 6. Open Design Questions
+## 6. Design Questions
 
-Each has a recommendation. Q1, Q2 and Q4 are decided, and 4.4, 4.8 and 4.2 state them. Q3 is closed as out of scope. Q5 is open.
+These are the questions that the first draft of the spine left open. Each is now decided or closed, and none is open. They become decision records (section 7).
 
-| # | Question | Recommendation |
+| # | Question | Outcome |
 | :--- | :--- | :--- |
-| Q1 | What ties a piece of track to the linear structure? | **Decided.** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
-| Q2 | Is the object in the design tool the object in the field unit? | **Decided.** One definition of clusters and contract serves both. The office does not hold the appliance; it holds the levers and lamps that work it. |
+| Q1 | What ties a piece of track to the linear structure? | **Decided (4.4).** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
+| Q2 | Is the object in the design tool the object in the field unit? | **Decided (4.8).** One definition of clusters and contract serves both. The office does not hold the appliance; it holds the levers and lamps that work it. |
 | Q3 | Can a given value change during an object's life? | **Closed: out of scope.** The data model says only that no command changes a given value (T5). How and when a realization takes new given values is a matter for that implementation. |
-| Q4 | How is an object named? | **Decided.** A name is a label, unique on the layout. Nothing is read out of it; what it would encode is stated as attributes and relationships. |
-| Q5 | What does an object do when another is absent or at fault? | An optional dependency that is absent removes a capability. A required dependency that is absent or at fault gives the most restrictive state, and validation reports it. |
+| Q4 | How is an object named? | **Decided (4.2).** A name is a label, unique on the layout. Nothing is read out of it; what it would encode is stated as attributes and relationships. |
+| Q5 | What does an object do when another is absent or at fault? | **Decided.** Absent: the design means what it says, and validation reports conflicts without stopping simulation (4.7). At fault in operation: the object fails safe (4.1). |
 
 ## 7. Parts Not Yet Written
 
