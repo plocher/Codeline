@@ -394,6 +394,10 @@ circuits. Who works an appliance decides what the data model must hold for it:
   unit or on the fascia, and a Smart Appliance reachable from the field.
 - An appliance that both work, such as a locked or a dual-control switch, has one
   Smart Appliance, and both use it.
+- An appliance that is worked entirely by hand and that no field unit drives or reads
+  has none of these. A switch with no detection and no point feedback is one, and so
+  are the lights of the layout room. Such a thing can be in the data model as a detail
+  of the design. The rules above pass over it.
 
 Validation uses these rules to report what is missing. The generators use them to
 produce the code line's controls and indications and the face of the machine from the
@@ -419,13 +423,13 @@ These tests settle a disagreement and judge a new idea.
 
 ## 6. Open Design Questions
 
-Each has a recommendation. Q1 and Q2 are decided, and 4.4 and 4.8 state them. The others are open.
+Each has a recommendation. Q1 and Q2 are decided, and 4.4 and 4.8 state them. Q3 is closed as out of scope. The others are open.
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |
 | Q1 | What ties a piece of track to the linear structure? | **Decided.** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
 | Q2 | Is the object in the design tool the object in the field unit? | **Decided.** One definition of clusters and contract serves both. The office does not hold the appliance; it holds the levers and lamps that work it. |
-| Q3 | Can a given value change during an object's life? | No. A change of a given value makes a new object. The design tool does this freely. A field unit builds its objects once. |
+| Q3 | Can a given value change during an object's life? | **Closed: out of scope.** The data model says only that no command changes a given value (T5). How and when a realization takes new given values is a matter for that implementation. |
 | Q4 | How is an object named? | As the prototype names it, unique within the location that anchors it. |
 | Q5 | What does an object do when another is absent or at fault? | An optional dependency that is absent removes a capability. A required dependency that is absent or at fault gives the most restrictive state, and validation reports it. |
 
