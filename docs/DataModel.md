@@ -5,10 +5,10 @@
 
 # The Functional Data Model: Design
 
-**Status: draft.** Sections 1 to 7 are the spine of the design. The catalog of
-objects and the other parts in section 8 are written against the spine and do not
+**Status: draft.** Sections 1 to 6 are the spine of the design. The catalog of
+objects and the other parts in section 7 are written against the spine and do not
 exist yet. The prototype definitions in section 2 are the owner's. The engineering
-argument in sections 3 to 7 is Claude's proposal and stands until the owner overrules
+argument in sections 3 to 6 is Claude's proposal and stands until the owner overrules
 it.
 
 ## 1. Purpose
@@ -54,7 +54,7 @@ The rest of this document defends that statement.
 
 This document is the authority on the Functional Data Model. It is used to settle a
 disagreement about what the data model means, and to judge whether a new idea fits the
-design. Section 6 gives the tests for both.
+design. Section 5 gives the tests for both.
 
 It describes the Functional Data Model only. The form of the model in the filesystem
 is fixed after the data model is defined. Other documents describe the implementation model
@@ -111,16 +111,21 @@ siding at the location Alder.
 ### 2.2 Authority and regimes
 
 A train occupies main track only with authority. The rulebook gives several ways to
-grant authority, and this document calls each a **regime**:
+grant authority, and this document calls each a **regime**.
 
-| Regime | How a train gets authority |
-| :--- | :--- |
-| TT&TO, timetable and train order | From the timetable's schedule, changed by train orders from the dispatcher. |
-| CTC, centralized traffic control | From signals that a dispatcher controls. |
-| DTC, direct traffic control | From the dispatcher by voice, for named blocks. |
-| TWC, track warrant control | From the dispatcher by a warrant between named points. |
-| Current of traffic | On double track, by moving in the assigned direction under block signals. |
-| Yard and industry track (rule 6.28) | None is needed. On track other than main track a train moves prepared to stop. |
+The [General Code of Operating Rules](https://en.wikipedia.org/wiki/General_Code_of_Operating_Rules)
+(GCOR) is a widely used U.S. railroad operating rulebook. It sets safety and
+operational standards for train movement, signaling, switching and dispatching. The
+rule numbers below are GCOR's.
+
+| Regime | GCOR rules | How a train gets authority |
+| :--- | :--- | :--- |
+| TT&TO, timetable and train order | Not in the current GCOR; in the rulebooks before it | From the timetable's schedule, changed by train orders from the dispatcher. |
+| CTC, centralized traffic control | 10.0 | From signals that a dispatcher controls. |
+| DTC, direct traffic control | 16.0, in the editions that have it | From the dispatcher by voice, for named blocks. |
+| TWC, track warrant control | 14.0 | From the dispatcher by a warrant between named points. |
+| Current of traffic | 9.14 | On double track, by moving in the assigned direction under block signals. |
+| Yard and industry track | 6.28 | None is needed. On track other than main track a train moves prepared to stop. |
 
 All track is under some regime. The railroad assigns a regime to a stretch of a line
 between two locations, and every track in that stretch, single or double, is under it.
@@ -152,6 +157,16 @@ switch.
 
 ### 2.4 Command and control
 
+Before there were remote dispatchers, a tower operator controlled an interlocking
+directly, with levers that moved the semaphore blades and the switch points. The
+mechanical bed that held the levers also held gears, sliding bars and stops. These
+interlocked the levers and prevented an unsafe action, and they gave the interlocking
+its name.
+
+Relay logic let the levers and the interlocking logic be separated by distance. The
+levers moved to a CTC machine, and a code line connected them to a field bungalow that
+held the safety logic.
+
 ![Command and control](datamodel/command.svg)
 
 - The **office** is where the dispatcher works. A CTC machine in the office has levers
@@ -177,7 +192,7 @@ it is met.
 | :--- | :--- | :--- | :--- |
 | R1 | **Fidelity.** The data model states a layout's operation in the prototype's own terms. | "historical prototypical railroad operation" | The reference layout is stated in full, with no fact held outside the data model. |
 | R2 | **Executable.** The data model contains enough to operate the layout without hardware. | "validate and simulate the design" | The reference layout operates in simulation from the Functional Data Model alone. |
-| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What is absent is reported as absent. | "design tool" | The running example (2.1, section 4) simulates after each stage of 5.7. |
+| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What is absent is reported as absent. | "design tool" | The running example (2.1) simulates after each stage of 4.7. |
 | R4 | **Single source.** Every artifact is generated from the data model, and each fact is in the data model once. | "generate derivative artifacts" | Each artifact is produced through the objects' APIs. No fact of the reference layout is given twice. |
 | R5 | **One definition, host and field.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
 | R6 | **Independent of implementation.** The Functional Data Model states nothing about a physical device. | "a Functional Data Model ... and an implementation model" | A change of implementation changes no functional object. |
@@ -194,19 +209,11 @@ Limits that the design does not cross:
 The Functional Data Model is done when every measure is met for the reference layout,
 SPCoast from Gilroy to Watsonville.
 
-## 4. The Running Example
-
-The example is the Alder siding of 2.1: a single main line, one passing siding, and
-the control points Alder North and Alder South.
-
-Each later part shows this layout again: as a line with its locations, under a regime,
-with signals, in simulation, and wired.
-
-## 5. Architecture
+## 4. Architecture
 
 The design has seven principles. Each names the requirements it serves.
 
-### 5.1 An object is an API with a behavioral contract
+### 4.1 An object is an API with a behavioral contract
 
 *Serves R2, R5, R7.*
 
@@ -237,7 +244,7 @@ carries that. An object fails safe: where its state is ambiguous, or an object i
 depends on cannot be trusted, it presents its restrictive state and never a permissive
 one.
 
-### 5.2 An object owns its facts and its logic
+### 4.2 An object owns its facts and its logic
 
 *Serves R4, R7.*
 
@@ -247,7 +254,7 @@ object's answer asks that object.
 
 A change to one kind of object therefore stays inside that kind.
 
-### 5.3 A relationship is part of the data model
+### 4.3 A relationship is part of the data model
 
 *Serves R1, R4.*
 
@@ -259,7 +266,7 @@ Most of what the data model computes comes from relationships: which signals bou
 interlocking, which regime a track is under. The data model holds each relationship once,
 and both ends see it.
 
-### 5.4 The linear structure anchors everything
+### 4.4 The linear structure anchors everything
 
 *Serves R1, R3.*
 
@@ -277,7 +284,7 @@ Every other object is placed in relation to it:
 This is how the prototype describes itself, and it is the first thing a designer
 knows.
 
-### 5.5 One graph, many users
+### 4.5 One graph, many users
 
 *Serves R2, R4.*
 
@@ -298,7 +305,7 @@ change goes through a controller, and every reader is a view:
 
 A CTC machine is a view and a controller at once.
 
-### 5.6 Function above the contract, implementation below
+### 4.6 Function above the contract, implementation below
 
 *Serves R5, R6.*
 
@@ -314,7 +321,7 @@ A simulated appliance is one more adapter. A simulated layout is therefore the
 complete Functional Data Model with an empty implementation model, and it is the proof
 that the functional model is sufficient.
 
-### 5.7 A design grows in stages
+### 4.7 A design grows in stages
 
 *Serves R3.*
 
@@ -330,7 +337,7 @@ that the functional model is sufficient.
 An existing layout is imported in the reverse order. The importer finds the linear
 structure in its source. Where it cannot, it asks a person.
 
-## 6. Tests
+## 5. Tests
 
 These tests settle a disagreement and judge a new idea.
 
@@ -344,7 +351,7 @@ These tests settle a disagreement and judge a new idea.
 | T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view. |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
 
-## 7. Open Design Questions
+## 6. Open Design Questions
 
 Each has a recommendation. None is decided.
 
@@ -356,7 +363,7 @@ Each has a recommendation. None is decided.
 | Q4 | How is an object named? | As the prototype names it, unique within the location that anchors it. |
 | Q5 | What does an object do when another is absent or at fault? | An optional dependency that is absent removes a capability. A required dependency that is absent or at fault gives the most restrictive state, and validation reports it. |
 
-## 8. Parts Not Yet Written
+## 7. Parts Not Yet Written
 
 | Part | Contents |
 | :--- | :--- |
