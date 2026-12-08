@@ -52,12 +52,13 @@ design. Section 5 gives the tests for both.
 
 It states the purpose of the Functional Data Model, the prototype's terms that the
 data model uses, the requirements, the principles of the architecture and the tests.
-Three parts are written against it and are separate from it:
+Four parts are written against it and are separate from it:
 
 | Part | Contents |
 | :--- | :--- |
 | The objects | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
 | Flows | How a demand becomes a command, a changed attribute and an event, and what happens when a step fails. |
+| The simulated world | What stands in for the built layout in a simulation: simulated points, simulated track and what occupies it, each with its API and contract. |
 | Form in the filesystem | How the data model is stored. It follows the data model. |
 
 Other documents describe the implementation model and the design tool.
@@ -248,18 +249,20 @@ has, and that other kinds of object can also have. A Matter light bulb shows the
 pattern: it is an on/off device, a level device and a color device at once, and each
 of those is a cluster.
 
-A switch shows the same pattern on a layout. Each of its capabilities is a cluster,
-and a switch has those that it was given:
+A switch shows the same pattern on a layout. Every switch has a shape: two positions,
+normal and reverse, and the track that each leads to. A designer gives it, and it has
+no commands. Each further capability is a cluster, and a switch has those that it was
+given:
 
 | Cluster | A switch has it when |
 | :--- | :--- |
-| Position | Always. The points are at normal or at reverse, and a person can throw them by hand. |
 | Drive | A motor moves the points. |
 | Position report | The points report where they are. |
 | Lock | Something can hold the points against a crew. |
 | Occupancy | A track circuit covers the points. |
 
-A hand-thrown switch has the position cluster alone. It is a switch like any other.
+A hand-thrown switch with no point feedback has none of these clusters. Nothing can
+command it, and it reports nothing. It is a switch like any other.
 
 Each cluster has:
 
@@ -500,10 +503,22 @@ it:
   Smart Appliance, and both use it.
 - An appliance with no such capability needs none of these.
 
-Position and position report are two facts. Every switch has a position, and a throw
-by hand changes it. Safety logic uses the position report alone. A simulation carries
-both: it simulates the hand that throws a hand-thrown switch as it simulates a motor,
-and the position decides where a train goes.
+Where the points of a switch are is a fact of the world. On a built layout the world
+is the layout, and the data model holds that fact only where a position report carries
+it. Safety logic uses the position report alone.
+
+A simulation has no layout, so it supplies a **simulated world**: points that are
+somewhere and trains that are somewhere. Every switch has simulated points there,
+whatever clusters it has. The simulated world is on the far side of the appliance
+contract, where the physical points are on a built layout:
+
+| | Built layout | Simulation |
+| :--- | :--- | :--- |
+| Powered switch | The drive moves a machine, and the report reads the points. | The drive moves the simulated points, and the report reads them. |
+| Hand-thrown switch | A hand moves the points, and nothing reads them. | A simulated hand moves the simulated points, and nothing reads them. |
+
+The simulated world is no part of the switch's clusters. The object that is simulated
+and the object in a field unit therefore stay one definition.
 
 Validation uses these rules to report what is missing. The generators use them to
 produce the code line's controls and indications and the face of the machine from the
