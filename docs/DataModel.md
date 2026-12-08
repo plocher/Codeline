@@ -448,7 +448,8 @@ Three things change the graph:
 One thing reads the graph:
 
 - A **view** reads attributes and receives events: a track plan, the face of a CTC
-  machine, a chart, a wiring list. A view holds no fact of its own.
+  machine, a control and indication chart, a wiring list. A view holds no fact of its
+  own.
 
 Validation and each generator are views. A simulation runs the objects as they are. Its
 simulated world (4.8) supplies the appliances' reports, and people act on it through
@@ -687,7 +688,7 @@ one place in command and control (2.4).
 | :--- | :--- |
 | Appliance, Smart Appliance | See 2.4, section 4 and 4.8. |
 | Animation | Scenery on a layout that moves or lights, such as crossing gates. |
-| Chart | The table of the controls and indications that the code line carries for one field unit. |
+| Control and Indication Chart | The table that assigns each control and each indication of one field unit to its place on the code line. The prototype also calls it a code assignment chart, a step assignment chart or a function assignment table, by the kind of code line. |
 | C/MRI, JMRI, I2C | Three ways to reach hardware, named in 4.6 as examples. C/MRI is an interface system for model railroads, JMRI is a program that operates one, and I2C is a wiring bus between chips. |
 | Cluster, attribute, command, event, contract | See 4.1. |
 | Conflict, gap, finding, stand-in | See 4.7. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
