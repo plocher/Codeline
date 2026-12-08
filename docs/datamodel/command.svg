@@ -14,7 +14,7 @@
 <text x="445" y="83" text-anchor="middle" font-size="12" fill="#534AB7">Vital logic</text>
 <rect x="550" y="40" width="110" height="56" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="605" y="64" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">Appliances</text>
-<text x="605" y="83" text-anchor="middle" font-size="12" fill="#0F6E56">On the railroad</text>
+<text x="605" y="83" text-anchor="middle" font-size="12" fill="#0F6E56">On the layout</text>
 <g stroke="#5F5E5A" stroke-width="1.5">
 <line x1="174" y1="68" x2="206" y2="68" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
 <line x1="344" y1="68" x2="376" y2="68" marker-start="url(#arrow)" marker-end="url(#arrow)"/>

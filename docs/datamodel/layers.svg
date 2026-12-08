@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" font-family="Helvetica, Arial, sans-serif">
-<title>The model grows from the linear structure</title>
+<title>The data model grows from the linear structure</title>
 <desc>A new layout starts with the linear structure, then regimes, then appliance detail. Those three are the Functional Data Model and can be simulated as they stand. The implementation model follows from them. An import of an existing layout runs the other way.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="680" height="420" fill="#FFFFFF"/>
