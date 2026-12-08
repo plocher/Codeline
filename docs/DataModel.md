@@ -132,7 +132,9 @@ They are radio-based alternatives to timetable and train order operation.
 
 All track is under some regime. The railroad assigns a regime to a stretch of a line
 between two locations, and every track in that stretch, single or double, is under it.
-A spur carries its own designation.
+
+A regime is stated by intent. It is never read from the shape of the track. A designer
+can give a spur or an industry track a regime of its own, and many do.
 
 ![Regimes along a line](datamodel/regimes.svg)
 
@@ -284,7 +286,22 @@ Every other object is placed in relation to it:
 - A regime is on a stretch of a line, and all track is under some regime (2.2).
 - A control point, with its signal masts and its switch, is at a location.
 - Between one control point and the next, the line is one or more tracks side by side:
-  single, double or triple track. The data model knows which tracks are side by side.
+  single, double or triple track. A stretch of the line states that count.
+- Any other track is tied at its switches, and a switch has a position on the line. A
+  siding is tied at both ends. A spur is tied at one end, and its other end is the end
+  of track.
+- A track states its kind (siding, yard track, spur), which says what it is for. That
+  two tracks belong side by side is stated in this way, by intent. It is not computed
+  from their positions.
+- A line meets other things at a location: a branch, another subdivision, an
+  interchange with another railroad, a crossing of another railroad.
+
+All the trackage of a layout is in the data model, including a track that no office
+controls. The linear structure gives every view one common axis of position. An office
+model board shows this: its overview and its detailed track diagram are two views,
+one above the other and aligned along that axis. Each shows only what the dispatcher
+interacts with, so a spur whose switches only a crew works is in the data model and on
+the builder's plan, and is on neither diagram.
 
 This is how the prototype describes itself, and it is the first thing a designer
 knows.
@@ -358,11 +375,11 @@ These tests settle a disagreement and judge a new idea.
 
 ## 6. Open Design Questions
 
-Each has a recommendation. None is decided.
+Each has a recommendation. Q1 is decided, and 4.4 states it. The others are open.
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |
-| Q1 | What ties a piece of track to the linear structure? | Each track has a relationship to its line, with the stretch of the line that it covers. A siding or a spur is tied at the point where it leaves the main. |
+| Q1 | What ties a piece of track to the linear structure? | **Decided.** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
 | Q2 | Is the object in the design tool the object in the field unit? | They are two realizations of one definition. The definition is the authority, and R5's scenarios test both. |
 | Q3 | Can a given value change during an object's life? | No. A change of a given value makes a new object. The design tool does this freely. A field unit builds its objects once. |
 | Q4 | How is an object named? | As the prototype names it, unique within the location that anchors it. |
