@@ -268,6 +268,11 @@ heads) is stated as attributes and relationships of the object. A name is requir
 where people or other objects refer to the object. Elsewhere it is optional and serves
 the documentation: a crew-only switch or a siding can have one.
 
+A railroad is free to keep a naming practice, such as 815 and 815A for two switches
+that move together. The data model states the fact itself: the two are members of a
+gang, which is a grouping relationship. An importer that meets such a practice in its
+source turns it into the relationship.
+
 ### 4.3 A relationship is part of the data model
 
 *Serves R1, R4.*
