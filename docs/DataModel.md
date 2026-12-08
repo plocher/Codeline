@@ -120,12 +120,15 @@ rule numbers below are GCOR's.
 
 | Regime | GCOR rules | How a train gets authority |
 | :--- | :--- | :--- |
-| TT&TO, timetable and train order | Not in the current GCOR; in the rulebooks before it | From the timetable's schedule, changed by train orders from the dispatcher. |
+| TT&TO, timetable and train order | "Rules for Movement by Train Orders", removed in the Second Edition (1989) | From the timetable's schedule, changed by train orders from the dispatcher. |
 | CTC, centralized traffic control | 10.0 | From signals that a dispatcher controls. |
 | DTC, direct traffic control | 16.0, in the editions that have it | From the dispatcher by voice, for named blocks. |
 | TWC, track warrant control | 14.0 | From the dispatcher by a warrant between named points. |
 | Current of traffic | 9.14 | On double track, by moving in the assigned direction under block signals. |
 | Yard and industry track | 6.28 | None is needed. On track other than main track a train moves prepared to stop. |
+
+DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
+They are radio-based alternatives to timetable and train order operation.
 
 All track is under some regime. The railroad assigns a regime to a stretch of a line
 between two locations, and every track in that stretch, single or double, is under it.
@@ -139,7 +142,9 @@ authority.
 ### 2.3 Control points and interlockings
 
 - A **control point** is one point where absolute signals control traffic. An absolute
-  signal is one that a train does not pass at stop.
+  signal at stop is one that a train is not allowed to pass, even after it has
+  stopped. A grade signal or a permissive signal allows a train to pass it after
+  stopping.
 - An **interlocking** is one or more related control points. One control point alone
   is an interlocking.
 - Both take their names from locations, so that crews and the dispatcher can say
