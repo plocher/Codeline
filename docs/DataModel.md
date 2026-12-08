@@ -627,3 +627,76 @@ design when it passes every test that applies to it.
 | T5 | Is an attribute given, state or computed? | **Given** if a designer chooses it and it does not change in operation. **State** if it changes in operation, by a command or by what an appliance reports. **Computed** if it follows from other values (4.1). |
 | T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view (4.5). |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
+
+## 6. Glossary
+
+Terms that a section above defines are listed with the section. The others are defined
+here.
+
+### 6.1 Words for a request and for its answer
+
+The document uses three words for a request and three for an answer. Each belongs to
+one place in command and control (2.4).
+
+| Word | Meaning |
+| :--- | :--- |
+| Demand | What a dispatcher or a crew asks for: these points reverse, this signal cleared. |
+| Control | A dispatcher's demand as the code line carries it from the office to a field unit. |
+| Command | What changes an object's attributes (4.1). A field unit sends commands to its appliances. |
+| State | The attributes of an object as they are now. An appliance reports its state. |
+| Indication | State as the code line carries it from a field unit to the office. |
+| Event | The notice that an attribute changed (4.1). |
+
+### 6.2 Terms of the prototype
+
+| Term | Meaning |
+| :--- | :--- |
+| Absolute signal | See 2.3. |
+| Aspect | What a signal shows to a train: the colors or positions of its heads. |
+| Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority (2.2). |
+| Block | A length of track with defined limits, which signals or a dispatcher's authority govern as one piece. |
+| Control point, interlocking, home signal | See 2.3. |
+| Crossover | Two switches and a short track that join two tracks side by side. |
+| Double track, two main tracks | See 4.4. |
+| Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
+| Gang | Switches that move together on one demand. Each has its own motor and its own position report, and the gang is proven at a position only when every member is (4.2). |
+| Grade signal | A permissive signal on a grade, which a heavy train may pass at stop without first stopping. |
+| Head | One lamp unit of a signal mast. A mast has one head or several. |
+| Interchange | A track where two railroads, or two divisions, hand cars to each other. |
+| Location, line, main line, main track | See 2.1. |
+| Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch (2.3). |
+| Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
+| OS section | The track circuit over a switch. Its name comes from "on sheet", the report of a passing train (2.4). |
+| Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
+| Powered, locked and dual switch | See 2.3. |
+| Regime | See 2.2. The word is this document's. |
+| Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
+| Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object in this document. |
+| Station | A place that the timetable names. This document says location. |
+| Subdivision | A part of a railroad's line with its own timetable and mileposts. |
+| Timetable | The railroad's publication that names its stations, designates its main tracks and states the regime of each stretch. |
+| Track circuit | The means by which the track detects a train on it. A track circuit covers one length of track and reports it occupied or clear. "Detection" and "detector" refer to it. |
+| Vital logic | The prototype's name for the safety logic in the field (2.4). |
+| Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |
+
+### 6.3 Terms of this project
+
+| Term | Meaning |
+| :--- | :--- |
+| Appliance, Smart Appliance | See 2.4, section 4 and 4.8. |
+| Animation | Scenery on a layout that moves or lights, such as crossing gates. |
+| Chart | The table of the controls and indications that the code line carries for one field unit. |
+| C/MRI, JMRI, I2C | Three ways to reach hardware, named in 4.6 as examples. C/MRI is an interface system for model railroads, JMRI is a program that operates one, and I2C is a wiring bus between chips. |
+| Cluster, attribute, command, event, contract | See 4.1. |
+| Conflict, gap, finding, stand-in | See 4.7. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
+| Field unit, office, code line | See 2.4. |
+| Frame | One complete message on the code line. |
+| Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
+| Linear structure, territory, position | See 4.4. |
+| Model board | The panel of a CTC machine that carries the track diagrams and their lamps (4.4). |
+| Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
+| Reference layout | The layout that measures this design (section 3): SPCoast, a model of the Southern Pacific's Coast Line from Gilroy to Watsonville. |
+| Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
+| Simulated world | See 4.8. |
+| Studio | The design tool. |
+| View, controller | See 4.5. |
