@@ -136,8 +136,8 @@ They are radio-based alternatives to timetable and train order operation.
 All track is under some regime. The railroad assigns a regime to a stretch of a line
 between two locations.
 
-- A main track has the regime of its stretch, whether the stretch is single or double
-  track.
+- A main track has the regime of its stretch, whether the stretch has one main track
+  or several.
 - Any other track is yard and industry track, unless a designer states another regime
   for it. A siding whose switches and signals the dispatcher works is stated to be
   under the regime of its stretch.
@@ -358,17 +358,17 @@ Every other object is placed in relation to it:
 
 - A regime is on a stretch of a line, and all track is under some regime (2.2).
 - A control point, with its signal masts and its switch, is at a location.
-- A designer designates each main track, and names it: MT on single track, MT1 and
-  MT2 on double track. Single, double or triple track is the count of the main tracks
-  between one control point and the next.
-- Two tracks side by side can be double track, or one main track and a siding. The
-  difference is how the railroad runs traffic on them: a main track for each
+- A designer designates each main track, and names it: MT where there is one, MT1 and
+  MT2 where there are two.
+- A stretch with more than one main track is one of two things, and the prototype has
+  a term for each. **Double track** is two main tracks, each signaled for traffic in
+  one direction. **Two main tracks**, or more, are main tracks that are each signaled
+  for traffic in both directions.
+- Two tracks side by side can also be one main track and a siding. The difference
+  from the cases above is how the railroad runs traffic on them: a main track for each
   direction, two main tracks that the dispatcher works with crossovers between them,
   or one main track beside a track used for storage or to pass a station. Only the
   designer can say which.
-- Any other track is tied at its switches, and a switch has a position on the line. A
-  siding is tied at both ends. A spur is tied at one end, and its other end is the end
-  of track.
 - A track other than a main track can state its kind (siding, yard track, spur),
   which says what it is for. The design tool can propose a kind from the shape of the
   track, as a proposal. No regime depends on it.
