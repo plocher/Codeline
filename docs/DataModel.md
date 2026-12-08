@@ -237,7 +237,7 @@ it is met.
 | :--- | :--- | :--- | :--- |
 | R1 | **Fidelity.** The data model states a layout's operation in the prototype's own terms. | "historical prototypical railroad operation" | The reference layout is stated in full, with no fact held outside the data model. |
 | R2 | **Executable.** The data model contains enough to operate the layout without hardware. | "validate and simulate the design" | The reference layout operates in simulation from the Functional Data Model alone. |
-| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. What conflicts is reported, with a way forward. | "design tool" | The running example (2.1) simulates after each stage of 4.7. |
+| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. Each finding is reported with a way forward. | "design tool" | The running example (2.1) simulates after each stage of 4.7. |
 | R4 | **Single source.** Every artifact is generated from the data model, and each fact is in the data model once. | "generate derivative artifacts" | Each artifact is produced through the objects' APIs. No fact of the reference layout is given twice. |
 | R5 | **One definition, host and field unit.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
 | R6 | **Independent of implementation.** The Functional Data Model states nothing about a physical device. | "a Functional Data Model ... and an implementation model" | A change of implementation changes no functional object. |
@@ -311,7 +311,7 @@ An attribute is one of three kinds:
 | Kind | What it is |
 | :--- | :--- |
 | Given | A designer chooses it. It does not change in operation, and no command changes it. |
-| State | It changes in operation, by command. |
+| State | It changes in operation: by a command, or by what an appliance reports. |
 | Computed | It follows from other values. Only its owner writes it. A computed value is never given. |
 
 How and when a running implementation takes new given values belongs to that
@@ -432,16 +432,26 @@ works is in the data model and on the builder's plan, and is on neither diagram.
 
 The objects and their relationships are the data model, and a fact about the layout
 is held there and nowhere else. The data model changes all the time. A designer adds,
-changes and removes objects and relationships, and operation changes attributes. Every
-change goes through a controller, and every reader is a view:
+changes and removes objects and relationships, and operation changes attributes.
 
-- A **controller** turns a person's action into a change of the graph. In operation
-  the change is a command on an object: a dispatcher's lever, a crew's lever. In the
-  design tool it can also add or remove an object or a relationship.
+Three things change the graph:
+
+- A **controller** turns a person's action into a change. In operation the change is a
+  command on an object: a dispatcher's lever, a crew's lever. In the design tool it is
+  also the addition, change or removal of an object, a relationship or a given value.
+- An **appliance's report** carries a change in the world into the graph: a track
+  becomes occupied, or the points reach reverse. No person takes part.
+- An **object's own logic** writes its computed attributes when the values they follow
+  from change.
+
+One thing reads the graph:
+
 - A **view** reads attributes and receives events: a track plan, the face of a CTC
   machine, a chart, a wiring list. A view holds no fact of its own.
-- Validation, simulation and each generator are views or controllers of the same
-  graph.
+
+Validation and each generator are views. A simulation runs the objects as they are. Its
+simulated world (4.8) supplies the appliances' reports, and people act on it through
+controllers.
 
 A CTC machine is a view and a controller at once.
 
@@ -470,9 +480,11 @@ contract is met in one place: processor pins and I2C devices, a C/MRI node, JMRI
 is the pattern known as ports and adapters. The contract is the port, and each
 implementation is an adapter.
 
-A simulated appliance is one more adapter. A simulated layout is therefore the
-complete Functional Data Model with an empty implementation model, and it is the proof
-that the Functional Data Model is sufficient.
+A simulated appliance is one more adapter. It is the adapter that needs no hardware,
+so the implementation model has nothing to say about it. An appliance with no entry in
+the implementation model is therefore simulated. A layout whose implementation model
+is empty is a simulated layout: the complete Functional Data Model and nothing else.
+That it operates is the proof that the Functional Data Model is sufficient.
 
 ### 4.7 A design grows in stages
 
@@ -485,8 +497,10 @@ that the Functional Data Model is sufficient.
 | A | The linear structure, with switches where the designer wants stations, industries and branches. |
 | B | Regimes on the linear structure. |
 | C | Detail: signals, switches, sidings, spurs, animation, lighting. |
-| D | Stages A to C together are the Functional Data Model. Each simulates as it stands. |
-| E | The implementation model, and from it the wiring and the firmware. |
+| D | The implementation model, and from it the wiring and the firmware. |
+
+Stages A to C together are the Functional Data Model, and the design simulates as it
+stands after each of them. Stage D adds nothing to it.
 
 An existing layout is imported in the reverse order. The importer finds the linear
 structure in its source. Where it cannot, it asks a person.
@@ -509,10 +523,11 @@ nothing restrictive.
 
 **Validation produces findings. It never stops a simulation.**
 
-- A finding is a conflict between stated facts: a rule of the prototype that is broken
-  (a switch on a CTC main line with no signals, or one that is unlocked and that the
-  dispatcher does not work), or a rule of 4.8 that is unmet (a switch
-  that a dispatcher works, with no lever).
+- A finding is one of two kinds. A **conflict** is a stated design that breaks a rule
+  of the prototype: a switch on a CTC main line with no signals, or one that is
+  unlocked and that the dispatcher does not work. A **gap** is a thing that a stated
+  object still lacks for one of the goals below: a switch that a dispatcher works,
+  with no lever.
 - A finding comes with a way forward: a correction that the tool offers, or a stand-in
   that lets the work go on. A stand-in is visible and is listed with its reason.
 - A dependency is required only where an object has no meaning without it: a signal
@@ -522,8 +537,8 @@ nothing restrictive.
 **Completeness is measured.** A design that can be simulated is not yet a complete
 one, and the two are kept apart. The data model cannot see a thing that the designer
 never drew, but it can count what a drawn thing still lacks: a switch with no field
-unit, an appliance with no Smart Appliance behind it, a switch that a dispatcher works
-with no lever. These are findings too. They state what remains, and they are not
+unit, a capability with no Smart Appliance to carry it, a switch that a dispatcher
+works with no lever. These are the gaps. They state what remains, and they are not
 errors.
 
 Completeness is measured against a goal, and there are at least three:
@@ -534,8 +549,8 @@ Completeness is measured against a goal, and there are at least three:
 | To operate from an office | The rules of 4.8 are met. |
 | To build | Every appliance has its place in the implementation model. |
 
-The count differs for each goal, and a designer sees all three. Each count says how
-far the design is from its goal.
+The count of gaps differs for each goal, and a designer sees all three. Each count
+says how far the design is from its goal.
 
 ### 4.8 One object, seen from the office, the code line and the field unit
 
@@ -609,6 +624,6 @@ design when it passes every test that applies to it.
 | T2 | Is a relationship an object? | Yes, if it has an attribute or behavior of its own, or more than two ends (4.3). |
 | T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional (4.6). |
 | T4 | Which object owns a fact? | The object that a railroader would ask. If the fact can change while that object stays the same, the owner is wrong (4.2). |
-| T5 | Is an attribute given, state or computed? | **Given** if a designer chooses it and it does not change in operation. **State** if it changes in operation, by command. **Computed** if it follows from other values (4.1). |
+| T5 | Is an attribute given, state or computed? | **Given** if a designer chooses it and it does not change in operation. **State** if it changes in operation, by a command or by what an appliance reports. **Computed** if it follows from other values (4.1). |
 | T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view (4.5). |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
