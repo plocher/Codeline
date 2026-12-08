@@ -285,39 +285,40 @@ has, and that other kinds of object can also have. A Matter light bulb shows the
 pattern: it is an on/off device, a level device and a color device at once, and each
 of those is a cluster.
 
-A switch shows the same pattern on a layout. Every switch has a shape: its positions, and the track that each leads to. A designer
-gives it, and it has no commands. The common switch has two positions, normal and
+A switch shows the same pattern on a layout. Every switch has a shape: its positions,
+and the track that each leads to. The common switch has two positions, normal and
 reverse. A three-way switch and a slip switch have more, and a design can state one as
-a composition of two-position switches. Each further capability is a cluster, and a switch has those that it was
-given:
+a composition of two-position switches.
 
-| Cluster | A switch has it when |
-| :--- | :--- |
-| Drive | A motor moves the points. |
-| Position report | The points report where they are. |
+A switch has one cluster of its own, which holds what the railroad says about it: who
+may ask for its points, how they move, where they are asked to be, and whether they are
+proven there. The motor and the point feedback belong to a second object, its turnout
+appliance, which has a cluster of its own. A hand-thrown switch that no field unit
+reads has no turnout appliance. Nothing can command it, and it reports nothing. It is
+a switch like any other.
 
 A switch can also be tied to a lock, which holds the points against a crew, and to an
-OS section, which says whether a train is on the points. Those are objects of their
-own, and the switch asks them (4.2).
+OS section, which says whether a train is on the points. Those are objects, and the
+switch asks them (4.2).
 
-A hand-thrown switch with no point feedback has none of these clusters. Nothing can
-command it, and it reports nothing. It is a switch like any other.
+The [Cluster Reference](clusters/README.Clusters.md) fixes how a cluster is described,
+and the data model uses it for every object. A cluster has four parts:
 
-Each cluster has:
-
-- **attributes**, which are its state;
-- **commands**, which change its attributes;
-- **events**, which tell others that an attribute changed.
-
-An attribute is one of three kinds:
-
-| Kind | What it is |
+| Part | What it is |
 | :--- | :--- |
-| Given | A designer chooses it. It does not change in operation, and no command changes it. |
-| State | It changes in operation: by a command, or by what an appliance reports. |
-| Computed | It follows from other values. Only its owner writes it. A computed value is never given. |
+| Commands | Typed operations that express intent. A command returns nothing. Its result arrives as state. |
+| State | The object's condition now. It starts at its restrictive value. |
+| Events | Notices of something that happened once: a fault, a button. |
+| Attributes | Named properties, each with a type, a persistence class and an access class. |
 
-How and when a running implementation takes new given values belongs to that
+An attribute's classes say who writes it and when:
+
+| Attribute | Classes | Who writes it |
+| :--- | :--- | :--- |
+| Configuration | `NV config`, with access `VITAL` or `RW` | A designer or a maintainer. A `VITAL` attribute is read at any time and written while the object is in maintenance. |
+| Derived | `volatile`, with access `RO` | Its owner only, from other values. |
+
+How and when a running implementation takes new configuration belongs to that
 implementation.
 
 The API says what can be asked. The **contract** says what the object promises:
@@ -335,8 +336,8 @@ one.
 
 *Serves R4, R7.*
 
-Each fact has one owner: the object that the fact is about. A computed attribute is
-written only by its owner. An object that needs another object's answer asks that
+Each fact has one owner: the object that the fact is about. A value that follows from
+other values is written only by its owner. An object that needs another object's answer asks that
 object.
 
 A change to one kind of object therefore stays inside that kind.
@@ -441,10 +442,11 @@ Three things change the graph:
 
 - A **controller** turns a person's action into a change. In operation the change is a
   command on an object: a dispatcher's lever, a crew's lever. In the design tool it is
-  also the addition, change or removal of an object, a relationship or a given value.
+  also the addition, change or removal of an object, a relationship or a configuration
+  attribute.
 - An **appliance's report** carries a change in the world into the graph: a track
   becomes occupied, or the points reach reverse. No person takes part.
-- An **object's own logic** writes its computed attributes when the values they follow
+- An **object's own logic** writes its derived values when the values they follow
   from change.
 
 One thing reads the graph:
@@ -563,8 +565,7 @@ says how far the design is from its goal.
 A switch is one object in the data model. What it is depends on where one stands:
 
 - From the field unit it is a Smart Appliance. The Smart Appliance is how a field unit
-  reaches the clusters that the switch has: it commands the drive and reads the
-  position report.
+  reaches the switch: it commands the turnout appliance and reads what it reports.
 - From the office it is a lever and lamps. These are objects of their own, because
   someone builds, names and wires them. Each has a relationship to the appliance it
   works.
@@ -575,7 +576,7 @@ promises nothing to a field unit is still an appliance: a hand-thrown switch wit
 point feedback and no detection is one, and so are the lights of the layout room. It
 meets its contract, which toward a field unit is empty.
 
-Only some capabilities are worked from the office: the drive of a powered switch, an
+Only some capabilities are worked from the office: the points of a powered switch, an
 absolute signal, the maintainer call, and selected trackside appliances such as alarms
 and OS track circuits. Who uses a capability decides what the data model must hold for
 it:
@@ -591,8 +592,8 @@ it:
 - An appliance with no such capability needs none of these.
 
 Where the points of a switch are is a fact of the world. On a built layout the world
-is the layout, and the data model holds that fact only where a position report carries
-it. Safety logic uses the position report alone.
+is the layout, and the data model holds that fact only where a turnout appliance
+reports it. Safety logic uses that report alone.
 
 A simulation has no layout, so it supplies a **simulated world**: points that are
 somewhere and trains that are somewhere. Every switch has simulated points there,
@@ -601,7 +602,7 @@ contract, where the physical points are on a built layout:
 
 | | Built layout | Simulation |
 | :--- | :--- | :--- |
-| Powered switch | The drive moves a machine, and the report reads the points. | The drive moves the simulated points, and the report reads them. |
+| Powered switch | The turnout appliance moves a machine and reports the points. | The turnout appliance moves the simulated points and reports them. |
 | Hand-thrown switch | A hand moves the points, and nothing reads them. | A simulated hand moves the simulated points, and nothing reads them. |
 
 The simulated world is no part of the switch's clusters. The object that is simulated
@@ -628,7 +629,7 @@ design when it passes every test that applies to it.
 | T2 | Is a relationship an object? | Yes, if it has an attribute or behavior of its own, or more than two ends (4.3). |
 | T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional (4.6). |
 | T4 | Which object owns a fact? | The object that a railroader would ask. If the fact can change while that object stays the same, the owner is wrong (4.2). |
-| T5 | Is an attribute given, state or computed? | **Given** if a designer chooses it and it does not change in operation. **State** if it changes in operation, by a command or by what an appliance reports. **Computed** if it follows from other values (4.1). |
+| T5 | Is a value state or an attribute, and of which class? | **State** if it is the object's condition now and changes in operation, by a command or by what an appliance reports. A **configuration attribute** if a designer or a maintainer chooses it and no command changes it. A **derived attribute** if it follows from other values, and then only its owner writes it (4.1). |
 | T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view (4.5). |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
 
@@ -663,7 +664,7 @@ one place in command and control (2.4).
 | Crossover | Two switches and a short track that join two tracks side by side. |
 | Double track, two main tracks | See 4.4. |
 | Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
-| Gang | Switches that move together on one demand. Each has its own motor and its own position report, and the gang is proven at a position only when every member is (4.2). |
+| Gang | Switches that move together on one demand. Each has its own turnout appliance, and the gang is proven at a position only when every member is (4.2). |
 | Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |
 | Head | One lamp unit of a signal mast. A mast has one head or several. |
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
