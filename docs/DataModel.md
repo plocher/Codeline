@@ -56,7 +56,7 @@ Three parts are written against it and are separate from it:
 
 | Part | Contents |
 | :--- | :--- |
-| [The objects](DataModelObjects.md) | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
+| [The objects](DataModelObjects.md) | Each kind of object, with its clusters and its contract: line, location, track, method of operation, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
 | Flows | How a demand becomes a command, a changed attribute and an event, and what happens when a step fails. |
 | Form in the filesystem | How the data model is stored. It follows the data model. |
 
@@ -120,44 +120,49 @@ siding at the location Alder.
 
 ![The running example: Alder siding](datamodel/example.svg)
 
-### 2.2 Authority and regimes
+### 2.2 Authority and methods of operation
 
 A train occupies main track only with authority. The rulebook gives several ways to
-grant authority, and this document calls each a **regime**.
+grant authority. Each is a **method of operation**, which is the term of the Federal
+Railroad Administration and of the rulebooks.
 
 The [General Code of Operating Rules](https://en.wikipedia.org/wiki/General_Code_of_Operating_Rules)
 (GCOR) is a widely used U.S. railroad operating rulebook. It sets safety and
 operational standards for train movement, signaling, switching and dispatching. The
 rule numbers below are GCOR's.
 
-| Regime | GCOR rules | How a train gets authority |
+| Method of operation | GCOR rules | What it is |
 | :--- | :--- | :--- |
-| TT&TO, timetable and train order | "Rules for Movement by Train Orders", removed in the Second Edition (1989) | From the timetable's schedule, changed by train orders from the dispatcher. |
-| CTC, centralized traffic control | 10.0 | From signals that a dispatcher controls. |
-| DTC, direct traffic control | 16.0 | From the dispatcher by voice, for named blocks. |
-| TWC, track warrant control | 14.0 | From the dispatcher by a warrant between named points. |
-| Current of traffic | 9.14 | On double track, by moving in the assigned direction under block signals. |
-| Yard and industry track | 6.28 | None is needed. On track other than main track a train moves prepared to stop. |
+| TT&TO, timetable and train order | "Rules for Movement by Train Orders", removed in the Second Edition (1989) | Procedural authority that combines the timetable's schedule with written orders from the dispatcher. |
+| CTC, centralized traffic control | 10.0 | Signal-based authority. Signals and switches that the dispatcher works govern movement directly. |
+| DTC, direct traffic control | 16.0 | Procedural authority. The track is divided into named blocks, and the dispatcher grants them by voice, block by block. |
+| TWC, track warrant control | 14.0 | Procedural authority. A written or electronic warrant grants movement between named mileposts or stations. |
+| Current of traffic | 9.14 | Signal-based authority on double track. Trains move in one designated direction on each track, under automatic block signals. |
+| Yard limits | 6.13 | A designated zone where trains and engines may occupy the main track without authority from the dispatcher. They move at restricted speed. |
 
 DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
 They are radio-based alternatives to timetable and train order operation.
 
-All track is under some regime. The railroad assigns a regime to a stretch of a line
-between two locations.
+A method of operation governs main track. The railroad assigns one to a stretch of a
+line between two locations, and a main track has the method of its stretch, whether
+the stretch has one main track or several.
 
-- A main track has the regime of its stretch, whether the stretch has one main track
-  or several.
-- Any other track is yard and industry track, unless a designer states another regime
-  for it. A siding whose switches and signals the dispatcher works is stated to be
-  under the regime of its stretch.
+Track other than main track needs no authority. A train moves on it prepared to stop
+(rule 6.28). A siding whose switches and signals the dispatcher works is stated to be
+under the method of its stretch.
 
-A regime is stated by intent. It is never read from the shape of the track. A track
-that nobody has described grants no authority.
+A main track passes through a yard, and the yard is a set of tracks off and on that
+main track. Some yards put yard limits on the main track within them. Others have
+arrival and departure leads of their own, and the main track keeps the method of its
+stretch.
+
+A method of operation is stated by intent. It is never read from the shape of the
+track. A track that nobody has described grants no authority.
 
 A spur serves an industry and is mostly a dead end. A track that joins a second main
 line is an interchange between divisions or between railroads (4.4).
 
-![Regimes along a line](datamodel/regimes.svg)
+![Methods of operation along a line](datamodel/methods.svg)
 
 In DTC or TWC territory there can be automatic block signals. They give safety, not
 authority.
@@ -291,32 +296,32 @@ reverse. A three-way switch and a slip switch have more, and a design can state 
 a composition of two-position switches.
 
 A switch has one cluster of its own, which holds what the railroad says about it: who
-may ask for its points, how they move, where they are asked to be, and whether they are
-proven there. The motor and the point feedback belong to a second object, its turnout
-appliance, which has a cluster of its own. A hand-thrown switch that no field unit
-reads has no turnout appliance. Nothing can command it, and it reports nothing. It is
-a switch like any other.
+may ask for its points, how they move, where they are asked to be, where they are, and
+whether a train is on them. The motor and the point feedback belong to a second
+object, its turnout appliance, which has a cluster of its own. A hand-thrown switch
+that no field unit reads has no turnout appliance. Nothing can command it, and it
+reports nothing. It is a switch like any other.
 
-A switch can also be tied to a lock, which holds the points against a crew, and to an
-OS section, which says whether a train is on the points. Those are objects, and the
-switch asks them (4.2).
+An object's entry says what the object is and what it does. A switch is a switch when
+it is the only thing on the diagram. What it is connected to, and how an office or a
+code line uses it, is stated above the object (4.3, 4.4, 4.8).
 
 The [Cluster Reference](clusters/README.Clusters.md) fixes how a cluster is described,
-and the data model uses it for every object. A cluster has four parts:
+and the data model uses it for every object. A cluster has these parts:
 
 | Part | What it is |
 | :--- | :--- |
-| Commands | Typed operations that express intent. A command returns nothing. Its result arrives as state. |
-| State | The object's condition now. It starts at its restrictive value. |
+| Commands | Typed operations that express intent. A command returns nothing. Its result arrives as a changed attribute. |
 | Events | Notices of something that happened once: a fault, a button. |
 | Attributes | Named properties, each with a type, a persistence class and an access class. |
 
-An attribute's classes say who writes it and when:
+**The attributes are the state.** The set of an object's attributes is, by definition,
+its complete functional state. An attribute's classes say who writes it:
 
-| Attribute | Classes | Who writes it |
-| :--- | :--- | :--- |
-| Configuration | `NV config`, with access `VITAL` or `RW` | A designer or a maintainer. A `VITAL` attribute is read at any time and written while the object is in maintenance. |
-| Derived | `volatile`, with access `RO` | Its owner only, from other values. |
+| Classes | Who writes it |
+| :--- | :--- |
+| `NV config`, with access `VITAL` or `RW` | A designer or a maintainer. A `VITAL` attribute is read at any time and written while the object is in maintenance. |
+| `volatile`, with access `RO` | The object alone: from a command, from a report of the world, or from its other attributes. It starts at its restrictive value. |
 
 How and when a running implementation takes new configuration belongs to that
 implementation.
@@ -326,6 +331,9 @@ The API says what can be asked. The **contract** says what the object promises:
 - what is true after each command;
 - what the object requires of the objects it depends on;
 - what it does when a requirement is not met.
+
+The contract is written as scenarios that use only the object's commands and
+attributes, so that each promise can be tested.
 
 The prototype is built for safe operation in the face of failures, and the contract
 carries that. An object fails safe: where its state is ambiguous, or an object it
@@ -363,7 +371,7 @@ from either end. A relationship that has attributes or behavior of its own, or m
 than two ends, is an object.
 
 Most of what the data model computes comes from relationships: which signals bound an
-interlocking, which regime a track is under. The data model holds each relationship
+interlocking, which method of operation a track is under. The data model holds each relationship
 once, and both ends see it.
 
 ### 4.4 The linear structure anchors everything
@@ -377,7 +385,7 @@ itself, and it is the first thing a designer knows.
 
 Every other object is placed in relation to it:
 
-- A regime is on a stretch of a line, and all track is under some regime (2.2).
+- A method of operation is on a stretch of a line (2.2).
 - A control point, with its signal masts and its switch, is at a location.
 - A designer designates each main track, and names it: MT where there is one, MT1 and
   MT2 where there are two.
@@ -392,13 +400,13 @@ Every other object is placed in relation to it:
   designer can say which.
 - Any other track is tied at its switches. A siding is tied at both ends. A spur is
   tied at one end, and its other end is the end of track.
-- A switch on a main track states its position on the line. Any other switch is found
+- A switch on a main track states its location. Any other switch is found
   by following ties: it is on a track, and that track is tied back to a main track
   through its own switches. A switch in a yard ladder is placed where its track leaves
   the main track, and then by its order along that track.
 - A track other than a main track can state its kind (siding, yard track, spur),
   which says what it is for. The design tool can propose a kind from the shape of the
-  track, as a proposal. No regime depends on it.
+  track, as a proposal. No method of operation depends on it.
 - A line meets other things at a location: a branch, another subdivision, an
   interchange with another railroad, a crossing of another railroad.
 
@@ -501,7 +509,7 @@ That it operates is the proof that the Functional Data Model is sufficient.
 | Stage | What the designer states |
 | :--- | :--- |
 | A | The linear structure, with switches where the designer wants stations, industries and branches. |
-| B | Regimes on the linear structure. |
+| B | Methods of operation on the linear structure. |
 | C | Detail: signals, switches, sidings, spurs, animation, lighting. |
 | D | The implementation model, and from it the wiring and the firmware. |
 
@@ -591,6 +599,16 @@ it:
   Smart Appliance, and both use it.
 - An appliance with no such capability needs none of these.
 
+For a switch, by `switch.authorization`:
+
+| Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
+| `DUAL` | The same. | The same. | A crew's lever and lamps. | The same one. Both use it. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for the lock. | The lock. With a motor, a crew's lever and lamps. | One. |
+| `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
+| `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
+
 Where the points of a switch are is a fact of the world. On a built layout the world
 is the layout, and the data model holds that fact only where a turnout appliance
 reports it. Safety logic uses that report alone.
@@ -629,7 +647,7 @@ design when it passes every test that applies to it.
 | T2 | Is a relationship an object? | Yes, if it has an attribute or behavior of its own, or more than two ends (4.3). |
 | T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional (4.6). |
 | T4 | Which object owns a fact? | The object that a railroader would ask. If the fact can change while that object stays the same, the owner is wrong (4.2). |
-| T5 | Is a value state or an attribute, and of which class? | **State** if it is the object's condition now and changes in operation, by a command or by what an appliance reports. A **configuration attribute** if a designer or a maintainer chooses it and no command changes it. A **derived attribute** if it follows from other values, and then only its owner writes it (4.1). |
+| T5 | Which class of attribute is a value? | Every value of an object is an attribute (4.1). It is **configuration** (`NV config`) if a designer or a maintainer chooses it and no command changes it. It is **volatile** and `RO` if it changes in operation, by a command or by a report of the world, or if it follows from other attributes. Then only the object writes it. |
 | T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view (4.5). |
 | T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |
 
@@ -671,16 +689,16 @@ one place in command and control (2.4).
 | Location, line, main line, main track | See 2.1. |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch (2.3). |
 | Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
+| Method of operation | See 2.2. |
 | OS section | The track circuit over the switch at a control point. The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
 | Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
 | Powered, locked and dual switch | See 2.3. |
-| Regime | See 2.2. The word is this document's. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object in this document. |
 | Station | A place that the timetable names. This document says location. |
 | Subdivision | A part of a railroad's line with its own timetable and mileposts. |
-| Timetable | The railroad's publication that names its stations, designates its main tracks and states the regime of each stretch. |
+| Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit | The means by which the track detects a train on it. A track circuit covers one length of track and reports it occupied or clear. "Detection" and "detector" refer to it. |
 | Vital logic | The prototype's name for the safety logic in the field (2.4). |
 | Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |

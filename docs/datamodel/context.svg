@@ -10,7 +10,7 @@
 <text x="340" y="62" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C2C2A">Functional Data Model</text>
 <rect x="245" y="76" width="190" height="52" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="340" y="98" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">Linear structure</text>
-<text x="340" y="116" text-anchor="middle" font-size="12" fill="#0F6E56">Lines, locations, regimes</text>
+<text x="340" y="116" text-anchor="middle" font-size="12" fill="#0F6E56">Lines, locations, methods</text>
 <rect x="245" y="140" width="190" height="52" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
 <text x="340" y="162" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Layout objects</text>
 <text x="340" y="180" text-anchor="middle" font-size="12" fill="#534AB7">Track, switches, signals</text>
