@@ -210,8 +210,8 @@ authority by geography: a dispatcher had long stretches of main line, and a towe
 operator had a junction, a yard or an interlocking within reach of the levers. Where
 the two met, the dispatcher lined a train up to the boundary signal and arranged with
 the tower operator, by telephone, telegraph or radio, for the route beyond it. The
-tower operator also reported passing trains to the dispatcher, which is the origin of
-"OS". Many towers later became named control points on a CTC machine.
+tower operator also reported each passing train to the dispatcher, with its number and
+its time "on sheet", which is the origin of "OS". Many towers later became named control points on a CTC machine.
 
 ![Command and control](datamodel/command.svg)
 
@@ -667,7 +667,7 @@ one place in command and control (2.4).
 | Location, line, main line, main track | See 2.1. |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch (2.3). |
 | Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
-| OS section | The track circuit over a switch. Its name comes from "on sheet", the report of a passing train (2.4). |
+| OS section | The track circuit over the switch at a control point. The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
 | Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
 | Powered, locked and dual switch | See 2.3. |
