@@ -591,15 +591,31 @@ that is allowed, and the switch does not know who asks:
 | :--- | :--- | :--- |
 | `DISPATCHER` | | The code line's control. |
 | `DUAL` | `false` | The code line's control. |
-| `DUAL` | `true` | The crew's lever. |
+| `DUAL` | `true` | The crew's lever, while the dispatcher's delegation stands. |
 | `LOCKED` | | The crew's lever, while the lock is released. |
 | `CREW` | | The crew's lever. |
 
-While a crew works a switch, the dispatcher no longer decides what happens there. The
-safety logic that takes the crew's demand therefore gives the signals that protect
-the switch their only safe value that still lets the crew use it: stop and proceed.
-The signal for a trailing movement on the path that the points are not lined for is at
-stop in any case, by the route logic.
+A switch is released to a crew when its lock is released, or when a dual-control
+switch is put in hand throw. From then until it is restored:
+
+- The home signals that govern movements over the switch show stop. The safety logic
+  lets no signal clear into the place where the crew works.
+- A movement over the switch is governed by hand signals and by the dispatcher's
+  permission. The dispatcher gives that crew authority to pass the signal at stop at
+  that location.
+- The signals stay at stop until the crew restores the switch, secures it, and reports
+  clear to the dispatcher.
+
+The request and the permission pass between the crew and the dispatcher by telephone
+or radio, and a field unit hears neither. The data model therefore gives each a
+lever. A request lever on the fascia stands for the crew's call. A lever on the office
+machine stands for the dispatcher's permission, and the field unit lets the crew's
+lever work only while that permission stands.
+
+- For a locked switch the office lever is the lock lever.
+- A dual-control switch already has a switch lever in the office, because the
+  dispatcher also throws it. It has a second lever there, which delegates the switch
+  to the crew.
 
 An appliance is defined by what it promises, whatever is behind it. An appliance that
 promises nothing to a field unit is still an appliance: a hand-thrown switch with no
@@ -626,8 +642,8 @@ For a switch, by `switch.authorization`:
 | Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
 | :--- | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
-| `DUAL` | The same. | The same. | A crew's lever and lamps. | The same one. Both use it. |
-| `LOCKED` | A lock lever and a lamp. | A control and an indication for the lock. | The lock. With a motor, a crew's lever and lamps. | One. |
+| `DUAL` | The same, and a second lever and lamp that delegate the switch to the crew. | The same, and a control and an indication for the delegation. | A request lever. A crew's lever and lamps. | The same one. Both use it. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for the lock. | A request lever. The lock. With a motor, a crew's lever and lamps. | One. |
 | `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
 | `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
 
