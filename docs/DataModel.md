@@ -162,8 +162,17 @@ the three signals around one switch.
 
 ![Interlocking limits set by home signals](datamodel/interlocking.svg)
 
-Any switch on a main line under CTC has signals, even where only a crew works the
-switch.
+Any switch on a main line under CTC has signals, and the dispatcher has a part in
+working it. It is one of three kinds:
+
+| Kind | Who works the switch |
+| :--- | :--- |
+| Powered | The dispatcher. |
+| Locked | A crew, after the dispatcher releases its lock. |
+| Dual | The dispatcher or a crew. |
+
+A switch on a CTC main line that is unlocked and that the dispatcher does not work
+breaks the rules of authority.
 
 ### 2.4 Command and control
 
@@ -357,8 +366,9 @@ dispatcher controls.
 The linear structure gives every view one common axis of position. An office model
 board shows this: its overview and its detailed track diagram are two views, one above
 the other and aligned along that axis. Each shows only what the dispatcher interacts
-with. A spur whose switches only a crew works is therefore in the data model and on
-the builder's plan, and is on neither diagram.
+with. The switch where a spur leaves a CTC main line is on both diagrams, because it
+is powered, locked or dual (2.3). A switch further along the spur that only a crew
+works is in the data model and on the builder's plan, and is on neither diagram.
 
 ### 4.5 One graph, many users
 
@@ -444,7 +454,8 @@ nothing restrictive.
 **Validation produces findings. It never stops a simulation.**
 
 - A finding is a conflict between stated facts: a rule of the prototype that is broken
-  (a switch on a CTC main with no signals), or a rule of 4.8 that is unmet (a switch
+  (a switch on a CTC main line with no signals, or one that is unlocked and that the
+  dispatcher does not work), or a rule of 4.8 that is unmet (a switch
   that a dispatcher works, with no lever).
 - A finding comes with a way forward: a correction that the tool offers, or a stand-in
   that lets the work go on. A stand-in is visible and is listed with its reason.
