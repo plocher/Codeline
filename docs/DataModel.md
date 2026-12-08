@@ -56,7 +56,7 @@ Three parts are written against it and are separate from it:
 
 | Part | Contents |
 | :--- | :--- |
-| The objects | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
+| [The objects](DataModelObjects.md) | Each kind of object, with its clusters, its contract and its relationships: line, location, track, regime, control point, interlocking, switch, signal, track circuit, office unit, code line, field unit. |
 | Flows | How a demand becomes a command, a changed attribute and an event, and what happens when a step fails. |
 | Form in the filesystem | How the data model is stored. It follows the data model. |
 
@@ -295,8 +295,10 @@ given:
 | :--- | :--- |
 | Drive | A motor moves the points. |
 | Position report | The points report where they are. |
-| Lock | Something can hold the points against a crew. |
-| Occupancy | A track circuit covers the points. |
+
+A switch can also be tied to a lock, which holds the points against a crew, and to an
+OS section, which says whether a train is on the points. Those are objects of their
+own, and the switch asks them (4.2).
 
 A hand-thrown switch with no point feedback has none of these clusters. Nothing can
 command it, and it reports nothing. It is a switch like any other.
