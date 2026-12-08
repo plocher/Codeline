@@ -393,10 +393,22 @@ Every other object is placed in relation to it:
 All the trackage of a layout is in the data model, including a track that no
 dispatcher controls.
 
-The linear structure gives every view one common axis of position. An office model
-board shows this: its overview and its detailed track diagram are two views, one above
-the other and aligned along that axis. Each shows only what the dispatcher interacts
-with. The switch where a spur leaves a CTC main line is on both diagrams, because it
+A position belongs to a line. It is a line and a place along it: at a location, or
+between two locations in their order, with a milepost where one is known. A branch is
+a line with positions of its own, and it meets its parent at a location.
+
+The track that one CTC machine covers is its **territory**, and within a territory the
+linear structure gives every view one common axis of position. An office model board
+shows this: its overview and its detailed track diagram are two views, one above the
+other and aligned along that axis. Each shows only what the dispatcher works through
+that machine.
+
+A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
+train order, or it has a CTC machine and a code line of its own. The same dispatcher
+can be responsible for both. A territory therefore belongs to a machine, and a
+dispatcher can have more than one.
+
+The switch where a spur leaves a CTC main line is on both diagrams, because it
 is powered, locked or dual (2.3). A switch further along the spur that only a crew
 works is in the data model and on the builder's plan, and is on neither diagram.
 
@@ -424,7 +436,7 @@ defined here:
 
 | View | Shows |
 | :--- | :--- |
-| Overview | The track that one office's dispatcher controls or monitors, drawn small to orient a person. |
+| Overview | The track in one CTC machine's territory that the dispatcher controls or monitors, drawn small to orient a person. |
 | Model board | The same track, expanded, with lamps, names and mileposts. |
 | Field unit | The track that one field unit manages through its appliances. |
 | Everything | All of the data model. It is the basis for the layout's documentation. |
