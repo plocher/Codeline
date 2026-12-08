@@ -101,6 +101,15 @@ The trackage has these kinds:
 | Yard track | A track where cars are sorted, switched and stored. |
 | Spur or industrial lead | A track that serves one customer or loading facility. |
 
+A **main track** is a track that extends through yards and between stations and that
+a train must not occupy without authority or protection. The rulebooks word it
+differently, and their definitions share two elements: where the track runs, and that
+a train needs permission or a signal indication to be on it. A railroad designates its
+main tracks in its timetable. Every other track is track other than main track.
+
+A main line and a main track are different things. A main line is a route, and it has
+one main track or several.
+
 A **line** is a main line or a branch line. Along a line the railroad names
 **locations**. A location is a place name (San Jose, Gilroy), often the name of a
 building or of a railroad presence there. Positions along a line are measured by
