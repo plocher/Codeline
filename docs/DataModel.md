@@ -136,8 +136,14 @@ They are radio-based alternatives to timetable and train order operation.
 All track is under some regime. The railroad assigns a regime to a stretch of a line
 between two locations, and every track in that stretch, single or double, is under it.
 
-A regime is stated by intent. It is never read from the shape of the track. A designer
-can give a spur or an industry track a regime of its own, and many do.
+A spur serves an industry and is mostly a dead end. It is track other than main track,
+and its regime is that of yard and industry track unless a designer states another. A
+track that joins a second main line is an interchange between divisions or between
+railroads (4.4).
+
+A regime is stated by intent. It is never read from the shape of the track. The kind
+of a track is intent too: it says what the track is for, and the regime that a track
+has by default follows from its kind.
 
 ![Regimes along a line](datamodel/regimes.svg)
 
