@@ -378,6 +378,12 @@ Every other object is placed in relation to it:
   direction, two main tracks that the dispatcher works with crossovers between them,
   or one main track beside a track used for storage or to pass a station. Only the
   designer can say which.
+- Any other track is tied at its switches. A siding is tied at both ends. A spur is
+  tied at one end, and its other end is the end of track.
+- A switch on a main track states its position on the line. Any other switch is found
+  by following ties: it is on a track, and that track is tied back to a main track
+  through its own switches. A switch in a yard ladder is placed where its track leaves
+  the main track, and then by its order along that track.
 - A track other than a main track can state its kind (siding, yard track, spur),
   which says what it is for. The design tool can propose a kind from the shape of the
   track, as a proposal. No regime depends on it.
