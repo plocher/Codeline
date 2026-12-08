@@ -122,7 +122,7 @@ rule numbers below are GCOR's.
 | :--- | :--- | :--- |
 | TT&TO, timetable and train order | "Rules for Movement by Train Orders", removed in the Second Edition (1989) | From the timetable's schedule, changed by train orders from the dispatcher. |
 | CTC, centralized traffic control | 10.0 | From signals that a dispatcher controls. |
-| DTC, direct traffic control | 16.0, in the editions that have it | From the dispatcher by voice, for named blocks. |
+| DTC, direct traffic control | 16.0 | From the dispatcher by voice, for named blocks. |
 | TWC, track warrant control | 14.0 | From the dispatcher by a warrant between named points. |
 | Current of traffic | 9.14 | On double track, by moving in the assigned direction under block signals. |
 | Yard and industry track | 6.28 | None is needed. On track other than main track a train moves prepared to stop. |
