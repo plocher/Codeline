@@ -570,14 +570,33 @@ says how far the design is from its goal.
 
 *Serves R3, R4, R5.*
 
-A switch is one object in the data model. What it is depends on where one stands:
+A switch is one object in the data model, and it is in three places:
 
-- From the field unit it is a Smart Appliance. The Smart Appliance is how a field unit
-  reaches the switch: it commands the turnout appliance and reads what it reports.
-- From the office it is a lever and lamps. These are objects of their own, because
-  someone builds, names and wires them. Each has a relationship to the appliance it
-  works.
-- Between the two it is controls and indications on the code line.
+- **In the field unit** it is the switch itself: the object of the catalog, held by the
+  safety logic. Below it is its turnout appliance, a Smart Appliance, which moves the
+  points and reports them. The switch believes only that report.
+- **In the office** there is no switch. There is a lever and there are lamps. These are
+  objects of their own, because someone builds, names and wires them.
+- **Between the two** there are controls and indications on the code line.
+
+The office never commands a switch. It sends a control, and the field unit decides
+whether that control becomes a command.
+
+The field unit is the one place that sees every source of demand: a control from the
+code line, and a crew's lever at the field unit or on the fascia. The safety logic
+above the switch is therefore the arbiter. It passes to the switch only the demand
+that is allowed, and the switch does not know who asks:
+
+| `switch.authorization` | `switch.hand_throw` | The demand that reaches the switch |
+| :--- | :--- | :--- |
+| `DISPATCHER` | | The code line's control. |
+| `DUAL` | `false` | The code line's control. |
+| `DUAL` | `true` | The crew's lever. |
+| `LOCKED` | | The crew's lever, while the lock is released. |
+| `CREW` | | The crew's lever. |
+
+The safety logic that takes a crew's demand makes every route over that switch unsafe.
+No signal clears over a switch while a crew works it.
 
 An appliance is defined by what it promises, whatever is behind it. An appliance that
 promises nothing to a field unit is still an appliance: a hand-thrown switch with no
