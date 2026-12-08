@@ -112,11 +112,11 @@ Feature: A power switch that the dispatcher works
       | switch.name          | 1          |
       | switch.authorization | DISPATCHER |
       | switch.operation     | POWER      |
-    And setDemand(NORMAL)
+    And normal()
     And the points are reported NORMAL
 
   Scenario: A demand is followed to proof
-    When setDemand(REVERSE)
+    When reverse()
     Then switch.demanded is REVERSE
     And switch.reported is NORMAL
     When the points are reported IN_TRANSIT
@@ -134,19 +134,20 @@ Feature: A power switch that the dispatcher works
     When the report of the points is lost
     Then switch.reported is UNKNOWN
 
-  Scenario: Only an end can be demanded
-    When setDemand(IN_TRANSIT)
-    Then switch.demanded is NORMAL
-
   Scenario: A demand made on a locked switch stands
-    When setLocked(true)
-    And setDemand(REVERSE)
+    When lock()
+    And reverse()
     Then switch.locked is true
     And switch.demanded is REVERSE
 
+  Scenario: A released switch is no longer locked
+    When lock()
+    And unlock()
+    Then switch.locked is false
+
   Scenario: A demand made on an occupied switch stands
     When the switch is reported occupied
-    And setDemand(REVERSE)
+    And reverse()
     Then switch.occupied is true
     And switch.demanded is REVERSE
 
@@ -161,7 +162,7 @@ Feature: A hand-thrown switch
       | switch.operation     | MANUAL |
 
   Scenario: It takes no demand
-    When setDemand(REVERSE)
+    When reverse()
     Then switch.demanded is UNKNOWN
 
   Scenario: It is read
@@ -189,7 +190,7 @@ The features enter the gate when the object is built.
 Switch 3 at Alder South is the same, at Alder South.
 
 A dispatcher who wants a train to take the siding moves lever 1 to reverse.
-`setDemand(REVERSE)` reaches the switch, and `switch.demanded` becomes `REVERSE`. The
+`reverse()` reaches the switch, and `switch.demanded` becomes `REVERSE`. The
 points move and are reported: `switch.reported` becomes `IN_TRANSIT` and then
 `REVERSE`. The switch is then proven at reverse.
 
@@ -238,8 +239,15 @@ None. The Alder siding has no derail.
 
 | Command Signature | Gate | Behavior |
 | :--- | :--- | :--- |
-| `setDemand(direction: Direction)` | Operational | Asks for the points at `NORMAL` or `REVERSE`. Any other value is ignored. Ignored where `switch.operation` is `MANUAL`. |
-| `setLocked(locked: bool)` | Operational | Locks or releases the points. Whatever locks a switch calls it: a route, or a lock that a crew has not been given. |
+| `normal()` | Operational | Asks for the points at `NORMAL`. Ignored where `switch.operation` is `MANUAL`. |
+| `reverse()` | Operational | Asks for the points at `REVERSE`. Ignored where `switch.operation` is `MANUAL`. |
+| `lock()` | Operational | Locks the points, as the electric lock does. |
+| `unlock()` | Operational | Releases the points. |
+| `dualControl()` | Operational | Puts a dual-control switch under its motor. Ignored unless `switch.authorization` is `DUAL`. |
+| `handThrow()` | Operational | Puts a dual-control switch in a crew's hands. Ignored unless `switch.authorization` is `DUAL`. |
+
+A command names what it asks for. It has no `set` prefix, because every command sets
+something.
 
 ### EVENTS
 
@@ -253,10 +261,11 @@ None.
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
-| `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `setDemand`. |
+| `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. |
 | `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
 | `switch.occupied` | `bool`, volatile, `RO` | `false` | A train is on the switch. It follows the report of the detection. `true` where the detection cannot be trusted. |
-| `switch.locked` | `bool`, volatile, `RO` | `false` | The points must not move now. Written by `setLocked`. |
+| `switch.locked` | `bool`, volatile, `RO` | `false` | The points must not move now. Written by `lock()` and `unlock()`. |
+| `switch.hand_throw` | `bool`, volatile, `RO` | `false` | A dual-control switch is in a crew's hands. Written by `dualControl()` and `handThrow()`. |
 
 **Authorization and operation are two facts.** A `LOCKED` or a `CREW` switch can have a
 motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
