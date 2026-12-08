@@ -591,7 +591,7 @@ that is allowed, and the switch does not know who asks:
 | :--- | :--- | :--- |
 | `DISPATCHER` | | The code line's control. |
 | `DUAL` | `false` | The code line's control. |
-| `DUAL` | `true` | The crew's lever, while the dispatcher's delegation stands. |
+| `DUAL` | `true` | The crew's lever: while the delegation stands, or, with no delegation lever, while the signals over the switch are at stop. |
 | `LOCKED` | | The crew's lever, while the lock is released. |
 | `CREW` | | The crew's lever. |
 
@@ -607,15 +607,22 @@ switch is put in hand throw. From then until it is restored:
   clear to the dispatcher.
 
 The request and the permission pass between the crew and the dispatcher by telephone
-or radio, and a field unit hears neither. The data model therefore gives each a
-lever. A request lever on the fascia stands for the crew's call. A lever on the office
-machine stands for the dispatcher's permission, and the field unit lets the crew's
-lever work only while that permission stands.
+or radio, and a field unit hears neither. A layout's owner chooses one of two ways to
+deal with that:
 
-- For a locked switch the office lever is the lock lever.
-- A dual-control switch already has a switch lever in the office, because the
-  dispatcher also throws it. It has a second lever there, which delegates the switch
-  to the crew.
+- **Levers stand for the call.** A request lever on the fascia stands for the crew's
+  call, and a lever on the office machine stands for the dispatcher's permission. The
+  field unit then knows of the exchange, and it lets the crew's lever work only while
+  the permission stands. For a locked switch the office lever is the lock lever. A
+  dual-control switch already has a switch lever in the office, because the dispatcher
+  also throws it, so it has a second lever there, which delegates the switch to the
+  crew.
+- **The crew's lever stays live.** There are no extra levers, and the call stays out of
+  band. The field unit locks the crew's lever out only while a signal that governs
+  movements over the switch is not at stop.
+
+A design states which by what it holds (4.7). With the request lever and the
+permission lever it is the first. Without them it is the second.
 
 An appliance is defined by what it promises, whatever is behind it. An appliance that
 promises nothing to a field unit is still an appliance: a hand-thrown switch with no
@@ -642,8 +649,8 @@ For a switch, by `switch.authorization`:
 | Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
 | :--- | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
-| `DUAL` | The same, and a second lever and lamp that delegate the switch to the crew. | The same, and a control and an indication for the delegation. | A request lever. A crew's lever and lamps. | The same one. Both use it. |
-| `LOCKED` | A lock lever and a lamp. | A control and an indication for the lock. | A request lever. The lock. With a motor, a crew's lever and lamps. | One. |
+| `DUAL` | The same. Where levers stand for the call, a second lever and lamp that delegate the switch to the crew. | The same, with a control and an indication for the delegation where it has a lever. | A crew's lever and lamps. Where levers stand for the call, a request lever. | The same one. Both use it. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for the lock. | The lock. With a motor, a crew's lever and lamps. Where levers stand for the call, a request lever. | One. |
 | `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
 | `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
 
