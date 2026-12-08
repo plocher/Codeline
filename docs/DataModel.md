@@ -380,7 +380,8 @@ that the functional model is sufficient.
 - **E.** The implementation model, and from it the wiring and the firmware.
 
 A design means what it says. The data model takes the stated objects and
-relationships as they are and simulates them, and it has no state called "incomplete".
+relationships as they are and simulates them. A design that can be simulated is not
+yet a complete one, and the two are kept apart.
 Three masts in a row are a stretch of automatic block signals, whether or not the
 designer meant to put a switch among them. The simulation then shows a wrong answer,
 and that is how the designer finds the omission.
@@ -400,6 +401,13 @@ Validation produces findings. It never stops a simulation.
 - A dependency is required only where an object has no meaning without it: a signal
   mast is on a track. Any other dependency is optional. Its absence changes what the
   object does.
+
+Completeness is measured. The data model cannot see a thing that the designer never
+drew, but it can count what a drawn thing still lacks: a switch with no field unit, an
+appliance with no Smart Appliance behind it, a switch that a dispatcher works with no
+lever. A linear structure alone can be simulated, and the count says how far it is from
+a layout that can be built. These are findings too. They state what remains, and they
+are not errors.
 
 Failing safe (4.1) is about a fault in operation, and an omission in the design is a
 different thing. An appliance that stops reporting makes the objects that depend on it
