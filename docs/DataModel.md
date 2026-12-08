@@ -261,6 +261,13 @@ object's answer asks that object.
 
 A change to one kind of object therefore stays inside that kind.
 
+A name is a label, and it is unique on the layout. Nothing is read out of a name.
+Railroads name things in different ways: one calls a signal 124EAB, and another calls
+one M123.A. What such a name encodes (that the thing is a signal, its direction, its
+heads) is stated as attributes and relationships of the object. A name is required
+where people or other objects refer to the object. Elsewhere it is optional and serves
+the documentation: a crew-only switch or a siding can have one.
+
 ### 4.3 A relationship is part of the data model
 
 *Serves R1, R4.*
@@ -423,14 +430,14 @@ These tests settle a disagreement and judge a new idea.
 
 ## 6. Open Design Questions
 
-Each has a recommendation. Q1 and Q2 are decided, and 4.4 and 4.8 state them. Q3 is closed as out of scope. The others are open.
+Each has a recommendation. Q1, Q2 and Q4 are decided, and 4.4, 4.8 and 4.2 state them. Q3 is closed as out of scope. Q5 is open.
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |
 | Q1 | What ties a piece of track to the linear structure? | **Decided.** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
 | Q2 | Is the object in the design tool the object in the field unit? | **Decided.** One definition of clusters and contract serves both. The office does not hold the appliance; it holds the levers and lamps that work it. |
 | Q3 | Can a given value change during an object's life? | **Closed: out of scope.** The data model says only that no command changes a given value (T5). How and when a realization takes new given values is a matter for that implementation. |
-| Q4 | How is an object named? | As the prototype names it, unique within the location that anchors it. |
+| Q4 | How is an object named? | **Decided.** A name is a label, unique on the layout. Nothing is read out of it; what it would encode is stated as attributes and relationships. |
 | Q5 | What does an object do when another is absent or at fault? | An optional dependency that is absent removes a capability. A required dependency that is absent or at fault gives the most restrictive state, and validation reports it. |
 
 ## 7. Parts Not Yet Written
