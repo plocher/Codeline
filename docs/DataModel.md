@@ -134,16 +134,19 @@ DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980
 They are radio-based alternatives to timetable and train order operation.
 
 All track is under some regime. The railroad assigns a regime to a stretch of a line
-between two locations, and every track in that stretch, single or double, is under it.
+between two locations.
 
-A spur serves an industry and is mostly a dead end. It is track other than main track,
-and its regime is that of yard and industry track unless a designer states another. A
-track that joins a second main line is an interchange between divisions or between
-railroads (4.4).
+- A main track has the regime of its stretch, whether the stretch is single or double
+  track.
+- Any other track is yard and industry track, unless a designer states another regime
+  for it. A siding whose switches and signals the dispatcher works is stated to be
+  under the regime of its stretch.
 
-A regime is stated by intent. It is never read from the shape of the track. The kind
-of a track is intent too: it says what the track is for, and the regime that a track
-has by default follows from its kind.
+A regime is stated by intent. It is never read from the shape of the track. A track
+that nobody has described grants no authority.
+
+A spur serves an industry and is mostly a dead end. A track that joins a second main
+line is an interchange between divisions or between railroads (4.4).
 
 ![Regimes along a line](datamodel/regimes.svg)
 
@@ -355,14 +358,20 @@ Every other object is placed in relation to it:
 
 - A regime is on a stretch of a line, and all track is under some regime (2.2).
 - A control point, with its signal masts and its switch, is at a location.
-- Between one control point and the next, the line is one or more tracks side by side:
-  single, double or triple track. A stretch of the line states that count.
+- A designer designates each main track, and names it: MT on single track, MT1 and
+  MT2 on double track. Single, double or triple track is the count of the main tracks
+  between one control point and the next.
+- Two tracks side by side can be double track, or one main track and a siding. The
+  difference is how the railroad runs traffic on them: a main track for each
+  direction, two main tracks that the dispatcher works with crossovers between them,
+  or one main track beside a track used for storage or to pass a station. Only the
+  designer can say which.
 - Any other track is tied at its switches, and a switch has a position on the line. A
   siding is tied at both ends. A spur is tied at one end, and its other end is the end
   of track.
-- A track states its kind (siding, yard track, spur), which says what it is for. That
-  two tracks belong side by side is stated in this way, by intent. It is not computed
-  from their positions.
+- A track other than a main track can state its kind (siding, yard track, spur),
+  which says what it is for. The design tool can propose a kind from the shape of the
+  track, as a proposal. No regime depends on it.
 - A line meets other things at a location: a branch, another subdivision, an
   interchange with another railroad, a crossing of another railroad.
 
