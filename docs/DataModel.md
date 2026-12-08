@@ -166,8 +166,9 @@ authority.
 
 - A **control point** is one point where absolute signals control traffic. An absolute
   signal at stop is one that a train is not allowed to pass, even after it has
-  stopped. A grade signal or a permissive signal allows a train to pass it after
-  stopping.
+  stopped. A permissive signal at stop allows a train to pass it after stopping, at
+  restricted speed. A grade signal allows a train to pass it at restricted speed
+  without stopping first.
 - An **interlocking** is one or more related control points. One control point alone
   is an interlocking.
 - Both take their names from locations, so that crews and the dispatcher can say
@@ -660,7 +661,7 @@ one place in command and control (2.4).
 | Double track, two main tracks | See 4.4. |
 | Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
 | Gang | Switches that move together on one demand. Each has its own motor and its own position report, and the gang is proven at a position only when every member is (4.2). |
-| Grade signal | A permissive signal on a grade, which a heavy train may pass at stop without first stopping. |
+| Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |
 | Head | One lamp unit of a signal mast. A mast has one head or several. |
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
 | Location, line, main line, main track | See 2.1. |
@@ -668,6 +669,7 @@ one place in command and control (2.4).
 | Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
 | OS section | The track circuit over a switch. Its name comes from "on sheet", the report of a passing train (2.4). |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
+| Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
 | Powered, locked and dual switch | See 2.3. |
 | Regime | See 2.2. The word is this document's. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
