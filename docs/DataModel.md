@@ -218,7 +218,7 @@ SPCoast from Gilroy to Watsonville.
 
 ## 4. Architecture
 
-The design has seven principles. Each names the requirements it serves.
+The design has eight principles. Each names the requirements it serves.
 
 ### 4.1 An object is an API with a behavioral contract
 
@@ -327,6 +327,17 @@ change goes through a controller, and every reader is a view:
 
 A CTC machine is a view and a controller at once.
 
+The set of views is open: appliance views, wiring views and maintainer views will join
+the ones named here. Each view is defined by a rule that the data model can evaluate.
+Four are known now:
+
+| View | Shows |
+| :--- | :--- |
+| Overview | The track that one office's dispatcher controls or monitors, drawn small to orient a person. |
+| Model board | The same track, expanded, with lamps, names and mileposts. |
+| Field unit | The track that one field unit manages through its appliances. |
+| Everything | All of the data model. It is the basis for the layout's documentation. |
+
 ### 4.6 Function above the contract, implementation below
 
 *Serves R5, R6.*
@@ -359,6 +370,39 @@ that the functional model is sufficient.
 An existing layout is imported in the reverse order. The importer finds the linear
 structure in its source. Where it cannot, it asks a person.
 
+### 4.8 One object, seen from the office, the code line and the field
+
+*Serves R3, R4, R5.*
+
+A switch is one object in the data model. What it is depends on where one stands:
+
+- From the field it is a Smart Appliance. The field unit commands it and reads its
+  state.
+- From the office it is a lever and lamps. These are objects of their own, because
+  someone builds, names and wires them. Each has a relationship to the appliance it
+  works.
+- Between the two it is controls and indications on the code line.
+
+Only some appliances are worked from the office: powered switches, absolute signals,
+the maintainer call and selected trackside appliances such as alarms and OS track
+circuits. Who works an appliance decides what the data model must hold for it:
+
+- Every appliance that a dispatcher controls or monitors has levers and lamps in the
+  office, controls and indications on the code line, and a Smart Appliance reachable
+  from the field.
+- Every appliance that a crew controls or monitors has levers and lamps at the field
+  unit or on the fascia, and a Smart Appliance reachable from the field.
+- An appliance that both work, such as a locked or a dual-control switch, has one
+  Smart Appliance, and both use it.
+
+Validation uses these rules to report what is missing. The generators use them to
+produce the code line's controls and indications and the face of the machine from the
+appliances, so that nobody states them a second time.
+
+The object that the design tool simulates and the logic that runs in a field unit
+follow one definition of clusters and contract. A scenario that passes in simulation
+is therefore a true statement about the firmware.
+
 ## 5. Tests
 
 These tests settle a disagreement and judge a new idea.
@@ -375,12 +419,12 @@ These tests settle a disagreement and judge a new idea.
 
 ## 6. Open Design Questions
 
-Each has a recommendation. Q1 is decided, and 4.4 states it. The others are open.
+Each has a recommendation. Q1 and Q2 are decided, and 4.4 and 4.8 state them. The others are open.
 
 | # | Question | Recommendation |
 | :--- | :--- | :--- |
 | Q1 | What ties a piece of track to the linear structure? | **Decided.** Its switches. A switch has a position on the line, and a track is tied where its switches are. Kind and side-by-side are stated by intent. |
-| Q2 | Is the object in the design tool the object in the field unit? | They are two realizations of one definition. The definition is the authority, and R5's scenarios test both. |
+| Q2 | Is the object in the design tool the object in the field unit? | **Decided.** One definition of clusters and contract serves both. The office does not hold the appliance; it holds the levers and lamps that work it. |
 | Q3 | Can a given value change during an object's life? | No. A change of a given value makes a new object. The design tool does this freely. A field unit builds its objects once. |
 | Q4 | How is an object named? | As the prototype names it, unique within the location that anchors it. |
 | Q5 | What does an object do when another is absent or at fault? | An optional dependency that is absent removes a capability. A required dependency that is absent or at fault gives the most restrictive state, and validation reports it. |
