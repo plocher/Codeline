@@ -587,16 +587,27 @@ code line, and a crew's lever at the field unit or on the fascia. The safety log
 above the switch is therefore the arbiter. It passes to the switch only the demand
 that is allowed, and the switch does not know who asks:
 
-| `switch.authorization` | `switch.hand_throw` | The demand that reaches the switch |
+| `switch.authorization` | `switch.locked` | The demand that reaches the switch |
 | :--- | :--- | :--- |
 | `DISPATCHER` | | The code line's control. |
-| `DUAL` | `false` | The code line's control. |
-| `DUAL` | `true` | The crew's lever. The dispatcher states unlocked. |
-| `LOCKED` | | The crew's lever, while the dispatcher states unlocked. |
+| `DUAL` | `true` | The code line's control. |
+| `DUAL` | `false` | The crew's lever. |
+| `LOCKED` | `false` | The crew's lever. |
 | `CREW` | | The crew's lever. |
 
-A switch is released to a crew when its lock is released, or when a dual-control
-switch is put in hand throw. From then until it is restored:
+The arbiter also refuses a demand that is unsafe, by logic and with no lock:
+
+| Locking | The points are not to change while |
+| :--- | :--- |
+| Detector locking | The OS section is occupied. |
+| Route locking | A signal over the switch is not at stop. |
+| Time locking | A time runs after the dispatcher has put such a signal back to stop. |
+
+A switch lock is a different thing. It is a mechanical lock that keeps a crew from
+using the hand lever, and the dispatcher's unlock releases it.
+
+A switch is released to a crew when the dispatcher unlocks it. From then until it is
+restored:
 
 - The home signals that govern movements over the switch show stop. The safety logic
   lets no signal clear into the place where the crew works.

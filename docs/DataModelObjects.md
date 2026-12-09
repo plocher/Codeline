@@ -101,7 +101,7 @@ Feature: A switch about which nothing has been said
     And switch.demanded is UNKNOWN
     And switch.reported is UNKNOWN
     And switch.occupied is false
-    And switch.locked is false
+    And switch.locked is true
 
 
 Feature: A power switch that the dispatcher works
@@ -134,22 +134,24 @@ Feature: A power switch that the dispatcher works
     When the report of the points is lost
     Then switch.reported is UNKNOWN
 
-  Scenario: A demand made on a locked switch stands
-    When lock()
-    And reverse()
+
+Feature: A dual-control switch
+
+  Background:
+    Given a switch created with:
+      | attribute            | value |
+      | switch.name          | 7     |
+      | switch.authorization | DUAL  |
+      | switch.operation     | POWER |
+
+  Scenario: It starts locked
     Then switch.locked is true
-    And switch.demanded is REVERSE
 
-  Scenario: A released switch is no longer locked
-    When lock()
-    And unlock()
+  Scenario: The dispatcher gives it to a crew and takes it back
+    When unlock()
     Then switch.locked is false
-
-  Scenario: A demand made on an occupied switch stands
-    When the switch is reported occupied
-    And reverse()
-    Then switch.occupied is true
-    And switch.demanded is REVERSE
+    When lock()
+    Then switch.locked is true
 
 
 Feature: A hand-thrown switch
@@ -241,10 +243,8 @@ None. The Alder siding has no derail.
 | :--- | :--- | :--- |
 | `normal()` | Operational | Asks for the points at `NORMAL`. Ignored where `switch.operation` is `MANUAL`. |
 | `reverse()` | Operational | Asks for the points at `REVERSE`. Ignored where `switch.operation` is `MANUAL`. |
-| `lock()` | Operational | Locks the points, as the electric lock does. |
-| `unlock()` | Operational | Releases the points. |
-| `dualControl()` | Operational | Returns a dual-control switch to the dispatcher. Ignored unless `switch.authorization` is `DUAL`. |
-| `handThrow()` | Operational | Delegates a dual-control switch to a crew. Ignored unless `switch.authorization` is `DUAL`. |
+| `lock()` | Operational | Locks the switch against a crew. Ignored unless `switch.authorization` is `LOCKED` or `DUAL`. |
+| `unlock()` | Operational | Gives the switch to a crew. Ignored unless `switch.authorization` is `LOCKED` or `DUAL`. |
 
 A command names what it asks for. It has no `set` prefix, because every command sets
 something.
@@ -264,8 +264,11 @@ None.
 | `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. |
 | `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
 | `switch.occupied` | `bool`, volatile, `RO` | `false` | A train is on the switch. It follows the report of the detection. `true` where the detection cannot be trusted. |
-| `switch.locked` | `bool`, volatile, `RO` | `false` | The points must not move now. Written by `lock()` and `unlock()`. |
-| `switch.hand_throw` | `bool`, volatile, `RO` | `false` | A dual-control switch is delegated to a crew. Written by `dualControl()` and `handThrow()`. |
+| `switch.locked` | `bool`, volatile, `RO` | `true` | The switch lock holds the crew's hand lever. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. Written by `lock()` and `unlock()`. |
+
+**The switch lock is not the safety logic.** On the prototype a switch lock is a
+mechanical lock that keeps a crew from using the hand lever. The logic that refuses an
+unsafe change to the points is the safety logic's, above the switch (4.8).
 
 **Authorization and operation are two facts.** A `LOCKED` or a `CREW` switch can have a
 motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
