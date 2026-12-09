@@ -86,7 +86,8 @@ gives the tests for both.
 | Gang | Switches that move together on one demand. | Not written. |
 | Signal | A signal mast and its heads, absolute or permissive. | Not written. |
 | Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | Not written. |
-| Block | A length of track of defined limits: the unit of protection, of occupancy and of a grant of authority. It can hold several track circuits. | Not written. |
+| Detection block | One or more track circuits that the logic treats as one piece. | Not written. |
+| Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
 | Route | The signal-protected track from one governing signal to the next. | Not written. |
 | Control point | One point where absolute signals control traffic. | Not written. |
 | Interlocking | One or more related control points. | Not written. |
@@ -240,14 +241,32 @@ and the line holds them as a group: one main track, or several with the crossove
 between them. The designation alone makes the group. A line's method of operation
 changes from place to place, and the group does not depend on it.
 
-**The track is divided three times, in three domains.** Each division is over the same
-track graph, each has boundaries of its own, and none defines another.
+**The track is divided in three domains.** Each division is over the same track
+graph and has boundaries of its own.
 
 | Domain | Divides the track into | Boundaries | Says |
 | :--- | :--- | :--- | :--- |
 | Shape | Segments | Switches, crossings, ends of track | What is joined to what. |
-| Detection | Track sections (track circuits) | Insulated joints | Which piece of track is occupied. A dispatcher's diagram lights each one by itself. |
-| Operation | Blocks | Block signals, block limit signs | The unit of protection, of occupancy and of a grant of authority. Under DTC a block has a name, and the dispatcher grants blocks by name. A block can take in several track sections. |
+| Detection | Track sections (track circuits), grouped into detection blocks | Insulated joints | Which piece of track is occupied. |
+| Authority | Authority blocks | By method of operation, below | Which track a train has been given. |
+
+**Detection has two levels.** A track section is the piece that one track relay
+detects. It is short, because the technology limits its length. A **detection block**
+is one or more track sections that the logic treats as one piece: three one-mile track
+sections can be one three-mile detection block. A dispatcher's diagram can light each
+track section by itself.
+
+**Authority is a layer above the track.** An **authority block** is the unit of a grant
+of authority, and its limits depend on the method of operation:
+
+| Method of operation | An authority block is |
+| :--- | :--- |
+| Automatic block signals | The track between two block signals. It is also a detection block. |
+| CTC | The same, between control points. The track between two control points is usually under automatic block signals, and the entry to the next control point is an absolute home signal. |
+| DTC | A named block between named locations. The dispatcher grants it by name. |
+| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. |
+
+"Block" alone is one of these two: a detection block or an authority block.
 
 An insulated joint, a signal and a block limit sign are placed on the track graph: each
 **is at** a place. A place is a segment and an order along it, among the other things
@@ -264,7 +283,8 @@ Distances are critical items of an engineering track plan. A design can state no
 some or all of them. The distances stated along one segment agree with the order of
 their places, or it is a finding.
 
-A track section and a block **cover** what lies between their boundaries. A boundary
+A track section, a detection block and an authority block **cover** what lies between
+their boundaries. A boundary
 can be within a segment, so a track section can hold part of a segment, a whole
 switch, or both. An OS section holds a switch and the track around it to the insulated
 joints.
