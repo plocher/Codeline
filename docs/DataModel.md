@@ -86,7 +86,7 @@ gives the tests for both.
 | Gang | Switches that move together on one demand. | Not written. |
 | Signal | A signal mast and its heads, absolute or permissive. | Not written. |
 | Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | Not written. |
-| Block | A length of track of defined limits, whose use block signals or a dispatcher's authority govern. It runs from one control point to the next, and can hold several track circuits. | Not written. |
+| Block | A length of track of defined limits: the unit of protection, of occupancy and of a grant of authority. It can hold several track circuits. | Not written. |
 | Route | The signal-protected track from one governing signal to the next. | Not written. |
 | Control point | One point where absolute signals control traffic. | Not written. |
 | Interlocking | One or more related control points. | Not written. |
@@ -247,18 +247,22 @@ track graph, each has boundaries of its own, and none defines another.
 | :--- | :--- | :--- | :--- |
 | Shape | Segments | Switches, crossings, ends of track | What is joined to what. |
 | Detection | Track sections (track circuits) | Insulated joints | Which piece of track is occupied. A dispatcher's diagram lights each one by itself. |
-| Operation | Blocks | Block signals, block limit signs | Which length of track one train may hold. A block can take in several track sections. |
+| Operation | Blocks | Block signals, block limit signs | The unit of protection, of occupancy and of a grant of authority. Under DTC a block has a name, and the dispatcher grants blocks by name. A block can take in several track sections. |
 
 An insulated joint, a signal and a block limit sign are placed on the track graph: each
 **is at** a place. A place is a segment and an order along it, among the other things
 placed on that segment, with an optional distance. A place can also be an end of a
 switch or of a crossing.
 
-The distance of a place is measured along the segment from one of its ends: the end
-that is nearer the origin of the line, which is the end from which the direction of
-the line or of the track runs. Distances are critical items of an engineering track
-plan. A design can state none, some or all of them. Where two places on one segment
-both state a distance, the distances agree with the order, or it is a finding.
+The **distance** of a place is its distance from the origin of its line, as a
+milepost or a stationing. The distance of a segment is that of its end with the least
+distance. A track that is not on a line measures from the place where it leaves the
+line. The **length** of a segment is a separate fact: how long it is, from one end to
+the other.
+
+Distances are critical items of an engineering track plan. A design can state none,
+some or all of them. The distances stated along one segment agree with the order of
+their places, or it is a finding.
 
 A track section and a block **cover** what lies between their boundaries. A boundary
 can be within a segment, so a track section can hold part of a segment, a whole
