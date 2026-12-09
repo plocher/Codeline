@@ -376,9 +376,79 @@ point and which end of the line the diagram puts on the left.
 
 *Serves R1, R4.*
 
-The relationships of this level are of the kind "works": a lever works a control, a
-control reaches a field unit, a field unit works a switch. They are not yet stated in
-concrete terms. [Codeline](Codeline.md) 7 describes them for the switch.
+Level 3 says who works a thing, and through what. Its relationships are of the kind
+"works".
+
+#### The tower, pulled apart
+
+Level 3 begins with the tower ([Background](Background.md) 5.4). In a tower one
+operator worked levers that moved the switch points and the semaphore blades, and a
+locking bed between the levers prevented an unsafe move. The levers, the logic and the
+devices were in one place.
+
+The office and the field unit are that tower pulled apart. The levers went to a remote
+office. Relay logic in a bungalow beside the track took the place of the locking bed,
+and of the people along the line. A code line joined the two places.
+
+#### An office and a field unit have the same three parts
+
+| | Appliances | Logic | Code line |
+| :--- | :--- | :--- | :--- |
+| Office | Levers and lamps. | The office's own. It makes controls from where its levers stand, and it sets its lamps from indications. It decides nothing about safety. | The end that sends controls. |
+| Field unit | Turnouts, sensors and signal masts, and the levers and lamps of a crew, on the fascia or on a local panel. | The safety logic. | The end that sends indications. |
+
+A lever or a lamp is one kind of object wherever it stands. What differs is the logic
+that reads it: the office's, which states intent, or the field unit's, which decides.
+
+**The field unit holds the safety logic.** It is Codeline's form of the prototype's
+relay logic. It is above the switch, the signal and the track circuit, and below the
+code line, and it is the one place that sees every demand and every report. It decides
+which demand becomes a command, it refuses a demand that is unsafe, and it makes each
+indication from what an object reports.
+
+The interlocking is what most of that logic is about: its routes, its home signals and
+its limits. A field unit also works what lies outside those limits. A switch beyond
+the last signal that a crew works with a lever is the field unit's: the field unit
+takes the crew's demand and holds the points while a train is on them.
+
+**A layout adds to the field unit.** On the prototype the relays worked the machines,
+and people worked everything else. On a layout many more things are sensors and
+actuators, so a field unit also carries their inputs and outputs, and the levers and
+lamps of a fascia or a local panel. The safety logic is the same. The devices are
+level 4.
+
+#### Where "works" is stated
+
+"Works" is stated in three places: at each end of the code line, and on the line.
+
+| Place | What works what |
+| :--- | :--- |
+| The office | A dispatcher works a lever. The office's logic reads its levers and makes the controls of each station from them. It takes the indications of each station and sets its lamps from them. |
+| The code line | The code line carries the controls of a station from the office to its field unit, and the indications of that station from the field unit to the office. |
+| The field unit | The safety logic takes the controls of its station and the levers of its crews. It commands an object with that object's commands (`normal()`, `reverse()`, `lock()`, `unlock()` for a switch), and it reads that object's attributes. It makes the indications from those attributes, and it sets the crew's lamps. The object works its appliance (3.6). |
+
+**The office never commands a switch.** It states a control, and the field unit decides
+whether that control becomes a command. No refusal is sent. The indication is the only
+answer, and a lever that disagrees with its lamp is how a dispatcher learns that the
+field unit did not act.
+
+**A crew's lever reaches the field unit with no code line.** It is one more demand
+that the safety logic sees.
+
+**A designer states four things** at this level:
+
+- who may ask for a thing (for a switch, `switch.authorization`);
+- the office whose territory holds it;
+- the field unit that works it;
+- the levers and lamps that someone builds.
+
+The controls and the indications follow from these by rule, and nobody states them
+([Code Line Interface](codeline/README.CodeLine.md) 7). A control exists whether or
+not a lever is built for it.
+
+[Codeline](Codeline.md) 7 follows these relationships for the switch.
+
+#### Territories
 
 The track that one office covers is its **territory**. The office is a CTC machine or
 a tower. Within a territory the linear structure gives every view one common axis of
@@ -394,8 +464,19 @@ dispatcher can have more than one.
 
 Two territories meet at a boundary, which is at a location and is marked by a signal.
 The people on each side are different, and a train is handed from one to the other
-there. The safety logic on each side is in its own field units and does not depend on
-the handoff.
+there. Neither works a switch or a signal of the other. They coordinate in two ways:
+
+- By voice: telephone, telegraph or radio. This is not in the data model.
+- By signals. The field units on the two sides of the boundary can be joined, so that
+  neither clears a signal onto the track between them against the other. This
+  relationship between two field units is not stated yet.
+
+The safety logic on each side is in its own field units, and it does not depend on
+what the people arrange by voice.
+
+**A tower** is an office whose levers reach its field unit with no code line. It has a
+territory of its own, and its operator coordinates with a dispatcher at the boundary
+as above.
 
 The switch where a spur leaves a CTC main line is on both diagrams, because it is
 powered, locked or dual ([Background](Background.md) 5.3). A switch further along the
