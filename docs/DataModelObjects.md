@@ -447,12 +447,14 @@ four devices:
 
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, six
   instances, as above)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
 
 ### BEHAVIOR
 
 The features of [`Object:PANEL_SWITCH`](#4-objectpanel_switch) hold, with three throws
-and three lamps. One throw is on while the lever stands at a position, none is on
-between positions, and more than one is on only when the device or a wire is at fault.
+and three lamps. The lever states a position with exactly one input on. With none on,
+or with more than one on, it states no position, and the panel signal raises a fault
+for the maintainer as the panel switch does.
 
 ### EXAMPLE
 
