@@ -275,7 +275,10 @@ switch or of a crossing.
 
 The **distance** of a place is its track distance from the timetable origin: the
 distance along the track that leads to it. There is one rule for every place. A place
-on a spur continues the count from the spur's switch on the main track. The distance
+on a spur continues the count from the spur's switch on the main track. Where a place can
+be reached along a main track and along another track, the main track's distance
+prevails: the switch at each end of a siding has its distance along the main track.
+The distance
 of a segment is that of its end with the least distance. The **length** of a segment is a separate fact: how long it is, from one end to
 the other.
 
