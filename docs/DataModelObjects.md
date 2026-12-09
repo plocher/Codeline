@@ -92,6 +92,11 @@ instance has the name of the instance before it: `in.normal.onoff.on`.
 A panel appliance decides nothing. A logic reads its inputs and sets its outputs, and
 a lamp is on or off. A lamp that blinks is switched on and off by that logic.
 
+The levers and lamps on a fascia, which a field unit's logic reads and sets, follow
+the same pattern: the same devices and the same instances of ON/OFF. They differ
+mostly in their names. A momentary pushbutton on a fascia is not a CODE button. None
+of them is written yet.
+
 **The attributes are the state.** The set of a cluster's attributes is, by definition,
 the complete functional state of the object. An attribute's classes say who writes it:
 
