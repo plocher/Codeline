@@ -254,10 +254,10 @@ An insulated joint, a signal and a block limit sign are placed on the track grap
 placed on that segment, with an optional distance. A place can also be an end of a
 switch or of a crossing.
 
-The **distance** of a place is its distance from the origin of its line, as a
-milepost or a stationing. The distance of a segment is that of its end with the least
-distance. A track that is not on a line measures from the place where it leaves the
-line. The **length** of a segment is a separate fact: how long it is, from one end to
+The **distance** of a place is its track distance from the timetable origin: the
+distance along the track that leads to it. There is one rule for every place. A place
+on a spur continues the count from the spur's switch on the main track. The distance
+of a segment is that of its end with the least distance. The **length** of a segment is a separate fact: how long it is, from one end to
 the other.
 
 Distances are critical items of an engineering track plan. A design can state none,
