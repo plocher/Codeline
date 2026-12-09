@@ -375,28 +375,32 @@ and states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 **When an indication frame is received**, the office's logic sets the two lamps from
 `1NWK` and `1RWK` and from where the lever stands:
 
-| Indication | Lever | `out.normal` | `out.reverse` |
-| :--- | :--- | :--- | :--- |
-| `1NWK (1RWK)` | At normal | Lit | Dark |
-| `1NWK (1RWK)` | Not at normal | Blinking | Dark |
-| `(1NWK) 1RWK` | At reverse | Dark | Lit |
-| `(1NWK) 1RWK` | Not at reverse | Dark | Blinking |
-| `(1NWK) (1RWK)` | Anywhere | Dark | Dark |
+`N` is an instance that is on, or a lit lamp. `(N)` is one that is off, or a dark
+lamp. `*N*` is a blinking lamp.
 
-The lamp of the end that is indicated is lit. It blinks while the lever does not stand
-at that end. Both lamps are dark while no end is indicated.
+| Indication | Lever: `in.normal`, `in.reverse` | Lamps: `out.normal`, `out.reverse` |
+| :--- | :--- | :--- |
+| `1NWK (1RWK)` | `N (R)` | `N (R)` |
+| `1NWK (1RWK)` | `(N) (R)` | `*N* (R)` |
+| `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
+| `(1NWK) 1RWK` | `(N) R` | `(N) R` |
+| `(1NWK) 1RWK` | `(N) (R)` | `(N) *R*` |
+| `(1NWK) 1RWK` | `N (R)` | `(N) *R*` |
+| `(1NWK) (1RWK)` | Any | `(N) (R)` |
 
-The dispatcher moves the switch from normal to reverse. `N` is a lit lamp, `(N)` a
-dark one and `*N*` a blinking one:
+The lamp of the end that is indicated is lit. It blinks while the lever's input for
+that end is off. Both lamps are dark while no end is indicated.
+
+The dispatcher moves the switch from normal to reverse:
 
 | Step | Lever | Lamps |
 | :--- | :--- | :--- |
-| The switch is at normal. | At normal | `N (R)` |
-| The dispatcher moves the lever. | At reverse | `*N* (R)` |
-| The dispatcher presses CODE. | At reverse | `*N* (R)` |
-| The points start to move. | At reverse | `(N) (R)` |
-| The points move. | At reverse | `(N) (R)` |
-| The points finish the move. | At reverse | `(N) R` |
+| The switch is at normal. | `N (R)` | `N (R)` |
+| The dispatcher moves the lever. | `(N) R` | `*N* (R)` |
+| The dispatcher presses CODE. | `(N) R` | `*N* (R)` |
+| The points start to move. | `(N) R` | `(N) (R)` |
+| The points move. | `(N) R` | `(N) (R)` |
+| The points finish the move. | `(N) R` | `(N) R` |
 
 ## 5. `Object:PANEL_SIGNAL`
 *The appliance behind a signal lever on a panel: a rotary SP3T device and three lamps.*
