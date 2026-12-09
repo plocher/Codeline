@@ -84,9 +84,15 @@ another. Its parts are:
 | :--- | :--- |
 | Points | Movable rails that pivot to meet a stock rail and steer the wheel flanges onto one path or the other. |
 | Stock rails | The two fixed running rails. They anchor the switch and support the closed point against the wheels. |
+| Closure rails | The rails that connect the points to the frog. |
+| Guard rails | Rails opposite the frog that hold the wheels to their path through it. |
 | Frog | The casting where the inner rails of the two paths cross, so that wheel flanges can pass through. |
 | Switch machine, or switch stand | A motor, or a hand lever, that throws the points between normal and reverse. |
 | Point lock | A device that holds the closed point against its stock rail under traffic. |
+
+A switch is the whole assembly, out to the rail joints at its three ends. It includes
+the fouling point at each end, and the track that connects its parts to those rail
+joints. A rail joint at an end can be insulated or not.
 
 A switch has three ends and two paths:
 

@@ -205,15 +205,19 @@ The track graph is the track objects and their joints.
 | Track object | Ends | Paths |
 | :--- | :--- | :--- |
 | Segment | `a`, `b` | One, from `a` to `b`. |
-| Switch | `common`, `normal`, `reverse` | Two. The points say which is open. |
+| Switch | `common`, `normal`, `reverse`: the rail joints at its three ends | Two. The points say which is open. |
 | Derail | `common`, `normal` | One, open at `NORMAL`. |
 | Crossing | Four | Two, which do not connect. |
 | End of track | One | None. |
 
-**Only a segment has length.** A switch, a derail, a crossing and an end of track are
-each at a point. A switch is at its point of switch, and its three ends are the three
-ways out of that point. A segment runs from one such point to the next, so its length
-is measured from point of switch to point of switch.
+**A switch is the whole assembly, out to its rail joints.** It holds the points, the
+closure rails, the frog and the guard rails, and the track that connects them to the
+rail joints at its three ends. It includes the fouling point at each end: a car that
+stands clear of the switch fouls neither path. Each end of a switch is a rail joint,
+and a joint of the track graph is that rail joint. It can be insulated or not.
+
+A segment runs from the rail joint at the end of one switch to the rail joint at the
+end of the next.
 
 A track object states its own paths. Following the track through a switch needs only
 the switch.
@@ -292,10 +296,14 @@ some or all of them. The distances stated along one segment agree with the order
 their places, or it is a finding.
 
 A track section, a detection block and an authority block **cover** what lies between
-their boundaries. The boundaries of the three domains are different things at different places: a point
-of switch ends a segment, and an insulated joint ends a track section. An OS section
-is the track section that holds a point of switch. Its insulated joints are places on
-the three segments that meet there.
+their boundaries. A segment ends at a rail joint at the end of a switch. A track section ends at an
+insulated joint. An insulated joint is a rail joint that is insulated, and it is at
+one of two kinds of place: at a joint of the track graph, or along a segment. It is
+never within a switch. A track section therefore holds whole switches, and whole
+segments or parts of them.
+
+An OS section is the track section that holds a switch. Where the rail joints at the
+three ends of the switch are insulated, the OS section is the switch and nothing more.
 
 **A small layout is complete.** A diorama can have one location, and a main track of
 one segment that leaves the layout at both ends, as the anchor of a switching puzzle.
