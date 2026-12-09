@@ -372,14 +372,31 @@ the code line. Each instance is one function of the station:
 **When CODE is pressed**, the office's logic reads `in.normal` and `in.reverse`
 and states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 
-**When an indication frame is received**, the office's logic sets `out.normal` from
-`1NWK` and `out.reverse` from `1RWK`. While the points move, the frame holds
-`(1NWK) (1RWK)`. The switch is then out of correspondence, and the office's logic
-shows that by blinking: it switches a lamp on and off.
+**When an indication frame is received**, the office's logic sets the two lamps from
+`1NWK` and `1RWK` and from where the lever stands:
 
-The dispatcher moves lever 1 to reverse and presses CODE. The lever stands at reverse
-and `out.normal` is still lit: the lever and its lamps disagree. They agree again
-when `1RWK` arrives and `out.reverse` is lit.
+| Indication | Lever | `out.normal` | `out.reverse` |
+| :--- | :--- | :--- | :--- |
+| `1NWK (1RWK)` | At normal | Lit | Dark |
+| `1NWK (1RWK)` | Not at normal | Blinking | Dark |
+| `(1NWK) 1RWK` | At reverse | Dark | Lit |
+| `(1NWK) 1RWK` | Not at reverse | Dark | Blinking |
+| `(1NWK) (1RWK)` | Anywhere | Dark | Dark |
+
+The lamp of the end that is indicated is lit. It blinks while the lever does not stand
+at that end. Both lamps are dark while no end is indicated.
+
+The dispatcher moves the switch from normal to reverse. `N` is a lit lamp, `(N)` a
+dark one and `*N*` a blinking one:
+
+| Step | Lever | Lamps |
+| :--- | :--- | :--- |
+| The switch is at normal. | At normal | `N (R)` |
+| The dispatcher moves the lever. | At reverse | `*N* (R)` |
+| The dispatcher presses CODE. | At reverse | `*N* (R)` |
+| The points start to move. | At reverse | `(N) (R)` |
+| The points move. | At reverse | `(N) (R)` |
+| The points finish the move. | At reverse | `(N) R` |
 
 ## 5. `Object:PANEL_SIGNAL`
 *The appliance behind a signal lever on a panel: a rotary SP3T device and three lamps.*

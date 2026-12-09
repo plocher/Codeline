@@ -460,7 +460,8 @@ a lamp is on or off. The office's logic stands between the two:
 - It lights the stop lamp of a signal lever while neither direction is indicated. No
   indication says stop.
 - It blinks a lamp of a signal lever while time is running.
-- It blinks a lamp of a switch lever while the switch is out of correspondence.
+- It blinks the lit lamp of a switch lever while the lever does not stand at the end
+  that is indicated.
 - It does what belongs to one office machine alone: a lamp that shows activity on the
   code line, a bell that rings when an OS section becomes occupied.
 
