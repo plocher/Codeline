@@ -98,7 +98,7 @@ gives the tests for both.
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
 | Code line | The controls and the indications between an office and its field units. | Not written. |
 | Office | A CTC machine or a tower, with its territory. | Not written. |
-| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Four panel appliances are written: [`PANEL_SWITCH`, `PANEL_SIGNAL`, `MCALL` and `CODE`](DataModelObjects.md#4-objectpanel_switch). A crew's lever on a fascia is not. |
+| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five panel appliances are written: [`PANEL_SWITCH`, `PANEL_SIGNAL`, `MCALL`, `CODE` and `PANEL_LAMP`](DataModelObjects.md#4-objectpanel_switch). A crew's lever on a fascia is not. |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
 
@@ -453,6 +453,19 @@ safety logic does not depend on it.
 whether that control becomes a command. No refusal is sent. The indication is the only
 answer, and a lever that disagrees with its lamp is how a dispatcher learns that the
 field unit did not act.
+
+**What a lamp shows is made by the office's logic.** An indication states a fact, and
+a lamp is on or off. The office's logic stands between the two:
+
+- It lights the stop lamp of a signal lever while neither direction is indicated. No
+  indication says stop.
+- It blinks a lamp of a signal lever while time is running.
+- It blinks a lamp of a switch lever while the switch is out of correspondence.
+- It does what belongs to one office machine alone: a lamp that shows activity on the
+  code line, a bell that rings when an OS section becomes occupied.
+
+A lever or a lamp on a panel has no part in this. Each is an appliance of one, two or
+three inputs and outputs that are on or off ([Objects](DataModelObjects.md) 1).
 
 **A crew's lever reaches the field unit with no code line.** It is one more demand
 that the safety logic sees.

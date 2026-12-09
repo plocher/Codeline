@@ -27,6 +27,7 @@
 - [5. `Object:PANEL_SIGNAL`](#5-objectpanel_signal)
 - [6. `Object:MCALL`](#6-objectmcall)
 - [7. `Object:CODE`](#7-objectcode)
+- [8. `Object:PANEL_LAMP`](#8-objectpanel_lamp)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -38,8 +39,9 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Six objects are written: the switch, the derail, and four panel appliances (the
-panel switch, the panel signal, the maintainer call and the CODE button). The others
+Seven objects are written: the switch, the derail, and five panel appliances (the
+panel switch, the panel signal, the maintainer call, the CODE button and the panel
+lamp). The others
 follow their form.
 
 ## 1. The form of an entry
@@ -73,6 +75,22 @@ A cluster has these parts:
 | ATTRIBUTES | The complete functional state of the object. |
 
 Every part is present in every entry. A part with nothing in it says "None".
+
+**A panel appliance is one, two or three inputs and outputs, each an instance of
+[`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff).** All panel appliances
+name their instances in one way:
+
+| Instance | Direction | `onoff.on` | `setOn()` |
+| :--- | :--- | :--- | :--- |
+| `in.<word>` | Input: a throw of the device behind a lever, or a pushbutton. | Follows the device. `RO`. | None. |
+| `out.<word>` | Output: a lamp. | Written by `setOn()`. | Sets the lamp. |
+
+The word is the railroad's word for what the instance states: `normal`, `left`,
+`call`. An input and an output with the same word belong together. An attribute of an
+instance has the name of the instance before it: `in.normal.onoff.on`.
+
+A panel appliance decides nothing. A logic reads its inputs and sets its outputs, and
+a lamp is on or off. A lamp that blinks is switched on and off by that logic.
 
 **The attributes are the state.** The set of a cluster's attributes is, by definition,
 the complete functional state of the object. An attribute's classes say who writes it:
@@ -269,10 +287,10 @@ The appliance is backed by three devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Rotary SPDT, behind the lever | `lever.normal` | Input | The throw that is closed while the lever stands at normal. |
-| | `lever.reverse` | Input | The throw that is closed while the lever stands at reverse. |
-| Lamp | `lamp.normal` | Output | Lit to show the points at normal. |
-| Lamp | `lamp.reverse` | Output | Lit to show the points at reverse. |
+| Rotary SPDT, behind the lever | `in.normal` | Input | The throw that is closed while the lever stands at normal. |
+| | `in.reverse` | Input | The throw that is closed while the lever stands at reverse. |
+| Lamp | `out.normal` | Output | Lit to show the points at normal. |
+| Lamp | `out.reverse` | Output | Lit to show the points at reverse. |
 
 The panel switch does not know the switch. It decides nothing, and its lamps do not
 follow its lever. A logic reads the throws and sets the lamps.
@@ -280,30 +298,24 @@ follow its lever. A logic reads the throws and sets the lamps.
 ### COMPOSED CLUSTERS
 
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, four
-  instances: `lever.normal`, `lever.reverse`, `lamp.normal`, `lamp.reverse`)*
+  instances: `in.normal`, `in.reverse`, `out.normal`, `out.reverse`)*
 
-Each instance is the cluster for one device. An attribute of an instance has the name
-of the instance before it: `lever.normal.onoff.on`.
-
-| Direction | `onoff.on` | `setOn()` |
-| :--- | :--- | :--- |
-| Input | Follows the device. `RO`. | None. |
-| Output | Written by `setOn()`. | Sets the device. |
+The instances are named and used as section 1 states.
 
 ### BEHAVIOR
 
 The two throws together state where the lever stands. Neither instance knows the
 other, so the panel switch states it:
 
-| Lever | `lever.normal` | `lever.reverse` |
+| Lever | `in.normal` | `in.reverse` |
 | :--- | :--- | :--- |
 | At normal | on | off |
 | At reverse | off | on |
 | Between the two, while a hand moves it | off | off |
 | Cannot be told: the device or a wire is at fault | on | on |
 
-The two lamps are independent. Both are dark while the points are not proven at an
-end.
+The two lamps are independent. What they show is the concern of the logic that sets
+them.
 
 ```gherkin
 Feature: A panel switch
@@ -313,34 +325,34 @@ Feature: A panel switch
       | attribute | value |
 
   Scenario: Nothing is lit before a logic says so
-    Then lamp.normal.onoff.on is false
-    And lamp.reverse.onoff.on is false
+    Then out.normal.onoff.on is false
+    And out.reverse.onoff.on is false
 
   Scenario: The throws state where the lever stands
     When the lever is moved to normal
-    Then lever.normal.onoff.on is true
-    And lever.reverse.onoff.on is false
+    Then in.normal.onoff.on is true
+    And in.reverse.onoff.on is false
     When the lever is moved to reverse
-    Then lever.normal.onoff.on is false
-    And lever.reverse.onoff.on is true
+    Then in.normal.onoff.on is false
+    And in.reverse.onoff.on is true
 
   Scenario: A lever between its positions closes neither throw
     When the lever is held between normal and reverse
-    Then lever.normal.onoff.on is false
-    And lever.reverse.onoff.on is false
+    Then in.normal.onoff.on is false
+    And in.reverse.onoff.on is false
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to reverse
-    Then lamp.reverse.onoff.on is false
-    When lamp.reverse.setOn(true)
-    Then lamp.reverse.onoff.on is true
-    And lamp.normal.onoff.on is false
+    Then out.reverse.onoff.on is false
+    When out.reverse.setOn(true)
+    Then out.reverse.onoff.on is true
+    And out.normal.onoff.on is false
 
   Scenario: Both lamps can be dark
-    Given lamp.normal.setOn(true)
-    When lamp.normal.setOn(false)
-    Then lamp.normal.onoff.on is false
-    And lamp.reverse.onoff.on is false
+    Given out.normal.setOn(true)
+    When out.normal.setOn(false)
+    Then out.normal.onoff.on is false
+    And out.reverse.onoff.on is false
 ```
 
 The features enter the gate when the object is built.
@@ -352,21 +364,22 @@ the code line. Each instance is one function of the station:
 
 | Instance | Function | Spelled |
 | :--- | :--- | :--- |
-| `lever.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
-| `lever.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
-| `lamp.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
-| `lamp.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
+| `in.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
+| `in.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
+| `out.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
+| `out.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
 
-**When CODE is pressed**, the office's logic reads `lever.normal` and `lever.reverse`
+**When CODE is pressed**, the office's logic reads `in.normal` and `in.reverse`
 and states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 
-**When an indication frame is received**, the office's logic sets `lamp.normal` from
-`1NWK` and `lamp.reverse` from `1RWK`. While the points move, the frame holds
-`(1NWK) (1RWK)` and both lamps are dark.
+**When an indication frame is received**, the office's logic sets `out.normal` from
+`1NWK` and `out.reverse` from `1RWK`. While the points move, the frame holds
+`(1NWK) (1RWK)`. The switch is then out of correspondence, and the office's logic
+shows that by blinking: it switches a lamp on and off.
 
 The dispatcher moves lever 1 to reverse and presses CODE. The lever stands at reverse
-and `lamp.normal` is still lit: the lever and its lamps disagree. They agree again
-when `1RWK` arrives and `lamp.reverse` is lit.
+and `out.normal` is still lit: the lever and its lamps disagree. They agree again
+when `1RWK` arrives and `out.reverse` is lit.
 
 ## 5. `Object:PANEL_SIGNAL`
 *The appliance behind a signal lever on a panel: a rotary SP3T device and three lamps.*
@@ -379,12 +392,12 @@ four devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Rotary SP3T, behind the lever | `lever.left` | Input | The throw that is closed while the lever stands at left. |
-| | `lever.stop` | Input | The throw that is closed while the lever stands at stop. |
-| | `lever.right` | Input | The throw that is closed while the lever stands at right. |
-| Lamp | `lamp.left` | Output | The left lamp. |
-| Lamp | `lamp.stop` | Output | The stop lamp. |
-| Lamp | `lamp.right` | Output | The right lamp. |
+| Rotary SP3T, behind the lever | `in.left` | Input | The throw that is closed while the lever stands at left. |
+| | `in.stop` | Input | The throw that is closed while the lever stands at stop. |
+| | `in.right` | Input | The throw that is closed while the lever stands at right. |
+| Lamp | `out.left` | Output | The left lamp. |
+| Lamp | `out.stop` | Output | The stop lamp. |
+| Lamp | `out.right` | Output | The right lamp. |
 
 ### COMPOSED CLUSTERS
 
@@ -399,7 +412,20 @@ between positions, and more than one is on only when the device or a wire is at 
 
 ### EXAMPLE
 
-None yet. The functions that the three lamps show are not stated.
+A signal lever at the office that works Alder. The words are those of the functions,
+without the name of the signal.
+
+| Instance | Function |
+| :--- | :--- |
+| `in.left` | Control `WGS`: the signal for a westward train. |
+| `in.right` | Control `EGS`: the signal for an eastward train. |
+| `in.stop` | Control `HS`: stop. |
+| `out.left` | Indication `WGK`. |
+| `out.right` | Indication `EGK`. |
+| `out.stop` | No indication of its own. The office's logic lights it while neither `WGK` nor `EGK` is asserted. |
+
+While time is running (`TEK`), the office's logic blinks a lamp of the lever. The
+panel signal does not know of it: its lamps are switched on and off.
 
 ## 6. `Object:MCALL`
 *The maintainer call appliance: an SPST device and one lamp.*
@@ -412,8 +438,8 @@ two devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| SPST | `lever.call` | Input | Closed while the call is asked for. |
-| Lamp | `lamp.call` | Output | Lit to show the call. |
+| SPST | `in.call` | Input | Closed while the call is asked for. |
+| Lamp | `out.call` | Output | Lit to show the call. |
 
 ### COMPOSED CLUSTERS
 
@@ -431,22 +457,22 @@ Feature: A maintainer call
 
   Scenario: The device states whether the call is asked for
     When the device is closed
-    Then lever.call.onoff.on is true
+    Then in.call.onoff.on is true
     When the device is opened
-    Then lever.call.onoff.on is false
+    Then in.call.onoff.on is false
 
   Scenario: The lamp is lit by a command and by nothing else
     When the device is closed
-    Then lamp.call.onoff.on is false
-    When lamp.call.setOn(true)
-    Then lamp.call.onoff.on is true
+    Then out.call.onoff.on is false
+    When out.call.setOn(true)
+    Then out.call.onoff.on is true
 ```
 
 The features enter the gate when the object is built.
 
 ### EXAMPLE
 
-At the office that works Alder, `lever.call` is the control `1MCS` and `lamp.call` is
+At the office that works Alder, `in.call` is the control `1MCS` and `out.call` is
 the indication `1MCK`, read and set as the panel switch's are.
 
 ## 7. `Object:CODE`
@@ -459,7 +485,7 @@ what the levers of that station say. The appliance is backed by one device:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| SPST momentary pushbutton | `button` | Input | Closed while the button is pressed. |
+| SPST momentary pushbutton | `in.code` | Input | Closed while the button is pressed. |
 
 ### COMPOSED CLUSTERS
 
@@ -477,9 +503,9 @@ Feature: A CODE button
 
   Scenario: It is on while it is pressed
     When the button is pressed
-    Then button.onoff.on is true
+    Then in.code.onoff.on is true
     When the button is let go
-    Then button.onoff.on is false
+    Then in.code.onoff.on is false
 ```
 
 The features enter the gate when the object is built.
@@ -489,6 +515,51 @@ The features enter the gate when the object is built.
 The CODE button has no function on the code line. A press is the trigger: the
 office's logic then reads every lever appliance of the station and sends one control
 frame ([`Object:PANEL_SWITCH`](#4-objectpanel_switch), example).
+
+## 8. `Object:PANEL_LAMP`
+*One lamp on a panel.*
+
+### ROLE
+
+`panel_lamp`: a lamp on a panel that belongs to no lever. The appliance is backed by
+one device:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Lamp | `out.lamp` | Output | Lit to show what its logic says. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, one
+  instance, as above)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A panel lamp
+
+  Background:
+    Given a panel lamp created with:
+      | attribute | value |
+
+  Scenario: It is dark before a logic says so
+    Then out.lamp.onoff.on is false
+
+  Scenario: It is lit and put out by a command
+    When out.lamp.setOn(true)
+    Then out.lamp.onoff.on is true
+    When out.lamp.setOn(false)
+    Then out.lamp.onoff.on is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE
+
+A lamp on the track diagram of the office that works Alder shows that a track is
+occupied. The office's logic sets it from the indication of that track's occupancy.
+Another lamp shows activity on the code line. No indication states that: the office's
+logic lights the lamp by itself.
 
 ---
 
