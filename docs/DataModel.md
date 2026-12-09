@@ -293,6 +293,9 @@ lines meet has two: the switch where the Hollister Branch leaves the Coast Line 
 Carnadero is at milepost 83.2 of the Coast Line, measured from San Francisco by way of
 San Jose, and at milepost 0.0 of the Hollister Branch. A division point has two in the
 same way.
+A distance is
+in miles and tenths. A switch has one distance for the whole assembly: the few feet
+between its points, its frog and its rail joints do not show at that precision.
 The distance
 of a segment is that of its end with the least distance. The **length** of a segment is a separate fact: how long it is, from one end to
 the other.
