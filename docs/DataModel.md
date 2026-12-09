@@ -210,6 +210,11 @@ The track graph is the track objects and their joints.
 | Crossing | Four | Two, which do not connect. |
 | End of track | One | None. |
 
+**Only a segment has length.** A switch, a derail, a crossing and an end of track are
+each at a point. A switch is at its point of switch, and its three ends are the three
+ways out of that point. A segment runs from one such point to the next, so its length
+is measured from point of switch to point of switch.
+
 A track object states its own paths. Following the track through a switch needs only
 the switch.
 
@@ -264,7 +269,7 @@ of authority, and its limits depend on the method of operation:
 | Automatic block signals | The track between two block signals. It is also a detection block. |
 | CTC | The same, between control points. The track between two control points is usually under automatic block signals, and the entry to the next control point is an absolute home signal. |
 | DTC | A named block between named locations. The dispatcher grants it by name. |
-| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. |
+| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
 
 "Block" alone is one of these two: a detection block or an authority block.
 
@@ -287,10 +292,10 @@ some or all of them. The distances stated along one segment agree with the order
 their places, or it is a finding.
 
 A track section, a detection block and an authority block **cover** what lies between
-their boundaries. A boundary
-can be within a segment, so a track section can hold part of a segment, a whole
-switch, or both. An OS section holds a switch and the track around it to the insulated
-joints.
+their boundaries. The boundaries of the three domains are different things at different places: a point
+of switch ends a segment, and an insulated joint ends a track section. An OS section
+is the track section that holds a point of switch. Its insulated joints are places on
+the three segments that meet there.
 
 **A small layout is complete.** A diorama can have one location, and a main track of
 one segment that leaves the layout at both ends, as the anchor of a switching puzzle.
