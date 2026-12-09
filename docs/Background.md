@@ -230,7 +230,7 @@ its time "on sheet", which is the origin of "OS". Many towers later became named
 - The **office** is where the dispatcher works. A CTC machine in the office has levers
   that send controls and lamps that show indications.
 - The **code line** carries controls from the office and indications to it.
-- A **field unit** holds the safety logic for one interlocking. It decides what is
+- A **field unit** holds the safety logic for one or more interlockings. It decides what is
   safe, commands its appliances and reads their state.
 - The **appliances** are the things on the layout that act or sense: switch
   machines, signals, detectors.

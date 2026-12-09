@@ -420,9 +420,10 @@ and people worked everything else. On a layout many more things are sensors and
 actuators, so a field unit also carries their inputs and outputs, and the levers and
 lamps of a fascia or a local panel. The safety logic is the same.
 
-A field unit reaches an appliance in one of two ways: through inputs and outputs that
-are attached to the field unit itself, or through a Smart Appliance or a proxy at
-another location. Level 4 states which, and the logic does not depend on it.
+An appliance has logic of its own, below the Smart Appliance contract. That logic can
+be in the field unit itself, over inputs and outputs that are attached to it, or at
+another location, in a Smart Appliance or a proxy. Level 4 states which, and the
+safety logic does not depend on it.
 
 #### Where "works" is stated
 
