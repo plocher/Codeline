@@ -98,7 +98,7 @@ gives the tests for both.
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
 | Code line | The controls and the indications between an office and its field units. | Not written. |
 | Office | A CTC machine or a tower, with its territory. | Not written. |
-| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | The switch lever is written: [`Object:PANEL_SWITCH`](DataModelObjects.md#4-objectpanel_switch). The others are not. |
+| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Four panel appliances are written: [`PANEL_SWITCH`, `PANEL_SIGNAL`, `MCALL` and `CODE`](DataModelObjects.md#4-objectpanel_switch). A crew's lever on a fascia is not. |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
 

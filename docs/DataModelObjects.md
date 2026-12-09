@@ -24,6 +24,9 @@
   - [COMPOSED CLUSTERS](#composed-clusters-2)
   - [BEHAVIOR](#behavior-2)
   - [EXAMPLE: Lever 1 at the office that works Alder](#example-lever-1-at-the-office-that-works-alder)
+- [5. `Object:PANEL_SIGNAL`](#5-objectpanel_signal)
+- [6. `Object:MCALL`](#6-objectmcall)
+- [7. `Object:CODE`](#7-objectcode)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -35,7 +38,8 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Three objects are written: the switch, the derail and the panel switch. The others
+Six objects are written: the switch, the derail, and four panel appliances (the
+panel switch, the panel signal, the maintainer call and the CODE button). The others
 follow their form.
 
 ## 1. The form of an entry
@@ -255,23 +259,23 @@ The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
 None. The Alder siding has no derail.
 
 ## 4. `Object:PANEL_SWITCH`
-*A switch lever on a panel, with its two lamps.*
+*The appliance behind a switch lever on a panel: a rotary SPDT device and two lamps.*
 
 ### ROLE
 
-`panel_switch`: the lever on a panel with which a person asks for the points of one
-switch, and the lamps that show where the points are. It is an appliance. It has four
-devices:
+`panel_switch`: the appliance behind a switch lever on a panel. A person turns the
+lever to ask for the points of one switch, and the lamps show where the points are.
+The appliance is backed by three devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Contact | `lever.normal` | Input | Closed while the lever stands at normal. |
-| Contact | `lever.reverse` | Input | Closed while the lever stands at reverse. |
+| Rotary SPDT, behind the lever | `lever.normal` | Input | The throw that is closed while the lever stands at normal. |
+| | `lever.reverse` | Input | The throw that is closed while the lever stands at reverse. |
 | Lamp | `lamp.normal` | Output | Lit to show the points at normal. |
 | Lamp | `lamp.reverse` | Output | Lit to show the points at reverse. |
 
 The panel switch does not know the switch. It decides nothing, and its lamps do not
-follow its lever. A logic reads the contacts and sets the lamps.
+follow its lever. A logic reads the throws and sets the lamps.
 
 ### COMPOSED CLUSTERS
 
@@ -288,7 +292,7 @@ of the instance before it: `lever.normal.onoff.on`.
 
 ### BEHAVIOR
 
-The two contacts together state where the lever stands. Neither contact knows the
+The two throws together state where the lever stands. Neither instance knows the
 other, so the panel switch states it:
 
 | Lever | `lever.normal` | `lever.reverse` |
@@ -296,7 +300,7 @@ other, so the panel switch states it:
 | At normal | on | off |
 | At reverse | off | on |
 | Between the two, while a hand moves it | off | off |
-| Cannot be told: a contact or a wire is at fault | on | on |
+| Cannot be told: the device or a wire is at fault | on | on |
 
 The two lamps are independent. Both are dark while the points are not proven at an
 end.
@@ -312,7 +316,7 @@ Feature: A panel switch
     Then lamp.normal.onoff.on is false
     And lamp.reverse.onoff.on is false
 
-  Scenario: The contacts state where the lever stands
+  Scenario: The throws state where the lever stands
     When the lever is moved to normal
     Then lever.normal.onoff.on is true
     And lever.reverse.onoff.on is false
@@ -320,7 +324,7 @@ Feature: A panel switch
     Then lever.normal.onoff.on is false
     And lever.reverse.onoff.on is true
 
-  Scenario: A lever between its positions closes neither contact
+  Scenario: A lever between its positions closes neither throw
     When the lever is held between normal and reverse
     Then lever.normal.onoff.on is false
     And lever.reverse.onoff.on is false
@@ -363,6 +367,128 @@ and states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 The dispatcher moves lever 1 to reverse and presses CODE. The lever stands at reverse
 and `lamp.normal` is still lit: the lever and its lamps disagree. They agree again
 when `1RWK` arrives and `lamp.reverse` is lit.
+
+## 5. `Object:PANEL_SIGNAL`
+*The appliance behind a signal lever on a panel: a rotary SP3T device and three lamps.*
+
+### ROLE
+
+`panel_signal`: the appliance behind a signal lever on a panel. A person turns the
+lever to ask for a signal in one direction or for stop. The appliance is backed by
+four devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Rotary SP3T, behind the lever | `lever.left` | Input | The throw that is closed while the lever stands at left. |
+| | `lever.stop` | Input | The throw that is closed while the lever stands at stop. |
+| | `lever.right` | Input | The throw that is closed while the lever stands at right. |
+| Lamp | `lamp.left` | Output | The left lamp. |
+| Lamp | `lamp.stop` | Output | The stop lamp. |
+| Lamp | `lamp.right` | Output | The right lamp. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, six
+  instances, as above)*
+
+### BEHAVIOR
+
+The features of [`Object:PANEL_SWITCH`](#4-objectpanel_switch) hold, with three throws
+and three lamps. One throw is on while the lever stands at a position, none is on
+between positions, and more than one is on only when the device or a wire is at fault.
+
+### EXAMPLE
+
+None yet. The functions that the three lamps show are not stated.
+
+## 6. `Object:MCALL`
+*The maintainer call appliance: an SPST device and one lamp.*
+
+### ROLE
+
+`mcall`: the maintainer call on a panel. A person closes it to call the maintainer to
+a station, and the lamp shows that the call stands there. The appliance is backed by
+two devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST | `lever.call` | Input | Closed while the call is asked for. |
+| Lamp | `lamp.call` | Output | Lit to show the call. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, two
+  instances, as above)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A maintainer call
+
+  Background:
+    Given a maintainer call created with:
+      | attribute | value |
+
+  Scenario: The device states whether the call is asked for
+    When the device is closed
+    Then lever.call.onoff.on is true
+    When the device is opened
+    Then lever.call.onoff.on is false
+
+  Scenario: The lamp is lit by a command and by nothing else
+    When the device is closed
+    Then lamp.call.onoff.on is false
+    When lamp.call.setOn(true)
+    Then lamp.call.onoff.on is true
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE
+
+At the office that works Alder, `lever.call` is the control `1MCS` and `lamp.call` is
+the indication `1MCK`, read and set as the panel switch's are.
+
+## 7. `Object:CODE`
+*The CODE button: an SPST momentary pushbutton, with no lamp.*
+
+### ROLE
+
+`code`: the CODE button of a station's column on a panel. A person presses it to send
+what the levers of that station say. The appliance is backed by one device:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST momentary pushbutton | `button` | Input | Closed while the button is pressed. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, one
+  instance, as above)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A CODE button
+
+  Background:
+    Given a CODE button created with:
+      | attribute | value |
+
+  Scenario: It is on while it is pressed
+    When the button is pressed
+    Then button.onoff.on is true
+    When the button is let go
+    Then button.onoff.on is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE
+
+The CODE button has no function on the code line. A press is the trigger: the
+office's logic then reads every lever appliance of the station and sends one control
+frame ([`Object:PANEL_SWITCH`](#4-objectpanel_switch), example).
 
 ---
 
