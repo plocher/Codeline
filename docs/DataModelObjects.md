@@ -311,8 +311,8 @@ other, so the panel switch states it:
 | :--- | :--- | :--- |
 | At normal | on | off |
 | At reverse | off | on |
-| Between the two, for the instant in which it snaps over | off | off |
-| Cannot be told: the device or a wire is at fault | on | on |
+| No position, a fault: the lever has stopped between the two | off | off |
+| No position, a fault: the device or a wire | on | on |
 
 The two lamps are independent. What they show is the concern of the logic that sets
 them.
@@ -336,7 +336,7 @@ Feature: A panel switch
     Then in.normal.onoff.on is false
     And in.reverse.onoff.on is true
 
-  Scenario: A lever between its positions closes neither throw
+  Scenario: A lever that has stopped between its positions closes neither throw
     When the lever is held between normal and reverse
     Then in.normal.onoff.on is false
     And in.reverse.onoff.on is false
@@ -384,19 +384,18 @@ lamp. `*N*` is a blinking lamp.
 | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
 | `(1NWK) 1RWK` | `(N) R` | `(N) R` |
 | `(1NWK) 1RWK` | `N (R)` | `(N) *R*` |
-| `1NWK (1RWK)` | `(N) (R)` | `N (R)` |
-| `(1NWK) 1RWK` | `(N) (R)` | `(N) R` |
-| `(1NWK) (1RWK)` | Any | `(N) (R)` |
+| `(1NWK) (1RWK)` | `N (R)` or `(N) R` | `(N) (R)` |
+| Any | `(N) (R)` | A fault of the lever. |
+| Any | `N R` | A fault of the lever. |
 
 The lamp of the end that is indicated is lit. It blinks while the lever stands at the
 other end: the lever asks for one end and the points are at the other. Both lamps are
 dark while no end is indicated.
 
-A lever with neither input on asks for nothing, so there is nothing for the
-indication to disagree with, and the lamp does not blink. The lever of a CTC machine
-snaps over and is held by a detent, so that it does not stop between its positions. A
-lever that stays there is a fault of the office machine, as a lever with both inputs
-on is. How the office shows such a fault is not stated.
+A lever with neither input on, or with both on, states no position. It is a fault
+of the office machine, and no intent can be read from it. The lever of a CTC machine
+snaps over and is held by a detent, so that it does not stop between its positions.
+What the lamps show for a faulty lever is not stated.
 
 The dispatcher moves the switch from normal to reverse:
 
