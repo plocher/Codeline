@@ -127,6 +127,30 @@ The track graph is the foundation, and the other three kinds refer to it. Sectio
 states it, and states a place and a cover over it. "Works" is not yet stated in these
 terms.
 
+**The graph has four levels.** Each is a diagram that a person reads, and each adds
+detail to the one above it.
+
+| Level | What it is | It holds |
+| :--- | :--- | :--- |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Lines, locations, distances, main tracks, methods of operation. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signals, insulated joints, track sections, blocks. |
+| 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
+| 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
+
+A relationship between two levels is held once and followed from either end: given a
+line, its segments can be listed. What a level does not know of the level below is how
+that level is made. A line is made of segments, and it does not depend on what a
+segment is made of.
+
+A layout can stop at any level. Levels 1 and 2 alone are a layout, and so is a layout
+with no office.
+
+**Authority is stated at level 1.** A method of operation is on a stretch of a line,
+and it governs the main tracks of that stretch. Everything that is not main track has
+one rule, and needs no statement: no authority is needed, and a train moves prepared
+to stop ([Background](Background.md) 5.2). One case is stated: a siding whose switches
+and signals the dispatcher works is under the method of its stretch.
+
 Most of what the data model computes comes from relationships: which signals bound an
 interlocking, which method of operation a track is under. The data model holds each relationship
 once, and both ends see it.
