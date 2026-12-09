@@ -95,7 +95,7 @@ gives the tests for both.
 | Route | The signal-protected track from one governing signal to the next. | Not written. |
 | Control point | One point where absolute signals control traffic. | Not written. |
 | Interlocking | One or more related control points. | Not written. |
-| Field unit | The holder of the safety logic for one interlocking. | Not written. |
+| Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
 | Code line | The controls and the indications between an office and its field units. | Not written. |
 | Office | A CTC machine or a tower, with its territory. | Not written. |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Not written. |
@@ -406,16 +406,23 @@ code line, and it is the one place that sees every demand and every report. It d
 which demand becomes a command, it refuses a demand that is unsafe, and it makes each
 indication from what an object reports.
 
-The interlocking is what most of that logic is about: its routes, its home signals and
-its limits. A field unit also works what lies outside those limits. A switch beyond
+**A field unit and an interlocking are different things.** A field unit holds the
+safety logic and the local logic for one or more interlockings. An interlocking is
+never split between field units. The local logic is not stated yet.
+
+The interlocking is what most of the safety logic is about: its routes, its home
+signals and its limits. A field unit also works what lies outside those limits. A switch beyond
 the last signal that a crew works with a lever is the field unit's: the field unit
 takes the crew's demand and holds the points while a train is on them.
 
 **A layout adds to the field unit.** On the prototype the relays worked the machines,
 and people worked everything else. On a layout many more things are sensors and
 actuators, so a field unit also carries their inputs and outputs, and the levers and
-lamps of a fascia or a local panel. The safety logic is the same. The devices are
-level 4.
+lamps of a fascia or a local panel. The safety logic is the same.
+
+A field unit reaches an appliance in one of two ways: through inputs and outputs that
+are attached to the field unit itself, or through a Smart Appliance or a proxy at
+another location. Level 4 states which, and the logic does not depend on it.
 
 #### Where "works" is stated
 
@@ -435,12 +442,13 @@ field unit did not act.
 **A crew's lever reaches the field unit with no code line.** It is one more demand
 that the safety logic sees.
 
-**A field unit is joined to the next one along the track.** Each end of the track
-between two field units is protected by the field unit at that end, and neither clears
-a signal onto that track against the other. The connection is the same whatever is on
-the other side: another interlocking that the same dispatcher works, with automatic
-block signals between the two; a tower; or a yard, which originates and ends traffic by
-itself. This relationship between two field units is not stated yet.
+**An interlocking is joined to the next one along the track.** Each end of the track
+between two interlockings is protected by the interlocking at that end, and neither
+clears a signal onto that track against the other. The connection is the same whatever
+is on the other side: another interlocking that the same dispatcher works, with
+automatic block signals between the two; a tower; or a yard, which originates and ends
+traffic by itself. It is also the same whether one field unit holds both interlockings
+or each has a field unit of its own. This relationship is not stated yet.
 
 **A designer states four things** at this level:
 
@@ -474,8 +482,8 @@ The people on each side are different, and a train is handed from one to the oth
 there. Neither works a switch or a signal of the other. They coordinate in two ways:
 
 - By voice: telephone, telegraph or radio. This is not in the data model.
-- By signals. The field units on the two sides of the boundary are joined as any two
-  field units along the track are, above.
+- By signals. The interlockings on the two sides of the boundary are joined as any two
+  interlockings along the track are, above.
 
 The safety logic on each side is in its own field units, and it does not depend on
 what the people arrange by voice.
