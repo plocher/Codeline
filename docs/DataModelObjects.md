@@ -41,7 +41,7 @@ uses that reference's interaction model, its canonical types, and its persistenc
 access classes.
 
 An entry says what the object is and what it does. What the object is connected to is
-in the relationships (3.1, 3.2). How an office, a code line and a field unit use it is
+in the relationships (3.1 to 3.3). How an office, a code line and a field unit use it is
 in [Codeline](Codeline.md) 7.
 
 An object has these parts:
@@ -255,6 +255,8 @@ None. The Alder siding has no derail.
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `Direction` (`NORMAL` \| `REVERSE` \| `IN_TRANSIT` \| `UNKNOWN`) | Where the points are. `NORMAL` and `REVERSE` are the two ends. `IN_TRANSIT`: they are between the ends, moving. `UNKNOWN`: nothing says where they are. |
 
+| `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
+
 `Direction` has the values of the Cluster Reference's `TurnoutState`.
 
 ### COMMANDS
@@ -281,6 +283,7 @@ None.
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
+| `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.3). |
 | `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. |
 | `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
 | `switch.occupied` | `bool`, volatile, `RO` | `false` | A train is on the switch. It follows the report of the detection. `true` where the detection cannot be trusted. |

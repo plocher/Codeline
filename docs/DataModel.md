@@ -13,6 +13,7 @@
 - [3. The Relationships](#3-the-relationships)
   - [3.1 A relationship is part of the data model](#31-a-relationship-is-part-of-the-data-model)
   - [3.2 The linear structure anchors everything](#32-the-linear-structure-anchors-everything)
+  - [3.3 The track graph](#33-the-track-graph)
 - [4. The Form of an Object](#4-the-form-of-an-object)
   - [4.1 An object is an API with a behavioral contract](#41-an-object-is-an-api-with-a-behavioral-contract)
   - [4.2 An object owns its facts and its logic](#42-an-object-owns-its-facts-and-its-logic)
@@ -71,9 +72,12 @@ gives the tests for both.
 
 | Object | What it is | Entry |
 | :--- | :--- | :--- |
-| Line | A main line or a branch line: a route, with its locations in order. | Not written. |
+| Line | A main line or a branch line: its locations in order, and the group of its main tracks. | Not written. |
 | Location | A named place along a line. | Not written. |
-| Track | A length of track: a main track, a siding, a yard track or a spur. | Not written. |
+| Segment | One piece of plain track, with two ends (3.3). | Not written. |
+| Track | A named path of segments: a main track, a siding, a yard track or a spur (3.3). | Not written. |
+| Crossing | Two tracks that cross at grade and do not connect. | Not written. |
+| End of track | Where a track stops, or where it leaves the layout. | Not written. |
 | Method of operation | The way authority is granted on one stretch of a line, between two locations. | Not written. |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
@@ -104,6 +108,19 @@ and an object of the data model is tied to the appliance that carries it.
 A relationship is a line between two objects. It has a kind, and it can be followed
 from either end. A relationship that has attributes or behavior of its own, or more
 than two ends, is an object.
+
+The objects and their relationships are a graph. Every relationship is of one of four
+kinds:
+
+| Kind | What it states | Examples |
+| :--- | :--- | :--- |
+| **Joins** | One end of a track object meets one end of another. The joints are the track graph (3.3). | A segment's end meets the `normal` end of a switch. |
+| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal, a milepost. |
+| **Covers** | An object takes in a connected part of the track graph, and so has a boundary. | A track circuit, an interlocking, a method of operation, a territory. |
+| **Works** | An object acts on another, or reports it. | A lever, a control, a field unit, a switch, its turnout appliance. |
+
+The track graph is the foundation, and the other three kinds refer to it. Section 3.3
+states it. The other three kinds are not yet stated in these terms.
 
 Most of what the data model computes comes from relationships: which signals bound an
 interlocking, which method of operation a track is under. The data model holds each relationship
@@ -172,6 +189,77 @@ the handoff.
 The switch where a spur leaves a CTC main line is on both diagrams, because it
 is powered, locked or dual ([Background](Background.md) 5.3). A switch further along the spur that only a crew
 works is in the data model and on the builder's plan, and is on neither diagram.
+
+### 3.3 The track graph
+
+*Serves R1, R3.*
+
+**Track objects, ends and joints.** A track object has named ends. A joint is one end
+of one track object meeting one end of another, and an end is in at most one joint.
+The track graph is the track objects and their joints.
+
+| Track object | Ends | Paths |
+| :--- | :--- | :--- |
+| Segment | `a`, `b` | One, from `a` to `b`. |
+| Switch | `common`, `normal`, `reverse` | Two. The points say which is open. |
+| Derail | `common`, `normal` | One, open at `NORMAL`. |
+| Crossing | Four | Two, which do not connect. |
+| End of track | One | None. |
+
+A track object states its own paths. Following the track through a switch needs only
+the switch.
+
+A **segment** is one piece of plain track. It ends wherever anything ends: at a switch,
+at a crossing, at an insulated joint, at the end of track.
+
+A crossover is not an object. It is two switches joined `reverse` to `reverse`, and a
+gang where one lever works both.
+
+An end of track is one of two things: the track stops, or it leaves the layout. A
+track that leaves the layout continues on the prototype, to staging or to nothing.
+
+**A path** is a run of track objects, joined end to end, with the way taken through
+each. The data model has three uses of a path:
+
+| Path | Who states it | Bounded by |
+| :--- | :--- | :--- |
+| Track (MT, MT1, the siding) | The designer | Where the track begins and ends. |
+| Reachable route | Computed | A point, and the end of what can be reached from it. |
+| Signal-protected route | Computed | A governing signal, and the next. |
+
+**A track is a named path.** A segment states the track that it belongs to. The
+segments of one track, with the switches between them, form one run without a branch.
+A name whose segments do not is a finding.
+
+**A line's main tracks are a group.** A designer says which tracks are main tracks,
+and the line holds them as a group: one main track, or several with the crossovers
+between them. The designation alone makes the group. A line's method of operation
+changes from place to place, and the group does not depend on it.
+
+**A small layout is complete.** A diorama can have one location, and a main track of
+one segment that leaves the layout at both ends, as the anchor of a switching puzzle.
+A branch can meet its parent line at a location, under timetable and train order or
+under TWC. Nothing in the track graph requires a signal, a control point, a field unit
+or an office.
+
+**The direction of a line** is that of increasing timetable station order. A segment
+has a place on a line (3.2), so the two ends of a track object can be told apart along
+the line.
+
+**The orientation of a switch on a drawing** is two facts, in the terms of the
+prototype's engineering plans:
+
+| Fact | Values | Defined | Source |
+| :--- | :--- | :--- | :--- |
+| Hand | `LH`, `RH`, `EQ`, `LHC`, `RHC` | Standing at the point of switch and looking toward the frog. `RH`: the diverging track curves off to the right of the through track. `LH`: to the left. `EQ`: both tracks diverge equally, and there is no straight through track. `LHC`, `RHC`: the main track is itself on a curve. | Stated on the switch (`switch.hand`). |
+| Point | `FP`, `TP` | Moving in the direction of the line. `FP`, facing point: a train meets the switch points first. `TP`, trailing point: it meets the frog first. | Derived from the joints and the direction of the line. |
+
+These are terms of the drawing and are fixed. Whether a switch is facing or trailing
+to one train is an operating term. It depends on the direction of that train, and it
+is not an attribute.
+
+A diagram draws a diverging track above or below the through track from the hand, the
+point and which end of the line the diagram puts on the left.
 
 ## 4. The Form of an Object
 
