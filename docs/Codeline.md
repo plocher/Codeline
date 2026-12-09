@@ -124,3 +124,158 @@ Because both the Code Line Interface and the Smart Appliance Interface are trans
 - **Centralized (Office Host)**: Run both the Dispatcher Office and Vital Field Logic for all control points on the office computer, communicating with Smart Appliances in-process (for local Simulated or Proxy appliances) or over MQTT. Updating routes or rulebooks never requires reflashing field hardware.
 - **Distributed (Bungalows)**: Deploy each control point's Vital Field Logic onto its own field bungalow node (such as an ESP32 or Raspberry Pi under the layout), allowing signals, grade crossings, and local locks to keep running even when the office computer is off. When local `cpNode-IOX` I²C cards are attached to the bungalow, its Direct Smart Appliances bind directly in-process (e.g., via C++, immune to Wi-Fi/broker outages) with optional MQTT mirroring for Studio discovery and calibration.
 - **Hybrid (Office + Bungalows)**: Run selected stations on the office host while others run autonomously in field bungalows—all sharing the same Code Line and Smart Appliance interfaces. Below the Smart Appliance Interface, any station can freely bind to Simulated, Direct, or legacy Proxy appliances (see [**Smart Appliances**](SmartAppliances.md)).
+
+## 6. Function Above the Contract, Implementation Below
+
+*Serves R5 and R6 of the [Data Model](DataModel.md).*
+
+An appliance is reached through a typed interface, the Smart Appliance contract. The
+Functional Data Model ends at that contract and assumes that every appliance meets it.
+
+The implementation model is below the contract. For each appliance it says how the
+contract is met in one place: processor pins and I2C devices, a C/MRI node, JMRI. This
+is the pattern known as ports and adapters. The contract is the port, and each
+implementation is an adapter.
+
+A simulated appliance is one more adapter. It is the adapter that needs no hardware,
+so the implementation model has nothing to say about it. An appliance with no entry in
+the implementation model is therefore simulated. A layout whose implementation model
+is empty is a simulated layout: the complete Functional Data Model and nothing else.
+That it operates is the proof that the Functional Data Model is sufficient.
+
+## 7. One Object, Seen from the Office, the Code Line and the Field Unit
+
+*Serves R3, R4 and R5 of the [Data Model](DataModel.md).*
+
+A switch is one object in the data model, and it is in three places:
+
+- **In the field unit** it is the switch itself: the [object of the catalog](DataModelObjects.md), held by the
+  safety logic. Below it is its turnout appliance, a Smart Appliance, which moves the
+  points and reports them. The switch believes only that report.
+- **In the office** there is no switch. There is a lever and there are lamps. These are
+  objects of their own, because someone builds, names and wires them.
+- **Between the two** there are controls and indications on the code line.
+
+The office never commands a switch. It sends a control, and the field unit decides
+whether that control becomes a command.
+
+The field unit is the one place that sees every source of demand: a control from the
+code line, and a crew's lever at the field unit or on the fascia. The safety logic
+above the switch is therefore the arbiter. It passes to the switch only the demand
+that is allowed, and the switch does not know who asks:
+
+| `switch.authorization` | `switch.locked` | The demand that reaches the switch |
+| :--- | :--- | :--- |
+| `DISPATCHER` | | The code line's control. |
+| `DUAL` | `true` | The code line's control. |
+| `DUAL` | `false` | The crew's lever. |
+| `LOCKED` | `false` | The crew's lever. |
+| `CREW` | | The crew's lever. |
+
+The arbiter also refuses a demand that is unsafe, by logic and with no lock. The
+logic is that of the AREMA relay circuits, which section 4 states in full. Where this
+section and those circuits differ, the circuits are right.
+
+| Locking | The points are not to change while |
+| :--- | :--- |
+| Detector locking | The OS section is occupied. |
+| Route locking | A route over the switch is lined, until its signal is proven at stop. |
+| Approach locking | That signal has gone back to stop and a train is on its approach, or the approach is not known to be clear. A time then runs before the points are free. |
+| Time locking | That time runs. Where there is no approach circuit, it runs every time. |
+
+The dispatcher's unlock of a switch is refused by the same logic: while a route over
+the switch is lined, or a signal over it is not proven at stop.
+
+A switch lock is a different thing. It is a mechanical lock that keeps a crew from
+using the hand lever, and the dispatcher's unlock releases it.
+
+A switch is released to a crew when the dispatcher unlocks it. From then until it is
+restored:
+
+- The home signals that govern movements over the switch show stop. The safety logic
+  lets no signal clear into the place where the crew works.
+- A movement over the switch is governed by hand signals and by the dispatcher's
+  permission. The dispatcher gives that crew authority to pass the signal at stop at
+  that location.
+- The signals stay at stop until the crew restores the switch, secures it, and reports
+  clear to the dispatcher.
+
+The designer states who works a switch, as `switch.authorization`. It is an explicit
+choice among four, and the drawing has a switch symbol for each. Each choice fixes
+what the dispatcher states and what a crew states:
+
+| Authorization | The dispatcher states | A crew states |
+| :--- | :--- | :--- |
+| `DISPATCHER` | Normal or reverse. | Nothing. |
+| `LOCKED` | Normal or unlocked. | Normal or reverse. *Optional:* an unlock request. |
+| `DUAL` | Normal, reverse or unlocked. | Normal or reverse. *Optional:* an unlock request. |
+| `CREW` | Nothing. | Normal or reverse. |
+
+The field unit lets a crew's lever work on a locked or a dual-control switch only
+while the dispatcher states unlocked.
+
+A dual-control switch differs from the others in that the dispatcher states one of
+three things. The office gives the third with a second lever beside the switch lever,
+and the code line carries a control and an indication for it.
+
+The crew asks for the unlock, and the dispatcher answers. Operators who use a radio or
+a telephone, or who call across the room, need no lever or lamp for that. An owner who
+wants the request in band adds a request lever and an "authorized" lamp on the fascia.
+They are the same for a locked and for a dual-control switch, and the code line then
+carries the request as an indication.
+
+An appliance is defined by what it promises, whatever is behind it. An appliance that
+promises nothing to a field unit is still an appliance: a hand-thrown switch with no
+point feedback and no detection is one, and so are the lights of the layout room. It
+meets its contract, which toward a field unit is empty.
+
+Only some capabilities are worked from the office: the points of a powered switch, an
+absolute signal, the maintainer call, and selected trackside appliances such as alarms
+and OS track circuits. Who uses a capability decides what the data model must hold for
+it:
+
+- Every capability that a dispatcher controls or monitors has a lever or a lamp in the
+  office, a control or an indication on the code line, and a Smart Appliance reachable
+  from a field unit.
+- Every capability that a crew controls or monitors through a field unit has a lever
+  or a lamp at the field unit or on the fascia, and a Smart Appliance reachable from a
+  field unit.
+- An appliance that both work, such as a locked or a dual-control switch, has one
+  Smart Appliance, and both use it.
+- An appliance with no such capability needs none of these.
+
+For a switch, by `switch.authorization`:
+
+| Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
+| `DUAL` | The same, and a second lever and lamp for unlocked. | The same, and a control and an indication for unlocked. | A crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | The same one. Both use it. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for unlocked. | The lock. With a motor, a crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | One. |
+| `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
+| `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
+
+Where the points of a switch are is a fact of the world. On a built layout the world
+is the layout, and the data model holds that fact only where a turnout appliance
+reports it. Safety logic uses that report alone.
+
+A simulation has no layout, so it supplies a **simulated world**: points that are
+somewhere and trains that are somewhere. Every switch has simulated points there,
+whatever clusters it has. The simulated world is on the far side of the appliance
+contract, where the physical points are on a built layout:
+
+| | Built layout | Simulation |
+| :--- | :--- | :--- |
+| Powered switch | The turnout appliance moves a machine and reports the points. | The turnout appliance moves the simulated points and reports them. |
+| Hand-thrown switch | A hand moves the points, and nothing reads them. | A simulated hand moves the simulated points, and nothing reads them. |
+
+The simulated world is no part of the switch's clusters. The object that is simulated
+and the object in a field unit therefore stay one definition. The simulated world is not
+defined here.
+
+Validation uses these rules to report what is missing. The generators use them to
+produce the code line's controls and indications and the face of the machine from the
+appliances, so that nobody states them a second time.
+
+The object that the design tool simulates and the logic that runs in a field unit
+follow one definition of clusters and contract. A scenario that passes in simulation
+is therefore a true statement about the firmware.

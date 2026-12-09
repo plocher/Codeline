@@ -1,6 +1,6 @@
 [![Codeline](images/codeline-logo.svg)](../README.md)
 [Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
-↳ [Data Model](DataModel.md) **▸ Objects**
+↳ [Data Model](DataModel.md) · **▸ Objects** · [Glossary](Glossary.md)
 ---
 
 # The Functional Data Model: Objects
@@ -15,9 +15,9 @@
   - [BEHAVIOR](#behavior)
   - [EXAMPLE: Switch 1 at Alder North](#example-switch-1-at-alder-north)
 - [3. `Object:DERAIL`](#3-objectderail)
-  - [ROLE](#role)
-  - [COMPOSED CLUSTERS](#composed-clusters)
-  - [BEHAVIOR](#behavior)
+  - [ROLE](#role-1)
+  - [COMPOSED CLUSTERS](#composed-clusters-1)
+  - [BEHAVIOR](#behavior-1)
   - [EXAMPLE](#example)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
@@ -27,10 +27,8 @@
 
 </details>
 
-This document is the catalog of the objects in the Functional Data Model. It is
-written against [the design](DataModel.md), which defines the terms used here and
-gives the principles and tests that each entry follows. Section numbers such as 4.8
-and T1 refer to the design.
+This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
+Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
 Two objects are written: the switch and the derail. The others follow their form.
 
@@ -42,9 +40,9 @@ a cluster as the [Cluster Reference](clusters/README.Clusters.md) describes one.
 uses that reference's interaction model, its canonical types, and its persistence and
 access classes.
 
-An entry says what the object is and what it does. It does not say what the object is
-connected to, or how an office, a code line or the design tool uses it. Those are in
-the design (4.3, 4.4, 4.7, 4.8).
+An entry says what the object is and what it does. What the object is connected to is
+in the relationships (3.1, 3.2). How an office, a code line and a field unit use it is
+in [Codeline](Codeline.md) 7.
 
 An object has these parts:
 
@@ -290,12 +288,11 @@ None.
 
 **The switch lock is not the safety logic.** On the prototype a switch lock is a
 mechanical lock that keeps a crew from using the hand lever. The logic that refuses an
-unsafe change to the points is the safety logic's, above the switch (4.8).
+unsafe change to the points is the safety logic's, above the switch ([Codeline](Codeline.md) 7).
 
 **Authorization and operation are two facts.** A `LOCKED` or a `CREW` switch can have a
 motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
-hand thrown. The design (2.3) calls a `DISPATCHER` switch a powered switch, as the
-prototype does.
+hand thrown. The prototype calls a `DISPATCHER` switch a powered switch ([Background](Background.md) 5.3).
 
 **The defaults describe a switch about which nothing has been said.** A crew throws it
 by hand and the dispatcher has no part. It grants nothing.

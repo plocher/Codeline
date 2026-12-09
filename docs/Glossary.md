@@ -1,0 +1,79 @@
+[![Codeline](images/codeline-logo.svg)](../README.md)
+[Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
+↳ **▸ Glossary**
+---
+
+# Glossary
+
+The terms of the project. A term that another document defines is listed with the
+place. The others are defined here.
+
+## 1. Words for a request and for its answer
+
+The project uses three words for a request and three for an answer. Each belongs to
+one place in command and control ([Background](Background.md) 5.4).
+
+| Word | Meaning |
+| :--- | :--- |
+| Demand | What a dispatcher or a crew asks for: these points reverse, this signal cleared. |
+| Control | A dispatcher's demand as the code line carries it from the office to a field unit. |
+| Command | What changes an object's attributes ([Data Model](DataModel.md) 4.1). A field unit sends commands to its appliances. |
+| State | The attributes of an object as they are now. An appliance reports its state. |
+| Indication | State as the code line carries it from a field unit to the office. |
+| Event | The notice that an attribute changed ([Data Model](DataModel.md) 4.1). |
+
+## 2. Terms of the prototype
+
+| Term | Meaning |
+| :--- | :--- |
+| Absolute signal | See [Background](Background.md) 5.3. |
+| Aspect | What a signal shows to a train: the colors or positions of its heads. |
+| Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
+| Block | A length of track with defined limits, which signals or a dispatcher's authority govern as one piece. |
+| Control point, interlocking, home signal | See [Background](Background.md) 5.3. |
+| Crossover | Two switches and a short track that join two tracks side by side. |
+| Double track, two main tracks | See [Data Model](DataModel.md) 3.2. |
+| Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
+| Gang | Switches that move together on one demand. Each has its own turnout appliance, and the gang is proven at a position only when every member is ([Data Model](DataModel.md) 4.2). |
+| Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |
+| Head | One lamp unit of a signal mast. A mast has one head or several. |
+| Interchange | A track where two railroads, or two divisions, hand cars to each other. |
+| Location, line, main line, main track | See [Background](Background.md) 5.1. |
+| Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). |
+| Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
+| Method of operation | See [Background](Background.md) 5.2. |
+| OS section | The track circuit over the switch at a control point. The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
+| Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
+| Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
+| Powered, locked and dual switch | See [Background](Background.md) 5.3. |
+| Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
+| Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object. |
+| Station | A place that the timetable names. The data model says location. |
+| Subdivision | A part of a railroad's line with its own timetable and mileposts. |
+| Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
+| Track circuit | The means by which the track detects a train on it. A track circuit covers one length of track and reports it occupied or clear. "Detection" and "detector" refer to it. |
+| Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |
+| Yard, yard limits | See [Background](Background.md) 5.2. |
+| Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |
+
+## 3. Terms of this project
+
+| Term | Meaning |
+| :--- | :--- |
+| Appliance, Smart Appliance | See [Background](Background.md) 5.4 and [Codeline](Codeline.md) 6 and 7. |
+| Animation | Scenery on a layout that moves or lights, such as crossing gates. |
+| Control and Indication Chart | The table that assigns each control and each indication of one field unit to its place on the code line. The prototype also calls it a code assignment chart, a step assignment chart or a function assignment table, by the kind of code line. |
+| C/MRI, JMRI, I2C | Three ways to reach hardware, named in [Codeline](Codeline.md) 6 as examples. C/MRI is an interface system for model railroads, JMRI is a program that operates one, and I2C is a wiring bus between chips. |
+| Cluster, attribute, command, event, contract | See [Data Model](DataModel.md) 4.1. |
+| Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
+| Field unit, office, code line | See [Background](Background.md) 5.4. |
+| Frame | One complete message on the code line. |
+| Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
+| Linear structure, territory, position | See [Data Model](DataModel.md) 3.2. |
+| Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.2). |
+| Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
+| Reference layout | The layout that measures the data model ([Data Model](DataModel.md) 5): SPCoast, a model of the Southern Pacific's Coast Line from Gilroy to Watsonville. |
+| Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
+| Simulated world | See [Codeline](Codeline.md) 7. |
+| Studio | The design tool. |
+| View, controller | See [Data Model](DataModel.md) 4.3. |

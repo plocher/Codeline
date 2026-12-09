@@ -56,3 +56,85 @@ From one verified layout model, Studio connects logical trackplan appliances to 
 - **Firmware & Shop Documentation Output**: Generate ready-to-deploy microcontroller firmware/scripts (C++ or future MicroPython targets), C/MRI configurations, 1:1 under-board cardstock mounting templates, workbench cable loom diagrams, and NMRA/AREMA bungalow inspection packets.
 
 See [**Building & Wiring Smart Appliances**](BuildingAppliances.md) for the Reference Core + Driver Port architecture, Direct and Proxy hardware realizations, pin-bundle and Active-Low conventions, and benchwork wiring artifacts.
+
+## 5. Views of the Data Model
+
+A view reads the data model and holds no fact of its own ([Data Model](DataModel.md) 4.3).
+Each view is defined by a rule that the data model can evaluate. Four views are
+defined here:
+
+| View | Shows |
+| :--- | :--- |
+| Overview | The track in one office's territory that its dispatcher or operator controls or monitors, drawn small to orient a person. |
+| Model board | The same track, expanded, with lamps, names and mileposts. |
+| Field unit | The track that one field unit manages through its appliances. |
+| Everything | All of the data model. It is the basis for the layout's documentation. |
+
+The set of views is open. Appliance views, wiring views and maintainer views are added
+in the same way, each by its rule.
+
+## 6. A Design Grows in Stages
+
+*Serves R3 of the [Data Model](DataModel.md).*
+
+![The data model grows from the linear structure](datamodel/layers.svg)
+
+| Stage | What the designer states |
+| :--- | :--- |
+| A | The linear structure, with switches where the designer wants stations, industries and branches. |
+| B | Methods of operation on the linear structure. |
+| C | Detail: signals, switches, sidings, spurs, animation, lighting. |
+| D | The implementation model, and from it the wiring and the firmware. |
+
+Stages A to C together are the Functional Data Model, and the design simulates as it
+stands after each of them. Stage D adds nothing to it.
+
+An existing layout is imported in the reverse order. The importer finds the linear
+structure in its source. Where it cannot, it asks a person.
+
+**A design means what it says.** The data model takes the stated objects and
+relationships as they are and simulates them. Three masts in a row are a stretch of
+automatic block signals, whether or not the designer meant to put a switch among them.
+The simulation then shows a wrong answer, and that is how the designer finds the
+omission.
+
+A thin design is therefore more permissive than a detailed one. A signal with no
+detection behind it clears into an occupied block. The prototype's history is the
+same: the first railroads had no signals and no track circuits, trains collided, and
+each new safeguard was added in answer.
+
+Failing safe ([Data Model](DataModel.md) 4.1) answers a fault in operation. An omission in the design is a
+different thing, and findings answer it. An appliance that stops reporting makes the
+objects that depend on it restrictive. A track circuit that was never drawn makes
+nothing restrictive.
+
+**Validation produces findings. It never stops a simulation.**
+
+- A finding is one of two kinds. A **conflict** is a stated design that breaks a rule
+  of the prototype: a switch on a CTC main line with no signals, or one that is
+  unlocked and that the dispatcher does not work. A **gap** is a thing that a stated
+  object still lacks for one of the goals below: a switch that a dispatcher works,
+  with no lever.
+- A finding comes with a way forward: a correction that the tool offers, or a stand-in
+  that lets the work go on. A stand-in is visible and is listed with its reason.
+- A dependency is required only where an object has no meaning without it: a signal
+  mast is on a track. Any other dependency is optional. Its absence changes what the
+  object does.
+
+**Completeness is measured.** A design that can be simulated is not yet a complete
+one, and the two are kept apart. The data model cannot see a thing that the designer
+never drew, but it can count what a drawn thing still lacks: a switch with no field
+unit, a capability with no Smart Appliance to carry it, a switch that a dispatcher
+works with no lever. These are the gaps. They state what remains, and they are not
+errors.
+
+Completeness is measured against a goal, and there are at least three:
+
+| Goal | The design is complete enough when |
+| :--- | :--- |
+| To simulate | Always. A linear structure alone can be simulated. |
+| To operate from an office | The rules of [Codeline](Codeline.md) 7 are met. |
+| To build | Every appliance has its place in the implementation model. |
+
+The count of gaps differs for each goal, and a designer sees all three. Each count
+says how far the design is from its goal.
