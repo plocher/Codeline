@@ -591,7 +591,7 @@ that is allowed, and the switch does not know who asks:
 | :--- | :--- | :--- |
 | `DISPATCHER` | | The code line's control. |
 | `DUAL` | `false` | The code line's control. |
-| `DUAL` | `true` | The crew's lever: while the delegation stands, or, with no delegation lever, while the signals over the switch are at stop. |
+| `DUAL` | `true` | The crew's lever. The switch is delegated. |
 | `LOCKED` | | The crew's lever, while the lock is released. |
 | `CREW` | | The crew's lever. |
 
@@ -606,27 +606,27 @@ switch is put in hand throw. From then until it is restored:
 - The signals stay at stop until the crew restores the switch, secures it, and reports
   clear to the dispatcher.
 
+The designer states who works a switch, as `switch.authorization`. It is an explicit
+choice among four, and the drawing has a switch symbol for each:
+
+| Authorization | The dispatcher | A crew |
+| :--- | :--- | :--- |
+| `DISPATCHER` | Throws the switch. | Does nothing. |
+| `LOCKED` | Releases the lock, and never throws the switch. | Throws the switch, under a release. |
+| `DUAL` | Throws the switch, and hands it to the crew and takes it back. | Throws the switch only while the dispatcher has handed it over. |
+| `CREW` | Has no part. | Throws the switch. |
+
 On the prototype the request and the permission pass between the crew and the
-dispatcher by telephone or radio, and a field unit hears neither.
+dispatcher by telephone or radio, and a field unit hears neither. The data model puts
+the exchange in band, so that the field unit can lock out a crew's lever that has no
+permission:
 
-A locked switch has the exchange in band. The lock has a request button for the crew
-and a lamp that shows the release. The office has a lock lever. The code line carries
-the request, the release and the state of the lock between them. The field unit lets
-the crew open the lock only under a release.
-
-For a dual-control switch, a layout's owner chooses one of two ways:
-
-- **Levers stand for the call**, as for a locked switch. A request lever on the fascia
-  stands for the crew's call. The office already has a switch lever, because the
-  dispatcher also throws the switch, so it has a second lever, which delegates the
-  switch to the crew. The field unit lets the crew's lever work only while the
-  delegation stands.
-- **The crew's lever stays live.** There are no extra levers, and the call stays out of
-  band. The field unit locks the crew's lever out only while a signal that governs
-  movements over the switch is not at stop.
-
-A design states which by what it holds (4.7). With the request lever and the
-delegation lever it is the first. Without them it is the second.
+- A locked switch has a request button for the crew and a lamp that shows the release.
+  The office has a lock lever. The code line carries the request, the release and the
+  state of the lock.
+- A dual-control switch has two levers in the office: the switch lever, for normal and
+  reverse, and a **delegation lever**, for dispatcher or crew. The office handles both.
+  The field unit lets the crew's lever work only while the switch is delegated.
 
 An appliance is defined by what it promises, whatever is behind it. An appliance that
 promises nothing to a field unit is still an appliance: a hand-thrown switch with no
@@ -653,7 +653,7 @@ For a switch, by `switch.authorization`:
 | Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
 | :--- | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
-| `DUAL` | The same. Where levers stand for the call, a second lever and lamp that delegate the switch to the crew. | The same, with a control and an indication for the delegation where it has a lever. | A crew's lever and lamps. Where levers stand for the call, a request lever. | The same one. Both use it. |
+| `DUAL` | The same, and a delegation lever and its lamp. | The same, and a control and an indication for the delegation. | A crew's lever and lamps. | The same one. Both use it. |
 | `LOCKED` | A lock lever and a lamp. | A control for the release. Indications for the request and for the lock. | The lock, with its request button and its release lamp. With a motor, a crew's lever and lamps. | One. |
 | `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
 | `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |

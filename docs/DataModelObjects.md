@@ -243,8 +243,8 @@ None. The Alder siding has no derail.
 | `reverse()` | Operational | Asks for the points at `REVERSE`. Ignored where `switch.operation` is `MANUAL`. |
 | `lock()` | Operational | Locks the points, as the electric lock does. |
 | `unlock()` | Operational | Releases the points. |
-| `dualControl()` | Operational | Puts a dual-control switch under its motor. Ignored unless `switch.authorization` is `DUAL`. |
-| `handThrow()` | Operational | Puts a dual-control switch in a crew's hands. Ignored unless `switch.authorization` is `DUAL`. |
+| `dualControl()` | Operational | Returns a dual-control switch to the dispatcher. Ignored unless `switch.authorization` is `DUAL`. |
+| `handThrow()` | Operational | Delegates a dual-control switch to a crew. Ignored unless `switch.authorization` is `DUAL`. |
 
 A command names what it asks for. It has no `set` prefix, because every command sets
 something.
@@ -265,7 +265,7 @@ None.
 | `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
 | `switch.occupied` | `bool`, volatile, `RO` | `false` | A train is on the switch. It follows the report of the detection. `true` where the detection cannot be trusted. |
 | `switch.locked` | `bool`, volatile, `RO` | `false` | The points must not move now. Written by `lock()` and `unlock()`. |
-| `switch.hand_throw` | `bool`, volatile, `RO` | `false` | A dual-control switch is in a crew's hands. Written by `dualControl()` and `handThrow()`. |
+| `switch.hand_throw` | `bool`, volatile, `RO` | `false` | A dual-control switch is delegated to a crew. Written by `dualControl()` and `handThrow()`. |
 
 **Authorization and operation are two facts.** A `LOCKED` or a `CREW` switch can have a
 motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
