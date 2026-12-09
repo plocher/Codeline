@@ -29,10 +29,10 @@ one place in command and control ([Background](Background.md) 5.4).
 | Absolute signal | See [Background](Background.md) 5.3. |
 | Aspect | What a signal shows to a train: the colors or positions of its heads. |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
-| Block | One of two things ([Data Model](DataModel.md) 3.3). A **detection block** is one or more track sections that the logic treats as one piece. An **authority block** is the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
+| Block | One of two things ([Data Model](DataModel.md) 3.4). A **detection block** is one or more track sections that the logic treats as one piece. An **authority block** is the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
 | Control point, interlocking, home signal | See [Background](Background.md) 5.3. |
 | Crossover | Two switches and a short track that join two tracks side by side. |
-| Double track, two main tracks | See [Data Model](DataModel.md) 3.2. |
+| Double track, two main tracks | See [Data Model](DataModel.md) 3.3. |
 | Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
 | Gang | Switches that move together on one demand. Each has its own turnout appliance, and the gang is proven at a position only when every member is ([Data Model](DataModel.md) 4.2). |
 | Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |
@@ -69,8 +69,9 @@ one place in command and control ([Background](Background.md) 5.4).
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
 | Frame | One complete message on the code line. |
 | Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
-| Linear structure, territory, position | See [Data Model](DataModel.md) 3.2. |
-| Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.2). |
+| Linear structure, position | See [Data Model](DataModel.md) 3.3. |
+| Territory | See [Data Model](DataModel.md) 3.5. |
+| Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.5). |
 | Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
 | Reference layout | The layout that measures the data model ([Data Model](DataModel.md) 5): SPCoast, a model of the Southern Pacific's Coast Line from Gilroy to Watsonville. |
 | Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |

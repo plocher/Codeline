@@ -1,19 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" font-family="Helvetica, Arial, sans-serif">
-<title>The data model grows from the linear structure</title>
-<desc>A new layout starts with the linear structure, then methods of operation, then appliance detail. Those three are the Functional Data Model and can be simulated as they stand. The implementation model follows from them. An import of an existing layout runs the other way.</desc>
+<title>The data model grows from the main line schematic</title>
+<desc>A new layout starts with the main line schematic, then the track work, then the office and the field. Those three are the Functional Data Model and can be simulated as they stand. The implementation model follows from them. An import of an existing layout runs the other way.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="680" height="420" fill="#FFFFFF"/>
 <rect x="130" y="50" width="420" height="250" rx="8" fill="none" stroke="#5F5E5A" stroke-width="1" stroke-dasharray="4 4"/>
 <text x="150" y="72" font-size="14" font-weight="bold" fill="#2C2C2A">Functional Data Model: simulates as it stands</text>
 <rect x="150" y="86" width="380" height="56" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="340" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">A. Linear structure</text>
-<text x="340" y="129" text-anchor="middle" font-size="12" fill="#0F6E56">Lines, locations, first switches</text>
+<text x="340" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">A. Main line schematic</text>
+<text x="340" y="129" text-anchor="middle" font-size="12" fill="#0F6E56">Lines, locations, main tracks, methods of operation</text>
 <rect x="150" y="154" width="380" height="56" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="340" y="178" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">B. Methods of operation</text>
-<text x="340" y="197" text-anchor="middle" font-size="12" fill="#0F6E56">CTC, DTC and the rest, on stretches of a line</text>
+<text x="340" y="178" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">B. Track work</text>
+<text x="340" y="197" text-anchor="middle" font-size="12" fill="#0F6E56">Segments, switches, signals, detection, blocks</text>
 <rect x="150" y="222" width="380" height="56" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
-<text x="340" y="246" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">C. Detail</text>
-<text x="340" y="265" text-anchor="middle" font-size="12" fill="#534AB7">Signals, sidings, spurs, lighting</text>
+<text x="340" y="246" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">C. Office and field</text>
+<text x="340" y="265" text-anchor="middle" font-size="12" fill="#534AB7">Levers, lamps, code line, field units, safety logic</text>
 <line x1="340" y1="300" x2="340" y2="322" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
 <rect x="150" y="326" width="380" height="56" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>
 <text x="340" y="350" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C2C2A">D. Implementation model</text>

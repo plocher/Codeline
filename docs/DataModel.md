@@ -12,8 +12,11 @@
 - [2. The Objects](#2-the-objects)
 - [3. The Relationships](#3-the-relationships)
   - [3.1 A relationship is part of the data model](#31-a-relationship-is-part-of-the-data-model)
-  - [3.2 The linear structure anchors everything](#32-the-linear-structure-anchors-everything)
-  - [3.3 The track graph](#33-the-track-graph)
+  - [3.2 The graph has four levels](#32-the-graph-has-four-levels)
+  - [3.3 Level 1: the main line schematic](#33-level-1-the-main-line-schematic)
+  - [3.4 Level 2: the track work](#34-level-2-the-track-work)
+  - [3.5 Level 3: the office and the field](#35-level-3-the-office-and-the-field)
+  - [3.6 Level 4: the implementation](#36-level-4-the-implementation)
 - [4. The Form of an Object](#4-the-form-of-an-object)
   - [4.1 An object is an API with a behavioral contract](#41-an-object-is-an-api-with-a-behavioral-contract)
   - [4.2 An object owns its facts and its logic](#42-an-object-owns-its-facts-and-its-logic)
@@ -74,10 +77,10 @@ gives the tests for both.
 | :--- | :--- | :--- |
 | Line | A main line or a branch line: its locations in order, and the group of its main tracks. | Not written. |
 | Location | A named place along a line. | Not written. |
-| Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.3). | Not written. |
+| Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint | A boundary between two track sections, at a place on the track. | Not written. |
-| Track | A named path of segments: a main track, a siding, a yard track or a spur (3.3). | Not written. |
+| Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | Not written. |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
 | Method of operation | The way authority is granted on one stretch of a line, between two locations. | Not written. |
@@ -118,17 +121,20 @@ kinds:
 
 | Kind | What it states | Examples |
 | :--- | :--- | :--- |
-| **Joins** | One end of a track object meets one end of another. The joints are the track graph (3.3). | A segment's end meets the `normal` end of a switch. |
-| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal, a milepost. |
-| **Covers** | An object takes in a connected part of the track graph, and so has a boundary. | A track circuit, an interlocking, a method of operation, a territory. |
+| **Joins** | One end of a track object meets one end of another. The joints are the track graph (3.4). | A segment's end meets the `normal` end of a switch. |
+| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal, an insulated joint. |
+| **Covers** | An object takes in a connected part of the track graph, and so has a boundary. | A track section, a block, a method of operation, a territory. |
 | **Works** | An object acts on another, or reports it. | A lever, a control, a field unit, a switch, its turnout appliance. |
 
-The track graph is the foundation, and the other three kinds refer to it. Section 3.3
-states it, and states a place and a cover over it. "Works" is not yet stated in these
-terms.
+Most of what the data model computes comes from relationships: which signals bound an
+interlocking, which method of operation a track is under. The data model holds each
+relationship once, and both ends see it.
 
-**The graph has four levels.** Each is a diagram that a person reads, and each adds
-detail to the one above it.
+### 3.2 The graph has four levels
+
+*Serves R1, R3.*
+
+Each level is a diagram that a person reads, and each adds detail to the one above it.
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
@@ -143,121 +149,125 @@ that level is made. A line is made of segments, and it does not depend on what a
 segment is made of.
 
 A layout can stop at any level. Levels 1 and 2 alone are a layout, and so is a layout
-with no office.
-
-**Authority is stated at level 1.** A method of operation is on a stretch of a line,
-and it governs the main tracks of that stretch. Everything that is not main track has
-one rule, and needs no statement: no authority is needed, and a train moves prepared
-to stop ([Background](Background.md) 5.2). One case is stated: a siding whose switches
-and signals the dispatcher works is under the method of its stretch.
-
-Most of what the data model computes comes from relationships: which signals bound an
-interlocking, which method of operation a track is under. The data model holds each relationship
-once, and both ends see it.
-
-### 3.2 The linear structure anchors everything
-
-*Serves R1, R3.*
-
-The data model begins with the layout's lines and the locations along them ([Background](Background.md) 5.1). This
-is the **linear structure**. It follows the geographical progression of the main lines
-and branch lines, sidings and industrial spurs. This is how the prototype describes
-itself, and it is the first thing a designer knows.
-
-Every other object is placed in relation to it:
-
-- A method of operation is on a stretch of a line ([Background](Background.md) 5.2).
-- A control point, with its signal masts and its switch, is at a location.
-- A designer designates each main track, and names it: MT where there is one, MT1 and
-  MT2 where there are two.
-- A stretch with more than one main track is one of two things, and the prototype has
-  a term for each. **Double track** is two main tracks, each signaled for traffic in
-  one direction. **Two main tracks**, or more, are main tracks that are each signaled
-  for traffic in both directions.
-- Two tracks side by side can also be one main track and a siding. The difference
-  from the cases above is how the railroad runs traffic on them: a main track for each
-  direction, two main tracks that the dispatcher works with crossovers between them,
-  or one main track beside a track used for storage or to pass a station. Only the
-  designer can say which.
-- Any other track is tied at its switches. A siding is tied at both ends. A spur is
-  tied at one end, and its other end is the end of track.
-- A switch on a main track states its location. Any other switch is found
-  by following ties: it is on a track, and that track is tied back to a main track
-  through its own switches. A switch in a yard ladder is placed where its track leaves
-  the main track, and then by its order along that track.
-- A track other than a main track can state its kind (siding, yard track, spur),
-  which says what it is for. The design tool can propose a kind from the shape of the
-  track, as a proposal. No method of operation depends on it.
-- A line meets other things at a location: a branch, another subdivision, an
-  interchange with another railroad, a crossing of another railroad.
+with no office. A diorama can have one location, and a main track of one segment that
+leaves the layout at both ends, as the anchor of a switching puzzle. A branch can meet
+its parent line at a location, under timetable and train order or under TWC. Nothing
+in levels 1 and 2 requires a signal, a control point, a field unit or an office.
 
 All the trackage of a layout is in the data model, including a track that no
 dispatcher controls.
 
-A position belongs to a line. It is a line and a place along it: at a location, or
-between two locations in their order, with a milepost where one is known. A branch is
-a line with positions of its own, and it meets its parent at a location.
-
-The track that one office covers is its **territory**. The office is a CTC machine or
-a tower. Within a territory the linear structure gives every view one common axis of
-position. An office model board
-shows this: its overview and its detailed track diagram are two views, one above the
-other and aligned along that axis. Each shows only what the dispatcher works through
-that machine.
-
-A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
-train order, or it has a CTC machine and a code line of its own. The same dispatcher
-can be responsible for both. A territory therefore belongs to an office, and a
-dispatcher can have more than one.
-
-Two territories meet at a boundary, which is at a location and is marked by a signal.
-The people on each side are different, and a train is handed from one to the other
-there. The safety logic on each side is in its own field units and does not depend on
-the handoff.
-
-The switch where a spur leaves a CTC main line is on both diagrams, because it
-is powered, locked or dual ([Background](Background.md) 5.3). A switch further along the spur that only a crew
-works is in the data model and on the builder's plan, and is on neither diagram.
-
-### 3.3 The track graph
+### 3.3 Level 1: the main line schematic
 
 *Serves R1, R3.*
 
-**Track objects, ends and joints.** A track object has named ends. A joint is one end
-of one track object meeting one end of another, and an end is in at most one joint.
-The track graph is the track objects and their joints.
+The data model begins with the layout's lines and the locations along them
+([Background](Background.md) 5.1). This is the **linear structure**. It is how the
+prototype describes itself, and it is the first thing a designer knows.
+
+**A line is the designer's statement.** A track is a line because the designer says so,
+and gives it locations of its own in order from an origin. Nothing in its shape makes
+a track a line or a spur. A timetable follows from a line: its stations, from the
+origin in increasing milepost order to the other end.
+
+**The direction of a line** is that of increasing timetable station order.
+
+**Lines meet at a location.** A line meets other things there: a branch, another
+subdivision, an interchange with another railroad, a crossing of another railroad.
+
+**A distance** is a track distance from the timetable origin of a line, in miles and
+tenths. There is one rule for every place:
+
+- A place on a track that is not a line continues the count from the switch where that
+  track leaves the main track.
+- Where a place can be reached along a main track and along another track, the main
+  track's distance prevails. The switch at each end of a siding has its distance along
+  the main track.
+- Each line has an origin of its own. A place where two lines meet has two distances:
+  the switch where the Hollister Branch leaves the Coast Line at Carnadero is at
+  milepost 83.2 of the Coast Line, measured from San Francisco by way of San Jose, and
+  at milepost 0.0 of the Hollister Branch. A division point has two in the same way.
+
+A **position** is a line and a place along it: at a location, or between two locations
+in their order, with a distance where one is known.
+
+**An equation is where the count steps.** Two ways between the same two places can
+differ in length: a siding and the main track beside it, or two main tracks. The
+railroad notes the difference and marks a point of equation. An equation is at a place
+on a line and states two distances: the one that the count arrives with, and the one
+that it leaves with.
+
+Distances are critical items of an engineering track plan. A design can state none,
+some or all of them.
+
+**Main tracks are defined here.** A designer says which tracks are main tracks, and
+names each: MT where there is one, MT1 and MT2 where there are two. The line holds
+them as a group. The designation alone makes the group. Level 2 gives each main track
+its segments and joins it to everything else.
+
+A stretch with more than one main track is one of two things, and the prototype has a
+term for each. **Double track** is two main tracks, each signaled for traffic in one
+direction. **Two main tracks**, or more, are main tracks that are each signaled for
+traffic in both directions.
+
+Two tracks side by side can also be one main track and a siding. The difference is how
+the railroad runs traffic on them: a main track for each direction, two main tracks
+that the dispatcher works with crossovers between them, or one main track beside a
+track used for storage or to pass a station. Only the designer can say which.
+
+**Authority is stated here.** A method of operation is on a stretch of a line, and it
+governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
+from place to place along a line, and the group of main tracks does not depend on it.
+
+Everything that is not main track has one rule, and needs no statement: no authority
+is needed, and a train moves prepared to stop. One case is stated: a siding whose
+switches and signals the dispatcher works is under the method of its stretch.
+
+An industry can have arrangements of its own, such as a locked gate that its owner
+opens. They are not in the data model.
+
+### 3.4 Level 2: the track work
+
+*Serves R1, R3.*
+
+#### The track graph
+
+A track object has named ends. A joint is one end of one track object meeting one end
+of another, and an end is in at most one joint. The track graph is the track objects
+and their joints.
 
 | Track object | Ends | Paths |
 | :--- | :--- | :--- |
 | Segment | `a`, `b` | One, from `a` to `b`. |
-| Switch | `common`, `normal`, `reverse`: the rail joints at its three ends | Two. The points say which is open. |
+| Switch | `common`, `normal`, `reverse` | Two. The points say which is open. |
 | Derail | `common`, `normal` | One, open at `NORMAL`. |
 | Crossing | Four | Two, which do not connect. |
 | End of track | One | None. |
 
-**A switch is the whole assembly, out to its rail joints.** It holds the points, the
-closure rails, the frog and the guard rails, and the track that connects them to the
-rail joints at its three ends. It includes the fouling point at each end: a car that
-stands clear of the switch fouls neither path. Each end of a switch is a rail joint,
-and a joint of the track graph is that rail joint. It can be insulated or not.
-
-A segment runs from the rail joint at the end of one switch to the rail joint at the
-end of the next.
-
 A track object states its own paths. Following the track through a switch needs only
 the switch.
 
-A **segment** is a continuous, unbranched stretch of track between two other track
-objects: from one switch to the next, to a crossing, or to the end of track. Nothing
-but the shape of the track ends a segment.
+**A joint is a rail joint.** It can be insulated or not.
 
-A crossover is not an object. It is two switches joined `reverse` to `reverse`, and a
-gang where one lever works both.
+**A switch is the whole assembly, out to its rail joints.** It holds the points, the
+closure rails, the frog and the guard rails, and the track that connects them to the
+rail joints at its three ends. It includes the fouling point at each end: a car that
+stands clear of the switch fouls neither path.
 
-An end of track is one of two things: the track stops, or it leaves the layout. A
+**A segment** is a continuous, unbranched stretch of track between two other track
+objects: from the rail joint at the end of one switch to the rail joint at the end of
+the next, to a crossing, or to the end of track. Nothing but the shape of the track
+ends a segment. "Segment" is a term of this project.
+
+**A crossover is not an object.** It is two switches joined `reverse` to `reverse`, and
+a gang where one lever works both.
+
+**An end of track** is one of two things: the track stops, or it leaves the layout. A
 track that leaves the layout continues on the prototype, to staging or to nothing.
 
-**A path** is a run of track objects, joined end to end, with the way taken through
+#### Paths and tracks
+
+A **path** is a run of track objects, joined end to end, with the way taken through
 each. The data model has three uses of a path:
 
 | Path | Who states it | Bounded by |
@@ -268,15 +278,40 @@ each. The data model has three uses of a path:
 
 **A track is a named path.** A segment states the track that it belongs to. The
 segments of one track, with the switches between them, form one run without a branch.
-A name whose segments do not is a finding.
+A name whose segments do not is a finding. A main track of level 1 gets its segments
+in this way.
 
-**A line's main tracks are a group.** A designer says which tracks are main tracks,
-and the line holds them as a group: one main track, or several with the crossovers
-between them. The designation alone makes the group. A line's method of operation
-changes from place to place, and the group does not depend on it.
+A track other than a main track is tied at its switches. A siding is tied at both
+ends. A spur is tied at one end, and its other end is the end of track. Such a track
+can state its kind (siding, yard track, spur), which says what it is for. The design
+tool can propose a kind from the shape of the track, as a proposal. No method of
+operation depends on it.
 
-**The track is divided in three domains.** Each division is over the same track
-graph and has boundaries of its own.
+**The direction of a track that is not on a line** is away from the place where it
+leaves the line. A spur, an industry track and a yard ladder have this direction. A
+crew that works such a track enters it from the main track, and each switch along it
+then faces that movement or trails it.
+
+#### A place
+
+A signal, an insulated joint and a block limit sign are placed on the track graph: each
+**is at** a place. A place is one of two things:
+
+- A segment and an order along it, among the other things placed on that segment.
+- A joint of the track graph.
+
+A place can state a distance (3.3). A switch has one distance for the whole assembly:
+the few feet between its points, its frog and its rail joints do not show in tenths of
+a mile. The distance of a segment is that of its end with the least distance. The
+**length** of a segment is a separate fact: how long it is, from one end to the other.
+
+The distances stated along one segment agree with the order of their places, or it is
+a finding. An equation is the one place where the count may step.
+
+#### Three divisions of the track
+
+The track is divided in three domains. Each division is over the same track graph and
+has boundaries of its own.
 
 | Domain | Divides the track into | Boundaries | Says |
 | :--- | :--- | :--- | :--- |
@@ -284,11 +319,22 @@ graph and has boundaries of its own.
 | Detection | Track sections (track circuits), grouped into detection blocks | Insulated joints | Which piece of track is occupied. |
 | Authority | Authority blocks | By method of operation, below | Which track a train has been given. |
 
+A track section, a detection block and an authority block **cover** what lies between
+their boundaries.
+
 **Detection has two levels.** A track section is the piece that one track relay
 detects. It is short, because the technology limits its length. A **detection block**
 is one or more track sections that the logic treats as one piece: three one-mile track
 sections can be one three-mile detection block. A dispatcher's diagram can light each
 track section by itself.
+
+An insulated joint is a rail joint that is insulated. It is at a joint of the track
+graph or along a segment, and never within a switch. A track section therefore holds
+whole switches, and whole segments or parts of them.
+
+An **OS section** is the track section that holds a switch. Where the rail joints at
+the three ends of the switch are insulated, the OS section is the switch and nothing
+more.
 
 **Authority is a layer above the track.** An **authority block** is the unit of a grant
 of authority, and its limits depend on the method of operation:
@@ -302,77 +348,17 @@ of authority, and its limits depend on the method of operation:
 
 "Block" alone is one of these two: a detection block or an authority block.
 
-An insulated joint, a signal and a block limit sign are placed on the track graph: each
-**is at** a place. A place is a segment and an order along it, among the other things
-placed on that segment, with an optional distance. A place can also be an end of a
-switch or of a crossing.
+#### Speed
 
-The **distance** of a place is its track distance from the timetable origin: the
-distance along the track that leads to it. There is one rule for every place. A place
-on a spur continues the count from the spur's switch on the main track. Where a place can
-be reached along a main track and along another track, the main track's distance
-prevails: the switch at each end of a siding has its distance along the main track.
-Each line has a
-timetable origin of its own, so a distance is a distance on a line. A place where two
-lines meet has two: the switch where the Hollister Branch leaves the Coast Line at
-Carnadero is at milepost 83.2 of the Coast Line, measured from San Francisco by way of
-San Jose, and at milepost 0.0 of the Hollister Branch. A division point has two in the
-same way.
-A distance is
-in miles and tenths. A switch has one distance for the whole assembly: the few feet
-between its points, its frog and its rail joints do not show at that precision.
-The distance
-of a segment is that of its end with the least distance. The **length** of a segment is a separate fact: how long it is, from one end to
-the other.
-
-Two ways between the same two places can differ in length: a siding and the main track
-beside it, or two main tracks. The railroad notes the difference and marks a point of
-**equation**. An equation is at a place on a line and states two distances: the one
-that the count arrives with, and the one that it leaves with.
-
-Distances are critical items of an engineering track plan. A design can state none,
-some or all of them. The distances stated along one segment agree with the order of
-their places, or it is a finding. An equation is the one place where the count may
-step.
-
-**A line is the designer's statement.** A track is a line because the designer says so,
-and gives it locations of its own in order from an origin. Nothing in its shape makes
-a track a line or a spur. A timetable follows from a line: its stations, from the
-origin in increasing milepost order to the other end.
-
-A track section, a detection block and an authority block **cover** what lies between
-their boundaries. A segment ends at a rail joint at the end of a switch. A track section ends at an
-insulated joint. An insulated joint is a rail joint that is insulated, and it is at
-one of two kinds of place: at a joint of the track graph, or along a segment. It is
-never within a switch. A track section therefore holds whole switches, and whole
-segments or parts of them.
-
-An OS section is the track section that holds a switch. Where the rail joints at the
-three ends of the switch are insulated, the OS section is the switch and nothing more.
-
-**A small layout is complete.** A diorama can have one location, and a main track of
-one segment that leaves the layout at both ends, as the anchor of a switching puzzle.
-A branch can meet its parent line at a location, under timetable and train order or
-under TWC. Nothing in the track graph requires a signal, a control point, a field unit
-or an office.
-
-**The direction of a line** is that of increasing timetable station order. A segment
-has a place on a line (3.2), so the two ends of a track object can be told apart along
-the line.
-
-**The direction of a track that is not on a line** is away from the place where it
-leaves the line. A spur, an industry track and a yard ladder have this direction. A
-crew that works such a track enters it from the main track, and each switch along it
-then faces that movement or trails it.
-
-**Track has a speed limit of its own.** It is a fact of the track: the curve of the
+Track has a speed limit of its own. It is a fact of the track: the curve of the
 diverging path of a switch, the weight of the rail, the roadbed and its maintenance. A
 switch has one for each of its two paths. A segment has one. A change of speed, of rail
 or of curve within a segment is a fact of a fourth domain, the civil one of the
 prototype's track charts, and it is not built.
 
-**The orientation of a switch on a drawing** is two facts, in the terms of the
-prototype's engineering plans:
+#### The orientation of a switch on a drawing
+
+It is two facts, in the terms of the prototype's engineering plans:
 
 | Fact | Values | Defined | Source |
 | :--- | :--- | :--- | :--- |
@@ -385,6 +371,42 @@ is not an attribute.
 
 A diagram draws a diverging track above or below the through track from the hand, the
 point and which end of the line the diagram puts on the left.
+
+### 3.5 Level 3: the office and the field
+
+*Serves R1, R4.*
+
+The relationships of this level are of the kind "works": a lever works a control, a
+control reaches a field unit, a field unit works a switch. They are not yet stated in
+concrete terms. [Codeline](Codeline.md) 7 describes them for the switch.
+
+The track that one office covers is its **territory**. The office is a CTC machine or
+a tower. Within a territory the linear structure gives every view one common axis of
+position. An office model board shows this: its overview and its detailed track
+diagram are two views, one above the other and aligned along that axis. The overview
+is level 1 and the track diagram is level 2. Each shows only what the dispatcher works
+through that machine.
+
+A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
+train order, or it has a CTC machine and a code line of its own. The same dispatcher
+can be responsible for both. A territory therefore belongs to an office, and a
+dispatcher can have more than one.
+
+Two territories meet at a boundary, which is at a location and is marked by a signal.
+The people on each side are different, and a train is handed from one to the other
+there. The safety logic on each side is in its own field units and does not depend on
+the handoff.
+
+The switch where a spur leaves a CTC main line is on both diagrams, because it is
+powered, locked or dual ([Background](Background.md) 5.3). A switch further along the
+spur that only a crew works is in the data model and on the builder's plan, and is on
+neither diagram.
+
+### 3.6 Level 4: the implementation
+
+The implementation model is below the Smart Appliance contract
+([Codeline](Codeline.md) 6). An appliance states the object of the data model that it
+carries.
 
 ## 4. The Form of an Object
 
@@ -415,8 +437,8 @@ object, its turnout appliance, which has a cluster of its own. A hand-thrown swi
 that no field unit reads has no turnout appliance. Nothing can command it, and it
 reports nothing. It is a switch like any other.
 
-An object's entry states what the object is and what it does. The linear structure
-(3.2) states what it is connected to, and [Codeline](Codeline.md) 7 states how an office and a code
+An object's entry states what the object is and what it does. The relationships
+(section 3) state what it is connected to, and [Codeline](Codeline.md) 7 states how an office and a code
 line use it.
 
 The [Cluster Reference](clusters/README.Clusters.md) fixes how a cluster is described,

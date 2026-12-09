@@ -167,7 +167,7 @@ A method of operation is stated by intent. It is never read from the shape of th
 track. A track that nobody has described grants no authority.
 
 A spur serves an industry and is mostly a dead end. A track that joins a second main
-line is an interchange between divisions or between railroads ([Data Model](DataModel.md) 3.2).
+line is an interchange between divisions or between railroads ([Data Model](DataModel.md) 3.3).
 
 ![Methods of operation along a line](datamodel/methods.svg)
 

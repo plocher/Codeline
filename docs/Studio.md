@@ -77,20 +77,23 @@ in the same way, each by its rule.
 
 *Serves R3 of the [Data Model](DataModel.md).*
 
-![The data model grows from the linear structure](datamodel/layers.svg)
+![The data model grows from the main line schematic](datamodel/layers.svg)
 
 | Stage | What the designer states |
 | :--- | :--- |
-| A | The linear structure, with switches where the designer wants stations, industries and branches. |
-| B | Methods of operation on the linear structure. |
-| C | Detail: signals, switches, sidings, spurs, animation, lighting. |
+| A | The main line schematic: lines, locations, main tracks, and the method of operation on each stretch. |
+| B | The track work: segments, switches, sidings and spurs, signals, insulated joints, blocks. |
+| C | The office and the field: levers and lamps, the code line, field units. |
 | D | The implementation model, and from it the wiring and the firmware. |
+
+The stages are the four levels of the data model ([Data Model](DataModel.md) 3.2), and
+a design can stop after any of them.
 
 Stages A to C together are the Functional Data Model, and the design simulates as it
 stands after each of them. Stage D adds nothing to it.
 
-An existing layout is imported in the reverse order. The importer finds the linear
-structure in its source. Where it cannot, it asks a person.
+An existing layout is imported in the reverse order. The importer finds the main line
+schematic in its source. Where it cannot, it asks a person.
 
 **A design means what it says.** The data model takes the stated objects and
 relationships as they are and simulates them. Three masts in a row are a stretch of
