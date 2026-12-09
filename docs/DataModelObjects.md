@@ -5,6 +5,28 @@
 
 # The Functional Data Model: Objects
 
+<details>
+<summary>Contents</summary>
+
+- [1. The form of an entry](#1-the-form-of-an-entry)
+- [2. `Object:SWITCH`](#2-objectswitch)
+  - [ROLE](#role)
+  - [COMPOSED CLUSTERS](#composed-clusters)
+  - [BEHAVIOR](#behavior)
+  - [EXAMPLE: Switch 1 at Alder North](#example-switch-1-at-alder-north)
+- [3. `Object:DERAIL`](#3-objectderail)
+  - [ROLE](#role)
+  - [COMPOSED CLUSTERS](#composed-clusters)
+  - [BEHAVIOR](#behavior)
+  - [EXAMPLE](#example)
+- [`Cluster:SWITCH`](#clusterswitch)
+  - [TYPES](#types)
+  - [COMMANDS](#commands)
+  - [EVENTS](#events)
+  - [ATTRIBUTES](#attributes)
+
+</details>
+
 This document is the catalog of the objects in the Functional Data Model. It is
 written against [the design](DataModel.md), which defines the terms used here and
 gives the principles and tests that each entry follows. Section numbers such as 4.8

@@ -5,6 +5,37 @@
 
 # The Functional Data Model: Design
 
+<details>
+<summary>Contents</summary>
+
+- [1. Purpose and Scope](#1-purpose-and-scope)
+  - [1.1 What we are building](#11-what-we-are-building)
+  - [1.2 The design in brief](#12-the-design-in-brief)
+  - [1.3 What this document is for](#13-what-this-document-is-for)
+  - [1.4 Who relies on the design](#14-who-relies-on-the-design)
+- [2. The Prototype in Brief](#2-the-prototype-in-brief)
+  - [2.1 Trackage, lines and locations](#21-trackage-lines-and-locations)
+  - [2.2 Authority and methods of operation](#22-authority-and-methods-of-operation)
+  - [2.3 Control points and interlockings](#23-control-points-and-interlockings)
+  - [2.4 Command and control](#24-command-and-control)
+- [3. Requirements](#3-requirements)
+- [4. Architecture](#4-architecture)
+  - [4.1 An object is an API with a behavioral contract](#41-an-object-is-an-api-with-a-behavioral-contract)
+  - [4.2 An object owns its facts and its logic](#42-an-object-owns-its-facts-and-its-logic)
+  - [4.3 A relationship is part of the data model](#43-a-relationship-is-part-of-the-data-model)
+  - [4.4 The linear structure anchors everything](#44-the-linear-structure-anchors-everything)
+  - [4.5 One graph, many users](#45-one-graph-many-users)
+  - [4.6 Function above the contract, implementation below](#46-function-above-the-contract-implementation-below)
+  - [4.7 A design grows in stages](#47-a-design-grows-in-stages)
+  - [4.8 One object, seen from the office, the code line and the field unit](#48-one-object-seen-from-the-office-the-code-line-and-the-field-unit)
+- [5. Tests](#5-tests)
+- [6. Glossary](#6-glossary)
+  - [6.1 Words for a request and for its answer](#61-words-for-a-request-and-for-its-answer)
+  - [6.2 Terms of the prototype](#62-terms-of-the-prototype)
+  - [6.3 Terms of this project](#63-terms-of-this-project)
+
+</details>
+
 ## 1. Purpose and Scope
 
 ### 1.1 What we are building
