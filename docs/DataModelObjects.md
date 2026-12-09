@@ -299,6 +299,7 @@ follow its lever. A logic reads the throws and sets the lamps.
 
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, four
   instances: `in.normal`, `in.reverse`, `out.normal`, `out.reverse`)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
 
 The instances are named and used as section 1 states.
 
@@ -313,6 +314,11 @@ other, so the panel switch states it:
 | At reverse | off | on |
 | No position, a fault: the lever has stopped between the two | off | off |
 | No position, a fault: the device or a wire | on | on |
+
+The panel switch raises a fault for the maintainer while its inputs state no position.
+The fault is a `FaultEvent` of
+[`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance). Its type is
+not named yet.
 
 The two lamps are independent. What they show is the concern of the logic that sets
 them.
@@ -340,6 +346,12 @@ Feature: A panel switch
     When the lever is held between normal and reverse
     Then in.normal.onoff.on is false
     And in.reverse.onoff.on is false
+
+  Scenario: A lever that states no position is a fault for the maintainer
+    When the lever is held between normal and reverse
+    Then a fault is raised
+    When the lever is moved to normal
+    Then the fault is cleared
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to reverse
@@ -385,8 +397,7 @@ lamp. `*N*` is a blinking lamp.
 | `(1NWK) 1RWK` | `(N) R` | `(N) R` |
 | `(1NWK) 1RWK` | `N (R)` | `(N) *R*` |
 | `(1NWK) (1RWK)` | `N (R)` or `(N) R` | `(N) (R)` |
-| Any | `(N) (R)` | A fault of the lever. |
-| Any | `N R` | A fault of the lever. |
+| Any | `(N) (R)` or `N R` | As the indication says, steady. The panel switch raises a fault. |
 
 The lamp of the end that is indicated is lit. It blinks while the lever stands at the
 other end: the lever asks for one end and the points are at the other. Both lamps are
@@ -395,7 +406,8 @@ dark while no end is indicated.
 A lever with neither input on, or with both on, states no position. It is a fault
 of the office machine, and no intent can be read from it. The lever of a CTC machine
 snaps over and is held by a detent, so that it does not stop between its positions.
-What the lamps show for a faulty lever is not stated.
+The panel switch raises a fault for the maintainer (BEHAVIOR). The lamps go on
+showing where the points are, because a display of the fault on them would hide that.
 
 The dispatcher moves the switch from normal to reverse:
 
