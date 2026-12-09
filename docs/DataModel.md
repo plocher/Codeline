@@ -408,7 +408,14 @@ indication from what an object reports.
 
 **A field unit and an interlocking are different things.** A field unit holds the
 safety logic and the local logic for one or more interlockings. An interlocking is
-never split between field units. The local logic is not stated yet.
+never split between field units.
+
+**The local logic** is the logic for what is worked at the place and not from an
+office: a lever and lamps on the fascia that work a switch, a control panel for a
+garage door that moves, streetlights, an animated stoplight. That logic needs a place
+to run, and the field unit is that place. Part of it is defined: the logic of a Smart
+Appliance. The rest is not defined yet. A demand that the local logic makes of a
+switch passes the safety logic as every other demand does.
 
 The interlocking is what most of the safety logic is about: its routes, its home
 signals and its limits. A field unit also works what lies outside those limits. A switch beyond
