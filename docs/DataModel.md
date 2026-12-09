@@ -75,6 +75,7 @@ gives the tests for both.
 | Line | A main line or a branch line: its locations in order, and the group of its main tracks. | Not written. |
 | Location | A named place along a line. | Not written. |
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.3). | Not written. |
+| Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint | A boundary between two track sections, at a place on the track. | Not written. |
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.3). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | Not written. |
@@ -300,9 +301,20 @@ The distance
 of a segment is that of its end with the least distance. The **length** of a segment is a separate fact: how long it is, from one end to
 the other.
 
+Two ways between the same two places can differ in length: a siding and the main track
+beside it, or two main tracks. The railroad notes the difference and marks a point of
+**equation**. An equation is at a place on a line and states two distances: the one
+that the count arrives with, and the one that it leaves with.
+
 Distances are critical items of an engineering track plan. A design can state none,
 some or all of them. The distances stated along one segment agree with the order of
-their places, or it is a finding.
+their places, or it is a finding. An equation is the one place where the count may
+step.
+
+**A line is the designer's statement.** A track is a line because the designer says so,
+and gives it locations of its own in order from an origin. Nothing in its shape makes
+a track a line or a spur. A timetable follows from a line: its stations, from the
+origin in increasing milepost order to the other end.
 
 A track section, a detection block and an authority block **cover** what lies between
 their boundaries. A segment ends at a rail joint at the end of a switch. A track section ends at an
