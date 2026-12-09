@@ -74,7 +74,8 @@ gives the tests for both.
 | :--- | :--- | :--- |
 | Line | A main line or a branch line: its locations in order, and the group of its main tracks. | Not written. |
 | Location | A named place along a line. | Not written. |
-| Segment | One piece of plain track, with two ends (3.3). | Not written. |
+| Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.3). | Not written. |
+| Insulated joint | A boundary between two track sections, at a place on the track. | Not written. |
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.3). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | Not written. |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
@@ -121,7 +122,8 @@ kinds:
 | **Works** | An object acts on another, or reports it. | A lever, a control, a field unit, a switch, its turnout appliance. |
 
 The track graph is the foundation, and the other three kinds refer to it. Section 3.3
-states it. The other three kinds are not yet stated in these terms.
+states it, and states a place and a cover over it. "Works" is not yet stated in these
+terms.
 
 Most of what the data model computes comes from relationships: which signals bound an
 interlocking, which method of operation a track is under. The data model holds each relationship
@@ -210,20 +212,9 @@ The track graph is the track objects and their joints.
 A track object states its own paths. Following the track through a switch needs only
 the switch.
 
-A **segment** is one piece of plain track. It ends wherever anything ends: at a switch,
-at a crossing, at an insulated joint, at the end of track. "Segment" is a term of this
-project. The prototype's terms for a piece of track name what covers it: a track
-section, a block.
-
-**What covers the track graph covers whole track objects.** A segment ends at every
-insulated joint, so a track section is a set of joined track objects, and so is a
-block. Nothing covers part of a segment.
-
-| Covers | Its limits | Holds |
-| :--- | :--- | :--- |
-| Track section (track circuit) | Insulated joints | One or more joined track objects. |
-| OS section | Insulated joints | A switch, and the track around it to its fouling limits. |
-| Block | Control points, or block signals | One or more track sections. |
+A **segment** is a continuous, unbranched stretch of track between two other track
+objects: from one switch to the next, to a crossing, or to the end of track. Nothing
+but the shape of the track ends a segment.
 
 A crossover is not an object. It is two switches joined `reverse` to `reverse`, and a
 gang where one lever works both.
@@ -249,6 +240,24 @@ and the line holds them as a group: one main track, or several with the crossove
 between them. The designation alone makes the group. A line's method of operation
 changes from place to place, and the group does not depend on it.
 
+**The track is divided three times, in three domains.** Each division is over the same
+track graph, each has boundaries of its own, and none defines another.
+
+| Domain | Divides the track into | Boundaries | Says |
+| :--- | :--- | :--- | :--- |
+| Shape | Segments | Switches, crossings, ends of track | What is joined to what. |
+| Detection | Track sections (track circuits) | Insulated joints | Which piece of track is occupied. A dispatcher's diagram lights each one by itself. |
+| Operation | Blocks | Block signals, block limit signs | Which length of track one train may hold. A block can take in several track sections. |
+
+An insulated joint, a signal and a block limit sign are placed on the track graph: each
+**is at** a place. A place is a segment and an order along it, among the other things
+placed on that segment. A place can also be an end of a switch or of a crossing.
+
+A track section and a block **cover** what lies between their boundaries. A boundary
+can be within a segment, so a track section can hold part of a segment, a whole
+switch, or both. An OS section holds a switch and the track around it to the insulated
+joints.
+
 **A small layout is complete.** A diorama can have one location, and a main track of
 one segment that leaves the layout at both ends, as the anchor of a switching puzzle.
 A branch can meet its parent line at a location, under timetable and train order or
@@ -264,9 +273,11 @@ leaves the line. A spur, an industry track and a yard ladder have this direction
 crew that works such a track enters it from the main track, and each switch along it
 then faces that movement or trails it.
 
-**A path through a track object has a speed limit.** It is a fact of the track itself:
-the curve of the diverging path of a switch, the weight of the rail, the roadbed and
-its maintenance. A segment has one, and a switch has one for each of its two paths.
+**Track has a speed limit of its own.** It is a fact of the track: the curve of the
+diverging path of a switch, the weight of the rail, the roadbed and its maintenance. A
+switch has one for each of its two paths. A segment has one. A change of speed, of rail
+or of curve within a segment is a fact of a fourth domain, the civil one of the
+prototype's track charts, and it is not built.
 
 **The orientation of a switch on a drawing** is two facts, in the terms of the
 prototype's engineering plans:
