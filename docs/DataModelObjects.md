@@ -315,10 +315,12 @@ other, so the panel switch states it:
 | No position, a fault: the lever has stopped between the two | off | off |
 | No position, a fault: the device or a wire | on | on |
 
-The panel switch raises a fault for the maintainer while its inputs state no position.
-The fault is a `FaultEvent` of
-[`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance). Its type is
-not named yet.
+The panel switch raises a fault for the maintainer when its inputs have stated no
+position for longer than a lever takes to snap over. A lever that passes between its
+positions raises nothing. The fault is a `FaultEvent` of
+[`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance), and it stands
+until the maintainer clears it, as that cluster states. Its type and the time are not
+named yet.
 
 The two lamps are independent. What they show is the concern of the logic that sets
 them.
@@ -347,11 +349,14 @@ Feature: A panel switch
     Then in.normal.onoff.on is false
     And in.reverse.onoff.on is false
 
+  Scenario: A lever that passes between its positions raises nothing
+    When the lever is moved to reverse
+    Then no fault is raised
+
   Scenario: A lever that states no position is a fault for the maintainer
     When the lever is held between normal and reverse
+    And the time of a snap-over has passed
     Then a fault is raised
-    When the lever is moved to normal
-    Then the fault is cleared
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to reverse
