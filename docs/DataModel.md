@@ -595,13 +595,19 @@ that is allowed, and the switch does not know who asks:
 | `LOCKED` | `false` | The crew's lever. |
 | `CREW` | | The crew's lever. |
 
-The arbiter also refuses a demand that is unsafe, by logic and with no lock:
+The arbiter also refuses a demand that is unsafe, by logic and with no lock. The
+logic is that of the AREMA relay circuits, which [Codeline](Codeline.md) states in
+full. Where this document and those circuits differ, the circuits are right.
 
 | Locking | The points are not to change while |
 | :--- | :--- |
 | Detector locking | The OS section is occupied. |
-| Route locking | A signal over the switch is not at stop. |
-| Time locking | A time runs after the dispatcher has put such a signal back to stop. |
+| Route locking | A route over the switch is lined, until its signal is proven at stop. |
+| Approach locking | That signal has gone back to stop and a train is on its approach, or the approach is not known to be clear. A time then runs before the points are free. |
+| Time locking | That time runs. Where there is no approach circuit, it runs every time. |
+
+The dispatcher's unlock of a switch is refused by the same logic: while a route over
+the switch is lined, or a signal over it is not proven at stop.
 
 A switch lock is a different thing. It is a mechanical lock that keeps a crew from
 using the hand lever, and the dispatcher's unlock releases it.
