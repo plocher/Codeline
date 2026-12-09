@@ -251,7 +251,14 @@ track graph, each has boundaries of its own, and none defines another.
 
 An insulated joint, a signal and a block limit sign are placed on the track graph: each
 **is at** a place. A place is a segment and an order along it, among the other things
-placed on that segment. A place can also be an end of a switch or of a crossing.
+placed on that segment, with an optional distance. A place can also be an end of a
+switch or of a crossing.
+
+The distance of a place is measured along the segment from one of its ends: the end
+that is nearer the origin of the line, which is the end from which the direction of
+the line or of the track runs. Distances are critical items of an engineering track
+plan. A design can state none, some or all of them. Where two places on one segment
+both state a distance, the distances agree with the order, or it is a finding.
 
 A track section and a block **cover** what lies between their boundaries. A boundary
 can be within a segment, so a track section can hold part of a segment, a whole
