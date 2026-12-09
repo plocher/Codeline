@@ -591,8 +591,8 @@ that is allowed, and the switch does not know who asks:
 | :--- | :--- | :--- |
 | `DISPATCHER` | | The code line's control. |
 | `DUAL` | `false` | The code line's control. |
-| `DUAL` | `true` | The crew's lever. The switch is delegated. |
-| `LOCKED` | | The crew's lever, while the lock is released. |
+| `DUAL` | `true` | The crew's lever. The dispatcher states unlocked. |
+| `LOCKED` | | The crew's lever, while the dispatcher states unlocked. |
 | `CREW` | | The crew's lever. |
 
 A switch is released to a crew when its lock is released, or when a dual-control
@@ -607,26 +607,28 @@ switch is put in hand throw. From then until it is restored:
   clear to the dispatcher.
 
 The designer states who works a switch, as `switch.authorization`. It is an explicit
-choice among four, and the drawing has a switch symbol for each:
+choice among four, and the drawing has a switch symbol for each. Each choice fixes
+what the dispatcher states and what a crew states:
 
-| Authorization | The dispatcher | A crew |
+| Authorization | The dispatcher states | A crew states |
 | :--- | :--- | :--- |
-| `DISPATCHER` | Throws the switch. | Does nothing. |
-| `LOCKED` | Releases the lock, and never throws the switch. | Throws the switch, under a release. |
-| `DUAL` | Throws the switch, and hands it to the crew and takes it back. | Throws the switch only while the dispatcher has handed it over. |
-| `CREW` | Has no part. | Throws the switch. |
+| `DISPATCHER` | Normal or reverse. | Nothing. |
+| `LOCKED` | Normal or unlocked. | Normal or reverse. *Optional:* an unlock request. |
+| `DUAL` | Normal, reverse or unlocked. | Normal or reverse. *Optional:* an unlock request. |
+| `CREW` | Nothing. | Normal or reverse. |
 
-On the prototype the request and the permission pass between the crew and the
-dispatcher by telephone or radio, and a field unit hears neither. The data model puts
-the exchange in band, so that the field unit can lock out a crew's lever that has no
-permission:
+The field unit lets a crew's lever work on a locked or a dual-control switch only
+while the dispatcher states unlocked.
 
-- A locked switch has a request button for the crew and a lamp that shows the release.
-  The office has a lock lever. The code line carries the request, the release and the
-  state of the lock.
-- A dual-control switch has two levers in the office: the switch lever, for normal and
-  reverse, and a **delegation lever**, for dispatcher or crew. The office handles both.
-  The field unit lets the crew's lever work only while the switch is delegated.
+A dual-control switch differs from the others in that the dispatcher states one of
+three things. The office gives the third with a second lever beside the switch lever,
+and the code line carries a control and an indication for it.
+
+The crew asks for the unlock, and the dispatcher answers. Operators who use a radio or
+a telephone, or who call across the room, need no lever or lamp for that. An owner who
+wants the request in band adds a request lever and an "authorized" lamp on the fascia.
+They are the same for a locked and for a dual-control switch, and the code line then
+carries the request as an indication.
 
 An appliance is defined by what it promises, whatever is behind it. An appliance that
 promises nothing to a field unit is still an appliance: a hand-thrown switch with no
@@ -653,8 +655,8 @@ For a switch, by `switch.authorization`:
 | Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
 | :--- | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
-| `DUAL` | The same, and a delegation lever and its lamp. | The same, and a control and an indication for the delegation. | A crew's lever and lamps. | The same one. Both use it. |
-| `LOCKED` | A lock lever and a lamp. | A control for the release. Indications for the request and for the lock. | The lock, with its request button and its release lamp. With a motor, a crew's lever and lamps. | One. |
+| `DUAL` | The same, and a second lever and lamp for unlocked. | The same, and a control and an indication for unlocked. | A crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | The same one. Both use it. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for unlocked. | The lock. With a motor, a crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | One. |
 | `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
 | `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
 
