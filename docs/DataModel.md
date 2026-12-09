@@ -84,7 +84,8 @@ gives the tests for both.
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
 | Gang | Switches that move together on one demand. | Not written. |
 | Signal | A signal mast and its heads, absolute or permissive. | Not written. |
-| Track circuit | The detection of a train on one length of track. The one over a switch is its OS section. | Not written. |
+| Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | Not written. |
+| Block | A length of track of defined limits, whose use block signals or a dispatcher's authority govern. It runs from one control point to the next, and can hold several track circuits. | Not written. |
 | Route | The signal-protected track from one governing signal to the next. | Not written. |
 | Control point | One point where absolute signals control traffic. | Not written. |
 | Interlocking | One or more related control points. | Not written. |
@@ -210,7 +211,19 @@ A track object states its own paths. Following the track through a switch needs 
 the switch.
 
 A **segment** is one piece of plain track. It ends wherever anything ends: at a switch,
-at a crossing, at an insulated joint, at the end of track.
+at a crossing, at an insulated joint, at the end of track. "Segment" is a term of this
+project. The prototype's terms for a piece of track name what covers it: a track
+section, a block.
+
+**What covers the track graph covers whole track objects.** A segment ends at every
+insulated joint, so a track section is a set of joined track objects, and so is a
+block. Nothing covers part of a segment.
+
+| Covers | Its limits | Holds |
+| :--- | :--- | :--- |
+| Track section (track circuit) | Insulated joints | One or more joined track objects. |
+| OS section | Insulated joints | A switch, and the track around it to its fouling limits. |
+| Block | Control points, or block signals | One or more track sections. |
 
 A crossover is not an object. It is two switches joined `reverse` to `reverse`, and a
 gang where one lever works both.
@@ -246,13 +259,22 @@ or an office.
 has a place on a line (3.2), so the two ends of a track object can be told apart along
 the line.
 
+**The direction of a track that is not on a line** is away from the place where it
+leaves the line. A spur, an industry track and a yard ladder have this direction. A
+crew that works such a track enters it from the main track, and each switch along it
+then faces that movement or trails it.
+
+**A path through a track object has a speed limit.** It is a fact of the track itself:
+the curve of the diverging path of a switch, the weight of the rail, the roadbed and
+its maintenance. A segment has one, and a switch has one for each of its two paths.
+
 **The orientation of a switch on a drawing** is two facts, in the terms of the
 prototype's engineering plans:
 
 | Fact | Values | Defined | Source |
 | :--- | :--- | :--- | :--- |
 | Hand | `LH`, `RH`, `EQ`, `LHC`, `RHC` | Standing at the point of switch and looking toward the frog. `RH`: the diverging track curves off to the right of the through track. `LH`: to the left. `EQ`: both tracks diverge equally, and there is no straight through track. `LHC`, `RHC`: the main track is itself on a curve. | Stated on the switch (`switch.hand`). |
-| Point | `FP`, `TP` | Moving in the direction of the line. `FP`, facing point: a train meets the switch points first. `TP`, trailing point: it meets the frog first. | Derived from the joints and the direction of the line. |
+| Point | `FP`, `TP` | Moving in the direction of the line, or of the track. `FP`, facing point: a train meets the switch points first. `TP`, trailing point: it meets the frog first. | Derived from the joints and that direction. |
 
 These are terms of the drawing and are fixed. Whether a switch is facing or trailing
 to one train is an operating term. It depends on the direction of that train, and it

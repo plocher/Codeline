@@ -29,7 +29,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Absolute signal | See [Background](Background.md) 5.3. |
 | Aspect | What a signal shows to a train: the colors or positions of its heads. |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
-| Block | A length of track with defined limits, which signals or a dispatcher's authority govern as one piece. |
+| Block | A length of track of defined limits, whose use is governed by block signals, cab signals or a dispatcher's authority. It runs from one control point to the next and can hold several track sections. |
 | Control point, interlocking, home signal | See [Background](Background.md) 5.3. |
 | Crossover | Two switches and a short track that join two tracks side by side. |
 | Double track, two main tracks | See [Data Model](DataModel.md) 3.2. |
@@ -51,7 +51,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Station | A place that the timetable names. The data model says location. |
 | Subdivision | A part of a railroad's line with its own timetable and mileposts. |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
-| Track circuit | The means by which the track detects a train on it. A track circuit covers one length of track and reports it occupied or clear. "Detection" and "detector" refer to it. |
+| Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
 | Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |
 | Yard, yard limits | See [Background](Background.md) 5.2. |
 | Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |
