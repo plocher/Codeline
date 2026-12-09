@@ -19,6 +19,11 @@
   - [COMPOSED CLUSTERS](#composed-clusters-1)
   - [BEHAVIOR](#behavior-1)
   - [EXAMPLE](#example)
+- [4. `Object:PANEL_SWITCH`](#4-objectpanel_switch)
+  - [ROLE](#role-2)
+  - [COMPOSED CLUSTERS](#composed-clusters-2)
+  - [BEHAVIOR](#behavior-2)
+  - [EXAMPLE: Lever 1 at the office that works Alder](#example-lever-1-at-the-office-that-works-alder)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -30,7 +35,8 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Two objects are written: the switch and the derail. The others follow their form.
+Three objects are written: the switch, the derail and the panel switch. The others
+follow their form.
 
 ## 1. The form of an entry
 
@@ -247,6 +253,116 @@ The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
 ### EXAMPLE
 
 None. The Alder siding has no derail.
+
+## 4. `Object:PANEL_SWITCH`
+*A switch lever on a panel, with its two lamps.*
+
+### ROLE
+
+`panel_switch`: the lever on a panel with which a person asks for the points of one
+switch, and the lamps that show where the points are. It is an appliance. It has four
+devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Contact | `lever.normal` | Input | Closed while the lever stands at normal. |
+| Contact | `lever.reverse` | Input | Closed while the lever stands at reverse. |
+| Lamp | `lamp.normal` | Output | Lit to show the points at normal. |
+| Lamp | `lamp.reverse` | Output | Lit to show the points at reverse. |
+
+The panel switch does not know the switch. It decides nothing, and its lamps do not
+follow its lever. A logic reads the contacts and sets the lamps.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(required, four
+  instances: `lever.normal`, `lever.reverse`, `lamp.normal`, `lamp.reverse`)*
+
+Each instance is the cluster for one device. An attribute of an instance has the name
+of the instance before it: `lever.normal.onoff.on`.
+
+| Direction | `onoff.on` | `setOn()` |
+| :--- | :--- | :--- |
+| Input | Follows the device. `RO`. | None. |
+| Output | Written by `setOn()`. | Sets the device. |
+
+### BEHAVIOR
+
+The two contacts together state where the lever stands. Neither contact knows the
+other, so the panel switch states it:
+
+| Lever | `lever.normal` | `lever.reverse` |
+| :--- | :--- | :--- |
+| At normal | on | off |
+| At reverse | off | on |
+| Between the two, while a hand moves it | off | off |
+| Cannot be told: a contact or a wire is at fault | on | on |
+
+The two lamps are independent. Both are dark while the points are not proven at an
+end.
+
+```gherkin
+Feature: A panel switch
+
+  Background:
+    Given a panel switch created with:
+      | attribute | value |
+
+  Scenario: Nothing is lit before a logic says so
+    Then lamp.normal.onoff.on is false
+    And lamp.reverse.onoff.on is false
+
+  Scenario: The contacts state where the lever stands
+    When the lever is moved to normal
+    Then lever.normal.onoff.on is true
+    And lever.reverse.onoff.on is false
+    When the lever is moved to reverse
+    Then lever.normal.onoff.on is false
+    And lever.reverse.onoff.on is true
+
+  Scenario: A lever between its positions closes neither contact
+    When the lever is held between normal and reverse
+    Then lever.normal.onoff.on is false
+    And lever.reverse.onoff.on is false
+
+  Scenario: A lamp is lit by a command and by nothing else
+    When the lever is moved to reverse
+    Then lamp.reverse.onoff.on is false
+    When lamp.reverse.setOn(true)
+    Then lamp.reverse.onoff.on is true
+    And lamp.normal.onoff.on is false
+
+  Scenario: Both lamps can be dark
+    Given lamp.normal.setOn(true)
+    When lamp.normal.setOn(false)
+    Then lamp.normal.onoff.on is false
+    And lamp.reverse.onoff.on is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Lever 1 at the office that works Alder
+
+Lever 1 works switch 1 at Alder North. The office's logic binds its four instances to
+the code line. Each instance is one function of the station:
+
+| Instance | Function | Spelled |
+| :--- | :--- | :--- |
+| `lever.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
+| `lever.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
+| `lamp.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
+| `lamp.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
+
+**When CODE is pressed**, the office's logic reads `lever.normal` and `lever.reverse`
+and states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
+
+**When an indication frame is received**, the office's logic sets `lamp.normal` from
+`1NWK` and `lamp.reverse` from `1RWK`. While the points move, the frame holds
+`(1NWK) (1RWK)` and both lamps are dark.
+
+The dispatcher moves lever 1 to reverse and presses CODE. The lever stands at reverse
+and `lamp.normal` is still lit: the lever and its lamps disagree. They agree again
+when `1RWK` arrives and `lamp.reverse` is lit.
 
 ---
 
