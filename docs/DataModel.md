@@ -414,8 +414,15 @@ never split between field units.
 office: a lever and lamps on the fascia that work a switch, a control panel for a
 garage door that moves, streetlights, an animated stoplight. That logic needs a place
 to run, and the field unit is that place. Part of it is defined: the logic of a Smart
-Appliance. The rest is not defined yet. A demand that the local logic makes of a
-switch passes the safety logic as every other demand does.
+Appliance. The rest is not defined yet.
+
+**A lever is a control input, and what it works decides whether the safety logic has
+a part.** A lever can ask for something that the safety logic protects, such as the
+points of a switch in an interlocking. That demand passes the safety logic as every
+other demand does. A lever can also work something that is independent of the safety
+logic, or that touches it only in part: a lever for the streetlights, a button that
+starts an animation, the selection of a route through a yard by entrance and exit
+(N/X), a telephone ringer. Only the local logic reads such a lever.
 
 The interlocking is what most of the safety logic is about: its routes, its home
 signals and its limits. A field unit also works what lies outside those limits. A switch beyond
