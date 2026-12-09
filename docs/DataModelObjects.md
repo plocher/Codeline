@@ -311,7 +311,7 @@ other, so the panel switch states it:
 | :--- | :--- | :--- |
 | At normal | on | off |
 | At reverse | off | on |
-| Between the two, while a hand moves it | off | off |
+| Between the two, for the instant in which it snaps over | off | off |
 | Cannot be told: the device or a wire is at fault | on | on |
 
 The two lamps are independent. What they show is the concern of the logic that sets
@@ -381,15 +381,22 @@ lamp. `*N*` is a blinking lamp.
 | Indication | Lever: `in.normal`, `in.reverse` | Lamps: `out.normal`, `out.reverse` |
 | :--- | :--- | :--- |
 | `1NWK (1RWK)` | `N (R)` | `N (R)` |
-| `1NWK (1RWK)` | `(N) (R)` | `*N* (R)` |
 | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
 | `(1NWK) 1RWK` | `(N) R` | `(N) R` |
-| `(1NWK) 1RWK` | `(N) (R)` | `(N) *R*` |
 | `(1NWK) 1RWK` | `N (R)` | `(N) *R*` |
+| `1NWK (1RWK)` | `(N) (R)` | `N (R)` |
+| `(1NWK) 1RWK` | `(N) (R)` | `(N) R` |
 | `(1NWK) (1RWK)` | Any | `(N) (R)` |
 
-The lamp of the end that is indicated is lit. It blinks while the lever's input for
-that end is off. Both lamps are dark while no end is indicated.
+The lamp of the end that is indicated is lit. It blinks while the lever stands at the
+other end: the lever asks for one end and the points are at the other. Both lamps are
+dark while no end is indicated.
+
+A lever with neither input on asks for nothing, so there is nothing for the
+indication to disagree with, and the lamp does not blink. The lever of a CTC machine
+snaps over and is held by a detent, so that it does not stop between its positions. A
+lever that stays there is a fault of the office machine, as a lever with both inputs
+on is. How the office shows such a fault is not stated.
 
 The dispatcher moves the switch from normal to reverse:
 
