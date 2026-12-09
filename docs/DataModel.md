@@ -287,6 +287,12 @@ distance along the track that leads to it. There is one rule for every place. A 
 on a spur continues the count from the spur's switch on the main track. Where a place can
 be reached along a main track and along another track, the main track's distance
 prevails: the switch at each end of a siding has its distance along the main track.
+Each line has a
+timetable origin of its own, so a distance is a distance on a line. A place where two
+lines meet has two: the switch where the Hollister Branch leaves the Coast Line at
+Carnadero is at milepost 83.2 of the Coast Line, measured from San Francisco by way of
+San Jose, and at milepost 0.0 of the Hollister Branch. A division point has two in the
+same way.
 The distance
 of a segment is that of its end with the least distance. The **length** of a segment is a separate fact: how long it is, from one end to
 the other.
