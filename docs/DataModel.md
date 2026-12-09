@@ -435,6 +435,13 @@ field unit did not act.
 **A crew's lever reaches the field unit with no code line.** It is one more demand
 that the safety logic sees.
 
+**A field unit is joined to the next one along the track.** Each end of the track
+between two field units is protected by the field unit at that end, and neither clears
+a signal onto that track against the other. The connection is the same whatever is on
+the other side: another interlocking that the same dispatcher works, with automatic
+block signals between the two; a tower; or a yard, which originates and ends traffic by
+itself. This relationship between two field units is not stated yet.
+
 **A designer states four things** at this level:
 
 - who may ask for a thing (for a switch, `switch.authorization`);
@@ -467,9 +474,8 @@ The people on each side are different, and a train is handed from one to the oth
 there. Neither works a switch or a signal of the other. They coordinate in two ways:
 
 - By voice: telephone, telegraph or radio. This is not in the data model.
-- By signals. The field units on the two sides of the boundary can be joined, so that
-  neither clears a signal onto the track between them against the other. This
-  relationship between two field units is not stated yet.
+- By signals. The field units on the two sides of the boundary are joined as any two
+  field units along the track are, above.
 
 The safety logic on each side is in its own field units, and it does not depend on
 what the people arrange by voice.
