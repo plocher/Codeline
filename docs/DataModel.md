@@ -138,7 +138,7 @@ rule numbers below are GCOR's.
 | DTC, direct traffic control | 16.0 | Procedural authority. The track is divided into named blocks, and the dispatcher grants them by voice, block by block. |
 | TWC, track warrant control | 14.0 | Procedural authority. A written or electronic warrant grants movement between named mileposts or stations. |
 | Current of traffic | 9.14 | Signal-based authority on double track. Trains move in one designated direction on each track, under automatic block signals. |
-| Yard limits | 6.13 | A designated zone where trains and engines may occupy the main track without authority from the dispatcher. They move at restricted speed. |
+| Yard limits | 6.13 | A designated stretch of main track that trains and engines may occupy without authority from the dispatcher. They move at restricted speed, unless block signals govern them. |
 
 DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
 They are radio-based alternatives to timetable and train order operation.
@@ -151,10 +151,21 @@ Track other than main track needs no authority. A train moves on it prepared to 
 (rule 6.28). A siding whose switches and signals the dispatcher works is stated to be
 under the method of its stretch.
 
-A main track passes through a yard, and the yard is a set of tracks off and on that
-main track. Some yards put yard limits on the main track within them. Others have
-arrival and departure leads of their own, and the main track keeps the method of its
-stretch.
+A **yard** is a system of tracks, other than main tracks and sidings, used to make up
+trains, to store cars and to switch. A main track passes beside a yard or through its
+footprint, and it is never part of the yard.
+
+**Yard limits** is a rule for a stretch of main track, not for yard tracks. The
+railroad sets yard limits, in its timetable and special instructions. They can be in an
+industrial area that has no yard.
+
+- Yard limits on the main track beside or through a yard let yard crews use the main
+  track for switching room, and move between the ends of the yard, with no warrant or
+  block authority from the dispatcher. A train on main track under yard limits moves at
+  restricted speed, unless block signals govern it.
+- A yard that has arrival and departure leads of its own leaves the main track alone.
+  The main track keeps the method of operation of its stretch, and a through train
+  passes at track speed on signal indication.
 
 A method of operation is stated by intent. It is never read from the shape of the
 track. A track that nobody has described grants no authority.
@@ -769,6 +780,7 @@ one place in command and control (2.4).
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit | The means by which the track detects a train on it. A track circuit covers one length of track and reports it occupied or clear. "Detection" and "detector" refer to it. |
 | Vital logic | The prototype's name for the safety logic in the field (2.4). |
+| Yard, yard limits | See 2.2. |
 | Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |
 
 ### 6.3 Terms of this project
