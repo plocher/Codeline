@@ -266,10 +266,10 @@ devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Rotary SPDT, behind the lever | `in.normal` | Input | The throw that is closed while the lever stands at normal. |
-| | `in.reverse` | Input | The throw that is closed while the lever stands at reverse. |
-| Lamp | `out.normal` | Output | The normal lamp. |
-| Lamp | `out.reverse` | Output | The reverse lamp. |
+| Rotary SPDT, behind the lever | `lever.normal` | Input | The throw that is closed while the lever stands at normal. |
+| | `lever.reverse` | Input | The throw that is closed while the lever stands at reverse. |
+| Lamp | `lamp.normal` | Output | The normal lamp. |
+| Lamp | `lamp.reverse` | Output | The reverse lamp. |
 
 A switch control stands on an office's panel or on a fascia. That is not a kind of
 switch control. It is where the control stands, and it decides which logic reads it:
@@ -295,16 +295,16 @@ Feature: A switch control
       | attribute | value |
 
   Scenario: Nothing is lit before a logic says so
-    Then out.normal.onoff.on is false
-    And out.reverse.onoff.on is false
+    Then lamp.normal.onoff.on is false
+    And lamp.reverse.onoff.on is false
 
   Scenario: The inputs state where the lever stands
     When the lever is moved to normal
-    Then in.normal.onoff.on is true
-    And in.reverse.onoff.on is false
+    Then lever.normal.onoff.on is true
+    And lever.reverse.onoff.on is false
     When the lever is moved to reverse
-    Then in.normal.onoff.on is false
-    And in.reverse.onoff.on is true
+    Then lever.normal.onoff.on is false
+    And lever.reverse.onoff.on is true
 
   Scenario: A lever that passes between its positions raises nothing
     When the lever is moved to reverse
@@ -313,16 +313,16 @@ Feature: A switch control
   Scenario: A lever that states no position is a fault for the maintainer
     When the lever is held between normal and reverse
     And the time of a snap-over has passed
-    Then in.normal.onoff.on is false
-    And in.reverse.onoff.on is false
+    Then lever.normal.onoff.on is false
+    And lever.reverse.onoff.on is false
     And a fault is raised
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to reverse
-    Then out.reverse.onoff.on is false
-    When out.reverse.setOn(true)
-    Then out.reverse.onoff.on is true
-    And out.normal.onoff.on is false
+    Then lamp.reverse.onoff.on is false
+    When lamp.reverse.setOn(true)
+    Then lamp.reverse.onoff.on is true
+    And lamp.normal.onoff.on is false
 ```
 
 The features enter the gate when the object is built.
@@ -334,19 +334,19 @@ function of the station on the code line:
 
 | Instance | Function | Spelled |
 | :--- | :--- | :--- |
-| `in.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
-| `in.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
-| `out.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
-| `out.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
+| `lever.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
+| `lever.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
+| `lamp.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
+| `lamp.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
 
-**When CODE is pressed**, the office's logic reads `in.normal` and `in.reverse` and
+**When CODE is pressed**, the office's logic reads `lever.normal` and `lever.reverse` and
 states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 
 **When an indication frame is received**, the office's logic sets the two lamps from
 the indication and from where the lever stands. `N` is an input that is on, or a lit
 lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 
-| Indication | Lever: `in.normal`, `in.reverse` | Lamps: `out.normal`, `out.reverse` |
+| Indication | Lever: `lever.normal`, `lever.reverse` | Lamps: `lamp.normal`, `lamp.reverse` |
 | :--- | :--- | :--- |
 | `1NWK (1RWK)` | `N (R)` | `N (R)` |
 | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
@@ -381,12 +381,12 @@ for stop, and its lamps. It is an appliance, backed by four devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Rotary SP3T, behind the lever | `in.left` | Input | The throw that is closed while the lever stands at left. |
-| | `in.stop` | Input | The throw that is closed while the lever stands at stop. |
-| | `in.right` | Input | The throw that is closed while the lever stands at right. |
-| Lamp | `out.left` | Output | The left lamp. |
-| Lamp | `out.stop` | Output | The stop lamp. |
-| Lamp | `out.right` | Output | The right lamp. |
+| Rotary SP3T, behind the lever | `lever.left` | Input | The throw that is closed while the lever stands at left. |
+| | `lever.stop` | Input | The throw that is closed while the lever stands at stop. |
+| | `lever.right` | Input | The throw that is closed while the lever stands at right. |
+| Lamp | `lamp.left` | Output | The left lamp. |
+| Lamp | `lamp.stop` | Output | The stop lamp. |
+| Lamp | `lamp.right` | Output | The right lamp. |
 
 It is the same as a switch control, with an SP3T and one more lamp.
 
@@ -406,12 +406,12 @@ The words are those of the functions, without the name of the signal.
 
 | Instance | Function |
 | :--- | :--- |
-| `in.left` | Control `WGS`: the signal for a westward train. |
-| `in.right` | Control `EGS`: the signal for an eastward train. |
-| `in.stop` | Control `HS`: stop. |
-| `out.left` | Indication `WGK`. |
-| `out.right` | Indication `EGK`. |
-| `out.stop` | No indication of its own. The office's logic lights it while neither `WGK` nor `EGK` is asserted. |
+| `lever.left` | Control `WGS`: the signal for a westward train. |
+| `lever.right` | Control `EGS`: the signal for an eastward train. |
+| `lever.stop` | Control `HS`: stop. |
+| `lamp.left` | Indication `WGK`. |
+| `lamp.right` | Indication `EGK`. |
+| `lamp.stop` | No indication of its own. The office's logic lights it while neither `WGK` nor `EGK` is asserted. |
 
 While time is running (`TEK`), the office's logic blinks a lamp of the lever.
 
@@ -428,8 +428,8 @@ None.
 
 | Command Signature | Gate | Behavior |
 | :--- | :--- | :--- |
-| `out.normal.setOn(on: bool)` | Operational | Lights the normal lamp or puts it out. |
-| `out.reverse.setOn(on: bool)` | Operational | Lights the reverse lamp or puts it out. |
+| `lamp.normal.setOn(on: bool)` | Operational | Lights the normal lamp or puts it out. |
+| `lamp.reverse.setOn(on: bool)` | Operational | Lights the reverse lamp or puts it out. |
 
 ### EVENTS
 
@@ -446,16 +446,16 @@ the name of the instance before it.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `in.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at normal. It follows the device. |
-| `in.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at reverse. It follows the device. |
-| `out.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The normal lamp is lit. Written by `out.normal.setOn()`. |
-| `out.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The reverse lamp is lit. Written by `out.reverse.setOn()`. |
+| `lever.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at normal. It follows the device. |
+| `lever.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at reverse. It follows the device. |
+| `lamp.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The normal lamp is lit. Written by `lamp.normal.setOn()`. |
+| `lamp.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The reverse lamp is lit. Written by `lamp.reverse.setOn()`. |
 
 **Exactly one input is on.** The device has one pole, and the lever stands at one
 position. That is a constraint of this cluster: two independent toggle switches could
 not implement it.
 
-| Lever | `in.normal` | `in.reverse` |
+| Lever | `lever.normal` | `lever.reverse` |
 | :--- | :--- | :--- |
 | At normal | on | off |
 | At reverse | off | on |
@@ -482,9 +482,9 @@ None.
 
 | Command Signature | Gate | Behavior |
 | :--- | :--- | :--- |
-| `out.left.setOn(on: bool)` | Operational | Lights the left lamp or puts it out. |
-| `out.stop.setOn(on: bool)` | Operational | Lights the stop lamp or puts it out. |
-| `out.right.setOn(on: bool)` | Operational | Lights the right lamp or puts it out. |
+| `lamp.left.setOn(on: bool)` | Operational | Lights the left lamp or puts it out. |
+| `lamp.stop.setOn(on: bool)` | Operational | Lights the stop lamp or puts it out. |
+| `lamp.right.setOn(on: bool)` | Operational | Lights the right lamp or puts it out. |
 
 ### EVENTS
 
@@ -497,12 +497,12 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `in.left.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at left. It follows the device. |
-| `in.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at stop. It follows the device. |
-| `in.right.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at right. It follows the device. |
-| `out.left.onoff.on` | `bool`, volatile, `RO` | `false` | The left lamp is lit. Written by `out.left.setOn()`. |
-| `out.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The stop lamp is lit. Written by `out.stop.setOn()`. |
-| `out.right.onoff.on` | `bool`, volatile, `RO` | `false` | The right lamp is lit. Written by `out.right.setOn()`. |
+| `lever.left.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at left. It follows the device. |
+| `lever.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at stop. It follows the device. |
+| `lever.right.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at right. It follows the device. |
+| `lamp.left.onoff.on` | `bool`, volatile, `RO` | `false` | The left lamp is lit. Written by `lamp.left.setOn()`. |
+| `lamp.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The stop lamp is lit. Written by `lamp.stop.setOn()`. |
+| `lamp.right.onoff.on` | `bool`, volatile, `RO` | `false` | The right lamp is lit. Written by `lamp.right.setOn()`. |
 
 **Exactly one input is on**, as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control).
 With none on, or with more than one, the lever states no position, and that is a fault.
