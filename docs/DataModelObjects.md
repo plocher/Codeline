@@ -829,6 +829,13 @@ train is there, where on the section it is, or which way it moves. It is not a
 detection block, which is one or more track circuits that the logic treats as one
 piece, and it is not an authority block.
 
+A track circuit reads occupied for three reasons. A train is on it. Nothing is known
+about it. Or a hand-thrown switch that it covers, and that no route of a signal
+chooses, is unlocked: the unlocking marks the track circuit occupied, and it stays so
+until the switch is locked again at `NORMAL`. The third reason is how a switch in an
+automatic block puts the signals at stop. It uses the track circuit, so nothing else
+has to know about the switch ([`Object:SIGNAL`](#11-objectsignal)).
+
 ### COMPOSED CLUSTERS
 
 - [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit) *(required)*
@@ -944,13 +951,13 @@ dispatcher works those. So the left, stop and right of an automatic block signal
 from its H and D, and through them from the dispatcher
 ([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
 
-**A switch in the block does not choose a route, and it does drop H.** A hand-thrown
-switch in the block, such as the switch of a spur, leads to no second route of the
-signal, so the mast still has one route. While that switch is not lined and locked for
-the main track, H is not asserted in either direction, and the signals that govern
-entry to the block from both ends show `STOP`. The direction that is remembered does
-not bring H back: on single track the traffic can change direction, and H stays down
-for both directions until the switch is lined and locked again.
+**A switch in the block does not choose a route. Unlocked, it occupies the block.** A
+hand-thrown switch in the block, such as the switch of a spur, leads to no second
+route of the signal, so the mast still has one route. When the switch is unlocked, the
+track circuit that covers it reads occupied, and it stays occupied until the switch is
+locked again at `NORMAL` ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). The
+signal needs no input for the switch: an occupied block drops H in both directions,
+and a change of the direction of traffic on single track does not bring H back.
 
 On single track the chain tumbles the opposing signals down to `STOP` from one end of
 the track to the other, and it lets a following train advance behind the first on the
@@ -1277,7 +1284,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while a hand-thrown switch that it covers, and that no route of a signal chooses, is unlocked or is not locked at `NORMAL`. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
