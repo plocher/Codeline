@@ -25,11 +25,13 @@
 - [7. `Object:MAINTAINER_CALL`](#7-objectmaintainer_call)
 - [8. `Object:CODE`](#8-objectcode)
 - [9. `Object:INTERLOCKING`](#9-objectinterlocking)
+- [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
 - [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
 - [`Cluster:CODE`](#clustercode)
+- [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -41,10 +43,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Eight objects are written: the switch, the derail, five controls of a panel or a
+Nine objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The others follow their form.
+alone allows. The track circuit makes nine. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate. A pushbutton,
 a single switch and a single lamp that have no meaning of their own are generic inputs
@@ -680,8 +682,9 @@ and a track circuit own theirs.
 The points of a switch are **free** when `switch.occupied` is `false` and no route,
 approach or time locking holds the switch.
 
-The features below state the arbiter, and requirements 1 and 2. The other requirements
-need a route, a signal or a track circuit, which have no entry yet.
+The features below state the arbiter, and requirements 1 and 2. Requirement 12 is in
+[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). The other requirements need a route
+or a signal, which have no entry yet.
 
 ```gherkin
 Feature: A switch that the dispatcher works
@@ -788,6 +791,86 @@ reverse and presses CODE. `switch.occupied` is `true`, so the points are not fre
 switch gets no command, and the indication stays normal. In the office the normal lamp
 of lever 1 blinks. When the train has left, the lamp still blinks: the control was not
 kept, and the dispatcher presses CODE again.
+
+## 10. `Object:TRACK_CIRCUIT`
+*A track section: the piece of track on which one track relay detects a train.*
+
+### ROLE
+
+`track_circuit`: a track section (`1T`). It is the piece of track between insulated
+joints on which one track relay detects a train. On the prototype the two rails are
+the circuit: the wheels of a train shunt it, and the track relay drops.
+
+A track circuit **covers** the track between its joints: whole switches, and whole
+segments or parts of them ([Data Model](DataModel.md) 3.4). The track circuit that
+holds a switch is the OS section of that switch, and `switch.occupied` follows it.
+
+A track circuit says one thing: whether its track is occupied. It does not say which
+train is there, where on the section it is, or which way it moves. It is not a
+detection block, which is one or more track circuits that the logic treats as one
+piece, and it is not an authority block.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit) *(required)*
+
+### BEHAVIOR
+
+This is requirement 12 of the safety logic
+([`Object:INTERLOCKING`](#9-objectinterlocking)): a track circuit reads occupied when
+a train shunts it, and when nothing is known.
+
+```gherkin
+Feature: A track circuit about which nothing is known
+
+  Background:
+    Given a track circuit created with:
+      | attribute | value |
+
+  Scenario: It reads occupied
+    Then track_circuit.occupied is true
+
+
+Feature: A track circuit
+
+  Background:
+    Given a track circuit created with:
+      | attribute          | value |
+      | track_circuit.name | 1T    |
+    And the track is reported vacant
+
+  Scenario: It follows the report
+    Then track_circuit.occupied is false
+    When the track is reported occupied
+    Then track_circuit.occupied is true
+    When the track is reported vacant
+    Then track_circuit.occupied is false
+
+  Scenario: A report that is lost reads occupied
+    When the report of the track is lost
+    Then track_circuit.occupied is true
+
+  Scenario: A report that returns is believed
+    Given the report of the track is lost
+    When the track is reported vacant
+    Then track_circuit.occupied is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The OS section of switch 1 at Alder North
+
+Track circuit `1T` covers switch 1 and nothing more: the rail joints at the three ends
+of the switch are insulated. A sensor appliance reports it.
+
+A train enters the switch. The sensor reports the track occupied,
+`track_circuit.occupied` becomes `true`, and `switch.occupied` of switch 1 follows it.
+The points of switch 1 are then not free, and detector locking holds them, whoever
+asks. The field unit indicates the track circuit as occupied, and the office's logic
+lights a lamp on its track diagram.
+
+The gaps between the cars of a train are bridged by the sensor appliance, below this
+object. The track circuit and the safety logic add no delay of their own.
 
 ---
 
@@ -960,6 +1043,34 @@ None.
 | :--- | :--- | :--- | :--- |
 | `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `button.code.onoff.on` | `bool`, volatile, `RO` | `false` | The button is pressed. It follows the device. |
+
+---
+
+## `Cluster:TRACK_CIRCUIT`
+*Whether one track section is occupied.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+None.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` where the report is lost or cannot be trusted. |
+
+**Occupied is the restrictive state.** A track circuit that knows nothing says
+occupied, so that nothing moves and nothing clears over track that is not known to be
+vacant.
 
 ---
 
