@@ -470,7 +470,7 @@ All from addendum openings or keyword hits; treat as SKIMMED.
 | :--- | :--- |
 | Opposing signals | They are terms of a route. The logic makes no assumption from the opposing masts' own equations; it verifies them at stop and not in time in its own circuit (8055A p208). |
 | A time element that runs | One time element belongs to a signal, whether the signal has one direction or two. While it runs the direction does not matter: the signal is at stop, and that part of the interlocking is locked until the time has run. |
-| An unlocked hand-thrown switch | Unlocking interrupts the signal line controls through the switch's normal repeater `NWPR` (section 5). This replaces the earlier, less exact statement that it marks the track circuit occupied. |
+| An unlocked hand-thrown switch | Both: unlocking interrupts the signal line controls through the switch's normal repeater `NWPR` (section 5), and the track circuit that covers the switch reads occupied, until the switch is locked again at normal. |
 | `HSR` held "until the Interlocking track circuit between home signals is de-energized or signal is coded to stop" | Possibly an indirect reference to fleeting: without it the stick drops under the train, with it the signal clears again for a following train. Not a statement about other causes of a drop. |
 | Signal lighting, light-out, stop-proving | Not carried into Codeline. For a mast, shown is commanded. |
 | Detectors, track circuit details | Not carried. They are inside the layout's devices (hysteresis and the like). |
@@ -500,7 +500,7 @@ The owner's conclusion: breaking the signal chain and shunting are used together
 both earlier statements about an unlocked switch were right. For the model the result
 for the signals is the same either way, H is lost in both directions. The one thing
 that differs is whether the track circuit also reads occupied, and so indicates
-occupied at the office.
+occupied at the office. Ruled: it does.
 
 ## The circuits as Structured Text
 

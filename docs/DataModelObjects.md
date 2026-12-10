@@ -867,10 +867,12 @@ train is there, where on the section it is, or which way it moves. It is not a
 detection block, which is one or more track circuits that the logic treats as one
 piece, and it is not an authority block.
 
-A track circuit reads occupied for two reasons: a train is on it, or nothing is known
-about it. A hand-thrown switch that is unlocked does not make its track circuit read
-occupied. It takes H from the signals that govern the track
-([`Object:SIGNAL`](#11-objectsignal)).
+A track circuit reads occupied for three reasons. A train is on it. Nothing is known
+about it. Or a hand-thrown switch that it covers, and that no route of a signal
+chooses, is unlocked: the track circuit reads occupied until the switch is locked
+again at `NORMAL`. The unlocked switch also takes H from the signals that govern the
+track ([`Object:SIGNAL`](#11-objectsignal)). The two are done together, as the
+prototype breaks a circuit and shunts it as well.
 
 ### COMPOSED CLUSTERS
 
@@ -989,14 +991,15 @@ from its H and D, and through them from the dispatcher
 ([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
 
 **A switch in the block does not choose a route. Unlocked, it takes H away in both
-directions.** A hand-thrown switch in the block, such as the switch of a spur, leads to
+directions and occupies its track circuit.** A hand-thrown switch in the block, such as the switch of a spur, leads to
 no second route of the signal, so the mast still has one route. The H of the block
 passes the switch's normal repeater (`NWPR`) in each direction. The repeater is up
 while the switch is at `NORMAL`, its lock is locked, and the time element of the lock
 is at rest. Unlocking the switch drops the repeater. Both signals that govern the block
 lose H and show `STOP`, and a change of the direction of traffic on single track does
-not bring H back. H returns when the switch is locked again at `NORMAL`. The track
-circuit is not touched.
+not bring H back. The track circuit that covers the switch reads occupied as well
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), so the dispatcher sees it. Both
+end when the switch is locked again at `NORMAL`.
 
 On single track the chain tumbles the opposing signals down to `STOP` from one end of
 the track to the other, and it lets a following train advance behind the first on the
@@ -1182,12 +1185,14 @@ Feature: An automatic block signal
     And the block in front gives H D
     When the switch is unlocked
     Then the block in front gives (H) (D)
+    And the track circuit that covers the switch is occupied
     And the mast is commanded STOP
 
   Scenario: H returns when the switch is locked again at normal
     Given a hand-thrown switch in the block in front that is unlocked
     When the switch is locked at NORMAL
-    Then the block in front gives H
+    Then the track circuit that covers the switch is vacant
+    And the block in front gives H
 ```
 
 For an automatic block signal the same two relays as on the prototype, where `NWPR` is
@@ -1777,7 +1782,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while a hand-thrown switch that it covers, and that no route of a signal chooses, is not locked at `NORMAL`. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
