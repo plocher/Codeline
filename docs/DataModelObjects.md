@@ -27,6 +27,7 @@
 - [9. `Object:INTERLOCKING`](#9-objectinterlocking)
 - [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
 - [11. `Object:SIGNAL`](#11-objectsignal)
+- [12. `Object:ROUTE`](#12-objectroute)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
@@ -45,10 +46,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Ten objects are written: the switch, the derail, five controls of a panel or a
+Eleven objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit and the signal make ten. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate. A pushbutton,
 a single switch and a single lamp that have no meaning of their own are generic inputs
@@ -635,8 +636,9 @@ the circuits are right. The requirements, by what they protect:
 | 2 | Where the points are is known only from what the turnout reports. While the points move or are out of correspondence, neither end is indicated. | `NWKR`, `RWKR` |
 | 3 | No signal over a switch clears until every switch of the route is proven. | |
 | | **A signal** | |
-| 4 | A signal clears only when the OS section and the track circuits of the route are vacant and the opposing signals are proven at stop. | `RGKR` |
+| 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). The masts for the other direction are held at stop by their own routes. | `HR` |
 | 5 | The home relay gives the basic proceed. The distant relay raises it when the next signal is at proceed, and feeds the signal in rear. | `HR`, `DR` |
+| | A signal does not go from one direction to the other in one step. It is first brought to stop, and the release runs ([`Object:SIGNAL`](#11-objectsignal)). | |
 | 6 | A signal is indicated as cleared only when its mast is confirmed to display proceed. | |
 | | **The release of a route** | |
 | 7 | When a signal drops, for any reason, the locks hold until the mast is proven at stop by a report that follows the command. | `RGKR` |
@@ -973,6 +975,14 @@ intermediate signals.
 With `LEFT` demanded, the equations of every mast that governs movement to the right
 resolve to `STOP`, and the other way round.
 
+**A signal does not go from `LEFT` to `RIGHT`, or back, in one step.** The dispatcher
+first brings the signal to `STOP`. The masts are proven at stop, and the time element
+runs where it must. Only then is the other direction asked. A control frame that asks
+a signal for the other direction before that is an unsafe control: the safety logic
+marks the frame as unsafe and acts on none of its vital controls
+([Code Line](codeline/README.CodeLine.md#53-what-the-field-does-with-a-frame)). The
+signal and its routes never see it, and the signal stays as it was.
+
 **The indication of a mast is chosen by tables and refined by equations.**
 
 | Step | What happens | Decided by |
@@ -1066,8 +1076,9 @@ Feature: An automatic block signal
     Then the mast is commanded STOP
 ```
 
-The features for an absolute signal's steps 1 to 4, and for the time element, need the
-route, which is not written. The features enter the gate when the object is built.
+The features for an absolute signal's step 2, and for the release with the time
+element, are in [`Object:ROUTE`](#12-objectroute). The features enter the gate when
+the object is built.
 
 ### EXAMPLE: The signal at Alder North
 
@@ -1091,6 +1102,239 @@ gives the most that the track ahead allows. One mast of three shows something ot
 than `STOP`.
 
 ---
+
+## 12. `Object:ROUTE`
+*The signal-protected track from one signal mast to the next, and the equation that says what the mast may show for it.*
+
+### ROLE
+
+`route`: the track that one signal mast governs for one way the switches can lie, from
+that mast to the next signal mast in the same direction (`830WAB` to main track 1). A
+route is computed from the track and the signals. Nobody draws it and nobody asks for
+it: a dispatcher asks a signal ([`Object:SIGNAL`](#11-objectsignal)), and each mast of
+that signal has its routes.
+
+The words, as this catalog uses them:
+
+| Word | Meaning |
+| :--- | :--- |
+| Signal | What one signal lever works: `LEFT`, `STOP` or `RIGHT`, for the signal masts of one place. |
+| Signal mast | One of the masts that the signal works. It governs movement in one direction. |
+| The routes of a signal mast | One route for each way the switches in front of the mast can lie. Each has an equation. |
+| What the mast shows | The result of evaluating all of its routes. All but one give `STOP`, because their switches lie against them. The one that is lined gives what its track circuits and the signals in front allow. |
+
+**A route is a list of sections, in order, and a tail.**
+
+| Part | What it holds |
+| :--- | :--- |
+| A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
+| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. |
+
+The first section is that of the mast's own signal. A route has a further section for
+each signal whose switches it runs over before it meets the next mast:
+
+| Where one section meets the next | The route |
+| :--- | :--- |
+| A signal mast stands there | Ends at that mast. The mast's state is the tail of the route. |
+| No signal mast stands there | Runs on. The terms of the next section are terms of this route as well. |
+
+A signal can lack a mast for one direction, where two switches are too close for one.
+Its function then passes to the mast in rear, and that is a route of two sections.
+
+**The equation of a route** is evaluated once per tick. Every term must hold:
+
+| Term | Holds when |
+| :--- | :--- |
+| Each signal of the route | It is at the position that the route needs. |
+| Each switch | It is proven where the route needs it. |
+| Each lock | It is locked. |
+| Each track circuit | It is vacant. |
+| H from what is in front | It is asserted. |
+
+When every term holds, the route allows `APPROACH`. With D from what is in front as
+well, it allows `CLEAR`. When any term fails, it allows `STOP`. The signal's tables
+turn that into the indication of the mast (`Object:SIGNAL`, steps 1 to 4).
+
+**The signal masts for the other direction are not terms.** They do not govern this
+route, and each has its own routes, which need the signal at the other position. One
+signal is at one position, so those routes give `STOP`.
+
+**A mast in front, or no mast, is not the same thing for a train.** The terms are the
+same and the result differs. With a mast between two sections, an occupied second
+section holds that mast at `STOP`, and the mast in rear allows `APPROACH` up to it.
+With no mast there, the occupied track circuit is a term of the one route, and the
+mast in rear allows `STOP`.
+
+**A route is in one of four states**, and the state says which locks it holds:
+
+| State | Locks held | It leaves the state when |
+| :--- | :--- | :--- |
+| Idle | None. | Its signal is asked for its direction and its equation allows better than `STOP`. |
+| Cleared | Route locking on each of its switches. | A train enters it, or its mast is put to `STOP`. |
+| Occupied | The same. They release section by section behind the train. | The train is clear of the route. |
+| Releasing | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The locks release. |
+
+The **approach** of a route is the track in rear of its mast, from which a train can
+already have seen a proceed indication. At start every route is releasing
+([`Object:INTERLOCKING`](#9-objectinterlocking), requirements 7 to 10 and 14). The
+time element is the signal's: one runs for the lever, and the route that was cleared
+waits on it.
+
+### COMPOSED CLUSTERS
+
+None. A route has no commands, and nothing addresses it. Its parts are computed, and
+its terms are owned by the signal, the switches, the locks and the track circuits that
+it names.
+
+### BEHAVIOR
+
+```gherkin
+Feature: The equation of a route of two sections
+
+  Background:
+    Given a route from mast 830WAB with the sections:
+      | signal | position | switches   | locks | track circuits |
+      | 830    | LEFT     | 829 NORMAL |       | 829T1          |
+      | 828    | LEFT     | 827 NORMAL | 827   | 827T1          |
+    And signal 830 is at LEFT and signal 828 is at LEFT
+    And switch 829 and switch 827 are proven at NORMAL
+    And lock 827 is locked
+    And 829T1 and 827T1 are vacant
+
+  Scenario: With H and without D from what is in front, it allows approach
+    When what is in front gives H (D)
+    Then the route allows APPROACH
+
+  Scenario: With H and D, it allows clear
+    When what is in front gives H D
+    Then the route allows CLEAR
+
+  Scenario: Without H, it allows stop
+    When what is in front gives (H) (D)
+    Then the route allows STOP
+
+  Scenario: Its own signal at stop holds it at stop
+    Given what is in front gives H D
+    When signal 830 is at STOP
+    Then the route allows STOP
+
+  Scenario: The signal of its second section at stop holds it at stop
+    Given what is in front gives H D
+    When signal 828 is at STOP
+    Then the route allows STOP
+
+  Scenario: A switch that is not proven holds it at stop
+    Given what is in front gives H D
+    When switch 829 reports neither end
+    Then the route allows STOP
+
+  Scenario: An open lock holds it at stop
+    Given what is in front gives H D
+    When lock 827 is unlocked
+    Then the route allows STOP
+
+  Scenario: A train in its second section holds it at stop
+    Given what is in front gives H D
+    When 827T1 is occupied
+    Then the route allows STOP
+
+
+Feature: The locks of a route
+
+  Background:
+    Given the route from mast 830WAB of the feature above
+    And what is in front gives H D
+    And mast 830WAB shows CLEAR
+
+  Scenario: A cleared route holds its switches
+    Then the route is cleared
+    And the points of switch 829 are not free
+    And the points of switch 827 are not free
+
+  Scenario: A train that enters puts the mast at stop, and the route holds
+    When 829T1 is occupied
+    Then mast 830WAB is commanded STOP
+    And the route is occupied
+    And the points of switch 829 are not free
+
+  Scenario: The locks release behind the train, section by section
+    Given 829T1 is occupied
+    And 827T1 is occupied
+    When 829T1 is vacant
+    Then the points of switch 829 are free
+    And the points of switch 827 are not free
+
+  Scenario: Taken away with the approach vacant, it releases when the mast is proven at stop
+    Given the approach of the route is vacant
+    When signal 830 is put to STOP
+    And mast 830WAB reports STOP
+    Then the route is idle
+    And the points of switch 829 are free
+
+  Scenario: Taken away with the approach occupied, it holds until the time has run
+    Given the approach of the route is occupied
+    When signal 830 is put to STOP
+    And mast 830WAB reports STOP
+    Then the route is releasing
+    And the points of switch 829 are not free
+    When the time of signal 830 has run
+    Then the route is idle
+
+  Scenario: A mast that never reports stop holds the locks
+    When signal 830 is put to STOP
+    Then the route is releasing
+    And the points of switch 829 are not free
+
+
+Feature: A route at start
+
+  Scenario: It is releasing
+    Given a route about which nothing is known
+    Then the route is releasing
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Mast `830WAB` at CP Corporal
+
+At CP Corporal the double track from Christopher becomes the single track to Sargent.
+Signal 830 governs switch 829, where the two main tracks join. Signal 828 governs
+switch 827, where the industry track of the beet loader leaves the main track, and 827
+is normally locked for the main track. The two switches are close together, so signal
+828 has no westward mast on the main track. Mast `830WAB` does that work.
+
+A westward train from Sargent passes `830WAB`, takes switch 829 normal and switch 827
+normal, and goes on toward Christopher. The route of `830WAB` for that has two
+sections and a tail:
+
+| | Signal | Switches | Locks | Track circuits |
+| :--- | :--- | :--- | :--- | :--- |
+| Section 1 | 830 at `LEFT` | 829 at `NORMAL` | | `829T1` |
+| Section 2 | 828 at `LEFT` | 827 at `NORMAL` | 827 locked | `827T1` |
+| Tail | H and D from Christopher, for the track between the two control points | | | |
+
+Signal 828 can be left at `LEFT`. It is turned only for a move to or from the beet
+loader, and in ordinary work the dispatcher turns signal 830 alone. Both signals
+indicate when `830WAB` clears (`830WGK`, `828WGK`), because the route needs both.
+
+What `830WAB` shows, with both signals at `LEFT`, both switches proven and both track
+circuits vacant:
+
+| From Christopher | `830WAB` allows |
+| :--- | :--- |
+| No H: the track between is occupied | `STOP` |
+| H, no D: the track between is vacant, and Christopher's mast is at `STOP` | `APPROACH` |
+| H and D: the track between is vacant, and Christopher's mast shows approach or better | `CLEAR` |
+
+If a mast `828WA` stood between the two switches, the same track would be two routes.
+The route of `830WAB` would be section 1, and its tail would be the state of `828WA`.
+The route of `828WA` would be section 2, with the tail from Christopher.
+
+### EXAMPLE: The mast on the siding at Alder North
+
+The mast on the siding governs movement to the left, onto the single track. It has one
+route, of one section: the signal at `LEFT`, switch 1 at `REVERSE`, and the track
+circuit that covers switch 1. Its tail is the H and D of the single track to the left.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*

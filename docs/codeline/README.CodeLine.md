@@ -148,6 +148,7 @@ A code-line control frame arrives as a simultaneous, unordered snapshot of lever
 
 - A switch demand commands movement on a switch with any active lock (`DETECTOR`, `ROUTE`, `TIME`, or electric lock).
 - Two signal demands in the same frame would clear conflicting routes.
+- A signal demand takes a lever from `LEFT` to `RIGHT`, or from `RIGHT` to `LEFT`, with no `STOP` between and before the release has run.
 - The frame simultaneously drops an electric lock release (`(WLS)`) and demands a signal over that lock (re-locking and clearing must be two separate transactions: restore the lock, then clear once proven locked).
 - A `LEFT` / `RIGHT` signal demand targets a route with any occupied/unhealthy circuit along the route that would line (not only the OS), or targets a lever whose route is releasing or time-locking. *(A `LEFT` / `RIGHT` demand for which no route is lined is accepted and immediately dropped per §5.1 rule 1.)*
 - An electric lock `RELEASE` (`WLS`) is demanded while any lock bit is set on that lock's switches, any route over those switches is not idle, or any mast on such a route is not proven at `STOP`. *(Checks are scoped to routes over that lock's switches, allowing simultaneous parallel moves elsewhere in the control point. A `RELEASE` that already stands, or one that was used and taken back per §5.1 rule 4, is not a new release and is not checked.)*
