@@ -406,6 +406,17 @@ code line, and it is the one place that sees every demand and every report. It d
 which demand becomes a command, it refuses a demand that is unsafe, and it makes each
 indication from what an object reports.
 
+**The safety logic follows the AREMA relay logic.** That logic is proven in the field
+and robust, and its arbiter is the core of the field unit. The aim is that the
+locking, the indications of the signal masts and the sequence of an operation can be
+checked against it.
+
+**A layout sometimes needs that logic relaxed, or set aside.** One case is an office
+that goes offline. A mode that suits a layout then gives the railroad to the crews:
+every lock is unlocked, every dual-control switch is the crew's, and every signal
+regime becomes a simple absolute permissive block. Such a mode is a stated departure
+from the relay logic. None is defined yet.
+
 **A field unit and an interlocking are different things.** A field unit holds the
 safety logic and the local logic for one or more interlockings. An interlocking is
 never split between field units.
