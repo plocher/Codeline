@@ -504,9 +504,10 @@ The words are those of the functions, without the name of the signal.
 
 While time is running (`TEK`), the office's logic blinks a lamp of the lever.
 
-A fleet toggle beside the lever states the control `FLEET` for the same signal
-([`Object:SIGNAL`](#11-objectsignal)). It is a device of its own, and it is not
-written as an entry yet.
+A fleet toggle beside the lever states the control `FLEET` for the same signal, and a
+lamp beside it shows the indication `FLEET`, which the field unit gives only while the
+signal is fleeted ([`Object:SIGNAL`](#11-objectsignal)). The toggle and its lamp are a
+device of their own, and are not written as an entry yet.
 
 ## 6. `Object:LOCK_CONTROL`
 *A lock lever or lock plate, with its two lamps.*
@@ -1272,9 +1273,15 @@ itself: the dispatcher asks again.
 dispatcher turns it on for one signal, with `fleet(true)`. While `signal.fleeting` is
 `true`, a train that takes the signal does not end the demand. The mast goes to stop
 under the train, as always, and it clears again when its route checks again behind the
-train. A coded stop still ends the demand, and so does any cause other than the train
-taking the signal. Fleeting changes nothing else: every term of the route and every
-lock is as without it.
+train. Fleeting changes nothing else: every term of the route and every lock is as
+without it.
+
+**Fleeting lives in the field unit, and the field unit indicates it.** The indication
+is `signal.fleeting`, so the dispatcher sees whether the signal will clear again for
+the next train. Fleeting is knocked down, and the signal is back to an ordinary
+demand, by a coded stop, by a control for the other direction, and at start. A coded
+stop also ends the demand, and so does any cause other than the train taking the
+signal.
 
 **A signal has one time element**, whether it has masts for one direction or for two.
 `signal.timing` is `true` while it runs. While it runs the direction does not matter:
@@ -1698,9 +1705,15 @@ Feature: A fleeted signal
     When what is in front gives H D
     Then mast 830WAB shows CLEAR
 
-  Scenario: A coded stop ends the demand
+  Scenario: A coded stop ends the demand and knocks fleeting down
     When signal 830 is put to STOP
     Then signal.demanded of 830 is STOP
+    And signal.fleeting of 830 is false
+
+  Scenario: The indication follows the field unit, not the toggle
+    Then the indication for signal 830 is FLEET
+    When signal 830 is put to STOP
+    Then the indication for signal 830 is (FLEET)
 
   Scenario: Without fleeting, the train ends the demand
     Given fleet(false) of signal 830
@@ -2038,7 +2051,7 @@ None.
 | `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
 | `signal.demanded` | `SignalDemand`, volatile, `RO` | `STOP` | What is asked. Written by `left()`, `right()` and `stop()`. |
 | `signal.timing` | `bool`, volatile, `RO` | `false` | The time element is running. |
-| `signal.fleeting` | `bool`, volatile, `RO` | `false` | A train that takes the signal does not end the demand. Written by `fleet()`. |
+| `signal.fleeting` | `bool`, volatile, `RO` | `false` | A train that takes the signal does not end the demand. Written by `fleet()`, and set to `false` by `stop()` and by a command for the other direction. It is what is indicated. |
 
 **Stop is the restrictive state.** A signal about which nothing has been asked asks for
 stop.
