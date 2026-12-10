@@ -648,17 +648,22 @@ the circuits are right. The requirements, by what they protect:
 | | **Start** | |
 | 14 | At start, every signal is taken to have just dropped, and time locking applies wherever an approach is occupied or not known. | |
 
-**A layout differs from the prototype in what its appliances can report**, and the
-requirements stand as written:
+**A signal proven at stop** is a signal that is known to display stop: a sensor reports
+that the semaphore blade is at stop, or that the stop lamp is lit and its filament
+draws current. It says nothing about a train.
 
-- **Requirements 7 and 9.** A signal mast on a layout usually reports nothing. Its
-  appliance then reports what it was commanded, and the safety logic takes that as
-  the proof of stop. A turnout is the same: it can have a contact for each end, one
-  contact, or none, and its appliance supplies the part of the report that the
-  hardware lacks. The safety logic still believes only a report.
-- **Requirement 12.** On the prototype a track relay also drops when its power fails,
-  because a track circuit has a battery of its own. On a layout one supply feeds the
-  track circuits, the field unit and the layout, so that case does not arise.
+**A layout differs from the prototype in the sensors it has**, and the requirements
+stand as written:
+
+- **Requirements 7 and 9.** A signal mast on a layout usually has no sensor for its
+  blade or its lamp. Its appliance then reports what it was commanded, and the safety
+  logic takes that as the proof of stop. A turnout is the same: it can have a contact
+  for each end, one contact, or none, and its appliance supplies the part of the
+  report that the hardware lacks. The safety logic still believes only a report.
+- **Requirement 12.** On the prototype a track relay also drops when the power of its
+  track circuit fails. For a layout to tell the safety logic of that, something would
+  have to sense the state of that power supply. A layout usually has no such sensor,
+  so the requirement does not name the case.
 
 A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
 None is defined.
