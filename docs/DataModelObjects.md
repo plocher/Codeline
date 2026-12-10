@@ -137,13 +137,10 @@ and `RWK`. Written as Structured Text (IEC 61131-3), where a relay is `TRUE` whe
 is picked ([notes](AREMA/aar-relay-logic.md), Part 3):
 
 ```
-(* The switch lock, which keeps a crew out, is in place, or the switch has none
-   to open. This is not the point lock. *)
-held := switch.locked OR switch.authorization is DISPATCHER or CREW;
-
-(* The points are where they were asked to be. *)
-NWCR := held AND switch.reported = NORMAL  AND switch.demanded = NORMAL;
-RWCR := held AND switch.reported = REVERSE AND switch.demanded = REVERSE;
+(* The points are where they were asked to be. On the prototype the point lock
+   is home as well; a layout has no point lock. *)
+NWCR := switch.reported = NORMAL  AND switch.demanded = NORMAL;
+RWCR := switch.reported = REVERSE AND switch.demanded = REVERSE;
 ```
 
 What the equations say:
@@ -157,14 +154,17 @@ What the equations say:
   as the proof.
 - **Correspondence is agreement, not position.** Points that lie at an end where they
   were not asked to be are proven at neither end.
-- **Neither relay is picked** while the points move, while nothing reports them, and
-  while the switch is unlocked. Neither end is then indicated, and a signal over the
-  switch is at stop ([`Object:ROUTE`](#12-objectroute)).
+- **Neither relay is picked** while the points move, while nothing reports them, and,
+  on the prototype, while the point lock is not home. Neither end is then indicated,
+  and a signal over the switch is at stop ([`Object:ROUTE`](#12-objectroute)).
+- **The switch lock is not in these equations.** A switch that the dispatcher has
+  given to a crew goes on reporting, and its ends go on being indicated as the crew
+  moves the points. What holds the signals at stop then is the route's own term for
+  the switch lock.
 - **A hand-thrown switch sets its demand from its report.** It has no motor and
   nobody asks it, so where its points are reported at an end, that end is its demand.
   This is the opposite of the usual case, and it leaves one equation for every switch:
-  a hand-thrown switch with feedback is proven where its points lie, while its lock is
-  in place.
+  a hand-thrown switch with feedback is proven where its points lie.
 
 **A dark switch is proven at neither end.** A switch whose points nothing reports has
 `switch.reported` at `UNKNOWN`, and nothing is added to make it look proven. On dark
@@ -706,7 +706,7 @@ the circuits are right. The requirements, by what they protect:
 | :--- | :--- | :--- |
 | | **The points of a switch** | |
 | 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time locking holds the switch. | `WLR` |
-| 2 | Where the points are is known only from what the turnout reports. While the switch lock is open, the points move, or they are out of correspondence, neither end is indicated, and a signal over the switch goes to stop. | `NWKR`, `RWKR` |
+| 2 | Where the points are is known only from what the turnout reports. While the points move, are out of correspondence, or, on the prototype, are not held by the point lock, neither end is indicated, and a signal over the switch goes to stop. | `NWKR`, `RWKR` |
 | 3 | No signal over a switch clears until every switch of the route is proven. | |
 | | **A signal** | |
 | 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, each opposing signal mast proven at stop with no time running, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). | `HR`, `RGKR`, `ASR` |
@@ -853,13 +853,18 @@ What the equations say:
 - **The lock opens when the release is in effect and the points are still free, or a
   train stands on the switch's own track circuit.** The second case is a train that
   has stopped on the main track to go in.
-- **An unlocked switch is proven at neither end** (`Object:SWITCH`), so no route over
-  it checks until it is locked again and reports where the route needs it.
+- **A released switch lock holds the signals over the switch at stop, by itself.** It
+  is a term of every route over the switch. While the release is in force the crew may
+  move the points and lock them again, and the ends are indicated as they change; the
+  signals do not change.
+- **The release ends when the dispatcher ends it.** A crew that locks the switch again
+  in the field does not end it. It ends when the dispatcher puts the lock lever back
+  and codes it: that is `relock`.
+- **The layers repeat each other on purpose.** Proven, locked and free each cover the
+  failure of another.
 
 Not from the manual, or not written:
 
-- `relock` when the crew has finished: requirement 11 says a release is good for one
-  opening, and no relay here ends it yet.
 - A lock that is released without a dispatcher, by the approaches being vacant or by
   time (the manual's 8048A), which a hand-thrown switch in an automatic block has.
   `Authorization` has no value for it.
@@ -1410,7 +1415,7 @@ Its function then passes to the mast in rear, and that is a route of two section
 | Term | Holds when |
 | :--- | :--- |
 | Each signal of the route | It is at the position that the route needs. |
-| Each switch | It is proven where the route needs it. A switch that is unlocked, in motion or out of correspondence is proven at neither end. |
+| Each switch | It is proven where the route needs it. A switch that is in motion or out of correspondence is proven at neither end. |
 | Each lock | The switch lock is in place: the switch is not given to a crew. This is not the point lock, which is part of the switch being proven. |
 | Each track circuit | It is vacant. |
 | Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
@@ -1518,8 +1523,8 @@ What the equations say:
 
 - **`RCR` is the equation of the route** as the ROLE states it. Each line is one kind
   of term.
-- **A switch that is unlocked, in motion or out of correspondence drops the mast at
-  once.** Neither of its ends is proven (`NWK` and `RWK` both drop), `RCR` loses the
+- **A switch that is in motion or out of correspondence drops the mast at once**, as
+  does one whose point lock is not home on the prototype. Neither of its ends is proven (`NWK` and `RWK` both drop), `RCR` loses the
   term, and `HR` drops with it.
 - **The mast cannot clear before its own locking holds.** `RCR` drops `ASR` of its
   direction (`Object:SIGNAL`), the `ASR` drops the `LSR` of each section and the `LR`
