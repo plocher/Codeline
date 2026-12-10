@@ -87,7 +87,7 @@ gives the tests for both.
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
-| Gang | Switches that move together on one demand. | Not written. |
+| Gang | Switches that move together on one demand. The leader's name stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
 | Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
 | Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | Detection block | One or more track circuits that the logic treats as one piece. | Not written. |

@@ -762,7 +762,7 @@ controls of the same frame are judged on their own:
 | Step | What is checked | When it fails |
 | :--- | :--- | :--- |
 | 1. The frame | It is for this station, it is well formed, and it is intact. | The whole frame is discarded. No control in it is acted on. |
-| 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. |
+| 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. A gang is one switch here: if any member may not move, none does. |
 | 3. The object itself | The object's own rule, which looks only inward: the track circuit that covers this switch is vacant, this lever states one position. | That control is not acted on. |
 
 Step 2 comes before step 3 because it rules out the most, and it leaves each object a
@@ -843,6 +843,20 @@ request to unlock a switch, a movement that the giver has cleared the other way.
 receiver needs to know none of it.
 
 Not stated: what is given at the end of signaled track, toward dark track or a yard.
+
+**A gang is treated as one switch, in everything.** A gang is a set of switches that
+move together on one demand: the two ends of a crossover, a switch and its derail. One
+of them is the leader only because its name stands for the whole set, on a lever and
+on the code line. It has no other standing. Wherever this logic speaks of a switch, a
+gang is every one of its members together:
+
+| For one switch | For a gang |
+| :--- | :--- |
+| The points are free. | The points of every member are free. If one is not, no member moves. |
+| A demand becomes a command. | It becomes a command to every member. |
+| It is proven at an end. | Every member is proven at that end. If one is not, the gang is proven at neither end and neither end is indicated. |
+| It is a term of a route. | The gang is the term, for a route over any member. |
+| Its switch lock is released. | The release is for the gang. |
 
 **The vital logic, as equations.** The safety logic is the library that joins the
 objects. Each object owns its facts. The logic reads them, keeps two memories of its
