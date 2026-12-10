@@ -33,6 +33,7 @@
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
 - [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
 - [`Cluster:CODE`](#clustercode)
+- [`Cluster:INTERLOCKING`](#clusterinterlocking)
 - [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit)
 - [`Cluster:SIGNAL`](#clustersignal)
 - [`Cluster:SWITCH`](#clusterswitch)
@@ -774,9 +775,11 @@ Three rules stand beside the steps:
   dispatcher presses CODE again.
 
 **A signal asked for the other direction while it is cleared** is the exception, and
-it is a provisioning choice of the field unit, because railroads did both:
+it is a provisioning choice of the interlocking (`interlocking.direction_change`),
+because railroads did both. Where one field unit holds several interlockings, each is
+set by itself:
 
-| Choice | What the field unit does with `LEFT` while the signal is cleared for `RIGHT` |
+| Choice | What the safety logic does with `LEFT` while the signal is cleared for `RIGHT` |
 | :--- | :--- |
 | `refuse` | It does not act on the control. The signal stays as it was. The rules require the dispatcher to code stop first. |
 | `stop_first` | It keeps the `LEFT`, puts the signal to `STOP`, waits until the masts are proven at stop and the time has run where it must, and then asks for the `LEFT` as a new demand, which is checked as any other. |
@@ -787,9 +790,12 @@ the other in one step.
 
 ### COMPOSED CLUSTERS
 
-None. The facts that the safety logic uses are owned by the objects it works: the
-switch owns where its points are asked to be and where they are, and a route, a signal
-and a track circuit own theirs.
+- [`Cluster:INTERLOCKING`](#clusterinterlocking) *(required)*
+
+The cluster holds what is provisioned for the logic as a whole. The facts that the
+safety logic uses are owned by the objects it works: the switch owns where its points
+are asked to be and where they are, and a route, a signal and a track circuit own
+theirs.
 
 ### BEHAVIOR
 
@@ -1228,7 +1234,7 @@ resolve to `STOP`, and the other way round.
 first brings the signal to `STOP`. The masts are proven at stop, and the time element
 runs where it must. Only then is the other direction asked. A control that asks a
 cleared signal for the other direction is either refused, or kept while the field unit
-brings the signal to stop first. The field unit is provisioned for one or the other
+brings the signal to stop first. The interlocking is provisioned for one or the other
 ([`Object:INTERLOCKING`](#9-objectinterlocking)). The other controls of the same frame
 are judged on their own.
 
@@ -1855,6 +1861,35 @@ None.
 | :--- | :--- | :--- | :--- |
 | `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `button.code.onoff.on` | `bool`, volatile, `RO` | `false` | The button is pressed. It follows the device. |
+
+---
+
+## `Cluster:INTERLOCKING`
+*What is provisioned for the safety logic of one interlocking as a whole.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `DirectionChange` (`refuse` \| `stop_first`) | What is done with a control that asks a cleared signal for the other direction. `refuse`: the control is not acted on, and the signal stays as it was. `stop_first`: the control is kept, the signal is put to stop, and when the masts are proven at stop and the time has run where it must, the direction is asked as a new demand. |
+
+### COMMANDS
+
+None. Nothing addresses the safety logic.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `interlocking.direction_change` | `DirectionChange`, NV config, `VITAL` | `refuse` | What is done with a control that asks a cleared signal for the other direction ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+
+**`refuse` is the default** because it adds nothing: the control is simply not acted
+on, as any other control that is not safe.
 
 ---
 
