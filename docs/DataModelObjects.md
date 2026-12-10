@@ -146,7 +146,6 @@ Feature: A switch about which nothing has been said
     And switch.operation is MANUAL
     And switch.demanded is UNKNOWN
     And switch.reported is UNKNOWN
-    And switch.occupied is false
     And switch.locked is true
 
 
@@ -679,8 +678,11 @@ and a track circuit own theirs.
 
 ### BEHAVIOR
 
-The points of a switch are **free** when `switch.occupied` is `false` and no route,
-approach or time locking holds the switch.
+The points of a switch are **free** when the track circuit that covers the switch is
+not occupied and no route, approach or time locking holds the switch. A switch does not
+say whether a train is on it: its OS section does
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). Where no track circuit covers a
+switch, nothing can say occupied or not occupied, and there is no detector locking.
 
 The features below state the arbiter, and requirements 1 and 2. Requirement 12 is in
 [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). The other requirements need a route
@@ -695,8 +697,10 @@ Feature: A switch that the dispatcher works
       | switch.name          | 1          |
       | switch.authorization | DISPATCHER |
       | switch.operation     | POWER      |
+    And a track circuit 1T that covers the switch
     And the points are reported NORMAL
     And switch.demanded is NORMAL
+    And track_circuit.occupied is false
     And no route over the switch is lined
 
   Scenario: A control for free points becomes a command
@@ -704,14 +708,14 @@ Feature: A switch that the dispatcher works
     Then switch.demanded is REVERSE
 
   Scenario: Detector locking holds the points under a train
-    Given switch.occupied is true
+    Given track_circuit.occupied is true
     When the dispatcher's control for switch 1 states REVERSE
     Then switch.demanded is NORMAL
 
   Scenario: A control that was not allowed is not kept
-    Given switch.occupied is true
+    Given track_circuit.occupied is true
     And the dispatcher's control for switch 1 states REVERSE
-    When switch.occupied becomes false
+    When the track is reported vacant
     Then switch.demanded is NORMAL
 
   Scenario: The indication follows the report
@@ -735,8 +739,10 @@ Feature: A dual-control switch
       | switch.name          | 7     |
       | switch.authorization | DUAL  |
       | switch.operation     | POWER |
+    And a track circuit 7T that covers the switch
     And the points are reported NORMAL
     And switch.demanded is NORMAL
+    And track_circuit.occupied is false
     And no route over the switch is lined
 
   Scenario: While it is locked, the dispatcher's control counts
@@ -756,7 +762,7 @@ Feature: A dual-control switch
   Scenario: Detector locking holds the points against a crew as well
     Given the dispatcher's control for switch 7 states unlocked
     And switch.locked is false
-    And switch.occupied is true
+    And track_circuit.occupied is true
     When the crew's lever for switch 7 states REVERSE
     Then switch.demanded is NORMAL
 
@@ -787,7 +793,7 @@ follow the dispatcher's control for switch 1 through this logic. Step 3 is the
 arbiter and step 4 is the vital lockings.
 
 A train stands on the OS section of switch 1, and the dispatcher moves lever 1 to
-reverse and presses CODE. `switch.occupied` is `true`, so the points are not free. The
+reverse and presses CODE. Track circuit `1T` is occupied, so the points are not free. The
 switch gets no command, and the indication stays normal. In the office the normal lamp
 of lever 1 blinks. When the train has left, the lamp still blinks: the control was not
 kept, and the dispatcher presses CODE again.
@@ -803,7 +809,8 @@ the circuit: the wheels of a train shunt it, and the track relay drops.
 
 A track circuit **covers** the track between its joints: whole switches, and whole
 segments or parts of them ([Data Model](DataModel.md) 3.4). The track circuit that
-holds a switch is the OS section of that switch, and `switch.occupied` follows it.
+holds a switch is the OS section of that switch. The switch has no fact of its own
+about a train: what is asked of the switch is asked of its OS section.
 
 A track circuit says one thing: whether its track is occupied. It does not say which
 train is there, where on the section it is, or which way it moves. It is not a
@@ -864,8 +871,7 @@ Track circuit `1T` covers switch 1 and nothing more: the rail joints at the thre
 of the switch are insulated. A sensor appliance reports it.
 
 A train enters the switch. The sensor reports the track occupied,
-`track_circuit.occupied` becomes `true`, and `switch.occupied` of switch 1 follows it.
-The points of switch 1 are then not free, and detector locking holds them, whoever
+and `track_circuit.occupied` becomes `true`. The points of switch 1 are then not free, and detector locking holds them, whoever
 asks. The field unit indicates the track circuit as occupied, and the office's logic
 lights a lamp on its track diagram.
 
@@ -1075,7 +1081,7 @@ vacant.
 ---
 
 ## `Cluster:SWITCH`
-*Points that lie at one of two ends: who may ask for them, how they move, where they are asked to be, where they are, and whether a train is on them. A switch and a derail compose it.*
+*Points that lie at one of two ends: who may ask for them, how they move, where they are asked to be, and where they are. A switch and a derail compose it.*
 
 ### TYPES
 
@@ -1118,7 +1124,6 @@ None.
 | `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
 | `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. |
 | `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
-| `switch.occupied` | `bool`, volatile, `RO` | `false` | A train is on the switch. It follows the report of the detection. `true` where the detection cannot be trusted. |
 | `switch.locked` | `bool`, volatile, `RO` | `true` | The switch lock holds the crew's hand lever. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. Written by `lock()` and `unlock()`. |
 
 **The switch lock is not the safety logic.** On the prototype a switch lock is a
