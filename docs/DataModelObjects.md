@@ -140,13 +140,9 @@ is picked ([notes](AREMA/aar-relay-logic.md), Part 3):
 (* The switch lock is in place, or the switch has none to open. *)
 held := switch.locked OR switch.authorization is DISPATCHER or CREW;
 
-(* With a motor: the points are where they were asked to be. *)
+(* The points are where they were asked to be. *)
 NWCR := held AND switch.reported = NORMAL  AND switch.demanded = NORMAL;
 RWCR := held AND switch.reported = REVERSE AND switch.demanded = REVERSE;
-
-(* Hand thrown (switch.operation is MANUAL): there is no demand to agree with. *)
-NWCR := held AND switch.reported = NORMAL;
-RWCR := held AND switch.reported = REVERSE;
 ```
 
 What the equations say:
@@ -156,10 +152,11 @@ What the equations say:
 - **Neither relay is picked** while the points move, while nothing reports them, and
   while the switch is unlocked. Neither end is then indicated, and a signal over the
   switch is at stop ([`Object:ROUTE`](#12-objectroute)).
-- **A hand-thrown switch is proven by its report alone**, while its lock is in place.
-  This case is Claude's reading of the manual's hand-thrown switch inside an
-  interlocking (8055, sheet 6); the sentence here used to ask for a demand, which a
-  hand-thrown switch never has.
+- **A hand-thrown switch sets its demand from its report.** It has no motor and
+  nobody asks it, so where its points are reported at an end, that end is its demand.
+  This is the opposite of the usual case, and it leaves one equation for every switch:
+  a hand-thrown switch with feedback is proven where its points lie, while its lock is
+  in place.
 
 **A dark switch is proven at neither end.** A switch whose points nothing reports has
 `switch.reported` at `UNKNOWN`, and nothing is added to make it look proven. On dark
@@ -170,12 +167,19 @@ track that costs nothing: no signal and no route asks for the proof.
 
 | The switch | Why it is a conflict | The way forward |
 | :--- | :--- | :--- |
-| Is in a route of a signal, and is `CREW` or reports nothing | The route can never check, or a crew could move the points under a cleared signal. | Make the switch `LOCKED` or `DUAL`, with points that are reported. |
-| Is in the block of an automatic block signal, and is `CREW` or reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
+| Is in a route of a signal, and reports nothing | The route can never check. | Make the switch `LOCKED` or `DUAL`, with points that are reported. |
+| Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
 
 A layout has few true hand-thrown switches. Most switches that a crew works have a
-motor: the crew asks with a lever, and the switch has a demand that does not come from
-the dispatcher or over the code line.
+motor: the crew asks with a lever on the fascia, and the switch has a demand that does
+not come from the dispatcher or over the code line.
+
+**A `CREW` switch with a motor in signaled track is not a conflict.** The field unit
+reads the fascia lever and works the motor, so its vital lockings hold the points
+against the crew as they do against the dispatcher, and the points are reported. The
+designer may still want to choose: leave the crew's movement unrestricted by the
+dispatcher, or make the switch `LOCKED` or `DUAL`. How that choice is put to the
+designer is not defined.
 
 A Background creates the switch. Its table gives the provisioning attributes, and an
 attribute that the table leaves out has its default.
@@ -257,6 +261,13 @@ Feature: A hand-thrown switch
   Scenario: It takes no demand
     When reverse()
     Then switch.demanded is UNKNOWN
+
+  Scenario: Its demand follows its points
+    When the points are reported REVERSE
+    Then switch.demanded is REVERSE
+    And the switch is proven at REVERSE
+    When the points are reported IN_TRANSIT
+    Then the switch is proven at neither end
 
   Scenario: It is read
     When the points are reported REVERSE
@@ -1984,7 +1995,7 @@ None.
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
 | `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
-| `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. |
+| `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. Where `switch.operation` is `MANUAL`, it is set from `switch.reported` when the points are reported at an end. |
 | `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
 | `switch.locked` | `bool`, volatile, `RO` | `true` | The switch lock holds the crew's hand lever. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. Written by `lock()` and `unlock()`. |
 
