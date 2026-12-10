@@ -98,7 +98,7 @@ gives the tests for both.
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
 | Code line | The controls and the indications between an office and its field units. | Not written. |
 | Office | A CTC machine or a tower, with its territory. | Not written. |
-| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Written as one appliance, wherever it stands: [`Object:CONTROL`](DataModelObjects.md#4-objectcontrol). |
+| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | The switch control and the signal control are written: [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control), [`Object:SIGNAL_CONTROL`](DataModelObjects.md#5-objectsignal_control). The others are not. |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
 
@@ -465,9 +465,9 @@ a lamp is on or off. The office's logic stands between the two:
 - It does what belongs to one office machine alone: a lamp that shows activity on the
   code line, a bell that rings when an OS section becomes occupied.
 
-A lever or a lamp has no part in this. Each is a control: inputs and lamps that are on
-or off ([`Object:CONTROL`](DataModelObjects.md#4-objectcontrol)). A control on a fascia
-is the same appliance, and the field unit's logic reads it.
+A lever and its lamps have no part in this. They are an appliance whose inputs and
+lamps are on or off ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control)).
+The same appliance on a fascia is read by the field unit's logic.
 
 **A crew's lever reaches the field unit with no code line.** It is one more demand
 that the safety logic sees.

@@ -19,12 +19,10 @@
   - [COMPOSED CLUSTERS](#composed-clusters-1)
   - [BEHAVIOR](#behavior-1)
   - [EXAMPLE](#example)
-- [4. `Object:CONTROL`](#4-objectcontrol)
-  - [ROLE](#role-2)
-  - [COMPOSED CLUSTERS](#composed-clusters-2)
-  - [BEHAVIOR](#behavior-2)
-  - [EXAMPLE: The column for Alder on the office's panel](#example-the-column-for-alder-on-the-offices-panel)
-- [`Cluster:CONTROL`](#clustercontrol)
+- [4. `Object:SWITCH_CONTROL`](#4-objectswitch_control)
+- [5. `Object:SIGNAL_CONTROL`](#5-objectsignal_control)
+- [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
+- [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -36,8 +34,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Three objects are written: the switch, the derail and the control. The others follow
-their form.
+Four objects are written: the switch, the derail, the switch control and the signal
+control. The others follow their form. The other controls of a panel or a fascia are
+not written: the lock lever, the maintainer call, the CODE button, a crew's
+pushbuttons and a lamp that stands alone.
 
 ## 1. The form of an entry
 
@@ -255,93 +255,44 @@ The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
 
 None. The Alder siding has no derail.
 
-## 4. `Object:CONTROL`
-*A control that a person works, and the lamps that belong to it.*
+## 4. `Object:SWITCH_CONTROL`
+*A switch lever or switch plate, with its two lamps.*
 
 ### ROLE
 
-`control`: one lever, plate or pushbutton on a panel or a fascia, with its lamps. It is
-an appliance. A designer provisions it with three things:
+`switch_control`: the control with which a person asks for the points of one switch,
+and the lamps that show where the points are. It is an appliance, backed by three
+devices:
 
-| Provisioned | Meaning |
-| :--- | :--- |
-| Positions | The words of its inputs. Each is one input, `in.<word>`. |
-| Mechanism | `MAINTAINED`: the control stays where a person puts it. `MOMENTARY`: it returns when the person lets go. |
-| Lamps | The words of its outputs. Each is one lamp, `out.<word>`. |
-
-Every control on an office's panel and on a fascia is this one appliance:
-
-| Use | Positions | Mechanism | Lamps |
+| Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Switch lever, or switch plate | `normal`, `reverse` | `MAINTAINED` | `normal`, `reverse` |
-| Signal lever | `left`, `stop`, `right` | `MAINTAINED` | `left`, `stop`, `right` |
-| Lock lever, or lock plate | `release` | `MAINTAINED` | `released` |
-| Maintainer call | `call` | `MAINTAINED` | `call` |
-| CODE button | `code` | `MOMENTARY` | None |
-| Two pushbuttons for a switch | `normal`, `reverse` | `MOMENTARY` | `normal`, `reverse` |
-| A lamp alone | None | | `lamp` |
+| Rotary SPDT, behind the lever | `in.normal` | Input | The throw that is closed while the lever stands at normal. |
+| | `in.reverse` | Input | The throw that is closed while the lever stands at reverse. |
+| Lamp | `out.normal` | Output | The normal lamp. |
+| Lamp | `out.reverse` | Output | The reverse lamp. |
 
-Panel or fascia is not a kind of control. It is where the control stands, and it
-decides which logic reads it: the office's, or the field unit's. A crew can have a
-switch plate and a lock plate on the fascia that are the same as the office's, or
-pushbuttons. Switch, signal or lock is not a kind of control either. It is the words
-of the control and what it works. Both are stated by relationships
-([Data Model](DataModel.md) 3.5).
+A switch control stands on an office's panel or on a fascia. That is not a kind of
+switch control. It is where the control stands, and it decides which logic reads it:
+the office's, or the field unit's. A crew can have a switch plate on the fascia that is
+the same as the office's.
 
-A control does not know what it works. It decides nothing, and its lamps do not follow
-its inputs. A logic reads the inputs and sets the lamps. A lamp is on or off, and a
-lamp that blinks is switched on and off by that logic.
+A switch control does not know the switch. It decides nothing, and its lamps do not
+follow its lever. A logic reads the inputs and sets the lamps. A lamp is on or off, and
+a lamp that blinks is switched on and off by that logic.
 
 ### COMPOSED CLUSTERS
 
-- [`Cluster:CONTROL`](#clustercontrol) *(required)*
-- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) *(one instance for
-  each position and one for each lamp)*
+- [`Cluster:SWITCH_CONTROL`](#clusterswitch_control) *(required)*
 - [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
-
-An instance of ON/OFF is named for its direction and its word. An attribute of an
-instance has the name of the instance before it: `in.normal.onoff.on`.
-
-| Instance | Direction | `onoff.on` | `setOn()` |
-| :--- | :--- | :--- | :--- |
-| `in.<word>` | Input | Follows the device. `RO`. | None. |
-| `out.<word>` | Output | Written by `setOn()`. | Sets the lamp. |
-
-An input and an output with the same word belong together.
 
 ### BEHAVIOR
 
-The inputs together state where the control stands. No instance knows another, so the
-control states it:
-
-| Mechanism | Positions | The inputs state |
-| :--- | :--- | :--- |
-| `MAINTAINED` | Two or more | A position, with exactly one input on. With none on, or with more than one, they state no position. |
-| `MAINTAINED` | One | On or off. |
-| `MOMENTARY` | Any | Each input is on while it is pressed. None on is the control at rest. |
-
-**A maintained control that states no position is at fault.** The lever of a CTC
-machine snaps over and is held by a detent, so that it does not stop between its
-positions. No intent can be read from a lever that has stopped there, or from one with
-two inputs on. The control raises a fault for the maintainer when its inputs have
-stated no position for longer than a lever takes to snap over. A lever that passes
-between its positions raises nothing. The fault is a `FaultEvent` of
-`Cluster:MAINTENANCE`, and it stands until the maintainer clears it, as that cluster
-states. Its type and the time are not named yet.
-
-**A press can be more than on and off.** A short press, a long press and a double tap
-are things that happen once. They would be events of an input, made by the control
-from the same ON/OFF. None is defined: no use needs one yet.
-
 ```gherkin
-Feature: A maintained control with two positions
+Feature: A switch control
 
   Background:
-    Given a control created with:
-      | attribute         | value           |
-      | control.positions | normal, reverse |
-      | control.mechanism | MAINTAINED      |
-      | control.lamps     | normal, reverse |
+    Given a switch control created with:
+      | attribute | value |
 
   Scenario: Nothing is lit before a logic says so
     Then out.normal.onoff.on is false
@@ -372,66 +323,28 @@ Feature: A maintained control with two positions
     When out.reverse.setOn(true)
     Then out.reverse.onoff.on is true
     And out.normal.onoff.on is false
-
-
-Feature: A momentary control
-
-  Background:
-    Given a control created with:
-      | attribute         | value     |
-      | control.positions | code      |
-      | control.mechanism | MOMENTARY |
-
-  Scenario: It is on while it is pressed
-    When code is pressed
-    Then in.code.onoff.on is true
-    When code is let go
-    Then in.code.onoff.on is false
-
-  Scenario: At rest it is not at fault
-    When the time of a snap-over has passed
-    Then in.code.onoff.on is false
-    And no fault is raised
-
-
-Feature: A lamp alone
-
-  Background:
-    Given a control created with:
-      | attribute     | value |
-      | control.lamps | lamp  |
-
-  Scenario: It is lit and put out by a command
-    When out.lamp.setOn(true)
-    Then out.lamp.onoff.on is true
-    When out.lamp.setOn(false)
-    Then out.lamp.onoff.on is false
 ```
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: The column for Alder on the office's panel
+### EXAMPLE: Switch lever 1 at the office that works Alder
 
-The office that works Alder has, for switch 1 at Alder North, a switch lever, and for
-the station a maintainer call and a CODE button. The office's logic binds each
-instance to one function of the station on the code line:
+Lever 1 works switch 1 at Alder North. The office's logic binds each instance to one
+function of the station on the code line:
 
-| Control | Instance | Function | Spelled |
-| :--- | :--- | :--- | :--- |
-| Switch lever 1 | `in.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
-| | `in.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
-| | `out.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
-| | `out.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
-| Maintainer call | `in.call` | Control: maintainer call | `1MCS` |
-| | `out.call` | Indication: maintainer call | `1MCK` |
-| CODE button | `in.code` | None. A press is the trigger. | |
+| Instance | Function | Spelled |
+| :--- | :--- | :--- |
+| `in.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
+| `in.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
+| `out.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
+| `out.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
 
-**When CODE is pressed**, the office's logic reads every control of the station and
-states its controls in one frame. A switch lever at reverse gives `(1NWS) 1RWS`.
+**When CODE is pressed**, the office's logic reads `in.normal` and `in.reverse` and
+states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 
-**When an indication frame is received**, the office's logic sets the lamps. For the
-switch lever it uses the indication and where the lever stands. `N` is an input that is
-on, or a lit lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
+**When an indication frame is received**, the office's logic sets the two lamps from
+the indication and from where the lever stands. `N` is an input that is on, or a lit
+lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 
 | Indication | Lever: `in.normal`, `in.reverse` | Lamps: `out.normal`, `out.reverse` |
 | :--- | :--- | :--- |
@@ -458,8 +371,38 @@ The dispatcher moves the switch from normal to reverse:
 | The points move. | `(N) R` | `(N) (R)` |
 | The points finish the move. | `(N) R` | `(N) R` |
 
-**A signal lever** is bound in the same way. The words are those of the functions,
-without the name of the signal:
+## 5. `Object:SIGNAL_CONTROL`
+*A signal lever, with its three lamps.*
+
+### ROLE
+
+`signal_control`: the control with which a person asks for a signal in one direction or
+for stop, and its lamps. It is an appliance, backed by four devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Rotary SP3T, behind the lever | `in.left` | Input | The throw that is closed while the lever stands at left. |
+| | `in.stop` | Input | The throw that is closed while the lever stands at stop. |
+| | `in.right` | Input | The throw that is closed while the lever stands at right. |
+| Lamp | `out.left` | Output | The left lamp. |
+| Lamp | `out.stop` | Output | The stop lamp. |
+| Lamp | `out.right` | Output | The right lamp. |
+
+It is the same as a switch control, with an SP3T and one more lamp.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SIGNAL_CONTROL`](#clustersignal_control) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+The features of [`Object:SWITCH_CONTROL`](#4-objectswitch_control) hold, with three
+inputs and three lamps.
+
+### EXAMPLE: A signal lever at the office that works Alder
+
+The words are those of the functions, without the name of the signal.
 
 | Instance | Function |
 | :--- | :--- |
@@ -470,42 +413,99 @@ without the name of the signal:
 | `out.right` | Indication `EGK`. |
 | `out.stop` | No indication of its own. The office's logic lights it while neither `WGK` nor `EGK` is asserted. |
 
-While time is running (`TEK`), the office's logic blinks a lamp of the signal lever.
-
-**A lamp alone** on the track diagram shows that a track is occupied. The office's
-logic sets it from the indication of that track's occupancy. Another shows activity on
-the code line. No indication states that: the office's logic lights the lamp by itself.
+While time is running (`TEK`), the office's logic blinks a lamp of the lever.
 
 ---
 
-## `Cluster:CONTROL`
-*What a control is made of: its positions, its mechanism and its lamps.*
+## `Cluster:SWITCH_CONTROL`
+*A rotary SPDT with the positions normal and reverse, and two lamps.*
 
 ### TYPES
 
-| Logical Type | Semantics |
-| :--- | :--- |
-| `Mechanism` (`MAINTAINED` \| `MOMENTARY`) | How the control holds a position. `MAINTAINED`: it stays where a person puts it. `MOMENTARY`: it returns when the person lets go. |
+None.
 
 ### COMMANDS
 
-None.
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `out.normal.setOn(on: bool)` | Operational | Lights the normal lamp or puts it out. |
+| `out.reverse.setOn(on: bool)` | Operational | Lights the reverse lamp or puts it out. |
 
 ### EVENTS
 
+| Event | Behavior |
+| :--- | :--- |
+| `FaultEvent` | Raised when the inputs have stated no position for longer than a lever takes to snap over. It is the `FaultEvent` of [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance), and it stands until the maintainer clears it. Its type and the time are not named yet. |
+
+### ATTRIBUTES
+
+Each input and each lamp is an instance of
+[`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), and its attribute has
+the name of the instance before it.
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `in.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at normal. It follows the device. |
+| `in.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at reverse. It follows the device. |
+| `out.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The normal lamp is lit. Written by `out.normal.setOn()`. |
+| `out.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The reverse lamp is lit. Written by `out.reverse.setOn()`. |
+
+**Exactly one input is on.** The device has one pole, and the lever stands at one
+position. That is a constraint of this cluster: two independent toggle switches could
+not implement it.
+
+| Lever | `in.normal` | `in.reverse` |
+| :--- | :--- | :--- |
+| At normal | on | off |
+| At reverse | off | on |
+| No position, a fault: the lever has stopped between the two | off | off |
+| No position, a fault: the device or a wire | on | on |
+
+The lever of a CTC machine snaps over and is held by a detent, so that it does not
+stop between its positions. A lever that passes between them raises nothing. No intent
+can be read from a lever that states no position.
+
+**The two lamps are independent.** What they show is the concern of the logic that
+sets them.
+
+---
+
+## `Cluster:SIGNAL_CONTROL`
+*A rotary SP3T with the positions left, stop and right, and three lamps.*
+
+### TYPES
+
 None.
+
+### COMMANDS
+
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `out.left.setOn(on: bool)` | Operational | Lights the left lamp or puts it out. |
+| `out.stop.setOn(on: bool)` | Operational | Lights the stop lamp or puts it out. |
+| `out.right.setOn(on: bool)` | Operational | Lights the right lamp or puts it out. |
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `FaultEvent` | As in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control). |
 
 ### ATTRIBUTES
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `control.positions` | list of `string`, NV config, `VITAL` | *(empty)* | The words of the inputs. The control has one ON/OFF input, `in.<word>`, for each. |
-| `control.mechanism` | `Mechanism`, NV config, `VITAL` | `MAINTAINED` | How the control holds a position. |
-| `control.lamps` | list of `string`, NV config, `VITAL` | *(empty)* | The words of the outputs. The control has one ON/OFF output, `out.<word>`, for each. |
+| `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `in.left.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at left. It follows the device. |
+| `in.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at stop. It follows the device. |
+| `in.right.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at right. It follows the device. |
+| `out.left.onoff.on` | `bool`, volatile, `RO` | `false` | The left lamp is lit. Written by `out.left.setOn()`. |
+| `out.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The stop lamp is lit. Written by `out.stop.setOn()`. |
+| `out.right.onoff.on` | `bool`, volatile, `RO` | `false` | The right lamp is lit. Written by `out.right.setOn()`. |
 
-**The state of a control is in its instances of ON/OFF.** This cluster has no state of
-its own.
+**Exactly one input is on**, as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control).
+With none on, or with more than one, the lever states no position, and that is a fault.
 
 ---
 
