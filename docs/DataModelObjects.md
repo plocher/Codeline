@@ -917,15 +917,35 @@ In the field unit's logic a signal has:
 A signal mast is a Smart Appliance
 ([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)).
 
-**There are two kinds of signal, and they differ in who makes the demand.** The signal
-does not know who asks, as a switch does not.
+**There are two kinds of signal.** The signal does not know who asks, as a switch does
+not.
 
-| Kind | Who makes the demand | What a proceed indication gives |
+| Kind | Who asks | The routes of a mast | What a proceed indication gives |
+| :--- | :--- | :--- | :--- |
+| Absolute signal, or home signal | The dispatcher, with a signal lever. | One for each way the switches ahead can lie. | Authority. |
+| Automatic block signal | Nobody. It is automatic. | One. There are no switches in it. | Safety information only. The authority comes from the method of operation in force. |
+
+**An automatic block signal is the simple case of the same thing.** Its routes hold no
+switches, so each mast has one route, and the equation of that route is a function of
+the H and D that the signal gets from the block in front of it:
+
+| H from the block in front | D from the block in front | The route allows |
 | :--- | :--- | :--- |
-| Absolute signal, or home signal | The dispatcher, with a signal lever. | Authority. |
-| Automatic block signal | Its H and D inputs. They come from the home signals at each end of its track, and the dispatcher works those. | Safety information only. The authority comes from the method of operation in force. |
+| Not asserted | | `STOP` |
+| Asserted | Not asserted | `APPROACH` |
+| Asserted | Asserted | `CLEAR` |
 
-How the H and D inputs make the demand of an automatic block signal is not stated yet.
+Its own track circuit must be vacant as well. The signal in turn gives H and D to the
+signal in rear of it: H while its own block is vacant and the signal in front gives H
+or the direction of a train is remembered, and D while its own mast shows approach or
+better. The chain begins at the home signals at the two ends of the track, and the
+dispatcher works those. So the left, stop and right of an automatic block signal comes
+from its H and D, and through them from the dispatcher
+([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
+
+On single track the chain tumbles the opposing signals down to `STOP` from one end of
+the track to the other, and it lets a following train advance behind the first on the
+intermediate signals.
 
 ### COMPOSED CLUSTERS
 
@@ -1001,8 +1021,37 @@ Feature: A signal that the dispatcher works
     And every mast of the signal is commanded STOP
 ```
 
-The features for steps 1 to 4, and for the time element, need the route, which is not
-written. The features enter the gate when the object is built.
+```gherkin
+Feature: An automatic block signal
+
+  Background:
+    Given a signal created with:
+      | attribute   | value           |
+      | signal.name | 12              |
+      | signal.kind | AUTOMATIC_BLOCK |
+    And a mast that governs movement to the left
+    And the track circuit of its block is vacant
+
+  Scenario: Without H from the block in front, the mast shows stop
+    When the block in front gives (H) (D)
+    Then the mast is commanded STOP
+
+  Scenario: With H and without D, the route allows approach
+    When the block in front gives H (D)
+    Then the route of the mast allows APPROACH
+
+  Scenario: With H and D, the route allows clear
+    When the block in front gives H D
+    Then the route of the mast allows CLEAR
+
+  Scenario: A train in its own block holds the mast at stop
+    Given the block in front gives H D
+    When the track circuit of its block is occupied
+    Then the mast is commanded STOP
+```
+
+The features for an absolute signal's steps 1 to 4, and for the time element, need the
+route, which is not written. The features enter the gate when the object is built.
 
 ### EXAMPLE: The signal at Alder North
 
@@ -1234,7 +1283,7 @@ vacant.
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `SignalKind` (`ABSOLUTE` \| `AUTOMATIC_BLOCK`) | Who makes the demand. `ABSOLUTE`: the dispatcher, with a signal lever. `AUTOMATIC_BLOCK`: the signal's H and D inputs. |
+| `SignalKind` (`ABSOLUTE` \| `AUTOMATIC_BLOCK`) | The kind of signal. `ABSOLUTE`: a dispatcher asks, with a signal lever, and the routes hold switches. `AUTOMATIC_BLOCK`: nobody asks, each mast has one route with no switches, and its equation is a function of H and D. |
 | `SignalDemand` (`LEFT` \| `STOP` \| `RIGHT`) | What is asked. `LEFT`: allow movement to the left. `RIGHT`: allow movement to the right. `STOP`: stop all movement. |
 
 ### COMMANDS
@@ -1254,7 +1303,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `signal.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | Who makes the demand. |
+| `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | The kind of signal. |
 | `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
 | `signal.demanded` | `SignalDemand`, volatile, `RO` | `STOP` | What is asked. Written by `left()`, `right()` and `stop()`. |
 | `signal.timing` | `bool`, volatile, `RO` | `false` | The time element is running. |
