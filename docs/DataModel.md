@@ -592,12 +592,14 @@ a signal mast with no sensor for its lamp, a turnout with one point contact or n
 The safety logic believes only a report, and it never asks which of the two it was
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
-**A bank that goes offline takes every appliance on it.** A node of a remote I/O
-system that does not answer is not one appliance at fault. Nothing on it works and
+**A bank that goes offline takes every appliance on it.** The bank is a node of a
+remote I/O system, such as C/MRI, or a local one, such as an I2C expander. One that
+does not answer is not one appliance at fault. Nothing on it works and
 nothing on it can be controlled, and that can stop a layout. An object that reads its
 restrictive state, one by one, is not an answer to that. A robust system tells the
-maintainer the root cause once: "node 17 (Watsonville) is offline" can be acted on, and
-a dozen faults of single appliances cannot. How that alert is made, and what still
+maintainer the root cause once, for a remote node and for a local expander alike:
+"node 17 (Watsonville) is offline" can be acted on, and a dozen faults of single
+appliances cannot. How that alert is made, and what still
 runs, is not defined ([Roadmap](Roadmap.md) 6).
 
 **A generated Smart Appliance that is local to the logic that uses it is used
