@@ -490,6 +490,20 @@ When CODE is pressed, the office's logic reads `lever.release` and states the co
 When an indication frame is received, it sets the two lamps from `WLK` and `WLQK`.
 What the lamps show while the lever and `WLK` disagree is not stated.
 
+**A lock plate on a fascia** has other words. A crew's lever goes between locked and
+unlock requested, and its lamps say locked and unlocked. The field unit's logic reads
+the lever and sets the lamps. `L` is a lit lamp, `(L)` a dark one and `*U*` a blinking
+one:
+
+| Step | Lever | Lamps: locked, unlocked |
+| :--- | :--- | :--- |
+| The switch is locked. | Locked | `L (U)` |
+| The crew moves the lever. The field unit indicates `REQUEST`. | Unlock requested | `L *U*` |
+| The dispatcher grants the request and unlocks the switch. | Unlock requested | `(L) U` |
+
+From the last step the crew's switch plate works the switch. Until then it does
+nothing. This plate is not written as an entry of its own yet.
+
 ## 7. `Object:MAINTAINER_CALL`
 *The maintainer call lever, with its lamp.*
 
