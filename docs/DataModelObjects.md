@@ -594,15 +594,24 @@ switch it is the only caller of `normal()`, `reverse()`, `lock()` and `unlock()`
 has no commands of its own, and it sends no refusal: a demand that is not allowed does
 not become a command, and the indication is the only answer.
 
-It decides two things, in this order:
+It has two parts, and a demand passes them in this order:
 
-| Decision | Question | Source |
+| Part | Question | Source |
 | :--- | :--- | :--- |
-| Arbitration | Of the dispatcher's control and the crew's lever, which demand counts now? | Codeline's own rule, below. |
-| Locking | May the thing change now? | The AREMA relay logic, below. |
+| The arbiter | Who may ask now: the dispatcher or a crew? | Codeline's own rule, below. |
+| The vital lockings | Is the change safe now, whoever asks? | The AREMA relay logic, below. |
 
-**Arbitration** is by `switch.authorization` and `switch.locked`. The switch does not
-know who asks.
+**"Lock" has two meanings, and they are two different things.**
+
+- **The lock of a switch** is the dispatcher's authorization. A locked switch is the
+  dispatcher's, and an unlocked one is given to a crew. It is `switch.locked`, and it
+  is the arbiter's only concern.
+- **Detector, route, approach and time locking** are vital. They keep the points from
+  moving under a train or in front of one. They do not know who asks: they protect
+  the railroad from a crew's careless use of a fascia as much as from a dispatcher.
+
+**The arbiter** decides by `switch.authorization` and `switch.locked`. The switch does
+not know who asks.
 
 | `switch.authorization` | `switch.locked` | The demand that counts |
 | :--- | :--- | :--- |
@@ -612,14 +621,14 @@ know who asks.
 | `LOCKED` | `false` | The crew's lever. |
 | `CREW` | | The crew's lever. |
 
-**Locking** follows the AREMA relay logic, as [Codeline](Codeline.md) 4 and
+**The vital lockings** follow the AREMA relay logic, as [Codeline](Codeline.md) 4 and
 [Background](Background.md) 4 state it. Where this entry and those circuits differ,
 the circuits are right. The requirements, by what they protect:
 
 | | Requirement | Relay |
 | :--- | :--- | :--- |
 | | **The points of a switch** | |
-| 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time lock holds the switch. | `WLR` |
+| 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time locking holds the switch. | `WLR` |
 | 2 | Where the points are is known only from what the turnout reports. While the points move or are out of correspondence, neither end is indicated. | `NWKR`, `RWKR` |
 | 3 | No signal over a switch clears until every switch of the route is proven. | |
 | | **A signal** | |
@@ -631,16 +640,28 @@ the circuits are right. The requirements, by what they protect:
 | 8 | Then, with the approach proven vacant, the locks release at once. With the approach occupied or not known, a time runs first, and it is indicated while it runs. | `ASR`, `TER` |
 | 9 | A mast that never proves stop holds the locks without limit. | |
 | 10 | A route with a train on it holds its locks, and releases them section by section behind the train. | |
-| | **An electric lock** | |
-| 11 | A release is refused while a lock holds the switch, a route over it is not idle, or a signal over it is not proven at stop. A release is good for one opening. | |
+| | **The dispatcher's unlock of a switch** | |
+| 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock is good for one opening. | |
 | | **Track circuits and memory** | |
-| 12 | A track circuit reads occupied when a train shunts it, when power fails, and when nothing is known. | `TR` |
+| 12 | A track circuit reads occupied when a train shunts it, and when nothing is known. | `TR` |
 | 13 | The direction of a train is remembered. It holds the opposing signals at stop and releases the blocks behind the train. | `SR` |
 | | **Start** | |
 | 14 | At start, every signal is taken to have just dropped, and time locking applies wherever an approach is occupied or not known. | |
 
-A layout can state a departure from this logic ([Data Model](DataModel.md) 3.5). None
-is defined.
+**A layout differs from the prototype in what its appliances can report**, and the
+requirements stand as written:
+
+- **Requirements 7 and 9.** A signal mast on a layout usually reports nothing. Its
+  appliance then reports what it was commanded, and the safety logic takes that as
+  the proof of stop. A turnout is the same: it can have a contact for each end, one
+  contact, or none, and its appliance supplies the part of the report that the
+  hardware lacks. The safety logic still believes only a report.
+- **Requirement 12.** On the prototype a track relay also drops when its power fails,
+  because a track circuit has a battery of its own. On a layout one supply feeds the
+  track circuits, the field unit and the layout, so that case does not arise.
+
+A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
+None is defined.
 
 ### COMPOSED CLUSTERS
 
@@ -651,9 +672,9 @@ and a track circuit own theirs.
 ### BEHAVIOR
 
 The points of a switch are **free** when `switch.occupied` is `false` and no route,
-approach or time lock holds the switch.
+approach or time locking holds the switch.
 
-The features below state arbitration, and requirements 1 and 2. The other requirements
+The features below state the arbiter, and requirements 1 and 2. The other requirements
 need a route, a signal or a track circuit, which have no entry yet.
 
 ```gherkin
@@ -754,7 +775,7 @@ The features enter the gate when the object is built.
 Alder North is one control point, with switch 1 and its signals. The eight steps of
 [Data Model](DataModel.md) 3.5, "From a control to the points, at the field unit",
 follow the dispatcher's control for switch 1 through this logic. Step 3 is the
-arbitration and step 4 is the locking.
+arbiter and step 4 is the vital lockings.
 
 A train stands on the OS section of switch 1, and the dispatcher moves lever 1 to
 reverse and presses CODE. `switch.occupied` is `true`, so the points are not free. The

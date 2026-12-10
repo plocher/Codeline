@@ -407,7 +407,7 @@ which demand becomes a command, it refuses a demand that is unsafe, and it makes
 indication from what an object reports.
 
 **The safety logic follows the AREMA relay logic.** That logic is proven in the field
-and robust, and its arbiter is the core of the field unit. The aim is that the
+and robust, and it is the core of the field unit. The aim is that the
 locking, the indications of the signal masts and the sequence of an operation can be
 checked against it.
 
@@ -515,7 +515,7 @@ Switch 1 at Alder North is a power switch that the dispatcher works. At the fiel
 | 1 | A control frame arrives. The field unit reads it against the chart of its station. A frame that is not exactly the chart's is ignored as a whole. | `demanded` `NORMAL`, `reported` `NORMAL` | `1NWK (1RWK)` |
 | 2 | The safety logic takes the frame as one transaction. It applies all of it or none of it. | | |
 | 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(1NWS) 1RWS`. | | |
-| 4 | The safety logic checks the lockings of the switch: detector, route, approach and time. None holds. | | |
+| 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds. They are checked whoever asks. | | |
 | 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `reported` `NORMAL` | `1NWK (1RWK)` |
 | 6 | The switch works its turnout appliance: it commands the turnout to reverse. Level 4 states what kind of Smart Appliance that is (3.6). | | |
 | 7 | The turnout reports that the points move. | `reported` `IN_TRANSIT` | `(1NWK) (1RWK)` |
@@ -526,7 +526,7 @@ Switch 1 at Alder North is a power switch that the dispatcher works. At the fiel
 sends an indication frame after every control frame that it receives, and whenever an
 indication changes.
 
-**A locking that holds ends the path at step 4.** The switch gets no command,
+**A vital locking that holds ends the path at step 4.** The switch gets no command,
 `switch.demanded` stays `NORMAL`, and the indication stays `1NWK (1RWK)`. Nothing is
 sent that says no. In the office, the lever stands at reverse against a normal
 indication, and the normal lamp goes on blinking.

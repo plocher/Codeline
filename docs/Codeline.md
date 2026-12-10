@@ -172,9 +172,11 @@ that is allowed, and the switch does not know who asks:
 | `LOCKED` | `false` | The crew's lever. |
 | `CREW` | | The crew's lever. |
 
-The arbiter also refuses a demand that is unsafe, by logic and with no lock. The
-logic is that of the AREMA relay circuits, which section 4 states in full. Where this
-section and those circuits differ, the circuits are right.
+The arbiter decides only who may ask. A demand that it passes is then checked by the
+vital lockings, which refuse a change that is unsafe, by logic and with no lock, and
+whoever asks: a crew's lever is checked as the dispatcher's control is. The logic is
+that of the AREMA relay circuits, which section 4 states in full. Where this section
+and those circuits differ, the circuits are right.
 
 | Locking | The points are not to change while |
 | :--- | :--- |
