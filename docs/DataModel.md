@@ -585,6 +585,13 @@ API.
 | One of a bank on a remote I/O system | A Smart Appliance generated as a proxy on top of that system. | A node on C/MRI or on LocoNet. |
 | One of a bank on local I/O | The same, on top of I2C expanders and the pins of the processor. | A field unit's own expander. |
 
+**An appliance supplies what its hardware cannot sense.** A requirement of the safety
+logic that needs a report is met by the appliance. Where a sensor exists, the appliance
+reports what it senses. Where none exists, the appliance reports what it was commanded:
+a signal mast with no sensor for its lamp, a turnout with one point contact or none.
+The safety logic believes only a report, and it never asks which of the two it was
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
 **A generated Smart Appliance that is local to the logic that uses it is used
 locally.** The logic calls its API directly. The call does not pass through encoding,
 a broker and decoding, and so it has none of their delay.

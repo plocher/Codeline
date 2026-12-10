@@ -653,7 +653,8 @@ that the semaphore blade is at stop, or that the stop lamp is lit and its filame
 draws current. It says nothing about a train.
 
 **A layout differs from the prototype in the sensors it has**, and the requirements
-stand as written:
+stand as written. An appliance supplies what its hardware cannot sense
+([Data Model](DataModel.md) 3.6):
 
 - **Requirements 7 and 9.** A signal mast on a layout usually has no sensor for its
   blade or its lamp. Its appliance then reports what it was commanded, and the safety
