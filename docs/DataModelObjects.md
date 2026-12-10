@@ -858,7 +858,8 @@ released(section k) := released(section k-1)
                        AND (section k vacant OR released(section k));
 
 (* 5. Each switch: are the points free? *)
-free(W) := released(S, direction) of each direction of each signal with a route over W
+free(W) := released(S, direction) of each direction of each signal with a route over W,
+               and of each automatic block signal that governs the block W is in
            AND released(section) of each section, of any route, that holds W
            AND NOT track_circuit.occupied of the OS section of W;
 
@@ -914,6 +915,16 @@ What the equations say:
   and indicated as they move, and every signal over the switch is at stop, because
   `switch.locked` is a term of each route. A crew that locks the switch again in the
   field does not end the release. The dispatcher ends it.
+- **A lock in an automatic block opens when the signals are at stop and no time
+  runs.** The crew's request takes H from the signals that govern the block, in both
+  directions. An automatic block signal is released by the same equation (2) as any
+  other, with its one route. Two cases follow from it:
+
+  | The crew | What the signals did | The lock |
+  | :--- | :--- | :--- |
+  | Came on the main track and stopped short of the switch | They were already at stop, because the train occupies the block. Nothing was taken away, so they stay released. | Opens at once. The switch's own track circuit is vacant. |
+  | Came on the spur | They are put to stop by the request. Where a train is on an approach it may have seen a proceed indication, and the time runs. | Opens when the signals are at stop, and after the time where it ran. |
+
 - **Every switch on a main track that a crew works has the same two things**: a lock
   plate, with which the crew requests the release, and a switch plate, with which it
   asks for the points. `DUAL` and `LOCKED` switches differ in how the two are used,
@@ -941,8 +952,6 @@ Not from the AREMA circuits, or not written:
 - `stop()` for a cause other than a train entering or a coded stop follows
   `docs/Codeline.md` 4. Fleeting, which would hold the demand under a train, is not
   written.
-- For a switch in an automatic block, `free(W)` does not yet say what the prototype's
-  lock waits for there: both approaches vacant, or a time.
 - A switch control that is repeated when the points do not arrive
   (`docs/Codeline.md` 4) is Codeline's own.
 
@@ -1081,7 +1090,7 @@ piece, and it is not an authority block.
 
 A track circuit reads occupied for three reasons. A train is on it. Nothing is known
 about it. Or a hand-thrown switch that it covers, and that no route of a signal
-chooses, is unlocked: the track circuit reads occupied until the switch is locked
+chooses, is unlocked or its release is requested: the track circuit reads occupied until the switch is locked
 again at `NORMAL`. The unlocked switch also takes H from the signals that govern the
 track ([`Object:SIGNAL`](#11-objectsignal)). The two are done together, as the
 prototype breaks a circuit and shunts it as well.
@@ -1202,12 +1211,14 @@ dispatcher works those. So the left, stop and right of an automatic block signal
 from its H and D, and through them from the dispatcher
 ([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
 
-**A switch in the block does not choose a route. Unlocked, it takes H away in both
-directions and occupies its track circuit.** A hand-thrown switch in the block, such as the switch of a spur, leads to
+**A switch in the block does not choose a route. The request to unlock it takes H
+away in both directions and occupies its track circuit.** A hand-thrown switch in the block, such as the switch of a spur, leads to
 no second route of the signal, so the mast still has one route. The H of the block, in
-each direction, needs the switch proven at `NORMAL` with its switch lock in place.
-When the lock is released, both signals that govern the block lose H and show `STOP`, and a change of the direction of traffic on single track does
-not bring H back. The track circuit that covers the switch reads occupied as well
+each direction, needs the switch proven at `NORMAL` with its switch lock in place and
+no release of it requested. When a crew requests the release, both signals that govern
+the block lose H and show `STOP`, and a change of the direction of traffic on single
+track does not bring H back. The lock opens only after that, when those signals are at
+stop and no time is running ([`Object:INTERLOCKING`](#9-objectinterlocking)). The track circuit that covers the switch reads occupied as well
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), so the dispatcher sees it. Both
 end when the switch is locked again at `NORMAL`.
 
@@ -1337,10 +1348,10 @@ Feature: An automatic block signal
     When the track circuit of its block is occupied
     Then the mast is commanded STOP
 
-  Scenario: An unlocked switch in the block takes H away
+  Scenario: The request to unlock a switch in the block takes H away
     Given a hand-thrown switch in the block in front, locked at NORMAL
     And the block in front gives H D
-    When the switch is unlocked
+    When a crew requests the release of its lock
     Then the block in front gives (H) (D)
     And the track circuit that covers the switch is occupied
     And the mast is commanded STOP
@@ -1357,7 +1368,8 @@ The equation of an automatic block signal's one route, over Codeline's facts:
 ```
 home   := H from the block in front
           AND NOT track_circuit.occupied of its own block
-          AND each hand-thrown switch in the block is proven at NORMAL, with switch.locked;
+          AND each hand-thrown switch in the block is proven at NORMAL, with switch.locked
+              and no release of its lock requested;
 
 allows := CLEAR if home AND D from the block in front, APPROACH if home, otherwise STOP;
 ```
