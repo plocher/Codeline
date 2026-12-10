@@ -867,12 +867,10 @@ train is there, where on the section it is, or which way it moves. It is not a
 detection block, which is one or more track circuits that the logic treats as one
 piece, and it is not an authority block.
 
-A track circuit reads occupied for three reasons. A train is on it. Nothing is known
-about it. Or a hand-thrown switch that it covers, and that no route of a signal
-chooses, is unlocked: the unlocking marks the track circuit occupied, and it stays so
-until the switch is locked again at `NORMAL`. The third reason is how a switch in an
-automatic block puts the signals at stop. It uses the track circuit, so nothing else
-has to know about the switch ([`Object:SIGNAL`](#11-objectsignal)).
+A track circuit reads occupied for two reasons: a train is on it, or nothing is known
+about it. A hand-thrown switch that is unlocked does not make its track circuit read
+occupied. It takes H from the signals that govern the track
+([`Object:SIGNAL`](#11-objectsignal)).
 
 ### COMPOSED CLUSTERS
 
@@ -981,7 +979,8 @@ the block that the signal governs. D is distant, the state of the next signal in
 | Asserted | Not asserted | `APPROACH` |
 | Asserted | Asserted | `CLEAR` |
 
-Its own track circuit must be vacant as well. The signal in turn gives H and D to the
+Its own track circuit must be vacant as well, and every hand-thrown switch in its
+block locked at `NORMAL`. The signal in turn gives H and D to the
 signal in rear of it: H while its own block is vacant and the signal in front gives H
 or the direction of a train is remembered, and D while its own mast shows approach or
 better. The chain begins at the home signals at the two ends of the track, and the
@@ -989,13 +988,15 @@ dispatcher works those. So the left, stop and right of an automatic block signal
 from its H and D, and through them from the dispatcher
 ([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
 
-**A switch in the block does not choose a route. Unlocked, it occupies the block.** A
-hand-thrown switch in the block, such as the switch of a spur, leads to no second
-route of the signal, so the mast still has one route. When the switch is unlocked, the
-track circuit that covers it reads occupied, and it stays occupied until the switch is
-locked again at `NORMAL` ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). The
-signal needs no input for the switch: an occupied block drops H in both directions,
-and a change of the direction of traffic on single track does not bring H back.
+**A switch in the block does not choose a route. Unlocked, it takes H away in both
+directions.** A hand-thrown switch in the block, such as the switch of a spur, leads to
+no second route of the signal, so the mast still has one route. The H of the block
+passes the switch's normal repeater (`NWPR`) in each direction. The repeater is up
+while the switch is at `NORMAL`, its lock is locked, and the time element of the lock
+is at rest. Unlocking the switch drops the repeater. Both signals that govern the block
+lose H and show `STOP`, and a change of the direction of traffic on single track does
+not bring H back. H returns when the switch is locked again at `NORMAL`. The track
+circuit is not touched.
 
 On single track the chain tumbles the opposing signals down to `STOP` from one end of
 the track to the other, and it lets a following train advance behind the first on the
@@ -1006,6 +1007,71 @@ intermediate signals.
 - [`Cluster:SIGNAL`](#clustersignal) *(required)*
 
 ### BEHAVIOR
+
+**A signal behaves as the relays of the AREMA circuits do.** The relays are written as
+Structured Text (IEC 61131-3), one assignment for one relay. A relay is `TRUE` when it
+is picked, and a relay that names itself on the right-hand side is a stick relay. The
+circuits are those of the AAR's typical circuits for coded remote control
+([notes](AREMA/aar-relay-logic.md), Part 3).
+
+| Relay | One for | It is picked while | In this catalog |
+| :--- | :--- | :--- | :--- |
+| `HSR`, the signal stick relay | Each direction | The signal is asked for that direction. | `signal.demanded` |
+| `RGPR` | Each direction | Every mast of that direction is proven at stop. | |
+| `ASR`, the approach and time locking relay | Each direction | Nothing of that direction is cleared, and what was cleared is released. | |
+| `TER`, the time element | The signal | Its time has run. | `signal.timing`, while it runs |
+
+For a signal `S`, with `L` for left and `R` for right. The equations for `R` are the
+same with the letters exchanged. They are evaluated once in each tick, after the route
+check relays of the signal's routes ([`Object:ROUTE`](#12-objectroute)):
+
+```
+(* left, right and stop are TRUE in the tick in which that control is acted on
+   (Object:INTERLOCKING). fell_L is TRUE in the tick in which the last mast of
+   direction L that showed better than stop was put to stop. *)
+HSR_S_L  := (left OR HSR_S_L) AND NOT stop AND NOT right AND NOT fell_L;
+
+RGPR_S_L := every mast of S for L has reported STOP since it was last commanded STOP;
+
+RCR_S_L  := the route check relay of any route of a mast of S for L is picked;
+
+ASR_S_L  := RGPR_S_L AND NOT RCR_S_L
+            AND (TER_S.Q                 (* the time has run *)
+                 OR approach_vacant_L    (* no train can have seen the indication *)
+                 OR entered_L            (* the train has taken the signal *)
+                 OR ASR_S_L);            (* stick *)
+
+TER_S(IN := (NOT ASR_S_L OR NOT ASR_S_R)
+            AND RGPR_S_L AND RGPR_S_R AND NOT RCR_S_L AND NOT RCR_S_R,
+      PT := signal.time);
+
+signal.demanded := LEFT if HSR_S_L, RIGHT if HSR_S_R, otherwise STOP;
+signal.timing   := TER_S.IN AND NOT TER_S.Q;
+```
+
+| Input | It is `TRUE` while |
+| :--- | :--- |
+| `approach_vacant_L` | The approach of the mast that was cleared is known to be vacant. |
+| `entered_L` | The first track circuit of the route that was cleared is occupied. |
+
+What the equations say:
+
+- **The demand is a stick.** A control picks `HSR`, and it holds until the signal is
+  coded to stop or the mast that it cleared goes to stop for any reason. A signal does
+  not clear again by itself.
+- **A signal that drops is not released at once.** `ASR` stays down until every mast
+  of that direction is proven at stop, and then until the approach is known vacant,
+  the train has entered, or the time has run.
+- **The signal has one time element**, whether it has masts for one direction or for
+  two. It runs while either `ASR` is down with the masts proven at stop and no route
+  checked. While it runs the direction does not matter: the signal is at stop, and
+  everything that its `ASR` locks stays locked until the time has run.
+- **At start every relay is down.** The signal asks for stop, both `ASR` are down, and
+  the time runs once the masts report stop, unless the approach is known vacant.
+
+Not from the manual: `fell_L` for a cause other than a train entering or a coded stop.
+The manual states those two; `docs/Codeline.md` 4 states "for any reason". Fleeting,
+which would hold `HSR` under a train, is not written.
 
 **Most of the time the lever is at stop, and every mast of the signal shows `STOP`.**
 With `LEFT` demanded, the equations of every mast that governs movement to the right
@@ -1110,6 +1176,29 @@ Feature: An automatic block signal
     Given the block in front gives H D
     When the track circuit of its block is occupied
     Then the mast is commanded STOP
+
+  Scenario: An unlocked switch in the block takes H away
+    Given a hand-thrown switch in the block in front, locked at NORMAL
+    And the block in front gives H D
+    When the switch is unlocked
+    Then the block in front gives (H) (D)
+    And the mast is commanded STOP
+
+  Scenario: H returns when the switch is locked again at normal
+    Given a hand-thrown switch in the block in front that is unlocked
+    When the switch is locked at NORMAL
+    Then the block in front gives H
+```
+
+For an automatic block signal the same two relays as on the prototype, where `NWPR` is
+the normal repeater of a hand-thrown switch in the block:
+
+```
+HR := H_from_the_block_in_front AND own_track_circuit_vacant
+      AND NWPR of every hand-thrown switch in the block;
+DR := HR AND D_from_the_block_in_front;
+
+NWPR := switch at NORMAL AND lock locked AND the lock's time element at rest;
 ```
 
 The features for an absolute signal's step 2, and for the release with the time
@@ -1185,7 +1274,8 @@ Its function then passes to the mast in rear, and that is a route of two section
 | Each switch | It is proven where the route needs it. |
 | Each lock | It is locked. |
 | Each track circuit | It is vacant. |
-| Each opposing signal mast | It is proven at stop, and no time is running for it. |
+| Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
+| The time element of each signal of the route | It is at rest. |
 | H from what is in front | It is asserted. |
 
 When every term holds, the route allows `APPROACH`. With D from what is in front as
@@ -1196,7 +1286,8 @@ turn that into the indication of the mast (`Object:SIGNAL`, steps 1 to 4).
 of the route that governs the other direction over the same track. Its own routes need
 the signal at the other position, and one signal is at one position, so those routes
 give `STOP`. The equation does not rely on that. It needs each opposing mast proven at
-stop by its report, and no time running for it, as it needs every other term.
+stop by its report and released, as it needs every other term: the `ASR` of the
+opposing direction is picked.
 
 **A mast in front, or no mast, is not the same thing for a train.** The terms are the
 same and the result differs. With a mast between two sections, an occupied second
@@ -1206,12 +1297,12 @@ mast in rear allows `STOP`.
 
 **A route is in one of four states**, and the state says which locks it holds:
 
-| State | Locks held | It leaves the state when |
-| :--- | :--- | :--- |
-| Idle | None. | Its signal is asked for its direction and its equation allows better than `STOP`. |
-| Cleared | Route locking on each of its switches. | A train enters it, or its mast is put to `STOP`. |
-| Occupied | The same. They release section by section behind the train. | The train is clear of the route. |
-| Releasing | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The locks release. |
+| State | Its relays | Locks held | It leaves the state when |
+| :--- | :--- | :--- | :--- |
+| Idle | `RCR` down, `ASR` up, every `LSR` up | None. | Its signal is asked for its direction and its route check holds. |
+| Cleared | `RCR` up, `ASR` down | Route locking on each of its switches. | A train enters it, or its mast is put to `STOP`. |
+| Occupied | `RCR` down, `ASR` up, an `LSR` down | The same. They release section by section behind the train. | The train is clear of the route. |
+| Releasing | `RCR` down, `ASR` down | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The locks release. |
 
 The **approach** of a route is the track in rear of its mast, from which a train can
 already have seen a proceed indication. At start every route is releasing
@@ -1225,11 +1316,13 @@ section:
 - **When any signal of the route goes to `STOP`, the mast goes to `STOP`.** The route
   of `830WAB` needs signal 828, so putting 828 to stop drops `830WAB` as surely as
   putting 830 to stop does, and the route releases.
-- **While the time of any signal of the route runs, the route allows `STOP`.** A
-  signal whose time runs is not at the position the route needs. With `828TEK`
-  indicated, `830WAB` does not clear over switch 827.
+- **While the time of any signal of the route runs, the route allows `STOP`.** The
+  direction does not matter: a signal whose time runs is at stop, and what it locks
+  stays locked until the time has run. With `828TEK` indicated, `830WAB` does not
+  clear over switch 827.
 - **The time of the route's own release runs on the signal that governs its mast**,
-  and is indicated there (`830TEK`), whichever of its signals was put to stop.
+  and is indicated there (`830TEK`), whichever of its signals was put to stop. It is
+  the approach of that mast that decides whether the time must run.
 
 ### COMPOSED CLUSTERS
 
@@ -1238,6 +1331,73 @@ its terms are owned by the signal, the switches, the locks and the track circuit
 it names.
 
 ### BEHAVIOR
+
+**A route behaves as the relays of the AREMA circuits do**, written as Structured Text
+in the way of [`Object:SIGNAL`](#11-objectsignal). A signal is cleared in two stages:
+the route check relay proves the route, and the home relay picks only when the locking
+is proven in effect.
+
+| Relay | One for | It is picked while | In this catalog |
+| :--- | :--- | :--- | :--- |
+| `RCR`, the route check relay | The route | The route is asked for and every term of it holds. | The route is cleared. |
+| `HR`, the home relay | The route | The route is checked and its locking is in effect. | The route allows `APPROACH`. |
+| `DR`, the distant relay | The route | `HR` is picked and what is in front gives D. | The route allows `CLEAR`. |
+| `LSR`, a route locking stick relay | Each section of the route | No train that took the route is still in that section or in rear of it. | The locks behind the train are released. |
+| `LR`, the lock relay | Each switch | The points are free. | The points are not free while it is down. |
+
+For a route of the mast `M`, with `own` for the direction of the route and `opp` for
+the other direction. In each tick the relays are evaluated in this order: the `RCR` of
+every route, the relays of every signal, then `LSR`, `LR`, `HR` and `DR`:
+
+```
+RCR := HSR_own of each signal of the route                (* asked for this direction *)
+       AND NOT HSR_opp of each signal of the route        (* not asked for the other *)
+       AND ASR_opp of each signal of the route            (* opposing masts at stop, released *)
+       AND each switch proven at the end the route needs
+       AND each lock locked
+       AND each track circuit vacant
+       AND H from what is in front;
+
+LSR_1 := ASR_own of the signal of M AND (section 1 vacant OR LSR_1);
+LSR_k := LSR_(k-1)                  AND (section k vacant OR LSR_k);
+
+LR_W  := ASR of each direction of each signal that has a route over switch W
+         AND LSR of each section, of any route, that holds W
+         AND the OS section of W vacant;
+
+HR    := RCR
+         AND NOT ASR_own of the signal of M               (* the locking is in effect *)
+         AND NOT signal.timing of each signal of the route
+         AND NOT LR of each switch of the route;          (* the points are locked *)
+
+DR    := HR AND D from what is in front;
+
+the route allows := CLEAR if DR, APPROACH if HR, otherwise STOP;
+```
+
+What the equations say:
+
+- **`RCR` is the equation of the route** as the ROLE states it. Each line is one kind
+  of term.
+- **The mast cannot clear before its own locking holds.** `RCR` drops `ASR` of its
+  direction (`Object:SIGNAL`), the `ASR` drops the `LSR` of each section and the `LR`
+  of each switch, and only then does `HR` pick. In Codeline that is one tick.
+- **A train that enters restores `ASR` and is held by `LSR`.** The first track circuit
+  drops `RCR`, and with it `HR` and the mast. `ASR` picks again because the train has
+  taken the signal. Each `LSR` stays down until its section is vacant and the one in
+  rear has picked, so the switches release in order behind the train.
+- **A mast taken away keeps `ASR` down**, and so every `LR` of the route, until the
+  signal releases it (`Object:SIGNAL`).
+- **The opposing direction is locked out three ways**: its stick must be down, its
+  `ASR` must be up, and its own `RCR` needs this direction's `ASR`, which is down
+  while this route is cleared or releasing.
+
+Not from the manual: the chain of `LSR` from section to section. The 1950-51 issue of
+the manual shows one such relay for each direction; the chain is Claude's extension to
+several sections. The manual's `HR` also selects the head of the mast by the switches;
+here the route is one way the switches lie, so that selection is the route itself.
+
+The features state the same in the words of the objects.
 
 ```gherkin
 Feature: The equation of a route of two sections
@@ -1395,6 +1555,25 @@ circuits vacant:
 | No H: the track between is occupied | `STOP` |
 | H, no D: the track between is vacant, and Christopher's mast is at `STOP` | `APPROACH` |
 | H and D: the track between is vacant, and Christopher's mast shows approach or better | `CLEAR` |
+
+**Signal 828 is put to stop while `830WAB` shows clear and a train is on its
+approach.** Both signals are at `LEFT`, which at Corporal is westward (`W`). The relays,
+tick by tick:
+
+| Step | What happens | Relays |
+| :--- | :--- | :--- |
+| 1 | The control for 828 at `STOP` is acted on. | `HSR_828_W` drops. |
+| 2 | The route of `830WAB` has lost a term. | `RCR` drops, `HR` and `DR` drop, and `830WAB` is commanded `STOP`. |
+| 3 | The mast that 830 cleared has gone to stop. | `HSR_830_W` drops. Both `830WGK` and `828WGK` go out. |
+| 4 | `830WAB` reports `STOP`. | `RGPR_830_W` picks. |
+| 5 | The approach of `830WAB` is occupied and the train has not entered. | `ASR_830_W` stays down. `TER_830` runs, and `830TEK` is indicated. |
+| 6 | While the time runs. | `LSR_1`, `LSR_2`, `LR_829` and `LR_827` are down: neither switch moves and lock 827 is not released. No route for the other direction checks, because it needs `ASR_830_W`. |
+| 7 | The time has run. | `ASR_830_W` picks and holds. `TER_830` returns to rest, the `LSR` and `LR` pick, and the route is idle. |
+
+Signal 828 has no westward mast on the main track, so it has no approach of its own
+there and `828TEK` is not indicated. Switch 827 and its lock are held through
+`ASR_830_W`. If the track plan had a track circuit and a mast between the two
+switches, 828 would have its own `ASR` and its own time for that mast.
 
 If a mast `828WA` stood between the two switches, the same track would be two routes.
 The route of `830WAB` would be section 1, and its tail would be the state of `828WA`.
@@ -1598,7 +1777,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while a hand-thrown switch that it covers, and that no route of a signal chooses, is unlocked or is not locked at `NORMAL`. |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be

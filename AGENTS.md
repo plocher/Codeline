@@ -40,6 +40,7 @@ CP Corporal.
 | `tests/layout_model/` | Unit tests of the derivation's implementation details (unittest, harvested), against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
 | `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
+| `docs/AREMA/` | Working notes on the AREMA and AAR relay circuits (`aar-relay-logic.md`): what was read, the owner's rulings on it, and the circuits as Structured Text. Add to it as the manuals are read further. The PDFs themselves are the owner's copies and are not in the repository. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
 
 ## 3. Build, verify, run
