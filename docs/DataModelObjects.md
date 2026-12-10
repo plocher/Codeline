@@ -927,7 +927,8 @@ not.
 
 **An automatic block signal is the simple case of the same thing.** Its routes hold no
 switches, so each mast has one route, and the equation of that route is a function of
-the H and D that the signal gets from the block in front of it:
+the H and D that the signal gets from the block in front of it. H is home, the state of
+the block that the signal governs. D is distant, the state of the next signal in front:
 
 | H from the block in front | D from the block in front | The route allows |
 | :--- | :--- | :--- |
