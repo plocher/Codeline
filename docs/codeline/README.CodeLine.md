@@ -91,7 +91,7 @@ The words are the ones ratified in FieldUnit-Subdivision ADR 0016 (`TIME`, `REQU
 | `track_circuit` / `OCCUPIED` | The circuit is occupied — or unproven: the field reports occupied whenever it cannot prove vacancy. | Proven vacant. |
 | `lamp` / `LIT` | The repeated field lamp is lit. | Dark. |
 
-**Co-required levers on multi-section routes:** When a route is governed by one signal lever (`830` for mast `830WAB`) and also requires another signal lever (`828` LEFT) across an adjacent interlocking section with no intermediate mast, a confirmed proceed indication on `830WAB` asserts `LEFT` (`GK`) on **every** lever required by that route (`830WGK` and `828WGK`), and drops both as soon as `830WAB` ceases to display proceed. `TIME` (`TEK`) applies only to the route's governing lever (`830TEK`), never to a lever that the route only co-requires.
+**Co-required levers on multi-section routes:** When a route is governed by one signal lever (`830` for mast `830WAB`) and also requires another signal lever (`828` LEFT) across an adjacent interlocking section with no intermediate mast, a confirmed proceed indication on `830WAB` asserts `LEFT` (`GK`) on **every** lever required by that route (`830WGK` and `828WGK`), and drops both as soon as `830WAB` ceases to display proceed. The `TIME` (`TEK`) of that route's release is indicated only on the route's governing lever (`830TEK`), never on a lever that the route only co-requires. The co-required lever still bears on the route: when it drops to `STOP`, the route's mast (`830WAB`) drops as well, and while its own `TIME` runs (`828TEK`, for a route that it governs), no route that requires it clears.
 
 ---
 

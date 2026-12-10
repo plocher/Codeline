@@ -1216,6 +1216,18 @@ already have seen a proceed indication. At start every route is releasing
 time element is the signal's: one runs for the lever, and the route that was cleared
 waits on it.
 
+**The signals of a route stand and fall together.** For a route of more than one
+section:
+
+- **When any signal of the route goes to `STOP`, the mast goes to `STOP`.** The route
+  of `830WAB` needs signal 828, so putting 828 to stop drops `830WAB` as surely as
+  putting 830 to stop does, and the route releases.
+- **While the time of any signal of the route runs, the route allows `STOP`.** A
+  signal whose time runs is not at the position the route needs. With `828TEK`
+  indicated, `830WAB` does not clear over switch 827.
+- **The time of the route's own release runs on the signal that governs its mast**,
+  and is indicated there (`830TEK`), whichever of its signals was put to stop.
+
 ### COMPOSED CLUSTERS
 
 None. A route has no commands, and nothing addresses it. Its parts are computed, and
@@ -1262,6 +1274,11 @@ Feature: The equation of a route of two sections
   Scenario: A switch that is not proven holds it at stop
     Given what is in front gives H D
     When switch 829 reports neither end
+    Then the route allows STOP
+
+  Scenario: The time of the signal of its second section holds it at stop
+    Given what is in front gives H D
+    When the time of signal 828 is running
     Then the route allows STOP
 
   Scenario: An open lock holds it at stop
@@ -1315,6 +1332,14 @@ Feature: The locks of a route
     And the points of switch 829 are not free
     When the time of signal 830 has run
     Then the route is idle
+
+  Scenario: The signal of its second section put to stop drops the mast, and the time runs on 830
+    Given the approach of the route is occupied
+    When signal 828 is put to STOP
+    Then mast 830WAB is commanded STOP
+    When mast 830WAB reports STOP
+    Then the route is releasing
+    And the time of signal 830 is running
 
   Scenario: A mast that never reports stop holds the locks
     When signal 830 is put to STOP
