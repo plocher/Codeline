@@ -161,6 +161,22 @@ What the equations say:
   interlocking (8055, sheet 6); the sentence here used to ask for a demand, which a
   hand-thrown switch never has.
 
+**A dark switch is proven at neither end.** A switch whose points nothing reports has
+`switch.reported` at `UNKNOWN`, and nothing is added to make it look proven. On dark
+track that costs nothing: no signal and no route asks for the proof.
+
+**In signaled track a switch that cannot be proven is not safe, and it is a finding**
+(a conflict, [Studio](Studio.md) 5):
+
+| The switch | Why it is a conflict | The way forward |
+| :--- | :--- | :--- |
+| Is in a route of a signal, and is `CREW` or reports nothing | The route can never check, or a crew could move the points under a cleared signal. | Make the switch `LOCKED` or `DUAL`, with points that are reported. |
+| Is in the block of an automatic block signal, and is `CREW` or reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
+
+A layout has few true hand-thrown switches. Most switches that a crew works have a
+motor: the crew asks with a lever, and the switch has a demand that does not come from
+the dispatcher or over the code line.
+
 A Background creates the switch. Its table gives the provisioning attributes, and an
 attribute that the table leaves out has its default.
 
@@ -249,7 +265,15 @@ Feature: A hand-thrown switch
   Scenario: A dispatcher cannot work points that have no motor
     When switch.authorization is written DISPATCHER
     Then switch.authorization is CREW
+
+  Scenario: Dark, it is proven at neither end
+    Given nothing reports the points
+    Then switch.reported is UNKNOWN
+    And the switch is proven at neither end
 ```
+
+The two conflicts above are rules of the layout model, not behavior of one switch. They
+are checked where a design is validated, and no feature here states them.
 
 The features enter the gate when the object is built.
 
@@ -759,7 +783,9 @@ no detection. Where no track circuit covers a switch, nothing can say occupied o
 occupied, and where a turnout reports nothing, nothing proves the points. Every part of
 the logic that depends on a track circuit or on the report of a turnout must then give
 way in a stated manner, and must not refuse everything. How each requirement degrades
-is not stated yet.
+is not stated yet, with one exception: a switch that cannot be proven is of no concern
+on dark track, and in signaled track it is a finding of the design
+([`Object:SWITCH`](#2-objectswitch)).
 
 **The points and the lock of a switch behave as the relays of the AREMA circuits do**,
 written as Structured Text in the way of [`Object:SIGNAL`](#11-objectsignal).
