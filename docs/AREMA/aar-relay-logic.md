@@ -605,6 +605,18 @@ HD_to_the_signal_in_rear := HD_from_the_block_in_front AND NWPR AND TR;
 WL := NOT NWPR AND ((EHPR AND WHPR) OR TER.Q);          (* entering the main track *)
 ```
 
+### Switch control and the lock inside an interlocking: 8055 revised, p213, p216, p220.
+
+```
+(* READ from the addendum: a code pulse picks the stick only with LR up. *)
+NWSR_3 := (code_N AND LR_3_5) OR (NWSR_3 AND NOT RWSR_3);
+NWCR_3 := switch_3_indicates_normal AND NWSR_3;
+
+(* The hand-thrown switch 7 with an electric lock. READ off sheet 6. *)
+NWCR_7 := NOT RWSR_7 AND circuit_controller_normal AND lock_7_normal;
+WL_7   := RWSR_7 AND (LR_1_7 OR NOT TR_1);
+```
+
 Not yet transcribed: 8066A (the `GZR` and `GZPR` scheme), the directional stick relay
 of 8027A (not traced), switch control and correspondence, call-on.
 

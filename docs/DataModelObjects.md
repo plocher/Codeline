@@ -131,8 +131,35 @@ A switch has three ends and two paths:
 
 ### BEHAVIOR
 
-A switch is **proven** at an end when `switch.reported` equals `switch.demanded` and
-is `NORMAL` or `REVERSE`.
+A switch is **proven** at an end when its correspondence relay for that end is picked.
+On the prototype these are `NWCR` and `RWCR`, and they are what is indicated as `NWK`
+and `RWK`. Written as Structured Text (IEC 61131-3), where a relay is `TRUE` when it
+is picked ([notes](AREMA/aar-relay-logic.md), Part 3):
+
+```
+(* The switch lock is in place, or the switch has none to open. *)
+held := switch.locked OR switch.authorization is DISPATCHER or CREW;
+
+(* With a motor: the points are where they were asked to be. *)
+NWCR := held AND switch.reported = NORMAL  AND switch.demanded = NORMAL;
+RWCR := held AND switch.reported = REVERSE AND switch.demanded = REVERSE;
+
+(* Hand thrown (switch.operation is MANUAL): there is no demand to agree with. *)
+NWCR := held AND switch.reported = NORMAL;
+RWCR := held AND switch.reported = REVERSE;
+```
+
+What the equations say:
+
+- **Correspondence is agreement, not position.** Points that lie at an end where they
+  were not asked to be are proven at neither end.
+- **Neither relay is picked** while the points move, while nothing reports them, and
+  while the switch is unlocked. Neither end is then indicated, and a signal over the
+  switch is at stop ([`Object:ROUTE`](#12-objectroute)).
+- **A hand-thrown switch is proven by its report alone**, while its lock is in place.
+  This case is Claude's reading of the manual's hand-thrown switch inside an
+  interlocking (8055, sheet 6); the sentence here used to ask for a demand, which a
+  hand-thrown switch never has.
 
 A Background creates the switch. Its table gives the provisioning attributes, and an
 attribute that the table leaves out has its default.
@@ -646,7 +673,7 @@ the circuits are right. The requirements, by what they protect:
 | 9 | A mast that never proves stop holds the locks without limit. | |
 | 10 | A route with a train on it holds its locks, and releases them section by section behind the train. | |
 | | **The dispatcher's unlock of a switch** | |
-| 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock is good for one opening. | |
+| 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock is good for one opening. | `WLSR`, `WL` |
 | | **Track circuits and memory** | |
 | 12 | A track circuit reads occupied when a train shunts it, and when nothing is known. | `TR` |
 | 13 | The direction of a train is remembered. It holds the opposing signals at stop and releases the blocks behind the train. | `SR` |
@@ -734,9 +761,68 @@ the logic that depends on a track circuit or on the report of a turnout must the
 way in a stated manner, and must not refuse everything. How each requirement degrades
 is not stated yet.
 
+**The points and the lock of a switch behave as the relays of the AREMA circuits do**,
+written as Structured Text in the way of [`Object:SIGNAL`](#11-objectsignal).
+
+| Relay | One for | It is picked while | In this catalog |
+| :--- | :--- | :--- | :--- |
+| `LR`, the lock relay (`WLR` in [Codeline](Codeline.md) 4) | Each switch | The points are free. Its equation is in [`Object:ROUTE`](#12-objectroute). | Requirement 1 |
+| `NWSR`, `RWSR`, the switch control stick relays | Each switch with a motor | The points are asked to be at that end. | `switch.demanded` |
+| `NWCR`, `RWCR`, the correspondence relays | Each switch | The points are proven at that end ([`Object:SWITCH`](#2-objectswitch)). | Requirement 2, and the indication |
+| `WLSR`, the lock control stick relay | Each switch with a lock | The dispatcher's release is in effect. | |
+| `WL`, the lock | Each switch with a lock | The switch is unlocked. | `switch.locked` is `false` |
+
+For a switch `W`. `ask_N` and `ask_R` are what the arbiter lets count: the dispatcher's
+control, in the tick in which it is acted on, or the crew's lever, while it stands
+there:
+
+```
+(* The control is taken only while the points are free. It is not stored. *)
+NWSR_W := (ask_N AND LR_W) OR (NWSR_W AND NOT (ask_R AND LR_W));
+RWSR_W := (ask_R AND LR_W) OR (RWSR_W AND NOT (ask_N AND LR_W));
+
+switch.demanded := NORMAL if NWSR_W, REVERSE if RWSR_W, otherwise UNKNOWN;
+
+(* The lock. release and relock are TRUE in the tick in which the dispatcher's
+   control for the lock is acted on. *)
+WLSR_W := (release AND LR_W) OR (WLSR_W AND NOT relock);
+WL_W   := WLSR_W AND (LR_W OR the OS section of W is occupied);
+
+switch.locked := NOT WL_W;
+```
+
+What the equations say:
+
+- **A switch control is not stored** (requirement 1). While `LR` is down the control
+  does nothing, and when `LR` picks again nothing remembers it. The dispatcher presses
+  CODE again. A crew's lever still stands where it was, so it counts when the points
+  are free again.
+- **The points hold their last demand.** `NWSR` and `RWSR` are sticks, and each drops
+  the other. At start both are down.
+- **A release is taken only while the points are free** (requirement 11): no signal
+  over the switch is asked for, each is proven at stop, no time runs, and the track
+  circuits are vacant. All of that is `LR`.
+- **The lock opens when the release is in effect and the points are still free, or a
+  train stands on the switch's own track circuit.** The second case is a train that
+  has stopped on the main track to go in.
+- **An unlocked switch is proven at neither end** (`Object:SWITCH`), so no route over
+  it checks until it is locked again and reports where the route needs it.
+
+Not from the manual, or not written:
+
+- `relock` when the crew has finished: requirement 11 says a release is good for one
+  opening, and no relay here ends it yet.
+- A lock that is released without a dispatcher, by the approaches being vacant or by
+  time (the manual's 8048A), which a hand-thrown switch in an automatic block has.
+  `Authorization` has no value for it.
+- Points that are in motion when a track circuit of the route is occupied. The manual
+  shows both a machine that stops and one that completes its movement.
+- A switch control that is repeated when the points do not arrive
+  (`docs/Codeline.md` 4) is Codeline's, not the manual's.
+
 The features below state the arbiter, and requirements 1 and 2. Requirement 12 is in
-[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). The other requirements need a
-route, which has no entry yet.
+[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit), and the requirements that need a
+route are in [`Object:ROUTE`](#12-objectroute).
 
 ```gherkin
 Feature: A switch that the dispatcher works
