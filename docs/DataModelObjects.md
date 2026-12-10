@@ -719,7 +719,7 @@ the circuits are right. The requirements, by what they protect:
 | 9 | A mast that never proves stop holds the locks without limit. | |
 | 10 | A route with a train on it holds its locks, and releases them section by section behind the train. | |
 | | **The dispatcher's unlock of a switch** | |
-| 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock is good for one opening. | `WLSR`, `WL` |
+| 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock stands until the dispatcher takes it back with a control; a crew that locks the switch again in the field does not end it. | `WLSR`, `WL` |
 | | **Track circuits and memory** | |
 | 12 | A track circuit reads occupied when a train shunts it, and when nothing is known. | `TR` |
 | 13 | The direction of a train is remembered. It holds the opposing signals at stop and releases the blocks behind the train. | `SR` |

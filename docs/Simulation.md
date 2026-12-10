@@ -120,10 +120,10 @@ The full sequence between crew and dispatcher, as the field view and the panel s
 1. The crew presses **Request unlock**. The dispatcher's panel shows the request (`REQUEST`).
 2. The dispatcher moves the lock lever to release and presses CODE. If the release is safe, the field lights the release lamp, and the panel's lamp shows the lock not proven locked (`RELEASED`).
 3. The crew opens the lock, puts the lever to reverse, does its work, puts the lever to normal, and closes the lock. The field unit moves the switch and its derail each time.
-4. The field takes the release back when the lock closes. The release lamp goes out, and `RELEASED` drops while the dispatcher's lever still stands at release, so the lever shows out of correspondence. This is the crew's report that it is clear.
-5. The dispatcher restores the lever and presses CODE. A new release needs a new move of the lever.
+4. The release stands while the lock is closed. The crew can open the lock again, and the signals over the switch stay at stop. The crew reports that it is clear by voice and by putting its lock plate back to locked, which drops `REQUEST`.
+5. The dispatcher restores the lever and presses CODE. The release ends, the release lamp goes out, and `RELEASED` drops when the lock is proven locked.
 
-Step 4 is a rule of the Vital Field Logic, not of the simulation: see [**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4.
+Steps 4 and 5 are a rule of the Vital Field Logic, not of the simulation: see [**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4.
 
 ---
 
