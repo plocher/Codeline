@@ -891,12 +891,12 @@ The gaps between the cars of a train are bridged by the sensor appliance, below 
 object. The track circuit and the safety logic add no delay of their own.
 
 ## 11. `Object:SIGNAL`
-*What a dispatcher asks of the absolute signals of one signal lever: movement to the left, movement to the right, or stop.*
+*The signal masts of one place, and what is asked of them: movement to the left, movement to the right, or stop.*
 
 ### ROLE
 
-`signal`: the absolute signals that one signal lever works (`830`). The dispatcher asks
-it for one of three things, and for nothing else:
+`signal`: the signal masts of one place that are asked for together (`830`). A signal
+is asked for one of three things, and for nothing else:
 
 | Demand | Meaning |
 | :--- | :--- |
@@ -915,9 +915,17 @@ In the field unit's logic a signal has:
 | For each route, its equation | The vital logic of that route, evaluated once in each tick. |
 
 A signal mast is a Smart Appliance
-([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)). An absolute signal gives
-authority. An automatic block signal gives only safety information, no lever asks for
-it, and it is not this object: it is not written.
+([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)).
+
+**There are two kinds of signal, and they differ in who makes the demand.** The signal
+does not know who asks, as a switch does not.
+
+| Kind | Who makes the demand | What a proceed indication gives |
+| :--- | :--- | :--- |
+| Absolute signal, or home signal | The dispatcher, with a signal lever. | Authority. |
+| Automatic block signal | Its H and D inputs. They come from the home signals at each end of its track, and the dispatcher works those. | Safety information only. The authority comes from the method of operation in force. |
+
+How the H and D inputs make the demand of an automatic block signal is not stated yet.
 
 ### COMPOSED CLUSTERS
 
@@ -970,8 +978,9 @@ Feature: A signal that the dispatcher works
 
   Background:
     Given a signal created with:
-      | attribute   | value |
-      | signal.name | 2     |
+      | attribute   | value    |
+      | signal.name | 2        |
+      | signal.kind | ABSOLUTE |
     And a mast that governs movement to the left
     And a mast that governs movement to the right
 
@@ -1219,13 +1228,14 @@ vacant.
 ---
 
 ## `Cluster:SIGNAL`
-*What is asked of the absolute signals of one signal lever, and whether its time runs.*
+*What is asked of the signal masts of one place, who asks, and whether its time runs.*
 
 ### TYPES
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `SignalDemand` (`LEFT` \| `STOP` \| `RIGHT`) | What the dispatcher asks. `LEFT`: allow movement to the left. `RIGHT`: allow movement to the right. `STOP`: stop all movement. |
+| `SignalKind` (`ABSOLUTE` \| `AUTOMATIC_BLOCK`) | Who makes the demand. `ABSOLUTE`: the dispatcher, with a signal lever. `AUTOMATIC_BLOCK`: the signal's H and D inputs. |
+| `SignalDemand` (`LEFT` \| `STOP` \| `RIGHT`) | What is asked. `LEFT`: allow movement to the left. `RIGHT`: allow movement to the right. `STOP`: stop all movement. |
 
 ### COMMANDS
 
@@ -1244,6 +1254,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `signal.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | Who makes the demand. |
 | `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
 | `signal.demanded` | `SignalDemand`, volatile, `RO` | `STOP` | What is asked. Written by `left()`, `right()` and `stop()`. |
 | `signal.timing` | `bool`, volatile, `RO` | `false` | The time element is running. |
