@@ -944,6 +944,14 @@ dispatcher works those. So the left, stop and right of an automatic block signal
 from its H and D, and through them from the dispatcher
 ([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
 
+**A switch in the block does not choose a route, and it does drop H.** A hand-thrown
+switch in the block, such as the switch of a spur, leads to no second route of the
+signal, so the mast still has one route. While that switch is not lined and locked for
+the main track, H is not asserted in either direction, and the signals that govern
+entry to the block from both ends show `STOP`. The direction that is remembered does
+not bring H back: on single track the traffic can change direction, and H stays down
+for both directions until the switch is lined and locked again.
+
 On single track the chain tumbles the opposing signals down to `STOP` from one end of
 the track to the other, and it lets a following train advance behind the first on the
 intermediate signals.
