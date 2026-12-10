@@ -24,6 +24,7 @@
 - [6. `Object:LOCK_CONTROL`](#6-objectlock_control)
 - [7. `Object:MAINTAINER_CALL`](#7-objectmaintainer_call)
 - [8. `Object:CODE`](#8-objectcode)
+- [9. `Object:INTERLOCKING`](#9-objectinterlocking)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
@@ -40,9 +41,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Seven objects are written: the switch, the derail, and five controls of a panel or a
+Eight objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
-and the CODE button). The others follow their form.
+and the CODE button), and the interlocking with its safety logic, as far as a switch
+alone allows. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate. A pushbutton,
 a single switch and a single lamp that have no meaning of their own are generic inputs
@@ -578,6 +580,187 @@ The features enter the gate when the object is built.
 
 The CODE button has no function on the code line. A press is the trigger: the office's
 logic then reads every control of the station and states its controls in one frame.
+
+## 9. `Object:INTERLOCKING`
+*The safety logic for the switches, signals and track circuits of one or more related control points.*
+
+### ROLE
+
+`interlocking`: one or more related control points, and the safety logic that works
+them. A field unit holds it, whole ([Data Model](DataModel.md) 3.5).
+
+The safety logic stands between everything that asks and the objects that act. For a
+switch it is the only caller of `normal()`, `reverse()`, `lock()` and `unlock()`. It
+has no commands of its own, and it sends no refusal: a demand that is not allowed does
+not become a command, and the indication is the only answer.
+
+It decides two things, in this order:
+
+| Decision | Question | Source |
+| :--- | :--- | :--- |
+| Arbitration | Of the dispatcher's control and the crew's lever, which demand counts now? | Codeline's own rule, below. |
+| Locking | May the thing change now? | The AREMA relay logic, below. |
+
+**Arbitration** is by `switch.authorization` and `switch.locked`. The switch does not
+know who asks.
+
+| `switch.authorization` | `switch.locked` | The demand that counts |
+| :--- | :--- | :--- |
+| `DISPATCHER` | | The dispatcher's control. |
+| `DUAL` | `true` | The dispatcher's control. |
+| `DUAL` | `false` | The crew's lever. |
+| `LOCKED` | `false` | The crew's lever. |
+| `CREW` | | The crew's lever. |
+
+**Locking** follows the AREMA relay logic, as [Codeline](Codeline.md) 4 and
+[Background](Background.md) 4 state it. Where this entry and those circuits differ,
+the circuits are right. The requirements, by what they protect:
+
+| | Requirement | Relay |
+| :--- | :--- | :--- |
+| | **The points of a switch** | |
+| 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time lock holds the switch. | `WLR` |
+| 2 | Where the points are is known only from what the turnout reports. While the points move or are out of correspondence, neither end is indicated. | `NWKR`, `RWKR` |
+| 3 | No signal over a switch clears until every switch of the route is proven. | |
+| | **A signal** | |
+| 4 | A signal clears only when the OS section and the track circuits of the route are vacant and the opposing signals are proven at stop. | `RGKR` |
+| 5 | The home relay gives the basic proceed. The distant relay raises it when the next signal is at proceed, and feeds the signal in rear. | `HR`, `DR` |
+| 6 | A signal is indicated as cleared only when its mast is confirmed to display proceed. | |
+| | **The release of a route** | |
+| 7 | When a signal drops, for any reason, the locks hold until the mast is proven at stop by a report that follows the command. | `RGKR` |
+| 8 | Then, with the approach proven vacant, the locks release at once. With the approach occupied or not known, a time runs first, and it is indicated while it runs. | `ASR`, `TER` |
+| 9 | A mast that never proves stop holds the locks without limit. | |
+| 10 | A route with a train on it holds its locks, and releases them section by section behind the train. | |
+| | **An electric lock** | |
+| 11 | A release is refused while a lock holds the switch, a route over it is not idle, or a signal over it is not proven at stop. A release is good for one opening. | |
+| | **Track circuits and memory** | |
+| 12 | A track circuit reads occupied when a train shunts it, when power fails, and when nothing is known. | `TR` |
+| 13 | The direction of a train is remembered. It holds the opposing signals at stop and releases the blocks behind the train. | `SR` |
+| | **Start** | |
+| 14 | At start, every signal is taken to have just dropped, and time locking applies wherever an approach is occupied or not known. | |
+
+A layout can state a departure from this logic ([Data Model](DataModel.md) 3.5). None
+is defined.
+
+### COMPOSED CLUSTERS
+
+None. The facts that the safety logic uses are owned by the objects it works: the
+switch owns where its points are asked to be and where they are, and a route, a signal
+and a track circuit own theirs.
+
+### BEHAVIOR
+
+The points of a switch are **free** when `switch.occupied` is `false` and no route,
+approach or time lock holds the switch.
+
+The features below state arbitration, and requirements 1 and 2. The other requirements
+need a route, a signal or a track circuit, which have no entry yet.
+
+```gherkin
+Feature: A switch that the dispatcher works
+
+  Background:
+    Given an interlocking with a switch created with:
+      | attribute            | value      |
+      | switch.name          | 1          |
+      | switch.authorization | DISPATCHER |
+      | switch.operation     | POWER      |
+    And the points are reported NORMAL
+    And switch.demanded is NORMAL
+    And no route over the switch is lined
+
+  Scenario: A control for free points becomes a command
+    When the dispatcher's control for switch 1 states REVERSE
+    Then switch.demanded is REVERSE
+
+  Scenario: Detector locking holds the points under a train
+    Given switch.occupied is true
+    When the dispatcher's control for switch 1 states REVERSE
+    Then switch.demanded is NORMAL
+
+  Scenario: A control that was not allowed is not kept
+    Given switch.occupied is true
+    And the dispatcher's control for switch 1 states REVERSE
+    When switch.occupied becomes false
+    Then switch.demanded is NORMAL
+
+  Scenario: The indication follows the report
+    When the dispatcher's control for switch 1 states REVERSE
+    Then the indication for switch 1 is NORMAL (REVERSE)
+    When the points are reported IN_TRANSIT
+    Then the indication for switch 1 is (NORMAL) (REVERSE)
+    When the points are reported REVERSE
+    Then the indication for switch 1 is (NORMAL) REVERSE
+
+  Scenario: A crew's lever does not count
+    When the crew's lever for switch 1 states REVERSE
+    Then switch.demanded is NORMAL
+
+
+Feature: A dual-control switch
+
+  Background:
+    Given an interlocking with a switch created with:
+      | attribute            | value |
+      | switch.name          | 7     |
+      | switch.authorization | DUAL  |
+      | switch.operation     | POWER |
+    And the points are reported NORMAL
+    And switch.demanded is NORMAL
+    And no route over the switch is lined
+
+  Scenario: While it is locked, the dispatcher's control counts
+    When the crew's lever for switch 7 states REVERSE
+    Then switch.demanded is NORMAL
+    When the dispatcher's control for switch 7 states REVERSE
+    Then switch.demanded is REVERSE
+
+  Scenario: While it is unlocked, the crew's lever counts
+    Given the dispatcher's control for switch 7 states unlocked
+    And switch.locked is false
+    When the dispatcher's control for switch 7 states REVERSE
+    Then switch.demanded is NORMAL
+    When the crew's lever for switch 7 states REVERSE
+    Then switch.demanded is REVERSE
+
+  Scenario: Detector locking holds the points against a crew as well
+    Given the dispatcher's control for switch 7 states unlocked
+    And switch.locked is false
+    And switch.occupied is true
+    When the crew's lever for switch 7 states REVERSE
+    Then switch.demanded is NORMAL
+
+
+Feature: A switch that only a crew works
+
+  Background:
+    Given an interlocking with a switch created with:
+      | attribute            | value |
+      | switch.name          | 5     |
+      | switch.authorization | CREW  |
+      | switch.operation     | POWER |
+    And the points are reported NORMAL
+    And switch.demanded is NORMAL
+
+  Scenario: The crew's lever counts
+    When the crew's lever for switch 5 states REVERSE
+    Then switch.demanded is REVERSE
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Alder North
+
+Alder North is one control point, with switch 1 and its signals. The eight steps of
+[Data Model](DataModel.md) 3.5, "From a control to the points, at the field unit",
+follow the dispatcher's control for switch 1 through this logic. Step 3 is the
+arbitration and step 4 is the locking.
+
+A train stands on the OS section of switch 1, and the dispatcher moves lever 1 to
+reverse and presses CODE. `switch.occupied` is `true`, so the points are not free. The
+switch gets no command, and the indication stays normal. In the office the normal lamp
+of lever 1 blinks. When the train has left, the lamp still blinks: the control was not
+kept, and the dispatcher presses CODE again.
 
 ---
 
