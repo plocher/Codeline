@@ -493,6 +493,38 @@ not a lever is built for it.
 
 [Codeline](Codeline.md) 7 follows these relationships for the switch.
 
+#### From a control to the points, at the field unit
+
+The dispatcher moves switch lever 1 to reverse and presses CODE
+([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control), example).
+Switch 1 at Alder North is a power switch that the dispatcher works. At the field unit:
+
+| Step | What happens | The switch | The indication |
+| :--- | :--- | :--- | :--- |
+| 1 | A control frame arrives. The field unit reads it against the chart of its station. A frame that is not exactly the chart's is ignored as a whole. | `demanded` `NORMAL`, `reported` `NORMAL` | `1NWK (1RWK)` |
+| 2 | The safety logic takes the frame as one transaction. It applies all of it or none of it. | | |
+| 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(1NWS) 1RWS`. | | |
+| 4 | The safety logic checks the lockings of the switch: detector, route, approach and time. None holds. | | |
+| 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `reported` `NORMAL` | `1NWK (1RWK)` |
+| 6 | The switch works its turnout appliance: it commands the turnout to reverse. Level 4 states what kind of Smart Appliance that is (3.6). | | |
+| 7 | The turnout reports that the points move. | `reported` `IN_TRANSIT` | `(1NWK) (1RWK)` |
+| 8 | The turnout reports the points at reverse. The switch is proven. | `reported` `REVERSE` | `(1NWK) 1RWK` |
+
+**The indications follow what the switch reports.** They are made from
+`switch.reported` and never from the control or from `switch.demanded`. The field unit
+sends an indication frame after every control frame that it receives, and whenever an
+indication changes.
+
+**A locking that holds ends the path at step 4.** The switch gets no command,
+`switch.demanded` stays `NORMAL`, and the indication stays `1NWK (1RWK)`. Nothing is
+sent that says no. In the office, the lever stands at reverse against a normal
+indication, and the normal lamp goes on blinking.
+
+**A crew's lever enters at step 3.** The field unit reads the crew's switch control as
+the office's logic reads the dispatcher's, and the arbiter finds the allowed demand
+among the two ([Codeline](Codeline.md) 7). Steps 4 to 8 are the same, and the field
+unit's logic sets the crew's lamps.
+
 #### Territories
 
 The track that one office covers is its **territory**. The office is a CTC machine or
