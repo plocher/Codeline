@@ -504,6 +504,10 @@ The words are those of the functions, without the name of the signal.
 
 While time is running (`TEK`), the office's logic blinks a lamp of the lever.
 
+A fleet toggle beside the lever states the control `FLEET` for the same signal
+([`Object:SIGNAL`](#11-objectsignal)). It is a device of its own, and it is not
+written as an entry yet.
+
 ## 6. `Object:LOCK_CONTROL`
 *A lock lever or lock plate, with its two lamps.*
 
@@ -813,6 +817,32 @@ is not stated yet, with one exception: a switch that cannot be proven is of no c
 on dark track, and in signaled track it is a finding of the design
 ([`Object:SWITCH`](#2-objectswitch)).
 
+**H and D are what one place tells the next.** Nothing else passes between two places
+along the track. A signal never reads a neighbour's track circuit, switch or lock: it
+reads H and D, and whoever gives them has already taken those facts into account. This
+holds between two automatic block signals, between an automatic block signal and an
+interlocking, and between two interlockings, also where they are one block apart, and
+whether one field unit holds both or not.
+
+| H and D say | H | D |
+| :--- | :--- | :--- |
+| Do not enter: the track in front is not known to be safe | Not given | |
+| Enter, and expect the next signal at stop | Given | Not given |
+| Enter, and the next signal shows approach or better | Given | Given |
+
+Each giver owns what goes into its H:
+
+| The giver, in front | It gives H while | It gives D while |
+| :--- | :--- | :--- |
+| An automatic block signal | Its own block is vacant. Each hand-thrown switch in the block is proven at `NORMAL`, locked, with no release requested. And it gets H from in front, or it remembers the direction of a train ([`Object:SIGNAL`](#11-objectsignal)). | Its mast shows approach or better. |
+| An interlocking, for the track that leads to it | The track between that it detects is vacant, and none of its signals is asked for, or not yet released from, a movement onto that track toward the receiver. | Its mast that faces the arriving train shows approach or better. |
+
+So everything that takes H away is the giver's own: a train in the block, a crew's
+request to unlock a switch, a movement that the giver has cleared the other way. The
+receiver needs to know none of it.
+
+Not stated: what is given at the end of signaled track, toward dark track or a yard.
+
 **The vital logic, as equations.** The safety logic is the library that joins the
 objects. Each object owns its facts. The logic reads them, keeps two memories of its
 own, and is the only caller of the objects' commands. Its equations are Structured
@@ -883,7 +913,8 @@ Then the logic calls the commands:
 | When | The logic calls |
 | :--- | :--- |
 | A control for a direction is acted on | `left()` or `right()` of the signal. |
-| A control for stop is acted on, or a mast that the signal cleared goes to stop for any reason | `stop()` of the signal. |
+| A control for stop is acted on, or a mast that the signal cleared goes to stop for any reason | `stop()` of the signal. With `signal.fleeting`, not when the reason is the train that took the signal. |
+| The control for fleeting is acted on | `fleet()` of the signal. |
 | The demand that counts asks for an end, and `free(W)` | `normal()` or `reverse()` of the switch. |
 | The dispatcher's release is acted on, and `free(W)` | `unlock()` of the switch. |
 | The lock has no lever at any office, the crew requests the release, and `free(W)` | `unlock()` of the switch. |
@@ -950,8 +981,7 @@ Not from the AREMA circuits, or not written:
 - The chain of released sections is Claude's extension of the prototype's one route
   locking relay for each direction.
 - `stop()` for a cause other than a train entering or a coded stop follows
-  `docs/Codeline.md` 4. Fleeting, which would hold the demand under a train, is not
-  written.
+  `docs/Codeline.md` 4.
 - A switch control that is repeated when the points do not arrive
   (`docs/Codeline.md` 4) is Codeline's own.
 
@@ -1237,6 +1267,14 @@ intermediate signals.
 caller. It calls `stop()` when the dispatcher codes stop, and when a mast that the
 signal cleared goes to stop for any reason. So a signal does not clear again by
 itself: the dispatcher asks again.
+
+**A fleeted signal clears again behind each train.** Fleeting is off unless the
+dispatcher turns it on for one signal, with `fleet(true)`. While `signal.fleeting` is
+`true`, a train that takes the signal does not end the demand. The mast goes to stop
+under the train, as always, and it clears again when its route checks again behind the
+train. A coded stop still ends the demand, and so does any cause other than the train
+taking the signal. Fleeting changes nothing else: every term of the route and every
+lock is as without it.
 
 **A signal has one time element**, whether it has masts for one direction or for two.
 `signal.timing` is `true` while it runs. While it runs the direction does not matter:
@@ -1642,6 +1680,34 @@ Feature: The locks of a route
     And the points of switch 829 are not free
 
 
+Feature: A fleeted signal
+
+  Background:
+    Given the route from mast 830WAB of the feature above
+    And what is in front gives H D
+    And fleet(true) of signal 830
+    And mast 830WAB shows CLEAR
+
+  Scenario: The mast goes to stop under the train, and the demand stays
+    When 829T1 is occupied
+    Then mast 830WAB is commanded STOP
+    And signal.demanded of 830 is LEFT
+
+  Scenario: It clears again when the route checks again
+    Given a train has taken the route and is clear of it
+    When what is in front gives H D
+    Then mast 830WAB shows CLEAR
+
+  Scenario: A coded stop ends the demand
+    When signal 830 is put to STOP
+    Then signal.demanded of 830 is STOP
+
+  Scenario: Without fleeting, the train ends the demand
+    Given fleet(false) of signal 830
+    When 829T1 is occupied
+    Then signal.demanded of 830 is STOP
+
+
 Feature: A route at start
 
   Scenario: It is releasing
@@ -1957,6 +2023,7 @@ vacant.
 | `left()` | Operational | Asks to allow movement to the left. |
 | `right()` | Operational | Asks to allow movement to the right. |
 | `stop()` | Operational | Asks to stop all movement. |
+| `fleet(on: bool)` | Operational | Turns fleeting on or off. Ignored where `signal.kind` is `AUTOMATIC_BLOCK`. |
 
 ### EVENTS
 
@@ -1971,6 +2038,7 @@ None.
 | `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
 | `signal.demanded` | `SignalDemand`, volatile, `RO` | `STOP` | What is asked. Written by `left()`, `right()` and `stop()`. |
 | `signal.timing` | `bool`, volatile, `RO` | `false` | The time element is running. |
+| `signal.fleeting` | `bool`, volatile, `RO` | `false` | A train that takes the signal does not end the demand. Written by `fleet()`. |
 
 **Stop is the restrictive state.** A signal about which nothing has been asked asks for
 stop.

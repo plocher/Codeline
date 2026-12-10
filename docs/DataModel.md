@@ -489,7 +489,12 @@ clears a signal onto that track against the other. The connection is the same wh
 is on the other side: another interlocking that the same dispatcher works, with
 automatic block signals between the two; a tower; or a yard, which originates and ends
 traffic by itself. It is also the same whether one field unit holds both interlockings
-or each has a field unit of its own. This relationship is not stated yet.
+or each has a field unit of its own. The connection is H and D: what the place in
+front gives to the signal in rear of it. H says the track in front may be entered, and
+D says the next signal shows better than stop. Nothing else passes between the two,
+and each giver owns what goes into its H
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). What is given at the
+end of signaled track, toward dark track or a yard, is not stated yet.
 
 **A designer states four things** at this level:
 
