@@ -592,6 +592,13 @@ a signal mast with no sensor for its lamp, a turnout with one point contact or n
 The safety logic believes only a report, and it never asks which of the two it was
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
+**A bank that goes offline takes every appliance on it.** A node of a remote I/O
+system that does not answer is not one appliance at fault. Nothing on it works and
+nothing on it can be controlled, and that can stop a layout. An object that reads its
+restrictive state, one by one, is not an answer to that. What a field unit, an office
+and a person are told, and what still runs, is not defined
+([Roadmap](Roadmap.md) 6).
+
 **A generated Smart Appliance that is local to the logic that uses it is used
 locally.** The logic calls its API directly. The call does not pass through encoding,
 a broker and decoding, and so it has none of their delay.

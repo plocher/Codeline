@@ -666,8 +666,10 @@ stand as written. An appliance supplies what its hardware cannot sense
   track circuit fails, and more generally when the detection cannot be trusted. For a
   layout to tell the safety logic of that, something would have to sense the state of
   the power supply or of the detector. A layout usually has no such sensor, so the
-  requirement does not name these cases. What a layout does know is that the appliance
-  cannot be reached, and the track circuit then reads occupied.
+  requirement does not name these cases. What a layout does know is that one appliance
+  cannot be reached, and the track circuit then reads occupied. The loss of a whole
+  node, with every appliance on it, is a different matter
+  ([Data Model](DataModel.md) 3.6).
 
 A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
 None is defined.
@@ -683,8 +685,14 @@ and a track circuit own theirs.
 The points of a switch are **free** when the track circuit that covers the switch is
 not occupied and no route, approach or time locking holds the switch. A switch does not
 say whether a train is on it: its OS section does
-([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). Where no track circuit covers a
-switch, nothing can say occupied or not occupied, and there is no detector locking.
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)).
+
+**On dark track the safety logic degrades gracefully.** Dark track has no signals and
+no detection. Where no track circuit covers a switch, nothing can say occupied or not
+occupied, and where a turnout reports nothing, nothing proves the points. Every part of
+the logic that depends on a track circuit or on the report of a turnout must then give
+way in a stated manner, and must not refuse everything. How each requirement degrades
+is not stated yet.
 
 The features below state the arbiter, and requirements 1 and 2. Requirement 12 is in
 [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). The other requirements need a route
