@@ -633,7 +633,7 @@ the circuits are right. The requirements, by what they protect:
 | :--- | :--- | :--- |
 | | **The points of a switch** | |
 | 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time locking holds the switch. | `WLR` |
-| 2 | Where the points are is known only from what the turnout reports. While the points move or are out of correspondence, neither end is indicated. | `NWKR`, `RWKR` |
+| 2 | Where the points are is known only from what the turnout reports. While the switch is unlocked, the points move, or they are out of correspondence, neither end is indicated, and a signal over the switch goes to stop. | `NWKR`, `RWKR` |
 | 3 | No signal over a switch clears until every switch of the route is proven. | |
 | | **A signal** | |
 | 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, each opposing signal mast proven at stop with no time running, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). | `HR`, `RGKR`, `ASR` |
@@ -1276,7 +1276,7 @@ Its function then passes to the mast in rear, and that is a route of two section
 | Term | Holds when |
 | :--- | :--- |
 | Each signal of the route | It is at the position that the route needs. |
-| Each switch | It is proven where the route needs it. |
+| Each switch | It is proven where the route needs it. A switch that is unlocked, in motion or out of correspondence is proven at neither end. |
 | Each lock | It is locked. |
 | Each track circuit | It is vacant. |
 | Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
@@ -1384,6 +1384,9 @@ What the equations say:
 
 - **`RCR` is the equation of the route** as the ROLE states it. Each line is one kind
   of term.
+- **A switch that is unlocked, in motion or out of correspondence drops the mast at
+  once.** Neither of its ends is proven (`NWK` and `RWK` both drop), `RCR` loses the
+  term, and `HR` drops with it.
 - **The mast cannot clear before its own locking holds.** `RCR` drops `ASR` of its
   direction (`Object:SIGNAL`), the `ASR` drops the `LSR` of each section and the `LR`
   of each switch, and only then does `HR` pick. In Codeline that is one tick.
