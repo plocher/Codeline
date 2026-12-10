@@ -137,7 +137,8 @@ and `RWK`. Written as Structured Text (IEC 61131-3), where a relay is `TRUE` whe
 is picked ([notes](AREMA/aar-relay-logic.md), Part 3):
 
 ```
-(* The switch lock is in place, or the switch has none to open. *)
+(* The switch lock, which keeps a crew out, is in place, or the switch has none
+   to open. This is not the point lock. *)
 held := switch.locked OR switch.authorization is DISPATCHER or CREW;
 
 (* The points are where they were asked to be. *)
@@ -147,6 +148,13 @@ RWCR := held AND switch.reported = REVERSE AND switch.demanded = REVERSE;
 
 What the equations say:
 
+- **On the prototype, proven also means locked in place.** The points are reported in
+  position, and the point lock holds them so that they cannot move. Points that are
+  in position and not locked are not proven. A layout turnout has no point lock:
+  spring tension holds the points, and the report may come from the limits of the
+  motor's throw and not from the points themselves. The report is the only
+  information there is, so the layout simplifies the prototype and takes the report
+  as the proof.
 - **Correspondence is agreement, not position.** Points that lie at an end where they
   were not asked to be are proven at neither end.
 - **Neither relay is picked** while the points move, while nothing reports them, and
@@ -667,8 +675,11 @@ It has two parts, and a demand passes them in this order:
 | The arbiter | Who may ask now: the dispatcher or a crew? | Codeline's own rule, below. |
 | The vital lockings | Is the change safe now, whoever asks? | The AREMA relay logic, below. |
 
-**"Lock" has two meanings, and they are two different things.**
+**"Lock" has three meanings, and they are three different things.**
 
+- **The point lock** holds the points physically in place under a train. On the
+  prototype it is part of what "proven" means. A layout has none, and the report of
+  the points is taken as the proof ([`Object:SWITCH`](#2-objectswitch)).
 - **The lock of a switch** is the dispatcher's authorization. A locked switch is the
   dispatcher's, and an unlocked one is given to a crew. It is `switch.locked`, and it
   is the arbiter's only concern.
@@ -695,7 +706,7 @@ the circuits are right. The requirements, by what they protect:
 | :--- | :--- | :--- |
 | | **The points of a switch** | |
 | 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time locking holds the switch. | `WLR` |
-| 2 | Where the points are is known only from what the turnout reports. While the switch is unlocked, the points move, or they are out of correspondence, neither end is indicated, and a signal over the switch goes to stop. | `NWKR`, `RWKR` |
+| 2 | Where the points are is known only from what the turnout reports. While the switch lock is open, the points move, or they are out of correspondence, neither end is indicated, and a signal over the switch goes to stop. | `NWKR`, `RWKR` |
 | 3 | No signal over a switch clears until every switch of the route is proven. | |
 | | **A signal** | |
 | 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, each opposing signal mast proven at stop with no time running, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). | `HR`, `RGKR`, `ASR` |
@@ -1400,7 +1411,7 @@ Its function then passes to the mast in rear, and that is a route of two section
 | :--- | :--- |
 | Each signal of the route | It is at the position that the route needs. |
 | Each switch | It is proven where the route needs it. A switch that is unlocked, in motion or out of correspondence is proven at neither end. |
-| Each lock | It is locked. |
+| Each lock | The switch lock is in place: the switch is not given to a crew. This is not the point lock, which is part of the switch being proven. |
 | Each track circuit | It is vacant. |
 | Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
 | The time element of each signal of the route | It is at rest. |
