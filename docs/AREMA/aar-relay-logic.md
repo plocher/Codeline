@@ -485,6 +485,23 @@ All from addendum openings or keyword hits; treat as SKIMMED.
   error). Its `FSR` is the traffic stick relay and `SR` the directional (APB) stick
   relay with an 8-second release.
 
+## Break and shunt of the HD line (2026-12-10)
+
+The addenda of the automatic signal drawings near the front of the manual (p11, p15,
+p19, p27, p29) say, in nearly the same words: "This circuit shows double break and shunt
+of the HD line circuit over contacts of the track relays, illustrating a method of
+checking the shunt jumper." READ from the text; the drawings were not looked at.
+
+What it states: when a track relay drops, its contacts both open the HD line and shunt
+it. The line is not only interrupted. What it does not state: that a switch or its lock
+shunts the rails of the track circuit. That is still NOT FOUND in the manual.
+
+The owner's conclusion: breaking the signal chain and shunting are used together, so
+both earlier statements about an unlocked switch were right. For the model the result
+for the signals is the same either way, H is lost in both directions. The one thing
+that differs is whether the track circuit also reads occupied, and so indicates
+occupied at the office.
+
 ## The circuits as Structured Text
 
 A relay circuit is one assignment in Structured Text (IEC 61131-3). A relay is `TRUE`
