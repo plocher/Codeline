@@ -434,10 +434,10 @@ and people worked everything else. On a layout many more things are sensors and
 actuators, so a field unit also carries their inputs and outputs, and the levers and
 lamps of a fascia or a local panel. The safety logic is the same.
 
-An appliance has logic of its own, below the Smart Appliance contract. That logic can
-be in the field unit itself, over inputs and outputs that are attached to it, or at
-another location, in a Smart Appliance or a proxy. Level 4 states which, and the
-safety logic does not depend on it.
+The field unit's logic reaches every appliance through the Smart Appliance contract,
+whatever stands behind it: a device of its own on the network, or a Smart Appliance
+that is generated on top of a remote I/O system or of the field unit's own inputs and
+outputs. Level 4 states which (3.6), and the safety logic does not depend on it.
 
 #### Where "works" is stated
 
@@ -532,6 +532,19 @@ neither diagram.
 The implementation model is below the Smart Appliance contract
 ([Codeline](Codeline.md) 6). An appliance states the object of the data model that it
 carries.
+
+**There are three kinds of Smart Appliance.** A logic uses all three through the same
+API.
+
+| Kind | What it is | Example |
+| :--- | :--- | :--- |
+| A device of its own | An existing device that speaks MQTT. | A battery-powered signal mast on WiFi. |
+| One of a bank on a remote I/O system | A Smart Appliance generated as a proxy on top of that system. | A node on C/MRI or on LocoNet. |
+| One of a bank on local I/O | The same, on top of I2C expanders and the pins of the processor. | A field unit's own expander. |
+
+**A generated Smart Appliance that is local to the logic that uses it is used
+locally.** The logic calls its API directly. The call does not pass through encoding,
+a broker and decoding, and so it has none of their delay.
 
 ## 4. The Form of an Object
 
