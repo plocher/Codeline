@@ -678,6 +678,42 @@ stand as written. An appliance supplies what its hardware cannot sense
 A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
 None is defined.
 
+**A control from the dispatcher is a request.** The safety logic decides whether it is
+acted on, in three steps. A control that fails a step is not acted on, and the other
+controls of the same frame are judged on their own:
+
+| Step | What is checked | When it fails |
+| :--- | :--- | :--- |
+| 1. The frame | It is for this station, it is well formed, and it is intact. | The whole frame is discarded. No control in it is acted on. |
+| 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. |
+| 3. The object itself | The object's own rule, which looks only inward: the track circuit that covers this switch is vacant, this lever states one position. | That control is not acted on. |
+
+Step 2 comes before step 3 because it rules out the most, and it leaves each object a
+simple check of its own.
+
+Three rules stand beside the steps:
+
+- **A control toward stop is always acted on.** Stop and cancel are never held back.
+  What follows them, the release of the locks, is governed by time.
+- **Indications are sent in response to a control, and when the state of any of the
+  interlocking's indications changes.** They show what is true and never what was
+  asked. A control that was not acted on is seen at the office as a lever that
+  disagrees with its lamps.
+- **Nothing that was not acted on is kept**, with the one exception below. The
+  dispatcher presses CODE again.
+
+**A signal asked for the other direction while it is cleared** is the exception, and
+it is a provisioning choice of the field unit, because railroads did both:
+
+| Choice | What the field unit does with `LEFT` while the signal is cleared for `RIGHT` |
+| :--- | :--- |
+| `refuse` | It does not act on the control. The signal stays as it was. The rules require the dispatcher to code stop first. |
+| `stop_first` | It keeps the `LEFT`, puts the signal to `STOP`, waits until the masts are proven at stop and the time has run where it must, and then asks for the `LEFT` as a new demand, which is checked as any other. |
+
+`stop_first` needs logic in the field unit that early relay systems did not have,
+which is why `refuse` exists. In neither case does a signal go from one direction to
+the other in one step.
+
 ### COMPOSED CLUSTERS
 
 None. The facts that the safety logic uses are owned by the objects it works: the
@@ -977,11 +1013,11 @@ resolve to `STOP`, and the other way round.
 
 **A signal does not go from `LEFT` to `RIGHT`, or back, in one step.** The dispatcher
 first brings the signal to `STOP`. The masts are proven at stop, and the time element
-runs where it must. Only then is the other direction asked. A control frame that asks
-a signal for the other direction before that is an unsafe control: the safety logic
-marks the frame as unsafe and acts on none of its vital controls
-([Code Line](codeline/README.CodeLine.md#53-what-the-field-does-with-a-frame)). The
-signal and its routes never see it, and the signal stays as it was.
+runs where it must. Only then is the other direction asked. A control that asks a
+cleared signal for the other direction is either refused, or kept while the field unit
+brings the signal to stop first. The field unit is provisioned for one or the other
+([`Object:INTERLOCKING`](#9-objectinterlocking)). The other controls of the same frame
+are judged on their own.
 
 **The indication of a mast is chosen by tables and refined by equations.**
 
