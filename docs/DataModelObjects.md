@@ -663,9 +663,11 @@ stand as written. An appliance supplies what its hardware cannot sense
   for each end, one contact, or none, and its appliance supplies the part of the
   report that the hardware lacks. The safety logic still believes only a report.
 - **Requirement 12.** On the prototype a track relay also drops when the power of its
-  track circuit fails. For a layout to tell the safety logic of that, something would
-  have to sense the state of that power supply. A layout usually has no such sensor,
-  so the requirement does not name the case.
+  track circuit fails, and more generally when the detection cannot be trusted. For a
+  layout to tell the safety logic of that, something would have to sense the state of
+  the power supply or of the detector. A layout usually has no such sensor, so the
+  requirement does not name these cases. What a layout does know is that the appliance
+  cannot be reached, and the track circuit then reads occupied.
 
 A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
 None is defined.
@@ -1072,7 +1074,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` where the report is lost or cannot be trusted. |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
