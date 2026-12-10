@@ -26,12 +26,14 @@
 - [8. `Object:CODE`](#8-objectcode)
 - [9. `Object:INTERLOCKING`](#9-objectinterlocking)
 - [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
+- [11. `Object:SIGNAL`](#11-objectsignal)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
 - [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
 - [`Cluster:CODE`](#clustercode)
 - [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit)
+- [`Cluster:SIGNAL`](#clustersignal)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -43,10 +45,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Nine objects are written: the switch, the derail, five controls of a panel or a
+Ten objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit makes nine. The others follow their form.
+alone allows. The track circuit and the signal make ten. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate. A pushbutton,
 a single switch and a single lamp that have no meaning of their own are generic inputs
@@ -695,8 +697,8 @@ way in a stated manner, and must not refuse everything. How each requirement deg
 is not stated yet.
 
 The features below state the arbiter, and requirements 1 and 2. Requirement 12 is in
-[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). The other requirements need a route
-or a signal, which have no entry yet.
+[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). The other requirements need a
+route, which has no entry yet.
 
 ```gherkin
 Feature: A switch that the dispatcher works
@@ -887,6 +889,132 @@ lights a lamp on its track diagram.
 
 The gaps between the cars of a train are bridged by the sensor appliance, below this
 object. The track circuit and the safety logic add no delay of their own.
+
+## 11. `Object:SIGNAL`
+*What a dispatcher asks of the absolute signals of one signal lever: movement to the left, movement to the right, or stop.*
+
+### ROLE
+
+`signal`: the absolute signals that one signal lever works (`830`). The dispatcher asks
+it for one of three things, and for nothing else:
+
+| Demand | Meaning |
+| :--- | :--- |
+| `LEFT` | Allow movement to the left. |
+| `RIGHT` | Allow movement to the right. |
+| `STOP` | Stop all movement. |
+
+In the field unit's logic a signal has:
+
+| Part | What it is |
+| :--- | :--- |
+| Its demand | `LEFT`, `STOP` or `RIGHT`. |
+| A time element | The time that runs when the dispatcher takes a proceed indication away and an oncoming train may already have seen it and committed to it. |
+| Its masts | The signal masts that belong to the signal. Each governs movement to the left or to the right. |
+| For each mast, its routes | Every route that can be reached from the mast. |
+| For each route, its equation | The vital logic of that route, evaluated once in each tick. |
+
+A signal mast is a Smart Appliance
+([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)). An absolute signal gives
+authority. An automatic block signal gives only safety information, no lever asks for
+it, and it is not this object: it is not written.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SIGNAL`](#clustersignal) *(required)*
+
+### BEHAVIOR
+
+**Most of the time the lever is at stop, and every mast of the signal shows `STOP`.**
+With `LEFT` demanded, the equations of every mast that governs movement to the right
+resolve to `STOP`, and the other way round.
+
+**The indication of a mast is chosen by tables and refined by equations.**
+
+| Step | What happens | Decided by |
+| :--- | :--- | :--- |
+| 1 | The candidates: the indications that this mast can show. | The railroad, the era, the rulebook and the heads of the mast. It is a table. |
+| 2 | For each route from the mast, its equation gives the least permissive indication that every condition along the route allows. | The route's equation and the state of the railroad at this tick. |
+| 3 | Across the routes of the mast, the most permissive result is taken. A route that is not lined resolves to `STOP`. | The same. |
+| 4 | The result is mapped to the aspect that each head of the mast shows. | The rulebook and the heads. |
+| 5 | The mast reports what it was commanded. | The mast appliance. |
+
+The candidates differ widely. A railroad with speed signaling has many indications, a
+western road with route signaling has fewer, and a lower-quadrant semaphore can show
+only clear and stop.
+
+**In the usual case one mast of the signal shows something other than `STOP`**, for
+one route, as the switches lie. What it shows depends on the railroad at that moment
+and on other traffic.
+
+**A mast reports its commanded state**, as an MQTT mast of JMRI does. The signal is
+proven at stop by that report ([`Object:INTERLOCKING`](#9-objectinterlocking),
+requirements 7 and 9).
+
+```gherkin
+Feature: A signal about which nothing has been asked
+
+  Background:
+    Given a signal created with:
+      | attribute   | value |
+      | signal.name | 2     |
+    And a mast that governs movement to the left
+    And a mast that governs movement to the right
+
+  Scenario: It asks for stop, and every mast shows stop
+    Then signal.demanded is STOP
+    And every mast of the signal is commanded STOP
+
+
+Feature: A signal that the dispatcher works
+
+  Background:
+    Given a signal created with:
+      | attribute   | value |
+      | signal.name | 2     |
+    And a mast that governs movement to the left
+    And a mast that governs movement to the right
+
+  Scenario: A demand to the left holds every mast to the right at stop
+    When left()
+    Then signal.demanded is LEFT
+    And every mast that governs movement to the right is commanded STOP
+
+  Scenario: A demand to the right holds every mast to the left at stop
+    When right()
+    Then signal.demanded is RIGHT
+    And every mast that governs movement to the left is commanded STOP
+
+  Scenario: Stop holds every mast at stop
+    Given left()
+    When stop()
+    Then signal.demanded is STOP
+    And every mast of the signal is commanded STOP
+```
+
+The features for steps 1 to 4, and for the time element, need the route, which is not
+written. The features enter the gate when the object is built.
+
+### EXAMPLE: The signal at Alder North
+
+Alder North has switch 1, where the single track to the left becomes the main track
+and the siding to the right. Its signal has three masts:
+
+| Mast | Governs movement | Its routes |
+| :--- | :--- | :--- |
+| On the single track | To the right | To the main track, with switch 1 normal. To the siding, with switch 1 reverse. |
+| On the main track | To the left | To the single track, with switch 1 normal. |
+| On the siding | To the left | To the single track, with switch 1 reverse. |
+
+The lever stands at stop, and all three masts show `STOP`.
+
+The dispatcher wants a train to leave the siding. Switch 1 is proven at reverse. The
+dispatcher moves the signal lever to left and presses CODE, and the demand becomes
+`LEFT`. The mast on the single track governs movement to the right, so it stays at
+`STOP`. The route of the mast on the main track needs switch 1 normal, so its equation
+resolves to `STOP`. The route of the mast on the siding is lined, and its equation
+gives the most that the track ahead allows. One mast of three shows something other
+than `STOP`.
 
 ---
 
@@ -1087,6 +1215,41 @@ None.
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
 vacant.
+
+---
+
+## `Cluster:SIGNAL`
+*What is asked of the absolute signals of one signal lever, and whether its time runs.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `SignalDemand` (`LEFT` \| `STOP` \| `RIGHT`) | What the dispatcher asks. `LEFT`: allow movement to the left. `RIGHT`: allow movement to the right. `STOP`: stop all movement. |
+
+### COMMANDS
+
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `left()` | Operational | Asks to allow movement to the left. |
+| `right()` | Operational | Asks to allow movement to the right. |
+| `stop()` | Operational | Asks to stop all movement. |
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `signal.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
+| `signal.demanded` | `SignalDemand`, volatile, `RO` | `STOP` | What is asked. Written by `left()`, `right()` and `stop()`. |
+| `signal.timing` | `bool`, volatile, `RO` | `false` | The time element is running. |
+
+**Stop is the restrictive state.** A signal about which nothing has been asked asks for
+stop.
 
 ---
 
