@@ -21,8 +21,14 @@
   - [EXAMPLE](#example)
 - [4. `Object:SWITCH_CONTROL`](#4-objectswitch_control)
 - [5. `Object:SIGNAL_CONTROL`](#5-objectsignal_control)
+- [6. `Object:LOCK_CONTROL`](#6-objectlock_control)
+- [7. `Object:MAINTAINER_CALL`](#7-objectmaintainer_call)
+- [8. `Object:CODE`](#8-objectcode)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
+- [`Cluster:LOCK_CONTROL`](#clusterlock_control)
+- [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
+- [`Cluster:CODE`](#clustercode)
 - [`Cluster:SWITCH`](#clusterswitch)
   - [TYPES](#types)
   - [COMMANDS](#commands)
@@ -34,10 +40,13 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Four objects are written: the switch, the derail, the switch control and the signal
-control. The others follow their form. The other controls of a panel or a fascia are
-not written: the lock lever, the maintainer call, the CODE button, a crew's
-pushbuttons and a lamp that stands alone.
+Seven objects are written: the switch, the derail, and five controls of a panel or a
+fascia (the switch control, the signal control, the lock control, the maintainer call
+and the CODE button). The others follow their form.
+
+A crew uses the fascia's versions of the switch plate and the lock plate. A pushbutton,
+a single switch and a single lamp that have no meaning of their own are generic inputs
+and outputs. Nothing binds them to a railroad object yet, and they have no entry.
 
 ## 1. The form of an entry
 
@@ -420,6 +429,142 @@ The words are those of the functions, without the name of the signal.
 
 While time is running (`TEK`), the office's logic blinks a lamp of the lever.
 
+## 6. `Object:LOCK_CONTROL`
+*A lock lever or lock plate, with its two lamps.*
+
+### ROLE
+
+`lock_control`: the control with which a person releases the lock of one switch, and
+its lamps. It is an appliance, backed by three devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST, behind the lever | `lever.release` | Input | Closed while the lever stands at release. |
+| Lamp | `lamp.released` | Output | The released lamp. |
+| Lamp | `lamp.request` | Output | The request lamp. |
+
+It stands on an office's panel or, as a lock plate, on a fascia.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:LOCK_CONTROL`](#clusterlock_control) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A lock control
+
+  Background:
+    Given a lock control created with:
+      | attribute | value |
+
+  Scenario: The input states whether the lever stands at release
+    When the lever is moved to release
+    Then lever.release.onoff.on is true
+    When the lever is moved back
+    Then lever.release.onoff.on is false
+
+  Scenario: A lamp is lit by a command and by nothing else
+    When the lever is moved to release
+    Then lamp.released.onoff.on is false
+    When lamp.released.setOn(true)
+    Then lamp.released.onoff.on is true
+    And lamp.request.onoff.on is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: A lock lever at an office
+
+The Alder siding has no locked switch. The words are those of the functions, without
+the name of the lock.
+
+| Instance | Function | Spelled |
+| :--- | :--- | :--- |
+| `lever.release` | Control: lock, `RELEASE` | `WLS` |
+| `lamp.released` | Indication: lock, `RELEASED` | `WLK` |
+| `lamp.request` | Indication: lock, `REQUEST`. A crew asks for the release. | `WLQK` |
+
+When CODE is pressed, the office's logic reads `lever.release` and states the control.
+When an indication frame is received, it sets the two lamps from `WLK` and `WLQK`.
+What the lamps show while the lever and `WLK` disagree is not stated.
+
+## 7. `Object:MAINTAINER_CALL`
+*The maintainer call lever, with its lamp.*
+
+### ROLE
+
+`maintainer_call`: the control with which a person calls the maintainer to a station,
+and the lamp that shows the call. It is an appliance, backed by two devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST, behind the lever | `lever.call` | Input | Closed while the call is asked for. |
+| Lamp | `lamp.call` | Output | The call lamp. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+The features of [`Object:LOCK_CONTROL`](#6-objectlock_control) hold, with the one input
+`lever.call` and the one lamp `lamp.call`.
+
+### EXAMPLE: The maintainer call for Alder
+
+| Instance | Function | Spelled |
+| :--- | :--- | :--- |
+| `lever.call` | Control: maintainer call, `CALL` | `1MCS` |
+| `lamp.call` | Indication: maintainer call, `CALL` | `1MCK` |
+
+The office's logic lights `lamp.call` while `1MCK` is asserted: the call is lit at the
+field unit.
+
+## 8. `Object:CODE`
+*The CODE button of a station.*
+
+### ROLE
+
+`code`: the button that a person presses to send what the levers of one station say.
+It is an appliance, backed by one device:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST momentary pushbutton | `button.code` | Input | Closed while the button is pressed. |
+
+It has no lamp.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:CODE`](#clustercode) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A CODE button
+
+  Background:
+    Given a CODE button created with:
+      | attribute | value |
+
+  Scenario: It is on while it is pressed
+    When the button is pressed
+    Then button.code.onoff.on is true
+    When the button is let go
+    Then button.code.onoff.on is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The CODE button for Alder
+
+The CODE button has no function on the code line. A press is the trigger: the office's
+logic then reads every control of the station and states its controls in one frame.
+
 ---
 
 ## `Cluster:SWITCH_CONTROL`
@@ -511,6 +656,86 @@ None.
 
 **Exactly one input is on**, as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control).
 With none on, or with more than one, the lever states no position, and that is a fault.
+
+---
+
+## `Cluster:LOCK_CONTROL`
+*An SPST with the position release, and two lamps.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `lamp.released.setOn(on: bool)` | Operational | Lights the released lamp or puts it out. |
+| `lamp.request.setOn(on: bool)` | Operational | Lights the request lamp or puts it out. |
+
+### EVENTS
+
+None. One input is on or off, and neither is a fault.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `lever.release.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at release. It follows the device. |
+| `lamp.released.onoff.on` | `bool`, volatile, `RO` | `false` | The released lamp is lit. Written by `lamp.released.setOn()`. |
+| `lamp.request.onoff.on` | `bool`, volatile, `RO` | `false` | The request lamp is lit. Written by `lamp.request.setOn()`. |
+
+---
+
+## `Cluster:MAINTAINER_CALL`
+*An SPST with the position call, and one lamp.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `lamp.call.setOn(on: bool)` | Operational | Lights the call lamp or puts it out. |
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `lever.call.onoff.on` | `bool`, volatile, `RO` | `false` | The call is asked for. It follows the device. |
+| `lamp.call.onoff.on` | `bool`, volatile, `RO` | `false` | The call lamp is lit. Written by `lamp.call.setOn()`. |
+
+---
+
+## `Cluster:CODE`
+*A momentary SPST pushbutton.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+None.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `button.code.onoff.on` | `bool`, volatile, `RO` | `false` | The button is pressed. It follows the device. |
 
 ---
 
