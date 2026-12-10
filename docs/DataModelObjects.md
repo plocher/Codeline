@@ -360,16 +360,21 @@ other end: the lever asks for one end and the points are at the other. Both lamp
 dark while no end is indicated. For a lever at fault the lamps go on showing where the
 points are, because a display of the fault on them would hide that.
 
+The lamps follow the indication and the lever as they are now, and nothing that went
+before. The normal lamp goes dark when `1NWK` is no longer asserted, whatever the
+points do. If `1NWK` is asserted again while the lever does not stand at normal, the
+normal lamp blinks again.
+
 The dispatcher moves the switch from normal to reverse:
 
-| Step | Lever | Lamps |
-| :--- | :--- | :--- |
-| The switch is at normal. | `N (R)` | `N (R)` |
-| The dispatcher moves the lever. | `(N) R` | `*N* (R)` |
-| The dispatcher presses CODE. | `(N) R` | `*N* (R)` |
-| The points start to move. | `(N) R` | `(N) (R)` |
-| The points move. | `(N) R` | `(N) (R)` |
-| The points finish the move. | `(N) R` | `(N) R` |
+| Step | Indication | Lever | Lamps |
+| :--- | :--- | :--- | :--- |
+| The switch is at normal. | `1NWK (1RWK)` | `N (R)` | `N (R)` |
+| The dispatcher moves the lever. | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
+| The dispatcher presses CODE. | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
+| The points start to move. | `(1NWK) (1RWK)` | `(N) R` | `(N) (R)` |
+| The points move. | `(1NWK) (1RWK)` | `(N) R` | `(N) (R)` |
+| The points finish the move. | `(1NWK) 1RWK` | `(N) R` | `(N) R` |
 
 ## 5. `Object:SIGNAL_CONTROL`
 *A signal lever, with its three lamps.*
