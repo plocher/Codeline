@@ -885,6 +885,8 @@ Then the logic calls the commands:
 | A control for stop is acted on, or a mast that the signal cleared goes to stop for any reason | `stop()` of the signal. |
 | The demand that counts asks for an end, and `free(W)` | `normal()` or `reverse()` of the switch. |
 | The dispatcher's release is acted on, and `free(W)` | `unlock()` of the switch. |
+| The lock has no lever at any office, the crew requests the release, and `free(W)` | `unlock()` of the switch. |
+| The lock has no lever at any office, and the crew's lock plate goes back to locked | `lock()` of the switch. |
 | The dispatcher's control states the lock locked | `lock()` of the switch. |
 | Each tick | Each mast is commanded the best of what its routes allow, through the signal's tables. |
 
@@ -912,6 +914,12 @@ What the equations say:
   and indicated as they move, and every signal over the switch is at stop, because
   `switch.locked` is a term of each route. A crew that locks the switch again in the
   field does not end the release. The dispatcher ends it.
+- **Every switch on a main track that a crew works has the same two things**: a lock
+  plate, with which the crew requests the release, and a switch plate, with which it
+  asks for the points. `DUAL` and `LOCKED` switches differ in how the two are used,
+  and a lock differs in who grants the request: a dispatcher, where an office has a
+  lever for it, or this logic alone, where none has. A layout can add the
+  dispatcher's lever later without changing the switch.
 - **The layers repeat each other on purpose.** Proven, locked and free each cover the
   failure of another.
 - **At start both memories are `FALSE`.** Every route is releasing, and the time runs
@@ -933,9 +941,8 @@ Not from the AREMA circuits, or not written:
 - `stop()` for a cause other than a train entering or a coded stop follows
   `docs/Codeline.md` 4. Fleeting, which would hold the demand under a train, is not
   written.
-- A switch lock that is released without a dispatcher, by vacant approaches or by
-  time, which a hand-thrown switch in an automatic block has on the prototype.
-  `Authorization` has no value for it.
+- For a switch in an automatic block, `free(W)` does not yet say what the prototype's
+  lock waits for there: both approaches vacant, or a time.
 - A switch control that is repeated when the points do not arrive
   (`docs/Codeline.md` 4) is Codeline's own.
 
@@ -1965,7 +1972,7 @@ stop.
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher or a crew. `LOCKED`: a crew, after the dispatcher releases the lock. `CREW`: a crew, and the dispatcher has no part. |
+| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher or a crew. `LOCKED`: a crew, after the lock is released. A dispatcher releases it where an office has a lock lever for it; where none has, the safety logic releases it on the crew's request. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `Direction` (`NORMAL` \| `REVERSE` \| `IN_TRANSIT` \| `UNKNOWN`) | Where the points are. `NORMAL` and `REVERSE` are the two ends. `IN_TRANSIT`: they are between the ends, moving. `UNKNOWN`: nothing says where they are. |
 
