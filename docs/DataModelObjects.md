@@ -636,7 +636,7 @@ the circuits are right. The requirements, by what they protect:
 | 2 | Where the points are is known only from what the turnout reports. While the points move or are out of correspondence, neither end is indicated. | `NWKR`, `RWKR` |
 | 3 | No signal over a switch clears until every switch of the route is proven. | |
 | | **A signal** | |
-| 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). The masts for the other direction are held at stop by their own routes. | `HR` |
+| 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, each opposing signal mast proven at stop with no time running, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). | `HR`, `RGKR`, `ASR` |
 | 5 | The home relay gives the basic proceed. The distant relay raises it when the next signal is at proceed, and feeds the signal in rear. | `HR`, `DR` |
 | | A signal does not go from one direction to the other in one step. It is first brought to stop, and the release runs ([`Object:SIGNAL`](#11-objectsignal)). | |
 | 6 | A signal is indicated as cleared only when its mast is confirmed to display proceed. | |
@@ -1185,15 +1185,18 @@ Its function then passes to the mast in rear, and that is a route of two section
 | Each switch | It is proven where the route needs it. |
 | Each lock | It is locked. |
 | Each track circuit | It is vacant. |
+| Each opposing signal mast | It is proven at stop, and no time is running for it. |
 | H from what is in front | It is asserted. |
 
 When every term holds, the route allows `APPROACH`. With D from what is in front as
 well, it allows `CLEAR`. When any term fails, it allows `STOP`. The signal's tables
 turn that into the indication of the mast (`Object:SIGNAL`, steps 1 to 4).
 
-**The signal masts for the other direction are not terms.** They do not govern this
-route, and each has its own routes, which need the signal at the other position. One
-signal is at one position, so those routes give `STOP`.
+**The opposing signal masts are terms.** An opposing signal mast is a mast of a signal
+of the route that governs the other direction over the same track. Its own routes need
+the signal at the other position, and one signal is at one position, so those routes
+give `STOP`. The equation does not rely on that. It needs each opposing mast proven at
+stop by its report, and no time running for it, as it needs every other term.
 
 **A mast in front, or no mast, is not the same thing for a train.** The terms are the
 same and the result differs. With a mast between two sections, an occupied second
@@ -1248,6 +1251,7 @@ Feature: The equation of a route of two sections
     And switch 829 and switch 827 are proven at NORMAL
     And lock 827 is locked
     And 829T1 and 827T1 are vacant
+    And the opposing masts 830EAB and 828EA are proven at stop
 
   Scenario: With H and without D from what is in front, it allows approach
     When what is in front gives H (D)
@@ -1279,6 +1283,11 @@ Feature: The equation of a route of two sections
   Scenario: The time of the signal of its second section holds it at stop
     Given what is in front gives H D
     When the time of signal 828 is running
+    Then the route allows STOP
+
+  Scenario: An opposing mast that is not proven at stop holds it at stop
+    Given what is in front gives H D
+    When mast 828EA does not report STOP
     Then the route allows STOP
 
   Scenario: An open lock holds it at stop
