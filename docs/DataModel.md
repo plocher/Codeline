@@ -517,17 +517,18 @@ Switch 1 at Alder North is a power switch that the dispatcher works. At the fiel
 
 | Step | What happens | The switch | The indication |
 | :--- | :--- | :--- | :--- |
-| 1 | A control frame arrives. The field unit reads it against the chart of its station. A frame that is not exactly the chart's is ignored as a whole. | `demanded` `NORMAL`, `reported` `NORMAL` | `1NWK (1RWK)` |
+| 1 | A control frame arrives. The field unit reads it against the chart of its station. A frame that is not exactly the chart's is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `1NWK (1RWK)` |
 | 2 | The safety logic takes the frame as one transaction. It applies all of it or none of it. | | |
 | 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(1NWS) 1RWS`. | | |
-| 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds. They are checked whoever asks. | | |
-| 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `reported` `NORMAL` | `1NWK (1RWK)` |
+| 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds, so it has the switch enabled. They are checked whoever asks. | `enabled` | |
+| 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `position` `NEITHER` | `(1NWK) (1RWK)` |
 | 6 | The switch works its turnout appliance: it commands the turnout to reverse. Level 4 states what kind of Smart Appliance that is (3.6). | | |
-| 7 | The turnout reports that the points move. | `reported` `IN_TRANSIT` | `(1NWK) (1RWK)` |
-| 8 | The turnout reports the points at reverse. The switch is proven. | `reported` `REVERSE` | `(1NWK) 1RWK` |
+| 7 | The turnout reports that the points move. | `position` `NEITHER` | `(1NWK) (1RWK)` |
+| 8 | The turnout reports the points at reverse. The switch is proven. | `position` `REVERSE` | `(1NWK) 1RWK` |
 
-**The indications follow what the switch reports.** They are made from
-`switch.reported` and never from the control or from `switch.demanded`. The field unit
+**The indications follow what the switch has proven.** They are the switch's terms
+`NWC` and `RWC`: the turnout's report, where it agrees with the demand. They are never
+made from the control. The field unit
 sends an indication frame after every control frame that it receives, and whenever an
 indication changes.
 

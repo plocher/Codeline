@@ -482,6 +482,35 @@ All from addendum openings or keyword hits; treat as SKIMMED.
 | Detectors, track circuit details | Not carried. They are inside the layout's devices (hysteresis and the like). |
 | Switch machine variants | To be read, for the kinds of switch. |
 
+## Rulings of the owner on the terms of the objects (2026-12-10)
+
+These settle how the catalog (`docs/DataModelObjects.md`) uses the relays.
+
+- **An object's operating state is its relays.** Each is a term of the object, under
+  the relay's name without the final "R". The purpose is a tool that watches a field
+  unit and draws its logic as the circuits draw it. A relay whose mechanism a layout
+  lacks has no term.
+- **Logical attributes and commands are admitted by one test**: their Structured Text
+  uses only the object's own terms. Commands take no arguments, and a term that is
+  written from outside has a pair of them.
+- **Dependency runs one way.** The interlocking reads the objects. An object reads
+  itself and its parts. What an object needs of another arrives as an input term that
+  the interlocking writes. The interlocking holds no state about an object.
+- **`LR` is the switch's gate**, as the manual has it: dropped, the control circuit of
+  the switch is cut. It is not the point lock, which a layout does not have, and it is
+  not the switch lock. The interlocking writes it with `enable()` and `disable()`, and
+  the switch itself refuses `normal()`, `reverse()` and `unlock()` while it is dropped.
+- **`WL` is the switch lock** (`WLS`, `WLK`): the dispatcher's authority for a crew.
+- **The switch's proven pair is `NWC`, `RWC`** (`NWCR`, `RWCR`). `NWK` and `RWK` are
+  the code line's names for them. The bare point contacts have no relay and no term.
+- **A signal is cleared by two consents**: its request (`LHS`, `RHS`) and the
+  interlocking's route check for one mast (`RC`, by `allow()` and `deny()`). The stick,
+  the time element and `H` and `D` are the signal's own.
+- **A signal that is not fleeted is a stick signal**: `fleet()` and `stick()` write
+  `FL`.
+- **The approach is an input of the signal** (`LAR`, `RAR`). It is wanted because the
+  prototype's time elements ran for one to ten minutes.
+
 ## Corrections to Part 1
 
 - **The nomenclature list on p349-351 belongs to coded track circuits** ("four polarity
