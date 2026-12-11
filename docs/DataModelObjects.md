@@ -1072,10 +1072,32 @@ Then the interlocking calls the commands that carry a demand:
 | A request does not get its consent once the switches that were asked for with it have finished moving | `stop()` of the signal. An unfulfilled demand is not kept ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 1). |
 | The control for fleeting is acted on | `fleet()` or `stick()` of the signal. |
 | The demand that counts asks for an end | `normal()` or `reverse()` of the switch. The switch does nothing while it is disabled. |
-| The dispatcher's release is acted on | `unlock()` of the switch. The switch does nothing while it is disabled. |
-| The lock has no lever at any office, and the crew requests the release | `unlock()` of the switch. |
-| The lock has no lever at any office, and the crew's lock plate goes back to locked | `lock()` of the switch. |
-| The dispatcher's control states the lock locked | `lock()` of the switch. |
+| A release is asked for, and the switch is at `NORMAL` | `unlock()` of the switch. The switch does nothing while it is disabled. |
+| The lock is asked for, and the switch is at `NORMAL` | `lock()` of the switch. |
+| The lock is asked for, the switch is not at `NORMAL`, and `switch.on_lock` is `restore` | `normal()` of the switch, in place of the crew's lever. |
+| A release or the lock is asked for, the switch is not at `NORMAL`, and nothing above applies | Nothing. `switch.locked` does not change. |
+
+**Authority over a switch is handed over with the switch at normal.** That holds in
+both directions, for a `LOCKED` and for a `DUAL` switch. A release is asked for by the
+dispatcher's control, or by the crew's request where no office has a lever for the
+lock. The lock is asked for by the dispatcher's control, or by the crew's lock plate
+going back to locked.
+
+- **The ask is a request, as a control is.** Whether it was done is read from
+  `switch.locked`. A request that is refused changes nothing, and nothing is sent that
+  says no.
+- **The switch stays simple.** `lock()` and `unlock()` write `WLS` and judge nothing.
+  The interlocking decides when to call them. The ask stands in the control, so the
+  interlocking goes on trying while it stands. How it does that is its code, and is
+  not stated here.
+- **A `LOCKED` switch is at normal whenever it is locked.** The dispatcher never moves
+  it, and it comes back only at normal.
+- **A `DUAL` switch comes back at normal, and the dispatcher may then move it.** It
+  must be put back to normal before it can be given to a crew again.
+- **`switch.on_lock`** says what is done when the lock is asked for over a switch that
+  is not at normal. `refuse`: nothing, and the crew must put the switch to normal.
+  `restore`: the interlocking asks the switch for normal itself. The crew's lever is
+  then no demand until it stands at normal again.
 
 The signal itself ends its request when a train takes it, and when a consent is
 withdrawn with no train ([`Object:SIGNAL`](#11-objectsignal), step 4). The
@@ -2597,6 +2619,7 @@ None.
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
+| `switch.on_lock` | `OnLock` (`refuse` \| `restore`), NV config, `VITAL` | `refuse` | What the interlocking does when the lock is asked for and the switch is not at `NORMAL` ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
