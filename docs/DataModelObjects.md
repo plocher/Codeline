@@ -2219,8 +2219,8 @@ position of the lever takes none: it follows the device.
 | `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `switch_control.normal_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at normal. It follows the device. |
 | `switch_control.reverse_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at reverse. It follows the device. |
-| `switch_control.normal_lamp` | `OnOff`, volatile, `RO` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`. |
-| `switch_control.reverse_lamp` | `OnOff`, volatile, `RO` | `OFF` | The reverse lamp is lit. Written by `reverse_lamp.on()` and `reverse_lamp.off()`. |
+| `switch_control.normal_lamp` | `OnOff`, volatile, `RW` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`, or directly. |
+| `switch_control.reverse_lamp` | `OnOff`, volatile, `RW` | `OFF` | The reverse lamp is lit. Written by `reverse_lamp.on()` and `reverse_lamp.off()`, or directly. |
 
 **Exactly one input is on.** The device has one pole, and the lever stands at one
 position. That is a constraint of this cluster: two independent toggle switches could
@@ -2274,9 +2274,9 @@ None.
 | `signal_control.left_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at left. It follows the device. |
 | `signal_control.stop_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at stop. It follows the device. |
 | `signal_control.right_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at right. It follows the device. |
-| `signal_control.left_lamp` | `OnOff`, volatile, `RO` | `OFF` | The left lamp is lit. Written by `left_lamp.on()` and `left_lamp.off()`. |
-| `signal_control.stop_lamp` | `OnOff`, volatile, `RO` | `OFF` | The stop lamp is lit. Written by `stop_lamp.on()` and `stop_lamp.off()`. |
-| `signal_control.right_lamp` | `OnOff`, volatile, `RO` | `OFF` | The right lamp is lit. Written by `right_lamp.on()` and `right_lamp.off()`. |
+| `signal_control.left_lamp` | `OnOff`, volatile, `RW` | `OFF` | The left lamp is lit. Written by `left_lamp.on()` and `left_lamp.off()`, or directly. |
+| `signal_control.stop_lamp` | `OnOff`, volatile, `RW` | `OFF` | The stop lamp is lit. Written by `stop_lamp.on()` and `stop_lamp.off()`, or directly. |
+| `signal_control.right_lamp` | `OnOff`, volatile, `RW` | `OFF` | The right lamp is lit. Written by `right_lamp.on()` and `right_lamp.off()`, or directly. |
 
 **Exactly one input is on**, as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control).
 With none on, or with more than one, the lever states no position, and that is a fault.
@@ -2309,8 +2309,8 @@ None. One input is on or off, and neither is a fault.
 | :--- | :--- | :--- | :--- |
 | `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `lock_control.release_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at release. It follows the device. |
-| `lock_control.released_lamp` | `OnOff`, volatile, `RO` | `OFF` | The released lamp is lit. Written by `released_lamp.on()` and `released_lamp.off()`. |
-| `lock_control.request_lamp` | `OnOff`, volatile, `RO` | `OFF` | The request lamp is lit. Written by `request_lamp.on()` and `request_lamp.off()`. |
+| `lock_control.released_lamp` | `OnOff`, volatile, `RW` | `OFF` | The released lamp is lit. Written by `released_lamp.on()` and `released_lamp.off()`, or directly. |
+| `lock_control.request_lamp` | `OnOff`, volatile, `RW` | `OFF` | The request lamp is lit. Written by `request_lamp.on()` and `request_lamp.off()`, or directly. |
 
 ---
 
@@ -2338,7 +2338,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
-| `maintainer_call.call_lamp` | `OnOff`, volatile, `RO` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`. |
+| `maintainer_call.call_lamp` | `OnOff`, volatile, `RW` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`, or directly. |
 
 ---
 
