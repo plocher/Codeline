@@ -2111,11 +2111,19 @@ stop.
 | :--- | :--- |
 | `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher or a crew. `LOCKED`: a crew, after the lock is released. A dispatcher releases it where an office has a lock lever for it; where none has, the safety logic releases it on the crew's request. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
-| `Direction` (`NORMAL` \| `REVERSE` \| `IN_TRANSIT` \| `UNKNOWN`) | Where the points are. `NORMAL` and `REVERSE` are the two ends. `IN_TRANSIT`: they are between the ends, moving. `UNKNOWN`: nothing says where they are. |
+| `SwitchDirection` (`NORMAL` \| `REVERSE` \| `IN_TRANSIT` \| `UNKNOWN`) | Where the points are. `NORMAL` and `REVERSE` are the two ends. `IN_TRANSIT`: they are between the ends, moving. `UNKNOWN`: nothing says where they are. |
 
 | `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
 
-`Direction` has the values of the Cluster Reference's `TurnoutState`.
+`SwitchDirection` has the values of the Cluster Reference's `TurnoutState`.
+
+**A typed attribute is an enumeration; on the code line the same fact is a set of
+assertions.** In the field unit, `switch.reported` has one value of `SwitchDirection`.
+A frame does not carry that value. It states each function of the switch, asserted or
+not: `NORMAL (REVERSE)`, `(NORMAL) REVERSE`, or `(NORMAL) (REVERSE)` while neither end
+is proven. The same holds for `SignalDemand` and for every other type whose values are
+words on the code line
+([Code Line Interface](codeline/README.CodeLine.md) 3).
 
 ### COMMANDS
 
@@ -2144,8 +2152,8 @@ None.
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
 | `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
-| `switch.demanded` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. Where `switch.operation` is `MANUAL`, it is set from `switch.reported` when the points are reported at an end. |
-| `switch.reported` | `Direction`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
+| `switch.demanded` | `SwitchDirection`, volatile, `RO` | `UNKNOWN` | Where the points are asked to be: `NORMAL`, `REVERSE`, or `UNKNOWN` until a first demand. Written by `normal()` and `reverse()`. Where `switch.operation` is `MANUAL`, it is set from `switch.reported` when the points are reported at an end. |
+| `switch.reported` | `SwitchDirection`, volatile, `RO` | `UNKNOWN` | Where the points are reported to be. It follows the report and never the demand. `UNKNOWN` where nothing reports the points, or the report cannot be trusted. |
 | `switch.locked` | `bool`, volatile, `RO` | `true` | The switch lock holds the crew's hand lever. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. Written by `lock()` and `unlock()`. |
 
 **The switch lock is not the safety logic.** On the prototype a switch lock is a
