@@ -236,6 +236,12 @@ shared between them. Lamps with different `lamp.flash_hz` are different classes 
 lamp, each in step with its own class. Lamps on two processors are in step as well as
 the two clocks agree, as [`mast.flash_hz`](#clustermast) says of masts.
 
+**The cost of blinking together is the first and the last half of a flash.** The
+phase comes from the clock and not from the command. A lamp that is asked to blink is
+lit or dark at once, whichever the clock says, for what is left of that half: any time
+from none to half a period. From its first change on, every change is at a determinate
+time. `off()` and `steady()` cut the last half short in the same way.
+
 **The request and the rate are separate.** `lamp.blink` is only the request. Because
 the flasher comes from the clock, no relay can stick and hold a lamp dark, and a
 blinking lamp needs no watchdog.
