@@ -174,7 +174,7 @@ Five appliances, each one object of the data model. A control stands on an offic
 
 Each composes [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) and its own cluster. How a lever's positions are made from contacts (a maintained toggle, two momentary buttons, a rotary switch), and which pins carry them and the lamps, is its encoder ([Building Appliances](../BuildingAppliances.md) 2).
 
-*Not written:* a generic input or lamp with no meaning of its own, as a depot train-order lever or a yard's route selector needs. *Not built yet:* all five; the code has [`Appliance:CONTROL`](#appliancecontrol) below ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).
+A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). *Not written:* an input with no meaning of its own: a single contact, or a lever of several positions that belongs to no control, as a depot train-order lever or a yard's route selector needs. *Not built yet:* all five; the code has [`Appliance:CONTROL`](#appliancecontrol) below ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).
 
 ---
 

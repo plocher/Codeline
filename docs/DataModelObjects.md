@@ -52,9 +52,14 @@ fascia (the switch control, the signal control, the lock control, the maintainer
 and the CODE button), and the interlocking with its safety logic, as far as a switch
 alone allows. The track circuit, the signal and the route make eleven. The others follow their form.
 
-A crew uses the fascia's versions of the switch plate and the lock plate. A pushbutton,
-a single switch and a single lamp that have no meaning of their own are generic inputs
-and outputs. Nothing binds them to a railroad object yet, and they have no entry.
+A crew uses the fascia's versions of the switch plate and the lock plate.
+
+A single lamp with no meaning of its own is a lamp:
+[`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp), and as an appliance
+[`Appliance:LAMP`](appliances/README.Appliances.md#appliancelamp). A single contact
+with no meaning of its own is an [`ON/OFF`](clusters/README.Clusters.md#clusteronoff)
+that is read and not written. No appliance is written for a contact alone, or for a
+lever of several positions that belongs to no control.
 
 ## 1. The form of an entry
 
