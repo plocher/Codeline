@@ -522,8 +522,8 @@ Switch 1 at Alder North is a power switch that the dispatcher works. At the fiel
 
 | Step | What happens | The switch | The indication |
 | :--- | :--- | :--- | :--- |
-| 1 | A control frame arrives. The field unit reads it against the chart of its station. A frame that is not exactly the chart's is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `1NWK (1RWK)` |
-| 2 | The safety logic takes the frame as one transaction. It applies all of it or none of it. | | |
+| 1 | A control packet arrives. The field unit reads it against the control packet of its station. A packet that does not have exactly those terms is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `1NWK (1RWK)` |
+| 2 | The safety logic takes the packet as one transaction. It applies all of it or none of it. | | |
 | 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(1NWS) 1RWS`. | | |
 | 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds, so it has the switch enabled. They are checked whoever asks. | `enabled` | |
 | 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `position` `NEITHER` | `(1NWK) (1RWK)` |
@@ -534,7 +534,7 @@ Switch 1 at Alder North is a power switch that the dispatcher works. At the fiel
 **The indications follow what the switch has proven.** They are the switch's terms
 `NWC` and `RWC`: the turnout's report, where it agrees with the demand. They are never
 made from the control. The field unit
-sends an indication frame after every control frame that it receives, and whenever an
+sends an indication packet after every control packet that it receives, and whenever an
 indication changes.
 
 **A vital locking that holds ends the path at step 4.** The switch gets no command,

@@ -6,7 +6,7 @@ Where this file and the repository disagree, the repository is right: fix this f
 ## 1. What Codeline is
 
 Codeline operates a model railroad the way a prototype CTC installation does. A
-dispatcher's **office** sends control frames over a **code line** to a **field unit**,
+dispatcher's **office** sends control packets over a **code line** to a **field unit**,
 whose **vital logic** (detector, route, approach, time and switch locking; route and
 signal evaluation) drives **Smart Appliances** (turnouts, sensors, signal masts,
 controls, lamps) over a typed interface, in process or over MQTT. The code is C++17,
@@ -168,9 +168,9 @@ in the repository.
   next governing signal or change of regime. `engine::Route` and the station file's
   `route` records are the signal-protected kind.
 - **NORMAL and REVERSE** are the only switch positions the operating API has. On the
-  wire a frame lists every token of a group, asserted bare and unasserted in
+  wire a packet lists every token of a group, asserted bare and unasserted in
   parentheses: `NORMAL (REVERSE)` is normal, `(NORMAL) REVERSE` is reverse,
-  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line frames use
+  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line packets use
   the same notation (`829NWS (829RWS) ...`).
 - **No 1 or 0 in the functional model.** A switch is commanded NORMAL or REVERSE. A bit, a
   level (high, low) and "asserted" are how one driver on one board carries that, and they
@@ -196,7 +196,7 @@ in the repository.
 | :--- | :--- |
 | `README.md` | The three actors and the documentation guide. |
 | `docs/Codeline.md` | The vital logic in prose: locking, kinds of switches, routes, deployment. The reference for section 5. |
-| `docs/codeline/README.CodeLine.md` | The code line interface: frames, transactions, rules. |
+| `docs/codeline/README.CodeLine.md` | The code line interface: packets, transactions, rules. |
 | `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters (normative). |
 | `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
 | `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |

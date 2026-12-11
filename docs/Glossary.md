@@ -67,7 +67,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Cluster, attribute, command, event, contract | See [Data Model](DataModel.md) 4.1. |
 | Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
-| Frame | One complete message on the code line. |
+| Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
 | Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Territory | See [Data Model](DataModel.md) 3.5. |

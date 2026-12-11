@@ -160,6 +160,6 @@ Each station says what its vital logic did and why, as text for a person. `{stat
 | `{station}/debug` | One line per event, not retained: `<plant ms> <text>`. |
 | `{station}/debug/plant` | The plant now, retained: one line per route, switch, lock, signal lever, mast, track circuit, contact and maintainer call. Published again only when its text changes. A stopped host leaves `UNAVAILABLE` there. |
 
-The events cover control frames (applied, vital controls ignored with the hazard, malformed, out of sync), dropped signal and switch demands with the reason, route state changes (time locking starts and expires here), switch travel, lock states, track circuits, maintainer calls, and appliance health.
+The events cover control packets (applied, vital controls ignored with the hazard, malformed, out of sync), dropped signal and switch demands with the reason, route state changes (time locking starts and expires here), switch travel, lock states, track circuits, maintainer calls, and appliance health.
 
 **The debug channel is informative only.** No office and no field logic may read it, and nothing on it feeds back into the plant. Every reason it gives is the vital logic's own, recorded where the logic refused. If the channel's connection is lost, the station runs on.

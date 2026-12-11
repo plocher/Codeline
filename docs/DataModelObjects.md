@@ -528,7 +528,7 @@ function of the station on the code line:
 **When CODE is pressed**, the office's logic reads `lever.normal` and `lever.reverse` and
 states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
 
-**When an indication frame is received**, the office's logic sets the two lamps from
+**When an indication packet is received**, the office's logic sets the two lamps from
 the indication and from where the lever stands. `N` is an input that is on, or a lit
 lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 
@@ -669,7 +669,7 @@ the name of the lock.
 | `lamp.request` | Indication: lock, `REQUEST`. A crew asks for the release. | `WLQK` |
 
 When CODE is pressed, the office's logic reads `lever.release` and states the control.
-When an indication frame is received, it sets the two lamps from `WLK` and `WLQK`.
+When an indication packet is received, it sets the two lamps from `WLK` and `WLQK`.
 What the lamps show while the lever and `WLK` disagree is not stated.
 
 **A lock plate on a fascia** has other words. A crew's lever goes between locked and
@@ -759,7 +759,7 @@ The features enter the gate when the object is built.
 ### EXAMPLE: The CODE button for Alder
 
 The CODE button has no function on the code line. A press is the trigger: the office's
-logic then reads every control of the station and states its controls in one frame.
+logic then reads every control of the station and states its controls in one packet.
 
 ## 9. `Object:INTERLOCKING`
 *The safety logic for the switches, signals and track circuits of one or more related control points.*
@@ -861,11 +861,11 @@ None is defined.
 
 **A control from the dispatcher is a request.** The safety logic decides whether it is
 acted on, in three steps. A control that fails a step is not acted on, and the other
-controls of the same frame are judged on their own:
+controls of the same packet are judged on their own:
 
 | Step | What is checked | When it fails |
 | :--- | :--- | :--- |
-| 1. The frame | It is for this station, it is well formed, and it is intact. | The whole frame is discarded. No control in it is acted on. |
+| 1. The packet | It is for this station, it is well formed, and it is intact. | The whole packet is discarded. No control in it is acted on. |
 | 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. A gang is one switch here: if any member may not move, none does. |
 | 3. The object itself | The object's own rule, which looks only inward: the track circuit that covers this switch is vacant, this lever states one position. | That control is not acted on. |
 
@@ -1543,7 +1543,7 @@ first brings the signal to `STOP`. The masts are proven at stop, and the time el
 runs where it must. Only then is the other direction asked. A control that asks a
 cleared signal for the other direction is either refused, or kept while the field unit
 brings the signal to stop first. The interlocking is provisioned for one or the other
-([`Object:INTERLOCKING`](#9-objectinterlocking)). The other controls of the same frame
+([`Object:INTERLOCKING`](#9-objectinterlocking)). The other controls of the same packet
 are judged on their own.
 
 **The indication of a mast is chosen by tables and refined by equations.**
@@ -1932,7 +1932,7 @@ Feature: The equation of a route of two sections
 
   Scenario: While a switch asked for with it is moving, the route is aligning
     Given what is in front gives H D
-    And switch 829 was asked for NORMAL in the same frame and is reported IN_TRANSIT
+    And switch 829 was asked for NORMAL in the same packet and is reported IN_TRANSIT
     Then the route is aligning
     And the route allows STOP
     When switch 829 is proven at NORMAL
