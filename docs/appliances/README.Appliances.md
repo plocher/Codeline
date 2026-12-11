@@ -202,6 +202,7 @@ Part II defines two general-purpose appliances for operator control surfaces, in
 ### COMPOSED CLUSTERS
 - [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
 - [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `on()`, `off()` → `state().state: OnOff`)*
+- [`Cluster:LAMP`](../clusters/README.Clusters.md#clusterlamp) *(optional — `blink()`, `steady()`; an indicator that blinks)*
 - [`Cluster:DIMMING`](../clusters/README.Clusters.md#clusterdimming) *(optional — PWM brightness and fade ramp)*
 - [`Cluster:COLOR`](../clusters/README.Clusters.md#clustercolor) *(optional — calibrated palette, 16-bit `Rgb16`, or `Hsb16`)*
 - [`Cluster:GROUPS`](../clusters/README.Clusters.md#clustergroups) *(optional — synchronized room lighting, station, or panel dimming groups)*

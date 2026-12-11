@@ -495,8 +495,8 @@ the office's, or the field unit's. A crew can have a switch plate on the fascia 
 the same as the office's.
 
 A switch control does not know the switch. It decides nothing, and its lamps do not
-follow its lever. A logic reads the inputs and sets the lamps. A lamp is `ON` or `OFF`, and
-a lamp that blinks is switched on and off by that logic.
+follow its lever. A logic reads the inputs and sets the lamps. A lamp is dark, lit or
+blinking, and the logic says which: `on()` or `off()`, and `blink()` or `steady()`.
 
 ### COMPOSED CLUSTERS
 
@@ -541,6 +541,19 @@ Feature: A switch control
     When switch_control.reverse_lamp.on()
     Then switch_control.reverse_lamp is ON
     And switch_control.normal_lamp is OFF
+
+  Scenario: A lamp that is on and asked to blink is lit and dark in turn
+    When switch_control.normal_lamp.on()
+    And switch_control.normal_lamp.blink()
+    Then switch_control.normal_lamp is ON
+    And switch_control.normal_lamp.blink is ON
+    And switch_control.normal_lamp.lit is ON for one half period, then OFF for one
+    When switch_control.normal_lamp.steady()
+    Then switch_control.normal_lamp.lit is ON
+
+  Scenario: A lamp that is off stays dark when it is asked to blink
+    When switch_control.normal_lamp.blink()
+    Then switch_control.normal_lamp.lit is OFF
 ```
 
 The features enter the gate when the object is built.
@@ -636,7 +649,7 @@ At Corporal a westward train moves to the left.
 | `right_lamp` | Indication: signal `830`, eastward. | `830EGK` |
 | `stop_lamp` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
 
-While time is running (`830TEK`), the office's logic blinks a lamp of the lever.
+While time is running (`830TEK`), the office's logic has a lamp of the lever blink (`blink()`).
 
 A fleet toggle beside the lever states the control `FLEET` for the same signal, and a
 lamp beside it shows the indication `FLEET`, which the field unit gives only while the
@@ -2209,10 +2222,24 @@ None.
 
 ### ATTRIBUTES
 
-Each position of the lever and each lamp is an instance of
+Each position of the lever is an instance of
 [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), named for what it is. Its
-value is `ON` or `OFF`. A lamp takes that cluster's commands, `on()` and `off()`. A
-position of the lever takes none: it follows the device.
+value is `ON` or `OFF`. It takes no command: it follows the device.
+
+Each lamp is an instance of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp),
+which wraps an `ON/OFF` and adds the blink. The lamp's name alone reads whether it is
+`ON` or `OFF`. The lamp has that cluster's commands and attributes under its own name
+as well, and the tables below do not repeat them for each lamp:
+
+| Of each lamp | Kind | Behavior |
+| :--- | :--- | :--- |
+| `normal_lamp.blink()`, `normal_lamp.steady()` | Commands | The lamp blinks while it is on, or is steady. |
+| `switch_control.normal_lamp.blink` | `OnOff`, volatile, `RW` | The lamp is asked to blink. |
+| `switch_control.normal_lamp.half_period` | `duration_ms`, NV config, `RW` | The time lit and the time dark in each blink. |
+| `switch_control.normal_lamp.lit` | `OnOff`, volatile, `RO` | Computed. What the lamp shows at this tick. |
+
+All the lamps of a panel that have one `half_period` blink together, because each
+takes the flasher from the tick clock.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -2268,6 +2295,10 @@ None.
 
 ### ATTRIBUTES
 
+The positions of the lever and the lamps are instances, as in
+[`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
+`.blink`, `.half_period` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
@@ -2305,6 +2336,10 @@ None. One input is on or off, and neither is a fault.
 
 ### ATTRIBUTES
 
+The positions of the lever and the lamps are instances, as in
+[`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
+`.blink`, `.half_period` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
@@ -2333,6 +2368,10 @@ None.
 None.
 
 ### ATTRIBUTES
+
+The positions of the lever and the lamps are instances, as in
+[`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
+`.blink`, `.half_period` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |

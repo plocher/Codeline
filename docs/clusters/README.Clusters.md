@@ -191,6 +191,56 @@ The instance's name alone reads its `onoff.state`, and its commands are
 
 ---
 
+## `Cluster:LAMP`
+*A lamp that is dark, lit or blinking. It wraps one `ON/OFF` and adds the blink.*
+
+### TYPES
+
+None. It uses `OnOff` of [`Cluster:ON/OFF`](#clusteronoff).
+
+### COMMANDS
+
+`on()` and `off()` are those of the lamp's `ON/OFF`.
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `blink()` | Operational | `lamp.blink` | The lamp blinks while it is on. |
+| `steady()` | Operational | `lamp.blink` | The lamp is steady while it is on. |
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `lamp.blink` | `OnOff`, volatile, `RW` | `OFF` | Written. The lamp is asked to blink. It says nothing about the rate, and a lamp that is off stays dark. |
+| `lamp.half_period` | `duration_ms`, NV config, `RW` | `500` | The time the lamp is lit, and the time it is dark, in each blink. |
+| `lamp.lit` | `OnOff`, volatile, `RO` | `OFF` | Computed. What the lamp shows at this tick. |
+
+```
+FL       := (now_ms / lamp.half_period) MOD 2 = 0;
+lamp.lit := onoff.state AND (NOT lamp.blink OR FL);
+```
+
+`FL` is the flasher of a CTC machine, in series with the lamp. It is not a term and
+nobody owns it: each lamp reads it from the tick clock, the `now_ms` of `tick()`.
+
+**Lamps that get the same `now_ms` and have the same `lamp.half_period` blink
+together.** Nothing else keeps them in step: no lamp reads another, and nothing is
+shared between them. Lamps with different `lamp.half_period` are different classes of
+lamp, each in step with its own class. Lamps on two processors are in step as well as
+the two clocks agree, as [`mast.flash_hz`](#clustermast) says of masts.
+
+**The request and the rate are separate.** `lamp.blink` is only the request. Because
+the flasher comes from the clock, no relay can stick and hold a lamp dark, and a
+blinking lamp needs no watchdog.
+
+**Not built yet.** [plocher/Codeline#38](https://github.com/plocher/Codeline/issues/38).
+
+---
+
 ## `Cluster:DIMMING`
 *Optional cluster — PWM lamps, signal heads, flashers, and panel indicators.*
 
