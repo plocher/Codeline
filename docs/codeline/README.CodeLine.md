@@ -48,35 +48,119 @@ On a US&S machine each panel column was one code-line transaction, and the slots
 
 ---
 
-## 3. The Function Model
+## 3. What a Code Line Carries
 
-A function is **`(class, appliance, word)`**. The appliance is the bare name of the appliance inside its interlocking (`829`, `827T1`, `1MC`); for a signal it is the **signal lever's** number (`830`), never a mast — routes, masts, and aspects are the field's business.
+### The flow
 
-### Function Words by Class
+A code line passes a packet of controls from the office to the field, and a packet of
+indications from the field to the office. Nothing else crosses it.
 
-| Class | Source in the office | Controls | Indications | Group(s) |
-| :--- | :--- | :--- | :--- | :--- |
-| `switch` | Switch lever; selector choice | `NORMAL`, `REVERSE` | `NORMAL`, `REVERSE` | `{NORMAL, REVERSE}` both ways |
-| `signal` | Signal lever; fleet toggle | `LEFT`, `RIGHT`, `STOP`; `FLEET` | `LEFT`, `RIGHT`, `TIME`; `FLEET` | `{LEFT, RIGHT, STOP}` controls; `{LEFT, RIGHT, TIME}` indications |
-| `lock` | Electric lock lever | `RELEASE` | `RELEASED`, `REQUEST` | — |
-| `maintainer_call` | Maintainer call lever | `CALL` | `CALL` | — |
-| `track_circuit` | Model-board or panel lamp | — | `OCCUPIED` | — |
-| `lamp` | Model-board lamp repeating a field lamp | — | `LIT` | — |
+```
+office:  levers + CODE  =>  control packet
+field:   control packet =>  the interlocking's vital logic  =>  commands of the objects
 
-**This table lists words, and it is not the encoding of an object.** In the field
-unit an object's attribute is an enumeration (`switch.reported` is `NORMAL`, `REVERSE`,
-`IN_TRANSIT` or `UNKNOWN`), and code reads it as one. A frame does not carry that
-value: it carries each word of the class as a control or an indication of its own
-(§5.2), which on the AAR encoding is `NWS`, `RWS`, `NWK` and `RWK`. How each object's
-attributes are encoded as controls and indications is to be stated in one place, the
-code line's encoding of objects. That is not written yet, and until it is this section
-is ambiguous on the point.
+field:   the objects' terms  =>  the interlocking  =>  indication packet
+office:  indication packet   =>  lamps
+```
 
-The words are the ones ratified in FieldUnit-Subdivision ADR 0016 (`TIME`, `REQUEST`, `CALL` added by the owner), plus `LIT` for a repeated field lamp, which that ADR does not cover.
+- **Toward the field.** The dispatcher sets levers and presses CODE. The office sends
+  the control packet of the station. The interlocking reads each control as a request,
+  judges it against the terms of its objects, and calls the command of the object
+  where the request is allowed (§5).
+- **Toward the office.** The objects hold their terms. The interlocking reads them and
+  sends the indication packet. The office lights its lamps from the packet and from
+  nothing else.
 
-### Control Functions
+An object does not talk to the code line. A switch has terms and commands; the
+interlocking stands between them and the packet.
 
-| Function | Asserted means | Dropped means |
+**The words.** A **packet** is the complete content of one station in one direction:
+every term, in a fixed order. The control packet of Corporal and the control chart of
+Corporal are the same thing. A **term** is one named item of a packet, asserted or
+unasserted. The rest of this document still says frame or chart for a packet, and
+function for a term.
+
+### One station, whole: CP Corporal
+
+Corporal has switch 829, switch 827 with its switch lock, signals 828 and 830, a
+maintainer call and two track circuits. West is to the left there, so its signal
+terms carry `W` and `E`.
+
+The control packet, in order:
+
+| | Term | Object | Asserted, it becomes |
+| :--- | :--- | :--- | :--- |
+| 1 | `829NWS` | Switch 829 | `normal()` |
+| 2 | `829RWS` | Switch 829 | `reverse()` |
+| 3 | `827WLS` | Switch 827 | `unlock()`. Unasserted: `lock()`. |
+| 4 | `828WGS` | Signal 828 | `left()` |
+| 5 | `828EGS` | Signal 828 | `right()` |
+| 6 | `828HS` | Signal 828 | `stop()` |
+| 7 | `830WGS` | Signal 830 | `left()` |
+| 8 | `830EGS` | Signal 830 | `right()` |
+| 9 | `830HS` | Signal 830 | `stop()` |
+| 10 | `1MCS` | Maintainer call 1 | The call is lit. |
+
+The indication packet, in order:
+
+| | Term | Object | It is the object's |
+| :--- | :--- | :--- | :--- |
+| 1 | `829NWK` | Switch 829 | `NWC`: proven at normal. |
+| 2 | `829RWK` | Switch 829 | `RWC`: proven at reverse. |
+| 3 | `827WLK` | Switch 827 | `WLK`: the switch lock is open. |
+| 4 | `827WLQK` | Switch 827 | The crew's lock plate stands at unlock requested. |
+| 5 | `828WGK` | Signal 828 | `signal.direction` is `LEFT`. |
+| 6 | `828EGK` | Signal 828 | `signal.direction` is `RIGHT`. |
+| 7 | `828TEK` | Signal 828 | `signal.timing`. |
+| 8 | `830WGK` | Signal 830 | `signal.direction` is `LEFT`. |
+| 9 | `830EGK` | Signal 830 | `signal.direction` is `RIGHT`. |
+| 10 | `830TEK` | Signal 830 | `signal.timing`. |
+| 11 | `1MCK` | Maintainer call 1 | The call is lit. |
+| 12 | `827T1K` | Track circuit 827T1 | `track_circuit.occupied`. |
+| 13 | `829T1K` | Track circuit 829T1 | `track_circuit.occupied`. |
+
+On the wire the AAR encoding writes an asserted term bare and an unasserted term in
+parentheses:
+
+```
+CHART 85973c19 829NWS (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)
+```
+
+### What each object puts on the code line
+
+The objects, their commands and their terms are defined in the
+[catalog](../DataModelObjects.md). This table says only which of them a packet
+carries.
+
+| Object | Control terms, and the commands they become | Indication terms, and what they are read from |
+| :--- | :--- | :--- |
+| Switch | `NWS`: `normal()`. `RWS`: `reverse()`. | `NWK`: the switch's `NWC`. `RWK`: its `RWC`. |
+| Switch lock, of a switch | `WLS`: `unlock()`; unasserted, `lock()`. | `WLK`: the switch's `WLK`. `WLQK`: the crew's request. |
+| Signal | `LGS`: `left()`. `RGS`: `right()`. `HS`: `stop()`. `FLS`: `fleet()`; unasserted, `stick()`. *Fleeting is not built.* | `LGK`, `RGK`: `signal.direction`. `TEK`: `signal.timing`. `FLK`: the signal's `FL`. |
+| Maintainer call | `MCS` | `MCK` |
+| Track circuit | None. | `TK`: `track_circuit.occupied`. |
+| Lamp that repeats a field lamp | None. | The lamp is lit. |
+
+The appliance in a term's name is the bare name of the object inside its interlocking
+(`829`, `827T1`, `1MC`). For a signal it is the number of the signal lever (`830`),
+never a mast: routes, masts and aspects are the field's business.
+
+**A code line's names are not always the object's.** The office asks with `LGS`, and
+the signal holds that request as its term `LHS`. The switch proves its points as
+`NWC`, and the office hears `NWK`. The two tables above are the whole translation.
+
+**Groups.** The terms of one lever that exclude each other form a positive-control
+group (§5.2): `NWS` and `RWS`; `LGS`, `RGS` and `HS`; `NWK` and `RWK`; `LGK`, `RGK`
+and `TEK`.
+
+The tables below state the meaning of each term by class and word, as the earlier
+form of this section did. The words are the ones ratified in FieldUnit-Subdivision ADR
+0016 (`TIME`, `REQUEST`, `CALL` added by the owner), plus `LIT` for a repeated field
+lamp, which that ADR does not cover.
+
+### Control terms
+
+| Term | Asserted means | Unasserted means |
 | :--- | :--- | :--- |
 | `switch` / `NORMAL` | Demand the switch normal. | No demand for normal. |
 | `switch` / `REVERSE` | Demand the switch reverse. | No demand for reverse. |
@@ -87,12 +171,12 @@ The words are the ones ratified in FieldUnit-Subdivision ADR 0016 (`TIME`, `REQU
 | `lock` / `RELEASE` | Release the electric lock so a crew may operate the switch by hand. A release stands until the dispatcher takes it back (§5.1 rule 4). | Keep or return the lock locked. |
 | `maintainer_call` / `CALL` | Light the field's maintainer call. | Extinguish it. |
 
-### Indication Functions
+### Indication terms
 
-| Function | Asserted means | Dropped means |
+| Term | Asserted means | Unasserted means |
 | :--- | :--- | :--- |
-| `switch` / `NORMAL` | Switch proven normal and locked in correspondence. | Not proven normal. |
-| `switch` / `REVERSE` | Switch proven reverse and locked in correspondence. | Not proven reverse. Both dropped: in transit or out of correspondence. |
+| `switch` / `NORMAL` | Switch proven normal: its points are reported there, and that is where they were asked to be. | Not proven normal. |
+| `switch` / `REVERSE` | Switch proven reverse. | Not proven reverse. Both dropped: in transit or out of correspondence. |
 | `signal` / `LEFT`, `RIGHT` | A healthy mast of any route **requiring** this lever and direction is confirmed displaying a proceed indication (its stop-proving relay is down)—whether this lever governs the route's mast directly or is co-required by a multi-section route. | No proceed confirmed for any route requiring this lever and direction. |
 | `signal` / `FLEET` | The signal is fleeted at the field: it will clear again behind the train. The field gives it only while fleeting is in effect there, so it drops when a `STOP`, a demand for the other direction or a field restart knocks fleeting down, whatever the office's control states. *Not built.* | The signal is not fleeted. |
 | `signal` / `TIME` | A route **governed by** this lever is running its time-locking countdown (`TER`), or is awaiting proof of `STOP` once neither `LEFT` nor `RIGHT` is asserted (§5.2 forbids `TIME` with `LEFT`/`RIGHT`). Proof of `STOP` is a `STOP` report from the mast that **follows the `STOP` command** (never a prior or cached report). | No route governed by this lever is timing (or releasing with `GK` dropped). |
