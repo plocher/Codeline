@@ -240,7 +240,7 @@ and their joints.
 | :--- | :--- | :--- |
 | Segment | `a`, `b` | One, from `a` to `b`. |
 | Switch | `common`, `normal`, `reverse` | Two. The points say which is open. |
-| Derail | `common`, `normal` | One, open at `NORMAL`. |
+| Derail | `common`, `reverse` | One, open at `REVERSE`. At `NORMAL` it derails. |
 | Crossing | Four | Two, which do not connect. |
 | End of track | One | None. |
 

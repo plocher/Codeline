@@ -426,14 +426,27 @@ asserted and the switch is proven at reverse.
 
 ### ROLE
 
-`derail`: a derail (`827D`). It has two ends and one path:
+`derail`: a derail (`827D`). It has two positions, as a switch has:
+
+| Position | The derail | A car that passes it |
+| :--- | :--- | :--- |
+| `NORMAL` | On the rail: it derails. | Leaves the rails. |
+| `REVERSE` | Off the rail: lined for movement. | Passes. |
+
+`NORMAL` is the derail's safe state, as stop is a signal's and the main track is a
+main-track switch's: it protects the main track or the interlocking from a car that
+rolls and from a movement that nobody authorized.
+
+The safety logic treats a derail as a switch. To call it to derail is `normal()`,
+which asserts `NWS`. Proven on the rail it has `NWC`, indicated as `NWK`, and that is
+the term a conflicting route needs before it can lock and clear.
+
+On the track graph a derail has two ends and one path:
 
 | End | Path | Open when the derail is at |
 | :--- | :--- | :--- |
 | `common` | | |
-| `normal` | `common` to `normal` | `NORMAL` |
-
-At `REVERSE` there is no path, and a car that passes the derail leaves the rails.
+| `reverse` | `common` to `reverse` | `REVERSE` |
 
 ### COMPOSED CLUSTERS
 
@@ -447,13 +460,11 @@ The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
 
 `827D` is on the industry track of the beet loader, short of switch 827. It follows
 switch 827: the two are a gang, with one demand, and the crew's lever for 827 works
-both. While 827 is lined for main track 1, `827D` derails, and a car that rolls out of
-the industry track does not reach the main track. While 827 is lined for the industry
-track, `827D` lets a train pass.
-
-**Open.** The ROLE above says the derail derails at `REVERSE`. A gang has one demand,
-and at Corporal that demand is `NORMAL` while 827 is lined for the main track, which
-is when `827D` must derail. The two do not agree, and which is right is not decided.
+both. With the gang at `NORMAL`, 827 is lined for main track 1 and `827D` is on the
+rail: a car that rolls out of the industry track does not reach the main track. With
+the gang at `REVERSE`, 827 is lined for the industry track and `827D` is off the rail,
+and a train passes. A route over main track 1 has the gang at `NORMAL` as one term,
+so it clears only with `827D` proven on the rail.
 
 ## 4. `Object:SWITCH_CONTROL`
 *A switch lever or switch plate, with its two lamps.*
