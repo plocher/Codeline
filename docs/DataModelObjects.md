@@ -28,6 +28,7 @@
 - [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
 - [11. `Object:SIGNAL`](#11-objectsignal)
 - [12. `Object:ROUTE`](#12-objectroute)
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) and [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
