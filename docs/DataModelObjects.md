@@ -1838,6 +1838,21 @@ When every term holds, the route allows `APPROACH`. With D from what is in front
 well, it allows `CLEAR`. When any term fails, it allows `STOP`. The signal's tables
 turn that into the indication of the mast (`Object:SIGNAL`, steps 1 to 4).
 
+**A route has a ceiling.** It is the most that the route may ever allow, and it is
+computed with the route, from the track. What the route allows at a given moment is
+the less permissive of the two: what its terms give at this tick, and its ceiling.
+
+| Contribution to the ceiling | From |
+| :--- | :--- |
+| A word for each switch the route passes, in the position it passes it | `switch.ceiling.normal` or `switch.ceiling.reverse`, as drawn. |
+| A word for the method of operation of the track it passes | The reference table of methods: yard limits give `RESTRICTING`, CTC gives nothing. |
+| A word from a heuristic of the generator | What the generator knows of the track, such as the speed of a switch's diverging path. The table of heuristics is not filled ([#37](https://github.com/plocher/Codeline/issues/37)). |
+
+The ceiling is the least permissive contribution, by the `permissiveness` reference
+table, and `CLEAR` where there is none. The words of the ceiling carry the speed
+(`MEDIUM_CLEAR`, `SLOW_APPROACH`), so speed signaling needs no other fact of the route:
+the rulebook's table reads what the route allows.
+
 **The opposing signal masts are terms.** An opposing signal mast is a mast of a signal
 of the route that governs the other direction over the same track. Its own routes need
 the signal at the other position, and one signal is at one position, so those routes
@@ -1891,7 +1906,7 @@ switches, the locks and the track circuits that it names.
 
 | Type | Fields |
 | :--- | :--- |
-| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. |
+| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. `ceiling`: the most that the route may ever allow. |
 | `RouteSection` | `signal`, and the position the route needs of it. `switches`: each with the end the route needs. `locks`: the switch locks that must be in place. `track_circuits`. |
 | `RouteState` (`IDLE` \| `ALIGNING` \| `CLEARED` \| `OCCUPIED` \| `RELEASING`) | The state of a route, below. It is read off the terms of the mast, the signal and the switches; nothing stores it. |
 
@@ -2499,6 +2514,8 @@ None.
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
 | `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
+| `switch.ceiling.normal` | `Indication`, NV config, `VITAL` | *(none)* | The most that a signal may show for a route over the path from `common` to `normal`. With none, the switch sets no ceiling. |
+| `switch.ceiling.reverse` | `Indication`, NV config, `VITAL` | *(none)* | The same for the path from `common` to `reverse`. |
 
 The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 
@@ -2518,6 +2535,16 @@ The logical attributes. Each is volatile, `RO`, and is read from the terms:
 | `switch.position` | `SwitchDirection` | `NEITHER` | `NWC`, `RWC`. Where the points are proven. |
 | `switch.enabled` | `bool` | `false` | `LR`. |
 | `switch.locked` | `bool` | `true` | `NOT WLS`. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. |
+
+**Speed and ceiling are facts of the drawing, read when the routes are computed.**
+They are not terms, and nothing changes them while the layout runs. The ceiling is
+written on the switch's symbol as two words, normal and reverse (`STOP/RESTRICTING` on
+derail `827D`). The speed is what the route generator's heuristics read to derive a
+ceiling where none is drawn ([#37](https://github.com/plocher/Codeline/issues/37)).
+Whether they should also be adjustable in the field, without computing the routes
+again, is a tradeoff that is not decided. `Indication` is a word of the rulebook
+(`CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING`, `STOP`), ranked by the
+`permissiveness` reference table.
 
 **Enabled and locked are two things.** `switch.enabled` is what the interlocking
 finds at this moment: nothing holds the points. `switch.locked` is the dispatcher's
