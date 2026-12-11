@@ -516,20 +516,20 @@ not a lever is built for it.
 
 #### From a control to the points, at the field unit
 
-The dispatcher moves switch lever 1 to reverse and presses CODE
+The dispatcher moves switch lever 829 to reverse and presses CODE
 ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control), example).
-Switch 1 at Alder North is a power switch that the dispatcher works. At the field unit:
+Switch 829 at CP Corporal is a power switch that the dispatcher works. At the field unit:
 
 | Step | What happens | The switch | The indication |
 | :--- | :--- | :--- | :--- |
-| 1 | A control packet arrives. The field unit reads it against the control packet of its station. A packet that does not have exactly those terms is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `1NWK (1RWK)` |
+| 1 | A control packet arrives. The field unit reads it against the control packet of its station. A packet that does not have exactly those terms is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `829NWK (829RWK)` |
 | 2 | The safety logic takes the packet as one transaction. It applies all of it or none of it. | | |
-| 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(1NWS) 1RWS`. | | |
+| 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(829NWS) 829RWS`. | | |
 | 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds, so it has the switch enabled. They are checked whoever asks. | `enabled` | |
-| 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `position` `NEITHER` | `(1NWK) (1RWK)` |
+| 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `position` `NEITHER` | `(829NWK) (829RWK)` |
 | 6 | The switch works its turnout appliance: it commands the turnout to reverse. Level 4 states what kind of Smart Appliance that is (3.6). | | |
-| 7 | The turnout reports that the points move. | `position` `NEITHER` | `(1NWK) (1RWK)` |
-| 8 | The turnout reports the points at reverse. The switch is proven. | `position` `REVERSE` | `(1NWK) 1RWK` |
+| 7 | The turnout reports that the points move. | `position` `NEITHER` | `(829NWK) (829RWK)` |
+| 8 | The turnout reports the points at reverse. The switch is proven. | `position` `REVERSE` | `(829NWK) 829RWK` |
 
 **The indications follow what the switch has proven.** They are the switch's terms
 `NWC` and `RWC`: the turnout's report, where it agrees with the demand. They are never
@@ -538,7 +538,7 @@ sends an indication packet after every control packet that it receives, and when
 indication changes.
 
 **A vital locking that holds ends the path at step 4.** The switch gets no command,
-`switch.demanded` stays `NORMAL`, and the indication stays `1NWK (1RWK)`. Nothing is
+`switch.demanded` stays `NORMAL`, and the indication stays `829NWK (829RWK)`. Nothing is
 sent that says no. In the office, the lever stands at reverse against a normal
 indication, and the normal lamp goes on blinking.
 

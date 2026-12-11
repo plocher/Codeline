@@ -111,10 +111,10 @@ A **line** is a main line or a branch line. Along a line the railroad names
 building or of a railroad presence there. Positions along a line are measured by
 mileposts.
 
-The data model's documents use one small example throughout: a single main line with one passing
-siding at the location Alder.
+The data model's documents use one example throughout: CP Corporal on the SPCoast,
+where the two main tracks from Christopher join into the single track to Sargent.
 
-![The running example: Alder siding](datamodel/example.svg)
+![The running example: CP Corporal, with CP Sargent to the east](images/spcoast-corporal-sargent.svg)
 
 ### 5.2 Authority and methods of operation
 
@@ -184,8 +184,8 @@ authority.
 - An **interlocking** is one or more related control points. One control point alone
   is an interlocking.
 - Both take their names from locations, so that crews and the dispatcher can say
-  exactly where an instruction takes force. The passing siding at Alder has two
-  control points, "Alder North" and "Alder South".
+  exactly where an instruction takes force. The two ends of the single track east of
+  Christopher are the control points "Corporal" and "Sargent".
 
 The limits of an interlocking are set by its **home signals**: the absolute signals
 that protect the routes into and through its trackwork. In the simplest case they are

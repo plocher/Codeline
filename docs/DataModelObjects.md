@@ -13,7 +13,7 @@
   - [ROLE](#role)
   - [COMPOSED CLUSTERS](#composed-clusters)
   - [BEHAVIOR](#behavior)
-  - [EXAMPLE: Switch 1 at Alder North](#example-switch-1-at-alder-north)
+  - [EXAMPLE: Switch 829 at CP Corporal](#example-switch-829-at-cp-corporal)
 - [3. `Object:DERAIL`](#3-objectderail)
   - [ROLE](#role-1)
   - [COMPOSED CLUSTERS](#composed-clusters-1)
@@ -75,7 +75,7 @@ An object has these parts:
 | ROLE | What the object is, in the prototype's terms. |
 | COMPOSED CLUSTERS | The clusters the object has, required or optional. |
 | BEHAVIOR | The contract, as behave features. A Background creates the object with its provisioning attributes. A scenario uses only the commands and the attributes of the object's clusters. |
-| EXAMPLE | The object on the Alder siding. |
+| EXAMPLE | The object at CP Corporal, on the SPCoast. |
 
 A cluster has these parts:
 
@@ -395,25 +395,31 @@ are checked where a design is validated, and no feature here states them.
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: Switch 1 at Alder North
+### EXAMPLE: Switch 829 at CP Corporal
 
-![Switch 1 at Alder North, with what it is related to](datamodel/switch.svg)
+![Switch 829 at CP Corporal, with what it is related to](datamodel/switch.svg)
 
-| Attribute | Switch 1 |
-| :--- | :--- |
-| `switch.name` | `1` |
-| `switch.authorization` | `DISPATCHER` |
-| `switch.operation` | `POWER` |
-| `switch.location` | Alder North |
+At CP Corporal the two main tracks from Christopher join into the single track to
+Sargent. Switch 829 is where they join: main track 1 by normal, main track 2 by
+reverse.
 
-Switch 3 at Alder South is the same, at Alder South.
+| Attribute | Switch 829 | Switch 827 |
+| :--- | :--- | :--- |
+| `switch.name` | `829` | `827` |
+| `switch.authorization` | `DISPATCHER` | `LOCKED` |
+| `switch.operation` | `POWER` | `POWER` |
+| `switch.location` | Corporal | Corporal |
 
-A dispatcher who wants a train to take the siding moves lever 1 to reverse.
-The points are free, so the interlocking has the switch enabled. `reverse()` reaches
-the switch: `RWS` is asserted and `NWS` is dropped, and `switch.demanded` is
-`REVERSE`. `NWC` drops at once, and `switch.position` is `NEITHER` while the points
-move. When the turnout reports `REVERSE`, `RWC` is asserted and the switch is proven
-at reverse.
+Switch 827 is on main track 1, where the industry track of the beet loader leaves it.
+A crew works it from a lever at the switch, once the dispatcher has released its
+lock. The derail `827D` follows it.
+
+A dispatcher who wants an eastward train to leave main track 2 moves lever 829 to
+reverse. No locking holds the points, so the interlocking has the switch enabled.
+`reverse()` reaches the switch: `RWS` is asserted and `NWS` is dropped, and
+`switch.demanded` is `REVERSE`. `NWC` drops at once, and `switch.position` is
+`NEITHER` while the points move. When the turnout reports `REVERSE`, `RWC` is
+asserted and the switch is proven at reverse.
 
 ## 3. `Object:DERAIL`
 *A device that puts a car off the rails before it can foul another track.*
@@ -437,9 +443,17 @@ At `REVERSE` there is no path, and a car that passes the derail leaves the rails
 
 The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
 
-### EXAMPLE
+### EXAMPLE: Derail `827D` at CP Corporal
 
-None. The Alder siding has no derail.
+`827D` is on the industry track of the beet loader, short of switch 827. It follows
+switch 827: the two are a gang, with one demand, and the crew's lever for 827 works
+both. While 827 is lined for main track 1, `827D` derails, and a car that rolls out of
+the industry track does not reach the main track. While 827 is lined for the industry
+track, `827D` lets a train pass.
+
+**Open.** The ROLE above says the derail derails at `REVERSE`. A gang has one demand,
+and at Corporal that demand is `NORMAL` while 827 is lined for the main track, which
+is when `827D` must derail. The two do not agree, and which is right is not decided.
 
 ## 4. `Object:SWITCH_CONTROL`
 *A switch lever or switch plate, with its two lamps.*
@@ -513,20 +527,20 @@ Feature: A switch control
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: Switch lever 1 at the office that works Alder
+### EXAMPLE: Switch lever 829 at the office that works CP Corporal
 
-Lever 1 works switch 1 at Alder North. The office's logic binds each instance to one
-function of the station on the code line:
+Lever 829 works switch 829. The office's logic binds each instance to one
+term of the station on the code line:
 
-| Instance | Function | Spelled |
+| Instance | Term | Spelled |
 | :--- | :--- | :--- |
-| `lever.normal` | Control: switch `1`, `NORMAL` | `1NWS` |
-| `lever.reverse` | Control: switch `1`, `REVERSE` | `1RWS` |
-| `lamp.normal` | Indication: switch `1`, `NORMAL` | `1NWK` |
-| `lamp.reverse` | Indication: switch `1`, `REVERSE` | `1RWK` |
+| `lever.normal` | Control: switch `829`, `NORMAL` | `829NWS` |
+| `lever.reverse` | Control: switch `829`, `REVERSE` | `829RWS` |
+| `lamp.normal` | Indication: switch `829`, `NORMAL` | `829NWK` |
+| `lamp.reverse` | Indication: switch `829`, `REVERSE` | `829RWK` |
 
 **When CODE is pressed**, the office's logic reads `lever.normal` and `lever.reverse` and
-states the two controls. A lever at reverse gives `(1NWS) 1RWS`.
+states the two controls. A lever at reverse gives `(829NWS) 829RWS`.
 
 **When an indication packet is received**, the office's logic sets the two lamps from
 the indication and from where the lever stands. `N` is an input that is on, or a lit
@@ -534,11 +548,11 @@ lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 
 | Indication | Lever: `lever.normal`, `lever.reverse` | Lamps: `lamp.normal`, `lamp.reverse` |
 | :--- | :--- | :--- |
-| `1NWK (1RWK)` | `N (R)` | `N (R)` |
-| `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
-| `(1NWK) 1RWK` | `(N) R` | `(N) R` |
-| `(1NWK) 1RWK` | `N (R)` | `(N) *R*` |
-| `(1NWK) (1RWK)` | `N (R)` or `(N) R` | `(N) (R)` |
+| `829NWK (829RWK)` | `N (R)` | `N (R)` |
+| `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
+| `(829NWK) 829RWK` | `(N) R` | `(N) R` |
+| `(829NWK) 829RWK` | `N (R)` | `(N) *R*` |
+| `(829NWK) (829RWK)` | `N (R)` or `(N) R` | `(N) (R)` |
 | Any | `(N) (R)` or `N R` | As the indication says, steady. The control is at fault. |
 
 The lamp of the end that is indicated is lit. It blinks while the lever stands at the
@@ -547,20 +561,20 @@ dark while no end is indicated. For a lever at fault the lamps go on showing whe
 points are, because a display of the fault on them would hide that.
 
 The lamps follow the indication and the lever as they are now, and nothing that went
-before. The normal lamp goes dark when `1NWK` is no longer asserted, whatever the
-points do. If `1NWK` is asserted again while the lever does not stand at normal, the
+before. The normal lamp goes dark when `829NWK` is no longer asserted, whatever the
+points do. If `829NWK` is asserted again while the lever does not stand at normal, the
 normal lamp blinks again.
 
 The dispatcher moves the switch from normal to reverse:
 
 | Step | Indication | Lever | Lamps |
 | :--- | :--- | :--- | :--- |
-| The switch is at normal. | `1NWK (1RWK)` | `N (R)` | `N (R)` |
-| The dispatcher moves the lever. | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
-| The dispatcher presses CODE. | `1NWK (1RWK)` | `(N) R` | `*N* (R)` |
-| The points start to move. | `(1NWK) (1RWK)` | `(N) R` | `(N) (R)` |
-| The points move. | `(1NWK) (1RWK)` | `(N) R` | `(N) (R)` |
-| The points finish the move. | `(1NWK) 1RWK` | `(N) R` | `(N) R` |
+| The switch is at normal. | `829NWK (829RWK)` | `N (R)` | `N (R)` |
+| The dispatcher moves the lever. | `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
+| The dispatcher presses CODE. | `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
+| The points start to move. | `(829NWK) (829RWK)` | `(N) R` | `(N) (R)` |
+| The points move. | `(829NWK) (829RWK)` | `(N) R` | `(N) (R)` |
+| The points finish the move. | `(829NWK) 829RWK` | `(N) R` | `(N) R` |
 
 ## 5. `Object:SIGNAL_CONTROL`
 *A signal lever, with its three lamps.*
@@ -591,20 +605,20 @@ It is the same as a switch control, with an SP3T and one more lamp.
 The features of [`Object:SWITCH_CONTROL`](#4-objectswitch_control) hold, with three
 inputs and three lamps.
 
-### EXAMPLE: A signal lever at the office that works Alder
+### EXAMPLE: Signal lever 830 at the office that works CP Corporal
 
-The words are those of the functions, without the name of the signal.
+At Corporal a westward train moves to the left.
 
-| Instance | Function |
-| :--- | :--- |
-| `lever.left` | Control `WGS`: the signal for a westward train. |
-| `lever.right` | Control `EGS`: the signal for an eastward train. |
-| `lever.stop` | Control `HS`: stop. |
-| `lamp.left` | Indication `WGK`. |
-| `lamp.right` | Indication `EGK`. |
-| `lamp.stop` | No indication of its own. The office's logic lights it while neither `WGK` nor `EGK` is asserted. |
+| Instance | Term | Spelled |
+| :--- | :--- | :--- |
+| `lever.left` | Control: signal `830`, for a westward train. | `830WGS` |
+| `lever.right` | Control: signal `830`, for an eastward train. | `830EGS` |
+| `lever.stop` | Control: signal `830`, stop. | `830HS` |
+| `lamp.left` | Indication: signal `830`, westward. | `830WGK` |
+| `lamp.right` | Indication: signal `830`, eastward. | `830EGK` |
+| `lamp.stop` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
 
-While time is running (`TEK`), the office's logic blinks a lamp of the lever.
+While time is running (`830TEK`), the office's logic blinks a lamp of the lever.
 
 A fleet toggle beside the lever states the control `FLEET` for the same signal, and a
 lamp beside it shows the indication `FLEET`, which the field unit gives only while the
@@ -657,20 +671,19 @@ Feature: A lock control
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: A lock lever at an office
+### EXAMPLE: Lock lever 827 at the office that works CP Corporal
 
-The Alder siding has no locked switch. The words are those of the functions, without
-the name of the lock.
+Lever 827 releases the lock of switch 827 and its derail.
 
-| Instance | Function | Spelled |
+| Instance | Term | Spelled |
 | :--- | :--- | :--- |
-| `lever.release` | Control: lock, `RELEASE` | `WLS` |
-| `lamp.released` | Indication: lock, `RELEASED` | `WLK` |
-| `lamp.request` | Indication: lock, `REQUEST`. A crew asks for the release. | `WLQK` |
+| `lever.release` | Control: lock `827`, `RELEASE` | `827WLS` |
+| `lamp.released` | Indication: lock `827`, `RELEASED` | `827WLK` |
+| `lamp.request` | Indication: lock `827`, `REQUEST`. A crew asks for the release. | `827WLQK` |
 
 When CODE is pressed, the office's logic reads `lever.release` and states the control.
-When an indication packet is received, it sets the two lamps from `WLK` and `WLQK`.
-What the lamps show while the lever and `WLK` disagree is not stated.
+When an indication packet is received, it sets the two lamps from `827WLK` and `827WLQK`.
+What the lamps show while the lever and `827WLK` disagree is not stated.
 
 **A lock plate on a fascia** has other words. A crew's lever goes between locked and
 unlock requested, and its lamps say locked and unlocked. The field unit's logic reads
@@ -709,9 +722,9 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 The features of [`Object:LOCK_CONTROL`](#6-objectlock_control) hold, with the one input
 `lever.call` and the one lamp `lamp.call`.
 
-### EXAMPLE: The maintainer call for Alder
+### EXAMPLE: The maintainer call for CP Corporal
 
-| Instance | Function | Spelled |
+| Instance | Term | Spelled |
 | :--- | :--- | :--- |
 | `lever.call` | Control: maintainer call, `CALL` | `1MCS` |
 | `lamp.call` | Indication: maintainer call, `CALL` | `1MCK` |
@@ -756,9 +769,9 @@ Feature: A CODE button
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: The CODE button for Alder
+### EXAMPLE: The CODE button for CP Corporal
 
-The CODE button has no function on the code line. A press is the trigger: the office's
+The CODE button has no term on the code line. A press is the trigger: the office's
 logic then reads every control of the station and states its controls in one packet.
 
 ## 9. `Object:INTERLOCKING`
@@ -1230,25 +1243,26 @@ Feature: A switch that only a crew works
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: Alder North
+### EXAMPLE: CP Corporal
 
-Alder North is one control point, with switch 1 and its signals. The eight steps of
+CP Corporal is one interlocking: switches 829 and 827 with the derail `827D`, signals
+830 and 828, and track circuits `829T1` and `827T1`. The eight steps of
 [Data Model](DataModel.md) 3.5, "From a control to the points, at the field unit",
-follow the dispatcher's control for switch 1 through this logic. Step 3 is the
+follow the dispatcher's control for switch 829 through this logic. Step 3 is the
 arbiter and step 4 is the vital lockings.
 
-A train stands on the OS section of switch 1, and the dispatcher moves lever 1 to
-reverse and presses CODE. Track circuit `1T` is occupied, so the points are not free. The
-switch gets no command, and the indication stays normal. In the office the normal lamp
-of lever 1 blinks. When the train has left, the lamp still blinks: the control was not
-kept, and the dispatcher presses CODE again.
+A train stands on the OS section of switch 829, and the dispatcher moves lever 829 to
+reverse and presses CODE. Track circuit `829T1` is occupied, so the interlocking has
+switch 829 disabled. The switch takes no demand, and the indication stays normal. In
+the office the normal lamp of lever 829 blinks. When the train has left, the lamp
+still blinks: the control was not kept, and the dispatcher presses CODE again.
 
 ## 10. `Object:TRACK_CIRCUIT`
 *A track section: the piece of track on which one track relay detects a train.*
 
 ### ROLE
 
-`track_circuit`: a track section (`1T`). It is the piece of track between insulated
+`track_circuit`: a track section (`829T1`). It is the piece of track between insulated
 joints on which one track relay detects a train. On the prototype the two rails are
 the circuit: the wheels of a train shunt it, and the track relay drops.
 
@@ -1318,15 +1332,16 @@ Feature: A track circuit
 
 The features enter the gate when the object is built.
 
-### EXAMPLE: The OS section of switch 1 at Alder North
+### EXAMPLE: The OS section of switch 829 at CP Corporal
 
-Track circuit `1T` covers switch 1 and nothing more: the rail joints at the three ends
-of the switch are insulated. A sensor appliance reports it.
+Track circuit `829T1` covers switch 829. Its insulated joints are at masts `830WAB`
+and `830EAB`, and on main track 1 where `827T1` begins. A sensor appliance reports it.
 
-A train enters the switch. The sensor reports the track occupied,
-and `track_circuit.occupied` becomes `true`. The points of switch 1 are then not free, and detector locking holds them, whoever
-asks. The field unit indicates the track circuit as occupied, and the office's logic
-lights a lamp on its track diagram.
+A train enters the switch. The sensor reports the track occupied, `TR` drops, and
+`track_circuit.occupied` becomes `true`. The interlocking then has switch 829
+disabled, whoever asks: that is detector locking. The field unit indicates the track
+circuit as occupied (`829T1K`), and the office's logic lights a lamp on its track
+diagram.
 
 The gaps between the cars of a train are bridged by the sensor appliance, below this
 object. The track circuit and the safety logic add no delay of their own.
@@ -1753,26 +1768,29 @@ The features for an absolute signal's step 2, and for the release with the time
 element, are in [`Object:ROUTE`](#12-objectroute). The features enter the gate when
 the object is built.
 
-### EXAMPLE: The signal at Alder North
+### EXAMPLE: Signal 830 at CP Corporal
 
-Alder North has switch 1, where the single track to the left becomes the main track
-and the siding to the right. Its signal has three masts:
+Signal 830 governs switch 829, where main track 1 and main track 2 from Christopher,
+to the left, join into the single track to Sargent, to the right. It has two masts:
 
-| Mast | Governs movement | Its routes |
-| :--- | :--- | :--- |
-| On the single track | To the right | To the main track, with switch 1 normal. To the siding, with switch 1 reverse. |
-| On the main track | To the left | To the single track, with switch 1 normal. |
-| On the siding | To the left | To the single track, with switch 1 reverse. |
+| Mast | Stands on | Governs movement | Its route |
+| :--- | :--- | :--- | :--- |
+| `830WAB` | The single track | To the left | To main track 1, with switch 829 normal, and on over switch 827. |
+| `830EAB` | Main track 2 | To the right | To the single track, with switch 829 reverse. |
 
-The lever stands at stop, and all three masts show `STOP`.
+The mast on main track 1, `828EA`, stands beyond switch 827 and is a mast of signal
+828. Its route to the single track passes switch 829 normal and needs both signals at
+right ([`Object:ROUTE`](#12-objectroute), example).
 
-The dispatcher wants a train to leave the siding. Switch 1 is proven at reverse. The
-dispatcher moves the signal lever to left and presses CODE, and the demand becomes
-`LEFT`. The mast on the single track governs movement to the right, so it stays at
-`STOP`. The route of the mast on the main track needs switch 1 normal, so its equation
-resolves to `STOP`. The route of the mast on the siding is lined, and its equation
-gives the most that the track ahead allows. One mast of three shows something other
-than `STOP`.
+The lever stands at stop, and both masts show `STOP`.
+
+The dispatcher wants an eastward train to leave main track 2. Switch 829 is proven at
+reverse. The dispatcher moves lever 830 to right and presses CODE: `right()` asserts
+`RHS`. Mast `830WAB` governs movement to the left, so it stays at `STOP`. The
+interlocking has allowed the route of `830EAB`, whose terms are all met, so `H` of
+that route is asserted and `830EAB` shows the most that the single track ahead
+allows. Had signal 828 been at right as well, `828EA` would still show `STOP`: its
+route needs switch 829 normal, and the interlocking denies it.
 
 ---
 
@@ -2142,11 +2160,12 @@ If a mast `828WA` stood between the two switches, the same track would be two ro
 The route of `830WAB` would be section 1, and its tail would be the state of `828WA`.
 The route of `828WA` would be section 2, with the tail from Christopher.
 
-### EXAMPLE: The mast on the siding at Alder North
+### EXAMPLE: Mast `830EAB` at CP Corporal
 
-The mast on the siding governs movement to the left, onto the single track. It has one
-route, of one section: the signal at `LEFT`, switch 1 at `REVERSE`, and the track
-circuit that covers switch 1. Its tail is the H and D of the single track to the left.
+`830EAB` stands on main track 2 and governs movement to the right, onto the single
+track. It has one route, of one section: signal 830 at `RIGHT`, switch 829 at
+`REVERSE`, and track circuit `829T1`. Its tail is the H and D of the single track
+toward Sargent.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
