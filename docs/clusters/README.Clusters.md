@@ -221,8 +221,8 @@ None.
 | `lamp.lit` | `OnOff`, volatile, `RO` | `OFF` | Computed. What the lamp shows at this tick. |
 
 ```
-half_ms  := 1000 / lamp.flash_hz / 2;     (* milliseconds in half of one flash *)
-lamp.FL  := (now_ms / half_ms) MOD 2 = 0;  (* asserted in every other half *)
+period   := 1000 / lamp.flash_hz;              (* milliseconds in one flash *)
+lamp.FL  := (now_ms MOD period) < period / 2;  (* asserted for the first half of each flash *)
 lamp.lit := onoff.state AND (NOT lamp.blink OR lamp.FL);
 ```
 
