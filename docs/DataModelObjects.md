@@ -1428,10 +1428,21 @@ A signal owns its masts, as a switch owns its turnout, and it reads their report
 knows the routes of each mast by name, and what each may show. It does not know which
 switches a route runs over: the interlocking does.
 
-**The prototype has one home relay for each head, and a head is a route.** On a signal
-with heads A and C for one direction, `AHR` carries a contact of the switch at normal
-and `CHR` one of the switch at reverse. Here the interlocking holds those contacts, and
-it consents to the route.
+**`H` and `D` belong to a route, and how a mast expresses them is a separate matter.**
+The logic says which route is lined and what it allows. The rulebook's tables say how
+the heads of the mast show that (steps 1 to 4 below), and that is the only place where
+two schemes of signaling differ:
+
+| Scheme | What the mast tells the engineer | How the heads express the route that is lined |
+| :--- | :--- | :--- |
+| Route signaling | Which route is lined. The engineer knows the railroad and fits the speed to the route. | A head for each route: the top head for one, the lower head for the other. |
+| Speed signaling | What speed to run. The speed is chosen to fit the route that is lined, and the engineer need not know where the train is going. | The aspect of the mast as a whole, by the speed of the route. |
+
+The AAR drawings are route signaling, so they wire one home relay for each head: on a
+signal with heads A and C for one direction, `AHR` carries a contact of the switch at
+normal and `CHR` one of the switch at reverse. That is one home relay for each route,
+and it is the route that the terms here belong to, under either scheme. The
+interlocking holds the switch contacts, and it consents to the route.
 
 ```
 (* commands *)
@@ -2421,11 +2432,12 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | `signal.LAS`, `signal.RAS` | Computed | `LASR`, `RASR` | Nothing of this direction is cleared, and what was cleared is released. |
 | `signal.LGP`, `signal.RGP` | Computed | `RGPR` | Every mast of this direction is proven at stop. |
 | `signal.TE` | Computed | `TER` | The time has run. A timer, fed while a direction waits to be released. |
-| `H`, `D`, of each route | Computed | `AHR`, `CHR`; `DR` | The route allows better than stop; better than approach. |
+| `H`, `D`, of each route | Computed | `HR`, `DR`. The drawings, which are route signaling, have one `HR` for each head (`AHR`, `CHR`). | The route allows better than stop; better than approach. |
 
-The prototype has one route check relay for a direction, and one home relay for each
-head with the contacts of the switches that choose it. A signal does not read a
-switch, so the interlocking makes that choice and consents to one route.
+The prototype has one route check relay for a direction, and the contacts of the
+switches then choose among its home relays. A signal does not read a switch, so the
+interlocking makes that choice and consents to one route. How the heads of a mast show
+the route, by route or by speed, is the rulebook's table and not a term.
 
 The logical attributes. Each is volatile, `RO`, and is read from the terms:
 
