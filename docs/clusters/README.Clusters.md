@@ -216,20 +216,22 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `lamp.blink` | `OnOff`, volatile, `RW` | `OFF` | Written. The lamp is asked to blink. It says nothing about the rate, and a lamp that is off stays dark. |
-| `lamp.half_period` | `duration_ms`, NV config, `RW` | `500` | The time the lamp is lit, and the time it is dark, in each blink. |
+| `lamp.flash_hz` | `hz`, NV config, `RW` | `1.0` | The rate of the blink, in flashes a second, as [`mast.flash_hz`](#clustermast) is. The lamp is lit for half of each flash and dark for half. |
+| `lamp.FL` | `OnOff`, volatile, `RO` | | Computed. The flasher, as this lamp reads it from the tick clock. |
 | `lamp.lit` | `OnOff`, volatile, `RO` | `OFF` | Computed. What the lamp shows at this tick. |
 
 ```
-FL       := (now_ms / lamp.half_period) MOD 2 = 0;
-lamp.lit := onoff.state AND (NOT lamp.blink OR FL);
+lamp.FL  := (now_ms * lamp.flash_hz / 500) MOD 2 = 0;
+lamp.lit := onoff.state AND (NOT lamp.blink OR lamp.FL);
 ```
 
-`FL` is the flasher of a CTC machine, in series with the lamp. It is not a term and
-nobody owns it: each lamp reads it from the tick clock, the `now_ms` of `tick()`.
+`lamp.FL` is the flasher of a CTC machine, in series with the lamp. Nobody owns it and
+nobody writes it: each lamp computes it from the tick clock, the `now_ms` of `tick()`,
+and a tool that watches the lamp reads it as it reads any other term.
 
-**Lamps that get the same `now_ms` and have the same `lamp.half_period` blink
+**Lamps that get the same `now_ms` and have the same `lamp.flash_hz` blink
 together.** Nothing else keeps them in step: no lamp reads another, and nothing is
-shared between them. Lamps with different `lamp.half_period` are different classes of
+shared between them. Lamps with different `lamp.flash_hz` are different classes of
 lamp, each in step with its own class. Lamps on two processors are in step as well as
 the two clocks agree, as [`mast.flash_hz`](#clustermast) says of masts.
 

@@ -547,7 +547,7 @@ Feature: A switch control
     And switch_control.normal_lamp.blink()
     Then switch_control.normal_lamp is ON
     And switch_control.normal_lamp.blink is ON
-    And switch_control.normal_lamp.lit is ON for one half period, then OFF for one
+    And switch_control.normal_lamp.lit follows switch_control.normal_lamp.FL
     When switch_control.normal_lamp.steady()
     Then switch_control.normal_lamp.lit is ON
 
@@ -2235,10 +2235,11 @@ as well, and the tables below do not repeat them for each lamp:
 | :--- | :--- | :--- |
 | `normal_lamp.blink()`, `normal_lamp.steady()` | Commands | The lamp blinks while it is on, or is steady. |
 | `switch_control.normal_lamp.blink` | `OnOff`, volatile, `RW` | The lamp is asked to blink. |
-| `switch_control.normal_lamp.half_period` | `duration_ms`, NV config, `RW` | The time lit and the time dark in each blink. |
+| `switch_control.normal_lamp.flash_hz` | `hz`, NV config, `RW` | The rate of the blink. |
+| `switch_control.normal_lamp.FL` | `OnOff`, volatile, `RO` | Computed. The flasher, from the tick clock. |
 | `switch_control.normal_lamp.lit` | `OnOff`, volatile, `RO` | Computed. What the lamp shows at this tick. |
 
-All the lamps of a panel that have one `half_period` blink together, because each
+All the lamps of a panel that have one `flash_hz` blink together, because each
 takes the flasher from the tick clock.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
@@ -2297,7 +2298,7 @@ None.
 
 The positions of the lever and the lamps are instances, as in
 [`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
-`.blink`, `.half_period` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+`.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -2338,7 +2339,7 @@ None. One input is on or off, and neither is a fault.
 
 The positions of the lever and the lamps are instances, as in
 [`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
-`.blink`, `.half_period` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+`.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -2371,7 +2372,7 @@ None.
 
 The positions of the lever and the lamps are instances, as in
 [`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
-`.blink`, `.half_period` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+`.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
