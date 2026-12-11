@@ -2117,13 +2117,10 @@ stop.
 
 `SwitchDirection` has the values of the Cluster Reference's `TurnoutState`.
 
-**A typed attribute is an enumeration; on the code line the same fact is a set of
-assertions.** In the field unit, `switch.reported` has one value of `SwitchDirection`.
-A frame does not carry that value. It states each function of the switch, asserted or
-not: `NORMAL (REVERSE)`, `(NORMAL) REVERSE`, or `(NORMAL) (REVERSE)` while neither end
-is proven. The same holds for `SignalDemand` and for every other type whose values are
-words on the code line
-([Code Line Interface](codeline/README.CodeLine.md) 3).
+**In code, the attribute is an enumeration, and that is what is wanted.** How its
+value is encoded as controls and indications on a code line is a different matter. It
+belongs to the code line's encoding of objects, which is not written yet, and not to
+this cluster.
 
 ### COMMANDS
 

@@ -54,36 +54,23 @@ A function is **`(class, appliance, word)`**. The appliance is the bare name of 
 
 ### Function Words by Class
 
-**A word is one function, and a function is asserted or it is not.** A word is not a
-value of an enumeration. A frame states every function of its station, each one
-asserted (bare) or not asserted (in parentheses). So a switch does not send "its
-position": it sends two assertions.
-
-| Class | Source in the office | Controls: each asserted or not | Indications: each asserted or not | Group(s) |
+| Class | Source in the office | Controls | Indications | Group(s) |
 | :--- | :--- | :--- | :--- | :--- |
-| `switch` | Switch lever; selector choice | `NORMAL` \| `(NORMAL)`, `REVERSE` \| `(REVERSE)` | `NORMAL` \| `(NORMAL)`, `REVERSE` \| `(REVERSE)` | `{NORMAL, REVERSE}` both ways |
-| `signal` | Signal lever; fleet toggle | `LEFT` \| `(LEFT)`, `RIGHT` \| `(RIGHT)`, `STOP` \| `(STOP)`; `FLEET` \| `(FLEET)` | `LEFT` \| `(LEFT)`, `RIGHT` \| `(RIGHT)`, `TIME` \| `(TIME)`; `FLEET` \| `(FLEET)` | `{LEFT, RIGHT, STOP}` controls; `{LEFT, RIGHT, TIME}` indications |
-| `lock` | Electric lock lever | `RELEASE` \| `(RELEASE)` | `RELEASED` \| `(RELEASED)`, `REQUEST` \| `(REQUEST)` | — |
-| `maintainer_call` | Maintainer call lever | `CALL` \| `(CALL)` | `CALL` \| `(CALL)` | — |
-| `track_circuit` | Model-board or panel lamp | — | `OCCUPIED` \| `(OCCUPIED)` | — |
-| `lamp` | Model-board lamp repeating a field lamp | — | `LIT` \| `(LIT)` | — |
+| `switch` | Switch lever; selector choice | `NORMAL`, `REVERSE` | `NORMAL`, `REVERSE` | `{NORMAL, REVERSE}` both ways |
+| `signal` | Signal lever; fleet toggle | `LEFT`, `RIGHT`, `STOP`; `FLEET` | `LEFT`, `RIGHT`, `TIME`; `FLEET` | `{LEFT, RIGHT, STOP}` controls; `{LEFT, RIGHT, TIME}` indications |
+| `lock` | Electric lock lever | `RELEASE` | `RELEASED`, `REQUEST` | — |
+| `maintainer_call` | Maintainer call lever | `CALL` | `CALL` | — |
+| `track_circuit` | Model-board or panel lamp | — | `OCCUPIED` | — |
+| `lamp` | Model-board lamp repeating a field lamp | — | `LIT` | — |
 
-On the AAR encoding the switch's four functions are spelled `NWS`, `RWS`, `NWK` and
-`RWK`, so its controls are `NWS` \| `(NWS)`, `RWS` \| `(RWS)` and its indications are
-`NWK` \| `(NWK)`, `RWK` \| `(RWK)`.
-
-**In the field unit the same facts are typed attributes.** The code there reads an
-enumeration. The frame carries the assertions that the value amounts to:
-
-| In the field unit | On the code line |
-| :--- | :--- |
-| The switch is proven at `NORMAL` | `NORMAL (REVERSE)` |
-| The switch is proven at `REVERSE` | `(NORMAL) REVERSE` |
-| The switch is proven at neither end: its points move, are not where they were asked to be, or are not reported | `(NORMAL) (REVERSE)` |
-| `signal.demanded` is to be `LEFT` | `LEFT (RIGHT) (STOP)` |
-
-A group says which assertions belong together, so that a frame that asserts two words
-of one group can be told from one that is well formed (§5.2).
+**This table lists words, and it is not the encoding of an object.** In the field
+unit an object's attribute is an enumeration (`switch.reported` is `NORMAL`, `REVERSE`,
+`IN_TRANSIT` or `UNKNOWN`), and code reads it as one. A frame does not carry that
+value: it carries each word of the class as a control or an indication of its own
+(§5.2), which on the AAR encoding is `NWS`, `RWS`, `NWK` and `RWK`. How each object's
+attributes are encoded as controls and indications is to be stated in one place, the
+code line's encoding of objects. That is not written yet, and until it is this section
+is ambiguous on the point.
 
 The words are the ones ratified in FieldUnit-Subdivision ADR 0016 (`TIME`, `REQUEST`, `CALL` added by the owner), plus `LIT` for a repeated field lamp, which that ADR does not cover.
 
