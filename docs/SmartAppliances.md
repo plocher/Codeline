@@ -60,7 +60,7 @@ Core architectural rules:
 | **Wayside Plant** | **[`SIGNALMAST`](appliances/README.Appliances.md#appliancesignalmast)** — `signalmast` | `MAINTENANCE`, `MAST`, per-head clusters, opt. `APB`, `GROUPS` | `(SignalIndication, lit)` under `rulebook`; holds prior state while moving and reports after every completed command |
 | **Wayside Plant** | **[`TRAINORDER`](appliances/README.Appliances.md#appliancetrainorder)** — `trainorder` | `MAINTENANCE`, 1-head `MAST`, `head.A`, opt. `GROUPS` | One directional face (`STOP`/`APPROACH`/`CLEAR`); dual board = 2 appliances |
 | **Wayside Plant** | **[`CROSSING`](appliances/README.Appliances.md#appliancecrossing)** — `crossing` | `MAINTENANCE`, `CROSSING`, `flasher`, opt. `bell`, `gate.W`/`E`, `GROUPS` | `setActive(bool)` → `{ flashing, gates_down }` |
-| **Operator Surface** | **[`CONTROL`](appliances/README.Appliances.md#appliancecontrol)** — `control` | `MAINTENANCE`, `LEVER`, opt. `BUTTON`, `lamp.*`, `GROUPS` | Atomic `BitVector` lamp/switch frames + `ButtonEvent` for fascia plates, locks, yard selectors, and CTC columns |
+| **Operator Surface** | **[Controls](appliances/README.Appliances.md#controls)** — switch control, signal control, lock control, maintainer call, CODE button; as built, **[`CONTROL`](appliances/README.Appliances.md#appliancecontrol)** — `control` | `MAINTENANCE`, `LEVER`, opt. `BUTTON`, `lamp.*`, `GROUPS` | Atomic `BitVector` lamp/switch frames + `ButtonEvent` for fascia plates, locks, yard selectors, and CTC columns |
 | **Auxiliary / Light** | **[`LAMP`](appliances/README.Appliances.md#appliancelamp)** — `lamp` | `MAINTENANCE`, `ON/OFF`, opt. `DIMMING`, `COLOR`, `GROUPS` | `on()`, `off()` — Maintainer Call, depot/structure lights, and RGB/dimmable room lighting |
 
 ---

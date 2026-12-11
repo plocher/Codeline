@@ -159,8 +159,29 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 Part II defines two general-purpose appliances for operator control surfaces, indicators, and layout lighting: **`CONTROL`** (multi-position levers, pushbuttons, and feedback indicators) and **`LAMP`** (binary, dimmable, or color-capable indicators and lighting).
 
+## Controls
+*The levers, buttons and lamps with which a dispatcher or a crew asks, and is shown.*
+
+Five appliances, each one object of the data model. A control stands on an office's panel or on a fascia; it is the same appliance in both places, and where it stands decides which logic reads it. A control decides nothing, and its lamps do not follow its lever.
+
+| Appliance | Role | Lever positions (`ON/OFF`, read only) | Lamps (`Cluster:LAMP`) | Defined in |
+| :--- | :--- | :--- | :--- | :--- |
+| Switch control | `switch_control` | `normal_lever`, `reverse_lever` | `normal_lamp`, `reverse_lamp` | [`Object:SWITCH_CONTROL`](../DataModelObjects.md#4-objectswitch_control) |
+| Signal control | `signal_control` | `left_lever`, `stop_lever`, `right_lever` | `left_lamp`, `stop_lamp`, `right_lamp` | [`Object:SIGNAL_CONTROL`](../DataModelObjects.md#5-objectsignal_control) |
+| Lock control | `lock_control` | `release_lever` | `released_lamp`, `request_lamp` | [`Object:LOCK_CONTROL`](../DataModelObjects.md#6-objectlock_control) |
+| Maintainer call | `maintainer_call` | `call_lever` | `call_lamp` | [`Object:MAINTAINER_CALL`](../DataModelObjects.md#7-objectmaintainer_call) |
+| CODE button | `code` | `button` | | [`Object:CODE`](../DataModelObjects.md#8-objectcode) |
+
+Each composes [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) and its own cluster. How a lever's positions are made from contacts (a maintained toggle, two momentary buttons, a rotary switch), and which pins carry them and the lamps, is its encoder ([Building Appliances](../BuildingAppliances.md) 2).
+
+*Not written:* a generic input or lamp with no meaning of its own, as a depot train-order lever or a yard's route selector needs. *Not built yet:* all five; the code has [`Appliance:CONTROL`](#appliancecontrol) below ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).
+
+---
+
 ## `Appliance:CONTROL`
 *Smart Lever and Feedback Control Appliance*
+
+**To be replaced by the five [Controls](#controls).** This appliance is an I/O card with a maintenance cluster on it: numbered contacts, buttons and lamps. The meaning of each number is held by the engine object that reads it. What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
 
 ### ROLE
 `control` — multi-channel operator control surface combining switch/lever inputs (`1..N` via [`Cluster:LEVER`](../clusters/README.Clusters.md#clusterlever)), optional momentary pushbuttons (`1..K` via [`Cluster:BUTTON`](../clusters/README.Clusters.md#clusterbutton)), and feedback indicator outputs (`1..M` via `Cluster:LEVER` + per-lamp sub-components).

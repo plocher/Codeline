@@ -330,6 +330,8 @@ blinking lamp needs no watchdog.
 ## `Cluster:LEVER`
 *Operator I/O cluster — hardware-neutral multi-position switch/lever inputs (`1..lever.inputs`) paired with feedback indicator outputs (`1..lever.outputs`).*
 
+**To be replaced.** This cluster states an I/O card: numbered contacts and numbered lamps, whose meaning is held by whatever reads them. The model has the five controls in its place, each with named lever positions ([`Cluster:ON/OFF`](#clusteronoff)) and named lamps ([`Cluster:LAMP`](#clusterlamp)) ([Data Model Objects](../DataModelObjects.md#4-objectswitch_control)), and the card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+
 ### COMMANDS
 
 | Command Signature | Gate | Behavior |
@@ -354,6 +356,8 @@ blinking lamp needs no watchdog.
 
 ## `Cluster:BUTTON`
 *Optional operator input cluster — hardware-neutral momentary pushbutton(s) (`1..button.inputs`) used alongside `Cluster:LEVER`.*
+
+**To be replaced.** This cluster states an I/O card: numbered pushbuttons, whose meaning is held by whatever reads them. The model has the five controls in its place, each with named lever positions ([`Cluster:ON/OFF`](#clusteronoff)) and named lamps ([`Cluster:LAMP`](#clusterlamp)) ([Data Model Objects](../DataModelObjects.md#4-objectswitch_control)), and the card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
 
 ### EVENTS
 
