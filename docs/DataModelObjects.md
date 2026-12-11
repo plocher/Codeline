@@ -2561,7 +2561,7 @@ stop.
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher or a crew. `LOCKED`: a crew, after the lock is released. A dispatcher releases it where an office has a lock lever for it; where none has, the safety logic releases it on the crew's request. `CREW`: a crew, and the dispatcher has no part. |
+| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it where an office has a lock lever for it; where none has, the safety logic releases it on the crew's request. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
 | `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
@@ -2597,6 +2597,7 @@ None.
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
+| `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
 | `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
