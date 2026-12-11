@@ -86,45 +86,33 @@ Corporal has switch 829, switch 827 with its switch lock, signals 828 and 830, a
 maintainer call and two track circuits. West is to the left there, so its signal
 terms carry `W` and `E`.
 
-The control packet, in order:
-
-| | Term | Object | Asserted, it becomes |
-| :--- | :--- | :--- | :--- |
-| 1 | `829NWS` | Switch 829 | `normal()` |
-| 2 | `829RWS` | Switch 829 | `reverse()` |
-| 3 | `827WLS` | Switch 827 | `unlock()`. Unasserted: `lock()`. |
-| 4 | `828WGS` | Signal 828 | `left()` |
-| 5 | `828EGS` | Signal 828 | `right()` |
-| 6 | `828HS` | Signal 828 | `stop()` |
-| 7 | `830WGS` | Signal 830 | `left()` |
-| 8 | `830EGS` | Signal 830 | `right()` |
-| 9 | `830HS` | Signal 830 | `stop()` |
-| 10 | `1MCS` | Maintainer call 1 | The call is lit. |
-
-The indication packet, in order:
-
-| | Term | Object | It is the object's |
-| :--- | :--- | :--- | :--- |
-| 1 | `829NWK` | Switch 829 | `NWC`: proven at normal. |
-| 2 | `829RWK` | Switch 829 | `RWC`: proven at reverse. |
-| 3 | `827WLK` | Switch 827 | `WLK`: the switch lock is open. |
-| 4 | `827WLQK` | Switch 827 | The crew's lock plate stands at unlock requested. |
-| 5 | `828WGK` | Signal 828 | `signal.direction` is `LEFT`. |
-| 6 | `828EGK` | Signal 828 | `signal.direction` is `RIGHT`. |
-| 7 | `828TEK` | Signal 828 | `signal.timing`. |
-| 8 | `830WGK` | Signal 830 | `signal.direction` is `LEFT`. |
-| 9 | `830EGK` | Signal 830 | `signal.direction` is `RIGHT`. |
-| 10 | `830TEK` | Signal 830 | `signal.timing`. |
-| 11 | `1MCK` | Maintainer call 1 | The call is lit. |
-| 12 | `827T1K` | Track circuit 827T1 | `track_circuit.occupied`. |
-| 13 | `829T1K` | Track circuit 829T1 | `track_circuit.occupied`. |
-
-On the wire the AAR encoding writes an asserted term bare and an unasserted term in
-parentheses:
+A packet is one line. Its terms are in a fixed order, an asserted term is written
+bare, and an unasserted term is in parentheses.
 
 ```
-CHART 85973c19 829NWS (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)
+Control packet: 829NWS (829RWS) (827WLS) (828WGS) (828EGS) 828HS (830WGS) (830EGS) 830HS (1MCS)
+
+Switch 829          normal
+Switch 827          locked
+Signal 828          stop
+Signal 830          stop
+Maintainer call 1   not active
 ```
+
+```
+Indication packet: 829NWK (829RWK) (827WLK) (827WLQK) (828WGK) (828EGK) (828TEK) (830WGK) (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)
+
+Switch 829          proven normal
+Switch 827          locked, and no crew requests it
+Signal 828          at stop, no time running
+Signal 830          at stop, no time running
+Maintainer call 1   not lit
+Track circuit 827T1 vacant
+Track circuit 829T1 vacant
+```
+
+On the wire a packet is preceded by the identity of its chart (§8):
+`CHART 85973c19 829NWS (829RWS) ...`.
 
 ### What each object puts on the code line
 
