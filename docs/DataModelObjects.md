@@ -159,7 +159,7 @@ joints. A rail joint at an end can be insulated or not.
 
 A switch has three ends and two paths:
 
-| End | Path | Open when the points are at |
+| End | Path | A train can take it when the points are at |
 | :--- | :--- | :--- |
 | `common` | | |
 | `normal` | `common` to `normal` | `NORMAL` |
@@ -441,12 +441,17 @@ The safety logic treats a derail as a switch. To call it to derail is `normal()`
 which asserts `NWS`. Proven on the rail it has `NWC`, indicated as `NWK`, and that is
 the term a conflicting route needs before it can lock and clear.
 
-On the track graph a derail has two ends and one path:
+On the track graph a derail has the three ends of a switch, and no track is ever
+joined to `normal`:
 
-| End | Path | Open when the derail is at |
+| End | Path | A train can take it when the derail is at |
 | :--- | :--- | :--- |
 | `common` | | |
+| `normal` | `common` to `normal`, which leads off the rails | `NORMAL` |
 | `reverse` | `common` to `reverse` | `REVERSE` |
+
+Traffic through a derail always goes from `common` to `reverse` or from `reverse` to
+`common`.
 
 ### COMPOSED CLUSTERS
 

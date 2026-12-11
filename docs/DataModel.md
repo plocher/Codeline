@@ -239,8 +239,8 @@ and their joints.
 | Track object | Ends | Paths |
 | :--- | :--- | :--- |
 | Segment | `a`, `b` | One, from `a` to `b`. |
-| Switch | `common`, `normal`, `reverse` | Two. The points say which is open. |
-| Derail | `common`, `reverse` | One, open at `REVERSE`. At `NORMAL` it derails. |
+| Switch | `common`, `normal`, `reverse` | Two. The points say which one a train can take. |
+| Derail | `common`, `normal`, `reverse` | The same two. Nothing is joined to `normal`: at `NORMAL` a car leaves the rails, and at `REVERSE` it passes between `common` and `reverse`. |
 | Crossing | Four | Two, which do not connect. |
 | End of track | One | None. |
 
