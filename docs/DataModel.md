@@ -341,10 +341,15 @@ of authority, and its limits depend on the method of operation:
 
 | Method of operation | An authority block is |
 | :--- | :--- |
-| Automatic block signals | The track between two block signals. It is also a detection block. |
-| CTC | The same, between control points. The track between two control points is usually under automatic block signals, and the entry to the next control point is an absolute home signal. |
+| CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
+| Current of traffic | The track between two block signals, in the designated direction. It is also a detection block. |
 | DTC | A named block between named locations. The dispatcher grants it by name. |
 | TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
+
+**Automatic block signals are not a method of operation.** They are laid over one:
+over CTC between two control points, over current of traffic, or over DTC or TWC
+track. They give safety information about the block ahead, and the authority comes
+from the method ([Background](Background.md) 5.2).
 
 "Block" alone is one of these two: a detection block or an authority block.
 

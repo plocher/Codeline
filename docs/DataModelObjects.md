@@ -179,7 +179,7 @@ The terms of a switch, and what its commands and its tick do with them:
 | `LR` | Input | The points may be asked to move. The interlocking drops it while a signal is cleared over the switch, while a train is on it, and while a time runs ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | `WLS` | Written | The switch lock is released: the dispatcher has given the switch to a crew. |
 | `NWC`, `RWC` | Computed | The switch is proven at `NORMAL`, at `REVERSE`. |
-| `WLK` | Computed | The switch lock is open. |
+| `WLK` | Computed | The switch is in local hands: released to a crew, or taken out of service by a maintainer. |
 
 ```
 (* commands *)
@@ -193,7 +193,7 @@ lock():     WLS := FALSE;
 (* each tick *)
 NWC := NWS AND the turnout reports NORMAL;
 RWC := RWS AND the turnout reports REVERSE;
-WLK := WLS;
+WLK := WLS OR the turnout is out of service;
 
 (* logical attributes *)
 switch.demanded := NORMAL if NWS AND NOT RWS,  REVERSE if RWS AND NOT NWS,  otherwise NEITHER;
@@ -232,7 +232,10 @@ What the equations say:
 - **The switch lock is not in the proof.** A switch that the dispatcher has given to a
   crew goes on reporting, and its ends go on being indicated as the crew moves the
   points. What holds the signals at stop then is the interlocking, which reads `WLS`.
-- **A layout has no door or magnet on its switch lock**, so `WLK` follows `WLS`.
+- **`WLK` says that the switch is in local hands.** A layout has no door or magnet on
+  its switch lock, so `WLK` is asserted by the release, and also while a maintainer
+  has the turnout out of service. The interlocking consents to no route over such a
+  switch, and the office sees why.
 - **A hand-thrown switch sets its demand from its report.** It has no motor and
   nobody asks it, so where `switch.operation` is `MANUAL` the tick first does
   `NWS := the turnout reports NORMAL; RWS := the turnout reports REVERSE;`. That
@@ -767,8 +770,8 @@ logic then reads every control of the station and states its controls in one fra
 them. A field unit holds it, whole ([Data Model](DataModel.md) 3.5).
 
 The safety logic stands between everything that asks and the objects that act. It is
-the only caller of the commands of a switch and of a signal. It has no commands of its
-own, and it sends no refusal: a demand that is not allowed changes nothing, and the
+the only caller of the commands of a switch and of a signal. It has no operating
+commands of its own, and it sends no refusal: a demand that is not allowed changes nothing, and the
 indication is the only answer.
 
 It has two parts, and a demand passes them in this order:
@@ -943,7 +946,9 @@ So everything that takes H away is the giver's own: a train in the block, a crew
 request to unlock a switch, a movement that the giver has cleared the other way. The
 receiver needs to know none of it.
 
-Not stated: what is given at the end of signaled track, toward dark track or a yard.
+**The end of signaled track is not a special case.** A place gives H and D toward
+dark track or a yard as it does anywhere, and nothing is there to take them. Not
+stated: what a mast that governs movement into dark track gets as H.
 
 **A gang is treated as one switch, in everything.** A gang is a set of switches that
 move together on one demand: the two ends of a crossover, a switch and its derail. One
@@ -978,29 +983,39 @@ S.aheadProceedLeft()     while  D from what is in front of the route lined to th
                          (* otherwise osOccupied(), approachOccupiedLeft(), aheadStopLeft();
                             and the same for Right *)
 
-(* 2. Each mast m of each signal S, for the route r that is lined from m. *)
-S.allow() of m  while
-        each switch W of r:           W.NWC or W.RWC, as r needs
-    AND each switch W of r:           NOT W.WLS, and no release of its lock requested
+(* 2. Each route r of each mast m of each signal S. *)
+S.allow() of r  while
+        each switch W of r:           asked for the end that r needs      (* r is lined *)
+    AND each switch W of r:           W.NWC or W.RWC, as r needs
+    AND each switch W of r:           NOT W.WLK, and no release of its lock requested
     AND each track circuit T of r:    T.TR
     AND each other signal S' of r:    S'.LHS or S'.RHS, as r needs
-    AND each signal S' of r:          the stick of its other direction, and NOT S'.TE
+    AND each signal S' of r:          the stick of its other direction, and NOT S'.timing
     AND H from what is in front of r
     AND (the stick of S for the direction of m          (* not cleared yet: the first stage *)
          OR each switch W of r: NOT W.LR);              (* cleared: its switches are held *)
-                         (* otherwise deny() of m. No route lined from m: deny() of m. *)
+                         (* otherwise deny() of r *)
 
 (* 3. Each switch W. *)
 W.enable()  while
         each signal S with a route over W:   S.LAS AND S.RAS
     AND each automatic block signal that governs the block W is in:  its stick
     AND the track circuit that covers W:     TR
-    AND each section, of any route, that holds W:  released;
+    AND each track circuit in rear of W, on a route that is lined over W:  TR;
                          (* otherwise disable() *)
+
+(* 4. Each track circuit T that covers a hand-thrown switch W which no route of a
+      signal chooses. *)
+T.shunt()   while  W.WLK OR a release of its lock is requested OR NOT W.NWC;
+                         (* otherwise unshunt() *)
 ```
 
-The **route that is lined** from a mast is the one route of the mast for which the
-switches are asked: at most one, since a switch is asked for one end. `S.LAS` is the
+A route is **lined** when each of its switches is asked for the end the route needs.
+At most one route of a mast is lined, since a switch is asked for one end. A route
+whose switches lie against it fails at its first term, and most routes fail there.
+The list of switches of each route, with the end it needs of each, is the `Route`
+type ([`Object:ROUTE`](#12-objectroute)). It is computed from the track and given to
+the interlocking when it is made. `S.LAS` is the
 stick of `S` for movement to the left, and "the stick" of a direction is `LAS` or
 `RAS`.
 
@@ -1029,11 +1044,15 @@ What the equations say:
   interlocking reads the stick and disables the switches of the route (3). From then
   on its consent needs the switches disabled, and the signal asserts `H`. That takes
   two ticks.
-- **A train that enters is held by the sections.** The interlocking calls
+- **A train that enters is held by the track circuits.** The interlocking calls
   `osOccupied()` and withdraws the consent, and the mast drops. The signal's stick
-  comes back, because the train has taken the signal. Each section stays unreleased
-  until it is vacant and the one in rear is released, so the switches come free in
-  order behind the train.
+  comes back, because the train has taken the signal. A switch of the route stays
+  disabled while its own track circuit, or one in rear of it on the route, is
+  occupied, so the switches come free in order behind the train. Nothing is
+  remembered: the track circuits say where the train is. This follows the revised
+  issue of the AAR drawing (8055, sheet 2), whose lock relays list the approach sticks
+  and the track relays. The older issue kept a stick relay for each track section and
+  direction.
 - **The opposing direction is locked out** while a route is cleared or releasing: the
   consent needs the stick of the other direction of every signal of the route.
 - **A switch control is not stored.** While a switch is disabled, `normal()` and
@@ -1043,7 +1062,7 @@ What the equations say:
 - **The switch lock is one term, `WLS`.** The release is taken only while the switch
   is enabled. While the switch is unlocked the crew's lever counts, the points are
   proven and indicated as they move, and every signal over the switch is at stop,
-  because the consent needs `NOT WLS`. A crew that locks the switch again in the field
+  because the consent needs `NOT WLK`. A crew that locks the switch again in the field
   does not end the release. The dispatcher ends it.
 - **A lock in an automatic block opens when the signals are at stop and no time
   runs.** The crew's request takes the consent from the signals that govern the block,
@@ -1072,18 +1091,26 @@ What the equations say:
 - **At start every term is dropped.** Every switch is disabled and every signal is
   taken to have just dropped.
 
-**Two pieces of state are not placed on an object yet**, and until they are, this
-entry is not complete:
+**An interlocking can be taken out of service.** A maintainer takes the whole
+interlocking with one command, `outOfService()`, and gives it back with `inService()`.
+Taking five or ten appliances one by one invites a mistake. The dispatcher has no part
+in it. While the interlocking is out of service:
 
-- **The memory of the sections** ("released", in equation 3). A section of a route is
-  released when no train that took the route is in it or in rear of it, and that must
-  be remembered. The prototype holds it in a route locking stick relay for each track
-  section and direction (`ELSR`, `WLSR`), which suggests two terms of the track
-  circuit and a pair of commands for each.
-- **The track circuit that reads occupied for an unlocked hand-thrown switch**
-  ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). A track circuit does not read a
-  switch, so this is an input of the track circuit that the interlocking writes. The
-  prototype's word for it is a shunt.
+- It denies every route, so every signal is at stop.
+- It enables every switch, whatever the track circuits and the sticks say. The
+  maintainer must be able to ask anything of an appliance, also what the vital logic
+  would not allow, because the fault that is being looked for may be a broken wire or
+  a shorted contact that the logic believes.
+- The maintainer's demand is the one that counts, before the dispatcher's and the
+  crew's.
+
+With `inService()` the equations above take over again at the next tick, and they
+write every input from what the objects then report. The maintenance of one appliance
+stays as it is, for work on one thing.
+
+Not defined: how the office is told that an interlocking is out of service, and
+whether the state outlasts a restart of the field unit. A layout that runs with no
+dispatcher may use the same pattern; nothing is defined for it.
 
 What a layout leaves out of the prototype:
 
@@ -1096,10 +1123,9 @@ What a layout leaves out of the prototype:
 
 Not from the AREMA circuits, or not written:
 
-- The chain of released sections is Claude's extension of the prototype's one route
-  locking relay for each direction.
-- One consent for each mast, in place of one route check relay for each direction and
-  a choice of head by switch contacts, is Claude's, so that a signal reads no switch.
+- A track circuit in rear holds a switch only on a route that is lined over the
+  switch. The drawing wires that condition for one track plan; the general rule is
+  Claude's reading of it.
 - A switch control that is repeated when the points do not arrive
   (`docs/Codeline.md` 4) is Codeline's own.
 
@@ -1237,9 +1263,10 @@ detection block, which is one or more track circuits that the logic treats as on
 piece, and it is not an authority block.
 
 A track circuit reads occupied for three reasons. A train is on it. Nothing is known
-about it. Or a hand-thrown switch that it covers, and that no route of a signal
-chooses, is unlocked or its release is requested: the track circuit reads occupied until the switch is locked
-again at `NORMAL`. The unlocked switch also takes H from the signals that govern the
+about it. Or it is shunted: the interlocking shunts it while a hand-thrown switch that it
+covers, and that no route of a signal chooses, is in local hands, has its release
+requested, or is not proven at `NORMAL`. A track circuit does not read a switch, so
+the interlocking tells it. The unlocked switch also takes H from the signals that govern the
 track ([`Object:SIGNAL`](#11-objectsignal)). The two are done together, as the
 prototype breaks a circuit and shunts it as well.
 
@@ -1387,18 +1414,24 @@ for one direction has the terms of that direction only:
 | :--- | :--- | :--- |
 | `LHS`, `RHS` | Written | The signal is asked to allow movement to the left, to the right. |
 | `FL` | Written | The signal is fleeted. |
-| `RC`, one for each mast | Input | The interlocking consents to this mast: the route that is lined from it is available ([`Object:ROUTE`](#12-objectroute)). |
+| `RC`, one for each route | Input | The interlocking consents to this route: it is lined and available ([`Object:ROUTE`](#12-objectroute)). |
 | `TP` | Input | The OS section is vacant: the first track circuit that a train enters when it passes a mast of the signal. Which track circuit that is, for the route that is lined, is the interlocking's choice. |
 | `LAR`, `RAR` | Input | The approach is vacant: the track in rear of the mast that is lined, from which a train can have seen its indication. |
 | `LD`, `RD` | Input | What is in front of the route that is lined shows approach or better. |
-| `LRC`, `RRC` | Computed | The interlocking consents to a mast of this direction. |
+| `LRC`, `RRC` | Computed | The interlocking consents to a route of this direction. |
 | `LAS`, `RAS` | Computed | The approach stick: nothing of this direction is cleared, and what was cleared is released. |
 | `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
-| `TE` | Computed | The time element is energized. |
-| `TEP` | Computed | The time has run. |
-| `H`, `D`, one of each for each mast | Computed | Home: the mast may show better than stop. Distant: it may show better than approach. |
+| `TE` | Computed | The time has run. It is a timer. |
+| `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
 
-A signal owns its masts, as a switch owns its turnout, and it reads their reports.
+A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
+knows the routes of each mast by name, and what each may show. It does not know which
+switches a route runs over: the interlocking does.
+
+**The prototype has one home relay for each head, and a head is a route.** On a signal
+with heads A and C for one direction, `AHR` carries a contact of the switch at normal
+and `CHR` one of the switch at reverse. Here the interlocking holds those contacts, and
+it consents to the route.
 
 ```
 (* commands *)
@@ -1409,7 +1442,7 @@ fleet():   IF signal.kind = ABSOLUTE THEN FL := TRUE; END_IF;
 stick():   FL := FALSE;
 
 (* commands that only the interlocking calls *)
-allow():   RC := TRUE;     deny():  RC := FALSE;          (* of one mast *)
+allow():   RC := TRUE;     deny():  RC := FALSE;          (* of one route *)
 osVacant():              TP  := TRUE;     osOccupied():             TP  := FALSE;
 approachVacantLeft():    LAR := TRUE;     approachOccupiedLeft():   LAR := FALSE;
 aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE;
@@ -1417,25 +1450,26 @@ aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE
 
 (* each tick, in this order. The equations for R are the same with the letters exchanged. *)
 
-(* 1. Each mast m that governs movement to the left. LAS is still last tick's. *)
-H(m) := RC(m) AND LHS AND NOT LAS AND RAS AND NOT TE;
-D(m) := H(m) AND LD;
-(* the mast is commanded CLEAR if D(m), APPROACH if H(m), otherwise STOP,
-   through the signal's tables *)
+(* 1. Each route r of each mast that governs movement to the left.
+      LAS is still last tick's. *)
+H(r) := RC(r) AND LHS AND NOT LAS AND RAS AND NOT TE;
+D(r) := H(r) AND LD;
+(* each mast is commanded the best of what its routes give, through the signal's
+   tables: CLEAR for D(r), APPROACH for H(r), otherwise STOP *)
 
 (* 2. The direction. *)
-LRC := RC of any mast that governs movement to the left;
-LGP := every such mast m: NOT H(m) AND the mast reports STOP;
+LRC := RC of any route to the left;
+LGP := NOT H of every route to the left AND every mast to the left reports STOP;
 LAS := LGP AND NOT (LHS AND LRC)
        AND (LAS          (* it stays released *)
             OR NOT TP    (* a train took the signal *)
             OR LAR       (* no train can have seen the indication *)
-            OR TEP);     (* the time has run *)
+            OR TE);      (* the time has run *)
 
 (* 3. The one time element. *)
-TE  := (NOT LAS OR NOT RAS) AND LGP AND RGP
-       AND NOT (LHS AND LRC) AND NOT (RHS AND RRC) AND TP;
-TEP := TE has been asserted for signal.time;
+TE(IN := (NOT LAS OR NOT RAS) AND LGP AND RGP
+         AND NOT (LHS AND LRC) AND NOT (RHS AND RRC) AND TP,
+   PT := signal.time);                 (* a TON timer; TE reads TRUE when the time has run *)
 
 (* 4. The request. *)
 IF NOT TP AND NOT FL THEN                    (* a train took the signal *)
@@ -1447,15 +1481,15 @@ END_IF;
 
 (* logical attributes *)
 signal.demanded  := LEFT if LHS AND NOT RHS,  RIGHT if RHS AND NOT LHS,  otherwise STOP;
-signal.direction := LEFT if H of a mast to the left,  RIGHT if H of a mast to the right,  otherwise STOP;
-signal.timing    := TE AND NOT TEP;
+signal.direction := LEFT if H of a route to the left,  RIGHT if H of a route to the right,  otherwise STOP;
+signal.timing    := TE.IN AND NOT TE;
 signal.fleeting  := FL;
 ```
 
 What the equations say:
 
 - **A signal clears with two consents.** `left()` is the request, and `allow()` is the
-  interlocking's consent for one mast. Neither clears a mast alone.
+  interlocking's consent for one route. Neither clears a mast alone.
 - **A mast clears in two stages.** With the request and the consent, the approach
   stick drops (step 2). The interlocking reads that and disables the switches of the
   route. One tick later `H` is asserted (step 1), if the consent still stands, and the
@@ -1482,13 +1516,18 @@ What the equations say:
 - **"Stick" names two things.** `stick()` makes the signal a stick signal. `LAS` and
   `RAS` are the approach stick relays. They are not related.
 - **A signal has one time element**, whether it has masts for one direction or for
-  two. While `TE` is asserted no mast of the signal shows better than stop, in either
-  direction. The time does not run while a train is on the OS section.
-- **A layout has no check that the time element is back at rest.** `NOT TE` in `H`
-  stands for it.
+  two. `TE` is one term: a timer that is fed while a direction waits to be released,
+  and that is asserted when the time has run. While it is fed, a stick is down, so no
+  mast of the signal shows better than stop, in either direction. The time does not
+  run while a train is on the OS section.
+- **`NOT TE` in `H` is the prototype's check** that the time element is back at rest
+  before a signal clears.
 - **At start every term is dropped.** Both sticks are down, so the signal is taken to
   have just dropped: the time runs once the masts report stop, unless the approach is
   vacant.
+
+**The mast clears one tick after the stick drops.** How long a tick is, and whether
+that delay matters on a layout, is not examined.
 
 **An automatic block signal has no lever.** Where `signal.kind` is `AUTOMATIC_BLOCK`
 the signal has masts for one direction, nobody calls `left()` or `right()`, and the
@@ -1579,8 +1618,8 @@ Feature: A signal clears with two consents
       | attribute   | value    |
       | signal.name | 2        |
       | signal.kind | ABSOLUTE |
-    And a mast 2LA that governs movement to the left
-    And a mast 2RA that governs movement to the right
+    And a mast 2LA that governs movement to the left, with one route
+    And a mast 2RA that governs movement to the right, with one route
     And every mast reports STOP
     And osVacant()
     And approachVacantLeft()
@@ -1591,12 +1630,12 @@ Feature: A signal clears with two consents
     Then signal.direction is STOP
 
   Scenario: The consent alone does not clear the mast
-    When allow() of mast 2LA
+    When allow() of the route of mast 2LA
     Then signal.direction is STOP
 
   Scenario: With both, the stick drops first and the mast clears a tick later
     Given left()
-    When allow() of mast 2LA
+    When allow() of the route of mast 2LA
     Then signal.LAS is UNASSERTED
     And signal.direction is STOP
     When a tick passes
@@ -1605,20 +1644,20 @@ Feature: A signal clears with two consents
 
   Scenario: What is in front raises it to clear
     Given left()
-    And allow() of mast 2LA
+    And allow() of the route of mast 2LA
     When aheadProceedLeft()
     Then mast 2LA is commanded CLEAR
 
   Scenario: A train that takes the signal ends the request
     Given mast 2LA shows APPROACH
     When osOccupied()
-    And deny() of mast 2LA
+    And deny() of the route of mast 2LA
     Then signal.demanded is STOP
     And signal.timing is false
 
   Scenario: A consent withdrawn with no train ends the request
     Given mast 2LA shows APPROACH
-    When deny() of mast 2LA
+    When deny() of the route of mast 2LA
     Then signal.demanded is STOP
 
   Scenario: Taken away with the approach vacant, it is released when the mast reports stop
@@ -1641,7 +1680,7 @@ Feature: A signal clears with two consents
   Scenario: While the time runs, the other direction does not clear
     Given the time of the signal is running
     When right()
-    And allow() of mast 2RA
+    And allow() of the route of mast 2RA
     Then signal.direction is STOP
 ```
 
@@ -1692,7 +1731,7 @@ What the interlocking tells an automatic block signal, for the one route of its 
 `m`:
 
 ```
-allow() of m  while  H from the block in front
+allow() of the route of m  while  H from the block in front
                      AND TR of the track circuit of its own block
                      AND each hand-thrown switch in the block: NWC AND NOT WLS,
                          and no release of its lock requested;
@@ -1802,16 +1841,16 @@ With no mast there, the occupied track circuit is a term of the one route, and t
 mast in rear allows `STOP`.
 
 **A route is in one of five states**, and the state says which locks it holds. The
-state is not stored. It is read off the terms of the route's mast `m`, of its signal
-`S` in the route's direction, and of its switches:
+state is not stored. It is read off the terms of the route, of its signal `S` in the
+route's direction, and of its switches:
 
 | State | In the terms | Locks held | It leaves the state when |
 | :--- | :--- | :--- | :--- |
-| Idle | The request of `S` is dropped, its stick is asserted, and every section is released. | None. | Its signal is asked for its direction. |
-| Aligning | The request is asserted, `RC` of `m` is not, and the stick is still asserted: a switch that was asked for with it is still moving to the end the route needs. | None. The switches move under their own demands. | The interlocking consents, and it is cleared. Or the switches have finished and there is still no consent: the interlocking calls `stop()`, and it is idle. |
-| Cleared | The request and `RC` of `m` are asserted, and the stick is dropped. | Each of its switches is disabled. | A train enters it, or its mast is put to `STOP`. |
-| Occupied | `RC` of `m` is dropped, the stick is asserted, and a section is not released. | The same. They release section by section behind the train. | The train is clear of the route. |
-| Releasing | `RC` of `m` is dropped, and the stick is dropped. | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The stick is asserted again. |
+| Idle | The request of `S` is dropped, its stick is asserted, and none of its track circuits is occupied. | None. | Its signal is asked for its direction. |
+| Aligning | The request is asserted, `RC` of the route is not, and the stick is still asserted: a switch that was asked for with it is still moving to the end the route needs. | None. The switches move under their own demands. | The interlocking consents, and it is cleared. Or the switches have finished and there is still no consent: the interlocking calls `stop()`, and it is idle. |
+| Cleared | The request and `RC` of the route are asserted, and the stick is dropped. | Each of its switches is disabled. | A train enters it, or its mast is put to `STOP`. |
+| Occupied | `RC` of the route is dropped, the stick is asserted, and a track circuit of the route is occupied. | Each switch whose track circuit, or one in rear of it, is occupied. They release in order behind the train. | The train is clear of the route. |
+| Releasing | `RC` of the route is dropped, and the stick is dropped. | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The stick is asserted again. |
 
 The **approach** of a route is the track in rear of its mast, from which a train can
 already have seen a proceed indication. At start every route is releasing
@@ -1847,11 +1886,11 @@ switches, the locks and the track circuits that it names.
 
 ### BEHAVIOR
 
-**The equation of a route** is the interlocking's consent to its mast: equation 2 of
+**The equation of a route** is the interlocking's consent to it: equation 2 of
 [`Object:INTERLOCKING`](#9-objectinterlocking), "The vital logic, as equations". Each
-line of that equation is one kind of term of the ROLE. A route has no terms of its
-own. What it allows is `H` and `D` of its mast, which the signal computes from the
-consent, its own request and its stick ([`Object:SIGNAL`](#11-objectsignal)).
+line of that equation is one kind of term of the ROLE. Its three terms, `RC`, `H` and `D`, are held by the signal of its mast. What it
+allows is its `H` and `D`, which the signal computes from the consent, its own
+request and its stick ([`Object:SIGNAL`](#11-objectsignal)).
 
 The features state the behavior in the words of the objects.
 
@@ -2061,12 +2100,12 @@ those of the two signals and the two switches:
 | Step | What happens | Terms |
 | :--- | :--- | :--- |
 | 1 | The control for 828 at `STOP` is acted on. | `signal.demanded` of 828 is `STOP`. |
-| 2 | The route of `830WAB` has lost a term. | The interlocking calls `deny()` of `830WAB`. `H` of the mast drops, and `830WAB` is commanded `STOP`. |
+| 2 | The route of `830WAB` has lost a term. | The interlocking calls `deny()` of the route. Its `H` drops, and `830WAB` is commanded `STOP`. |
 | 3 | The consent of 830 was withdrawn, and no train took the signal. | 830 drops its own request: `signal.demanded` of 830 is `STOP`. Both `830WGK` and `828WGK` go out. |
 | 4 | `830WAB` reports `STOP`. | `LGP` of 830 is asserted. |
-| 5 | The approach of `830WAB` is occupied and the train has not entered. | `LAR` and `TP` of 830 leave `LAS` dropped. `TE` of 830 is asserted: `signal.timing` is `true`, and `830TEK` is indicated. |
+| 5 | The approach of `830WAB` is occupied and the train has not entered. | `LAR` and `TP` of 830 leave `LAS` dropped. The timer `TE` of 830 is fed: `signal.timing` is `true`, and `830TEK` is indicated. |
 | 6 | While the time runs. | With `LAS` of 830 dropped, the interlocking keeps 829 and 827 disabled: neither switch moves, and the lock of 827 is not released. It consents to no mast for the other direction. |
-| 7 | The time has run. | `TEP` of 830 is asserted, and `LAS` with it. The interlocking enables 829 and 827, and the route is idle. |
+| 7 | The time has run. | `TE` of 830 is asserted, and `LAS` with it. The interlocking enables 829 and 827, and the route is idle. |
 
 Signal 828 has no westward mast on the main track, so it has no approach of its own
 there and `828TEK` is not indicated. Switch 827 and its lock are held through the
@@ -2266,7 +2305,12 @@ None.
 
 ### COMMANDS
 
-None. Nothing addresses the safety logic.
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `outOfService()` | Maintenance | A maintainer takes the interlocking. |
+| `inService()` | Maintenance | The maintainer gives it back. |
+
+No operating command addresses the safety logic.
 
 ### EVENTS
 
@@ -2278,6 +2322,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `interlocking.direction_change` | `DirectionChange`, NV config, `VITAL` | `refuse` | What is done with a control that asks a cleared signal for the other direction ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+| `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself, and its only one. |
 
 **`refuse` is the default** because it adds nothing: the control is simply not acted
 on, as any other control that is not safe.
@@ -2293,7 +2338,12 @@ None.
 
 ### COMMANDS
 
-None.
+Only the interlocking calls these:
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `shunt()` | Operational | `SH` | The track circuit reads occupied, whatever its detection reports. |
+| `unshunt()` | Operational | `SH` | It follows its detection again. |
 
 ### EVENTS
 
@@ -2304,8 +2354,9 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: asserted while the detection reports the track vacant. |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while a hand-thrown switch that it covers, and that no route of a signal chooses, is not locked at `NORMAL`. |
+| `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
+| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: `TR := the detection reports the track vacant AND NOT SH`. |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
@@ -2337,7 +2388,7 @@ Only the interlocking calls these. Each pair asserts and drops one input term:
 
 | Commands | Writes | What the interlocking tells the signal |
 | :--- | :--- | :--- |
-| `allow()`, `deny()`, of one mast | `RC` | It consents to this mast, or it does not. |
+| `allow()`, `deny()`, of one route | `RC` | It consents to this route, or it does not. |
 | `osVacant()`, `osOccupied()` | `TP` | Whether a train is on the OS section. |
 | `approachVacantLeft()`, `approachOccupiedLeft()`, and the same for `Right` | `LAR`, `RAR` | Whether a train is on the approach. |
 | `aheadProceedLeft()`, `aheadStopLeft()`, and the same for `Right` | `LD`, `RD` | Whether what is in front shows approach or better. |
@@ -2362,28 +2413,27 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | :--- | :--- | :--- | :--- |
 | `signal.LHS`, `signal.RHS` | Written | `LHSR`, `RHSR` | The signal is asked for this direction. |
 | `signal.FL` | Written | `FLR` | The signal is fleeted. Indicated as `FLK`. |
-| `RC`, of each mast | Input | `RCR` | The interlocking consents to the mast. |
+| `RC`, of each route | Input | `RCR`, with the switch contacts that choose a head | The interlocking consents to the route. |
 | `signal.TP` | Input | `TPR` | The OS section is vacant. |
 | `signal.LAR`, `signal.RAR` | Input | `AR` | The approach is vacant. |
 | `signal.LD`, `signal.RD` | Input | The line, `HDR` | What is in front shows approach or better. |
-| `signal.LRC`, `signal.RRC` | Computed | `RCR` | The interlocking consents to a mast of this direction. |
+| `signal.LRC`, `signal.RRC` | Computed | `RCR` | The interlocking consents to a route of this direction. |
 | `signal.LAS`, `signal.RAS` | Computed | `LASR`, `RASR` | Nothing of this direction is cleared, and what was cleared is released. |
 | `signal.LGP`, `signal.RGP` | Computed | `RGPR` | Every mast of this direction is proven at stop. |
-| `signal.TE` | Computed | `TER`, energized | The time element is energized. |
-| `signal.TEP` | Computed | `TER`, picked | The time has run. |
-| `H`, `D`, of each mast | Computed | `HR`, `DR` | The mast may show better than stop; better than approach. |
+| `signal.TE` | Computed | `TER` | The time has run. A timer, fed while a direction waits to be released. |
+| `H`, `D`, of each route | Computed | `AHR`, `CHR`; `DR` | The route allows better than stop; better than approach. |
 
-The prototype has one route check relay for a direction and chooses the head of the
-signal with contacts of the switches. A signal does not read a switch, so the
-interlocking makes that choice and consents to one mast.
+The prototype has one route check relay for a direction, and one home relay for each
+head with the contacts of the switches that choose it. A signal does not read a
+switch, so the interlocking makes that choice and consents to one route.
 
 The logical attributes. Each is volatile, `RO`, and is read from the terms:
 
 | Attribute | Type | At start | Read from |
 | :--- | :--- | :--- | :--- |
 | `signal.demanded` | `SignalDemand` | `STOP` | `LHS`, `RHS`. What is asked. |
-| `signal.direction` | `SignalDemand` | `STOP` | `H` of the masts. The direction for which a mast may show better than stop. Indicated as `LGK`, `RGK`. |
-| `signal.timing` | `bool` | `false` | `TE AND NOT TEP`. The time is running. Indicated as `TEK`. |
+| `signal.direction` | `SignalDemand` | `STOP` | `H` of the routes. The direction for which a mast may show better than stop. Indicated as `LGK`, `RGK`. |
+| `signal.timing` | `bool` | `false` | The timer `TE` is fed and has not run out. Indicated as `TEK`. |
 | `signal.fleeting` | `bool` | `false` | `FL`. |
 
 **Stop is the restrictive state.** A signal about which nothing has been asked asks for
@@ -2446,7 +2496,7 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | `switch.LR` | Input | `LR` | The points may be asked to move. |
 | `switch.WLS` | Written | The electric switch lock's control | The switch lock is released to a crew. |
 | `switch.NWC`, `switch.RWC` | Computed | `NWCR`, `RWCR` | The switch is proven at `NORMAL`, at `REVERSE`. Indicated as `NWK`, `RWK`. |
-| `switch.WLK` | Computed | The lock's indication | The switch lock is open. |
+| `switch.WLK` | Computed | The lock's indication | The switch is in local hands: released to a crew, or its turnout is out of service. |
 
 The logical attributes. Each is volatile, `RO`, and is read from the terms:
 
