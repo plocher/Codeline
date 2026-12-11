@@ -25,7 +25,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 - **COMMANDS** *(Controller → Appliance, one-way `void` intent)*: Typed operations expressing intent. Commands never return synchronous RPC status codes; physical completion and management updates always arrive asynchronously through **STATE** and **EVENTS**. Invalid operational values are unrepresentable in strongly typed bindings and rejected at wire codec boundaries; `VITAL` writes sent while `ONLINE` are silently ignored.
 - **STATE** *(Appliance → Controller, observable physical truth)*: The appliance's current physical condition, exposed both as a non-blocking cached getter (`state()`, initialized unproven/restrictive until first confirmation) for deterministic evaluation ticks and as a push notification (`onStateChanged`) for observers and transport adapters.
 - **EVENTS** *(Appliance → Controller, discrete transient notifications)*: Edge-triggered lifecycle, fault, operator-button, and management notifications delivered via `onEvent`. Transport-level disconnects surface as a logical `UNAVAILABLE` event/condition from the active binding.
-- **ATTRIBUTES** *(Cluster-qualified runtime and configuration properties)*: Addressable through [`Cluster:MAINTENANCE`](#clustermaintenance) using canonical `[<component>.]<cluster>.<attribute>` paths—root-level on simple appliances (`position.speed`) and component-qualified on compound appliances (`head.A.position.current`, `head.A.color.palette.YELLOW`, `head.A.RED.onoff.on`).
+- **ATTRIBUTES** *(Cluster-qualified runtime and configuration properties)*: Addressable through [`Cluster:MAINTENANCE`](#clustermaintenance) using canonical `[<component>.]<cluster>.<attribute>` paths—root-level on simple appliances (`position.speed`) and component-qualified on compound appliances (`head.A.position.current`, `head.A.color.palette.YELLOW`, `head.A.RED.onoff.state`).
 - **Cooperative Lifecycle (`tick(now_ms)`)**: Every appliance implementation provides a non-blocking `tick(uint32 now_ms)` entry point to advance rollover-safe elapsed timers (motion ramps, holdoff timers, simulated transit delays, flasher cadences, `CYCLE` sweeps, and `IDENTIFY` timeouts) deterministically—without requiring an RTOS thread per appliance or coupling logic directly to a platform wall clock.
 
 ### Canonical Types & Access Classes
@@ -46,7 +46,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 - **Positive Control & Atomic Frames**: Complementary pairs (`TurnoutCommand`, `TurnoutState`, `ApbLineState`) enforce explicit positive-control semantics (neither asserted = unchanged/unproven; both asserted = invalid/fault). Multi-channel operator frames (`Cluster:LEVER`) are always applied and reported as complete, atomic `BitVector` frames.
 - **Unified Attribute Maintenance**: Clusters define no separate management verbs; all attribute writes, nudges, clears, and bulk provisioning flow through `Cluster:MAINTENANCE`.
 - **Honest Physical State & Vital Fail-Safe Ownership**: Appliances report honest physical state, `OFFLINE`, and `FAULT`, while the active transport binding reports `UNAVAILABLE` on link loss. Vital fail-safe substitution belongs to the supervisory controller (or `Cluster:APB` on standalone lines), never to individual generic appliances.
-- **Orthogonal Dimensions & No Fake Capabilities**: Disabling illumination (e.g., `lit = false` or `on = false`) preserves saved `DIMMING` and `COLOR` attributes. Operational turnout commands always use `TurnoutCommand`, never `POSITION` percentages. Fixed-resistor GPIO LEDs compose `ON/OFF` without `DIMMING` or `COLOR`; Tortoise stall motors compose `TURNOUT` without `POSITION`.
+- **Orthogonal Dimensions & No Fake Capabilities**: Disabling illumination (e.g., `lit = false` or `onoff.state = OFF`) preserves saved `DIMMING` and `COLOR` attributes. Operational turnout commands always use `TurnoutCommand`, never `POSITION` percentages. Fixed-resistor GPIO LEDs compose `ON/OFF` without `DIMMING` or `COLOR`; Tortoise stall motors compose `TURNOUT` without `POSITION`.
 - **Hardware Hygiene Below the Seam**: Contact debouncing, pin polarity (Active-Low), and wiring multiplexers (`3MUX2A`) live in hardware or driver bindings below the Smart Appliance API.
 
 ### `FAULT <TYPE>` Registry
@@ -153,23 +153,41 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 ## `Cluster:ON/OFF`
 *Base indicator and relay cluster — binary active/inactive output orthogonal to `DIMMING` and `COLOR`.*
 
+### TYPES
+
+| Type | Values | Behavior |
+| :--- | :--- | :--- |
+| `OnOff` | `ON`, `OFF` | The two values of a lamp, a relay or a contact. They are the values of a term under other names: `ON` is `ASSERTED` and `OFF` is `UNASSERTED`, and either name may be read or written. |
+
 ### COMMANDS
 
-| Command Signature | Gate | Behavior |
-| :--- | :--- | :--- |
-| `setOn(on: bool)` | Operational | *(Root-level `ON/OFF` appliances such as [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp); omitted on sub-components driven by a parent cluster such as `MAST` or `LEVER`.)* Sets binary output orthogonally to `DIMMING` and `COLOR`. |
+Commands take no arguments ([Data Model Objects](../DataModelObjects.md) 1).
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `on()` | Operational | `onoff.state` | *(Outputs: a root-level [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp), or a named lamp of a control. Omitted on an input, and on sub-components driven by a parent cluster such as `MAST`.)* Turns the output on. `DIMMING` and `COLOR` are not touched. |
+| `off()` | Operational | `onoff.state` | Turns the output off. `DIMMING` and `COLOR` settings are preserved for the next `on()`. |
 
 ### STATE
 
 | State Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `on` | `bool` | *(Root-level `ON/OFF` appliances such as [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp); omitted on sub-components.)* Initializes to `false` on boot. |
+| `state` | `OnOff` | *(Root-level `ON/OFF` appliances such as [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp); omitted on sub-components.)* Initializes to `OFF` on boot. On the wire it is `ON` or `(ON)` ([MQTT Binding](../bindings/MQTT.md)). |
 
 ### ATTRIBUTES
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `onoff.on` | `bool`, volatile, `VITAL` *(wayside)* / `RW` *(`LAMP`)* | `false` | Current binary output state. Turning `false` and back `true` preserves composed `DIMMING` and `COLOR` settings. |
+| `onoff.state` | `OnOff`, volatile, `VITAL` *(wayside)* / `RW` *(`LAMP`)* | `OFF` | Current binary state: of an output, what `on()` and `off()` wrote; of an input, what the device reports. |
+
+**A named instance is read by its name.** An object that composes several instances
+names each for what it is (`switch_control.normal_lamp`, `switch_control.normal_lever`).
+The instance's name alone reads its `onoff.state`, and its commands are
+`normal_lamp.on()` and `normal_lamp.off()`.
+
+**Not built yet.** The schema, the lamp appliance and its MQTT codec still have
+`setOn(on: bool)` and `onoff.on` of type `bool`
+([plocher/Codeline#38](https://github.com/plocher/Codeline/issues/38)).
 
 ---
 

@@ -102,7 +102,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Steps the mast through each valid indication defined by `mast.rulebook` (or each head's lamps/presets) for `count` passes, holding each step for `dwell_ms`.
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.heads`, `mast.rulebook`, `apb.*`, and direct per-head overrides bypassing rulebook translation—e.g., `setAttribute("head.A.position.current", ASSIGN, CLEAR)` (or `INCREMENT`/`DECREMENT`), `setAttribute("head.A.position.presets.CLEAR", ASSIGN, 7250)`, `setAttribute("head.A.color.current", ASSIGN, YELLOW)`, `setAttribute("head.A.RED.onoff.on", ASSIGN, true)`.
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.heads`, `mast.rulebook`, `apb.*`, and direct per-head overrides bypassing rulebook translation—e.g., `setAttribute("head.A.position.current", ASSIGN, CLEAR)` (or `INCREMENT`/`DECREMENT`), `setAttribute("head.A.position.presets.CLEAR", ASSIGN, 7250)`, `setAttribute("head.A.color.current", ASSIGN, YELLOW)`, `setAttribute("head.A.RED.onoff.state", ASSIGN, true)`.
 - **Standalone APB Hold**: If `Cluster:APB` is composed, autonomous APB evaluation pauses and holds outbound `line = { home: false, distant: false }` while `OFFLINE`.
 
 ---
@@ -126,7 +126,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Steps `head.A` through `STOP` → `APPROACH` → `CLEAR` for `count` passes, holding each step for `dwell_ms`.
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.rulebook` and direct `head.A` arm/lamp controls (`head.A.position.current`, `head.A.position.presets.APPROACH`, `head.A.lamp.onoff.on`).
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.rulebook` and direct `head.A` arm/lamp controls (`head.A.position.current`, `head.A.position.presets.APPROACH`, `head.A.lamp.onoff.state`).
 
 ---
 
@@ -151,7 +151,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Runs `count` complete warning sequences (flashers and bell on, gates lower after `crossing.gate_delay_ms`, hold `dwell_ms`, gates raise, flashers and bell extinguish).
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `crossing.gate_delay_ms` and independent sub-component bench controls (`flasher.onoff.on`, `bell.onoff.on`, `gate.W.position.current`, `gate.W.position.presets.DOWN`) without triggering the full warning sequence (`crossing.flash_hz` and `crossing.bell_muted` remain `RW` anytime).
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `crossing.gate_delay_ms` and independent sub-component bench controls (`flasher.onoff.state`, `bell.onoff.state`, `gate.W.position.current`, `gate.W.position.presets.DOWN`) without triggering the full warning sequence (`crossing.flash_hz` and `crossing.bell_muted` remain `RW` anytime).
 
 ---
 
@@ -177,7 +177,7 @@ Part II defines two general-purpose appliances for operator control surfaces, in
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Walks `lamp.1..M` sequentially (or toggles all outputs together) for `count` passes at `dwell_ms` per step to verify panel indicators.
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `lever.inputs`, `lever.outputs`, `lever.input_style`, `button.inputs`, `button.mode`, `groups.members`, and direct per-lamp testing (`setAttribute("lamp.1.onoff.on", ASSIGN, true)`). Physical `state().switches` and `ButtonEvent` remain live for switch and pushbutton continuity testing.
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `lever.inputs`, `lever.outputs`, `lever.input_style`, `button.inputs`, `button.mode`, `groups.members`, and direct per-lamp testing (`setAttribute("lamp.1.onoff.state", ASSIGN, ON)`). Physical `state().switches` and `ButtonEvent` remain live for switch and pushbutton continuity testing.
 
 ### EXAMPLE USAGE PROFILES
 
@@ -201,14 +201,14 @@ Part II defines two general-purpose appliances for operator control surfaces, in
 
 ### COMPOSED CLUSTERS
 - [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
-- [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `setOn(bool)` → `state().on: bool`)*
+- [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `on()`, `off()` → `state().state: OnOff`)*
 - [`Cluster:DIMMING`](../clusters/README.Clusters.md#clusterdimming) *(optional — PWM brightness and fade ramp)*
 - [`Cluster:COLOR`](../clusters/README.Clusters.md#clustercolor) *(optional — calibrated palette, 16-bit `Rgb16`, or `Hsb16`)*
 - [`Cluster:GROUPS`](../clusters/README.Clusters.md#clustergroups) *(optional — synchronized room lighting, station, or panel dimming groups)*
 
 ### BEHAVIOR & INVARIANTS
-1. **Startup State**: Initializes to `on = false` (preserving saved `dimming.*` and `color.palette` settings) and emits `state().on = false`.
+1. **Startup State**: Initializes to `onoff.state = OFF` (preserving saved `dimming.*` and `color.palette` settings) and emits `state().on = false`.
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Toggles `on` (`true` / `false`)—or sweeps configured palette entries when `Cluster:COLOR` is composed—for `count` passes at `dwell_ms` per step.
-- **Direct Calibration & `VITAL` Writes**: Unlocks `groups.members` and `importConfig()`; `onoff.on`, `dimming.*`, and `color.*` remain `RW` in both `ONLINE` and `OFFLINE`.
+- **Direct Calibration & `VITAL` Writes**: Unlocks `groups.members` and `importConfig()`; `onoff.state`, `dimming.*`, and `color.*` remain `RW` in both `ONLINE` and `OFFLINE`.

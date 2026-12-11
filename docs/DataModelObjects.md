@@ -103,7 +103,9 @@ the complete functional state of the object. An attribute's classes say who writ
 
 **The operating state of an object is its terms.** A term is one relay of the AREMA
 and AAR circuits, under the relay's name without the final "R" (`NWS`, `LR`, `LAS`).
-It is `ASSERTED` or `UNASSERTED`, and it starts `UNASSERTED`. In an equation an
+It is `ASSERTED` or `UNASSERTED`, and it starts `UNASSERTED`. A lamp and a contact
+use the words `ON` and `OFF` for the same two values: `ON` is `ASSERTED` and `OFF` is
+`UNASSERTED` (the type `OnOff` of [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff)). In an equation an
 asserted term reads `TRUE`. The equations are Structured Text (IEC 61131-3). The terms
 are named after the relays so that a tool can watch a field unit and draw its logic as
 the circuits draw it ([notes on the circuits](AREMA/aar-relay-logic.md)). A layout
@@ -482,10 +484,10 @@ devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Rotary SPDT, behind the lever | `lever.normal` | Input | The throw that is closed while the lever stands at normal. |
-| | `lever.reverse` | Input | The throw that is closed while the lever stands at reverse. |
-| Lamp | `lamp.normal` | Output | The normal lamp. |
-| Lamp | `lamp.reverse` | Output | The reverse lamp. |
+| Rotary SPDT, behind the lever | `normal_lever` | Input | The throw that is closed while the lever stands at normal. |
+| | `reverse_lever` | Input | The throw that is closed while the lever stands at reverse. |
+| Lamp | `normal_lamp` | Output | The normal lamp. |
+| Lamp | `reverse_lamp` | Output | The reverse lamp. |
 
 A switch control stands on an office's panel or on a fascia. That is not a kind of
 switch control. It is where the control stands, and it decides which logic reads it:
@@ -493,7 +495,7 @@ the office's, or the field unit's. A crew can have a switch plate on the fascia 
 the same as the office's.
 
 A switch control does not know the switch. It decides nothing, and its lamps do not
-follow its lever. A logic reads the inputs and sets the lamps. A lamp is on or off, and
+follow its lever. A logic reads the inputs and sets the lamps. A lamp is `ON` or `OFF`, and
 a lamp that blinks is switched on and off by that logic.
 
 ### COMPOSED CLUSTERS
@@ -511,16 +513,16 @@ Feature: A switch control
       | attribute | value |
 
   Scenario: Nothing is lit before a logic says so
-    Then lamp.normal.onoff.on is false
-    And lamp.reverse.onoff.on is false
+    Then switch_control.normal_lamp is OFF
+    And switch_control.reverse_lamp is OFF
 
   Scenario: The inputs state where the lever stands
     When the lever is moved to normal
-    Then lever.normal.onoff.on is true
-    And lever.reverse.onoff.on is false
+    Then switch_control.normal_lever is ON
+    And switch_control.reverse_lever is OFF
     When the lever is moved to reverse
-    Then lever.normal.onoff.on is false
-    And lever.reverse.onoff.on is true
+    Then switch_control.normal_lever is OFF
+    And switch_control.reverse_lever is ON
 
   Scenario: A lever that passes between its positions raises nothing
     When the lever is moved to reverse
@@ -529,16 +531,16 @@ Feature: A switch control
   Scenario: A lever that states no position is a fault for the maintainer
     When the lever is held between normal and reverse
     And the time of a snap-over has passed
-    Then lever.normal.onoff.on is false
-    And lever.reverse.onoff.on is false
+    Then switch_control.normal_lever is OFF
+    And switch_control.reverse_lever is OFF
     And a fault is raised
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to reverse
-    Then lamp.reverse.onoff.on is false
-    When lamp.reverse.setOn(true)
-    Then lamp.reverse.onoff.on is true
-    And lamp.normal.onoff.on is false
+    Then switch_control.reverse_lamp is OFF
+    When switch_control.reverse_lamp.on()
+    Then switch_control.reverse_lamp is ON
+    And switch_control.normal_lamp is OFF
 ```
 
 The features enter the gate when the object is built.
@@ -550,19 +552,19 @@ term of the station on the code line:
 
 | Instance | Term | Spelled |
 | :--- | :--- | :--- |
-| `lever.normal` | Control: switch `829`, `NORMAL` | `829NWS` |
-| `lever.reverse` | Control: switch `829`, `REVERSE` | `829RWS` |
-| `lamp.normal` | Indication: switch `829`, `NORMAL` | `829NWK` |
-| `lamp.reverse` | Indication: switch `829`, `REVERSE` | `829RWK` |
+| `normal_lever` | Control: switch `829`, `NORMAL` | `829NWS` |
+| `reverse_lever` | Control: switch `829`, `REVERSE` | `829RWS` |
+| `normal_lamp` | Indication: switch `829`, `NORMAL` | `829NWK` |
+| `reverse_lamp` | Indication: switch `829`, `REVERSE` | `829RWK` |
 
-**When CODE is pressed**, the office's logic reads `lever.normal` and `lever.reverse` and
+**When CODE is pressed**, the office's logic reads `normal_lever` and `reverse_lever` and
 states the two controls. A lever at reverse gives `(829NWS) 829RWS`.
 
 **When an indication packet is received**, the office's logic sets the two lamps from
 the indication and from where the lever stands. `N` is an input that is on, or a lit
 lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 
-| Indication | Lever: `lever.normal`, `lever.reverse` | Lamps: `lamp.normal`, `lamp.reverse` |
+| Indication | Lever: `normal_lever`, `reverse_lever` | Lamps: `normal_lamp`, `reverse_lamp` |
 | :--- | :--- | :--- |
 | `829NWK (829RWK)` | `N (R)` | `N (R)` |
 | `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
@@ -602,12 +604,12 @@ for stop, and its lamps. It is an appliance, backed by four devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| Rotary SP3T, behind the lever | `lever.left` | Input | The throw that is closed while the lever stands at left. |
-| | `lever.stop` | Input | The throw that is closed while the lever stands at stop. |
-| | `lever.right` | Input | The throw that is closed while the lever stands at right. |
-| Lamp | `lamp.left` | Output | The left lamp. |
-| Lamp | `lamp.stop` | Output | The stop lamp. |
-| Lamp | `lamp.right` | Output | The right lamp. |
+| Rotary SP3T, behind the lever | `left_lever` | Input | The throw that is closed while the lever stands at left. |
+| | `stop_lever` | Input | The throw that is closed while the lever stands at stop. |
+| | `right_lever` | Input | The throw that is closed while the lever stands at right. |
+| Lamp | `left_lamp` | Output | The left lamp. |
+| Lamp | `stop_lamp` | Output | The stop lamp. |
+| Lamp | `right_lamp` | Output | The right lamp. |
 
 It is the same as a switch control, with an SP3T and one more lamp.
 
@@ -627,12 +629,12 @@ At Corporal a westward train moves to the left.
 
 | Instance | Term | Spelled |
 | :--- | :--- | :--- |
-| `lever.left` | Control: signal `830`, for a westward train. | `830WGS` |
-| `lever.right` | Control: signal `830`, for an eastward train. | `830EGS` |
-| `lever.stop` | Control: signal `830`, stop. | `830HS` |
-| `lamp.left` | Indication: signal `830`, westward. | `830WGK` |
-| `lamp.right` | Indication: signal `830`, eastward. | `830EGK` |
-| `lamp.stop` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
+| `left_lever` | Control: signal `830`, for a westward train. | `830WGS` |
+| `right_lever` | Control: signal `830`, for an eastward train. | `830EGS` |
+| `stop_lever` | Control: signal `830`, stop. | `830HS` |
+| `left_lamp` | Indication: signal `830`, westward. | `830WGK` |
+| `right_lamp` | Indication: signal `830`, eastward. | `830EGK` |
+| `stop_lamp` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
 
 While time is running (`830TEK`), the office's logic blinks a lamp of the lever.
 
@@ -651,9 +653,9 @@ its lamps. It is an appliance, backed by three devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| SPST, behind the lever | `lever.release` | Input | Closed while the lever stands at release. |
-| Lamp | `lamp.released` | Output | The released lamp. |
-| Lamp | `lamp.request` | Output | The request lamp. |
+| SPST, behind the lever | `release_lever` | Input | Closed while the lever stands at release. |
+| Lamp | `released_lamp` | Output | The released lamp. |
+| Lamp | `request_lamp` | Output | The request lamp. |
 
 It stands on an office's panel or, as a lock plate, on a fascia.
 
@@ -673,16 +675,16 @@ Feature: A lock control
 
   Scenario: The input states whether the lever stands at release
     When the lever is moved to release
-    Then lever.release.onoff.on is true
+    Then lock_control.release_lever is ON
     When the lever is moved back
-    Then lever.release.onoff.on is false
+    Then lock_control.release_lever is OFF
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to release
-    Then lamp.released.onoff.on is false
-    When lamp.released.setOn(true)
-    Then lamp.released.onoff.on is true
-    And lamp.request.onoff.on is false
+    Then lock_control.released_lamp is OFF
+    When lock_control.released_lamp.on()
+    Then lock_control.released_lamp is ON
+    And lock_control.request_lamp is OFF
 ```
 
 The features enter the gate when the object is built.
@@ -693,11 +695,11 @@ Lever 827 releases the lock of switch 827 and its derail.
 
 | Instance | Term | Spelled |
 | :--- | :--- | :--- |
-| `lever.release` | Control: lock `827`, `RELEASE` | `827WLS` |
-| `lamp.released` | Indication: lock `827`, `RELEASED` | `827WLK` |
-| `lamp.request` | Indication: lock `827`, `REQUEST`. A crew asks for the release. | `827WLQK` |
+| `release_lever` | Control: lock `827`, `RELEASE` | `827WLS` |
+| `released_lamp` | Indication: lock `827`, `RELEASED` | `827WLK` |
+| `request_lamp` | Indication: lock `827`, `REQUEST`. A crew asks for the release. | `827WLQK` |
 
-When CODE is pressed, the office's logic reads `lever.release` and states the control.
+When CODE is pressed, the office's logic reads `release_lever` and states the control.
 When an indication packet is received, it sets the two lamps from `827WLK` and `827WLQK`.
 What the lamps show while the lever and `827WLK` disagree is not stated.
 
@@ -725,8 +727,8 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| SPST, behind the lever | `lever.call` | Input | Closed while the call is asked for. |
-| Lamp | `lamp.call` | Output | The call lamp. |
+| SPST, behind the lever | `call_lever` | Input | Closed while the call is asked for. |
+| Lamp | `call_lamp` | Output | The call lamp. |
 
 ### COMPOSED CLUSTERS
 
@@ -736,16 +738,16 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 ### BEHAVIOR
 
 The features of [`Object:LOCK_CONTROL`](#6-objectlock_control) hold, with the one input
-`lever.call` and the one lamp `lamp.call`.
+`call_lever` and the one lamp `call_lamp`.
 
 ### EXAMPLE: The maintainer call for CP Corporal
 
 | Instance | Term | Spelled |
 | :--- | :--- | :--- |
-| `lever.call` | Control: maintainer call, `CALL` | `1MCS` |
-| `lamp.call` | Indication: maintainer call, `CALL` | `1MCK` |
+| `call_lever` | Control: maintainer call, `CALL` | `1MCS` |
+| `call_lamp` | Indication: maintainer call, `CALL` | `1MCK` |
 
-The office's logic lights `lamp.call` while `1MCK` is asserted: the call is lit at the
+The office's logic lights `call_lamp` while `1MCK` is asserted: the call is lit at the
 field unit.
 
 ## 8. `Object:CODE`
@@ -758,7 +760,7 @@ It is an appliance, backed by one device:
 
 | Device | Instance | Direction | What it is |
 | :--- | :--- | :--- | :--- |
-| SPST momentary pushbutton | `button.code` | Input | Closed while the button is pressed. |
+| SPST momentary pushbutton | `button` | Input | Closed while the button is pressed. |
 
 It has no lamp.
 
@@ -778,9 +780,9 @@ Feature: A CODE button
 
   Scenario: It is on while it is pressed
     When the button is pressed
-    Then button.code.onoff.on is true
+    Then code.button is ON
     When the button is let go
-    Then button.code.onoff.on is false
+    Then code.button is OFF
 ```
 
 The features enter the gate when the object is built.
@@ -2192,10 +2194,12 @@ None.
 
 ### COMMANDS
 
-| Command Signature | Gate | Behavior |
-| :--- | :--- | :--- |
-| `lamp.normal.setOn(on: bool)` | Operational | Lights the normal lamp or puts it out. |
-| `lamp.reverse.setOn(on: bool)` | Operational | Lights the reverse lamp or puts it out. |
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `normal_lamp.on()` | Operational | `switch_control.normal_lamp` | Lights the normal lamp. |
+| `normal_lamp.off()` | Operational | `switch_control.normal_lamp` | Puts the normal lamp out. |
+| `reverse_lamp.on()` | Operational | `switch_control.reverse_lamp` | Lights the reverse lamp. |
+| `reverse_lamp.off()` | Operational | `switch_control.reverse_lamp` | Puts the reverse lamp out. |
 
 ### EVENTS
 
@@ -2205,28 +2209,29 @@ None.
 
 ### ATTRIBUTES
 
-Each input and each lamp is an instance of
-[`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), and its attribute has
-the name of the instance before it.
+Each position of the lever and each lamp is an instance of
+[`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), named for what it is. Its
+value is `ON` or `OFF`. A lamp takes that cluster's commands, `on()` and `off()`. A
+position of the lever takes none: it follows the device.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `lever.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at normal. It follows the device. |
-| `lever.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at reverse. It follows the device. |
-| `lamp.normal.onoff.on` | `bool`, volatile, `RO` | `false` | The normal lamp is lit. Written by `lamp.normal.setOn()`. |
-| `lamp.reverse.onoff.on` | `bool`, volatile, `RO` | `false` | The reverse lamp is lit. Written by `lamp.reverse.setOn()`. |
+| `switch_control.normal_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at normal. It follows the device. |
+| `switch_control.reverse_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at reverse. It follows the device. |
+| `switch_control.normal_lamp` | `OnOff`, volatile, `RO` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`. |
+| `switch_control.reverse_lamp` | `OnOff`, volatile, `RO` | `OFF` | The reverse lamp is lit. Written by `reverse_lamp.on()` and `reverse_lamp.off()`. |
 
 **Exactly one input is on.** The device has one pole, and the lever stands at one
 position. That is a constraint of this cluster: two independent toggle switches could
 not implement it.
 
-| Lever | `lever.normal` | `lever.reverse` |
+| Lever | `normal_lever` | `reverse_lever` |
 | :--- | :--- | :--- |
-| At normal | on | off |
-| At reverse | off | on |
-| No position, a fault: the lever has stopped between the two | off | off |
-| No position, a fault: the device or a wire | on | on |
+| At normal | `ON` | `OFF` |
+| At reverse | `OFF` | `ON` |
+| No position, a fault: the lever has stopped between the two | `OFF` | `OFF` |
+| No position, a fault: the device or a wire | `ON` | `ON` |
 
 The lever of a CTC machine snaps over and is held by a detent, so that it does not
 stop between its positions. A lever that passes between them raises nothing. No intent
@@ -2246,11 +2251,14 @@ None.
 
 ### COMMANDS
 
-| Command Signature | Gate | Behavior |
-| :--- | :--- | :--- |
-| `lamp.left.setOn(on: bool)` | Operational | Lights the left lamp or puts it out. |
-| `lamp.stop.setOn(on: bool)` | Operational | Lights the stop lamp or puts it out. |
-| `lamp.right.setOn(on: bool)` | Operational | Lights the right lamp or puts it out. |
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `left_lamp.on()` | Operational | `signal_control.left_lamp` | Lights the left lamp. |
+| `left_lamp.off()` | Operational | `signal_control.left_lamp` | Puts the left lamp out. |
+| `stop_lamp.on()` | Operational | `signal_control.stop_lamp` | Lights the stop lamp. |
+| `stop_lamp.off()` | Operational | `signal_control.stop_lamp` | Puts the stop lamp out. |
+| `right_lamp.on()` | Operational | `signal_control.right_lamp` | Lights the right lamp. |
+| `right_lamp.off()` | Operational | `signal_control.right_lamp` | Puts the right lamp out. |
 
 ### EVENTS
 
@@ -2263,12 +2271,12 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `lever.left.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at left. It follows the device. |
-| `lever.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at stop. It follows the device. |
-| `lever.right.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at right. It follows the device. |
-| `lamp.left.onoff.on` | `bool`, volatile, `RO` | `false` | The left lamp is lit. Written by `lamp.left.setOn()`. |
-| `lamp.stop.onoff.on` | `bool`, volatile, `RO` | `false` | The stop lamp is lit. Written by `lamp.stop.setOn()`. |
-| `lamp.right.onoff.on` | `bool`, volatile, `RO` | `false` | The right lamp is lit. Written by `lamp.right.setOn()`. |
+| `signal_control.left_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at left. It follows the device. |
+| `signal_control.stop_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at stop. It follows the device. |
+| `signal_control.right_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at right. It follows the device. |
+| `signal_control.left_lamp` | `OnOff`, volatile, `RO` | `OFF` | The left lamp is lit. Written by `left_lamp.on()` and `left_lamp.off()`. |
+| `signal_control.stop_lamp` | `OnOff`, volatile, `RO` | `OFF` | The stop lamp is lit. Written by `stop_lamp.on()` and `stop_lamp.off()`. |
+| `signal_control.right_lamp` | `OnOff`, volatile, `RO` | `OFF` | The right lamp is lit. Written by `right_lamp.on()` and `right_lamp.off()`. |
 
 **Exactly one input is on**, as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control).
 With none on, or with more than one, the lever states no position, and that is a fault.
@@ -2284,10 +2292,12 @@ None.
 
 ### COMMANDS
 
-| Command Signature | Gate | Behavior |
-| :--- | :--- | :--- |
-| `lamp.released.setOn(on: bool)` | Operational | Lights the released lamp or puts it out. |
-| `lamp.request.setOn(on: bool)` | Operational | Lights the request lamp or puts it out. |
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `released_lamp.on()` | Operational | `lock_control.released_lamp` | Lights the released lamp. |
+| `released_lamp.off()` | Operational | `lock_control.released_lamp` | Puts the released lamp out. |
+| `request_lamp.on()` | Operational | `lock_control.request_lamp` | Lights the request lamp. |
+| `request_lamp.off()` | Operational | `lock_control.request_lamp` | Puts the request lamp out. |
 
 ### EVENTS
 
@@ -2298,9 +2308,9 @@ None. One input is on or off, and neither is a fault.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `lever.release.onoff.on` | `bool`, volatile, `RO` | `false` | The lever stands at release. It follows the device. |
-| `lamp.released.onoff.on` | `bool`, volatile, `RO` | `false` | The released lamp is lit. Written by `lamp.released.setOn()`. |
-| `lamp.request.onoff.on` | `bool`, volatile, `RO` | `false` | The request lamp is lit. Written by `lamp.request.setOn()`. |
+| `lock_control.release_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at release. It follows the device. |
+| `lock_control.released_lamp` | `OnOff`, volatile, `RO` | `OFF` | The released lamp is lit. Written by `released_lamp.on()` and `released_lamp.off()`. |
+| `lock_control.request_lamp` | `OnOff`, volatile, `RO` | `OFF` | The request lamp is lit. Written by `request_lamp.on()` and `request_lamp.off()`. |
 
 ---
 
@@ -2313,9 +2323,10 @@ None.
 
 ### COMMANDS
 
-| Command Signature | Gate | Behavior |
-| :--- | :--- | :--- |
-| `lamp.call.setOn(on: bool)` | Operational | Lights the call lamp or puts it out. |
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `call_lamp.on()` | Operational | `maintainer_call.call_lamp` | Lights the call lamp. |
+| `call_lamp.off()` | Operational | `maintainer_call.call_lamp` | Puts the call lamp out. |
 
 ### EVENTS
 
@@ -2326,8 +2337,8 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `lever.call.onoff.on` | `bool`, volatile, `RO` | `false` | The call is asked for. It follows the device. |
-| `lamp.call.onoff.on` | `bool`, volatile, `RO` | `false` | The call lamp is lit. Written by `lamp.call.setOn()`. |
+| `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
+| `maintainer_call.call_lamp` | `OnOff`, volatile, `RO` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`. |
 
 ---
 
@@ -2351,7 +2362,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `button.code.onoff.on` | `bool`, volatile, `RO` | `false` | The button is pressed. It follows the device. |
+| `code.button` | `OnOff`, volatile, `RO` | `OFF` | The button is pressed. It follows the device. |
 
 ---
 
