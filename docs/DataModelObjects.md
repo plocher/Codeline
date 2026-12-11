@@ -86,6 +86,15 @@ A cluster has these parts:
 | EVENTS | Notices of something that happened once. |
 | ATTRIBUTES | The complete functional state of the object. |
 
+A structure is the third kind of thing in the catalog. It is a named type: data that is
+computed from objects and read by the logic, with no commands, no events and no state
+that anyone writes. A route is one. Its entry has the parts of an object, with
+STRUCTURE in the place of COMPOSED CLUSTERS:
+
+| Part | Contents |
+| :--- | :--- |
+| STRUCTURE | The named types and their fields. |
+
 Every part is present in every entry. A part with nothing in it says "None".
 
 **The attributes are the state.** The set of a cluster's attributes is, by definition,
@@ -928,6 +937,7 @@ Then the logic calls the commands:
 | When | The logic calls |
 | :--- | :--- |
 | A control for a direction is acted on | `left()` or `right()` of the signal. |
+| A demand does not check once the switches that were asked for with it have finished moving | `stop()` of the signal. An unfulfilled demand is not kept ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 1). |
 | A control for stop is acted on, or a mast that the signal cleared goes to stop for any reason | `stop()` of the signal. With `signal.fleeting`, not when the reason is the train that took the signal. |
 | The control for fleeting is acted on | `fleet()` of the signal. |
 | The demand that counts asks for an end, and `free(W)` | `normal()` or `reverse()` of the switch. |
@@ -1527,11 +1537,13 @@ section holds that mast at `STOP`, and the mast in rear allows `APPROACH` up to 
 With no mast there, the occupied track circuit is a term of the one route, and the
 mast in rear allows `STOP`.
 
-**A route is in one of four states**, and the state says which locks it holds:
+**A route is in one of five states**, and the state says which locks it holds. The
+state is not stored. It is what the safety logic's facts amount to:
 
 | State | In the equations | Locks held | It leaves the state when |
 | :--- | :--- | :--- | :--- |
-| Idle | Not checked. Its direction is released, and so is every section. | None. | Its signal is asked for its direction and its equation holds. |
+| Idle | Not checked, and not asked for. Its direction is released, and so is every section. | None. | Its signal is asked for its direction. |
+| Aligning | Asked for, and not checked yet: a switch that was asked for with it is still moving to the end the route needs. | None. The switches move under their own demands. | Every term holds, and it is cleared. Or the switches have finished and it still does not check: the demand is dropped, and it is idle. |
 | Cleared | Checked. Its direction is not released. | Route locking on each of its switches. | A train enters it, or its mast is put to `STOP`. |
 | Occupied | Not checked. Its direction is released, and a section is not. | The same. They release section by section behind the train. | The train is clear of the route. |
 | Releasing | Not checked. Its direction is not released. | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The locks release. |
@@ -1556,11 +1568,17 @@ section:
   and is indicated there (`830TEK`), whichever of its signals was put to stop. It is
   the approach of that mast that decides whether the time must run.
 
-### COMPOSED CLUSTERS
+### STRUCTURE
 
-None. A route has no commands, and nothing addresses it. Its parts are computed, and
-its terms are owned by the signal, the switches, the locks and the track circuits that
-it names.
+A route is a structure, not an object with clusters. It has no commands, and nothing
+addresses it. Its parts are computed, and its terms are owned by the signal, the
+switches, the locks and the track circuits that it names.
+
+| Type | Fields |
+| :--- | :--- |
+| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. |
+| `RouteSection` | `signal`, and the position the route needs of it. `switches`: each with the end the route needs. `locks`: the switch locks that must be in place. `track_circuits`. |
+| `RouteState` (`IDLE` \| `ALIGNING` \| `CLEARED` \| `OCCUPIED` \| `RELEASING`) | The state of a route, below. It is read off the safety logic's facts; nothing stores it. |
 
 ### BEHAVIOR
 
@@ -1619,6 +1637,14 @@ Feature: The equation of a route of two sections
     Given what is in front gives H D
     When signal 828 is at STOP
     Then the route allows STOP
+
+  Scenario: While a switch asked for with it is moving, the route is aligning
+    Given what is in front gives H D
+    And switch 829 was asked for NORMAL in the same frame and is reported IN_TRANSIT
+    Then the route is aligning
+    And the route allows STOP
+    When switch 829 is proven at NORMAL
+    Then the route is cleared
 
   Scenario: A switch that is not proven holds it at stop
     Given what is in front gives H D
