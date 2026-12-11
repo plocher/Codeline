@@ -1502,7 +1502,8 @@ each signal whose switches it runs over before it meets the next mast:
 | No signal mast stands there | Runs on. The terms of the next section are terms of this route as well. |
 
 **The sections are why a route releases behind a train piece by piece.** Each switch
-is a controlled point of its own, with its own signal and its own track circuit, so a
+is a controlled point of its own, with its own optional signal and optional track
+circuit, so a
 route over several switches is several sections. When the rear of a train clears the
 track circuit of one section, the switches of that section come free, while the
 sections in front of the train stay held. This sectional release is not a separate

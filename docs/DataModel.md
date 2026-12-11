@@ -122,11 +122,11 @@ kinds:
 | Kind | What it states | Examples |
 | :--- | :--- | :--- |
 | **Joins** | One end of a track object meets one end of another. The joints are the track graph (3.4). | A segment's end meets the `normal` end of a switch. |
-| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal, an insulated joint. |
+| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal mast, an insulated joint. |
 | **Covers** | An object takes in a connected part of the track graph, and so has a boundary. | A track section, a block, a method of operation, a territory. |
 | **Works** | An object acts on another, or reports it. | A lever, a control, a field unit, a switch, its turnout appliance. |
 
-Most of what the data model computes comes from relationships: which signals bound an
+Most of what the data model computes comes from relationships: which signal masts bound an
 interlocking, which method of operation a track is under. The data model holds each
 relationship once, and both ends see it.
 
@@ -139,7 +139,7 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
 | 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Lines, locations, distances, main tracks, methods of operation. |
-| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signals, insulated joints, track sections, blocks. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
 
@@ -274,7 +274,7 @@ each. The data model has three uses of a path:
 | :--- | :--- | :--- |
 | Track (MT, MT1, the siding) | The designer | Where the track begins and ends. |
 | Reachable route | Computed | A point, and the end of what can be reached from it. |
-| Signal-protected route | Computed | A governing signal, and the next. |
+| Signal-protected route | Computed | A governing signal mast, and the next. |
 
 **A track is a named path.** A segment states the track that it belongs to. The
 segments of one track, with the switches between them, form one run without a branch.
@@ -294,7 +294,7 @@ then faces that movement or trails it.
 
 #### A place
 
-A signal, an insulated joint and a block limit sign are placed on the track graph: each
+A signal mast, an insulated joint and a block limit sign are placed on the track graph: each
 **is at** a place. A place is one of two things:
 
 - A segment and an order along it, among the other things placed on that segment.
@@ -555,7 +555,7 @@ train order, or it has a CTC machine and a code line of its own. The same dispat
 can be responsible for both. A territory therefore belongs to an office, and a
 dispatcher can have more than one.
 
-Two territories meet at a boundary, which is at a location and is marked by a signal.
+Two territories meet at a boundary, which is at a location and is marked by a signal mast.
 The people on each side are different, and a train is handed from one to the other
 there. Neither works a switch or a signal of the other. They coordinate in two ways:
 
@@ -689,7 +689,7 @@ object.
 A change to one kind of object therefore stays inside that kind.
 
 A name is a label, and it is unique on the layout. Nothing is read out of a name.
-Railroads name things in different ways: one calls a signal 124EAB, and another calls
+Railroads name things in different ways: one calls a signal mast 124EAB, and another calls
 one M123.A. What such a name encodes (that the thing is a signal, its direction, its
 heads) is stated as attributes and relationships of the object. A name is required
 where people or other objects refer to the object. Elsewhere it is optional and serves
