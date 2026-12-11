@@ -86,14 +86,10 @@ A cluster has these parts:
 | EVENTS | Notices of something that happened once. |
 | ATTRIBUTES | The complete functional state of the object. |
 
-A structure is the third kind of thing in the catalog. It is a named type: data that is
-computed from objects and read by the logic, with no commands, no events and no state
-that anyone writes. A route is one. Its entry has the parts of an object, with
-STRUCTURE in the place of COMPOSED CLUSTERS:
-
-| Part | Contents |
-| :--- | :--- |
-| STRUCTURE | The named types and their fields. |
+Some entries are named types and not objects. A named type is a type as a boolean, an
+integer or a string is one: data, with no commands, no events and no state that anyone
+writes. A route is a named type, computed from objects and read by the logic. Such an
+entry has TYPES in the place of COMPOSED CLUSTERS.
 
 Every part is present in every entry. A part with nothing in it says "None".
 
@@ -1505,6 +1501,13 @@ each signal whose switches it runs over before it meets the next mast:
 | A signal mast stands there | Ends at that mast. The mast's state is the tail of the route. |
 | No signal mast stands there | Runs on. The terms of the next section are terms of this route as well. |
 
+**The sections are why a route releases behind a train piece by piece.** Each switch
+is a controlled point of its own, with its own signal and its own track circuit, so a
+route over several switches is several sections. When the rear of a train clears the
+track circuit of one section, the switches of that section come free, while the
+sections in front of the train stay held. This sectional release is not a separate
+rule. It follows from how the track is divided.
+
 A signal can lack a mast for one direction, where two switches are too close for one.
 Its function then passes to the mast in rear, and that is a route of two sections.
 
@@ -1568,9 +1571,9 @@ section:
   and is indicated there (`830TEK`), whichever of its signals was put to stop. It is
   the approach of that mast that decides whether the time must run.
 
-### STRUCTURE
+### TYPES
 
-A route is a structure, not an object with clusters. It has no commands, and nothing
+A route is a named type, not an object with clusters. It has no commands, and nothing
 addresses it. Its parts are computed, and its terms are owned by the signal, the
 switches, the locks and the track circuits that it names.
 
