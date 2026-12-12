@@ -1611,7 +1611,7 @@ for one direction has the terms of that direction only:
 | `LAS`, `RAS` | Computed | The approach stick: nothing of this direction is cleared, and what was cleared is released. |
 | `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
 | `TE` | Computed | The time has run. It is a timer. |
-| `LFS`, `RFS` | Computed | The traffic stick: traffic is set in this direction into the block in front. |
+| `LFS`, `RFS` | Computed | The traffic stick: this direction is in use into the block in front. It is not a memory of the last direction. |
 | `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
 
 A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
@@ -1720,7 +1720,11 @@ What the equations say:
   which is when a mast of the direction is cleared. It stays asserted while that
   signal is cleared or not yet released, then while the train is on the OS section,
   and then until the block in front is vacant again. A signal that is put back to
-  stop with no train loses it when the signal is released. Nothing new holds the
+  stop with no train loses it when the signal is released. **No direction is
+  remembered.** When the block is vacant and no signal is cleared into it, no
+  direction is in use, until the dispatcher codes a signal again. A fleeted signal
+  clears again behind each train, so its direction stays in use from train to train.
+  That is the whole of what a remembered direction would give. Nothing new holds the
   opposing direction: the opposing signals are already held at stop by the chain of H
   and D, and the two traffic sticks of one block cannot both be asserted. The
   indications are `LFK` and `RFK`, and `LBK` and `RBK` for the block
@@ -3353,7 +3357,7 @@ The logical attributes. Each is volatile, `RO`, and is read from the terms:
 | `signal.direction` | `SignalDemand` | `STOP` | `H` of the routes. The direction for which a mast may show better than stop. Indicated as `LGK`, `RGK`. |
 | `signal.timing` | `bool` | `false` | The timer `TE` is fed and has not run out. Indicated as `TEK`. |
 | `signal.fleeting` | `bool` | `false` | `FL`. |
-| `signal.traffic` | `SignalDemand` | `STOP` | `LFS`, `RFS`. The direction in which traffic is set into the block in front. Indicated as `LFK`, `RFK`. |
+| `signal.traffic` | `SignalDemand` | `STOP` | `LFS`, `RFS`. The direction that is in use into the block in front, and `STOP` when none is. Indicated as `LFK`, `RFK`. |
 
 **Stop is the restrictive state.** A signal about which nothing has been asked asks for
 stop.
