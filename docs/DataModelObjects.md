@@ -2498,21 +2498,28 @@ back in a second.
 **The office has one status, and each station has one.** Every station of an office
 reads the office's status. The office reads the status of each of its stations.
 
-**A status is announced, on one channel that every end of the code line hears.** An
-announcement is one status and the names it holds for: `ONLINE Corporal`,
-`OFFLINE Corporal`, `DOWN Corporal Sargent`. One field unit that holds several
-stations goes down with one announcement that names them all, and so no end needs a
-channel of its own. The office announces under its own name in the same way.
+**A status is announced, on one channel that every end of the code line hears.** The
+office announces under its own name, as a station does. There are four announcements:
+
+| Announcement | Meaning |
+| :--- | :--- |
+| `ONLINE` *name* *health* | The end is working. The health is optional: a few words on how well. |
+| `OFFLINE` *name* *reason* | The end is present and deliberately not working, and why. |
+| `DOWN` *name* *name* ... | The ends are not heard from. One field unit that holds several stations goes down with one announcement that names them all, so no end needs a channel of its own. |
+| `CENSUS` | A question to everyone: who is there? |
 
 **An announcement is not kept by the line.** An end that starts knows nobody: every
 other end is `DOWN` to it until it hears otherwise. So each end follows two rules:
 
 - It announces its own status when it starts and whenever that status changes.
-- It announces its own status again when it hears `ONLINE` or `OFFLINE` from an end
-  that it had as `DOWN`.
+- It answers a `CENSUS` with its own status: `ONLINE` with its health, or `OFFLINE`
+  with its reason.
 
-A newcomer's first announcement therefore brings an answer from everyone who is up,
-and an end that does not answer stays `DOWN`.
+An end that starts asks for a census. Everyone who is up answers, and an end that does
+not answer stays `DOWN`. A tool that watches the code line asks in the same way.
+
+**The health and the reason are for a person.** No logic reads them. They are kept
+with the status, to be looked at.
 
 **A status is an input and nothing more.** Each end reads the other's status as it
 reads an indication or a control, and its own logic says what follows:
@@ -2558,9 +2565,20 @@ Feature: A code line
 
   Scenario: An end that starts hears from everyone who is up
     Given the station is ONLINE
-    When the office starts and announces ONLINE
-    Then the station announces ONLINE again
+    When the office starts and announces CENSUS
+    Then the station announces "ONLINE Corporal"
     And station.status of Corporal is ONLINE at the office
+
+  Scenario: An end that is offline answers a census with its reason
+    Given interlocking.outOfService()
+    When CENSUS is announced
+    Then the station announces "OFFLINE Corporal" and its reason
+
+  Scenario: An end that does not answer a census stays down
+    Given the station is cut off
+    When the office starts and announces CENSUS
+    Then station.status of Corporal is DOWN at the office
+    And station.current of Corporal is UNASSERTED
 
   Scenario: One announcement takes down every station of a field unit
     Given a field unit that holds the stations Corporal and Sargent
@@ -2887,6 +2905,7 @@ None.
 | `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `code_line.encoding` | `string`, NV config, `VITAL` | `"AAR"` | How terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
 | `code_line.office_status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the office, as last announced. |
+| `code_line.office_note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
 
 Of each station on the code line:
 
@@ -2894,6 +2913,7 @@ Of each station on the code line:
 | :--- | :--- | :--- | :--- |
 | `station.name` | `string`, NV config, `RW` | `""` | The station's name (`Corporal`). |
 | `station.status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the station, as last announced. `OFFLINE` while its interlocking is out of service. |
+| `station.note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
 
 A code line holds no packet. The indications as last received are the office's
 ([`Cluster:OFFICE`](#clusteroffice)), and a control is acted on or not when it arrives.

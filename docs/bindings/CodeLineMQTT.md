@@ -106,7 +106,7 @@ As derived from the project file (`python3 tools/codeline_chart.py --station Cor
 
 ## 5. MQTT Transport Guarantees
 
-*Not built yet: one topic `{channel}/announcements`, not retained, on which every end announces its status as one line, `ONLINE`, `OFFLINE` or `DOWN` followed by the names it holds for (`DOWN Corporal Sargent`). A processor's last will is its `DOWN` line. It takes the place of `UNAVAILABLE` standing in for an indication packet ([`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line), [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
+*Not built yet: one topic `{channel}/announcements`, not retained, on which every end announces its status as one line: `ONLINE` *name* *health*, `OFFLINE` *name* *reason*, or `DOWN` followed by the names it holds for (`DOWN Corporal Sargent`). `CENSUS` asks every end to announce itself. A processor's last will is its `DOWN` line. It takes the place of `UNAVAILABLE` standing in for an indication packet ([`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line), [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
 
 1. **Replay protection for controls.** The contract says a field never acts on a control sent before its own start, and an old CODE press must never arrive after a newer one. On MQTT this holds by four rules together:
    - **Never retained.** Offices publish `{station}/controls` with the retain flag clear.
