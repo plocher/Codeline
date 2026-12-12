@@ -31,6 +31,7 @@
 - [13. `Object:OFFICE`](#13-objectoffice)
 - [14. `Object:CODE_LINE`](#14-objectcode_line)
 - [15. `Object:DETECTION_BLOCK`](#15-objectdetection_block)
+- [16. `Object:FIELD_UNIT`](#16-objectfield_unit)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -53,10 +54,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Fourteen objects are written: the switch, the derail, five controls of a panel or a
+Fifteen objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the detection block fourteen. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -925,7 +926,7 @@ stand as written. An appliance supplies what its hardware cannot sense
   ([Data Model](DataModel.md) 3.6).
 
 A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
-None is defined.
+One is defined: an interlocking released to the crews, below.
 
 **A control from the dispatcher is a request.** The safety logic decides whether it is
 acted on, in three steps. A control that fails a step is not acted on, and the other
@@ -1201,9 +1202,60 @@ With `inService()` the equations above take over again at the next tick, and the
 write every input from what the objects then report. The maintenance of one appliance
 stays as it is, for work on one thing.
 
-Not defined: how the office is told that an interlocking is out of service, and
-whether the state outlasts a restart of the field unit. A layout that runs with no
-dispatcher may use the same pattern; nothing is defined for it.
+Not defined: whether the state outlasts a restart of the field unit.
+
+**An interlocking can be released to the crews while no office works it.** This is
+the stated departure from the relay logic ([Data Model](DataModel.md) 3.5), and a
+first pass. A layout chooses it once, and each interlocking has the choice as
+`interlocking.without_office`:
+
+| `without_office` | While the office is not `ONLINE` |
+| :--- | :--- |
+| `HOLD` | Nothing changes. The demands stay as last accepted, and nobody can ask for a signal. |
+| `CREWS` | The interlocking is released to the crews. |
+
+```
+interlocking.released_to_crews :=
+        interlocking.without_office = CREWS
+    AND NOT interlocking.out_of_service
+    AND (   code_line.office_status = OFFLINE
+         OR code_line.office_status = DOWN for longer than interlocking.office_hold_ms);
+```
+
+An office that is `OFFLINE` has decided, so the release is at once. One that is `DOWN`
+may be back in a moment, so the release waits for the hold. A layout with no office
+is nothing special: its office is `DOWN` from the start.
+
+In relay terms it is the local-control relay of a field location: one relay that
+changes who is listened to. While `released_to_crews` is asserted:
+
+| | With a dispatcher | Released to the crews |
+| :--- | :--- | :--- |
+| Who asks for a switch | The arbiter decides, above. | The crew's lever, for every switch that has one. A `DUAL` or `LOCKED` switch is handed over as always: with the switch at normal. |
+| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, H and D from what is in front. No lever is read, and no opposing mast is checked. |
+| What a signal means | Authority to occupy the track. | What is known of the track ahead, as an automatic block signal gives it. It gives no authority. |
+| What holds the points | Detector, route, approach and time locking. | Detector locking alone. |
+
+**The signals follow the switches and do not lock them.** A signal that cleared by
+itself over a lined route has no lever to put it to stop. So a demand for the points
+drops the signal over them, as a hand-throw switch does in automatic block territory,
+and the signal does not hold the switch.
+
+**Detection and proving are untouched.** The points do not move under a train. A mast
+shows stop while a switch of its route is not proven or a track circuit is occupied.
+What is set aside are the lockings that protect a dispatcher's cleared route, because
+there is none.
+
+**Authority is among the crews.** Both directions onto one track can show proceed at
+once. The crews arrange their moves by voice, and that is not in the data model.
+
+**The return.** When the office is `ONLINE` again the term drops. Every signal goes
+to stop, each `DUAL` and `LOCKED` switch is taken back at normal, and the dispatcher
+presses CODE: nothing that the crews set is kept as a control.
+
+Not worked out: what the masts display, since their plates say absolute; whether a
+time runs at the return; and a signal at the boundary to an interlocking that an
+office still works. *Not built yet:* [plocher/Codeline#42](https://github.com/plocher/Codeline/issues/42).
 
 What a layout leaves out of the prototype:
 
@@ -2528,7 +2580,7 @@ reads an indication or a control, and its own logic says what follows:
 | End | Reads | What follows |
 | :--- | :--- | :--- |
 | Office | `station.status` | The station is current only while it is not `DOWN`: a station that has not announced itself is not current, whatever packet of it is at hand ([`Object:OFFICE`](#13-objectoffice)). An `OFFLINE` station is shown as out of service; its indications are still true. |
-| Interlocking | `code_line.office_status` | Not designed. A mode that gives the railroad to the crews while no office works the station would read it ([Data Model](DataModel.md) 3.5). Until then a station does as it does today: its demands stay as last accepted. |
+| Interlocking | `code_line.office_status` | Where the layout chooses it, the interlocking is released to the crews while the office is `OFFLINE`, or `DOWN` for longer than a hold ([`Object:INTERLOCKING`](#9-objectinterlocking)). Otherwise its demands stay as last accepted. |
 
 **No control is ever replayed.** A status that returns to `ONLINE` brings nothing with
 it: the station sends its indication packet, and the dispatcher presses CODE.
@@ -2689,6 +2741,70 @@ asserted again.
 
 No detection block of CP Corporal is written here: its two track circuits, `829T1`
 and `827T1`, are each read by themselves.
+
+## 16. `Object:FIELD_UNIT`
+*The holder of the safety logic and the local logic for one or more interlockings.*
+
+### ROLE
+
+`field_unit`: one processor beside the track, the bungalow of the prototype
+([Data Model](DataModel.md) 3.5). It holds one or more interlockings, each whole, and
+the local logic of the place.
+
+A field unit is a named type and not an object: it has no commands, no events and no
+state of its own. Everything that a tool watches is in its interlockings and in their
+objects. It does four things for what it holds:
+
+| What | How |
+| :--- | :--- |
+| The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
+| The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6). |
+| The code line | It is one end of the code line for each of its stations. It has one connection, so when it goes down, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
+| The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office`. |
+
+**A field unit and an interlocking are different things.** An interlocking is never
+split between field units. Where one field unit holds several, each is provisioned,
+taken out of service and released to the crews by itself.
+
+**Not defined:** the local logic beyond that of a Smart Appliance
+([Data Model](DataModel.md) 3.5).
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `field_unit.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| Its interlockings | A relationship | One or more, each whole. |
+| Its controls | A relationship | The levers and lamps of a fascia or a local panel, read by its logic. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A field unit
+
+  Background:
+    Given a field unit that holds the interlockings Corporal and Sargent
+
+  Scenario: Every object it holds gets the same tick
+    When a tick is given
+    Then every object of Corporal and of Sargent has the same now_ms
+
+  Scenario: One announcement takes down all its stations
+    When the field unit is cut off
+    Then the announcement is "DOWN Corporal Sargent"
+
+  Scenario: Each interlocking is taken out of service by itself
+    When Corporal is taken out of service
+    Then Sargent is in service
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The field unit of CP Corporal
+
+One field unit holds the interlocking Corporal: switches 829 and 827 with derail
+`827D`, signals 830 and 828, track circuits `829T1` and `827T1`, and the crew's
+controls on the fascia. On the code line it is the station `Corporal`.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
@@ -3012,6 +3128,7 @@ neither is needed. [plocher/Codeline#41](https://github.com/plocher/Codeline/iss
 
 | Logical Type | Semantics |
 | :--- | :--- |
+| `WithoutOffice` (`HOLD` \| `CREWS`) | What the interlocking does while its office is not `ONLINE`. `HOLD`: its demands stay as last accepted. `CREWS`: it is released to the crews. |
 | `DirectionChange` (`refuse` \| `stop_first`) | What is done with a control that asks a cleared signal for the other direction. `refuse`: the control is not acted on, and the signal stays as it was. `stop_first`: the control is kept, the signal is put to stop, and when the masts are proven at stop and the time has run where it must, the direction is asked as a new demand. |
 
 ### COMMANDS
@@ -3034,6 +3151,9 @@ None.
 | `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `interlocking.direction_change` | `DirectionChange`, NV config, `VITAL` | `refuse` | What is done with a control that asks a cleared signal for the other direction ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself, and its only one. |
+| `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
+| `interlocking.office_hold_ms` | `duration_ms`, NV config, `RW` | `30000` | How long the office may be `DOWN` before the interlocking is released to the crews. |
+| `interlocking.released_to_crews` | `bool`, volatile, `RO` | `false` | Computed. No office works the interlocking, and the crews have it ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
 **`refuse` is the default** because it adds nothing: the control is simply not acted
 on, as any other control that is not safe.
