@@ -47,6 +47,8 @@ The project file's `layout.codelines."AAR Tokens".given.Topic` now carries `/lay
 
 ## 2. Packet Grammar
 
+*To be changed (owner, 2026-12-11): a packet is its terms alone, with no `CHART` and no identity; section 3 goes with it ([plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
+
 ```text
 control-packet    = "CHART" SP chart-id 1*(SP term)
 indication-packet = "CHART" SP chart-id 1*(SP term)  /  "UNAVAILABLE"
@@ -104,7 +106,7 @@ As derived from the project file (`python3 tools/codeline_chart.py --station Cor
 
 ## 5. MQTT Transport Guarantees
 
-*Not built yet: a retained status topic with a last will for the office and for each station, in place of `UNAVAILABLE` standing in for an indication packet ([`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line), [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
+*Not built yet: one topic `{channel}/announcements`, not retained, on which every end announces its status as one line, `ONLINE`, `OFFLINE` or `DOWN` followed by the names it holds for (`DOWN Corporal Sargent`). A processor's last will is its `DOWN` line. It takes the place of `UNAVAILABLE` standing in for an indication packet ([`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line), [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
 
 1. **Replay protection for controls.** The contract says a field never acts on a control sent before its own start, and an old CODE press must never arrive after a newer one. On MQTT this holds by four rules together:
    - **Never retained.** Offices publish `{station}/controls` with the retain flag clear.

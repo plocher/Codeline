@@ -254,7 +254,7 @@ The office never infers what is indicated from a lever, and never "corrects" a l
 
 ## 6. Link Loss
 
-*The model now has a status for each end of a code line (`ONLINE`, `OFFLINE`, `UNAVAILABLE`), carried beside the packets: [`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line). What follows is the as-built form, in which only the field has a presence and only for failure ([plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
+*The model now has a status for each end of a code line (`ONLINE`, `OFFLINE`, `DOWN`), announced on one channel beside the packets: [`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line). What follows is the as-built form, in which only the field has a presence and only for failure ([plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
 
 - **Field loses the office**: in physical field deployments, both field and office must recover when the link returns; while disconnected, stored demands stay as last accepted and the field keeps processing local inputs under its vital logic. No control is ever replayed. *(Optional modeler fallback on prolonged or initial office loss: drop back to standalone permissive automatic block operation so crews can throw switches and run on signal indication without a dispatcher; see [**Codeline: Engineering Principles**](../Codeline.md#engineering-principles). A purely simulated host process with no physical field hardware may exit on broker loss.)*
 - **Office loses the field**: the binding reports the station unavailable; the office shows it as not current until the field recovers and sends a valid indication packet.
@@ -311,6 +311,8 @@ For each station the deriver emits its name, interlocking, house, code line, enc
 ---
 
 ## 8. Packet Identity
+
+*To be removed (owner, 2026-12-11). Each end is built to know what a complete and correct packet of its station looks like, and rejects any other as malformed, so a packet needs no identity and no leading word ([`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line)). What follows, and every mention of "out of sync" in this document, is the as-built form until [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).*
 
 The **identity** of a station's packets is a digest of their content, not a hand-kept version number. It is the first **8 lowercase hexadecimal digits** of **SHA-256** over these bytes:
 

@@ -2315,11 +2315,11 @@ dark, and CODE sends nothing.
 
 ```
 station.current := office.online
-                   AND station.status <> UNAVAILABLE
+                   AND station.status <> DOWN
                    AND (the last indication packet of the station was valid);
 ```
 
-A packet that is out of sync or malformed is discarded as a whole and drops
+A packet that is malformed is discarded as a whole and drops
 `station.current` until a valid one arrives
 ([Code Line Interface](codeline/README.CodeLine.md) 5.4). `station.why` says which of
 the reasons holds.
@@ -2452,7 +2452,7 @@ The example of each control shows the lamps step by step
 [`Object:LOCK_CONTROL`](#6-objectlock_control)).
 
 ## 14. `Object:CODE_LINE`
-*What passes between an office and its stations: two packets for each station, and the status of each end.*
+*What passes between an office and its stations: two packets for each station, and the announcements of the ends.*
 
 ### ROLE
 
@@ -2470,10 +2470,17 @@ A code line carries three things for each station:
 | :--- | :--- | :--- |
 | The control packet: every control of the station. | Office to station | When CODE is pressed. |
 | The indication packet: every indication of the station. | Station to office | After every control packet, when an indication changes, and at start. |
-| The status of each end. | Both | Whenever it changes. It does not wait for CODE and is in no packet. |
+| An announcement: the status of an end. | Both, to everyone on the code line | Whenever it changes. It does not wait for CODE and is in no packet. |
 
 The terms of the two packets follow by rule from what the field unit works
 ([Code Line Interface](codeline/README.CodeLine.md) 7). Nobody states them.
+
+**A packet is its terms and nothing else.** Each end is built to know what a complete
+and correct packet of its station looks like: every term, in order, under its
+spelling. A packet with a missing, extra, unknown or misplaced term is malformed and
+is discarded as a whole. Nothing in the packet helps with that: no identity, no
+version and no header. A station's controls go only to that station, and its
+indications come only from it.
 
 **Each end states its own status.** A status is a fact about an end. It is not a
 control and not an indication.
@@ -2482,21 +2489,37 @@ control and not an indication.
 | :--- | :--- | :--- |
 | `ONLINE` | The end is working. | The end itself. |
 | `OFFLINE` | The end is present, and deliberately not working. | The end itself: an office by `offline()`, a station while its interlocking is out of service. |
-| `UNAVAILABLE` | The end is not heard from. | Nobody. The binding reports it: on MQTT, the last will of the end. |
+| `DOWN` | The end is not heard from. | The end itself when it shuts down in order. Otherwise the binding: on MQTT, the last will of the processor. |
 
-`OFFLINE` and `UNAVAILABLE` are kept apart because the other end may act differently
+`OFFLINE` and `DOWN` are kept apart because the other end may act differently
 on them. A dispatcher who goes home has decided something. A link that drops may be
 back in a second.
 
 **The office has one status, and each station has one.** Every station of an office
 reads the office's status. The office reads the status of each of its stations.
 
+**A status is announced, on one channel that every end of the code line hears.** An
+announcement is one status and the names it holds for: `ONLINE Corporal`,
+`OFFLINE Corporal`, `DOWN Corporal Sargent`. One field unit that holds several
+stations goes down with one announcement that names them all, and so no end needs a
+channel of its own. The office announces under its own name in the same way.
+
+**An announcement is not kept by the line.** An end that starts knows nobody: every
+other end is `DOWN` to it until it hears otherwise. So each end follows two rules:
+
+- It announces its own status when it starts and whenever that status changes.
+- It announces its own status again when it hears `ONLINE` or `OFFLINE` from an end
+  that it had as `DOWN`.
+
+A newcomer's first announcement therefore brings an answer from everyone who is up,
+and an end that does not answer stays `DOWN`.
+
 **A status is an input and nothing more.** Each end reads the other's status as it
 reads an indication or a control, and its own logic says what follows:
 
 | End | Reads | What follows |
 | :--- | :--- | :--- |
-| Office | `station.status` | The station is current only while it is not `UNAVAILABLE` ([`Object:OFFICE`](#13-objectoffice)). An `OFFLINE` station is shown as out of service; its indications are still true. |
+| Office | `station.status` | The station is current only while it is not `DOWN`: a station that has not announced itself is not current, whatever packet of it is at hand ([`Object:OFFICE`](#13-objectoffice)). An `OFFLINE` station is shown as out of service; its indications are still true. |
 | Interlocking | `code_line.office_status` | Not designed. A mode that gives the railroad to the crews while no office works the station would read it ([Data Model](DataModel.md) 3.5). Until then a station does as it does today: its demands stay as last accepted. |
 
 **No control is ever replayed.** A status that returns to `ONLINE` brings nothing with
@@ -2519,9 +2542,9 @@ Feature: A code line
     When office.offline()
     Then code_line.office_status is OFFLINE at Corporal
 
-  Scenario: An office that is lost is unavailable, not offline
+  Scenario: An office that is lost is down, not offline
     When the office is cut off
-    Then code_line.office_status is UNAVAILABLE at Corporal
+    Then code_line.office_status is DOWN at Corporal
 
   Scenario: An interlocking out of service says so to the office
     When interlocking.outOfService()
@@ -2530,8 +2553,24 @@ Feature: A code line
 
   Scenario: A station that is lost is not current at the office
     When the station is cut off
-    Then station.status of Corporal is UNAVAILABLE at the office
+    Then station.status of Corporal is DOWN at the office
     And station.current of Corporal is UNASSERTED
+
+  Scenario: An end that starts hears from everyone who is up
+    Given the station is ONLINE
+    When the office starts and announces ONLINE
+    Then the station announces ONLINE again
+    And station.status of Corporal is ONLINE at the office
+
+  Scenario: One announcement takes down every station of a field unit
+    Given a field unit that holds the stations Corporal and Sargent
+    When the field unit is cut off
+    Then the announcement is "DOWN Corporal Sargent"
+
+  Scenario: A packet is checked against what the end was built to expect
+    When a control packet arrives with a term that is missing
+    Then the whole packet is discarded
+    And no control in it is acted on
 
   Scenario: Nothing is replayed when an end returns
     When the office is cut off
@@ -2777,7 +2816,7 @@ None.
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `NotCurrent` (`NONE` \| `OFFICE_OFFLINE` \| `NEVER_RECEIVED` \| `OUT_OF_SYNC` \| `MALFORMED` \| `UNAVAILABLE`) | Why a station is not current. `NONE`: it is current. |
+| `NotCurrent` (`NONE` \| `OFFICE_OFFLINE` \| `NEVER_RECEIVED` \| `MALFORMED` \| `DOWN`) | Why a station is not current. `NONE`: it is current. |
 
 ### COMMANDS
 
@@ -2808,7 +2847,7 @@ Of each station of the office:
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `station.current` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The office is online, the station is not unavailable, and its last indication packet was valid. |
+| `station.current` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The office is online, the station is not down, and its last indication packet was valid. |
 | `station.why` | `NotCurrent`, volatile, `RO` | `NEVER_RECEIVED` | Why the station is not current. |
 | Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad. |
 | `station.received_ms` | `uint32`, volatile, `RO` | | When the last valid indication packet came, on the tick clock. |
@@ -2831,7 +2870,7 @@ levers at each press, and what was last sent is kept only to be looked at.
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `EndStatus` (`ONLINE` \| `OFFLINE` \| `UNAVAILABLE`) | The status of one end of a code line. `ONLINE`: working. `OFFLINE`: present, and deliberately not working. `UNAVAILABLE`: not heard from. |
+| `EndStatus` (`ONLINE` \| `OFFLINE` \| `DOWN`) | The status of one end of a code line. `ONLINE`: working. `OFFLINE`: present, and deliberately not working. `DOWN`: not heard from. |
 
 ### COMMANDS
 
@@ -2847,21 +2886,22 @@ None.
 | :--- | :--- | :--- | :--- |
 | `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `code_line.encoding` | `string`, NV config, `VITAL` | `"AAR"` | How terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
-| `code_line.office_status` | `EndStatus`, volatile, `RO` | `UNAVAILABLE` | The status of the office. `ONLINE` or `OFFLINE` as the office states it; `UNAVAILABLE` as the binding reports it. |
+| `code_line.office_status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the office, as last announced. |
 
 Of each station on the code line:
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `station.name` | `string`, NV config, `RW` | `""` | The station's name (`Corporal`). |
-| `station.identity` | `string`, volatile, `RO` | | The identity of the station's two packets: a digest of their terms ([Code Line Interface](codeline/README.CodeLine.md) 7). Each end checks a packet against it. |
-| `station.status` | `EndStatus`, volatile, `RO` | `UNAVAILABLE` | The status of the station. `OFFLINE` while its interlocking is out of service; `UNAVAILABLE` as the binding reports it. |
+| `station.status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the station, as last announced. `OFFLINE` while its interlocking is out of service. |
 
 A code line holds no packet. The indications as last received are the office's
 ([`Cluster:OFFICE`](#clusteroffice)), and a control is acted on or not when it arrives.
 
 **Not built yet.** As built, only a station has a status and only for failure: its
-last will stands in for the indication packet. [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).
+last will stands in for the indication packet, which is retained. As built, every
+packet also opens with the word `CHART` and an identity of the station's packets;
+neither is needed. [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).
 
 ---
 
