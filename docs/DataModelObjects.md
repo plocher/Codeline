@@ -840,8 +840,10 @@ them. A field unit holds it, whole ([Data Model](DataModel.md) 3.5).
 
 An interlocking and a control point are the same kind of thing: a point on the
 railroad that is controlled with signal authority. A US&S CTC machine knows only
-stations, one for each control point. An interlocking is the word for all the
-stations that are managed as a unit. So an interlocking that states no control point
+stations: a station is one column of the machine, and every column has its CODE
+button. A later office manages many columns with one CODE button, and on a screen
+the columns need not exist at all. An interlocking is the word for all the stations
+that are managed as a unit. So an interlocking that states no control point
 is itself the control point, and no switch, signal or track circuit in it has to name
 one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
 

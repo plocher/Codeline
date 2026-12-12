@@ -48,7 +48,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object. |
-| Station | One of two things. On the railroad, a place that the timetable names; the data model says location. On a code line, the unit that one packet addresses: an interlocking on the AAR encoding ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
+| Station | One of two things. On the railroad, a place that the timetable names; the data model says location. On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A part of a railroad's line with its own timetable and mileposts. |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
