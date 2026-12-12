@@ -1232,7 +1232,7 @@ changes who is listened to. While `released_to_crews` is asserted:
 | | With a dispatcher | Released to the crews |
 | :--- | :--- | :--- |
 | Who asks for a switch | The arbiter decides, above. | The crew's lever, for every switch that has one. A `DUAL` or `LOCKED` switch is handed over as always: with the switch at normal. |
-| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, and the track in front vacant. No lever is read, no opposing mast is checked, and nothing is taken from the signal at the far end of that track. |
+| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, and H from what is in front, which then says only that the track is vacant. No lever is read, no opposing mast is checked, and D is not waited for. |
 | What a signal means | Authority to occupy the track. | What is known of the track ahead, as an automatic block signal gives it. It gives no authority. |
 | What holds the points | Detector, route, approach and time locking. | Detector locking alone. |
 
@@ -1247,11 +1247,17 @@ What is set aside are the lockings that protect a dispatcher's cleared route, be
 there is none.
 
 **A mast shows clear until a train enters the track in front of it.** With its route
-lined and the track vacant, a mast at each end of a single track shows clear. It does
-not wait for H and D from the absolute signal at the far end: it shows its best, and
-not what that signal shows. When a train enters the track, the masts into it tumble
-down: the one at the far end goes to stop against the train, and the one behind the
-train stays at stop until the track is vacant, as any block signal does.
+lined and the track vacant, a mast at each end of a single track shows clear.
+
+H and D still join the two ends, and what is in them changes. With a dispatcher, the
+place in front puts two things into its H: the track is vacant, and its own signals
+do not oppose. Released, there is no authority to give, so the signal part is absent
+and the occupancy still arrives. D, the state of the signal at the far end, is not
+waited for: the mast shows its best.
+
+When a train enters the track, H drops at both ends and the masts into the track
+tumble down: the one at the far end goes to stop against the train, and the one behind
+the train stays at stop until the track is vacant, as any block signal does.
 
 **This does not keep two trains from entering at both ends at once.** Both masts show
 clear until one of the trains is on the track, and that is accepted. Authority is
