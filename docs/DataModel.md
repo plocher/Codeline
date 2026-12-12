@@ -351,6 +351,18 @@ over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
+**Detection follows the method of operation.** Track that is signaled is detected, and
+track that is not detected is not signaled:
+
+| Track | Detection |
+| :--- | :--- |
+| Main track under CTC or current of traffic, or with automatic block signals | Covered by track circuits end to end. A gap is a mistake in the design, and a rule check reports it ([plocher/Codeline#43](https://github.com/plocher/Codeline/issues/43)). |
+| Main track with no detection | It cannot be CTC and cannot carry automatic block signals. Its method is DTC, TWC or timetable and train order. |
+| Track that is not main track: an industry track, a yard track, a spur | Validly undetected, whatever the main track beside it is. The beet loader tracks between Corporal and Sargent are so. |
+
+So a piece of track with no track circuit is never read as vacant. Either its method of
+operation needs no detection, or the design is wrong.
+
 "Block" alone is one of these two: a detection block or an authority block.
 
 #### Speed
@@ -501,8 +513,9 @@ or each has a field unit of its own. The connection is H and D: what the place i
 front gives to the signal in rear of it. H says the track in front may be entered, and
 D says the next signal shows better than stop. Nothing else passes between the two,
 and each giver owns what goes into its H
-([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). What is given at the
-end of signaled track, toward dark track or a yard, is not stated yet.
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). The track between the
+two is detected end to end, because it is signaled (3.4). What is given at the
+end of signaled track, toward dark track, an industry track or a yard, is not stated yet.
 
 **A designer states four things** at this level:
 
