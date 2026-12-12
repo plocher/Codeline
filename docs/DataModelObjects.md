@@ -2433,12 +2433,20 @@ vacant, so its lamp stays lit from train to train. The AAR drawing 8059A has thi
 relay at the control machine (`4-6RFSR`, lamp `4-6RFE`), held by the block
 indication (`4RBKR`).
 
+**Where the spellings come from.** `830EGK` and `836WGK` are indications that exist:
+signal 830 at Corporal is clear eastward, signal 836 at Sargent is clear westward.
+`830EBK` and `836WBK` are the block indications of the two sides. A side has no name
+of its own in the design, so its indication is named for the signal and the direction
+that lead into it, as the AAR drawing names it (`4RBKR`: signal 4, right, block). It
+is asserted while that side is vacant.
+
 ```
 track_lamp   := station.current AND 829T1K;                 (* an OS section *)
 
-(* the section between Corporal and Sargent *)
-block_lamp   := (corporal.current AND NOT 830RBK) OR (sargent.current AND NOT 812LBK);
-traffic_lamp := (corporal.current AND 830RGK) OR (traffic_lamp AND block_lamp);
+(* the section between Corporal and Sargent; Sargent is to the east *)
+block_lamp      := (corporal.current AND NOT 830EBK) OR (sargent.current AND NOT 836WBK);
+east_lamp       := (corporal.current AND 830EGK) OR (east_lamp AND block_lamp);
+west_lamp       := (sargent.current  AND 836WGK) OR (west_lamp AND block_lamp);
 ```
 
 **The controls, when CODE is pressed.** Each control is the lever position that is
