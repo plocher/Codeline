@@ -244,11 +244,11 @@ The field sends an indication packet after every control packet it receives (acc
 | **Valid** | Sets every lamp of the station from it. |
 | **Absent** because the transport reports the field unavailable | Shows the station as not current. |
 
-The office never infers a lamp from a lever, and never "corrects" a lamp it believes is wrong. Out-of-correspondence between a lever and its lamp is how the dispatcher learns that the field did not act.
+The office never infers what is indicated from a lever, and never "corrects" a lamp it believes is wrong. A lever only makes the lamp of what is indicated blink, while the lever stands elsewhere ([`Object:OFFICE`](../DataModelObjects.md#13-objectoffice)). Out-of-correspondence between a lever and its lamp is how the dispatcher learns that the field did not act.
 
 **Where the levers stand when an office starts.** An office sends nothing until it has a valid indication packet from the station. On the first one, it puts each lever at the position whose answering indication is asserted, or at the lever's home position if none is. After that only a person moves a lever. No lever position means "unchanged" to the dispatcher; the office builds every packet from where the levers stand.
 
-**What an office may derive for display.** The code line carries no `STOP` indication and no per-mast term. An office derives the signal lever's red STOP lamp from the lever's indications: lit steadily while neither `LEFT` nor `RIGHT` is asserted, flashing while `TIME` is asserted. A model board may draw a mast as stop or not stop from the indications of that mast's signal lever. Both are display only; neither is sent, and neither is logic.
+**What an office may derive for display.** The code line carries no `STOP` indication and no per-mast term. An office derives the signal lever's red STOP lamp from the lever's indications: lit while neither `LEFT` nor `RIGHT` is asserted, flashing while `TIME` is asserted or while the lever does not stand at stop. A model board may draw a mast as stop or not stop from the indications of that mast's signal lever. Both are display only; neither is sent, and neither is logic.
 
 ---
 

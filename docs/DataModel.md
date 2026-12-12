@@ -97,7 +97,7 @@ gives the tests for both.
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
 | Code line | The controls and the indications between an office and its field units. | Not written. |
-| Office | A CTC machine or a tower, with its territory. | Not written. |
+| Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
@@ -475,13 +475,14 @@ a lamp is on or off. The office's logic stands between the two:
 
 - It lights the stop lamp of a signal lever while neither direction is indicated. No
   indication says stop.
-- It blinks a lamp of a signal lever while time is running.
+- It blinks the stop lamp of a signal lever while time is running.
 - It blinks the lit lamp of a switch lever while the lever does not stand at the end
   that is indicated.
 - It does what belongs to one office machine alone: a lamp that shows activity on the
   code line, a bell that rings when an OS section becomes occupied.
 
-A lever and its lamps have no part in this. They are an appliance whose inputs and
+These are equations of the office, as the lockings are equations of the interlocking
+([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). A lever and its lamps have no part in this. They are an appliance whose inputs and
 lamps are on or off ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control)).
 The same appliance on a fascia is read by the field unit's logic.
 

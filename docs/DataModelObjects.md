@@ -28,12 +28,14 @@
 - [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
 - [11. `Object:SIGNAL`](#11-objectsignal)
 - [12. `Object:ROUTE`](#12-objectroute)
+- [13. `Object:OFFICE`](#13-objectoffice)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
 - [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
 - [`Cluster:CODE`](#clustercode)
+- [`Cluster:OFFICE`](#clusteroffice)
 - [`Cluster:INTERLOCKING`](#clusterinterlocking)
 - [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit)
 - [`Cluster:SIGNAL`](#clustersignal)
@@ -48,10 +50,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Eleven objects are written: the switch, the derail, five controls of a panel or a
+Twelve objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office twelve. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -588,7 +590,8 @@ term of the station on the code line:
 states the two controls. A lever at reverse gives `(829NWS) 829RWS`.
 
 **When an indication packet is received**, the office's logic sets the two lamps from
-the indication and from where the lever stands. `N` is an input that is on, or a lit
+the indication and from where the lever stands, by the lamp equations of
+[`Object:OFFICE`](#13-objectoffice). `N` is an input that is on, or a lit
 lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 
 | Indication | Lever: `normal_lever`, `reverse_lever` | Lamps: `normal_lamp`, `reverse_lamp` |
@@ -663,7 +666,10 @@ At Corporal a westward train moves to the left.
 | `right_lamp` | Indication: signal `830`, eastward. | `830EGK` |
 | `stop_lamp` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
 
-While time is running (`830TEK`), the office's logic has a lamp of the lever blink (`blink()`).
+The left and right lamps blink as those of a switch control do: while the lever does not
+stand at the direction that is indicated. The stop lamp blinks while the lever does not
+stand at stop, and while time is running (`830TEK`). The equations are in
+[`Object:OFFICE`](#13-objectoffice).
 
 A fleet toggle beside the lever states the control `FLEET` for the same signal, and a
 lamp beside it shows the indication `FLEET`, which the field unit gives only while the
@@ -728,7 +734,8 @@ Lever 827 releases the lock of switch 827 and its derail.
 
 When CODE is pressed, the office's logic reads `release_lever` and states the control.
 When an indication packet is received, it sets the two lamps from `827WLK` and `827WLQK`.
-What the lamps show while the lever and `827WLK` disagree is not stated.
+The released lamp blinks while `827WLK` is asserted and the lever does not stand at
+release, as every lamp that answers a lever does ([`Object:OFFICE`](#13-objectoffice)).
 
 **A lock plate on a fascia** has other words. A crew's lever goes between locked and
 unlock requested, and its lamps say locked and unlocked. The field unit's logic reads
@@ -775,7 +782,7 @@ The features of [`Object:LOCK_CONTROL`](#6-objectlock_control) hold, with the on
 | `call_lamp` | Indication: maintainer call, `CALL` | `1MCK` |
 
 The office's logic lights `call_lamp` while `1MCK` is asserted: the call is lit at the
-field unit.
+field unit. The lamp blinks while the lever does not ask for the call.
 
 ## 8. `Object:CODE`
 *The CODE button of a station.*
@@ -2234,6 +2241,166 @@ track. It has one route, of one section: signal 830 at `RIGHT`, switch 829 at
 `REVERSE`, and track circuit `829T1`. Its tail is the H and D of the single track
 toward Sargent.
 
+## 13. `Object:OFFICE`
+*A CTC machine or a tower: the controls of a territory, and the logic that reads their levers and sets their lamps.*
+
+### ROLE
+
+`office`: a CTC machine or a tower, with its territory
+([Data Model](DataModel.md) 3.5). It holds the controls of its stations (for each
+station a column or more of switch, signal and lock controls, and one CODE button) and
+the office's end of the code line.
+
+The office's logic is thin. It decides nothing about safety, and it holds no state
+about the railroad except the indications as it last received them. It does three
+things:
+
+| When | What the office does |
+| :--- | :--- |
+| CODE of a station is pressed | It reads the levers of that station, makes the station's control packet from them, and sends it. |
+| An indication packet of a station arrives | It keeps the indications. At each tick it sets every lamp of the station from them, and from where the levers stand. |
+| Optional | One stroke of a bell when an OS section becomes occupied. A lamp that shows activity on the code line. |
+
+**A lever position is wired to a control, and an indication to a lamp.** That wiring
+is the office's provisioning: each lever position names the control it states, and
+each lamp names the indication it shows. The controls and the indications of a station
+follow by rule from what the field unit works
+([Code Line Interface](codeline/README.CodeLine.md) 7), so a control with no lever is
+sent unasserted, and an indication with no lamp is not shown.
+
+**The controls, when CODE is pressed.** Each control is the lever position that is
+wired to it, at that moment. A lever in transit states neither of its controls.
+
+```
+(* at the tick code.button goes from OFF to ON, and only while station.current *)
+829NWS := switch_control.normal_lever  AND NOT switch_control.lever.in_transit;
+829RWS := switch_control.reverse_lever AND NOT switch_control.lever.in_transit;
+```
+
+Nothing is kept from one press to the next: every packet is made from where the levers
+stand.
+
+**The lamps, at each tick.** A lamp is its indication. It blinks while its lever does
+not stand at the position that answers it: the lever asks for one thing and the
+indication says another.
+
+```
+normal_lamp        := station.current AND 829NWK;
+normal_lamp.blink  := NOT switch_control.normal_lever AND NOT switch_control.lever.in_transit;
+```
+
+The same two equations serve every lamp that answers a lever position: the two lamps
+of a switch control, the left and right lamps of a signal control, the released lamp
+of a lock control, the call lamp. A lamp that answers no lever (the request lamp of a
+lock control, a track lamp of the model board) has the first equation alone and is
+steady. While the lever is in transit no lamp of it blinks: no intent can be read from
+it, and the lamps go on showing what is indicated.
+
+**The stop lamp of a signal control has no indication of its own.** No indication says
+stop, so it is made from the two that exist, and it blinks while time runs as well:
+
+```
+stop_lamp        := station.current AND NOT 830WGK AND NOT 830EGK;
+stop_lamp.blink  := 830TEK
+                    OR (NOT signal_control.stop_lever AND NOT signal_control.lever.in_transit);
+```
+
+**A station that is not current shows nothing.** `station.current` is asserted while
+the office has a valid indication packet of the station, and it drops when a packet is
+out of sync or malformed, or when the code line reports the field unit unavailable
+([Code Line Interface](codeline/README.CodeLine.md) 5.4). Every lamp of the station is
+then dark, and CODE sends nothing.
+
+**The bell and the activity lamp** are options of one office machine. The bell is
+struck once at the tick the indication of an OS section goes from unasserted to
+asserted. The activity lamp is lit for `office.activity_ms` after a packet is sent or
+received. Each is a lamp-like output ([`Appliance:LAMP`](appliances/README.Appliances.md#appliancelamp)).
+
+**Dependency runs one way here as well.** The office reads its controls and writes
+their lamps. A control reads nothing. The office never reads an object of the field,
+and never commands one: what it knows of the railroad is the indication packet.
+
+**A tower** is an office whose levers reach its field unit with no code line. The
+field unit's logic then reads the levers and sets the lamps, with the same lamp
+equations, as it does for a crew's control on a fascia.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:OFFICE`](#clusteroffice) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: An office
+
+  Background:
+    Given an office with the station Corporal
+    And switch control 829, wired to the controls 829NWS and 829RWS and the indications 829NWK and 829RWK
+    And signal control 830, wired to 830WGS, 830HS and 830EGS and the indications 830WGK and 830EGK
+    And a valid indication packet with 829NWK asserted and no signal indicated
+
+  Scenario: Nothing is sent until CODE is pressed
+    When lever 829 is moved to reverse
+    Then no control packet is sent
+
+  Scenario: CODE sends what the levers say
+    When lever 829 is moved to reverse
+    And CODE is pressed
+    Then a control packet is sent with 829RWS asserted and 829NWS unasserted
+
+  Scenario: A lever in transit states neither control
+    When lever 829 is held between normal and reverse
+    And CODE is pressed
+    Then a control packet is sent with 829NWS unasserted and 829RWS unasserted
+
+  Scenario: A lamp is its indication
+    Then switch_control.normal_lamp.lit is ON
+    And switch_control.reverse_lamp.lit is OFF
+
+  Scenario: The indicated lamp blinks while the lever stands elsewhere
+    When lever 829 is moved to reverse
+    Then switch_control.normal_lamp is ON
+    And switch_control.normal_lamp.blink is ON
+    When an indication packet arrives with 829RWK asserted and 829NWK unasserted
+    Then switch_control.reverse_lamp is ON
+    And switch_control.reverse_lamp.blink is OFF
+    And switch_control.normal_lamp is OFF
+
+  Scenario: The stop lamp is lit while neither direction is indicated
+    Then signal_control.stop_lamp is ON
+    And signal_control.stop_lamp.blink is OFF
+
+  Scenario: The stop lamp blinks while time runs
+    When an indication packet arrives with 830TEK asserted
+    Then signal_control.stop_lamp.blink is ON
+
+  Scenario: A station that is not current shows nothing and sends nothing
+    When a malformed indication packet arrives
+    Then every lamp of the station is OFF
+    When CODE is pressed
+    Then no control packet is sent
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The office that works CP Corporal
+
+CP Corporal is one station. Its controls stand in two columns:
+
+| Control | Lever positions to controls | Indications to lamps |
+| :--- | :--- | :--- |
+| Switch control 829 | `829NWS`, `829RWS` | `829NWK`, `829RWK` |
+| Signal control 830 | `830WGS`, `830HS`, `830EGS` | `830WGK`, `830EGK`; the stop lamp is made |
+| Lock control 827 | `827WLS` | `827WLK`, `827WLQK` |
+| Signal control 828 | its three controls | its two indications; the stop lamp is made |
+| Maintainer call | `1MCS` | `1MCK` |
+| CODE | None: the press is the trigger. | |
+
+The example of each control shows the lamps step by step
+([`Object:SWITCH_CONTROL`](#4-objectswitch_control),
+[`Object:SIGNAL_CONTROL`](#5-objectsignal_control),
+[`Object:LOCK_CONTROL`](#6-objectlock_control)).
+
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
 
@@ -2448,6 +2615,42 @@ None.
 | :--- | :--- | :--- | :--- |
 | `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `code.button` | `OnOff`, volatile, `RO` | `OFF` | The button is pressed. It follows the device. |
+
+---
+
+## `Cluster:OFFICE`
+*What is provisioned for an office as a whole, and what it holds of each station.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+None. A person works the office through its controls.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `office.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `office.bell` | `bool`, NV config, `RW` | `false` | The bell is struck once when an OS section becomes occupied. |
+| `office.activity_ms` | `duration_ms`, NV config, `RW` | `0` | How long the activity lamp is lit after a packet is sent or received. `0`: there is no activity lamp. |
+
+Of each station of the office:
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `station.current` | `term`, volatile, `RO` | `UNASSERTED` | The office has a valid indication packet of the station. |
+| Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad. |
+
+The wiring of lever positions to controls and of indications to lamps is a
+relationship, and is stated with the controls. The office holds nothing of a control:
+a control packet is made from the levers at each press.
 
 ---
 
