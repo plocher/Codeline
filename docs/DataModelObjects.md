@@ -1218,7 +1218,10 @@ With `inService()` the equations above take over again at the next tick, and the
 write every input from what the objects then report. The maintenance of one appliance
 stays as it is, for work on one thing.
 
-Not defined: whether the state outlasts a restart of the field unit.
+**Out of service does not outlast a restart.** At start every term is dropped, and
+`interlocking.out_of_service` with them: the interlocking starts in service, with
+every switch disabled and every signal taken to have just dropped. A maintainer who
+still has the interlocking takes it again.
 
 **An interlocking can be released to the crews while no office works it.** This is
 the stated departure from the relay logic ([Data Model](DataModel.md) 3.5), and a
