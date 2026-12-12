@@ -267,6 +267,12 @@ track that costs nothing: no signal and no route asks for the proof.
 | :--- | :--- | :--- |
 | Is in a route of a signal, and reports nothing | The route can never check. | Make the switch `LOCKED` or `DUAL`, with points that are reported. |
 | Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
+| Is `DISPATCHER`, `DUAL` or `LOCKED`, and refers to no track circuit | Nothing knows whether a train is on the switch, so a dispatcher who cannot see it could move the points under a train. | Give the switch a track circuit, its own or one that it shares, or make it `CREW` ([plocher/Codeline#49](https://github.com/plocher/Codeline/issues/49)). |
+
+**A switch refers to zero or one track circuit, its OS section**
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). A `CREW` switch that refers to
+none is valid, with a motor or without: the crew stands at the switch and sees the
+train.
 
 A layout has few true hand-thrown switches. Most switches that a crew works have a
 motor: the crew asks with a lever on the fascia, and the switch has a demand that does
@@ -1447,9 +1453,18 @@ joints on which one track relay detects a train. On the prototype the two rails 
 the circuit: the wheels of a train shunt it, and the track relay drops.
 
 A track circuit **covers** the track between its joints: whole switches, and whole
-segments or parts of them ([Data Model](DataModel.md) 3.4). The track circuit that
-holds a switch is the OS section of that switch. The switch has no fact of its own
-about a train: what is asked of the switch is asked of its OS section.
+segments or parts of them ([Data Model](DataModel.md) 3.4).
+
+**A switch refers to zero or one track circuit, and that one is its OS section.** A
+switch in signaled territory usually has an OS section of its own. Several switches
+can refer to the same track circuit: the switches of a yard lead share one group
+detector. The switch has no fact of its own about a train: what is asked of the
+switch is asked of its OS section. Detector locking does not know who asks, so a
+shared detector holds every switch that refers to it, against the dispatcher and
+against a crew's lever alike, while a train is anywhere on it. A switch that refers
+to none has no detector locking, and only a crew may work it
+([`Object:SWITCH`](#2-objectswitch)). Nothing gives such a switch an OS section that
+it does not state.
 
 A track circuit says one thing: whether its track is occupied. It does not say whether
 the dispatcher sees it: a lamp of the model board says that
