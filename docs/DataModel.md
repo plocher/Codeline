@@ -418,8 +418,8 @@ checked against it.
 
 **A layout sometimes needs that logic relaxed, or set aside.** One case is an office
 that goes offline. A mode that suits a layout then gives the railroad to the crews:
-every switch that a crew can work is the crew's, and every signal shows what is known
-of the track ahead, as an automatic block signal does, and gives no authority. The
+every switch that a crew can work is the crew's, and every signal shows clear until a
+train enters the track ahead, as an automatic block signal does, and gives no authority. The
 crews arrange their moves among themselves. Such a mode is a stated departure from the
 relay logic. A layout chooses it once, for all its interlockings
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).

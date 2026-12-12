@@ -1232,7 +1232,7 @@ changes who is listened to. While `released_to_crews` is asserted:
 | | With a dispatcher | Released to the crews |
 | :--- | :--- | :--- |
 | Who asks for a switch | The arbiter decides, above. | The crew's lever, for every switch that has one. A `DUAL` or `LOCKED` switch is handed over as always: with the switch at normal. |
-| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, H and D from what is in front. No lever is read, and no opposing mast is checked. |
+| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, and the track in front vacant. No lever is read, no opposing mast is checked, and nothing is taken from the signal at the far end of that track. |
 | What a signal means | Authority to occupy the track. | What is known of the track ahead, as an automatic block signal gives it. It gives no authority. |
 | What holds the points | Detector, route, approach and time locking. | Detector locking alone. |
 
@@ -1246,16 +1246,29 @@ shows stop while a switch of its route is not proven or a track circuit is occup
 What is set aside are the lockings that protect a dispatcher's cleared route, because
 there is none.
 
-**Authority is among the crews.** Both directions onto one track can show proceed at
-once. The crews arrange their moves by voice, and that is not in the data model.
+**A mast shows clear until a train enters the track in front of it.** With its route
+lined and the track vacant, a mast at each end of a single track shows clear. It does
+not wait for H and D from the absolute signal at the far end: it shows its best, and
+not what that signal shows. When a train enters the track, the masts into it tumble
+down: the one at the far end goes to stop against the train, and the one behind the
+train stays at stop until the track is vacant, as any block signal does.
+
+**This does not keep two trains from entering at both ends at once.** Both masts show
+clear until one of the trains is on the track, and that is accepted. Authority is
+among the crews: they arrange their moves by voice, and that is not in the data model.
+
+**The whole layout is released, or none of it.** The office that is offline is the
+layout's, so no released interlocking stands beside one that a dispatcher works. An
+interlocking that is out of service is a different thing: it is one interlocking, a
+maintainer has it, and its signals are at stop.
 
 **The return.** When the office is `ONLINE` again the term drops. Every signal goes
-to stop, each `DUAL` and `LOCKED` switch is taken back at normal, and the dispatcher
-presses CODE: nothing that the crews set is kept as a control.
+to stop and is released as a signal that drops for any reason is: at once with the
+approach proven vacant, and after its time otherwise (requirements 7 and 8). Each
+`DUAL` and `LOCKED` switch is taken back at normal, and the dispatcher presses CODE:
+nothing that the crews set is kept as a control.
 
-Not worked out: what the masts display, since their plates say absolute; whether a
-time runs at the return; and a signal at the boundary to an interlocking that an
-office still works. *Not built yet:* [plocher/Codeline#42](https://github.com/plocher/Codeline/issues/42).
+*Not built yet:* [plocher/Codeline#42](https://github.com/plocher/Codeline/issues/42).
 
 What a layout leaves out of the prototype:
 
