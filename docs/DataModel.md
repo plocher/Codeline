@@ -520,9 +520,11 @@ authority.** Where it is signaled, it is detected end to end (3.4), and H and D 
 the two as above. Where the main line between them has no detection and no automatic
 block signals, nothing passes between the two interlockings. Trains are kept apart by
 the dispatcher's authority (a track warrant, a DTC block, a track authority) and by
-what the crews report, and no track circuit proves the track vacant. What a mast that
-governs movement onto such track is given as H, and likewise toward an industry track
-or a yard, is not stated yet.
+what the crews report, and no track circuit proves the track vacant. A mast that
+governs movement onto such track, and likewise onto an industry track or into a yard,
+has no one in front of it: its H is given by rule, its D is not, and it says only that
+its own interlocking is lined and clear
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
 **A designer states four things** at this level:
 

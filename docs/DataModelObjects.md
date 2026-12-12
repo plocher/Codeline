@@ -1016,8 +1016,24 @@ request to unlock a switch, a movement that the giver has cleared the other way.
 receiver needs to know none of it.
 
 **The end of signaled track is not a special case.** A place gives H and D toward
-dark track or a yard as it does anywhere, and nothing is there to take them. Not
-stated: what a mast that governs movement into dark track gets as H.
+dark track or a yard as it does anywhere, and nothing is there to take them.
+
+**A mast that governs movement onto undetected track has no one in front to give it
+H.** That track is main line worked under an authority, an industry track or a yard
+([Data Model](DataModel.md) 3.4): no track circuit proves it vacant, and no place
+stands in front. So the tail of the mast's route is absent, and H is given by rule:
+
+| | Onto signaled track | Onto undetected track |
+| :--- | :--- | :--- |
+| H | From the giver in front. | Given. Nothing is there to check. |
+| D | From the giver in front. | Not given. |
+| The mast clears on | Its own interlocking's terms, and the tail. | Its own interlocking's terms alone: the lever, each switch proven, each lock locked, each track circuit of the route vacant. |
+| The mast shows | What H and D allow. | No better than the rulebook gives for leaving signaled track. |
+
+Such a signal says that the interlocking is lined and clear, and nothing about the
+track beyond it. The authority to occupy that track is the dispatcher's (a track
+warrant, a DTC block) or the yard's, and is not in the data model. At CP Corporal it
+is the move from the main track onto the beet loader track through switch 827.
 
 **A gang is treated as one switch, in everything.** A gang is a set of switches that
 move together on one demand: the two ends of a crossover, a switch and its derail. One
