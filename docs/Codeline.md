@@ -56,8 +56,8 @@ Below the **Smart Appliance Interface**, every endpoint exposes the same typed a
 
 Keeping the two interfaces distinct preserves prototype fidelity at the office without leaking relay jargon into generic hardware—while reusing the exact same transport/encoding separation on both seams:
 
-- **Code Line Interface (Office ↔ Vital Field Logic)**: Carries non-vital, complete, atomic station control frames (`CHART 85973c19 829NWS (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)`) from free-moving CTC levers down to the field station, and verified complete station indication frames (`CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) 828WGK (828EGK) (828TEK) 830WGK (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)`) back up to light panel jewels. The office console never knows how many masts stand at a control point, how many heads a mast carries, or how route equations are wired.
-- **Smart Appliance Interface (Vital Field Logic / Office Panels ↔ Hardware)**: Translates solved vital outputs and panel lamp frames into typed, hardware-neutral commands (`setAlignment(NORMAL)`, `setIndication(APPROACH)`, `setLamps(...)` — encoded on MQTT as `NORMAL (REVERSE)`, `APPROACH`, `LAMP1 (LAMP2)`) and consumes closed-loop physical state confirmations before advancing any vital sequence.
+- **Code Line Interface (Office ↔ Vital Field Logic)**: Carries non-vital, complete, atomic station control packets (`CHART 85973c19 829NWS (829RWS) (827WLS) 828WGS (828EGS) (828HS) 830WGS (830EGS) (830HS) (1MCS)`) from free-moving CTC levers down to the field station, and verified complete station indication frames (`CHART 85973c19 829NWK (829RWK) (827WLK) (827WLQK) 828WGK (828EGK) (828TEK) 830WGK (830EGK) (830TEK) (1MCK) (827T1K) (829T1K)`) back up to light panel jewels. The office console never knows how many masts stand at a control point, how many heads a mast carries, or how route equations are wired.
+- **Smart Appliance Interface (Vital Field Logic / Office Panels ↔ Hardware)**: Translates solved vital outputs and panel lamp packets into typed, hardware-neutral commands (`setAlignment(NORMAL)`, `setIndication(APPROACH)`, `setLamps(...)` — encoded on MQTT as `NORMAL (REVERSE)`, `APPROACH`, `LAMP1 (LAMP2)`) and consumes closed-loop physical state confirmations before advancing any vital sequence.
 
 ---
 
@@ -74,40 +74,42 @@ When a control packet arrives across the Code Line Interface, the station's vita
    - Track-circuit contact debouncing and inter-car gap bridging live strictly below the seam in [`Cluster:HOLDOFF`](clusters/README.Clusters.md#clusterholdoff); vital logic adds no separate drop-away delay.
 4. **Block `HOME` / `DISTANT` Circuits**: Each signal publishes `HOME` (block in rear vacant and directional stick/traffic clear) and `DISTANT` (governed mast at `APPROACH` or better per the [**`SignalIndication` Permissiveness Ranking**](clusters/README.Clusters.md#signalindication-permissiveness-ranking)) to the signal in rear so intermediate ABS/APB signals track trains automatically.
 5. **Indication Return, Approach Locking & Time Locking**: Vital logic trusts only physical `/state` confirmation—never its own `/cmd`—and reports `GK` only when a healthy mast of a route requiring that lever is confirmed displaying a proceed aspect (office indications lag confirmation by one scan):
-   - **Single snapshot per scan**: Vital logic snapshots every bound appliance's confirmed state and health once at the entry of `tick()`, preventing mid-scan callbacks or arriving frames from tearing an evaluation cycle.
+   - **Single snapshot per scan**: Vital logic snapshots every bound appliance's confirmed state and health once at the entry of `tick()`, preventing mid-scan callbacks or arriving packets from tearing an evaluation cycle.
    - **Proof of `STOP` before release or timing**: Whenever a cleared signal drops for **any reason** (dispatcher cancel `HS`, route sensor occupancy/fault, or loss of route condition), stored lever demands for that route drop and route locks stay held—regardless of switch positions—until the mast is healthy and physically confirms `STOP` (`RGKR` picks). Because a moving mast emits nothing while transitioning, a mast counts as proven at `STOP` **only on a `STOP` state report received after the `STOP` command**—never from a prior or cached `STOP` report sent earlier. Even a vacant-approach release waits for this post-command `STOP` confirmation.
-   - **Approach vs. unconditional time locking**: Once `STOP` is confirmed, if the route has a bound approach circuit (or inter-plant approach fact) that is proven vacant, locks release immediately; if the approach is occupied, unhealthy, or **not bound to the plant** (such as an approach block outside the control point), vital logic runs the Time Element Relay (`TER`) countdown before releasing switch lock relays (`WLR`). `TER` duration defaults to **`15 000 ms`** at layout scope and is overridable per signal/route (reflecting approach length, track speed, and grade).
+   - **Approach vs. unconditional time locking**: Once `STOP` is confirmed, if the route has a bound approach circuit (or inter-plant approach fact) that is proven vacant, locks release immediately; if the approach is occupied, unhealthy, or **not bound to the plant** (such as an approach block outside the control point), vital logic runs the Time Element Relay (`TER`) countdown before releasing the lock relays of the switches (`LR`). `TER` duration defaults to **`15 000 ms`** at layout scope and is overridable per signal/route (reflecting approach length, track speed, and grade).
    - **`TEK` and indefinite lock-hold on unproven `STOP`**: `TEK` illuminates on the route's governing lever while `TER` is counting down—and while awaiting proof of `STOP` once the mast is no longer displaying proceed (since `TIME` and `LEFT`/`RIGHT` are mutually exclusive)—and a lever whose route is releasing or timing cannot clear any route. `Cluster:MAST` has no controller-loss watchdog; if a mast disconnects or never confirms `STOP`, vital logic holds all locks indefinitely (`TEK` remains lit) rather than silently timing out—the dispatcher calls the maintainer (`MC`) to restore and re-admit the mast.
-   - **Scoped electric-lock release**: Releasing an electric switch lock (`WLS`) checks only switches and routes using that lock (refusing release if any lock bit is set on those switches, any route over them is not idle, or any mast on them is not proven at `STOP`), permitting simultaneous parallel moves elsewhere in the control point. A release is good for one opening: when the crew closes the lock again, the field takes the release back and drops `WLK` while the lock lever still stands at release ([**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle)).
+   - **Scoped electric-lock release**: Releasing an electric switch lock (`WLS`) checks only switches and routes using that lock (refusing release if any lock bit is set on those switches, any route over them is not idle, or any mast on them is not proven at `STOP`), permitting simultaneous parallel moves elsewhere in the control point. A release stands until the dispatcher restores the lock lever and codes it; a crew that closes the lock again does not end it ([**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4).
 
 ### Kinds of Switches: Who Asks, and Who Drives
 
-**The field unit drives every switch that has a motor.** The office is only one source of the demand. Two properties of a switch, the railroad's own, say the rest:
+**The field unit drives every switch that has a motor.** The office is only one source of the demand. Two facts of a switch say the rest ([`Cluster:SWITCH`](DataModelObjects.md#clusterswitch)):
 
-| Property | Question | Values |
+| Fact | Question | Values |
 | :--- | :--- | :--- |
-| `Authorization` | Who may ask for the points to move? | `controlled` (the dispatcher, over the code line) · `dual` (the dispatcher; the crew takes over if the code line fails) · `locked` (the dispatcher releases an electric lock; the crew then works the points) · `uncontrolled` (the dispatcher has no part) |
-| `Operation` | How do the points move? | `power` · `spring` (returns to normal by itself) · `automatic` (returns on a trigger) · `variable` (never returns) · `manual` (thrown by hand, no motor) |
+| `switch.authorization` | Who may ask for the points to move? | `DISPATCHER` (the dispatcher, over the code line) · `DUAL` (the dispatcher, who can give the switch to a crew and take it back) · `LOCKED` (a crew, once the lock is released; the dispatcher never moves the points) · `CREW` (the dispatcher has no part) |
+| `switch.operation` | How do the points move? | `POWER` · `SPRING` (returns to normal by itself) · `AUTOMATIC` (returns on a trigger) · `VARIABLE` (never returns) · `MANUAL` (thrown by hand, no motor) |
 
-Controlled or dual points with no motor are not a switch, and are refused.
+**A drawing says more, and the model keeps four.** The symbol of a switch on a drawing shows the nuances of the prototype in the drawing's own words: controlled, dual, locked, uncontrolled; power, spring, manual. The four authorizations are those nuances reduced to the differences that matter in practice. `DUAL` and `LOCKED` both pass authority between the dispatcher and a crew. They differ in one thing: the dispatcher never changes the position of a `LOCKED` switch.
+
+`DISPATCHER` or `DUAL` points with no motor are not a switch, and are refused.
 
 | Switch | Who asks | Who drives the motor |
 | :--- | :--- | :--- |
-| `829` (`controlled`, `power`) | The dispatcher, with a switch control of the code line. | The field unit. |
-| `827` (`locked`, `power`) | The crew, with the lever on the fascia plate at the switch, while it holds electric lock `827`. | The field unit. |
+| `829` (`DISPATCHER`, `POWER`) | The dispatcher, with a switch control of the code line. | The field unit. |
+| `827` (`LOCKED`, `POWER`) | The crew, with the switch control on the fascia at the switch, while `switch.locked` is `false`. | The field unit. |
 | `827D` (derail of `827`), `815A` (other end of crossover `815`) | Nobody: it follows the leader of its gang. | The field unit, together with the leader. |
-| `1` (`uncontrolled`, `power`) | The crew, with its lever, whenever nothing locks the points. | The field unit. |
-| a hand-thrown switch (`uncontrolled`, `manual`) | The crew, by hand. | Nobody. The field unit only reads its point contacts. |
+| `1` (`CREW`, `POWER`) | The crew, with its switch control, whenever the switch is enabled. | The field unit. |
+| a hand-thrown switch (`CREW`, `MANUAL`) | The crew, by hand. | Nobody. The field unit only reads its point contacts. |
 
-- **The Crew's Lever Asks; It Does Not Drive**: The lever is an [`Appliance:CONTROL`](appliances/README.Appliances.md#appliancecontrol) with two contacts (the lever at normal, at reverse) and two lamps (the switch proven normal, proven reverse). The field unit reads where the lever stands on every scan. For a `locked` switch the lever is a demand only while the crew holds the lock: released by the dispatcher, and opened. For an `uncontrolled` switch it is always a demand. Detector, route and time locking hold a crew's switch as they hold the dispatcher's: the lever stays where the crew put it, and the points follow when nothing locks them. A lever with neither contact made, or both, is no position, and the points stay.
-- **A Gang Is One Switch to Everyone but the Field Unit**: The name says it. Switches named `XXX` and `XXX[A-Z]` in one interlocking are a gang: `XXX` is the **leader**, the others are its **followers**. `815` leads `815A` (the two ends of a crossover); `827` leads `827D` (a switch and its derail). Each is a turnout of its own, with its own motor and its own point contacts. There is **one** demand, made of the leader by the code line or by the crew's lever, and the field unit drives every motor from it. Every `N` and `R` of the gang feeds the vital logic. The leader is proven at an end only when **every** follower is proven at that end; while any of them is in transit, or they disagree, the gang is indicated at neither end. So one switch indication, one route condition and one pair of lever lamps stand for the whole gang, and what locks one locks all. A switch or derail whose name is in no gang is simply a switch: it needs controls of its own, on the office panel or as a crew's lever.
-- **Points That Are Not at the Demand Are a Fault**: Points with a motor do not move by themselves. If they leave the demanded end, or never reach it, something is wrong with the machine, its wiring or its link, and a repeated command will often not mend it. The appliance raises its own fault for the maintainer. The field unit does a little and then stops: it repeats the command **three** times, at once when points leave the end (after the travel timeout when they never arrived), then after twice the wait each time, and then gives the points up until the next demand. It says so on the debug channel. Repeating without end would burn out a solenoid or a pulsed machine. A repeat is sent only while nothing locks the points. The rule is the same for every switch with a motor: leader, follower or alone. While points are not at the demand, nothing over them is proven, whatever the count. A restart throws nothing: points found at an end are taken as the demand, and followers found at another end than their leader stay there, unproven, until the next demand of the gang.
-- **Closing the Lock over a Reversed Switch**: A layout chooses what the field unit does when the crew gives the lock back with the switch not normal. `refuse`: nothing; no route over the switch can clear until the crew restores it. `restore`: the field unit drives the switch to normal, once. The crew's lever is then left reversed, and says nothing until the crew has put it to normal. This happens only when the crew closes the lock, never at a restart.
+- **The Crew's Lever Asks; It Does Not Drive**: The lever is a switch control ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control)), the same object as the dispatcher's lever: two positions (normal, reverse) and two lamps (the switch proven normal, proven reverse). The field unit reads where the lever stands on every scan. For a `LOCKED` or a `DUAL` switch the lever is a demand only while `switch.locked` is `false`. For a `CREW` switch it is always a demand. The lockings hold a crew's switch as they hold the dispatcher's: while the interlocking has the switch disabled, the lever stays where the crew put it and is no demand, and the points follow when the switch is enabled again. A lever that states no position is no demand, and the points stay.
+- **A Gang Is One Switch to Everyone but the Field Unit**: The layout file states it. A **follower** states the switch of its interlocking it follows (`relations.switch`), and that switch is the **leader**; the two may have any names. Where a switch states none, its name is still read: switches named `XXX` and `XXX[A-Z]` in one interlocking are a gang led by `XXX`. That reading stays until every importer states the relation. `815` leads `815A` (the two ends of a crossover); `827` leads `827D` (a switch and its derail). Each is a turnout of its own, with its own motor and its own point contacts. There is **one** demand, made of the leader by the code line or by the crew's lever, and the field unit drives every motor from it. Every `N` and `R` of the gang feeds the safety logic. The leader is proven at an end only when **every** follower is proven at that end; while any of them is in transit, or they disagree, the gang is indicated at neither end. So one switch indication, one route condition and one pair of lever lamps stand for the whole gang, and what locks one locks all. A switch or derail that follows no other is simply a switch: it needs controls of its own, on the office panel or as a crew's lever.
+- **Points That Are Not at the Demand Are a Fault**: Points with a motor do not move by themselves. If they leave the demanded end, or never reach it, something is wrong with the machine, its wiring or its link, and a repeated command will often not mend it. The appliance raises its own fault for the maintainer. The field unit does a little and then stops: it repeats the command `switch.retries` times (**three**, unless the switch is provisioned otherwise), at once when points leave the end (after the travel timeout when they never arrived), then after twice the wait each time, and then gives the points up until the next demand. It says so on the debug channel. Repeating without end would burn out a solenoid or a pulsed machine. A repeat is sent only while nothing locks the points. The rule is the same for every switch with a motor: leader, follower or alone. While points are not at the demand, nothing over them is proven, whatever the count. A restart throws nothing: points found at an end are taken as the demand, and followers found at another end than their leader stay there, unproven, until the next demand of the gang.
+- **Authority Is Handed Over at Normal**: A `LOCKED` or a `DUAL` switch passes between the dispatcher and a crew only while it is at normal, in either direction. The ask is a request: it is done when `switch.locked` changes, and a request that is refused changes nothing. A `LOCKED` switch is therefore at normal whenever it is locked. A `DUAL` switch comes back at normal, and the dispatcher may then move it. `switch.on_lock` says what the field unit does when the lock is asked for over a switch that is not at normal. `refuse`: nothing; the crew must restore it, and no route over the switch can clear until then. `restore`: the field unit asks the switch for normal itself. The crew's lever is then left reversed, and is no demand until the crew has put it to normal. This happens only when the lock is asked for, never at a restart ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
 - **Two Kinds of Route**: A **reachable route** starts at any point and follows the track to its end, across insulated joints, signals and the boundaries between regimes. A **signal-protected route** is a subset: it starts at a governing signal mast and ends at the next governing signal or change of regime. The vital logic clears signals over signal-protected routes only, and "route" in route locking and in the station file's `route` records means that kind.
-- **A Field Unit's Plant**: Everything associated with a field unit's processor is part of that field unit's plant, whether it lies inside or outside the interlocking limits. This is why every appliance carries a CP name. Westward at Corporal, `827` reverse and `827D` reverse lead past the last signal to switch `1`: no signal protects a route over it, and it is Corporal's all the same. The field unit drives it from its crew's lever and detector-locks it like any other.
+- **What Belongs to an Interlocking**: A field unit holds one or more interlockings, and each interlocking has one or more control points. Everything that a field unit drives or reads belongs to one of its interlockings, whether it lies inside or outside the home signals. This is why every appliance carries a CP name. Westward at Corporal, `827` reverse and `827D` reverse lead past the last signal to switch `1`: no signal protects a route over it, and it is Corporal's all the same. The field unit drives it from its crew's switch control, and detector locking holds it like any other.
 
-*Not built yet:* the crew's part of a `dual` switch; the `spring` and `automatic` cycles (both are driven as `power`); reachable routes as such (nothing yet walks the track beyond a signal). A layout file that states `Authorization` and `Operation` on a switch is taken at its word (`tools/station_file.py`). The drawings still state one word, `Style`, and the two properties are read from it for a switch that states neither ([FieldUnit-Subdivision issue 162](https://github.com/plocher/FieldUnit-Subdivision/issues/162)).
+*Not built yet:* the crew's part of a `DUAL` switch; the `SPRING` and `AUTOMATIC` cycles (both are driven as `POWER`); reachable routes as such (nothing yet walks the track beyond a signal). A layout file that states `Authorization` and `Operation` on a switch is taken at its word (`tools/station_file.py`); the code and the station file still say `controlled`, `dual`, `locked` and `uncontrolled`, and still count three repeats ([plocher/Codeline#39](https://github.com/plocher/Codeline/issues/39)). The drawings still state one word, `Style`, and the two properties are read from it for a switch that states neither ([FieldUnit-Subdivision issue 162](https://github.com/plocher/FieldUnit-Subdivision/issues/162)).
 
 ![Signal Resolution Across the Stack](images/03-signal-resolution-pipeline.svg)
 
@@ -124,3 +126,160 @@ Because both the Code Line Interface and the Smart Appliance Interface are trans
 - **Centralized (Office Host)**: Run both the Dispatcher Office and Vital Field Logic for all control points on the office computer, communicating with Smart Appliances in-process (for local Simulated or Proxy appliances) or over MQTT. Updating routes or rulebooks never requires reflashing field hardware.
 - **Distributed (Bungalows)**: Deploy each control point's Vital Field Logic onto its own field bungalow node (such as an ESP32 or Raspberry Pi under the layout), allowing signals, grade crossings, and local locks to keep running even when the office computer is off. When local `cpNode-IOX` I²C cards are attached to the bungalow, its Direct Smart Appliances bind directly in-process (e.g., via C++, immune to Wi-Fi/broker outages) with optional MQTT mirroring for Studio discovery and calibration.
 - **Hybrid (Office + Bungalows)**: Run selected stations on the office host while others run autonomously in field bungalows—all sharing the same Code Line and Smart Appliance interfaces. Below the Smart Appliance Interface, any station can freely bind to Simulated, Direct, or legacy Proxy appliances (see [**Smart Appliances**](SmartAppliances.md)).
+
+## 6. Function Above the Contract, Implementation Below
+
+*Serves R5 and R6 of the [Data Model](DataModel.md).*
+
+An appliance is reached through a typed interface, the Smart Appliance contract. The
+Functional Data Model ends at that contract and assumes that every appliance meets it.
+
+The implementation model is below the contract. For each appliance it says how the
+contract is met in one place: processor pins and I2C devices, a C/MRI node, JMRI. This
+is the pattern known as ports and adapters. The contract is the port, and each
+implementation is an adapter.
+
+A simulated appliance is one more adapter. It is the adapter that needs no hardware,
+so the implementation model has nothing to say about it. An appliance with no entry in
+the implementation model is therefore simulated. A layout whose implementation model
+is empty is a simulated layout: the complete Functional Data Model and nothing else.
+That it operates is the proof that the Functional Data Model is sufficient.
+
+## 7. One Object, Seen from the Office, the Code Line and the Field Unit
+
+*Serves R3, R4 and R5 of the [Data Model](DataModel.md).*
+
+A switch is one object in the data model, and it is in three places:
+
+- **In the field unit** it is the switch itself: the [object of the catalog](DataModelObjects.md), held by the
+  safety logic. Below it is its turnout appliance, a Smart Appliance, which moves the
+  points and reports them. The switch believes only that report.
+- **In the office** there is no switch. There is a lever and there are lamps. These are
+  objects of their own, because someone builds, names and wires them.
+- **Between the two** there are controls and indications on the code line.
+
+The office never commands a switch. It sends a control, and the field unit decides
+whether that control becomes a command.
+
+The field unit is the one place that sees every source of demand: a control from the
+code line, and a crew's lever at the field unit or on the fascia. The safety logic
+above the switch is therefore the arbiter. It passes to the switch only the demand
+that is allowed, and the switch does not know who asks:
+
+| `switch.authorization` | `switch.locked` | The demand that reaches the switch |
+| :--- | :--- | :--- |
+| `DISPATCHER` | | The code line's control. |
+| `DUAL` | `true` | The code line's control. |
+| `DUAL` | `false` | The crew's lever. |
+| `LOCKED` | `false` | The crew's lever. |
+| `CREW` | | The crew's lever. |
+
+The arbiter decides only who may ask. A demand that it passes is then checked by the
+vital lockings, which refuse a change that is unsafe, by logic and with no lock, and
+whoever asks: a crew's lever is checked as the dispatcher's control is. The logic is
+that of the AREMA relay circuits, which section 4 states in full. Where this section
+and those circuits differ, the circuits are right.
+
+| Locking | The points are not to change while |
+| :--- | :--- |
+| Detector locking | The OS section is occupied. |
+| Route locking | A route over the switch is lined, until its signal is proven at stop. |
+| Approach locking | That signal has gone back to stop and a train is on its approach, or the approach is not known to be clear. A time then runs before the points are free. |
+| Time locking | That time runs. Where there is no approach circuit, it runs every time. |
+
+The dispatcher's unlock of a switch is refused by the same logic: while a route over
+the switch is lined, or a signal over it is not proven at stop.
+
+A switch lock is a different thing. It is a mechanical lock that keeps a crew from
+using the hand lever, and the dispatcher's unlock releases it.
+
+A switch is released to a crew when the dispatcher unlocks it. From then until it is
+restored:
+
+- The home signals that govern movements over the switch show stop. The safety logic
+  lets no signal clear into the place where the crew works.
+- A movement over the switch is governed by hand signals and by the dispatcher's
+  permission. The dispatcher gives that crew authority to pass the signal at stop at
+  that location.
+- The signals stay at stop until the crew restores the switch, secures it, and reports
+  clear to the dispatcher.
+
+The designer states who works a switch, as `switch.authorization`. It is an explicit
+choice among four, and the drawing has a switch symbol for each. Each choice fixes
+what the dispatcher states and what a crew states:
+
+| Authorization | The dispatcher states | A crew states |
+| :--- | :--- | :--- |
+| `DISPATCHER` | Normal or reverse. | Nothing. |
+| `LOCKED` | Normal or unlocked. | Normal or reverse. *Optional:* an unlock request. |
+| `DUAL` | Normal, reverse or unlocked. | Normal or reverse. *Optional:* an unlock request. |
+| `CREW` | Nothing. | Normal or reverse. |
+
+The field unit lets a crew's lever work on a locked or a dual-control switch only
+while the dispatcher states unlocked.
+
+A dual-control switch differs from the others in that the dispatcher states one of
+three things. The office gives the third with a second lever beside the switch lever,
+and the code line carries a control and an indication for it.
+
+The crew asks for the unlock, and the dispatcher answers. Operators who use a radio or
+a telephone, or who call across the room, need no lever or lamp for that. An owner who
+wants the request in band adds a request lever and an "authorized" lamp on the fascia.
+They are the same for a locked and for a dual-control switch, and the code line then
+carries the request as an indication.
+
+An appliance is defined by what it promises, whatever is behind it. An appliance that
+promises nothing to a field unit is still an appliance: a hand-thrown switch with no
+point feedback and no detection is one, and so are the lights of the layout room. It
+meets its contract, which toward a field unit is empty.
+
+Only some capabilities are worked from the office: the points of a powered switch, an
+absolute signal, the maintainer call, and selected trackside appliances such as alarms
+and OS track circuits. Who uses a capability decides what the data model must hold for
+it:
+
+- Every capability that a dispatcher controls or monitors has a lever or a lamp in the
+  office, a control or an indication on the code line, and a Smart Appliance reachable
+  from a field unit.
+- Every capability that a crew controls or monitors through a field unit has a lever
+  or a lamp at the field unit or on the fascia, and a Smart Appliance reachable from a
+  field unit.
+- An appliance that both work, such as a locked or a dual-control switch, has one
+  Smart Appliance, and both use it.
+- An appliance with no such capability needs none of these.
+
+For a switch, by `switch.authorization`:
+
+| Authorization | In the office | On the code line | At the field unit or on the fascia | `Appliance:TURNOUT` |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
+| `DUAL` | The same, and a second lever and lamp for unlocked. | The same, and a control and an indication for unlocked. | A crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | The same one. Both use it. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for unlocked. | The lock. With a motor, a crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | One. |
+| `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
+| `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
+
+Where the points of a switch are is a fact of the world. On a built layout the world
+is the layout, and the data model holds that fact only where a turnout appliance
+reports it. Safety logic uses that report alone.
+
+A simulation has no layout, so it supplies a **simulated world**: points that are
+somewhere and trains that are somewhere. Every switch has simulated points there,
+whatever clusters it has. The simulated world is on the far side of the appliance
+contract, where the physical points are on a built layout:
+
+| | Built layout | Simulation |
+| :--- | :--- | :--- |
+| Powered switch | The turnout appliance moves a machine and reports the points. | The turnout appliance moves the simulated points and reports them. |
+| Hand-thrown switch | A hand moves the points, and nothing reads them. | A simulated hand moves the simulated points, and nothing reads them. |
+
+The simulated world is no part of the switch's clusters. The object that is simulated
+and the object in a field unit therefore stay one definition. The simulated world is not
+defined here.
+
+Validation uses these rules to report what is missing. The generators use them to
+produce the code line's controls and indications and the face of the machine from the
+appliances, so that nobody states them a second time.
+
+The object that the design tool simulates and the logic that runs in a field unit
+follow one definition of clusters and contract. A scenario that passes in simulation
+is therefore a true statement about the firmware.

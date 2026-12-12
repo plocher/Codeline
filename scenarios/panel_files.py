@@ -5,7 +5,8 @@ Every check holds a panel file against something that tools/panel_file.py did no
 chart (tools/codeline_chart.py), the project file's own pins, joints and ports, the station
 file's records, the office tool's topics, and the C++ headers that own the words.
 
-1. A panel file for every station that derives; Watsonville, known not to, is reported.
+1. A panel file for every station; what Watsonville's lever machine has no lever for (the yard
+   selector's switches, signal 840) is in the chart and listed as unplaced.
 2. The chart exactly as the deriver has it; groups as the station file numbers them.
 3. Levers: every position asserts the chart control of its word (and nothing else), answers to
    the chart indication of its word, rests where a US&S lever rests; every lamp is the chart
@@ -38,8 +39,10 @@ import station_file  # noqa: E402
 import trackplan  # noqa: E402  (page_of only: where a glyph's port lies on the page)
 
 PROJECT = ROOT / "tools" / "spcoast.layout.json"
-DERIVES = ["Christopher", "Corporal", "GCaltrain", "Gilroy", "Luchessa", "Sargent"]
-DOES_NOT = ["Watsonville"]
+DERIVES = ["Christopher", "Corporal", "GCaltrain", "Gilroy", "Luchessa", "Sargent", "Watsonville"]
+# What Watsonville's lever machine cannot work yet: the twelve ladder switches a yard selector
+# chooses and signal 840 have no lever drawn (NX / yard entry). The field has them all the same.
+NO_LEVER = {"Watsonville": {("switch", str(n)) for n in range(3, 26, 2)} | {("signal", "840")}}
 
 # What a US&S-style lever is, stated here independently of tools/panel_file.py LEVER_FORMS:
 # positions left to right (label, control word, answering indication word), where it rests,
@@ -109,10 +112,13 @@ def main():
     code, written, index, panels = build_all()
     check(code == 0, "panel_file.py --all exits 0")
     check(sorted(panels) == DERIVES, f"a panel file for each of {DERIVES} (got {sorted(panels)})")
-    check([n["station"] for n in index["notDerived"]] == DOES_NOT and all(n["problems"] for n in index["notDerived"]),
-          f"{DOES_NOT} reported as not derived, with its problems")
+    check(index["notDerived"] == [], "no station is reported as not derived")
+    for name, want in NO_LEVER.items():
+        panel = panels.get(name, {"controls": [], "unplaced": {"controls": []}})
+        got = {(panel["controls"][i]["class"], panel["controls"][i]["appliance"]) for i in panel["unplaced"]["controls"]}
+        check(got == want, f"{name}: the controls with no lever are the yard selector's switches and signal 840, unplaced")
     check(written == sorted([panel_file.file_name(s) for s in DERIVES] + ["panels.json"]),
-          "nothing else is written (no file for a station that does not derive)")
+          "nothing else is written")
     firsts = [min(c["number"] for c in panels[s["station"]]["columns"]) for s in index["stations"]]
     check(firsts == sorted(firsts), f"panels.json lists stations in panel-column order (first columns {firsts})")
     digest = hashlib.sha256(PROJECT.read_bytes()).hexdigest()[:8]
@@ -202,8 +208,11 @@ def main():
                    and (d.get("derived", {}).get("serves") or "").startswith(p["interlocking"] + ":")]
         check(not wrong, f"{name}: {n_levers} levers are the chart's functions, word for word, and the project file's pins {wrong[:3] or ''}")
         check(n_levers == len(devices), f"{name}: every lever device of the office description is on the panel ({len(devices)})")
-        check(sorted(asserted) == list(range(len(p["controls"]))) and not p["unplaced"]["controls"],
-              f"{name}: each of {len(p['controls'])} controls is asserted by exactly one lever position")
+        loose = p["unplaced"]["controls"]
+        no_lever = {(p["controls"][i]["class"], p["controls"][i]["appliance"]) for i in loose}
+        check(sorted(asserted + loose) == list(range(len(p["controls"]))) and no_lever == NO_LEVER.get(name, set()),
+              f"{name}: each of {len(p['controls'])} controls is asserted by exactly one lever position, "
+              f"or is unplaced where no lever is drawn for it ({len(loose)})")
         drawn = {ref["i"] for e in p["drawing"]["elements"] for ref in e.get("office", {}).values() if ref["station"] == name}
         unplaced = set(p["unplaced"]["indications"])
         check(lamp_indications | drawn | unplaced == set(range(len(p["indications"]))) and not (unplaced & (lamp_indications | drawn)),

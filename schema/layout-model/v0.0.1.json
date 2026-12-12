@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://spcoast.com/schemas/layout-model/v3.7.0.json",
+  "$id": "https://spcoast.com/schemas/layout-model/v0.0.1.json",
   "title": "Layout Data Model File",
-  "description": "ADR 0008 rev 4 on ADR 0009, reshaped by ADR 0011 and ADR 0012. One file holds one layout: every entity and row holds three maps, given (what a person stated as fields, as drawn), relations (what a person stated as connections, each the name it reaches) and derived (what the rules compute, stamped by provenance.rules). Readers take meaning from derived, then relations, then given. Collections, identities (map keys, a row's name and id) and geometry stay outside the maps. Absent is absent. Nothing here names a sheet, a net, a reference or a KiCad symbol unit. Version 3.1.0 is a working schema, reshaped in place (2026-10-27; v3.1.0-migration.md); 3.2.0 adds the head positions of issue #80 (2026-11-12; v3.2.0-migration.md); 3.3.0 states a mast's atoms (given.signal, given.heads, relations.facing) and keys its positions by pin with the letter (2026-11-12; v3.3.0-migration.md). 3.4.0 resolves the reference data per entity and names each table's file (2026-11-13; v3.4.0-migration.md). 3.5.0 states each device binding as an object: its route, the driver pin's number, its direction and its sense (2026-11-14; v3.5.0-migration.md). 3.6.0 identifies a part device by the appliance it serves and the part (relations.appliance, relations.part) and writes each encoder as a row of its own, in a device row's form, in the unit's encoders[] with its bindings, a pixel encoder's with its chainAddress (issue #160; 2026-12-04; v3.6.0-migration.md).",
+  "description": "ADR 0008 rev 4 on ADR 0009, reshaped by ADR 0011 and ADR 0012. One file holds one layout: every entity and row holds three maps, given (what a person stated as fields, as drawn), relations (what a person stated as connections, each the name it reaches) and derived (what the rules compute, stamped by provenance.rules). Readers take meaning from derived, then relations, then given. Collections, identities (map keys, a row's name and id) and geometry stay outside the maps. Absent is absent. Nothing here names a sheet, a net, a reference or a KiCad symbol unit. This is Codeline's one schema, v0.0.1, changed in place while Codeline is its only user (the owner, 2026-12-06): no version steps and no migration notes. The donor's version history (3.1.0 to 3.6.0) is in FieldUnit-Subdivision.",
   "type": "object",
   "required": [
     "schema",
@@ -11,7 +11,7 @@
   "additionalProperties": false,
   "properties": {
     "schema": {
-      "const": "layout-model/v3.7.0"
+      "const": "layout-model/v0.0.1"
     },
     "layout": {
       "$ref": "#/$defs/layout"
@@ -524,8 +524,26 @@
             },
             {
               "additionalProperties": false,
-              "properties": {},
-              "description": "Nothing yet. A station's controls and indications are not stored (the owner, 2026-10-28): tools/railroad/codeline.py computes them on demand."
+              "properties": {
+                "functions": {
+                  "description": "The dispatcher's functions: what every office of this interlocking controls and is shown, which follows from its switches, signals and maintainer calls and from no lever or lamp (tools/railroad/office.py; the owner, 2026-12-06; Codeline issue 14). A function states no hardware and no token.",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["class", "appliance", "word", "direction"],
+                    "properties": {
+                      "class": {"enum": ["switch", "lock", "signal", "maintainer_call"]},
+                      "appliance": {"$ref": "#/$defs/name", "description": "The switch, the signal (not a mast) or the call, by its bare name."},
+                      "word": {"enum": ["NORMAL", "REVERSE", "RELEASE", "RELEASED", "REQUEST", "LEFT", "RIGHT", "STOP", "TIME", "CALL"]},
+                      "direction": {"enum": ["control", "indication"]}
+                    }
+                  }
+                }
+              },
+              "description": "The dispatcher's functions. A station's chart (the order, tokens and groups of its controls and indications) is not stored (the owner, 2026-10-28): tools/codeline_chart.py computes it on demand."
             }
           ]
         }
@@ -577,8 +595,26 @@
             },
             {
               "additionalProperties": false,
-              "properties": {},
-              "description": "Nothing yet. A station's controls and indications are not stored (the owner, 2026-10-28): tools/railroad/codeline.py computes them on demand."
+              "properties": {
+                "functions": {
+                  "description": "The dispatcher's functions: what every office of this interlocking controls and is shown, which follows from its switches, signals and maintainer calls and from no lever or lamp (tools/railroad/office.py; the owner, 2026-12-06; Codeline issue 14). A function states no hardware and no token.",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["class", "appliance", "word", "direction"],
+                    "properties": {
+                      "class": {"enum": ["switch", "lock", "signal", "maintainer_call"]},
+                      "appliance": {"$ref": "#/$defs/name", "description": "The switch, the signal (not a mast) or the call, by its bare name."},
+                      "word": {"enum": ["NORMAL", "REVERSE", "RELEASE", "RELEASED", "REQUEST", "LEFT", "RIGHT", "STOP", "TIME", "CALL"]},
+                      "direction": {"enum": ["control", "indication"]}
+                    }
+                  }
+                }
+              },
+              "description": "The dispatcher's functions. A station's chart (the order, tokens and groups of its controls and indications) is not stored (the owner, 2026-10-28): tools/codeline_chart.py computes it on demand."
             }
           ]
         }
@@ -1526,7 +1562,7 @@
                 },
                 "switch": {
                   "$ref": "#/$defs/qualifiedName",
-                  "description": "The switch or lock a dependent derail follows (ADR 0003 D8; the owner, 2026-11-13): Luchessa:795 on 795D. Stated by the writer: the KiCad importer reads the drawn Name's gang id once and states it here; the derivation and every consumer read this relation and never a Name. Absent on an independent derail and on every switch."
+                  "description": "The switch this one follows. On a dependent derail, the switch or lock it follows (ADR 0003 D8; the owner, 2026-11-13): Luchessa:795 on 795D. On a switch that is a gang follower, the leader of its gang, a switch of its own interlocking that follows no other (Codeline issue 13; the owner, 2026-12-05): Christopher:815 on 815A. Stated by the writer; the derivation and every consumer read this relation, whatever the two are named. Absent on an independent derail, on a leader and on a switch in no gang. Until every writer states it for a follower switch, a follower switch that states none is read from its Name (a name less its trailing letter that names another switch)."
                 },
                 "station": {
                   "$ref": "#/$defs/layoutName",
@@ -1538,7 +1574,7 @@
                     "LEFT",
                     "RIGHT"
                   ],
-                  "description": "Which way a mast faces, LEFT or RIGHT (the owner, 2026-11-08 and 2026-11-12). On Appliance mast it is the Name's side letter as the KiCad importer states it (ADR 0003 D1: N and W LEFT, S and E RIGHT), one of the mast's three atoms with given.signal and given.heads; the glyph's turn must agree (the importer's geometry.facing). On Appliance train_order, and on a mast whose Name is not the grammar, it is the glyph's turn: unturned faces the LEFT trains, a half turn RIGHT, a mirror across y swaps them; absent for a quarter turn. A single train order board's one face takes this direction."
+                  "description": "Which way a mast faces, LEFT or RIGHT (the owner, 2026-11-08 and 2026-11-12). It is a label within the mast's own signal, as a lever's L and R are (the owner, 2026-12-05; Codeline issue 12): it tells the masts of one signal apart and must agree only among them. Two signals need not agree, and round a wye they cannot; nothing reads it as a direction along the track or compares it between signals. On Appliance mast it is the Name's side letter as the KiCad importer states it (ADR 0003 D1: N and W LEFT, S and E RIGHT), one of the mast's three atoms with given.signal and given.heads; the glyph's turn must agree (the importer's geometry.facing). On Appliance train_order, and on a mast whose Name is not the grammar, it is the glyph's turn: unturned faces the LEFT trains, a half turn RIGHT, a mirror across y swaps them; absent for a quarter turn. A single train order board's one face takes this direction."
                 }
               }
             }

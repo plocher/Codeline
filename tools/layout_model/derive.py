@@ -71,7 +71,8 @@ names every other track pin its wire reaches, so the relation is symmetric):
   outside every interlocking): it derives no ``controlPoint``, under one house as under several, and no chain runs
   through it. A mast with no Kind keeps today's handling (``mast.kind`` reports it).
 - **A mast states its atoms** (ADR 0003 rules 5 to 7; the owner, 2026-11-12): ``given.signal``, the signal number;
-  ``relations.facing``, the way it faces; ``given.heads``, the head letters top down, a comma list. The Name is a label
+  ``relations.facing``, the way it faces, a label within its own signal that need not agree with another signal's
+  (the owner, 2026-12-05; Codeline issue 12); ``given.heads``, the head letters top down, a comma list. The Name is a label
   composed of them, which the KiCad importer decomposes and nothing here reads. The k-th letter is the k-th position,
   the field mast device's pin A, B, C top down. ``mast.heads`` at error: a head device names a letter the mast does not
   state;
@@ -172,11 +173,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
 
-from tools.railroad import codeline, ladders
+from tools.railroad import codeline, ladders, office
 
 from . import expression, reference
 from . import reference_data as refdata
-from .grammar import AUTHORIZATIONS, GANG, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, direction_of, dispatcher_controlled, in_control_point, is_derail, lever_machine, regime, regime_word, stated_kind, states_kind, styles
+from .grammar import AUTHORIZATIONS, HAND, LADDER, OPERATIONS, POWERED, SELECTOR, depends_on, gang_lead, direction_of, dispatcher_controlled, in_control_point, is_derail, lever_machine, regime, regime_word, stated_kind, states_kind, styles
 from . import bound, route_of, sort_key
 from .report import Report
 
@@ -574,10 +575,10 @@ class _Plan:
 
     def lead_of(self, name: str) -> str:
         """The switch a switch or derail follows for its control point: a derail its stated switch (``relations.switch``;
-        the owner, 2026-11-13), a lettered switch its gang's id (ADR 0003 D8); itself when it follows none."""
+        the owner, 2026-11-13), a gang follower its leader (``grammar.gang_lead``); itself when it follows none."""
         if is_derail(self.appliances.get(name, {}).get("given", {})):
             return depends_on(name, self.appliances) or name
-        return GANG.sub("", name)
+        return gang_lead(name, self.appliances) or name
 
     # -------------------------------------------------------------------------------------------------- write
 
@@ -901,8 +902,19 @@ class _Derivation:
         self.jmri_masts()
         self.outputs()
         self.inputs()
+        self.functions()
         if "provenance" in self.m:
             self.m["provenance"]["rules"] = RULES
+
+    # ------------------------------------------------------------------------------------------ functions
+
+    def functions(self) -> None:
+        """Each interlocking's ``derived.functions``: the dispatcher's control and indication functions, which follow
+        from its switches, signals and calls (``tools/railroad/office.py``; Codeline issue 14). Written so that every
+        consumer reads them and none works them out again (the owner, 2026-12-06). An interlocking with none has no
+        ``derived``."""
+        for name, ix in self.m.get("interlockings", {}).items():
+            _set_derived(ix, {"functions": office.rows(self.m, name)})
 
     # -------------------------------------------------------------------------------------------- next cp
 
@@ -1383,14 +1395,11 @@ class _Derivation:
     def _offices(self, name: str) -> list[dict[str, Any]]:
         """The office units interlocking ``name`` is worked from: those a column of which names it, or, when no column
         of any office unit names it, every office unit of the file."""
-        units = self.m.get("officeUnits", {})
-        mine = [ou for ou in units.values()
-                if any(c.get("derived", {}).get("interlocking") == name for c in ou.get("columns", {}).values())]
-        return mine or list(units.values())
+        return office.offices(self.m, name)
 
     def _lever_machine_works(self, name: str) -> bool:
         """Interlocking ``name`` is worked from a lever machine (``grammar.lever_machine``), stated or drawn."""
-        return any(lever_machine(ou) for ou in self._offices(name))
+        return office.lever_machine_works(self.m, name)
 
     def _screen_office_works(self, name: str) -> bool:
         """Interlocking ``name`` is worked from an office that is stated and is no lever machine (a screen, such as
@@ -1610,7 +1619,11 @@ class _Derivation:
                                    f"takes its regime, {regime(n, plan.appliances) or 'unstated'}; a dependent derail is not worked on its own", where,
                                    (plan.where("appliances", lead),))
                     continue
-                if GANG.sub("", n) != n and GANG.sub("", n) in switches:                       # a gang follower
+                stated = plan.appliances[n].get("relations", {}).get("switch")
+                if stated and not gang_lead(n, plan.appliances):                              # a stated leader that is none
+                    self.r.add("switch.gang", f"{b}: switch {n} states that it follows {stated}, which is no switch of {b} that leads "
+                               "a gang; a follower follows a switch of its own interlocking that follows no other", where, (plan.where(),))
+                if gang_lead(n, plan.appliances):                                              # a gang follower
                     continue
                 r, levers = regime(n, plan.appliances), desk[q] + local[q]
                 words = sorted(set().union(*levers)) if levers else []

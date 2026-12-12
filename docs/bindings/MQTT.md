@@ -172,6 +172,8 @@ If `GROUP <slug>` is present, an appliance executes `<COMMAND>` only when `<slug
 
 ## 5. Concrete `CONTROL` Wire Examples
 
+*These are the wire forms of the as-built `Appliance:CONTROL`, with numbered contacts and lamps. The wire form of the five [Controls](../appliances/README.Appliances.md#controls) is not decided ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).*
+
 ### (a) Electric Switch Lock (`{channel}/control/lock:827`)
 ```text
 # NV config

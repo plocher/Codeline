@@ -1,0 +1,56 @@
+Switches: the three legs
+  DIFF   M019 legs
+           KiCad: {"C": ["joint(M019.AB).governed"], "N": ["joint(M019.A).governed"], "R": ["joint(M019.B).governed"]}
+           CATS:  {"C": ["OS.M019.TC", "joint(M019.AB).governed"], "N": ["joint(M019.A).governed"], "R": ["joint(M019.B).governed"]}
+Switches: what is stated about them
+  DIFF   M019 given
+           KiCad: {"Appliance": "switch", "CP Name": "San Jose", "Indication": "OS.M019K", "Style": "dual", "TC": "OS.M019"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.M019"}
+Masts: Kind, Style, signal, heads
+  DIFF   M019.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "M019"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "M019"}
+  DIFF   M019.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "E", "heads": "A,B", "signal": "M019"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "M019"}
+  DIFF   M019.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "M019"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "M019"}
+Masts: facing
+  same   M019.A facing: {"facing": "LEFT"}
+  same   M019.AB facing: {"facing": "RIGHT"}
+  same   M019.B facing: {"facing": "LEFT"}
+Signal joints: governed side, approach side, mast
+  DIFF   joint(M019.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["27ad5879-ffbc-5e0c-9261-4caef1f334ca.approach", "OD.Berryessa.TC"], "governed": ["M019.N"], "mast": "M019.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Berryessa.TC", "joint(NI010.A).approach"], "governed": ["M019.N"], "mast": "M019.A"}]
+  DIFF   joint(M019.AB)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["262ff92c-bd62-56fe-9169-2f80a7b2a4e8.approach", "OD.North.San.Jose.TC"], "governed": ["M019.C"], "mast": "M019.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North.San.Jose.TC", "joint(M012.AB).approach"], "governed": ["M019.C", "OS.M019.TC"], "mast": "M019.AB"}]
+  same   joint(M019.B): [{"Kind": "IRJ_SIGNAL", "approach": ["IS.Diridon.front.TC", "end.EoT"], "governed": ["M019.R"], "mast": "M019.B"}]
+Plain joints and ends on the spurs
+Track circuits: what each marker stands on
+  same   IS.Diridon.front: {"TC": ["end.EoT", "joint(M019.B).approach"]}
+  DIFF   OS.M019
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["M019.C", "joint(M019.AB).governed"]}
+Track circuits: what is stated about them
+  DIFF   IS.Diridon.front given
+           KiCad: {"Appliance": "track_circuit", "Indication": "IS.Diridon.frontK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.M019 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+Ends of the three tracks that leave the sheet
+Regime signs, houses, office
+  DIFF   GCOR_RULE_10 signs on these nets
+           KiCad: 0
+           CATS:  2
+  DIFF   houses
+           KiCad: ["San Jose"]
+           CATS:  []
+  DIFF   interlocking
+           KiCad: "San Jose"
+           CATS:  "UP-Oakland-Sub"
+
+5 of 18 comparisons agree.

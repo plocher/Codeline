@@ -6,7 +6,7 @@ Where this file and the repository disagree, the repository is right: fix this f
 ## 1. What Codeline is
 
 Codeline operates a model railroad the way a prototype CTC installation does. A
-dispatcher's **office** sends control frames over a **code line** to a **field unit**,
+dispatcher's **office** sends control packets over a **code line** to a **field unit**,
 whose **vital logic** (detector, route, approach, time and switch locking; route and
 signal evaluation) drives **Smart Appliances** (turnouts, sensors, signal masts,
 controls, lamps) over a typed interface, in process or over MQTT. The code is C++17,
@@ -31,13 +31,16 @@ CP Corporal.
 | `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
 | `src/codeline_host.cpp` | The station host's `main`, the only program linked with libmosquitto. |
 | `schema/` | JSON definitions of clusters, appliances, bindings and rulebooks (the source of `generated/`). |
-| `schema/layout-model/` | The Layout Data Model File: schema 3.7.0, its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
+| `schema/layout-model/` | The Layout Data Model File: its schema (`v0.0.1.json`, the only version; see section 4), its reference data tables, and `rules/` (the rule checks' registry and the model rules as behave features). Harvested from FieldUnit-Subdivision; see `docs/Roadmap.md` section 5. |
 | `scenarios/` | Functional scenarios: `*.cpp` (each its own `main`, harness in `scenario.h`), `*.py`, and the wire script `corporal_walkthrough.script`. |
 | `tools/` | Python: the chart deriver, `station_file.py`, `panel_file.py`, the launcher `run_layout.py`, the PDF builder, and the layout file `spcoast.layout.json`. |
 | `tools/layout_model/`, `tools/railroad/` | The layout model derivation (`derive.py`: `given` and `relations` to `derived`) and the domain libraries over a derived file, imported as `tools.layout_model` and `tools.railroad` with the repository root on `sys.path` (a script under `tools/` adds it, as `derive_layout.py` does; a flat `import layout_model` fails, because the package imports `tools.railroad`). `tools/derive_layout.py IN -o OUT` runs it. Harvested from FieldUnit-Subdivision. |
+| `tools/layout_compiler/`, `tools/kicad_services/` | The KiCad importer: a KiCad project to a layout file's `given` and `relations` (`source`, `seams`, `trackplan`, `geometry`, `emit`), reading netlists, sheets and symbol libraries through `kicad_services` (jBOM and sexpdata below it). It calls `tools/layout_model/derive.py` for `derived`. Imported as `tools.layout_compiler` and `tools.kicad_services`. `tools/import_kicad.py PROJECT.kicad_sch -o OUT` runs it and needs `kicad-cli`. Its own diagnostics are registered in `tools/layout_compiler/diagnostics.json`; its behave features are under `tools/layout_compiler/features`. Harvested from FieldUnit-Subdivision; developed here. |
+| `tests/layout_compiler/` | Unit tests of the importer's implementation details (geometry transform, readers, the netlist snapshot check) and the gate of its diagnostic registry. |
 | `tests/layout_model/` | Unit tests of the derivation's implementation details (unittest, harvested), against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
 | `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
+| `docs/AREMA/` | Working notes on the AREMA and AAR relay circuits (`aar-relay-logic.md`): what was read, the owner's rulings on it, and the circuits as Structured Text. Add to it as the manuals are read further. The PDFs themselves are the owner's copies and are not in the repository. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
 
 ## 3. Build, verify, run
@@ -50,7 +53,11 @@ This is the gate. It writes the station and panel files from the layout file, bu
 every `scenarios/*.cpp` and the host with `-Wall -Wextra -Werror -fno-exceptions
 -fno-rtti`, runs every C++ scenario, then runs every `scenarios/*.py` through `uv`,
 then the layout model's two harvested suites: the behave features under
-`schema/layout-model/rules/features` and the unittest tests in `tests/layout_model`.
+`schema/layout-model/rules/features` and the unittest tests in `tests/layout_model`,
+then the KiCad importer's two: the behave features under `tools/layout_compiler/features`
+and the unittest tests in `tests/layout_compiler`. The importer's `corpus/` feature imports
+the SPCoast drawing at a pinned commit; it needs `kicad-cli` and the Railroad repository
+(`~/Dropbox/KiCad/Railroad`) and is skipped without them.
 It ends with `ALL SCENARIOS PASSED` or `SCENARIOS FAILED`. Nothing is done until it
 passes.
 
@@ -68,6 +75,8 @@ everything. Options are in the script's header.
   harvested derivation needs 3.12 or later.
 - One layout file derived by hand:
   `uv run python tools/derive_layout.py IN.layout.json -o OUT.layout.json`.
+- One KiCad project imported by hand:
+  `uv run python tools/import_kicad.py PROJECT.kicad_sch -o OUT.layout.json`.
 - The host needs libmosquitto and the launcher needs the `mosquitto` broker (Homebrew
   paths by default; see the Makefile).
 - One station file by hand:
@@ -88,8 +97,9 @@ in the repository.
   the one chosen for functional tests, behave (below).
 - **Functional scenarios through the simulator.** A scenario's name states the
   behaviour in a sentence. Behave features are the form for functional tests of the
-  layout model (owner, 2026-12-04: "behave is the right choice for functional tests in
-  Codeline"); they are under `schema/layout-model/rules/features`.
+  layout model and of the KiCad importer (owner, 2026-12-04: "behave is the right choice
+  for functional tests in Codeline"); they are under `schema/layout-model/rules/features`
+  and `tools/layout_compiler/features`.
 - **Unit tests and functional tests do not overlap** (owner, 2026-12-04). A unit test
   validates an implementation detail, never functional behaviour. A scenario or a behave
   feature states functional behaviour and the public, committed API that exposes it,
@@ -102,15 +112,26 @@ in the repository.
   tree (for example under `docs/research/`).
 - **Codeline holds all new code.** The `FieldUnit*` and KiCad repositories are
   donors: harvest from them, do not develop in them. Where they and the Codeline docs
-  conflict, the Codeline docs win.
+  conflict, the Codeline docs win. The KiCad importer is Codeline's since its harvest
+  (2026-12-06): fix it here, never in FieldUnit-Subdivision.
 - **Outward-facing actions only on the owner's word**, one step at a time: filing
   GitHub issues, editing another repository, anything in Cloudflare or DNS, opening
   ports. Filing an issue is the exception (next rule).
 - **Bugs and open tasks are GitHub issues**, not text files in the repository (owner,
-  2026-12-04). Codeline's own go to `plocher/Codeline`; the importer's and the
-  drawings' go to `plocher/FieldUnit-Subdivision`. File tech debt when you find it, with
+  2026-12-04). Codeline's own go to `plocher/Codeline`, and the KiCad importer's with
+  them since its harvest (the owner: importer bugs met while importing into Codeline are
+  Codeline's). The importer's open issues were moved to `plocher/Codeline` on 2026-12-06; the
+  drawings' and the symbol library's stay in `plocher/FieldUnit-Subdivision`. Three labels
+  order the work: `blocker` (something is stopped on it now), `needs-ruling` (it waits on
+  the owner) and `ready` (it can be fixed from the issue alone). File tech debt when you find it, with
   as much as is known; you need not ask first, and backlog grooming refines it. Tell the
   owner what you filed. A doc links an issue; it does not repeat its text.
+- **The schema has one user, Codeline** (owner, 2026-12-06). It is not meant to be
+  compatible with the donors' schemas, its number promises nothing to anyone outside this
+  repository, and it needs no migration notes. That is reasoning, not a policy on numbers:
+  today it is `layout-model/v0.0.1`. A small breaking change is made in place, together
+  with every reader and every stamped file. A large one may take a new number so that the
+  gate passes at each step, and the old number is removed when its last reader has moved.
 - **One list of open items**: section 6 of `docs/Roadmap.md`. An item stays there only
   until the problem can be stated well enough for an issue; then the issue holds it.
   Do not keep a second list here or in another doc.
@@ -132,11 +153,12 @@ in the repository.
   `variable`, `manual`. Anything but `manual` has a motor. Controlled or dual with
   `manual` is refused. See `engine/Types.h` and "Kinds of Switches" in
   `docs/Codeline.md`.
-- **Gang, leader, followers.** Switches named `XXX` and `XXX[A-Z]` in one interlocking
-  are a gang: `815` and `815A`, `827` and its derail `827D`. `XXX` is the leader, the
-  lettered ones are its followers. One demand, each member its own motor and its own
+- **Gang, leader, followers.** A follower states the switch it follows
+  (`relations.switch`); that switch is the leader. Where none is stated the names are
+  still read: `XXX` and `XXX[A-Z]` in one interlocking are a gang led by `XXX` (`815`
+  and `815A`, `827` and its derail `827D`). One demand, each member its own motor and its own
   N/R feedback, and the leader is proven at an end only when every member is proven
-  there. A derail with a name of its own is simply a switch.
+  there. A derail that follows no switch is simply a switch.
 - **Plant.** A field unit's plant is everything associated with its processor, inside
   or outside its interlocking limits. That is why appliances in the layout file carry
   a `CP Name`. A switch is in the plant because the field unit drives or reads it,
@@ -146,9 +168,9 @@ in the repository.
   next governing signal or change of regime. `engine::Route` and the station file's
   `route` records are the signal-protected kind.
 - **NORMAL and REVERSE** are the only switch positions the operating API has. On the
-  wire a frame lists every token of a group, asserted bare and unasserted in
+  wire a packet lists every token of a group, asserted bare and unasserted in
   parentheses: `NORMAL (REVERSE)` is normal, `(NORMAL) REVERSE` is reverse,
-  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line frames use
+  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line packets use
   the same notation (`829NWS (829RWS) ...`).
 - **No 1 or 0 in the functional model.** A switch is commanded NORMAL or REVERSE. A bit, a
   level (high, low) and "asserted" are how one driver on one board carries that, and they
@@ -174,7 +196,7 @@ in the repository.
 | :--- | :--- |
 | `README.md` | The three actors and the documentation guide. |
 | `docs/Codeline.md` | The vital logic in prose: locking, kinds of switches, routes, deployment. The reference for section 5. |
-| `docs/codeline/README.CodeLine.md` | The code line interface: frames, transactions, rules. |
+| `docs/codeline/README.CodeLine.md` | The code line interface: packets, transactions, rules. |
 | `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters (normative). |
 | `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
 | `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |

@@ -1,0 +1,49 @@
+{
+ "name": "San Jose",
+ "window": [
+  40,
+  13,
+  49,
+  18
+ ],
+ "exits": [
+  {
+   "name": "WMT",
+   "inside": [
+    40,
+    17,
+    "LEFT"
+   ],
+   "outside": [
+    39,
+    17,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "EMT",
+   "inside": [
+    49,
+    17,
+    "RIGHT"
+   ],
+   "outside": [
+    49,
+    2,
+    "RIGHT"
+   ]
+  }
+ ],
+ "switches": [
+  "M019"
+ ],
+ "masts": [
+  "M019.A",
+  "M019.AB",
+  "M019.B"
+ ],
+ "circuits": [
+  "IS.Diridon.front",
+  "OS.M019"
+ ]
+}

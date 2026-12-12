@@ -156,9 +156,9 @@ check(m005.get("circuits") == {"governed": f"{IX}:OS.M005", "approach": f"{IX}:O
       "M005.AB on the double joint derives OS.M005 as governed and OS.M009 as approach, and NUMI as its control point")
 check(model["officeUnits"] == {"CATS": {"given": {"Style": "Digicon"}}},
       "the office is stated as one unit, CATS, of Style Digicon: a screen office, with no columns and no levers")
-check(model["schema"] == "layout-model/v3.7.0" and not report.by_code("mast.signal") and not report.by_code("mast.lever")
+check(model["schema"] == "layout-model/v0.0.1" and not report.by_code("mast.signal") and not report.by_code("mast.lever")
       and not report.by_code("mast.letters"),
-      "the file names schema 3.7.0, where a signal may be a name; no mast is asked for a lever number or a desk lever, "
+      "the file names the schema, where a signal may be a name; no mast is asked for a lever number or a desk lever, "
       "and no letter is on two masts of one signal facing one way")
 check(len(report.by_code("switch.lever")) == 7 and len(report.by_code("switch.lock.local")) == 24,
       "under a screen office no desk lever is asked for: only the 7 locked switches still lack the crew's lever, "

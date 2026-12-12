@@ -93,7 +93,7 @@ import json
 import sys
 import xml.etree.ElementTree as ET
 
-SCHEMA = "layout-model/v3.7.0"
+SCHEMA = "layout-model/v0.0.1"
 SEGMENT = {
     "HORIZONTAL": ("LEFT", "RIGHT"), "VERTICAL": ("TOP", "BOTTOM"),
     "UPPERSLASH": ("LEFT", "TOP"), "LOWERSLASH": ("RIGHT", "BOTTOM"),
@@ -460,7 +460,7 @@ def document(cells, user, name, control_point=None):
         "layout": {"name": name, "given": {"Kind": "RAILROAD"}},
         "interlockings": {name: interlocking},
         "officeUnits": {"CATS": {"given": {"Style": "Digicon"}}},
-        "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 2: track and signals (schema 3.7.0)"}},
+        "provenance": {"sourceType": "CATS", "writer": {"name": "tools/cats_import.py", "version": "slice 2: track and signals (schema 0.0.1)"}},
     }
     return model, notes, counts
 

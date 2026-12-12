@@ -1,0 +1,72 @@
+Switches: the three legs
+  DIFF   F030 legs
+           KiCad: {"C": ["joint(F030.AB).governed"], "N": ["joint(F030.A).governed"], "R": ["joint(F030.B).governed"]}
+           CATS:  {"C": ["joint(F030.AB).governed"], "N": ["joint(F030.A).governed"], "R": ["OS.F030.TC", "joint(F030.B).governed"]}
+  DIFF   NCRY.Niles legs
+           KiCad: {"C": ["Niles.Industrial.C"], "N": ["10807585-cc81-5938-a664-51e1b825f190.approach", "OD.Niles.TC"], "R": ["joint(NCRY.Niles.R).B"]}
+           CATS:  {"C": ["Niles.Industrial.C"], "N": ["OD.Niles.TC", "joint(F038.AB).approach"], "R": ["joint(NCRY.Niles.R).A"]}
+  same   Niles.Industrial legs: {"C": [], "N": ["Pabrico.N"], "R": ["joint(Niles.Industrial.R).A"]}
+  same   Pabrico legs: {"C": ["joint(F030.A).approach"], "N": ["Niles.Industrial.N"], "R": ["joint(Pabrico.R).B"]}
+Switches: what is stated about them
+  DIFF   F030 given
+           KiCad: {"Appliance": "switch", "CP Name": "Niles", "Indication": "OS.F030K", "Style": "dual", "TC": "OS.F030"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F030"}
+  DIFF   NCRY.Niles given
+           KiCad: {"Appliance": "switch", "CP Name": "Niles", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+  DIFF   Niles.Industrial given
+           KiCad: {"Appliance": "switch", "CP Name": "Niles", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+  DIFF   Pabrico given
+           KiCad: {"Appliance": "switch", "CP Name": "Niles", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+Masts: Kind, Style, signal, heads
+  DIFF   F030.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "F030"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F030"}
+  DIFF   F030.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "F030"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F030"}
+  DIFF   F030.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "F030"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F030"}
+Masts: facing
+  same   F030.A facing: {"facing": "RIGHT"}
+  same   F030.AB facing: {"facing": "LEFT"}
+  same   F030.B facing: {"facing": "RIGHT"}
+Signal joints: governed side, approach side, mast
+  same   joint(F030.A): [{"Kind": "IRJ_SIGNAL", "approach": ["Pabrico.C"], "governed": ["F030.N"], "mast": "F030.A"}]
+  DIFF   joint(F030.AB)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["3ecc64dc-75ac-5cbb-97aa-2069b5a0596d.approach", "OD.Irvington.TC"], "governed": ["F030.C"], "mast": "F030.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Irvington.TC", "joint(M004.AB).approach"], "governed": ["F030.C"], "mast": "F030.AB"}]
+  DIFF   joint(F030.B)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.Cutoff.TC", "afcfbe0e-afa4-501a-b572-2457fdafda6b.approach"], "governed": ["F030.R"], "mast": "F030.B"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Niles.Cutoff.TC", "joint(NI010.B).approach"], "governed": ["F030.R", "OS.F030.TC"], "mast": "F030.B"}]
+Plain joints and ends on the spurs
+Track circuits: what each marker stands on
+  DIFF   OD.Irvington
+           KiCad: {"TC": ["3ecc64dc-75ac-5cbb-97aa-2069b5a0596d.approach", "joint(F030.AB).approach"]}
+           CATS:  {"TC": ["joint(F030.AB).approach", "joint(M004.AB).approach"]}
+  DIFF   OS.F030
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["F030.R", "joint(F030.B).governed"]}
+Track circuits: what is stated about them
+  DIFF   OD.Irvington given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.IrvingtonK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.F030 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+Ends of the three tracks that leave the sheet
+Regime signs, houses, office
+  DIFF   GCOR_RULE_10 signs on these nets
+           KiCad: 0
+           CATS:  3
+  DIFF   houses
+           KiCad: ["Niles"]
+           CATS:  []
+  DIFF   interlocking
+           KiCad: "Niles"
+           CATS:  "UP-Oakland-Sub"
+
+6 of 24 comparisons agree.

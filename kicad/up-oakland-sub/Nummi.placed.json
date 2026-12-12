@@ -1,0 +1,58 @@
+{
+ "name": "Nummi",
+ "window": [
+  0,
+  13,
+  18,
+  18
+ ],
+ "exits": [
+  {
+   "name": "WMT",
+   "inside": [
+    1,
+    17,
+    "LEFT"
+   ],
+   "outside": [
+    49,
+    8,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "EMT1",
+   "inside": [
+    18,
+    17,
+    "RIGHT"
+   ],
+   "outside": [
+    19,
+    17,
+    "LEFT"
+   ]
+  }
+ ],
+ "switches": [
+  "M004",
+  "M005",
+  "Nummi.Industrial.East",
+  "Nummi.Industry.West"
+ ],
+ "masts": [
+  "M004.A",
+  "M004.AB",
+  "M004.B",
+  "M005.A",
+  "M005.AB",
+  "M005.B",
+  "M009.AB"
+ ],
+ "circuits": [
+  "OD-Nummi-Siding",
+  "OD.Nummi.Main",
+  "OS.M004",
+  "OS.M005"
+ ]
+}

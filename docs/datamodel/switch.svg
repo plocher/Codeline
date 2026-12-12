@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" font-family="Helvetica, Arial, sans-serif">
+<title>Switch 829 at CP Corporal, with what it is related to</title>
+<desc>Switch 829 joins main track 1 and main track 2 into the single track at CP Corporal. Track circuit 829T1 is its OS section, and masts 830WAB and 830EAB stand at its ends; main track 1 goes on to switch 827. In the office a lever and two lamps work it. The code line carries two controls and two indications. A field unit reaches the switch through its turnout appliance, which has the motor and the point feedback.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="400" fill="#FFFFFF"/>
+
+<text x="40" y="28" font-size="14" font-weight="bold" fill="#2C2C2A">On the layout</text>
+<rect x="290" y="58" width="150" height="74" rx="6" fill="#FAECE7" stroke="#993C1D" stroke-dasharray="4 4"/>
+<text x="365" y="52" text-anchor="middle" font-size="12" fill="#712B13">OS section 829T1</text>
+<g stroke="#2C2C2A" stroke-width="1.5" fill="none">
+<line x1="60" y1="110" x2="620" y2="110"/>
+<path d="M390 110 L320 74 L60 74"/>
+</g>
+<circle cx="390" cy="110" r="6" fill="#EEEDFE" stroke="#534AB7"/>
+<g font-size="12" fill="#2C2C2A">
+<text x="390" y="150" text-anchor="middle">Switch 829</text>
+<text x="560" y="100" text-anchor="middle">Single track</text>
+<text x="130" y="100" text-anchor="middle">MT1, by normal</text>
+<text x="130" y="66" text-anchor="middle">MT2, by reverse</text>
+</g>
+<g fill="#E1F5EE" stroke="#0F6E56">
+<rect x="462" y="118" width="12" height="20" rx="2"/>
+<rect x="246" y="44" width="12" height="20" rx="2"/>
+</g>
+<text x="468" y="154" text-anchor="middle" font-size="12" fill="#0F6E56">830WAB</text>
+<text x="252" y="38" text-anchor="middle" font-size="12" fill="#0F6E56">830EAB</text>
+<text x="60" y="128" font-size="12" fill="#5F5E5A">to switch 827</text>
+
+<line x1="40" y1="186" x2="640" y2="186" stroke="#B4B2A9" stroke-width="1"/>
+<text x="40" y="212" font-size="14" font-weight="bold" fill="#2C2C2A">What works it</text>
+
+<rect x="40" y="232" width="150" height="110" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="115" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Office</text>
+<text x="115" y="278" text-anchor="middle" font-size="12" fill="#534AB7">Lever 829</text>
+<text x="115" y="298" text-anchor="middle" font-size="12" fill="#534AB7">Lamp: normal</text>
+<text x="115" y="318" text-anchor="middle" font-size="12" fill="#534AB7">Lamp: reverse</text>
+
+<rect x="230" y="232" width="150" height="110" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="305" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C2C2A">Code line</text>
+<text x="305" y="278" text-anchor="middle" font-size="12" fill="#5F5E5A">Controls:</text>
+<text x="305" y="294" text-anchor="middle" font-size="12" fill="#5F5E5A">normal, reverse</text>
+<text x="305" y="314" text-anchor="middle" font-size="12" fill="#5F5E5A">Indications:</text>
+<text x="305" y="330" text-anchor="middle" font-size="12" fill="#5F5E5A">normal, reverse</text>
+
+<rect x="420" y="232" width="100" height="110" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="470" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Field unit</text>
+<text x="470" y="278" text-anchor="middle" font-size="12" fill="#534AB7">Safety logic</text>
+<text x="470" y="298" text-anchor="middle" font-size="12" fill="#534AB7">for CP</text>
+<text x="470" y="314" text-anchor="middle" font-size="12" fill="#534AB7">Corporal</text>
+
+<rect x="550" y="232" width="100" height="110" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="600" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">Turnout</text>
+<text x="600" y="272" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">appliance</text>
+<text x="600" y="298" text-anchor="middle" font-size="12" fill="#0F6E56">Motor</text>
+<text x="600" y="318" text-anchor="middle" font-size="12" fill="#0F6E56">Point feedback</text>
+
+<g stroke="#5F5E5A" stroke-width="1.5">
+<line x1="194" y1="287" x2="226" y2="287" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="384" y1="287" x2="416" y2="287" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="524" y1="287" x2="546" y2="287" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</g>
+<text x="340" y="376" text-anchor="middle" font-size="12" fill="#2C2C2A">One switch in the data model. Everything in the lower row is related to it.</text>
+</svg>

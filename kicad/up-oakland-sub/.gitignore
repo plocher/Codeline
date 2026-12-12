@@ -1,0 +1,7 @@
+# KiCad writes these beside a project while it is open or as it saves; they are the drawer's, not the project's.
+.history/
+*-backups/
+*.kicad_prl
+~*.lck
+_autosave-*
+*.bak

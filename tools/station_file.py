@@ -69,12 +69,14 @@ Plant rules (what this tool derives, and how):
   from given.Style, as the drawings still are (STOPGAP switch.taxonomy). The field unit drives every switch that has
   a motor, whoever asks. A switch has switch controls in the chart exactly when the dispatcher
   may ask (controlled, dual); anything else is a problem.
-- Gangs: the name says it. A switch named XXX[A-Z] is ganged with switch XXX of the same
-  interlocking (815A with 815, the derail 827D with 827): the field unit drives each machine
-  from the one demand made of XXX, and XXX is proven only when every member agrees. A member
-  is written as a `follower` of its leader XXX. A follower with switch controls of its
-  own is a problem. A switch or derail whose name is in no gang (no switch XXX) is a switch of
-  its own: it needs its own controls, in the chart or as a crew lever.
+- Gangs: the file states them. A follower states the switch of its interlocking it follows,
+  relations.switch (815A follows 815, the derail 827D follows 827), whatever the two are
+  named. Where a switch states none, its name is still read (STOPGAP switch.gang): XXX[A-Z]
+  follows switch XXX of the same interlocking. The field unit drives each machine from the
+  one demand made of the leader, and the leader is proven only when every member agrees. A
+  member is written as a `follower` of its leader. A follower with switch controls of its
+  own is a problem. A switch or derail that follows none is a switch of its own: it needs
+  its own controls, in the chart or as a crew lever.
 - Crew levers: a switch the crew works (locked, or uncontrolled with a motor) has the one lever
   device of Style `switch` that serves it (contacts NWS, RWS; lamps NWK, RWK), a CONTROL with id
   <interlocking>:lever:<name> (STOPGAP id.lever). A locked switch with no such lever is a
@@ -85,10 +87,17 @@ Plant rules (what this tool derives, and how):
   governed port, switch by switch (C -> N/R, N/R -> C), across plain insulated joints, until it
   leaves through another signal joint (a walk that ends anywhere else gives no route). Then:
     * a route whose exit circuit carries a GCOR rule 9.14 policy for the other direction is
-      dropped (no signal leads against the current of traffic);
+      dropped (no signal leads against the current of traffic). The sign's Direction is a
+      direction on the drawing, so it is compared with the way the route leaves on the drawn
+      track beyond its exit joint (left or up the sheet is LEFT), never with a mast's facing;
     * levers: the mast's own lever in the mast's facing direction, then the lever of every other
-      controlled mast whose signal joint governs a circuit the route crosses, same direction
-      (there is no home signal between them, Walkthrough section 1);
+      controlled mast whose signal joint governs a circuit the route crosses (there is no home
+      signal between them, Walkthrough section 1). That lever's direction is its own: a
+      mast's facing is a label within its signal and need not agree with another signal's
+      (round a wye it cannot). It is the other mast's facing where the route meets a switch the
+      way that mast's walks meet it (both facing or both trailing: they move the same way), and
+      the other direction where they meet it the opposite way. A lever whose direction the
+      track does not determine is a problem, never a guess;
     * align: each switch crossed at the position crossed, releasing with its own circuit; a
       crossed switch's derived.derails not otherwise crossed are required NORMAL (derailing);
     * clears: the circuits crossed in order, then the exit circuit when this interlocking has it;
@@ -99,7 +108,7 @@ Plant rules (what this tool derives, and how):
     * a route whose ceiling (that least) is not an indication its mast presents is no route and
       is dropped: the engine would line and lock it, and the mast could never show it.
 - Circuits: the circuits any route or switch uses.
-- The project file is layout-model/v3.7.0; a file of another version is refused by name.
+- The project file is layout-model/v0.0.1; a file of another version is refused by name.
 - Bindings: a switch's machine is the one field device of Appliance `switch` that serves it
   (derived.serves); its relations.bindings give the pins M (the motor output), N and R (the
   point contacts). A binding is an object: `route` is processor/chip/pin, where the chip is one
@@ -137,6 +146,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codeline_chart  # noqa: E402  (the one chart deriver)
+from tools.railroad import office  # noqa: E402  (codeline_chart puts the repository root on sys.path)
 
 WRITER = "station_file/1"
 
@@ -144,6 +154,11 @@ WRITER = "station_file/1"
 # Facts the engine or host needs that tools/spcoast.layout.json does not contain. Each
 # entry: value used, and why it is a stopgap. Nothing else in this file or in C++ invents a fact.
 STOPGAPS = {
+    "switch.gang": (
+        True,
+        "A gang is stated: a follower's relations.switch names its leader (Codeline issue 13). The "
+        "KiCad importer states it for a derail only, so a follower switch that states none is still "
+        "read from its name, XXX[A-Z] following XXX, until the importer states every follower."),
     "channel.appliances": (
         "/layout/SPCoast/appliances",
         "The project file names no Smart Appliance channel; docs/bindings/MQTT.md uses this one."),
@@ -277,7 +292,7 @@ FLAVORS = {"SERVO": "servo", "PWM": "led"}
 TURNOUT_PINS = {"M": "output", "N": "input", "R": "input"}
 
 
-SCHEMA = "layout-model/v3.7.0"                # the one layout file version this tool reads
+SCHEMA = "layout-model/v0.0.1"                # the one layout file version this tool reads
 
 
 def route(binding) -> str:
@@ -302,6 +317,7 @@ def _local(ix_name: str, qualified: str | None) -> str | None:
 
 class Station:
     def __init__(self, model: dict, chart: dict):
+        self.model = model
         self.processors = model.get("layout", {}).get("processors", {})
         self.chart = chart
         self.ix_name = chart["interlocking"]
@@ -458,8 +474,22 @@ class Station:
         return tuple(words.split())
 
     def follows(self, sw: str) -> str | None:
-        """The leader XXX of the gang a switch named XXX[A-Z] is in; None where the interlocking
-        has no switch XXX (the name is then its own, and so is the switch)."""
+        """The leader of the gang a switch or derail is in; None where it is in none. The file
+        states it: relations.switch, the switch of this interlocking it follows (Codeline issue
+        13). Stated, the name is not read; a stated leader that is no switch here is a problem.
+        Where nothing is stated the name is still read (STOPGAP switch.gang): XXX of XXX[A-Z],
+        when the interlocking has a switch XXX."""
+        stated = self.apps[sw].get("relations", {}).get("switch")
+        if stated:
+            ix, _, leader = stated.rpartition(":")
+            if ix in ("", self.ix_name) and leader != sw and \
+                    self.apps.get(leader, {}).get("given", {}).get("Appliance") == "switch":
+                return leader
+            self.problems.append(f"switch {sw}: it states that it follows {stated}, which is no switch of "
+                                 f"{self.ix_name}")
+            return None
+        if not stopgap("switch.gang"):
+            return None
         m = re.fullmatch(r"(\d+)[A-Z]", sw)
         if m and self.apps.get(m.group(1), {}).get("given", {}).get("Appliance") == "switch":
             return m.group(1)
@@ -544,8 +574,10 @@ class Station:
             exits = [(p, w) for p, w in (("N", "NORMAL"), ("R", "REVERSE")) if p in rel]
         else:
             exits = [("C", "NORMAL" if port_in == "N" else "REVERSE")]
+        # The third item is how the points are met: facing (entered at C) or trailing.
+        sense = "facing" if port_in == "C" else "trailing"
         for port_out, word in exits:
-            self._follow(sw, port_out, path + [(sw, word)], results, depth)
+            self._follow(sw, port_out, path + [(sw, word, sense)], results, depth)
 
     def _follow(self, sw: str, port: str, path: list, results: list, depth: int) -> None:
         refs = self.apps[sw].get("relations", {}).get(port, [])
@@ -584,7 +616,7 @@ class Station:
             self.problems.append(f"joint {jid}: no single switch port or intermediate circuit beyond side {side}")
             return
         # An entry with no word is a track circuit the route runs through between two switches.
-        self._cross(far[0][1], far[0][2], path + [(circuit, "")], results, depth + 1)
+        self._cross(far[0][1], far[0][2], path + [(circuit, "", "")], results, depth + 1)
 
     # -- routes
 
@@ -598,24 +630,100 @@ class Station:
             other = "B" if side == "A" else "A"
         return circuits.get(other)
 
-    def against_traffic(self, circuit: str | None, facing: str) -> bool:
-        for p in self.policies:
-            if p.get("given", {}).get("Kind") == "GCOR_RULE_9_14" and \
-                    p.get("derived", {}).get("circuits", {}).get("track") == circuit:
-                if p["given"].get("Direction") not in (None, facing):
-                    return True
-        return False
+    def leaves(self, joint: dict, side: str) -> str | None:
+        """Which way on the drawing a route leaves through a joint it arrived at on `side`:
+        LEFT or RIGHT, read from the drawn run of track beyond the joint. Along the sheet, left
+        is LEFT; up the sheet, up is LEFT (north goes with west, south with east; the sheet is
+        drawn north up, y growing downward). None where no run is drawn there, or the runs
+        there disagree."""
+        if joint.get("given", {}).get("Kind") == "IRJ_SIGNAL":
+            other = "approach" if side == "governed" else "governed"
+        else:
+            other = "B" if side == "A" else "A"
+        ref, ways = f"{joint.get('id')}.{other}", set()
+        for run in self.ix.get("geometry", {}).get("track", []):
+            ends = run.get("relations", {})
+            if ref not in (ends.get("from"), ends.get("to")):
+                continue
+            pts = [tuple(float(v) for v in xy.split(",")) for xy in run.get("points", "").split()]
+            if len(pts) < 2:
+                continue
+            if ends.get("to") == ref:
+                pts.reverse()
+            dx, dy = pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]
+            ways.add(("LEFT" if dx < 0 else "RIGHT") if abs(dx) >= abs(dy) else ("LEFT" if dy < 0 else "RIGHT"))
+        return ways.pop() if len(ways) == 1 else None
 
-    def governing_levers(self, circuit: str, masts: dict[str, dict]) -> list[str]:
+    def against_traffic(self, desc: str, circuit: str | None, joint: dict, side: str) -> bool:
+        """A route leaves into a circuit whose GCOR rule 9.14 sign states the other direction. The
+        sign's Direction is a direction on the drawing, so it is compared with the way the
+        route leaves on the drawing, never with a mast's facing, which is a label of its signal."""
+        currents = {p["given"].get("Direction") for p in self.policies
+                    if p.get("given", {}).get("Kind") == "GCOR_RULE_9_14"
+                    and p.get("derived", {}).get("circuits", {}).get("track") == circuit} - {None}
+        if not currents:
+            return False
+        way = self.leaves(joint, side)
+        if way is None:
+            self.problems.append(f"route {desc}: it exits into {circuit}, which has a current of traffic (GCOR rule "
+                                 f"9.14), and the drawing does not say which way the route leaves there")
+            return False
+        return way not in currents
+
+    def governing_masts(self, circuit: str, masts: dict[str, dict]) -> list[str]:
         out = []
-        for name, m in masts.items():
+        for name in masts:
             j = self.signal_joint(name)
             if j and _local(self.ix_name, j.get("derived", {}).get("circuits", {}).get("governed")) == circuit:
-                out.append(m["given"]["signal"])
+                out.append(name)
         return out
+
+    def walks(self, mast_name: str) -> list:
+        """Every walk of the track from a mast's signal joint: (path, exit joint, its side)."""
+        results: list = []
+        joint = self.signal_joint(mast_name)
+        if joint is not None:
+            for t in self._targets(joint.get("relations", {}).get("governed", [])):
+                if t[0] == "port":
+                    self._walk(t[1], t[2], [], results)
+        return results
+
+    def lever_direction(self, desc: str, path: list, other: str, masts: dict[str, dict],
+                        met: dict[str, dict[str, set]]) -> str | None:
+        """The direction of another mast's lever that a route depends on. A mast's facing is a
+        label of its own signal: it says nothing of another signal (round a wye two signals
+        cannot agree). So the direction is found from the track. Where the route meets a switch
+        the way the other mast's own walks meet it (both facing, or both trailing), the two
+        move the same way and the lever is asked in that mast's facing; where they meet it the
+        opposite way, in the other direction. Anything else is reported: the levers of a route
+        are stated, never guessed."""
+        facing = masts[other].get("relations", {}).get("facing")
+        if facing not in ("LEFT", "RIGHT"):
+            self.problems.append(f"route {desc}: mast {other} states no facing, so the direction of lever "
+                                 f"{masts[other]['given']['signal']} is not known")
+            return None
+        # One verdict for each switch the route and the other mast's walks both meet.
+        verdicts = {"same" if met[other][sw] == {sense} else "opposite" if sense not in met[other][sw] else "both"
+                    for sw, word, sense in path if word and sw in met[other]}
+        if verdicts == {"same"}:
+            return facing
+        if verdicts == {"opposite"}:
+            return "RIGHT" if facing == "LEFT" else "LEFT"
+        self.problems.append(f"route {desc}: it shares no switch with mast {other}, or meets one both ways, so the "
+                             f"direction of lever {masts[other]['given']['signal']} is not determined")
+        return None
 
     def routes(self, masts: dict[str, dict], circuits: set[str]) -> list[dict]:
         out = []
+        # How each mast's walks meet each switch: mast -> switch -> {"facing", "trailing"}.
+        walked = {name: self.walks(name) for name in masts}
+        met: dict[str, dict[str, set]] = {}
+        for name, results in walked.items():
+            for path, _, _ in results:
+                for sw, word, sense in path:
+                    if word:
+                        met.setdefault(name, {}).setdefault(sw, set()).add(sense)
+            met.setdefault(name, {})
         for mast_name in sorted(masts, key=codeline_chart._natural):
             mast = masts[mast_name]
             facing = mast.get("relations", {}).get("facing")
@@ -623,24 +731,21 @@ class Station:
             joint = self.signal_joint(mast_name)
             if joint is None or facing not in ("LEFT", "RIGHT"):
                 continue
-            results: list = []
-            for t in self._targets(joint.get("relations", {}).get("governed", [])):
-                if t[0] == "port":
-                    self._walk(t[1], t[2], [], results)
+            results = walked[mast_name]
             heads = [p.get("presents", []) for p in mast.get("derived", {}).get("positions", {}).values()]
             presents = sorted(set.intersection(*map(set, heads)) - {"DARK"}) if heads else []
             for path, exit_joint, side in results:
                 exit_c = self.exit_circuit(exit_joint, side)
-                desc = "-".join([mast_name] + [f"{s}{w[0]}" for s, w in path if w])
+                desc = "-".join([mast_name] + [f"{s}{w[0]}" for s, w, _ in path if w])
                 if exit_joint is None:
                     self.dropped.append(f"{desc} because the track ends without a signal joint")
                     continue
-                if self.against_traffic(exit_c, facing):
+                if self.against_traffic(desc, exit_c, exit_joint, side):
                     self.dropped.append(f"{desc} because it exits into {exit_c}, GCOR rule 9.14 for the "
                                         f"other direction")
                     continue
                 align, crossed, caps = [], [], []
-                for sw, word in path:
+                for sw, word, _ in path:
                     if not word:                    # an intermediate track circuit
                         if sw not in crossed:
                             crossed.append(sw)
@@ -654,7 +759,7 @@ class Station:
                     if ceiling:
                         n, _, r = ceiling.partition("/")
                         caps.append(n if word == "NORMAL" else r)
-                for sw, word in path:
+                for sw, word, _ in path:
                     if not word:
                         continue
                     for d in self.apps[sw].get("derived", {}).get("derails", []):
@@ -663,9 +768,13 @@ class Station:
                             align.append((dn, "NORMAL", self.switch_circuit(self.apps[dn])))
                 levers = [(lever, facing)]
                 for c in crossed:
-                    for other in self.governing_levers(c, masts):
-                        if (other, facing) not in levers:
-                            levers.append((other, facing))
+                    for other in self.governing_masts(c, masts):
+                        other_lever = masts[other]["given"]["signal"]
+                        if other_lever == lever:    # the route's own signal: its own lever, already asked
+                            continue
+                        way = self.lever_direction(desc, path, other, masts, met)
+                        if way and (other_lever, way) not in levers:
+                            levers.append((other_lever, way))
                 clears = list(crossed)
                 exit_local = _local(self.ix_name, exit_c)
                 if exit_local in circuits and exit_local not in clears:

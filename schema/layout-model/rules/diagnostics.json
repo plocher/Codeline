@@ -597,6 +597,13 @@
       "feature": "logical/trackplan/appliance_switch_kind.feature#a switch whose Authorization and Operation are no switch",
       "replacedBy": null
     },
+    "switch.gang": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "logical/trackplan/appliance_switch_control.feature#a follower that states a leader its interlocking does not have",
+      "replacedBy": null
+    },
     "switch.lever": {
       "level": "missing",
       "lifecycle": "active",

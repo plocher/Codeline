@@ -33,7 +33,7 @@ Every Smart Appliance is a transport-agnostic logical endpoint composed from reu
 - **Typed One-Way `COMMANDS`** *(Controller → Appliance)*: Fire-and-forget intent (`setAlignment`, `setIndication`, `setLamps`, `offline`, `online`, `setAttribute`, `exportConfig`)—zero synchronous RPC blocking so local in-process callers and networked MQTT callers behave identically.
 - **Observable Physical `STATE`** *(Appliance → Controller)*: Exposed both as a non-blocking cached getter (`state()`) for deterministic interlocking ticks and as a push notification (`onStateChanged`) for observers and transport adapters.
 - **Discrete `EVENTS`** *(Appliance → Controller)*: Non-retained edge notifications (`FaultEvent`, `OfflineEvent`/`OnlineEvent`, `UnavailableEvent`, `ButtonEvent`, `AttributesEvent`, `ConfigEvent`).
-- **Unified `ATTRIBUTES` & Cooperative `tick(now_ms)`**: Every root (`position.speed`) and sub-component (`head.A.position.current`, `head.A.color.palette.YELLOW`, `head.A.RED.onoff.on`) attribute is managed through [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) under three access classes (`RO`, `RW`, `VITAL`). Exiting `OFFLINE` via `online()` triggers an in-place **logical restart** so updated `NV config` takes effect from a deterministic startup state.
+- **Unified `ATTRIBUTES` & Cooperative `tick(now_ms)`**: Every root (`position.speed`) and sub-component (`head.A.position.current`, `head.A.color.palette.YELLOW`, `head.A.RED.onoff.state`) attribute is managed through [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) under three access classes (`RO`, `RW`, `VITAL`). Exiting `OFFLINE` via `online()` triggers an in-place **logical restart** so updated `NV config` takes effect from a deterministic startup state.
 
 Core architectural rules:
 
@@ -60,8 +60,8 @@ Core architectural rules:
 | **Wayside Plant** | **[`SIGNALMAST`](appliances/README.Appliances.md#appliancesignalmast)** — `signalmast` | `MAINTENANCE`, `MAST`, per-head clusters, opt. `APB`, `GROUPS` | `(SignalIndication, lit)` under `rulebook`; holds prior state while moving and reports after every completed command |
 | **Wayside Plant** | **[`TRAINORDER`](appliances/README.Appliances.md#appliancetrainorder)** — `trainorder` | `MAINTENANCE`, 1-head `MAST`, `head.A`, opt. `GROUPS` | One directional face (`STOP`/`APPROACH`/`CLEAR`); dual board = 2 appliances |
 | **Wayside Plant** | **[`CROSSING`](appliances/README.Appliances.md#appliancecrossing)** — `crossing` | `MAINTENANCE`, `CROSSING`, `flasher`, opt. `bell`, `gate.W`/`E`, `GROUPS` | `setActive(bool)` → `{ flashing, gates_down }` |
-| **Operator Surface** | **[`CONTROL`](appliances/README.Appliances.md#appliancecontrol)** — `control` | `MAINTENANCE`, `LEVER`, opt. `BUTTON`, `lamp.*`, `GROUPS` | Atomic `BitVector` lamp/switch frames + `ButtonEvent` for fascia plates, locks, yard selectors, and CTC columns |
-| **Auxiliary / Light** | **[`LAMP`](appliances/README.Appliances.md#appliancelamp)** — `lamp` | `MAINTENANCE`, `ON/OFF`, opt. `DIMMING`, `COLOR`, `GROUPS` | `setOn(bool)` — Maintainer Call, depot/structure lights, and RGB/dimmable room lighting |
+| **Operator Surface** | **[Controls](appliances/README.Appliances.md#controls)** — switch control, signal control, lock control, maintainer call, CODE button; as built, **[`CONTROL`](appliances/README.Appliances.md#appliancecontrol)** — `control` | `MAINTENANCE`, `LEVER`, opt. `BUTTON`, `lamp.*`, `GROUPS` | Atomic `BitVector` lamp/switch frames + `ButtonEvent` for fascia plates, locks, yard selectors, and CTC columns |
+| **Auxiliary / Light** | **[`LAMP`](appliances/README.Appliances.md#appliancelamp)** — `lamp` | `MAINTENANCE`, `ON/OFF`, opt. `DIMMING`, `COLOR`, `GROUPS` | `on()`, `off()` — Maintainer Call, depot/structure lights, and RGB/dimmable room lighting |
 
 ---
 

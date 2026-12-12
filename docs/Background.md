@@ -58,16 +58,185 @@ Selecting an era in [**Studio**](Studio.md) governs both the operating rulebook 
 Prototype CTC code lines and relay bungalows use compact letter stacks read from **left to right**, where each modifier narrows a core function or relay role:
 
 - **`N` / `R`** indicate **Normal** or **Reverse** position.
-- **`W`** means **Switch** when following `N`/`R` (`NWS`, `NWK`, `WLR`), and **Westward** when prefixing a signal (`WGS`, `WGK`); **`E`** prefixes **Eastward** signals (`EGS`, `EGK`).
+- **`W`** means **Switch** when following `N`/`R` (`NWS`, `NWK`) and in the functions of a switch lock (`WLS`, `WLK`), and **Westward** when prefixing a signal (`WGS`, `WGK`); **`E`** prefixes **Eastward** signals (`EGS`, `EGK`).
 - **`G`** denotes a **Signal** function, **`H`** denotes **Home / Hold**, **`S`** marks a **Stick** relay or office-to-field control demand, **`K`** marks an **Indication** bit or correspondence relay, and **`R`** marks a physical vital **Relay**.
 
 ### Switch Control, Locking, and Correspondence
-When the dispatcher lines a switch, the office transmits a positive-control demand—**`NWS`** (Normal Switch Stick) to request Normal or **`RWS`** (Reverse Switch Stick) to request Reverse. In the field bungalow, those demands cannot energize the switch operating relays (**`NWR`** / **`RWR`**) unless the master **Switch Lock Relay (`WLR`)** is picked—proving that the over-switch track circuit is vacant and no route, approach, or time lock holds the switch. Once the switch machine throws and mechanically locks its points, point contacts pick up the vital correspondence relay (**`NWKR`** / **`RWKR`** or repeater **`NWPR`** / **`RWPR`**), which sends **`NWK`** or **`RWK`** back over the code line to light the Normal or Reverse lamp on the CTC panel. While points are moving or out of correspondence, both `NWK` and `RWK` drop dark and no protecting signal can clear.
+When the dispatcher lines a switch, the office transmits a positive-control demand—**`NWS`** (Normal Switch Stick) to request Normal or **`RWS`** (Reverse Switch Stick) to request Reverse. In the field bungalow, those demands cannot energize the switch operating relays (**`NWR`** / **`RWR`**) unless the master **Lock Relay (`LR`)** is picked—proving that the over-switch track circuit is vacant and no route, approach, or time lock holds the switch. Once the switch machine throws and mechanically locks its points, point contacts pick up the vital correspondence relay (**`NWKR`** / **`RWKR`** or repeater **`NWPR`** / **`RWPR`**), which sends **`NWK`** or **`RWK`** back over the code line to light the Normal or Reverse lamp on the CTC panel. While points are moving or out of correspondence, both `NWK` and `RWK` drop dark and no protecting signal can clear.
 
 ### Signal Clearing, Cancellation, and Time Locking
 To clear a signal, the office transmits **`WGS`** (Westward Signal Stick) or **`EGS`** (Eastward Signal Stick). If locking checks pass, the vital **Home Relay (`HR`)** picks up to permit a basic proceed indication (`APPROACH`), and when the next signal ahead is proceed, the **Distant Relay (`DR`)** picks up to upgrade the mast to `CLEAR` and feed the distant circuit to the signal in rear. Once the mast displays a proceed aspect, its stop-proving correspondence relay (**`RGKR`**) drops and the field sends **`WGK`** or **`EGK`** back to the office.
 
-If the dispatcher centers the signal lever to cancel a cleared route, the office sends **`HS`** (Hold Signal / Stop demand). Returning the signal to `STOP` while a train is on the approach drops the **Approach Stick Relay (`ASR` / `HSR`)**, which keeps `WLR` locked so switches cannot be thrown in front of an approaching train. Only after the mast physically confirms `STOP` (`RGKR` up) does the vital **Time Element Relay (`TER`)** begin its safety countdown—illuminating the office **Time-Locking Indication (`TEK`)** until the timer expires (or the train passes the `OS` section) and releases the lock.
+If the dispatcher centers the signal lever to cancel a cleared route, the office sends **`HS`** (Hold Signal / Stop demand). Returning the signal to `STOP` while a train is on the approach drops the **Approach Stick Relay (`ASR` / `HSR`)**, which keeps `LR` down so switches cannot be thrown in front of an approaching train. Only after the mast physically confirms `STOP` (`RGKR` up) does the vital **Time Element Relay (`TER`)** begin its safety countdown—illuminating the office **Time-Locking Indication (`TEK`)** until the timer expires (or the train passes the `OS` section) and releases the lock.
 
 ### Track Circuits and Directional Memory
 Every block and `OS` section is monitored by a gravity-drop **Track Relay (`TR`)**—specifically **`OSTR`** over a switch and **`ATR`** on an approach block—which de-energizes whenever a train shunts the rails (or power fails). To remember a train's direction of travel across single-track APB territory and interlockings, vital **Stick Relays (`SR`, `WSR`, `ESR`)** latch as consecutive `TR`s drop and pick up, holding opposing signals at `STOP` while releasing blocks behind a departing train so following moves can proceed.
+
+## 5. The Prototype in Brief
+
+A layout is operated as its prototype is, so the prototype's terms name the things on
+a layout. This section gives the terms that the [Data Model](DataModel.md) uses.
+
+### 5.1 Trackage, lines and locations
+
+A railroad is a transportation system and an operating organization. It moves freight
+and passengers in trains over a network of trackage: main lines and branch lines, with
+yards, sidings, signaling and rolling stock.
+
+The data model is about the layout's network of trackage and the control and signaling
+systems on it. Rolling stock, passengers and freight, and the logistics of the trains
+are out of scope.
+
+The trackage has these kinds:
+
+| Kind | What it is for |
+| :--- | :--- |
+| Main line | A primary route between major terminals, for through traffic. |
+| Branch line | A secondary route that leaves a main line to serve towns, industries or a terminus. |
+| Siding or passing track | A track beside the main track where trains meet and pass. |
+| Yard track | A track where cars are sorted, switched and stored. |
+| Spur or industrial lead | A track that serves one customer or loading facility. |
+
+A **main track** is a track that extends through yards and between stations and that
+a train must not occupy without authority or protection. The rulebooks word it
+differently, and their definitions share two elements: where the track runs, and that
+a train needs permission or a signal indication to be on it. A railroad designates its
+main tracks in its timetable. Every other track is track other than main track.
+
+A main line and a main track are different things. A main line is a route, and it has
+one main track or several.
+
+A **line** is a main line or a branch line. Along a line the railroad names
+**locations**. A location is a place name (San Jose, Gilroy), often the name of a
+building or of a railroad presence there. Positions along a line are measured by
+mileposts.
+
+The data model's documents use one example throughout: CP Corporal on the SPCoast,
+where the two main tracks from Christopher join into the single track to Sargent.
+
+![The running example: CP Corporal, with CP Sargent to the east](images/spcoast-corporal-sargent.svg)
+
+### 5.2 Authority and methods of operation
+
+A train occupies main track only with authority. The rulebook gives several ways to
+grant authority. Each is a **method of operation**, which is the term of the Federal
+Railroad Administration and of the rulebooks.
+
+The [General Code of Operating Rules](https://en.wikipedia.org/wiki/General_Code_of_Operating_Rules)
+(GCOR) is a widely used U.S. railroad operating rulebook. It sets safety and
+operational standards for train movement, signaling, switching and dispatching. The
+rule numbers below are GCOR's.
+
+| Method of operation | GCOR rules | What it is |
+| :--- | :--- | :--- |
+| TT&TO, timetable and train order | "Rules for Movement by Train Orders", removed in the Second Edition (1989) | Procedural authority that combines the timetable's schedule with written orders from the dispatcher. |
+| CTC, centralized traffic control | 10.0 | Signal-based authority. Signals and switches that the dispatcher works govern movement directly. |
+| DTC, direct traffic control | 16.0 | Procedural authority. The track is divided into named blocks, and the dispatcher grants them by voice, block by block. |
+| TWC, track warrant control | 14.0 | Procedural authority. A written or electronic warrant grants movement between named mileposts or stations. |
+| Current of traffic | 9.14 | Signal-based authority on double track. Trains move in one designated direction on each track, under automatic block signals. |
+| Yard limits | 6.13 | A designated stretch of main track that trains and engines may occupy without authority from the dispatcher. They move at restricted speed, unless block signals govern them. |
+
+DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
+They are radio-based alternatives to timetable and train order operation.
+
+A method of operation governs main track. The railroad assigns one to a stretch of a
+line between two locations, and a main track has the method of its stretch, whether
+the stretch has one main track or several.
+
+Track other than main track needs no authority. A train moves on it prepared to stop
+(rule 6.28). A siding whose switches and signals the dispatcher works is stated to be
+under the method of its stretch.
+
+A **yard** is a system of tracks, other than main tracks and sidings, used to make up
+trains, to store cars and to switch. A main track passes beside a yard or through its
+footprint, and it is never part of the yard.
+
+**Yard limits** is a rule for a stretch of main track, not for yard tracks. The
+railroad sets yard limits, in its timetable and special instructions. They can be in an
+industrial area that has no yard.
+
+- Yard limits on the main track beside or through a yard let yard crews use the main
+  track for switching room, and move between the ends of the yard, with no warrant or
+  block authority from the dispatcher. A train on main track under yard limits moves at
+  restricted speed, unless block signals govern it.
+- A yard that has arrival and departure leads of its own leaves the main track alone.
+  The main track keeps the method of operation of its stretch, and a through train
+  passes at track speed on signal indication.
+
+A method of operation is stated by intent. It is never read from the shape of the
+track. A track that nobody has described grants no authority.
+
+A spur serves an industry and is mostly a dead end. A track that joins a second main
+line is an interchange between divisions or between railroads ([Data Model](DataModel.md) 3.3).
+
+![Methods of operation along a line](datamodel/methods.svg)
+
+In DTC or TWC territory there can be automatic block signals. They give safety, not
+authority.
+
+### 5.3 Control points and interlockings
+
+- A **control point** is one point where absolute signals control traffic. An absolute
+  signal at stop is one that a train is not allowed to pass, even after it has
+  stopped. A permissive signal at stop allows a train to pass it after stopping, at
+  restricted speed. A grade signal allows a train to pass it at restricted speed
+  without stopping first.
+- An **interlocking** is one or more related control points. One control point alone
+  is an interlocking.
+- Both take their names from locations, so that crews and the dispatcher can say
+  exactly where an instruction takes force. The two ends of the single track east of
+  Christopher are the control points "Corporal" and "Sargent".
+
+The limits of an interlocking are set by its **home signals**: the absolute signals
+that protect the routes into and through its trackwork. In the simplest case they are
+the three signals around one switch.
+
+![Interlocking limits set by home signals](datamodel/interlocking.svg)
+
+Any switch on a main line under CTC has signals, and the dispatcher has a part in
+working it. It is one of three kinds:
+
+| Kind | Who works the switch |
+| :--- | :--- |
+| Powered | The dispatcher. |
+| Locked | A crew, after the dispatcher releases its lock. |
+| Dual | The dispatcher or a crew. |
+
+A switch on a CTC main line that is unlocked and that the dispatcher does not work
+breaks the rules of authority.
+
+### 5.4 Command and control
+
+Before there were remote dispatchers, a tower operator controlled an interlocking
+directly, with levers that moved the semaphore blades and the switch points. The
+mechanical bed that held the levers also held gears, sliding bars and stops. These
+interlocked the levers and prevented an unsafe action, and they gave the interlocking
+its name.
+
+Relay logic let the levers and the interlocking logic be separated by distance. The
+levers moved to a CTC machine, and a code line connected them to a bungalow beside the
+track that held the safety logic. The prototype calls this safety logic vital logic.
+
+Towers and CTC offices worked side by side for many years. The railroad divided
+authority by geography: a dispatcher had long stretches of main line, and a tower
+operator had a junction, a yard or an interlocking within reach of the levers. Where
+the two met, the dispatcher lined a train up to the boundary signal and arranged with
+the tower operator, by telephone, telegraph or radio, for the route beyond it. The
+tower operator also reported each passing train to the dispatcher, with its number and
+its time "on sheet", which is the origin of "OS". Many towers later became named control points on a CTC machine.
+
+![Command and control](datamodel/command.svg)
+
+- The **office** is where the dispatcher works. A CTC machine in the office has levers
+  that send controls and lamps that show indications.
+- The **code line** carries controls from the office and indications to it.
+- A **field unit** holds the safety logic for one or more interlockings. It decides what is
+  safe, commands its appliances and reads their state.
+- The **appliances** are the things on the layout that act or sense: switch
+  machines, signals, detectors.
+
+A **crew** on the ground is a second source of demands on a field unit. A crew is able
+to work a switch by hand or by its lever. It may do so only with authority, and a lock
+can prevent it.
+
+[Codeline](Codeline.md) describes command and control in full.

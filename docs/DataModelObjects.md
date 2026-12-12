@@ -1,0 +1,3460 @@
+[![Codeline](images/codeline-logo.svg)](../README.md)
+[Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
+↳ [Data Model](DataModel.md) · **▸ Objects** · [Glossary](Glossary.md)
+---
+
+# The Functional Data Model: Objects
+
+<details>
+<summary>Contents</summary>
+
+- [1. The form of an entry](#1-the-form-of-an-entry)
+- [2. `Object:SWITCH`](#2-objectswitch)
+  - [ROLE](#role)
+  - [COMPOSED CLUSTERS](#composed-clusters)
+  - [BEHAVIOR](#behavior)
+  - [EXAMPLE: Switch 829 at CP Corporal](#example-switch-829-at-cp-corporal)
+- [3. `Object:DERAIL`](#3-objectderail)
+  - [ROLE](#role-1)
+  - [COMPOSED CLUSTERS](#composed-clusters-1)
+  - [BEHAVIOR](#behavior-1)
+  - [EXAMPLE](#example)
+- [4. `Object:SWITCH_CONTROL`](#4-objectswitch_control)
+- [5. `Object:SIGNAL_CONTROL`](#5-objectsignal_control)
+- [6. `Object:LOCK_CONTROL`](#6-objectlock_control)
+- [7. `Object:MAINTAINER_CALL`](#7-objectmaintainer_call)
+- [8. `Object:CODE`](#8-objectcode)
+- [9. `Object:INTERLOCKING`](#9-objectinterlocking)
+- [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
+- [11. `Object:SIGNAL`](#11-objectsignal)
+- [12. `Object:ROUTE`](#12-objectroute)
+- [13. `Object:OFFICE`](#13-objectoffice)
+- [14. `Object:CODE_LINE`](#14-objectcode_line)
+- [15. `Object:DETECTION_BLOCK`](#15-objectdetection_block)
+- [16. `Object:FIELD_UNIT`](#16-objectfield_unit)
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
+- [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
+- [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
+- [`Cluster:LOCK_CONTROL`](#clusterlock_control)
+- [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
+- [`Cluster:CODE`](#clustercode)
+- [`Cluster:OFFICE`](#clusteroffice)
+- [`Cluster:CODE_LINE`](#clustercode_line)
+- [`Cluster:INTERLOCKING`](#clusterinterlocking)
+- [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit)
+- [`Cluster:SIGNAL`](#clustersignal)
+- [`Cluster:SWITCH`](#clusterswitch)
+  - [TYPES](#types)
+  - [COMMANDS](#commands)
+  - [EVENTS](#events)
+  - [ATTRIBUTES](#attributes)
+
+</details>
+
+This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
+Section numbers and test numbers such as 4.2 and T1 refer to that document.
+
+Fifteen objects are written: the switch, the derail, five controls of a panel or a
+fascia (the switch control, the signal control, the lock control, the maintainer call
+and the CODE button), and the interlocking with its safety logic, as far as a switch
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The others follow their form.
+
+A crew uses the fascia's versions of the switch plate and the lock plate.
+
+A single lamp with no meaning of its own is a lamp:
+[`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp), and as an appliance
+[`Appliance:LAMP`](appliances/README.Appliances.md#appliancelamp). A single contact,
+or a lever of several positions that belongs to no control, is a lever:
+[`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), and as an appliance
+[`Appliance:LEVER`](appliances/README.Appliances.md#appliancelever).
+
+## 1. The form of an entry
+
+The catalog describes an object as the
+[Smart Appliance Catalog](appliances/README.Appliances.md) describes an appliance, and
+a cluster as the [Cluster Reference](clusters/README.Clusters.md) describes one. It
+uses that reference's interaction model, its canonical types, and its persistence and
+access classes.
+
+An entry says what the object is and what it does. What the object is connected to is
+in the relationships (section 3). How an office, a code line and a field unit use it is
+in [Codeline](Codeline.md) 7.
+
+An object has these parts:
+
+| Part | Contents |
+| :--- | :--- |
+| ROLE | What the object is, in the prototype's terms. |
+| COMPOSED CLUSTERS | The clusters the object has, required or optional. |
+| BEHAVIOR | The contract, as behave features. A Background creates the object with its provisioning attributes. A scenario uses only the commands and the attributes of the object's clusters. |
+| EXAMPLE | The object at CP Corporal, on the SPCoast. |
+
+A cluster has these parts:
+
+| Part | Contents |
+| :--- | :--- |
+| TYPES | The types that the cluster introduces. Any other type is in the Cluster Reference's table of canonical types. |
+| COMMANDS | Typed operations that express intent. |
+| EVENTS | Notices of something that happened once. |
+| ATTRIBUTES | The complete functional state of the object. |
+
+Some entries are named types and not objects. A named type is a type as a boolean, an
+integer or a string is one: data, with no commands, no events and no state that anyone
+writes. A route is a named type, computed from objects and read by the logic. Such an
+entry has TYPES in the place of COMPOSED CLUSTERS.
+
+Every part is present in every entry. A part with nothing in it says "None".
+
+**The attributes are the state.** The set of a cluster's attributes is, by definition,
+the complete functional state of the object. An attribute's classes say who writes it:
+
+| Classes | Written by |
+| :--- | :--- |
+| `NV config`, `VITAL` or `RW` | A designer or a maintainer. |
+| `volatile`, `RO` | The object alone: from a command, from a report of the world, or from its other attributes. |
+
+**The operating state of an object is its terms.** A term is one relay of the AREMA
+and AAR circuits, under the relay's name without the final "R" (`NWS`, `LR`, `LAS`).
+It is `ASSERTED` or `UNASSERTED`, and it starts `UNASSERTED`. A lamp and a contact
+use the words `ON` and `OFF` for the same two values: `ON` is `ASSERTED` and `OFF` is
+`UNASSERTED` (the type `OnOff` of [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff)). In an equation an
+asserted term reads `TRUE`. The equations are Structured Text (IEC 61131-3). The terms
+are named after the relays so that a tool can watch a field unit and draw its logic as
+the circuits draw it ([notes on the circuits](AREMA/aar-relay-logic.md)). A layout
+does not have every relay of the prototype, and a relay whose mechanism a layout lacks
+has no term.
+
+A term is one of three kinds:
+
+| Kind | Who asserts and drops it |
+| :--- | :--- |
+| Written | A command of the object. |
+| Input | A command of the object that only the interlocking calls. It carries a fact about another object into this one. |
+| Computed | The object, at each tick, by its own equation. |
+
+**A logical attribute is a reading of the terms.** `switch.demanded` is `NORMAL`,
+`NEITHER` or `REVERSE`, and code reads that value and does not test two terms. A
+logical attribute is admitted only if its Structured Text uses nothing but the
+object's own terms.
+
+**A command writes terms, and takes no arguments.** It is admitted by the same test:
+its Structured Text uses nothing but the object's own terms and its provisioning
+attributes. Where a term can be asserted and dropped from outside, there are two
+commands (`enable()`, `disable()`). A command returns nothing. Whoever called it reads
+the terms at the next tick to see what it did.
+
+**Dependency runs one way.** An object reads itself and its own parts: a switch reads
+its turnout, and a signal reads its masts. It never reads the interlocking and never
+reads another object. The interlocking reads every object, and it tells an object what
+it needs to know of the others by asserting and dropping that object's input terms. So
+the interlocking has equations and no state of its own about any object.
+
+## 2. `Object:SWITCH`
+*A railroad track switch.*
+
+### ROLE
+
+`switch`: a railroad track switch (`829`, `827`). It guides a train from one track to
+another. Its parts are:
+
+| Part | What it is |
+| :--- | :--- |
+| Points | Movable rails that pivot to meet a stock rail and steer the wheel flanges onto one path or the other. |
+| Stock rails | The two fixed running rails. They anchor the switch and support the closed point against the wheels. |
+| Closure rails | The rails that connect the points to the frog. |
+| Guard rails | Rails opposite the frog that hold the wheels to their path through it. |
+| Frog | The casting where the inner rails of the two paths cross, so that wheel flanges can pass through. |
+| Switch machine, or switch stand | A motor, or a hand lever, that throws the points between normal and reverse. |
+| Point lock | A device that holds the closed point against its stock rail under traffic. |
+
+A switch is the whole assembly, out to the rail joints at its three ends. It includes
+the fouling point at each end, and the track that connects its parts to those rail
+joints. A rail joint at an end can be insulated or not.
+
+A switch has three ends and two paths:
+
+| End | Path | A train can take it when the points are at |
+| :--- | :--- | :--- |
+| `common` | | |
+| `normal` | `common` to `normal` | `NORMAL` |
+| `reverse` | `common` to `reverse` | `REVERSE` |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SWITCH`](#clusterswitch) *(required)*
+
+### BEHAVIOR
+
+The terms of a switch, and what its commands and its tick do with them:
+
+| Term | Kind | Asserted when |
+| :--- | :--- | :--- |
+| `NWS`, `RWS` | Written | The points are asked to be at `NORMAL`, at `REVERSE`. |
+| `LR` | Input | The points may be asked to move. The interlocking drops it while a signal is cleared over the switch, while a train is on it, and while a time runs ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+| `WLS` | Written | The switch lock is released: the dispatcher has given the switch to a crew. |
+| `NWC`, `RWC` | Computed | The switch is proven at `NORMAL`, at `REVERSE`. |
+| `WLK` | Computed | The switch is in local hands: released to a crew, or taken out of service by a maintainer. |
+
+```
+(* commands *)
+normal():   IF LR THEN NWS := TRUE;  RWS := FALSE; END_IF;
+reverse():  IF LR THEN NWS := FALSE; RWS := TRUE;  END_IF;
+enable():   LR  := TRUE;
+disable():  LR  := FALSE;
+unlock():   IF LR THEN WLS := TRUE; END_IF;
+lock():     WLS := FALSE;
+
+(* each tick *)
+NWC := NWS AND the turnout reports NORMAL;
+RWC := RWS AND the turnout reports REVERSE;
+WLK := WLS OR the turnout is out of service;
+
+(* logical attributes *)
+switch.demanded := NORMAL if NWS AND NOT RWS,  REVERSE if RWS AND NOT NWS,  otherwise NEITHER;
+switch.position := NORMAL if NWC AND NOT RWC,  REVERSE if RWC AND NOT NWC,  otherwise NEITHER;
+switch.enabled  := LR;
+switch.locked   := NOT WLS;
+```
+
+A switch is **proven** at an end when `NWC` or `RWC` is asserted: its points are
+reported there, and that is where they were asked to be. The end that is proven is the
+end that is indicated. On the code line the two terms are named `NWK` and `RWK`.
+
+What the equations say:
+
+- **`LR` is the gate of the switch.** While it is dropped, `normal()`, `reverse()` and
+  `unlock()` change nothing. The switch does not judge whether a movement is safe. It
+  obeys its own term, which the interlocking wrote. A demand against a dropped `LR` is
+  not kept: the caller reads `switch.demanded` at the next tick and sees that nothing
+  changed.
+- **`LR` is not the point lock, and it is not the switch lock.** The point lock holds
+  the points mechanically under a train. A layout has none, so it has no term, and
+  the prototype's sequence of unlock, move, wait and lock again is only: move, and
+  wait for the report. The switch lock is `WLS`.
+- **On the prototype, proven also means locked in place.** A layout turnout has no
+  point lock: spring tension holds the points, and the report may come from the limits
+  of the motor's throw and not from the points themselves. The report is the only
+  information there is, so the layout takes the report as the proof.
+- **Correspondence is agreement, not position.** Points that lie at an end where they
+  were not asked to be are proven at neither end.
+- **Neither end is proven** while the points move and while nothing reports them.
+  `switch.position` is then `NEITHER`, neither end is indicated, and a signal over the
+  switch is at stop ([`Object:ROUTE`](#12-objectroute)).
+- **The turnout's report is not a term of the switch.** The prototype has no relay
+  for the bare point contacts: they feed the correspondence relay. The report stays
+  the turnout appliance's state, and the switch reads it as a part of itself.
+- **The switch lock is not in the proof.** A switch that the dispatcher has given to a
+  crew goes on reporting, and its ends go on being indicated as the crew moves the
+  points. What holds the signals at stop then is the interlocking, which reads `WLS`.
+- **`WLK` says that the switch is in local hands.** A layout has no door or magnet on
+  its switch lock, so `WLK` is asserted by the release, and also while a maintainer
+  has the turnout out of service. The interlocking consents to no route over such a
+  switch, and the office sees why.
+- **A hand-thrown switch sets its demand from its report.** It has no motor and
+  nobody asks it, so where `switch.operation` is `MANUAL` the tick first does
+  `NWS := the turnout reports NORMAL; RWS := the turnout reports REVERSE;`. That
+  leaves one equation for every switch: a hand-thrown switch with feedback is proven
+  where its points lie.
+
+**A dark switch is proven at neither end.** A switch whose points nothing reports has
+`switch.position` at `NEITHER`, and nothing is added to make it look proven. On dark
+track that costs nothing: no signal and no route asks for the proof.
+
+**In signaled track a switch that cannot be proven is not safe, and it is a finding**
+(a conflict, [Studio](Studio.md) 5):
+
+| The switch | Why it is a conflict | The way forward |
+| :--- | :--- | :--- |
+| Is in a route of a signal, and reports nothing | The route can never check. | Make the switch `LOCKED` or `DUAL`, with points that are reported. |
+| Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
+
+A layout has few true hand-thrown switches. Most switches that a crew works have a
+motor: the crew asks with a lever on the fascia, and the switch has a demand that does
+not come from the dispatcher or over the code line.
+
+**A `CREW` switch with a motor in signaled track is not a conflict.** The field unit
+reads the fascia lever and works the motor, so its vital lockings hold the points
+against the crew as they do against the dispatcher, and the points are reported. The
+designer may still want to choose: leave the crew's movement unrestricted by the
+dispatcher, or make the switch `LOCKED` or `DUAL`. How that choice is put to the
+designer is not defined.
+
+A Background creates the switch. Its table gives the provisioning attributes, and an
+attribute that the table leaves out has its default.
+
+```gherkin
+Feature: A switch about which nothing has been said
+
+  Background:
+    Given a switch created with:
+      | attribute | value |
+
+  Scenario: It grants nothing
+    Then switch.authorization is CREW
+    And switch.operation is MANUAL
+    And switch.demanded is NEITHER
+    And switch.position is NEITHER
+    And switch.enabled is false
+    And switch.locked is true
+
+
+Feature: A power switch that the dispatcher works
+
+  Background:
+    Given a switch created with:
+      | attribute            | value      |
+      | switch.name          | 1          |
+      | switch.authorization | DISPATCHER |
+      | switch.operation     | POWER      |
+    And enable()
+    And normal()
+    And the turnout reports NORMAL
+
+  Scenario: A demand is followed to proof
+    When reverse()
+    Then switch.demanded is REVERSE
+    And switch.position is NEITHER
+    When the turnout reports IN_TRANSIT
+    Then switch.position is NEITHER
+    When the turnout reports REVERSE
+    Then switch.position is REVERSE
+
+  Scenario: Points that lie where they were not asked are proven at neither end
+    When the turnout reports REVERSE
+    Then switch.demanded is NORMAL
+    And switch.position is NEITHER
+
+  Scenario: Points that cannot be trusted are proven at neither end
+    When the report of the turnout is lost
+    Then switch.position is NEITHER
+
+  Scenario: A disabled switch takes no demand
+    Given disable()
+    When reverse()
+    Then switch.demanded is NORMAL
+
+  Scenario: A demand against a disabled switch is not kept
+    Given disable()
+    And reverse()
+    When enable()
+    Then switch.demanded is NORMAL
+
+  Scenario: A disabled switch goes on proving its points
+    When disable()
+    Then switch.position is NORMAL
+
+
+Feature: A dual-control switch
+
+  Background:
+    Given a switch created with:
+      | attribute            | value |
+      | switch.name          | 7     |
+      | switch.authorization | DUAL  |
+      | switch.operation     | POWER |
+    And enable()
+
+  Scenario: It starts locked
+    Then switch.locked is true
+
+  Scenario: The dispatcher gives it to a crew and takes it back
+    When unlock()
+    Then switch.locked is false
+    When lock()
+    Then switch.locked is true
+
+  Scenario: A disabled switch is not given to a crew
+    Given disable()
+    When unlock()
+    Then switch.locked is true
+
+  Scenario: It can be taken back while it is disabled
+    Given unlock()
+    And disable()
+    When lock()
+    Then switch.locked is true
+
+
+Feature: A hand-thrown switch
+
+  Background:
+    Given a switch created with:
+      | attribute            | value  |
+      | switch.name          | 5      |
+      | switch.authorization | CREW   |
+      | switch.operation     | MANUAL |
+
+  Scenario: It takes no demand
+    When reverse()
+    Then switch.demanded is NEITHER
+
+  Scenario: Its demand follows its points
+    When the turnout reports REVERSE
+    Then switch.demanded is REVERSE
+    And switch.position is REVERSE
+    When the turnout reports IN_TRANSIT
+    Then switch.position is NEITHER
+
+  Scenario: A dispatcher cannot work points that have no motor
+    When switch.authorization is written DISPATCHER
+    Then switch.authorization is CREW
+
+  Scenario: Dark, it is proven at neither end
+    Given nothing reports the points
+    Then switch.position is NEITHER
+```
+
+The two conflicts above are rules of the layout model, not behavior of one switch. They
+are checked where a design is validated, and no feature here states them.
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Switch 829 at CP Corporal
+
+![Switch 829 at CP Corporal, with what it is related to](datamodel/switch.svg)
+
+At CP Corporal the two main tracks from Christopher join into the single track to
+Sargent. Switch 829 is where they join: main track 1 by normal, main track 2 by
+reverse.
+
+| Attribute | Switch 829 | Switch 827 |
+| :--- | :--- | :--- |
+| `switch.name` | `829` | `827` |
+| `switch.authorization` | `DISPATCHER` | `LOCKED` |
+| `switch.operation` | `POWER` | `POWER` |
+| `switch.location` | Corporal | Corporal |
+
+Switch 827 is on main track 1, where the industry track of the beet loader leaves it.
+A crew works it from a lever at the switch, once the dispatcher has released its
+lock. The derail `827D` follows it.
+
+A dispatcher who wants an eastward train to leave main track 2 moves lever 829 to
+reverse. No locking holds the points, so the interlocking has the switch enabled.
+`reverse()` reaches the switch: `RWS` is asserted and `NWS` is dropped, and
+`switch.demanded` is `REVERSE`. `NWC` drops at once, and `switch.position` is
+`NEITHER` while the points move. When the turnout reports `REVERSE`, `RWC` is
+asserted and the switch is proven at reverse.
+
+## 3. `Object:DERAIL`
+*A device that puts a car off the rails before it can foul another track.*
+
+### ROLE
+
+`derail`: a derail (`827D`). It has two positions, as a switch has:
+
+| Position | The derail | A car that passes it |
+| :--- | :--- | :--- |
+| `NORMAL` | On the rail: it derails. | Leaves the rails. |
+| `REVERSE` | Off the rail: lined for movement. | Passes. |
+
+`NORMAL` is the derail's safe state, as stop is a signal's and the main track is a
+main-track switch's: it protects the main track or the interlocking from a car that
+rolls and from a movement that nobody authorized.
+
+The safety logic treats a derail as a switch. To call it to derail is `normal()`,
+which asserts `NWS`. Proven on the rail it has `NWC`, indicated as `NWK`, and that is
+the term a conflicting route needs before it can lock and clear.
+
+On the track graph a derail has the three ends of a switch, and no track is ever
+joined to `normal`:
+
+| End | Path | A train can take it when the derail is at |
+| :--- | :--- | :--- |
+| `common` | | |
+| `normal` | `common` to `normal`, which leads off the rails | `NORMAL` |
+| `reverse` | `common` to `reverse` | `REVERSE` |
+
+Traffic through a derail always goes from `common` to `reverse` or from `reverse` to
+`common`.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SWITCH`](#clusterswitch) *(required)*
+
+### BEHAVIOR
+
+The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
+
+### EXAMPLE: Derail `827D` at CP Corporal
+
+`827D` is on the industry track of the beet loader, short of switch 827. It follows
+switch 827: the two are a gang, with one demand, and the crew's lever for 827 works
+both. With the gang at `NORMAL`, 827 is lined for main track 1 and `827D` is on the
+rail: a car that rolls out of the industry track does not reach the main track. With
+the gang at `REVERSE`, 827 is lined for the industry track and `827D` is off the rail,
+and a train passes. A route over main track 1 has the gang at `NORMAL` as one term,
+so it clears only with `827D` proven on the rail.
+
+## 4. `Object:SWITCH_CONTROL`
+*A switch lever or switch plate, with its two lamps.*
+
+### ROLE
+
+`switch_control`: the control with which a person asks for the points of one switch,
+and the lamps that show where the points are. It is an appliance, backed by three
+devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Rotary SPDT, behind the lever | `normal_lever` | Input | The throw that is closed while the lever stands at normal. |
+| | `reverse_lever` | Input | The throw that is closed while the lever stands at reverse. |
+| Lamp | `normal_lamp` | Output | The normal lamp. |
+| Lamp | `reverse_lamp` | Output | The reverse lamp. |
+
+A switch control stands on an office's panel or on a fascia. That is not a kind of
+switch control. It is where the control stands, and it decides which logic reads it:
+the office's, or the field unit's. A crew can have a switch plate on the fascia that is
+the same as the office's.
+
+A switch control does not know the switch. It decides nothing, and its lamps do not
+follow its lever. A logic reads the inputs and sets the lamps. A lamp is dark, lit or
+blinking, and the logic says which: `on()` or `off()`, and `blink()` or `steady()`.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SWITCH_CONTROL`](#clusterswitch_control) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A switch control
+
+  Background:
+    Given a switch control created with:
+      | attribute | value |
+
+  Scenario: Nothing is lit before a logic says so
+    Then switch_control.normal_lamp is OFF
+    And switch_control.reverse_lamp is OFF
+
+  Scenario: The inputs state where the lever stands
+    When the lever is moved to normal
+    Then switch_control.normal_lever is ON
+    And switch_control.reverse_lever is OFF
+    When the lever is moved to reverse
+    Then switch_control.normal_lever is OFF
+    And switch_control.reverse_lever is ON
+
+  Scenario: A lever that passes between its positions raises nothing
+    When the lever is moved to reverse
+    Then no fault is raised
+
+  Scenario: A lever between its positions is in transit
+    When the lever is held between normal and reverse
+    Then switch_control.normal_lever is OFF
+    And switch_control.reverse_lever is OFF
+    And switch_control.lever.in_transit is ON
+
+  Scenario: A lever with both contacts closed is in transit as well
+    When both contacts of the lever are closed
+    Then switch_control.lever.in_transit is ON
+
+  Scenario: A lever that stays in transit is a fault for the maintainer
+    When the lever is held between normal and reverse
+    And switch_control.lever.settle_ms has passed
+    Then a fault is raised
+
+  Scenario: A lamp is lit by a command and by nothing else
+    When the lever is moved to reverse
+    Then switch_control.reverse_lamp is OFF
+    When switch_control.reverse_lamp.on()
+    Then switch_control.reverse_lamp is ON
+    And switch_control.normal_lamp is OFF
+
+  Scenario: A lamp that is on and asked to blink is lit and dark in turn
+    When switch_control.normal_lamp.on()
+    And switch_control.normal_lamp.blink()
+    Then switch_control.normal_lamp is ON
+    And switch_control.normal_lamp.blink is ON
+    And switch_control.normal_lamp.lit follows switch_control.normal_lamp.FL
+    When switch_control.normal_lamp.steady()
+    Then switch_control.normal_lamp.lit is ON
+
+  Scenario: A lamp that is off stays dark when it is asked to blink
+    When switch_control.normal_lamp.blink()
+    Then switch_control.normal_lamp.lit is OFF
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Switch lever 829 at the office that works CP Corporal
+
+Lever 829 works switch 829. The office's logic binds each instance to one
+term of the station on the code line:
+
+| Instance | Term | Spelled |
+| :--- | :--- | :--- |
+| `normal_lever` | Control: switch `829`, `NORMAL` | `829NWS` |
+| `reverse_lever` | Control: switch `829`, `REVERSE` | `829RWS` |
+| `normal_lamp` | Indication: switch `829`, `NORMAL` | `829NWK` |
+| `reverse_lamp` | Indication: switch `829`, `REVERSE` | `829RWK` |
+
+**When CODE is pressed**, the office's logic reads `normal_lever` and `reverse_lever` and
+states the two controls. A lever at reverse gives `(829NWS) 829RWS`.
+
+**When an indication packet is received**, the office's logic sets the two lamps from
+the indication and from where the lever stands, by the lamp equations of
+[`Object:OFFICE`](#13-objectoffice). `N` is an input that is on, or a lit
+lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
+
+| Indication | Lever: `normal_lever`, `reverse_lever` | Lamps: `normal_lamp`, `reverse_lamp` |
+| :--- | :--- | :--- |
+| `829NWK (829RWK)` | `N (R)` | `N (R)` |
+| `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
+| `(829NWK) 829RWK` | `(N) R` | `(N) R` |
+| `(829NWK) 829RWK` | `N (R)` | `(N) *R*` |
+| `(829NWK) (829RWK)` | `N (R)` or `(N) R` | `(N) (R)` |
+| Any | `(N) (R)` or `N R` | As the indication says, steady. The lever is in transit. |
+
+The lamp of the end that is indicated is lit. It blinks while the lever stands at the
+other end: the lever asks for one end and the points are at the other. Both lamps are
+dark while no end is indicated. For a lever in transit the lamps go on showing where the
+points are, because a display of the fault on them would hide that.
+
+The lamps follow the indication and the lever as they are now, and nothing that went
+before. The normal lamp goes dark when `829NWK` is no longer asserted, whatever the
+points do. If `829NWK` is asserted again while the lever does not stand at normal, the
+normal lamp blinks again.
+
+The dispatcher moves the switch from normal to reverse:
+
+| Step | Indication | Lever | Lamps |
+| :--- | :--- | :--- | :--- |
+| The switch is at normal. | `829NWK (829RWK)` | `N (R)` | `N (R)` |
+| The dispatcher moves the lever. | `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
+| The dispatcher presses CODE. | `829NWK (829RWK)` | `(N) R` | `*N* (R)` |
+| The points start to move. | `(829NWK) (829RWK)` | `(N) R` | `(N) (R)` |
+| The points move. | `(829NWK) (829RWK)` | `(N) R` | `(N) (R)` |
+| The points finish the move. | `(829NWK) 829RWK` | `(N) R` | `(N) R` |
+
+## 5. `Object:SIGNAL_CONTROL`
+*A signal lever, with its three lamps.*
+
+### ROLE
+
+`signal_control`: the control with which a person asks for a signal in one direction or
+for stop, and its lamps. It is an appliance, backed by four devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Rotary SP3T, behind the lever | `left_lever` | Input | The throw that is closed while the lever stands at left. |
+| | `stop_lever` | Input | The throw that is closed while the lever stands at stop. |
+| | `right_lever` | Input | The throw that is closed while the lever stands at right. |
+| Lamp | `left_lamp` | Output | The left lamp. |
+| Lamp | `stop_lamp` | Output | The stop lamp. |
+| Lamp | `right_lamp` | Output | The right lamp. |
+
+It is the same as a switch control, with an SP3T and one more lamp.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SIGNAL_CONTROL`](#clustersignal_control) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+The features of [`Object:SWITCH_CONTROL`](#4-objectswitch_control) hold, with three
+inputs and three lamps.
+
+### EXAMPLE: Signal lever 830 at the office that works CP Corporal
+
+At Corporal a westward train moves to the left.
+
+| Instance | Term | Spelled |
+| :--- | :--- | :--- |
+| `left_lever` | Control: signal `830`, for a westward train. | `830WGS` |
+| `right_lever` | Control: signal `830`, for an eastward train. | `830EGS` |
+| `stop_lever` | Control: signal `830`, stop. | `830HS` |
+| `left_lamp` | Indication: signal `830`, westward. | `830WGK` |
+| `right_lamp` | Indication: signal `830`, eastward. | `830EGK` |
+| `stop_lamp` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
+
+The left and right lamps blink as those of a switch control do: while the lever does not
+stand at the direction that is indicated. The stop lamp blinks while the lever does not
+stand at stop, and while time is running (`830TEK`). The equations are in
+[`Object:OFFICE`](#13-objectoffice).
+
+A fleet toggle beside the lever states the control `FLEET` for the same signal, and a
+lamp beside it shows the indication `FLEET`, which the field unit gives only while the
+signal is fleeted ([`Object:SIGNAL`](#11-objectsignal)). The toggle and its lamp are a
+device of their own, and are not written as an entry yet.
+
+## 6. `Object:LOCK_CONTROL`
+*A lock lever or lock plate, with its two lamps.*
+
+### ROLE
+
+`lock_control`: the control with which a person releases the lock of one switch, and
+its lamps. It is an appliance, backed by three devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST, behind the lever | `release_lever` | Input | Closed while the lever stands at release. |
+| Lamp | `released_lamp` | Output | The released lamp. |
+| Lamp | `request_lamp` | Output | The request lamp. |
+
+It stands on an office's panel or, as a lock plate, on a fascia.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:LOCK_CONTROL`](#clusterlock_control) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A lock control
+
+  Background:
+    Given a lock control created with:
+      | attribute | value |
+
+  Scenario: The input states whether the lever stands at release
+    When the lever is moved to release
+    Then lock_control.release_lever is ON
+    When the lever is moved back
+    Then lock_control.release_lever is OFF
+
+  Scenario: A lamp is lit by a command and by nothing else
+    When the lever is moved to release
+    Then lock_control.released_lamp is OFF
+    When lock_control.released_lamp.on()
+    Then lock_control.released_lamp is ON
+    And lock_control.request_lamp is OFF
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Lock lever 827 at the office that works CP Corporal
+
+Lever 827 releases the lock of switch 827 and its derail.
+
+| Instance | Term | Spelled |
+| :--- | :--- | :--- |
+| `release_lever` | Control: lock `827`, `RELEASE` | `827WLS` |
+| `released_lamp` | Indication: lock `827`, `RELEASED` | `827WLK` |
+| `request_lamp` | Indication: lock `827`, `REQUEST`. A crew asks for the release. | `827WLQK` |
+
+When CODE is pressed, the office's logic reads `release_lever` and states the control.
+When an indication packet is received, it sets the two lamps from `827WLK` and `827WLQK`.
+The released lamp blinks while `827WLK` is asserted and the lever does not stand at
+release, as every lamp that answers a lever does ([`Object:OFFICE`](#13-objectoffice)).
+
+**A lock plate on a fascia** has other words. A crew's lever goes between locked and
+unlock requested, and its lamps say locked and unlocked. The field unit's logic reads
+the lever and sets the lamps. `L` is a lit lamp, `(L)` a dark one and `*U*` a blinking
+one:
+
+| Step | Lever | Lamps: locked, unlocked |
+| :--- | :--- | :--- |
+| The switch is locked. | Locked | `L (U)` |
+| The crew moves the lever. The field unit indicates `REQUEST`. | Unlock requested | `L *U*` |
+| The dispatcher grants the request and unlocks the switch. | Unlock requested | `(L) U` |
+
+From the last step the crew's switch plate works the switch. Until then it does
+nothing. This plate is not written as an entry of its own yet.
+
+## 7. `Object:MAINTAINER_CALL`
+*The maintainer call lever, with its lamp.*
+
+### ROLE
+
+`maintainer_call`: the control with which a person calls the maintainer to a station,
+and the lamp that shows the call. It is an appliance, backed by two devices:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST, behind the lever | `call_lever` | Input | Closed while the call is asked for. |
+| Lamp | `call_lamp` | Output | The call lamp. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+The features of [`Object:LOCK_CONTROL`](#6-objectlock_control) hold, with the one input
+`call_lever` and the one lamp `call_lamp`.
+
+### EXAMPLE: The maintainer call for CP Corporal
+
+| Instance | Term | Spelled |
+| :--- | :--- | :--- |
+| `call_lever` | Control: maintainer call, `CALL` | `1MCS` |
+| `call_lamp` | Indication: maintainer call, `CALL` | `1MCK` |
+
+The office's logic lights `call_lamp` while `1MCK` is asserted: the call is lit at the
+field unit. The lamp blinks while the lever does not ask for the call.
+
+## 8. `Object:CODE`
+*The CODE button of a station.*
+
+### ROLE
+
+`code`: the button that a person presses to send what the levers of one station say.
+It is an appliance, backed by one device:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| SPST momentary pushbutton | `button` | Input | Closed while the button is pressed. |
+
+It has no lamp.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:CODE`](#clustercode) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A CODE button
+
+  Background:
+    Given a CODE button created with:
+      | attribute | value |
+
+  Scenario: It is on while it is pressed
+    When the button is pressed
+    Then code.button is ON
+    When the button is let go
+    Then code.button is OFF
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The CODE button for CP Corporal
+
+The CODE button has no term on the code line. A press is the trigger: the office's
+logic then reads every control of the station and states its controls in one packet.
+
+## 9. `Object:INTERLOCKING`
+*The safety logic for the switches, signals and track circuits of one or more related control points.*
+
+### ROLE
+
+`interlocking`: one or more related control points, and the safety logic that works
+them. A field unit holds it, whole ([Data Model](DataModel.md) 3.5).
+
+The safety logic stands between everything that asks and the objects that act. It is
+the only caller of the commands of a switch and of a signal. It has no operating
+commands of its own, and it sends no refusal: a demand that is not allowed changes nothing, and the
+indication is the only answer.
+
+It has two parts, and a demand passes them in this order:
+
+| Part | Question | Source |
+| :--- | :--- | :--- |
+| The arbiter | Who may ask now: the dispatcher or a crew? | Codeline's own rule, below. |
+| The vital lockings | Is the change safe now, whoever asks? | The AREMA relay logic, below. |
+
+**"Lock" has three meanings, and they are three different things.**
+
+- **The point lock** holds the points physically in place under a train. On the
+  prototype it is part of what "proven" means. A layout has none, and the report of
+  the points is taken as the proof ([`Object:SWITCH`](#2-objectswitch)).
+- **The lock of a switch** is the dispatcher's authorization. A locked switch is the
+  dispatcher's, and an unlocked one is given to a crew. It is `switch.locked`, and it
+  is the arbiter's only concern.
+- **Detector, route, approach and time locking** are vital. They keep the points from
+  moving under a train or in front of one. They do not know who asks: they protect
+  the railroad from a crew's careless use of a fascia as much as from a dispatcher.
+
+**The arbiter** decides by `switch.authorization` and `switch.locked`. The switch does
+not know who asks.
+
+| `switch.authorization` | `switch.locked` | The demand that counts |
+| :--- | :--- | :--- |
+| `DISPATCHER` | | The dispatcher's control. |
+| `DUAL` | `true` | The dispatcher's control. |
+| `DUAL` | `false` | The crew's lever. |
+| `LOCKED` | `false` | The crew's lever. |
+| `CREW` | | The crew's lever. |
+
+The Relay column names the term that carries each requirement.
+
+**The vital lockings** follow the AREMA relay logic, as [Codeline](Codeline.md) 4 and
+[Background](Background.md) 4 state it. Where this entry and those circuits differ,
+the circuits are right. The requirements, by what they protect:
+
+| | Requirement | Relay |
+| :--- | :--- | :--- |
+| | **The points of a switch** | |
+| 1 | A demand moves the points only while the points are free: the OS section is vacant, and no route, approach or time locking holds the switch. | `LR` |
+| 2 | Where the points are is known only from what the turnout reports. While the points move, are out of correspondence, or, on the prototype, are not held by the point lock, neither end is indicated, and a signal over the switch goes to stop. | `NWC`, `RWC` |
+| 3 | No signal over a switch clears until every switch of the route is proven. | |
+| | **A signal** | |
+| 4 | A signal mast shows better than stop only while every term of its route's equation holds: each signal of the route at the position the route needs, each switch proven, each lock locked, each track circuit vacant, each opposing signal mast proven at stop with no time running, and H from what is in front ([`Object:ROUTE`](#12-objectroute)). | `H`, `LGP`/`RGP`, `LAS`/`RAS` |
+| 5 | The home relay gives the basic proceed. The distant relay raises it when the next signal is at proceed, and feeds the signal in rear. | `H`, `D` |
+| | A signal does not go from one direction to the other in one step. It is first brought to stop, and the release runs ([`Object:SIGNAL`](#11-objectsignal)). | |
+| 6 | A signal is indicated as cleared only when its mast is confirmed to display proceed. | |
+| | **The release of a route** | |
+| 7 | When a signal drops, for any reason, the locks hold until the mast is proven at stop by a report that follows the command. | `LGP`, `RGP` |
+| 8 | Then, with the approach proven vacant, the locks release at once. With the approach occupied or not known, a time runs first, and it is indicated while it runs. | `LAS`/`RAS`, `TE` |
+| 9 | A mast that never proves stop holds the locks without limit. | |
+| 10 | A route with a train on it holds its locks, and releases them section by section behind the train. | |
+| | **The dispatcher's unlock of a switch** | |
+| 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock stands until the dispatcher takes it back with a control; a crew that locks the switch again in the field does not end it. | |
+| | **Track circuits and memory** | |
+| 12 | A track circuit reads occupied when a train shunts it, and when nothing is known. | `TR` |
+| 13 | The direction of a train is remembered. It holds the opposing signals at stop and releases the blocks behind the train. | `SR` |
+| | **Start** | |
+| 14 | At start, every signal is taken to have just dropped, and time locking applies wherever an approach is occupied or not known. | |
+
+**A signal proven at stop** is a signal that is known to display stop: a sensor reports
+that the semaphore blade is at stop, or that the stop lamp is lit and its filament
+draws current. It says nothing about a train.
+
+**A layout differs from the prototype in the sensors it has**, and the requirements
+stand as written. An appliance supplies what its hardware cannot sense
+([Data Model](DataModel.md) 3.6):
+
+- **Requirements 7 and 9.** A signal mast on a layout usually has no sensor for its
+  blade or its lamp. Its appliance then reports what it was commanded, and the safety
+  logic takes that as the proof of stop. A turnout is the same: it can have a contact
+  for each end, one contact, or none, and its appliance supplies the part of the
+  report that the hardware lacks. The safety logic still believes only a report.
+- **Requirement 12.** On the prototype a track relay also drops when the power of its
+  track circuit fails, and more generally when the detection cannot be trusted. For a
+  layout to tell the safety logic of that, something would have to sense the state of
+  the power supply or of the detector. A layout usually has no such sensor, so the
+  requirement does not name these cases. What a layout does know is that one appliance
+  cannot be reached, and the track circuit then reads occupied. The loss of a whole
+  node, with every appliance on it, is a different matter
+  ([Data Model](DataModel.md) 3.6).
+
+A layout can also state a departure from this logic ([Data Model](DataModel.md) 3.5).
+One is defined: an interlocking released to the crews, below.
+
+**A control from the dispatcher is a request.** The safety logic decides whether it is
+acted on, in three steps. A control that fails a step is not acted on, and the other
+controls of the same packet are judged on their own:
+
+| Step | What is checked | When it fails |
+| :--- | :--- | :--- |
+| 1. The packet | It is for this station, it is well formed, and it is intact. | The whole packet is discarded. No control in it is acted on. |
+| 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. A gang is one switch here: if any member may not move, none does. |
+| 3. The object itself | The object's own rule, which looks only inward: the track circuit that covers this switch is vacant, this lever states one position. | That control is not acted on. |
+
+Step 2 comes before step 3 because it rules out the most, and it leaves each object a
+simple check of its own.
+
+Three rules stand beside the steps:
+
+- **A control toward stop is always acted on.** Stop and cancel are never held back.
+  What follows them, the release of the locks, is governed by time.
+- **Indications are sent in response to a control, and when the state of any of the
+  interlocking's indications changes.** They show what is true and never what was
+  asked. A control that was not acted on is seen at the office as a lever that
+  disagrees with its lamps.
+- **Nothing that was not acted on is kept**, with the one exception below. The
+  dispatcher presses CODE again.
+
+**A signal asked for the other direction while it is cleared** is the exception, and
+it is a provisioning choice of the interlocking (`interlocking.direction_change`),
+because railroads did both. Where one field unit holds several interlockings, each is
+set by itself:
+
+| Choice | What the safety logic does with `LEFT` while the signal is cleared for `RIGHT` |
+| :--- | :--- |
+| `refuse` | It does not act on the control. The signal stays as it was. The rules require the dispatcher to code stop first. |
+| `stop_first` | It keeps the `LEFT`, puts the signal to `STOP`, waits until the masts are proven at stop and the time has run where it must, and then asks for the `LEFT` as a new demand, which is checked as any other. |
+
+`stop_first` needs logic in the field unit that early relay systems did not have,
+which is why `refuse` exists. In neither case does a signal go from one direction to
+the other in one step.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:INTERLOCKING`](#clusterinterlocking) *(required)*
+
+The cluster holds what is provisioned for the logic as a whole. The interlocking has
+no terms: every term is held by the object it belongs to, and the interlocking reads
+them and writes the inputs (section 1, "Dependency runs one way").
+
+### BEHAVIOR
+
+The points of a switch are **free** when the track circuit that covers the switch is
+not occupied and no route, approach or time locking holds the switch. The interlocking
+then has the switch enabled (`LR`), and otherwise disabled (equation 3 below). A switch does not
+say whether a train is on it: its OS section does
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)).
+
+**On dark track the safety logic degrades gracefully.** Dark track has no signals and
+no detection. Where no track circuit covers a switch, nothing can say occupied or not
+occupied, and where a turnout reports nothing, nothing proves the points. Every part of
+the logic that depends on a track circuit or on the report of a turnout must then give
+way in a stated manner, and must not refuse everything. How each requirement degrades
+is not stated yet, with one exception: a switch that cannot be proven is of no concern
+on dark track, and in signaled track it is a finding of the design
+([`Object:SWITCH`](#2-objectswitch)).
+
+**H and D are what one place tells the next.** Nothing else passes between two places
+along the track. A signal never reads a neighbour's track circuit, switch or lock: it
+reads H and D, and whoever gives them has already taken those facts into account. This
+holds between two automatic block signals, between an automatic block signal and an
+interlocking, and between two interlockings, also where they are one block apart, and
+whether one field unit holds both or not.
+
+| H and D say | H | D |
+| :--- | :--- | :--- |
+| Do not enter: the track in front is not known to be safe | Not given | |
+| Enter, and expect the next signal at stop | Given | Not given |
+| Enter, and the next signal shows approach or better | Given | Given |
+
+Each giver owns what goes into its H:
+
+| The giver, in front | It gives H while | It gives D while |
+| :--- | :--- | :--- |
+| An automatic block signal | Its own block is vacant. Each hand-thrown switch in the block is proven at `NORMAL`, locked, with no release requested. And it gets H from in front, or it remembers the direction of a train ([`Object:SIGNAL`](#11-objectsignal)). | Its mast shows approach or better. |
+| An interlocking, for the track that leads to it | The track between that it detects is vacant, and none of its signals is asked for, or not yet released from, a movement onto that track toward the receiver. | Its mast that faces the arriving train shows approach or better. |
+
+So everything that takes H away is the giver's own: a train in the block, a crew's
+request to unlock a switch, a movement that the giver has cleared the other way. The
+receiver needs to know none of it.
+
+**The end of signaled track is not a special case.** A place gives H and D toward
+dark track or a yard as it does anywhere, and nothing is there to take them.
+
+**A mast that governs movement onto undetected track has no one in front to give it
+H.** That track is main line worked under an authority, an industry track or a yard
+([Data Model](DataModel.md) 3.4): no track circuit proves it vacant, and no place
+stands in front. So the tail of the mast's route is absent, and H is given by rule:
+
+| | Onto signaled track | Onto undetected track |
+| :--- | :--- | :--- |
+| H | From the giver in front. | Given. Nothing is there to check. |
+| D | From the giver in front. | Not given. |
+| The mast clears on | Its own interlocking's terms, and the tail. | Its own interlocking's terms alone: the lever, each switch proven, each lock locked, each track circuit of the route vacant. |
+| The mast shows | What H and D allow. | No better than the rulebook gives for leaving signaled track. |
+
+Such a signal says that the interlocking is lined and clear, and nothing about the
+track beyond it. The authority to occupy that track is the dispatcher's (a track
+warrant, a DTC block) or the yard's, and is not in the data model. At CP Corporal it
+is the move from the main track onto the beet loader track through switch 827.
+
+**A gang is treated as one switch, in everything.** A gang is a set of switches that
+move together on one demand: the two ends of a crossover, a switch and its derail. One
+of them is the leader only because its name stands for the whole set, on a lever and
+on the code line. It has no other standing. Wherever this logic speaks of a switch, a
+gang is every one of its members together:
+
+| For one switch | For a gang |
+| :--- | :--- |
+| The points are free. | The points of every member are free. If one is not, no member moves. |
+| A demand becomes a command. | It becomes a command to every member. |
+| It is proven at an end. | Every member is proven at that end. If one is not, the gang is proven at neither end and neither end is indicated. |
+| It is a term of a route. | The gang is the term, for a route over any member. |
+| Its switch lock is released. | The release is for the gang. |
+
+**The vital logic, as equations.** The interlocking is the wiring between the objects.
+Each object holds its own terms and its own equations
+([`Object:SWITCH`](#2-objectswitch), [`Object:SIGNAL`](#11-objectsignal),
+[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). The interlocking reads those
+terms, and its equations say when it asserts and when it drops each input term, by
+calling the object's commands. The AREMA circuits settle what the equations must say
+([notes](AREMA/aar-relay-logic.md)).
+
+In each tick the interlocking reads the objects, writes their inputs in this order,
+and the objects then run their own equations:
+
+```
+(* 1. Each signal S: the track just beyond it and just in rear of it. *)
+S.osVacant()             while  TR of the first track circuit of the route lined from S;
+S.approachVacantLeft()   while  the approach of the mast to the left that is lined is known vacant;
+S.aheadProceedLeft()     while  D from what is in front of the route lined to the left;
+                         (* otherwise osOccupied(), approachOccupiedLeft(), aheadStopLeft();
+                            and the same for Right *)
+
+(* 2. Each route r of each mast m of each signal S. *)
+S.allow() of r  while
+        each switch W of r:           asked for the end that r needs      (* r is lined *)
+    AND each switch W of r:           W.NWC or W.RWC, as r needs
+    AND each switch W of r:           NOT W.WLK, and no release of its lock requested
+    AND each track circuit T of r:    T.TR
+    AND each other signal S' of r:    S'.LHS or S'.RHS, as r needs
+    AND each signal S' of r:          the stick of its other direction, and NOT S'.timing
+    AND H from what is in front of r
+    AND (the stick of S for the direction of m          (* not cleared yet: the first stage *)
+         OR each switch W of r: NOT W.LR);              (* cleared: its switches are held *)
+                         (* otherwise deny() of r *)
+
+(* 3. Each switch W. *)
+W.enable()  while
+        each signal S with a route over W:   S.LAS AND S.RAS
+    AND each automatic block signal that governs the block W is in:  its stick
+    AND the track circuit that covers W:     TR
+    AND each track circuit in rear of W, on a route that is lined over W:  TR;
+                         (* otherwise disable() *)
+
+(* 4. Each track circuit T that covers a hand-thrown switch W which no route of a
+      signal chooses. *)
+T.shunt()   while  W.WLK OR a release of its lock is requested OR NOT W.NWC;
+                         (* otherwise unshunt() *)
+```
+
+A route is **lined** when each of its switches is asked for the end the route needs.
+At most one route of a mast is lined, since a switch is asked for one end. A route
+whose switches lie against it fails at its first term, and most routes fail there.
+The list of switches of each route, with the end it needs of each, is the `Route`
+type ([`Object:ROUTE`](#12-objectroute)). It is computed from the track and given to
+the interlocking when it is made. `S.LAS` is the
+stick of `S` for movement to the left, and "the stick" of a direction is `LAS` or
+`RAS`.
+
+Then the interlocking calls the commands that carry a demand:
+
+| When | The interlocking calls |
+| :--- | :--- |
+| A control for a direction is acted on | `left()` or `right()` of the signal. |
+| A control for stop is acted on | `stop()` of the signal. |
+| A request does not get its consent once the switches that were asked for with it have finished moving | `stop()` of the signal. An unfulfilled demand is not kept ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 1). |
+| The control for fleeting is acted on | `fleet()` or `stick()` of the signal. |
+| The demand that counts asks for an end | `normal()` or `reverse()` of the switch. The switch does nothing while it is disabled. |
+| A release is asked for, and the switch is at `NORMAL` | `unlock()` of the switch. The switch does nothing while it is disabled. |
+| The lock is asked for, and the switch is at `NORMAL` | `lock()` of the switch. |
+| The lock is asked for, the switch is not at `NORMAL`, and `switch.on_lock` is `restore` | `normal()` of the switch, in place of the crew's lever. |
+| A release or the lock is asked for, the switch is not at `NORMAL`, and nothing above applies | Nothing. `switch.locked` does not change. |
+
+**Authority over a switch is handed over with the switch at normal.** That holds in
+both directions, for a `LOCKED` and for a `DUAL` switch. A release is asked for by the
+dispatcher's control, or by the crew's request where no office has a lever for the
+lock. The lock is asked for by the dispatcher's control, or by the crew's lock plate
+going back to locked.
+
+- **The ask is a request, as a control is.** Whether it was done is read from
+  `switch.locked`. A request that is refused changes nothing, and nothing is sent that
+  says no.
+- **The switch stays simple.** `lock()` and `unlock()` write `WLS` and judge nothing.
+  The interlocking decides when to call them. The ask stands in the control, so the
+  interlocking goes on trying while it stands. How it does that is its code, and is
+  not stated here.
+- **A `LOCKED` switch is at normal whenever it is locked.** The dispatcher never moves
+  it, and it comes back only at normal.
+- **A `DUAL` switch comes back at normal, and the dispatcher may then move it.** It
+  must be put back to normal before it can be given to a crew again.
+- **`switch.on_lock`** says what is done when the lock is asked for over a switch that
+  is not at normal. `refuse`: nothing, and the crew must put the switch to normal.
+  `restore`: the interlocking asks the switch for normal itself. The crew's lever is
+  then no demand until it stands at normal again.
+
+The signal itself ends its request when a train takes it, and when a consent is
+withdrawn with no train ([`Object:SIGNAL`](#11-objectsignal), step 4). The
+interlocking does not call `stop()` for those.
+
+What the equations say:
+
+- **A mast clears in two stages.** The interlocking consents while the route is
+  available and the signal is not cleared yet. The signal drops its stick. The
+  interlocking reads the stick and disables the switches of the route (3). From then
+  on its consent needs the switches disabled, and the signal asserts `H`. That takes
+  two ticks.
+- **A train that enters is held by the track circuits.** The interlocking calls
+  `osOccupied()` and withdraws the consent, and the mast drops. The signal's stick
+  comes back, because the train has taken the signal. A switch of the route stays
+  disabled while its own track circuit, or one in rear of it on the route, is
+  occupied, so the switches come free in order behind the train. Nothing is
+  remembered: the track circuits say where the train is. This follows the revised
+  issue of the AAR drawing (8055, sheet 2), whose lock relays list the approach sticks
+  and the track relays. The older issue kept a stick relay for each track section and
+  direction.
+- **The opposing direction is locked out** while a route is cleared or releasing: the
+  consent needs the stick of the other direction of every signal of the route.
+- **A switch control is not stored.** While a switch is disabled, `normal()` and
+  `reverse()` do nothing, and nothing remembers them. The dispatcher presses CODE
+  again. A crew's lever still stands where it was, so it counts when the switch is
+  enabled again.
+- **The switch lock is one term, `WLS`.** The release is taken only while the switch
+  is enabled. While the switch is unlocked the crew's lever counts, the points are
+  proven and indicated as they move, and every signal over the switch is at stop,
+  because the consent needs `NOT WLK`. A crew that locks the switch again in the field
+  does not end the release. The dispatcher ends it.
+- **A lock in an automatic block opens when the signals are at stop and no time
+  runs.** The crew's request takes the consent from the signals that govern the block,
+  in both directions, and the switch is enabled only when their sticks are back. Two
+  cases follow from it:
+
+  | The crew | What the signals did | The lock |
+  | :--- | :--- | :--- |
+  | Came on the main track and stopped short of the switch | They were already at stop, because the train occupies the block. Nothing was taken away, so their sticks are up. | Opens at once. The switch's own track circuit is vacant. |
+  | Came on the spur | They are put to stop by the request. Where a train is on an approach it may have seen a proceed indication, and the time runs. | Opens when the signals are at stop, and after the time where it ran. |
+
+- **The approach makes the interlocking quick.** A time element on the prototype ran
+  for one to ten minutes. With the approach known vacant, a signal that is taken away
+  is released as soon as its masts are proven at stop, and the time runs only when a
+  train may have seen the indication. Where a layout does not detect the approach, the
+  interlocking calls `approachOccupied…()` and the time always runs.
+- **Every switch on a main track that a crew works has the same two things**: a lock
+  plate, with which the crew requests the release, and a switch plate, with which it
+  asks for the points. `DUAL` and `LOCKED` switches differ in how the two are used,
+  and a lock differs in who grants the request: a dispatcher, where an office has a
+  lever for it, or this logic alone, where none has. A layout can add the
+  dispatcher's lever later without changing the switch.
+- **The layers repeat each other on purpose.** The interlocking does not ask a
+  disabled switch to move, and the switch would not move if it were asked. Proven,
+  locked and enabled each cover the failure of another.
+- **At start every term is dropped.** Every switch is disabled and every signal is
+  taken to have just dropped.
+
+**An interlocking can be taken out of service.** A maintainer takes the whole
+interlocking with one command, `outOfService()`, and gives it back with `inService()`.
+Taking five or ten appliances one by one invites a mistake. The dispatcher has no part
+in it. While the interlocking is out of service:
+
+- It denies every route, so every signal is at stop.
+- It enables every switch, whatever the track circuits and the sticks say. The
+  maintainer must be able to ask anything of an appliance, also what the vital logic
+  would not allow, because the fault that is being looked for may be a broken wire or
+  a shorted contact that the logic believes.
+- The maintainer's demand is the one that counts, before the dispatcher's and the
+  crew's.
+- Its station states the status `OFFLINE` on the code line, and goes on sending its
+  indication packet. That is how the office learns of it
+  ([`Object:CODE_LINE`](#14-objectcode_line)).
+
+With `inService()` the equations above take over again at the next tick, and they
+write every input from what the objects then report. The maintenance of one appliance
+stays as it is, for work on one thing.
+
+**Out of service does not outlast a restart.** At start every term is dropped, and
+`interlocking.out_of_service` with them: the interlocking starts in service, with
+every switch disabled and every signal taken to have just dropped. The reason for
+taking it may be that the firmware needs a reset, and a restart must then give a clean
+start. A maintainer who still needs the interlocking takes it again after the reset.
+
+**An interlocking can be released to the crews while no office works it.** This is
+the stated departure from the relay logic ([Data Model](DataModel.md) 3.5), and a
+first pass. A layout chooses it once, and each interlocking has the choice as
+`interlocking.without_office`:
+
+| `without_office` | While the office is not `ONLINE` |
+| :--- | :--- |
+| `HOLD` | Nothing changes. The demands stay as last accepted, and nobody can ask for a signal. |
+| `CREWS` | The interlocking is released to the crews. |
+
+```
+interlocking.released_to_crews :=
+        interlocking.without_office = CREWS
+    AND NOT interlocking.out_of_service
+    AND (   code_line.office_status = OFFLINE
+         OR code_line.office_status = DOWN for longer than interlocking.office_hold_ms);
+```
+
+An office that is `OFFLINE` has decided, so the release is at once. One that is `DOWN`
+may be back in a moment, so the release waits for the hold. A layout with no office
+is nothing special: its office is `DOWN` from the start.
+
+In relay terms it is the local-control relay of a field location: one relay that
+changes who is listened to. While `released_to_crews` is asserted:
+
+| | With a dispatcher | Released to the crews |
+| :--- | :--- | :--- |
+| Who asks for a switch | The arbiter decides, above. | The crew's lever, for every switch that has one. A `DUAL` or `LOCKED` switch is handed over as always: with the switch at normal. |
+| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, and H from what is in front, which then says only that the track is vacant. No lever is read, no opposing mast is checked, and D is not waited for. |
+| What a signal means | Authority to occupy the track. | What is known of the track ahead, as an automatic block signal gives it. It gives no authority. |
+| What holds the points | Detector, route, approach and time locking. | Detector locking alone. |
+
+**The signals follow the switches and do not lock them.** A signal that cleared by
+itself over a lined route has no lever to put it to stop. So a demand for the points
+drops the signal over them, as a hand-throw switch does in automatic block territory,
+and the signal does not hold the switch.
+
+**Detection and proving are untouched.** The points do not move under a train. A mast
+shows stop while a switch of its route is not proven or a track circuit is occupied.
+What is set aside are the lockings that protect a dispatcher's cleared route, because
+there is none.
+
+**A mast shows clear until a train enters the track in front of it.** With its route
+lined and the track vacant, a mast at each end of a single track shows clear.
+
+H and D still join the two ends, and what is in them changes. With a dispatcher, the
+place in front puts two things into its H: the track is vacant, and its own signals
+do not oppose. Released, there is no authority to give, so the signal part is absent
+and the occupancy still arrives. D, the state of the signal at the far end, is not
+waited for: the mast shows its best.
+
+When a train enters the track, H drops at both ends and the masts into the track
+tumble down: the one at the far end goes to stop against the train, and the one behind
+the train stays at stop until the track is vacant, as any block signal does.
+
+**This does not keep two trains from entering at both ends at once.** Both masts show
+clear until one of the trains is on the track, and that is accepted. Authority is
+among the crews: they arrange their moves by voice, and that is not in the data model.
+
+**The whole layout is released, or none of it.** The office that is offline is the
+layout's, so no released interlocking stands beside one that a dispatcher works. An
+interlocking that is out of service is a different thing: it is one interlocking, a
+maintainer has it, and its signals are at stop.
+
+**The return.** When the office is `ONLINE` again the term drops. Every signal goes
+to stop and is released as a signal that drops for any reason is: at once with the
+approach proven vacant, and after its time otherwise (requirements 7 and 8). Each
+`DUAL` and `LOCKED` switch is taken back at normal, and the dispatcher presses CODE:
+nothing that the crews set is kept as a control.
+
+*Not built yet:* [plocher/Codeline#42](https://github.com/plocher/Codeline/issues/42).
+
+What a layout leaves out of the prototype:
+
+- **The point lock.** The report of the points is the proof.
+- **The door, latch and magnet of an electric switch lock.** The lock is `WLS`, and
+  the signals go to stop when the release is taken.
+- **The sensing of a mast at stop.** A mast reports what it was commanded.
+- **The check that the time element is back at rest**, and the release of a lock for a
+  train that already stands at the switch, without the dispatcher.
+
+Not from the AREMA circuits, or not written:
+
+- A track circuit in rear holds a switch only on a route that is lined over the
+  switch. The drawing wires that condition for one track plan; the general rule is
+  Claude's reading of it.
+- A switch control that is repeated when the points do not arrive
+  (`docs/Codeline.md` 4) is Codeline's own.
+
+The features below state the arbiter, and requirements 1 and 2. Requirement 12 is in
+[`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit), and the requirements that need a
+route are in [`Object:ROUTE`](#12-objectroute).
+
+```gherkin
+Feature: A switch that the dispatcher works
+
+  Background:
+    Given an interlocking with a switch created with:
+      | attribute            | value      |
+      | switch.name          | 1          |
+      | switch.authorization | DISPATCHER |
+      | switch.operation     | POWER      |
+    And a track circuit 1T that covers the switch
+    And the points are reported NORMAL
+    And switch.demanded is NORMAL
+    And track_circuit.occupied is false
+    And no route over the switch is lined
+
+  Scenario: A control for free points becomes a command
+    When the dispatcher's control for switch 1 states REVERSE
+    Then switch.demanded is REVERSE
+
+  Scenario: Detector locking holds the points under a train
+    Given track_circuit.occupied is true
+    When the dispatcher's control for switch 1 states REVERSE
+    Then switch.demanded is NORMAL
+
+  Scenario: A control that was not allowed is not kept
+    Given track_circuit.occupied is true
+    And the dispatcher's control for switch 1 states REVERSE
+    When the track is reported vacant
+    Then switch.demanded is NORMAL
+
+  Scenario: The indication follows the report
+    When the dispatcher's control for switch 1 states REVERSE
+    Then the indication for switch 1 is NORMAL (REVERSE)
+    When the points are reported IN_TRANSIT
+    Then the indication for switch 1 is (NORMAL) (REVERSE)
+    When the points are reported REVERSE
+    Then the indication for switch 1 is (NORMAL) REVERSE
+
+  Scenario: A crew's lever does not count
+    When the crew's lever for switch 1 states REVERSE
+    Then switch.demanded is NORMAL
+
+
+Feature: A dual-control switch
+
+  Background:
+    Given an interlocking with a switch created with:
+      | attribute            | value |
+      | switch.name          | 7     |
+      | switch.authorization | DUAL  |
+      | switch.operation     | POWER |
+    And a track circuit 7T that covers the switch
+    And the points are reported NORMAL
+    And switch.demanded is NORMAL
+    And track_circuit.occupied is false
+    And no route over the switch is lined
+
+  Scenario: While it is locked, the dispatcher's control counts
+    When the crew's lever for switch 7 states REVERSE
+    Then switch.demanded is NORMAL
+    When the dispatcher's control for switch 7 states REVERSE
+    Then switch.demanded is REVERSE
+
+  Scenario: While it is unlocked, the crew's lever counts
+    Given the dispatcher's control for switch 7 states unlocked
+    And switch.locked is false
+    When the dispatcher's control for switch 7 states REVERSE
+    Then switch.demanded is NORMAL
+    When the crew's lever for switch 7 states REVERSE
+    Then switch.demanded is REVERSE
+
+  Scenario: Detector locking holds the points against a crew as well
+    Given the dispatcher's control for switch 7 states unlocked
+    And switch.locked is false
+    And track_circuit.occupied is true
+    When the crew's lever for switch 7 states REVERSE
+    Then switch.demanded is NORMAL
+
+
+Feature: A switch that only a crew works
+
+  Background:
+    Given an interlocking with a switch created with:
+      | attribute            | value |
+      | switch.name          | 5     |
+      | switch.authorization | CREW  |
+      | switch.operation     | POWER |
+    And the points are reported NORMAL
+    And switch.demanded is NORMAL
+
+  Scenario: The crew's lever counts
+    When the crew's lever for switch 5 states REVERSE
+    Then switch.demanded is REVERSE
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: CP Corporal
+
+CP Corporal is one interlocking: switches 829 and 827 with the derail `827D`, signals
+830 and 828, and track circuits `829T1` and `827T1`. The eight steps of
+[Data Model](DataModel.md) 3.5, "From a control to the points, at the field unit",
+follow the dispatcher's control for switch 829 through this logic. Step 3 is the
+arbiter and step 4 is the vital lockings.
+
+A train stands on the OS section of switch 829, and the dispatcher moves lever 829 to
+reverse and presses CODE. Track circuit `829T1` is occupied, so the interlocking has
+switch 829 disabled. The switch takes no demand, and the indication stays normal. In
+the office the normal lamp of lever 829 blinks. When the train has left, the lamp
+still blinks: the control was not kept, and the dispatcher presses CODE again.
+
+## 10. `Object:TRACK_CIRCUIT`
+*A track section: the piece of track on which one track relay detects a train.*
+
+### ROLE
+
+`track_circuit`: a track section (`829T1`). It is the piece of track between insulated
+joints on which one track relay detects a train. On the prototype the two rails are
+the circuit: the wheels of a train shunt it, and the track relay drops.
+
+A track circuit **covers** the track between its joints: whole switches, and whole
+segments or parts of them ([Data Model](DataModel.md) 3.4). The track circuit that
+holds a switch is the OS section of that switch. The switch has no fact of its own
+about a train: what is asked of the switch is asked of its OS section.
+
+A track circuit says one thing: whether its track is occupied. It does not say whether
+the dispatcher sees it: a lamp of the model board says that
+([`Object:OFFICE`](#13-objectoffice)). It does not say which
+train is there, where on the section it is, or which way it moves. It is not a
+detection block, which is one or more track circuits that the logic treats as one
+piece, and it is not an authority block.
+
+A track circuit reads occupied for three reasons. A train is on it. Nothing is known
+about it. Or it is shunted: the interlocking shunts it while a hand-thrown switch that it
+covers, and that no route of a signal chooses, is in local hands, has its release
+requested, or is not proven at `NORMAL`. A track circuit does not read a switch, so
+the interlocking tells it. The unlocked switch also takes H from the signals that govern the
+track ([`Object:SIGNAL`](#11-objectsignal)). The two are done together, as the
+prototype breaks a circuit and shunts it as well.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit) *(required)*
+
+### BEHAVIOR
+
+This is requirement 12 of the safety logic
+([`Object:INTERLOCKING`](#9-objectinterlocking)): a track circuit reads occupied when
+a train shunts it, and when nothing is known.
+
+```gherkin
+Feature: A track circuit about which nothing is known
+
+  Background:
+    Given a track circuit created with:
+      | attribute | value |
+
+  Scenario: It reads occupied
+    Then track_circuit.occupied is true
+
+
+Feature: A track circuit
+
+  Background:
+    Given a track circuit created with:
+      | attribute          | value |
+      | track_circuit.name | 1T    |
+    And the track is reported vacant
+
+  Scenario: It follows the report
+    Then track_circuit.occupied is false
+    When the track is reported occupied
+    Then track_circuit.occupied is true
+    When the track is reported vacant
+    Then track_circuit.occupied is false
+
+  Scenario: A report that is lost reads occupied
+    When the report of the track is lost
+    Then track_circuit.occupied is true
+
+  Scenario: A report that returns is believed
+    Given the report of the track is lost
+    When the track is reported vacant
+    Then track_circuit.occupied is false
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The OS section of switch 829 at CP Corporal
+
+Track circuit `829T1` covers switch 829. Its insulated joints are at masts `830WAB`
+and `830EAB`, and on main track 1 where `827T1` begins. A sensor appliance reports it.
+
+A train enters the switch. The sensor reports the track occupied, `TR` drops, and
+`track_circuit.occupied` becomes `true`. The interlocking then has switch 829
+disabled, whoever asks: that is detector locking. The field unit indicates the track
+circuit as occupied (`829T1K`), and the office's logic lights a lamp on its track
+diagram.
+
+The gaps between the cars of a train are bridged by the sensor appliance, below this
+object. The track circuit and the safety logic add no delay of their own.
+
+## 11. `Object:SIGNAL`
+*The signal masts of one place, and what is asked of them: movement to the left, movement to the right, or stop.*
+
+### ROLE
+
+`signal`: the signal masts of one place that are asked for together (`830`). A signal
+is asked for one of three things, and for nothing else:
+
+| Demand | Meaning |
+| :--- | :--- |
+| `LEFT` | Allow movement to the left. |
+| `RIGHT` | Allow movement to the right. |
+| `STOP` | Stop all movement. |
+
+In the field unit's logic a signal has:
+
+| Part | What it is |
+| :--- | :--- |
+| Its demand | `LEFT`, `STOP` or `RIGHT`. |
+| A time element | The time that runs when the dispatcher takes a proceed indication away and an oncoming train may already have seen it and committed to it. |
+| Its masts | The signal masts that belong to the signal. Each governs movement to the left or to the right. |
+| For each mast, its routes | Every route that can be reached from the mast. |
+| For each route, its equation | The vital logic of that route, evaluated once in each tick. |
+
+A signal mast is a Smart Appliance
+([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)).
+
+**There are two kinds of signal.** The signal does not know who asks, as a switch does
+not.
+
+| Kind | Who asks | The routes of a mast | What a proceed indication gives |
+| :--- | :--- | :--- | :--- |
+| Absolute signal, or home signal | The dispatcher, with a signal lever. | One for each way the switches ahead can lie. | Authority. |
+| Automatic block signal | Nobody. It is automatic. | One. There are no switches in it. | Safety information only. The authority comes from the method of operation in force. |
+
+**An automatic block signal is the simple case of the same thing.** Its routes hold no
+switches, so each mast has one route, and the equation of that route is a function of
+the H and D that the signal gets from the block in front of it. H is home, the state of
+the block that the signal governs. D is distant, the state of the next signal in front:
+
+| H from the block in front | D from the block in front | The route allows |
+| :--- | :--- | :--- |
+| Not asserted | | `STOP` |
+| Asserted | Not asserted | `APPROACH` |
+| Asserted | Asserted | `CLEAR` |
+
+Its own track circuit must be vacant as well, and every hand-thrown switch in its
+block locked at `NORMAL`. The signal in turn gives H and D to the
+signal in rear of it: H while its own block is vacant and the signal in front gives H
+or the direction of a train is remembered, and D while its own mast shows approach or
+better. The chain begins at the home signals at the two ends of the track, and the
+dispatcher works those. So the left, stop and right of an automatic block signal comes
+from its H and D, and through them from the dispatcher
+([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
+
+**A switch in the block does not choose a route. The request to unlock it takes H
+away in both directions and occupies its track circuit.** A hand-thrown switch in the block, such as the switch of a spur, leads to
+no second route of the signal, so the mast still has one route. The H of the block, in
+each direction, needs the switch proven at `NORMAL` with its switch lock in place and
+no release of it requested. When a crew requests the release, both signals that govern
+the block lose H and show `STOP`, and a change of the direction of traffic on single
+track does not bring H back. The lock opens only after that, when those signals are at
+stop and no time is running ([`Object:INTERLOCKING`](#9-objectinterlocking)). The track circuit that covers the switch reads occupied as well
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), so the dispatcher sees it. Both
+end when the switch is locked again at `NORMAL`.
+
+On single track the chain tumbles the opposing signals down to `STOP` from one end of
+the track to the other, and it lets a following train advance behind the first on the
+intermediate signals.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:SIGNAL`](#clustersignal) *(required)*
+
+### BEHAVIOR
+
+The terms of a signal. `L` and `R` are its two directions, and a signal that has masts
+for one direction has the terms of that direction only:
+
+| Term | Kind | Asserted when |
+| :--- | :--- | :--- |
+| `LHS`, `RHS` | Written | The signal is asked to allow movement to the left, to the right. |
+| `FL` | Written | The signal is fleeted. |
+| `RC`, one for each route | Input | The interlocking consents to this route: it is lined and available ([`Object:ROUTE`](#12-objectroute)). |
+| `TP` | Input | The OS section is vacant: the first track circuit that a train enters when it passes a mast of the signal. Which track circuit that is, for the route that is lined, is the interlocking's choice. |
+| `LAR`, `RAR` | Input | The approach is vacant: the track in rear of the mast that is lined, from which a train can have seen its indication. |
+| `LD`, `RD` | Input | What is in front of the route that is lined shows approach or better. |
+| `LB`, `RB` | Input | The block in front is vacant: the signaled track that this direction leads into, up to the next interlocking. A direction that leads into no such track has no `B` and no `FS`. |
+| `LRC`, `RRC` | Computed | The interlocking consents to a route of this direction. |
+| `LAS`, `RAS` | Computed | The approach stick: nothing of this direction is cleared, and what was cleared is released. |
+| `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
+| `TE` | Computed | The time has run. It is a timer. |
+| `LFS`, `RFS` | Computed | The traffic stick: this direction is in use into the block in front. It is not a memory of the last direction. |
+| `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
+
+A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
+knows the routes of each mast by name, and what each may show. It does not know which
+switches a route runs over: the interlocking does.
+
+**`H` and `D` belong to a route, and how a mast expresses them is a separate matter.**
+The logic says which route is lined and what it allows. The rulebook's tables say how
+the heads of the mast show that (steps 1 to 4 below), and that is the only place where
+two schemes of signaling differ:
+
+| Scheme | What the mast tells the engineer | How the heads express the route that is lined |
+| :--- | :--- | :--- |
+| Route signaling | Which route is lined. The engineer knows the railroad and fits the speed to the route. | A head for each route: the top head for one, the lower head for the other. |
+| Speed signaling | What speed to run. The speed is chosen to fit the route that is lined, and the engineer need not know where the train is going. | The aspect of the mast as a whole, by the speed of the route. |
+
+The AAR drawings are route signaling, so they wire one home relay for each head: on a
+signal with heads A and C for one direction, `AHR` carries a contact of the switch at
+normal and `CHR` one of the switch at reverse. That is one home relay for each route,
+and it is the route that the terms here belong to, under either scheme. The
+interlocking holds the switch contacts, and it consents to the route.
+
+```
+(* commands *)
+left():    IF RHS THEN FL := FALSE; END_IF;  LHS := TRUE;  RHS := FALSE;
+right():   IF LHS THEN FL := FALSE; END_IF;  LHS := FALSE; RHS := TRUE;
+stop():    LHS := FALSE; RHS := FALSE; FL := FALSE;
+fleet():   IF signal.kind = ABSOLUTE THEN FL := TRUE; END_IF;
+stick():   FL := FALSE;
+
+(* commands that only the interlocking calls *)
+allow():   RC := TRUE;     deny():  RC := FALSE;          (* of one route *)
+osVacant():              TP  := TRUE;     osOccupied():             TP  := FALSE;
+approachVacantLeft():    LAR := TRUE;     approachOccupiedLeft():   LAR := FALSE;
+aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE;
+blockVacantLeft():       LB  := TRUE;     blockOccupiedLeft():      LB  := FALSE;
+(* and the same four pairs for Right *)
+
+(* each tick, in this order. The equations for R are the same with the letters exchanged. *)
+
+(* 1. Each route r of each mast that governs movement to the left.
+      LAS is still last tick's. *)
+H(r) := RC(r) AND LHS AND NOT LAS AND RAS AND NOT TE;
+D(r) := H(r) AND LD;
+(* each mast is commanded the best of what its routes give, through the signal's
+   tables: CLEAR for D(r), APPROACH for H(r), otherwise STOP *)
+
+(* 2. The direction. *)
+LRC := RC of any route to the left;
+LGP := NOT H of every route to the left AND every mast to the left reports STOP;
+LAS := LGP AND NOT (LHS AND LRC)
+       AND (LAS          (* it stays released *)
+            OR NOT TP    (* a train took the signal *)
+            OR LAR       (* no train can have seen the indication *)
+            OR TE);      (* the time has run *)
+
+(* 3. The one time element. *)
+TE(IN := (NOT LAS OR NOT RAS) AND LGP AND RGP
+         AND NOT (LHS AND LRC) AND NOT (RHS AND RRC) AND TP,
+   PT := signal.time);                 (* a TON timer; TE reads TRUE when the time has run *)
+
+(* 4. The request. *)
+IF NOT TP AND NOT FL THEN                    (* a train took the signal *)
+    LHS := FALSE; RHS := FALSE;
+END_IF;
+IF TP AND ((LHS AND NOT LAS AND NOT LRC) OR (RHS AND NOT RAS AND NOT RRC)) THEN
+    LHS := FALSE; RHS := FALSE; FL := FALSE; (* consent was withdrawn, and no train took it *)
+END_IF;
+
+(* logical attributes *)
+signal.demanded  := LEFT if LHS AND NOT RHS,  RIGHT if RHS AND NOT LHS,  otherwise STOP;
+signal.direction := LEFT if H of a route to the left,  RIGHT if H of a route to the right,  otherwise STOP;
+signal.timing    := TE.IN AND NOT TE;
+signal.fleeting  := FL;
+
+(* traffic, for a direction that leads into signaled track between two interlockings *)
+LFS := NOT LAS OR (LFS AND (NOT TP OR NOT LB));
+signal.traffic   := LEFT if LFS,  RIGHT if RFS,  otherwise STOP;
+```
+
+What the equations say:
+
+- **A signal clears with two consents.** `left()` is the request, and `allow()` is the
+  interlocking's consent for one route. Neither clears a mast alone.
+- **A mast clears in two stages.** With the request and the consent, the approach
+  stick drops (step 2). The interlocking reads that and disables the switches of the
+  route. One tick later `H` is asserted (step 1), if the consent still stands, and the
+  consent stands only with the switches disabled
+  ([`Object:INTERLOCKING`](#9-objectinterlocking)).
+- **A signal that drops is not released at once.** The stick stays down until every
+  mast of the direction is proven at stop, and then until a train has taken the
+  signal, the approach is vacant, or the time has run.
+- **The other direction is locked out.** `H` needs the stick of the other direction
+  asserted.
+- **A signal holds what it was asked** until `stop()`, a command for the other
+  direction, a train that takes it, or a consent that is withdrawn. It does not clear
+  again by itself: the dispatcher asks again.
+- **A fleeted signal clears again behind each train.** Fleeting is off unless the
+  dispatcher turns it on for one signal, with `fleet()`, and `stick()` turns it off:
+  a signal that is not fleeted is a stick signal. While `FL` is asserted, a train that
+  takes the signal does not end the request. The mast goes to stop under the train, as
+  always, and it clears again when the interlocking consents again behind the train.
+  Fleeting changes nothing else.
+- **Traffic is set by clearing a signal, and the field unit indicates it.** The
+  traffic stick of a direction is asserted from the moment its approach stick drops,
+  which is when a mast of the direction is cleared. It stays asserted while that
+  signal is cleared or not yet released, then while the train is on the OS section,
+  and then until the block in front is vacant again. A signal that is put back to
+  stop with no train loses it when the signal is released. **No direction is
+  remembered.** When the block is vacant and no signal is cleared into it, no
+  direction is in use, until the dispatcher codes a signal again. A fleeted signal
+  clears again behind each train, so its direction stays in use from train to train.
+  That is the whole of what a remembered direction would give. Nothing new holds the
+  opposing direction: the opposing signals are already held at stop by the chain of H
+  and D, and the two traffic sticks of one block cannot both be asserted. The
+  indications are `LFK` and `RFK`, and `LBK` and `RBK` for the block
+  ([`Object:OFFICE`](#13-objectoffice) says when they exist). The AAR drawing 8059A
+  has this relay (`4-6RFSR`), its lamp (`4-6RFE`) and the block indication (`4RBKR`).
+  No traffic lever is required. A machine that has one is not described
+  ([plocher/Codeline#48](https://github.com/plocher/Codeline/issues/48)). Where the
+  routes of one direction lead into different blocks, the direction has a `B` and an
+  `FS` for each.
+- **Fleeting lives in the field unit, and the field unit indicates it.** The
+  indication is `FL`, so the dispatcher sees whether the signal will clear again for
+  the next train. Fleeting is knocked down by `stop()`, by a command for the other
+  direction, by a consent that is withdrawn with no train, and at start.
+- **"Stick" names two things.** `stick()` makes the signal a stick signal. `LAS` and
+  `RAS` are the approach stick relays. They are not related.
+- **A signal has one time element**, whether it has masts for one direction or for
+  two. `TE` is one term: a timer that is fed while a direction waits to be released,
+  and that is asserted when the time has run. While it is fed, a stick is down, so no
+  mast of the signal shows better than stop, in either direction. The time does not
+  run while a train is on the OS section.
+- **`NOT TE` in `H` is the prototype's check** that the time element is back at rest
+  before a signal clears.
+- **At start every term is dropped.** Both sticks are down, so the signal is taken to
+  have just dropped: the time runs once the masts report stop, unless the approach is
+  vacant.
+
+**The mast clears one tick after the stick drops.** How long a tick is, and whether
+that delay matters on a layout, is not examined.
+
+**An automatic block signal has no lever.** Where `signal.kind` is `AUTOMATIC_BLOCK`
+the signal has masts for one direction, nobody calls `left()` or `right()`, and the
+request of that direction is held asserted. Step 4 does not apply. Everything else is
+the same, with the one route of its mast.
+
+**Most of the time the lever is at stop, and every mast of the signal shows `STOP`.**
+With `LEFT` demanded, the equations of every mast that governs movement to the right
+resolve to `STOP`, and the other way round.
+
+**A signal does not go from `LEFT` to `RIGHT`, or back, in one step.** The dispatcher
+first brings the signal to `STOP`. The masts are proven at stop, and the time element
+runs where it must. Only then is the other direction asked. A control that asks a
+cleared signal for the other direction is either refused, or kept while the field unit
+brings the signal to stop first. The interlocking is provisioned for one or the other
+([`Object:INTERLOCKING`](#9-objectinterlocking)). The other controls of the same packet
+are judged on their own.
+
+**The indication of a mast is chosen by tables and refined by equations.**
+
+| Step | What happens | Decided by |
+| :--- | :--- | :--- |
+| 1 | The candidates: the indications that this mast can show. | The railroad, the era, the rulebook and the heads of the mast. It is a table. |
+| 2 | For each route from the mast, its equation gives the least permissive indication that every condition along the route allows. | The route's equation and the state of the railroad at this tick. |
+| 3 | Across the routes of the mast, the most permissive result is taken. A route that is not lined resolves to `STOP`. | The same. |
+| 4 | The result is mapped to the aspect that each head of the mast shows. | The rulebook and the heads. |
+| 5 | The mast reports what it was commanded. | The mast appliance. |
+
+The candidates differ widely. A railroad with speed signaling has many indications, a
+western road with route signaling has fewer, and a lower-quadrant semaphore can show
+only clear and stop.
+
+**In the usual case one mast of the signal shows something other than `STOP`**, for
+one route, as the switches lie. What it shows depends on the railroad at that moment
+and on other traffic.
+
+**A mast reports its commanded state**, as an MQTT mast of JMRI does. The signal is
+proven at stop by that report ([`Object:INTERLOCKING`](#9-objectinterlocking),
+requirements 7 and 9).
+
+```gherkin
+Feature: A signal about which nothing has been asked
+
+  Background:
+    Given a signal created with:
+      | attribute   | value |
+      | signal.name | 2     |
+    And a mast that governs movement to the left
+    And a mast that governs movement to the right
+
+  Scenario: It asks for stop, and every mast shows stop
+    Then signal.demanded is STOP
+    And every mast of the signal is commanded STOP
+
+
+Feature: A signal that the dispatcher works
+
+  Background:
+    Given a signal created with:
+      | attribute   | value    |
+      | signal.name | 2        |
+      | signal.kind | ABSOLUTE |
+    And a mast that governs movement to the left
+    And a mast that governs movement to the right
+
+  Scenario: A demand to the left holds every mast to the right at stop
+    When left()
+    Then signal.demanded is LEFT
+    And every mast that governs movement to the right is commanded STOP
+
+  Scenario: A demand to the right holds every mast to the left at stop
+    When right()
+    Then signal.demanded is RIGHT
+    And every mast that governs movement to the left is commanded STOP
+
+  Scenario: Stop holds every mast at stop
+    Given left()
+    When stop()
+    Then signal.demanded is STOP
+    And every mast of the signal is commanded STOP
+```
+
+```gherkin
+Feature: A signal clears with two consents
+
+  Background:
+    Given a signal created with:
+      | attribute   | value    |
+      | signal.name | 2        |
+      | signal.kind | ABSOLUTE |
+    And a mast 2LA that governs movement to the left, with one route
+    And a mast 2RA that governs movement to the right, with one route
+    And every mast reports STOP
+    And osVacant()
+    And approachVacantLeft()
+    And approachVacantRight()
+
+  Scenario: The request alone does not clear the mast
+    When left()
+    Then signal.direction is STOP
+
+  Scenario: The consent alone does not clear the mast
+    When allow() of the route of mast 2LA
+    Then signal.direction is STOP
+
+  Scenario: With both, the stick drops first and the mast clears a tick later
+    Given left()
+    When allow() of the route of mast 2LA
+    Then signal.LAS is UNASSERTED
+    And signal.direction is STOP
+    When a tick passes
+    Then signal.direction is LEFT
+    And mast 2LA is commanded APPROACH
+
+  Scenario: What is in front raises it to clear
+    Given left()
+    And allow() of the route of mast 2LA
+    When aheadProceedLeft()
+    Then mast 2LA is commanded CLEAR
+
+  Scenario: A train that takes the signal ends the request
+    Given mast 2LA shows APPROACH
+    When osOccupied()
+    And deny() of the route of mast 2LA
+    Then signal.demanded is STOP
+    And signal.timing is false
+
+  Scenario: A consent withdrawn with no train ends the request
+    Given mast 2LA shows APPROACH
+    When deny() of the route of mast 2LA
+    Then signal.demanded is STOP
+
+  Scenario: Taken away with the approach vacant, it is released when the mast reports stop
+    Given mast 2LA shows APPROACH
+    When stop()
+    And mast 2LA reports STOP
+    Then signal.LAS is ASSERTED
+    And signal.timing is false
+
+  Scenario: Taken away with the approach occupied, the time runs
+    Given mast 2LA shows APPROACH
+    And approachOccupiedLeft()
+    When stop()
+    And mast 2LA reports STOP
+    Then signal.timing is true
+    And signal.LAS is UNASSERTED
+    When signal.time has passed
+    Then signal.LAS is ASSERTED
+
+  Scenario: While the time runs, the other direction does not clear
+    Given the time of the signal is running
+    When right()
+    And allow() of the route of mast 2RA
+    Then signal.direction is STOP
+```
+
+```gherkin
+Feature: An automatic block signal
+
+  Background:
+    Given a signal created with:
+      | attribute   | value           |
+      | signal.name | 12              |
+      | signal.kind | AUTOMATIC_BLOCK |
+    And a mast that governs movement to the left
+    And the track circuit of its block is vacant
+
+  Scenario: Without H from the block in front, the mast shows stop
+    When the block in front gives (H) (D)
+    Then the mast is commanded STOP
+
+  Scenario: With H and without D, the route allows approach
+    When the block in front gives H (D)
+    Then the route of the mast allows APPROACH
+
+  Scenario: With H and D, the route allows clear
+    When the block in front gives H D
+    Then the route of the mast allows CLEAR
+
+  Scenario: A train in its own block holds the mast at stop
+    Given the block in front gives H D
+    When the track circuit of its block is occupied
+    Then the mast is commanded STOP
+
+  Scenario: The request to unlock a switch in the block takes H away
+    Given a hand-thrown switch in the block in front, locked at NORMAL
+    And the block in front gives H D
+    When a crew requests the release of its lock
+    Then the block in front gives (H) (D)
+    And the track circuit that covers the switch is occupied
+    And the mast is commanded STOP
+
+  Scenario: H returns when the switch is locked again at normal
+    Given a hand-thrown switch in the block in front that is unlocked
+    When the switch is locked at NORMAL
+    Then the track circuit that covers the switch is vacant
+    And the block in front gives H
+```
+
+What the interlocking tells an automatic block signal, for the one route of its mast
+`m`:
+
+```
+allow() of the route of m  while  H from the block in front
+                     AND TR of the track circuit of its own block
+                     AND each hand-thrown switch in the block: NWC AND NOT WLS,
+                         and no release of its lock requested;
+aheadProceed  while  D from the block in front;
+```
+
+The features for an absolute signal's step 2, and for the release with the time
+element, are in [`Object:ROUTE`](#12-objectroute). The features enter the gate when
+the object is built.
+
+### EXAMPLE: Signal 830 at CP Corporal
+
+Signal 830 governs switch 829, where main track 1 and main track 2 from Christopher,
+to the left, join into the single track to Sargent, to the right. It has two masts:
+
+| Mast | Stands on | Governs movement | Its route |
+| :--- | :--- | :--- | :--- |
+| `830WAB` | The single track | To the left | To main track 1, with switch 829 normal, and on over switch 827. |
+| `830EAB` | Main track 2 | To the right | To the single track, with switch 829 reverse. |
+
+The mast on main track 1, `828EA`, stands beyond switch 827 and is a mast of signal
+828. Its route to the single track passes switch 829 normal and needs both signals at
+right ([`Object:ROUTE`](#12-objectroute), example).
+
+The lever stands at stop, and both masts show `STOP`.
+
+The dispatcher wants an eastward train to leave main track 2. Switch 829 is proven at
+reverse. The dispatcher moves lever 830 to right and presses CODE: `right()` asserts
+`RHS`. Mast `830WAB` governs movement to the left, so it stays at `STOP`. The
+interlocking has allowed the route of `830EAB`, whose terms are all met, so `H` of
+that route is asserted and `830EAB` shows the most that the single track ahead
+allows. Had signal 828 been at right as well, `828EA` would still show `STOP`: its
+route needs switch 829 normal, and the interlocking denies it.
+
+---
+
+## 12. `Object:ROUTE`
+*The signal-protected track from one signal mast to the next, and the equation that says what the mast may show for it.*
+
+### ROLE
+
+`route`: the track that one signal mast governs for one way the switches can lie, from
+that mast to the next signal mast in the same direction (`830WAB` to main track 1). A
+route is computed from the track and the signals. Nobody draws it and nobody asks for
+it: a dispatcher asks a signal ([`Object:SIGNAL`](#11-objectsignal)), and each mast of
+that signal has its routes.
+
+The words, as this catalog uses them:
+
+| Word | Meaning |
+| :--- | :--- |
+| Signal | What one signal lever works: `LEFT`, `STOP` or `RIGHT`, for the signal masts of one place. |
+| Signal mast | One of the masts that the signal works. It governs movement in one direction. |
+| The routes of a signal mast | One route for each way the switches in front of the mast can lie. Each has an equation. |
+| What the mast shows | The result of evaluating all of its routes. All but one give `STOP`, because their switches lie against them. The one that is lined gives what its track circuits and the signals in front allow. |
+
+**A route is a list of sections, in order, and a tail.**
+
+| Part | What it holds |
+| :--- | :--- |
+| A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
+| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. |
+
+The first section is that of the mast's own signal. A route has a further section for
+each signal whose switches it runs over before it meets the next mast:
+
+| Where one section meets the next | The route |
+| :--- | :--- |
+| A signal mast stands there | Ends at that mast. The mast's state is the tail of the route. |
+| No signal mast stands there | Runs on. The terms of the next section are terms of this route as well. |
+
+**The sections are why a route releases behind a train piece by piece.** Each switch
+is a controlled point of its own, with its own optional signal and optional track
+circuit, so a
+route over several switches is several sections. When the rear of a train clears the
+track circuit of one section, the switches of that section come free, while the
+sections in front of the train stay held. This sectional release is not a separate
+rule. It follows from how the track is divided.
+
+A signal can lack a mast for one direction, where two switches are too close for one.
+Its function then passes to the mast in rear, and that is a route of two sections.
+
+**The equation of a route** is evaluated once per tick. Every term must hold:
+
+| Term | Holds when |
+| :--- | :--- |
+| Each signal of the route | It is at the position that the route needs. |
+| Each switch | It is proven where the route needs it. A switch that is in motion or out of correspondence is proven at neither end. |
+| Each lock | The switch lock is in place: the switch is not given to a crew (`NOT WLS`). |
+| Each track circuit | It is vacant. |
+| Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
+| The time element of each signal of the route | It is at rest. |
+| H from what is in front | It is asserted. |
+
+When every term holds, the route allows `APPROACH`. With D from what is in front as
+well, it allows `CLEAR`. When any term fails, it allows `STOP`. The signal's tables
+turn that into the indication of the mast (`Object:SIGNAL`, steps 1 to 4).
+
+**A route has a ceiling.** It is the most that the route may ever allow, and it is
+computed with the route, from the track. What the route allows at a given moment is
+the less permissive of the two: what its terms give at this tick, and its ceiling.
+
+| Contribution to the ceiling | From |
+| :--- | :--- |
+| A word for each switch the route passes, in the position it passes it | `switch.ceiling.normal` or `switch.ceiling.reverse`, as drawn. |
+| A word for the method of operation of the track it passes | The reference table of methods: yard limits give `RESTRICTING`, CTC gives nothing. |
+| A word from a heuristic of the generator | What the generator knows of the track, such as the speed of a switch's diverging path. The table of heuristics is not filled ([#37](https://github.com/plocher/Codeline/issues/37)). |
+
+The ceiling is the least permissive contribution, by the `permissiveness` reference
+table, and `CLEAR` where there is none. The words of the ceiling carry the speed
+(`MEDIUM_CLEAR`, `SLOW_APPROACH`), so speed signaling needs no other fact of the route:
+the rulebook's table reads what the route allows.
+
+**The opposing signal masts are terms.** An opposing signal mast is a mast of a signal
+of the route that governs the other direction over the same track. Its own routes need
+the signal at the other position, and one signal is at one position, so those routes
+give `STOP`. The equation does not rely on that. It needs each opposing mast proven at
+stop by its report and released, as it needs every other term
+([`Object:INTERLOCKING`](#9-objectinterlocking), equation 2).
+
+**A mast in front, or no mast, is not the same thing for a train.** The terms are the
+same and the result differs. With a mast between two sections, an occupied second
+section holds that mast at `STOP`, and the mast in rear allows `APPROACH` up to it.
+With no mast there, the occupied track circuit is a term of the one route, and the
+mast in rear allows `STOP`.
+
+**A route is in one of five states**, and the state says which locks it holds. The
+state is not stored. It is read off the terms of the route, of its signal `S` in the
+route's direction, and of its switches:
+
+| State | In the terms | Locks held | It leaves the state when |
+| :--- | :--- | :--- | :--- |
+| Idle | The request of `S` is dropped, its stick is asserted, and none of its track circuits is occupied. | None. | Its signal is asked for its direction. |
+| Aligning | The request is asserted, `RC` of the route is not, and the stick is still asserted: a switch that was asked for with it is still moving to the end the route needs. | None. The switches move under their own demands. | The interlocking consents, and it is cleared. Or the switches have finished and there is still no consent: the interlocking calls `stop()`, and it is idle. |
+| Cleared | The request and `RC` of the route are asserted, and the stick is dropped. | Each of its switches is disabled. | A train enters it, or its mast is put to `STOP`. |
+| Occupied | `RC` of the route is dropped, the stick is asserted, and a track circuit of the route is occupied. | Each switch whose track circuit, or one in rear of it, is occupied. They release in order behind the train. | The train is clear of the route. |
+| Releasing | `RC` of the route is dropped, and the stick is dropped. | The same, until the mast is proven at stop, and then, where the approach is occupied or not known, until the time of the signal has run. | The stick is asserted again. |
+
+The **approach** of a route is the track in rear of its mast, from which a train can
+already have seen a proceed indication. At start every route is releasing
+([`Object:INTERLOCKING`](#9-objectinterlocking), requirements 7 to 10 and 14). The
+time element is the signal's: one runs for the lever, and the route that was cleared
+waits on it.
+
+**The signals of a route stand and fall together.** For a route of more than one
+section:
+
+- **When any signal of the route goes to `STOP`, the mast goes to `STOP`.** The route
+  of `830WAB` needs signal 828, so putting 828 to stop drops `830WAB` as surely as
+  putting 830 to stop does, and the route releases.
+- **While the time of any signal of the route runs, the route allows `STOP`.** The
+  direction does not matter: a signal whose time runs is at stop, and what it locks
+  stays locked until the time has run. With `828TEK` indicated, `830WAB` does not
+  clear over switch 827.
+- **The time of the route's own release runs on the signal that governs its mast**,
+  and is indicated there (`830TEK`), whichever of its signals was put to stop. It is
+  the approach of that mast that decides whether the time must run.
+
+### TYPES
+
+A route is a named type, not an object with clusters. It has no commands, and nothing
+addresses it. Its parts are computed, and its terms are owned by the signal, the
+switches, the locks and the track circuits that it names.
+
+| Type | Fields |
+| :--- | :--- |
+| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. `ceiling`: the most that the route may ever allow. |
+| `RouteSection` | `signal`, and the position the route needs of it. `switches`: each with the end the route needs. `locks`: the switch locks that must be in place. `track_circuits`. |
+| `RouteState` (`IDLE` \| `ALIGNING` \| `CLEARED` \| `OCCUPIED` \| `RELEASING`) | The state of a route, below. It is read off the terms of the mast, the signal and the switches; nothing stores it. |
+
+### BEHAVIOR
+
+**The equation of a route** is the interlocking's consent to it: equation 2 of
+[`Object:INTERLOCKING`](#9-objectinterlocking), "The vital logic, as equations". Each
+line of that equation is one kind of term of the ROLE. Its three terms, `RC`, `H` and `D`, are held by the signal of its mast. What it
+allows is its `H` and `D`, which the signal computes from the consent, its own
+request and its stick ([`Object:SIGNAL`](#11-objectsignal)).
+
+The features state the behavior in the words of the objects.
+
+```gherkin
+Feature: The equation of a route of two sections
+
+  Background:
+    Given a route from mast 830WAB with the sections:
+      | signal | position | switches   | locks | track circuits |
+      | 830    | LEFT     | 829 NORMAL |       | 829T1          |
+      | 828    | LEFT     | 827 NORMAL | 827   | 827T1          |
+    And signal 830 is at LEFT and signal 828 is at LEFT
+    And switch 829 and switch 827 are proven at NORMAL
+    And lock 827 is locked
+    And 829T1 and 827T1 are vacant
+    And the opposing masts 830EAB and 828EA are proven at stop
+
+  Scenario: With H and without D from what is in front, it allows approach
+    When what is in front gives H (D)
+    Then the route allows APPROACH
+
+  Scenario: With H and D, it allows clear
+    When what is in front gives H D
+    Then the route allows CLEAR
+
+  Scenario: Without H, it allows stop
+    When what is in front gives (H) (D)
+    Then the route allows STOP
+
+  Scenario: Its own signal at stop holds it at stop
+    Given what is in front gives H D
+    When signal 830 is at STOP
+    Then the route allows STOP
+
+  Scenario: The signal of its second section at stop holds it at stop
+    Given what is in front gives H D
+    When signal 828 is at STOP
+    Then the route allows STOP
+
+  Scenario: While a switch asked for with it is moving, the route is aligning
+    Given what is in front gives H D
+    And switch 829 was asked for NORMAL in the same packet and is reported IN_TRANSIT
+    Then the route is aligning
+    And the route allows STOP
+    When switch 829 is proven at NORMAL
+    Then the route is cleared
+
+  Scenario: A switch that is not proven holds it at stop
+    Given what is in front gives H D
+    When switch 829 reports neither end
+    Then the route allows STOP
+
+  Scenario: The time of the signal of its second section holds it at stop
+    Given what is in front gives H D
+    When the time of signal 828 is running
+    Then the route allows STOP
+
+  Scenario: An opposing mast that is not proven at stop holds it at stop
+    Given what is in front gives H D
+    When mast 828EA does not report STOP
+    Then the route allows STOP
+
+  Scenario: An open lock holds it at stop
+    Given what is in front gives H D
+    When lock 827 is unlocked
+    Then the route allows STOP
+
+  Scenario: A train in its second section holds it at stop
+    Given what is in front gives H D
+    When 827T1 is occupied
+    Then the route allows STOP
+
+
+Feature: The locks of a route
+
+  Background:
+    Given the route from mast 830WAB of the feature above
+    And what is in front gives H D
+    And mast 830WAB shows CLEAR
+
+  Scenario: A cleared route holds its switches
+    Then the route is cleared
+    And switch.enabled of 829 is false
+    And switch.enabled of 827 is false
+
+  Scenario: A train that enters puts the mast at stop, and the route holds
+    When 829T1 is occupied
+    Then mast 830WAB is commanded STOP
+    And the route is occupied
+    And switch.enabled of 829 is false
+
+  Scenario: The locks release behind the train, section by section
+    Given 829T1 is occupied
+    And 827T1 is occupied
+    When 829T1 is vacant
+    Then switch.enabled of 829 is true
+    And switch.enabled of 827 is false
+
+  Scenario: Taken away with the approach vacant, it releases when the mast is proven at stop
+    Given the approach of the route is vacant
+    When signal 830 is put to STOP
+    And mast 830WAB reports STOP
+    Then the route is idle
+    And switch.enabled of 829 is true
+
+  Scenario: Taken away with the approach occupied, it holds until the time has run
+    Given the approach of the route is occupied
+    When signal 830 is put to STOP
+    And mast 830WAB reports STOP
+    Then the route is releasing
+    And switch.enabled of 829 is false
+    When the time of signal 830 has run
+    Then the route is idle
+
+  Scenario: The signal of its second section put to stop drops the mast, and the time runs on 830
+    Given the approach of the route is occupied
+    When signal 828 is put to STOP
+    Then mast 830WAB is commanded STOP
+    When mast 830WAB reports STOP
+    Then the route is releasing
+    And the time of signal 830 is running
+
+  Scenario: A mast that never reports stop holds the locks
+    When signal 830 is put to STOP
+    Then the route is releasing
+    And switch.enabled of 829 is false
+
+
+Feature: A fleeted signal
+
+  Background:
+    Given the route from mast 830WAB of the feature above
+    And what is in front gives H D
+    And fleet() of signal 830
+    And mast 830WAB shows CLEAR
+
+  Scenario: The mast goes to stop under the train, and the demand stays
+    When 829T1 is occupied
+    Then mast 830WAB is commanded STOP
+    And signal.demanded of 830 is LEFT
+
+  Scenario: It clears again when the interlocking consents again
+    Given a train has taken the route and is clear of it
+    When what is in front gives H D
+    Then mast 830WAB shows CLEAR
+
+  Scenario: A coded stop ends the demand and knocks fleeting down
+    When signal 830 is put to STOP
+    Then signal.demanded of 830 is STOP
+    And signal.fleeting of 830 is false
+
+  Scenario: The indication follows the field unit, not the toggle
+    Then the indication for signal 830 is FLEET
+    When signal 830 is put to STOP
+    Then the indication for signal 830 is (FLEET)
+
+  Scenario: Without fleeting, the train ends the demand
+    Given stick() of signal 830
+    When 829T1 is occupied
+    Then signal.demanded of 830 is STOP
+
+
+Feature: A route at start
+
+  Scenario: It is releasing
+    Given a route about which nothing is known
+    Then the route is releasing
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: Mast `830WAB` at CP Corporal
+
+At CP Corporal the double track from Christopher becomes the single track to Sargent.
+Signal 830 governs switch 829, where the two main tracks join. Signal 828 governs
+switch 827, where the industry track of the beet loader leaves the main track, and 827
+is normally locked for the main track. The two switches are close together, so signal
+828 has no westward mast on the main track. Mast `830WAB` does that work.
+
+A westward train from Sargent passes `830WAB`, takes switch 829 normal and switch 827
+normal, and goes on toward Christopher. The route of `830WAB` for that has two
+sections and a tail:
+
+| | Signal | Switches | Locks | Track circuits |
+| :--- | :--- | :--- | :--- | :--- |
+| Section 1 | 830 at `LEFT` | 829 at `NORMAL` | | `829T1` |
+| Section 2 | 828 at `LEFT` | 827 at `NORMAL` | 827 locked | `827T1` |
+| Tail | H and D from Christopher, for the track between the two control points | | | |
+
+Signal 828 can be left at `LEFT`. It is turned only for a move to or from the beet
+loader, and in ordinary work the dispatcher turns signal 830 alone. Both signals
+indicate when `830WAB` clears (`830WGK`, `828WGK`), because the route needs both.
+
+What `830WAB` shows, with both signals at `LEFT`, both switches proven and both track
+circuits vacant:
+
+| From Christopher | `830WAB` allows |
+| :--- | :--- |
+| No H: the track between is occupied | `STOP` |
+| H, no D: the track between is vacant, and Christopher's mast is at `STOP` | `APPROACH` |
+| H and D: the track between is vacant, and Christopher's mast shows approach or better | `CLEAR` |
+
+**Signal 828 is put to stop while `830WAB` shows clear and a train is on its
+approach.** Both signals are at `LEFT`, which at Corporal is westward. The terms are
+those of the two signals and the two switches:
+
+| Step | What happens | Terms |
+| :--- | :--- | :--- |
+| 1 | The control for 828 at `STOP` is acted on. | `signal.demanded` of 828 is `STOP`. |
+| 2 | The route of `830WAB` has lost a term. | The interlocking calls `deny()` of the route. Its `H` drops, and `830WAB` is commanded `STOP`. |
+| 3 | The consent of 830 was withdrawn, and no train took the signal. | 830 drops its own request: `signal.demanded` of 830 is `STOP`. Both `830WGK` and `828WGK` go out. |
+| 4 | `830WAB` reports `STOP`. | `LGP` of 830 is asserted. |
+| 5 | The approach of `830WAB` is occupied and the train has not entered. | `LAR` and `TP` of 830 leave `LAS` dropped. The timer `TE` of 830 is fed: `signal.timing` is `true`, and `830TEK` is indicated. |
+| 6 | While the time runs. | With `LAS` of 830 dropped, the interlocking keeps 829 and 827 disabled: neither switch moves, and the lock of 827 is not released. It consents to no mast for the other direction. |
+| 7 | The time has run. | `TE` of 830 is asserted, and `LAS` with it. The interlocking enables 829 and 827, and the route is idle. |
+
+Signal 828 has no westward mast on the main track, so it has no approach of its own
+there and `828TEK` is not indicated. Switch 827 and its lock are held through the
+release of 830. If the track plan had a track circuit and a mast between the two
+switches, 828 would have its own release and its own time for that mast.
+
+If a mast `828WA` stood between the two switches, the same track would be two routes.
+The route of `830WAB` would be section 1, and its tail would be the state of `828WA`.
+The route of `828WA` would be section 2, with the tail from Christopher.
+
+### EXAMPLE: Mast `830EAB` at CP Corporal
+
+`830EAB` stands on main track 2 and governs movement to the right, onto the single
+track. It has one route, of one section: signal 830 at `RIGHT`, switch 829 at
+`REVERSE`, and track circuit `829T1`. Its tail is the H and D of the single track
+toward Sargent.
+
+## 13. `Object:OFFICE`
+*A CTC machine or a tower: the controls of a territory, and the logic that reads their levers and sets their lamps.*
+
+### ROLE
+
+`office`: a CTC machine or a tower, with its territory
+([Data Model](DataModel.md) 3.5). It holds the controls of its stations (for each
+station a column or more of switch, signal and lock controls, and one CODE button) and
+the office's end of the code line.
+
+The office's logic is thin. It decides nothing about safety, and it holds no state
+about the railroad except the indications as it last received them. It does three
+things:
+
+| When | What the office does |
+| :--- | :--- |
+| CODE of a station is pressed | It reads the levers of that station, makes the station's control packet from them, and sends it. |
+| An indication packet of a station arrives | It keeps the indications. At each tick it sets every lamp of the station from them, and from where the levers stand. |
+| Optional | One stroke of a bell when an OS section becomes occupied. A lamp that shows activity on the code line. |
+
+**A lever position is wired to a control, and an indication to a lamp.** That wiring
+is the office's provisioning: each lever position names the control it states, and
+each lamp names the indication it shows. The controls and the indications of a station
+follow by rule from what the field unit works
+([Code Line Interface](codeline/README.CodeLine.md) 7), so a control with no lever is
+sent unasserted, and an indication with no lamp is not shown.
+
+**An indication of track exists where a lamp of the model board shows it.** A track
+circuit does not say whether the dispatcher sees it. The lamp says it: a track lamp
+**shows** one track circuit, or one block. There are three cases:
+
+| Track | Its lamp | What is indicated |
+| :--- | :--- | :--- |
+| An OS section | Follows by rule. Every OS section has a lamp. | The track circuit (`829T1K`). |
+| Signaled track between two interlockings | Follows by rule: one lamp for the block, and a traffic lamp for each direction. | The block (`BK`) from one of its two interlockings, and the traffic (`FK`) from each ([`Object:SIGNAL`](#11-objectsignal)). |
+| Any other track circuit | Only where the designer places a lamp. | That track circuit, or the detection block that the lamp names. |
+
+A track circuit that no lamp shows has no indication. The interlocking reads it for
+its locking and its signals all the same. Both interlockings at the ends of a block
+know whether it is vacant. Its lamp shows the indication of one of them, and which
+one is the designer's choice
+([plocher/Codeline#5](https://github.com/plocher/Codeline/issues/5)).
+
+```
+track_lamp   := station.current AND 829T1K;            (* lit while occupied *)
+block_lamp   := station.current AND NOT 830RBK;       (* lit while occupied *)
+traffic_lamp := station.current AND 830RFK;
+```
+
+**The controls, when CODE is pressed.** Each control is the lever position that is
+wired to it, at that moment. A lever in transit states neither of its controls.
+
+```
+(* at the tick code.button goes from OFF to ON, and only while station.current *)
+829NWS := switch_control.normal_lever  AND NOT switch_control.lever.in_transit;
+829RWS := switch_control.reverse_lever AND NOT switch_control.lever.in_transit;
+```
+
+Nothing is kept from one press to the next: every packet is made from where the levers
+stand.
+
+**The lamps, at each tick.** A lamp is its indication. It blinks while its lever does
+not stand at the position that answers it: the lever asks for one thing and the
+indication says another.
+
+```
+normal_lamp        := station.current AND 829NWK;
+normal_lamp.blink  := NOT switch_control.normal_lever AND NOT switch_control.lever.in_transit;
+```
+
+The same two equations serve every lamp that answers a lever position: the two lamps
+of a switch control, the left and right lamps of a signal control, the released lamp
+of a lock control, the call lamp. A lamp that answers no lever (the request lamp of a
+lock control, a track lamp of the model board) has the first equation alone and is
+steady. While the lever is in transit no lamp of it blinks: no intent can be read from
+it, and the lamps go on showing what is indicated.
+
+**The stop lamp of a signal control has no indication of its own.** No indication says
+stop, so it is made from the two that exist, and it blinks while time runs as well:
+
+```
+stop_lamp        := station.current AND NOT 830WGK AND NOT 830EGK;
+stop_lamp.blink  := 830TEK
+                    OR (NOT signal_control.stop_lever AND NOT signal_control.lever.in_transit);
+```
+
+**A station that is not current shows nothing.** Every lamp of the station is then
+dark, and CODE sends nothing.
+
+```
+station.current := office.online
+                   AND station.status <> DOWN
+                   AND (the last indication packet of the station was valid);
+```
+
+A packet that is malformed is discarded as a whole and drops
+`station.current` until a valid one arrives
+([Code Line Interface](codeline/README.CodeLine.md) 5.4). `station.why` says which of
+the reasons holds.
+
+**An office can be taken offline.** `offline()` and `online()` write `office.online`,
+and that is the office's status on its code line
+([`Object:CODE_LINE`](#14-objectcode_line)). An office that is offline sends nothing
+and shows nothing. What its stations do about it is theirs. At `online()` the office
+waits for a valid indication packet of each station, as at start.
+
+**A station that is out of service is still shown.** Its status is `OFFLINE`, its
+indications are true, and `station.current` holds. The office shows that the station
+is out of service; how (a lamp, a message) is the office machine's.
+
+**What the office is connected to** is stated as relationships, and a tool reads them
+as it reads the attributes:
+
+| From | To |
+| :--- | :--- |
+| Office | Its territory, its code line, and its stations. |
+| Station | Its CODE button and its controls. At the field, what the encoding says a station is: an interlocking on the AAR encoding. |
+| Lever position of a control | The control that it states. |
+| Lamp of a control | The indication that it shows. |
+
+**What a tool that watches an office sees**, for each station: whether it is current
+and why not; the indication packet as last received and the control packet as last
+sent, term by term, each with its time; each control with its lever, its indications
+and its lamp equations as they evaluate; and the counts of packets sent, received and
+discarded.
+
+**The bell and the activity lamp** are options of one office machine. The bell is
+struck once at the tick the indication of an OS section goes from unasserted to
+asserted. The activity lamp is lit for `office.activity_ms` after a packet is sent or
+received. Each is a lamp-like output ([`Appliance:LAMP`](appliances/README.Appliances.md#appliancelamp)).
+
+**Dependency runs one way here as well.** The office reads its controls and writes
+their lamps. A control reads nothing. The office never reads an object of the field,
+and never commands one: what it knows of the railroad is the indication packet.
+
+**A tower** is an office whose levers reach its field unit with no code line. The
+field unit's logic then reads the levers and sets the lamps, with the same lamp
+equations, as it does for a crew's control on a fascia.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:OFFICE`](#clusteroffice) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: An office
+
+  Background:
+    Given an office with the station Corporal
+    And switch control 829, wired to the controls 829NWS and 829RWS and the indications 829NWK and 829RWK
+    And signal control 830, wired to 830WGS, 830HS and 830EGS and the indications 830WGK and 830EGK
+    And a valid indication packet with 829NWK asserted and no signal indicated
+
+  Scenario: Nothing is sent until CODE is pressed
+    When lever 829 is moved to reverse
+    Then no control packet is sent
+
+  Scenario: CODE sends what the levers say
+    When lever 829 is moved to reverse
+    And CODE is pressed
+    Then a control packet is sent with 829RWS asserted and 829NWS unasserted
+
+  Scenario: A lever in transit states neither control
+    When lever 829 is held between normal and reverse
+    And CODE is pressed
+    Then a control packet is sent with 829NWS unasserted and 829RWS unasserted
+
+  Scenario: A lamp is its indication
+    Then switch_control.normal_lamp.lit is ON
+    And switch_control.reverse_lamp.lit is OFF
+
+  Scenario: The indicated lamp blinks while the lever stands elsewhere
+    When lever 829 is moved to reverse
+    Then switch_control.normal_lamp is ON
+    And switch_control.normal_lamp.blink is ON
+    When an indication packet arrives with 829RWK asserted and 829NWK unasserted
+    Then switch_control.reverse_lamp is ON
+    And switch_control.reverse_lamp.blink is OFF
+    And switch_control.normal_lamp is OFF
+
+  Scenario: The stop lamp is lit while neither direction is indicated
+    Then signal_control.stop_lamp is ON
+    And signal_control.stop_lamp.blink is OFF
+
+  Scenario: The stop lamp blinks while time runs
+    When an indication packet arrives with 830TEK asserted
+    Then signal_control.stop_lamp.blink is ON
+
+  Scenario: A station that is not current shows nothing and sends nothing
+    When a malformed indication packet arrives
+    Then every lamp of the station is OFF
+    And station.why is MALFORMED
+    And a StationNotCurrentEvent is raised
+    When CODE is pressed
+    Then no control packet is sent
+
+  Scenario: An office that is offline shows nothing and sends nothing
+    When office.offline()
+    Then every lamp of the station is OFF
+    When CODE is pressed
+    Then no control packet is sent
+    When office.online()
+    And a valid indication packet arrives
+    Then switch_control.normal_lamp.lit is ON
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The office that works CP Corporal
+
+CP Corporal is one station. Its controls stand in two columns:
+
+| Control | Lever positions to controls | Indications to lamps |
+| :--- | :--- | :--- |
+| Switch control 829 | `829NWS`, `829RWS` | `829NWK`, `829RWK` |
+| Signal control 830 | `830WGS`, `830HS`, `830EGS` | `830WGK`, `830EGK`; the stop lamp is made |
+| Lock control 827 | `827WLS` | `827WLK`, `827WLQK` |
+| Signal control 828 | its three controls | its two indications; the stop lamp is made |
+| Maintainer call | `1MCS` | `1MCK` |
+| CODE | None: the press is the trigger. | |
+
+The example of each control shows the lamps step by step
+([`Object:SWITCH_CONTROL`](#4-objectswitch_control),
+[`Object:SIGNAL_CONTROL`](#5-objectsignal_control),
+[`Object:LOCK_CONTROL`](#6-objectlock_control)).
+
+## 14. `Object:CODE_LINE`
+*What passes between an office and its stations: two packets for each station, and the announcements of the ends.*
+
+### ROLE
+
+`code_line`: the connection between one office and the stations that it works
+([Code Line Interface](codeline/README.CodeLine.md)). On the prototype it is a pair of
+line wires and the coding units at each end. It has no logic and decides nothing.
+
+A code line has an encoding, and the encoding says what a station is: an interlocking
+on the AAR encoding, a house on a US&S 506 encoding. One office is the source of a
+station's controls.
+
+A code line carries three things for each station:
+
+| What | Direction | When |
+| :--- | :--- | :--- |
+| The control packet: every control of the station. | Office to station | When CODE is pressed. |
+| The indication packet: every indication of the station. | Station to office | After every control packet, when an indication changes, and at start. |
+| An announcement: the status of an end. | Both, to everyone on the code line | Whenever it changes. It does not wait for CODE and is in no packet. |
+
+The terms of the two packets follow by rule from what the field unit works
+([Code Line Interface](codeline/README.CodeLine.md) 7). Nobody states them.
+
+**A packet is its terms and nothing else.** Each end is built to know what a complete
+and correct packet of its station looks like: every term, in order, under its
+spelling. A packet with a missing, extra, unknown or misplaced term is malformed and
+is discarded as a whole. Nothing in the packet helps with that: no identity, no
+version and no header. A station's controls go only to that station, and its
+indications come only from it.
+
+**Each end states its own status.** A status is a fact about an end. It is not a
+control and not an indication.
+
+| Status | Meaning | Who writes it |
+| :--- | :--- | :--- |
+| `ONLINE` | The end is working. | The end itself. |
+| `OFFLINE` | The end is present, and deliberately not working. | The end itself: an office by `offline()`, a station while its interlocking is out of service. |
+| `DOWN` | The end is not heard from. | The end itself when it shuts down in order. Otherwise the binding: on MQTT, the last will of the processor. |
+
+`OFFLINE` and `DOWN` are kept apart because the other end may act differently
+on them. A dispatcher who goes home has decided something. A link that drops may be
+back in a second.
+
+**The office has one status, and each station has one.** Every station of an office
+reads the office's status. The office reads the status of each of its stations.
+
+**A status is announced, on one channel that every end of the code line hears.** The
+office announces under its own name, as a station does. There are four announcements:
+
+| Announcement | Meaning |
+| :--- | :--- |
+| `ONLINE` *name* *health* | The end is working. The health is optional: a few words on how well. |
+| `OFFLINE` *name* *reason* | The end is present and deliberately not working, and why. |
+| `DOWN` *name* *name* ... | The ends are not heard from. One field unit that holds several stations goes down with one announcement that names them all, so no end needs a channel of its own. |
+| `CENSUS` | A question to everyone: who is there? |
+
+**An announcement is not kept by the line.** An end that starts knows nobody: every
+other end is `DOWN` to it until it hears otherwise. So each end follows two rules:
+
+- It announces its own status when it starts and whenever that status changes.
+- It answers a `CENSUS` with its own status: `ONLINE` with its health, or `OFFLINE`
+  with its reason.
+
+An end that starts asks for a census. Everyone who is up answers, and an end that does
+not answer stays `DOWN`. A tool that watches the code line asks in the same way.
+
+**The health and the reason are for a person.** No logic reads them. They are kept
+with the status, to be looked at.
+
+**A status is an input and nothing more.** Each end reads the other's status as it
+reads an indication or a control, and its own logic says what follows:
+
+| End | Reads | What follows |
+| :--- | :--- | :--- |
+| Office | `station.status` | The station is current only while it is not `DOWN`: a station that has not announced itself is not current, whatever packet of it is at hand ([`Object:OFFICE`](#13-objectoffice)). An `OFFLINE` station is shown as out of service; its indications are still true. |
+| Interlocking | `code_line.office_status` | Where the layout chooses it, the interlocking is released to the crews while the office is `OFFLINE`, or `DOWN` for longer than a hold ([`Object:INTERLOCKING`](#9-objectinterlocking)). Otherwise its demands stay as last accepted. |
+
+**No control is ever replayed.** A status that returns to `ONLINE` brings nothing with
+it: the station sends its indication packet, and the dispatcher presses CODE.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:CODE_LINE`](#clustercode_line) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A code line
+
+  Background:
+    Given a code line between an office and the station Corporal
+    And the office is ONLINE and the station is ONLINE
+
+  Scenario: An office that is taken offline says so to its stations
+    When office.offline()
+    Then code_line.office_status is OFFLINE at Corporal
+
+  Scenario: An office that is lost is down, not offline
+    When the office is cut off
+    Then code_line.office_status is DOWN at Corporal
+
+  Scenario: An interlocking out of service says so to the office
+    When interlocking.outOfService()
+    Then station.status of Corporal is OFFLINE at the office
+    And the indication packet of Corporal is still sent
+
+  Scenario: A station that is lost is not current at the office
+    When the station is cut off
+    Then station.status of Corporal is DOWN at the office
+    And station.current of Corporal is UNASSERTED
+
+  Scenario: An end that starts hears from everyone who is up
+    Given the station is ONLINE
+    When the office starts and announces CENSUS
+    Then the station announces "ONLINE Corporal"
+    And station.status of Corporal is ONLINE at the office
+
+  Scenario: An end that is offline answers a census with its reason
+    Given interlocking.outOfService()
+    When CENSUS is announced
+    Then the station announces "OFFLINE Corporal" and its reason
+
+  Scenario: An end that does not answer a census stays down
+    Given the station is cut off
+    When the office starts and announces CENSUS
+    Then station.status of Corporal is DOWN at the office
+    And station.current of Corporal is UNASSERTED
+
+  Scenario: One announcement takes down every station of a field unit
+    Given a field unit that holds the stations Corporal and Sargent
+    When the field unit is cut off
+    Then the announcement is "DOWN Corporal Sargent"
+
+  Scenario: A packet is checked against what the end was built to expect
+    When a control packet arrives with a term that is missing
+    Then the whole packet is discarded
+    And no control in it is acted on
+
+  Scenario: Nothing is replayed when an end returns
+    When the office is cut off
+    And the office returns
+    Then no control packet is sent until CODE is pressed
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The code line of CP Corporal
+
+One office works the station `Corporal` on a code line with the AAR encoding, so the
+station is the interlocking. Its control packet begins `829NWS (829RWS) ...` and its
+indication packet `829NWK (829RWK) ...`.
+
+The dispatcher closes the office for the night with `offline()`. Corporal reads
+`code_line.office_status` as `OFFLINE`. Next morning a maintainer takes Corporal out
+of service before the office is back. When the dispatcher brings the office online,
+the office reads Corporal's status as `OFFLINE`, shows the station as out of service,
+and still lights its lamps from the indication packet.
+
+## 15. `Object:DETECTION_BLOCK`
+*One or more track circuits that the logic treats as one piece.*
+
+### ROLE
+
+`detection_block`: one or more track circuits, in order along the track, that are read
+as one piece ([Data Model](DataModel.md) 3.4). A track circuit is short, because the
+technology limits its length; three one-mile track circuits can be one three-mile
+detection block. On the prototype it is a track repeater, picked through the track
+relays of its track circuits in series.
+
+A detection block is a named type and not an object: it has no commands, no events
+and no state that anyone writes. It is computed from its track circuits, and the logic
+reads it where it would otherwise read each of them: the approach of a signal, the
+track between two block signals.
+
+It has one term:
+
+```
+TP := TR of every track circuit of the block;   (* asserted while all are vacant *)
+detection_block.occupied := NOT TP;
+```
+
+So a detection block reads occupied when any of its track circuits does, and for the
+same three reasons: a train, nothing known, or a shunt
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). It adds no delay and remembers
+nothing.
+
+A detection block does not hide its track circuits. A dispatcher's diagram can still
+light each of them by itself: the indication of a track circuit (`TK`) is sent where
+a lamp shows it ([`Object:OFFICE`](#13-objectoffice)).
+
+It is not an authority block. Under current of traffic the track between two block
+signals is both, and they are still two facts about the same track.
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `detection_block.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| Its track circuits | A relationship | In order along the track. At least one. |
+| `detection_block.TP` | `term` | Computed. Every track circuit of the block is vacant. |
+| `detection_block.occupied` | `bool` | `NOT TP`. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A detection block
+
+  Background:
+    Given a detection block of the track circuits 1T, 2T and 3T
+    And every track circuit is reported vacant
+
+  Scenario: It is vacant while every track circuit is
+    Then detection_block.occupied is false
+
+  Scenario: It is occupied while any track circuit is
+    When 2T is reported occupied
+    Then detection_block.occupied is true
+    When 2T is reported vacant
+    Then detection_block.occupied is false
+
+  Scenario: A track circuit about which nothing is known makes it occupied
+    When the report of 3T is lost
+    Then detection_block.occupied is true
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE
+
+Three track circuits `1T`, `2T` and `3T` lie between two block signals. A train enters
+`1T`: `TP` drops, and the block reads occupied. The train moves on through `2T` into
+`3T`, and the block stays occupied the whole time, with no gap as the train passes
+from one track circuit to the next. When the rear of the train leaves `3T`, `TP` is
+asserted again.
+
+No detection block of CP Corporal is written here: its two track circuits, `829T1`
+and `827T1`, are each read by themselves.
+
+## 16. `Object:FIELD_UNIT`
+*The holder of the safety logic and the local logic for one or more interlockings.*
+
+### ROLE
+
+`field_unit`: one processor beside the track, the bungalow of the prototype
+([Data Model](DataModel.md) 3.5). It holds one or more interlockings, each whole, and
+the local logic of the place.
+
+A field unit is a named type and not an object: it has no commands, no events and no
+state of its own. Everything that a tool watches is in its interlockings and in their
+objects. It does four things for what it holds:
+
+| What | How |
+| :--- | :--- |
+| The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
+| The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6). |
+| The code line | It is one end of the code line for each of its stations. It has one connection, so when it goes down, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
+| The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office`. |
+
+**A field unit and an interlocking are different things.** An interlocking is never
+split between field units. Where one field unit holds several, each is provisioned,
+taken out of service and released to the crews by itself.
+
+**Not defined:** the local logic beyond that of a Smart Appliance
+([Data Model](DataModel.md) 3.5).
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `field_unit.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| Its interlockings | A relationship | One or more, each whole. |
+| Its controls | A relationship | The levers and lamps of a fascia or a local panel, read by its logic. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A field unit
+
+  Background:
+    Given a field unit that holds the interlockings Corporal and Sargent
+
+  Scenario: Every object it holds gets the same tick
+    When a tick is given
+    Then every object of Corporal and of Sargent has the same now_ms
+
+  Scenario: One announcement takes down all its stations
+    When the field unit is cut off
+    Then the announcement is "DOWN Corporal Sargent"
+
+  Scenario: Each interlocking is taken out of service by itself
+    When Corporal is taken out of service
+    Then Sargent is in service
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The field unit of CP Corporal
+
+One field unit holds the interlocking Corporal: switches 829 and 827 with derail
+`827D`, signals 830 and 828, track circuits `829T1` and `827T1`, and the crew's
+controls on the fascia. On the code line it is the station `Corporal`.
+
+## `Cluster:SWITCH_CONTROL`
+*A rotary SPDT with the positions normal and reverse, and two lamps.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `normal_lamp.on()` | Operational | `switch_control.normal_lamp` | Lights the normal lamp. |
+| `normal_lamp.off()` | Operational | `switch_control.normal_lamp` | Puts the normal lamp out. |
+| `reverse_lamp.on()` | Operational | `switch_control.reverse_lamp` | Lights the reverse lamp. |
+| `reverse_lamp.off()` | Operational | `switch_control.reverse_lamp` | Puts the reverse lamp out. |
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `FaultEvent` | That of the lever ([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)): raised when the lever has been in transit for longer than `switch_control.lever.settle_ms`. |
+
+### ATTRIBUTES
+
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) of two
+positions. Each position is an instance of
+[`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), named for what it is. Its
+value is `ON` or `OFF`. It takes no command: it follows the device. The lever's own
+attributes are read under `lever`:
+
+| Of the lever | Kind | Behavior |
+| :--- | :--- | :--- |
+| `switch_control.lever.in_transit` | `OnOff`, volatile, `RO` | Computed. The lever states no position. |
+| `switch_control.lever.settle_ms` | `duration_ms`, NV config, `RW` | How long the lever may be in transit before that is a fault. |
+
+Each lamp is an instance of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp),
+which wraps an `ON/OFF` and adds the blink. The lamp's name alone reads whether it is
+`ON` or `OFF`. The lamp has that cluster's commands and attributes under its own name
+as well, and the tables below do not repeat them for each lamp:
+
+| Of each lamp | Kind | Behavior |
+| :--- | :--- | :--- |
+| `normal_lamp.blink()`, `normal_lamp.steady()` | Commands | The lamp blinks while it is on, or is steady. |
+| `switch_control.normal_lamp.blink` | `OnOff`, volatile, `RW` | The lamp is asked to blink. |
+| `switch_control.normal_lamp.flash_hz` | `hz`, NV config, `RW` | The rate of the blink. |
+| `switch_control.normal_lamp.FL` | `OnOff`, volatile, `RO` | Computed. The flasher, from the tick clock. |
+| `switch_control.normal_lamp.lit` | `OnOff`, volatile, `RO` | Computed. What the lamp shows at this tick. |
+
+All the lamps of a panel that have one `flash_hz` blink together, because each
+takes the flasher from the tick clock.
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `switch_control.normal_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at normal. It follows the device. |
+| `switch_control.reverse_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at reverse. It follows the device. |
+| `switch_control.normal_lamp` | `OnOff`, volatile, `RW` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`, or directly. |
+| `switch_control.reverse_lamp` | `OnOff`, volatile, `RW` | `OFF` | The reverse lamp is lit. Written by `reverse_lamp.on()` and `reverse_lamp.off()`, or directly. |
+
+**The lever stands at a position when that position alone is `ON`.** That is the
+rule of [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), which also states
+the fault.
+
+| Lever | `normal_lever` | `reverse_lever` | `lever.in_transit` |
+| :--- | :--- | :--- | :--- |
+| At normal | `ON` | `OFF` | `OFF` |
+| At reverse | `OFF` | `ON` | `OFF` |
+| In transit | `OFF` | `OFF` | `ON` |
+| In transit | `ON` | `ON` | `ON` |
+
+No intent can be read from a lever in transit.
+
+**The two lamps are independent.** What they show is the concern of the logic that
+sets them.
+
+---
+
+## `Cluster:SIGNAL_CONTROL`
+*A rotary SP3T with the positions left, stop and right, and three lamps.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `left_lamp.on()` | Operational | `signal_control.left_lamp` | Lights the left lamp. |
+| `left_lamp.off()` | Operational | `signal_control.left_lamp` | Puts the left lamp out. |
+| `stop_lamp.on()` | Operational | `signal_control.stop_lamp` | Lights the stop lamp. |
+| `stop_lamp.off()` | Operational | `signal_control.stop_lamp` | Puts the stop lamp out. |
+| `right_lamp.on()` | Operational | `signal_control.right_lamp` | Lights the right lamp. |
+| `right_lamp.off()` | Operational | `signal_control.right_lamp` | Puts the right lamp out. |
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `FaultEvent` | That of the lever ([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)), as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control). |
+
+### ATTRIBUTES
+
+The positions of the lever and the lamps are instances, as in
+[`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
+`.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `signal_control.left_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at left. It follows the device. |
+| `signal_control.stop_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at stop. It follows the device. |
+| `signal_control.right_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at right. It follows the device. |
+| `signal_control.left_lamp` | `OnOff`, volatile, `RW` | `OFF` | The left lamp is lit. Written by `left_lamp.on()` and `left_lamp.off()`, or directly. |
+| `signal_control.stop_lamp` | `OnOff`, volatile, `RW` | `OFF` | The stop lamp is lit. Written by `stop_lamp.on()` and `stop_lamp.off()`, or directly. |
+| `signal_control.right_lamp` | `OnOff`, volatile, `RW` | `OFF` | The right lamp is lit. Written by `right_lamp.on()` and `right_lamp.off()`, or directly. |
+
+**The lever stands at a position when that position alone is `ON`.** With none on, or
+with more than one, `signal_control.lever.in_transit` is `ON`, and after
+`signal_control.lever.settle_ms` that is a fault.
+
+---
+
+## `Cluster:LOCK_CONTROL`
+*An SPST with the position release, and two lamps.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `released_lamp.on()` | Operational | `lock_control.released_lamp` | Lights the released lamp. |
+| `released_lamp.off()` | Operational | `lock_control.released_lamp` | Puts the released lamp out. |
+| `request_lamp.on()` | Operational | `lock_control.request_lamp` | Lights the request lamp. |
+| `request_lamp.off()` | Operational | `lock_control.request_lamp` | Puts the request lamp out. |
+
+### EVENTS
+
+None. A lever of one position is on or off, and neither is a fault.
+
+### ATTRIBUTES
+
+The positions of the lever and the lamps are instances, as in
+[`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
+`.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `lock_control.release_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at release. It follows the device. |
+| `lock_control.released_lamp` | `OnOff`, volatile, `RW` | `OFF` | The released lamp is lit. Written by `released_lamp.on()` and `released_lamp.off()`, or directly. |
+| `lock_control.request_lamp` | `OnOff`, volatile, `RW` | `OFF` | The request lamp is lit. Written by `request_lamp.on()` and `request_lamp.off()`, or directly. |
+
+---
+
+## `Cluster:MAINTAINER_CALL`
+*An SPST with the position call, and one lamp.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `call_lamp.on()` | Operational | `maintainer_call.call_lamp` | Lights the call lamp. |
+| `call_lamp.off()` | Operational | `maintainer_call.call_lamp` | Puts the call lamp out. |
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+The positions of the lever and the lamps are instances, as in
+[`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
+`.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
+| `maintainer_call.call_lamp` | `OnOff`, volatile, `RW` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`, or directly. |
+
+---
+
+## `Cluster:CODE`
+*A momentary SPST pushbutton.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+None.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `code.button` | `OnOff`, volatile, `RO` | `OFF` | The button is pressed. It follows the device. |
+
+---
+
+## `Cluster:OFFICE`
+*What is provisioned for an office as a whole, and what it holds of each station.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `NotCurrent` (`NONE` \| `OFFICE_OFFLINE` \| `NEVER_RECEIVED` \| `MALFORMED` \| `DOWN`) | Why a station is not current. `NONE`: it is current. |
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `online()` | Operational | `office.online` | The office works its stations. |
+| `offline()` | Operational | `office.online` | The office sends nothing and shows nothing. |
+
+A person works the railroad through the office's controls, not through a command of
+the office.
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `StationNotCurrentEvent` | Raised once when `station.current` of a station drops. It carries the station and `station.why`. |
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `office.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `office.bell` | `bool`, NV config, `RW` | `false` | The bell is struck once when an OS section becomes occupied. |
+| `office.activity_ms` | `duration_ms`, NV config, `RW` | `0` | How long the activity lamp is lit after a packet is sent or received. `0`: there is no activity lamp. |
+| `office.online` | `bool`, volatile, `RO` | `true` | Written by `online()` and `offline()`. It is the office's status on its code line: `ONLINE` or `OFFLINE`. |
+
+Of each station of the office:
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `station.current` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The office is online, the station is not down, and its last indication packet was valid. |
+| `station.why` | `NotCurrent`, volatile, `RO` | `NEVER_RECEIVED` | Why the station is not current. |
+| Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad. |
+| `station.received_ms` | `uint32`, volatile, `RO` | | When the last valid indication packet came, on the tick clock. |
+| Each control of the station, under its spelling (`829NWS`) | `term`, volatile, `RO` | `UNASSERTED` | The control, as last sent. No equation reads it: it is held for a tool that watches the office. |
+| `station.sent_ms` | `uint32`, volatile, `RO` | | When the last control packet was sent. |
+| `station.sent`, `station.received`, `station.discarded` | `uint32`, volatile, `RO` | `0` | Counts of control packets sent, and of indication packets received and discarded, since the office started. |
+
+The wiring of lever positions to controls and of indications to lamps is a
+relationship, and is stated with the controls. A control packet is made from the
+levers at each press, and what was last sent is kept only to be looked at.
+
+**Not built yet.** `online()`, `offline()` and what is held for a tool: [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).
+
+---
+
+## `Cluster:CODE_LINE`
+*The encoding of a code line, and the status of its ends.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `EndStatus` (`ONLINE` \| `OFFLINE` \| `DOWN`) | The status of one end of a code line. `ONLINE`: working. `OFFLINE`: present, and deliberately not working. `DOWN`: not heard from. |
+
+### COMMANDS
+
+None. An end's status is written by that end's own commands (`office.online()`, `office.offline()`, `interlocking.outOfService()`, `interlocking.inService()`).
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `code_line.encoding` | `string`, NV config, `VITAL` | `"AAR"` | How terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
+| `code_line.office_status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the office, as last announced. |
+| `code_line.office_note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
+
+Of each station on the code line:
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `station.name` | `string`, NV config, `RW` | `""` | The station's name (`Corporal`). |
+| `station.status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the station, as last announced. `OFFLINE` while its interlocking is out of service. |
+| `station.note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
+
+A code line holds no packet. The indications as last received are the office's
+([`Cluster:OFFICE`](#clusteroffice)), and a control is acted on or not when it arrives.
+
+**Not built yet.** As built, only a station has a status and only for failure: its
+last will stands in for the indication packet, which is retained. As built, every
+packet also opens with the word `CHART` and an identity of the station's packets;
+neither is needed. [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).
+
+---
+
+## `Cluster:INTERLOCKING`
+*What is provisioned for the safety logic of one interlocking as a whole.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `WithoutOffice` (`HOLD` \| `CREWS`) | What the interlocking does while its office is not `ONLINE`. `HOLD`: its demands stay as last accepted. `CREWS`: it is released to the crews. |
+| `DirectionChange` (`refuse` \| `stop_first`) | What is done with a control that asks a cleared signal for the other direction. `refuse`: the control is not acted on, and the signal stays as it was. `stop_first`: the control is kept, the signal is put to stop, and when the masts are proven at stop and the time has run where it must, the direction is asked as a new demand. |
+
+### COMMANDS
+
+| Command Signature | Gate | Behavior |
+| :--- | :--- | :--- |
+| `outOfService()` | Maintenance | A maintainer takes the interlocking. |
+| `inService()` | Maintenance | The maintainer gives it back. |
+
+No operating command addresses the safety logic.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `interlocking.direction_change` | `DirectionChange`, NV config, `VITAL` | `refuse` | What is done with a control that asks a cleared signal for the other direction ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+| `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself, and its only one. |
+| `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
+| `interlocking.office_hold_ms` | `duration_ms`, NV config, `RW` | `30000` | How long the office may be `DOWN` before the interlocking is released to the crews. |
+| `interlocking.released_to_crews` | `bool`, volatile, `RO` | `false` | Computed. No office works the interlocking, and the crews have it ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+
+**`refuse` is the default** because it adds nothing: the control is simply not acted
+on, as any other control that is not safe.
+
+---
+
+## `Cluster:TRACK_CIRCUIT`
+*Whether one track section is occupied.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+Only the interlocking calls these:
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `shunt()` | Operational | `SH` | The track circuit reads occupied, whatever its detection reports. |
+| `unshunt()` | Operational | `SH` | It follows its detection again. |
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
+| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: `TR := the detection reports the track vacant AND NOT SH`. |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
+
+**Occupied is the restrictive state.** A track circuit that knows nothing says
+occupied, so that nothing moves and nothing clears over track that is not known to be
+vacant.
+
+---
+
+## `Cluster:SIGNAL`
+*What is asked of the signal masts of one place, what the interlocking consents to, and what the signal holds.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `SignalKind` (`ABSOLUTE` \| `AUTOMATIC_BLOCK`) | The kind of signal. `ABSOLUTE`: a dispatcher asks, with a signal lever, and the routes hold switches. `AUTOMATIC_BLOCK`: nobody asks, and its mast has one route with no switches that choose it. |
+| `SignalDemand` (`LEFT` \| `STOP` \| `RIGHT`) | A direction of the signal, or stop. `LEFT`: movement to the left. `RIGHT`: movement to the right. `STOP`: no movement. |
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `left()` | Operational | `LHS`, `RHS`, `FL` | Asks to allow movement to the left. |
+| `right()` | Operational | `LHS`, `RHS`, `FL` | Asks to allow movement to the right. |
+| `stop()` | Operational | `LHS`, `RHS`, `FL` | Asks to stop all movement. |
+| `fleet()` | Operational | `FL` | Fleets the signal. Ignored where `signal.kind` is `AUTOMATIC_BLOCK`. |
+| `stick()` | Operational | `FL` | Ends fleeting: the signal is a stick signal again. |
+
+Only the interlocking calls these. Each pair asserts and drops one input term:
+
+| Commands | Writes | What the interlocking tells the signal |
+| :--- | :--- | :--- |
+| `allow()`, `deny()`, of one route | `RC` | It consents to this route, or it does not. |
+| `osVacant()`, `osOccupied()` | `TP` | Whether a train is on the OS section. |
+| `approachVacantLeft()`, `approachOccupiedLeft()`, and the same for `Right` | `LAR`, `RAR` | Whether a train is on the approach. |
+| `aheadProceedLeft()`, `aheadStopLeft()`, and the same for `Right` | `LD`, `RD` | Whether what is in front shows approach or better. |
+
+The Structured Text of each command is in [`Object:SIGNAL`](#11-objectsignal).
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `signal.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | The kind of signal. |
+| `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
+
+The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
+
+| Term | Kind | Prototype | Asserted when |
+| :--- | :--- | :--- | :--- |
+| `signal.LHS`, `signal.RHS` | Written | `LHSR`, `RHSR` | The signal is asked for this direction. |
+| `signal.FL` | Written | `FLR` | The signal is fleeted. Indicated as `FLK`. |
+| `RC`, of each route | Input | `RCR`, with the switch contacts that choose a head | The interlocking consents to the route. |
+| `signal.TP` | Input | `TPR` | The OS section is vacant. |
+| `signal.LAR`, `signal.RAR` | Input | `AR` | The approach is vacant. |
+| `signal.LD`, `signal.RD` | Input | The line, `HDR` | What is in front shows approach or better. |
+| `signal.LRC`, `signal.RRC` | Computed | `RCR` | The interlocking consents to a route of this direction. |
+| `signal.LAS`, `signal.RAS` | Computed | `LASR`, `RASR` | Nothing of this direction is cleared, and what was cleared is released. |
+| `signal.LGP`, `signal.RGP` | Computed | `RGPR` | Every mast of this direction is proven at stop. |
+| `signal.TE` | Computed | `TER` | The time has run. A timer, fed while a direction waits to be released. |
+| `H`, `D`, of each route | Computed | `HR`, `DR`. The drawings, which are route signaling, have one `HR` for each head (`AHR`, `CHR`). | The route allows better than stop; better than approach. |
+
+The prototype has one route check relay for a direction, and the contacts of the
+switches then choose among its home relays. A signal does not read a switch, so the
+interlocking makes that choice and consents to one route. How the heads of a mast show
+the route, by route or by speed, is the rulebook's table and not a term.
+
+The logical attributes. Each is volatile, `RO`, and is read from the terms:
+
+| Attribute | Type | At start | Read from |
+| :--- | :--- | :--- | :--- |
+| `signal.demanded` | `SignalDemand` | `STOP` | `LHS`, `RHS`. What is asked. |
+| `signal.direction` | `SignalDemand` | `STOP` | `H` of the routes. The direction for which a mast may show better than stop. Indicated as `LGK`, `RGK`. |
+| `signal.timing` | `bool` | `false` | The timer `TE` is fed and has not run out. Indicated as `TEK`. |
+| `signal.fleeting` | `bool` | `false` | `FL`. |
+| `signal.traffic` | `SignalDemand` | `STOP` | `LFS`, `RFS`. The direction that is in use into the block in front, and `STOP` when none is. Indicated as `LFK`, `RFK`. |
+
+**Stop is the restrictive state.** A signal about which nothing has been asked asks for
+stop.
+
+---
+
+## `Cluster:SWITCH`
+*Points that lie at one of two ends: who may ask for them, how they move, where they are asked to be, where they are proven, and what holds them. A switch and a derail compose it.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it where an office has a lock lever for it; where none has, the safety logic releases it on the crew's request. `CREW`: a crew, and the dispatcher has no part. |
+| `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
+| `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
+| `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
+
+**In code, a logical attribute is an enumeration, and that is what is wanted.** A code
+line carries the terms themselves, under the names the code line gives them
+([Code Line Interface](codeline/README.CodeLine.md) 3).
+
+### COMMANDS
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `normal()` | Operational | `NWS`, `RWS` | Asks for the points at `NORMAL`. Nothing happens while `LR` is dropped, or where `switch.operation` is `MANUAL`. |
+| `reverse()` | Operational | `NWS`, `RWS` | Asks for the points at `REVERSE`. The same. |
+| `enable()` | Operational | `LR` | The points may be asked to move. Only the interlocking calls it. |
+| `disable()` | Operational | `LR` | The points are held where they are asked to be. Only the interlocking calls it. |
+| `unlock()` | Operational | `WLS` | Gives the switch to a crew. Nothing happens while `LR` is dropped, or unless `switch.authorization` is `LOCKED` or `DUAL`. |
+| `lock()` | Operational | `WLS` | Locks the switch against a crew. Ignored unless `switch.authorization` is `LOCKED` or `DUAL`. |
+
+A command names what it asks for. It has no `set` prefix, because every command sets
+something. The Structured Text of each command is in
+[`Object:SWITCH`](#2-objectswitch).
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `switch.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
+| `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
+| `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
+| `switch.on_lock` | `OnLock` (`refuse` \| `restore`), NV config, `VITAL` | `refuse` | What the interlocking does when the lock is asked for and the switch is not at `NORMAL` ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+| `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
+| `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
+| `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
+| `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
+| `switch.ceiling.normal` | `Indication`, NV config, `VITAL` | *(none)* | The most that a signal may show for a route over the path from `common` to `normal`. With none, the switch sets no ceiling. |
+| `switch.ceiling.reverse` | `Indication`, NV config, `VITAL` | *(none)* | The same for the path from `common` to `reverse`. |
+
+The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
+
+| Term | Kind | Prototype | Asserted when |
+| :--- | :--- | :--- | :--- |
+| `switch.NWS`, `switch.RWS` | Written | `NWSR`, `RWSR` | The points are asked to be at `NORMAL`, at `REVERSE`. |
+| `switch.LR` | Input | `LR` | The points may be asked to move. |
+| `switch.WLS` | Written | The electric switch lock's control | The switch lock is released to a crew. |
+| `switch.NWC`, `switch.RWC` | Computed | `NWCR`, `RWCR` | The switch is proven at `NORMAL`, at `REVERSE`. Indicated as `NWK`, `RWK`. |
+| `switch.WLK` | Computed | The lock's indication | The switch is in local hands: released to a crew, or its turnout is out of service. |
+
+The logical attributes. Each is volatile, `RO`, and is read from the terms:
+
+| Attribute | Type | At start | Read from |
+| :--- | :--- | :--- | :--- |
+| `switch.demanded` | `SwitchDirection` | `NEITHER` | `NWS`, `RWS`. Where the points are asked to be. |
+| `switch.position` | `SwitchDirection` | `NEITHER` | `NWC`, `RWC`. Where the points are proven. |
+| `switch.enabled` | `bool` | `false` | `LR`. |
+| `switch.locked` | `bool` | `true` | `NOT WLS`. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. |
+
+**Speed and ceiling are facts of the drawing, read when the routes are computed.**
+They are not terms, and nothing changes them while the layout runs. The ceiling is
+written on the switch's symbol as two words, normal and reverse (`STOP/RESTRICTING` on
+derail `827D`). The speed is what the route generator's heuristics read to derive a
+ceiling where none is drawn ([#37](https://github.com/plocher/Codeline/issues/37)).
+Whether they should also be adjustable in the field, without computing the routes
+again, is a tradeoff that is not decided. `Indication` is a word of the rulebook
+(`CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING`, `STOP`), ranked by the
+`permissiveness` reference table.
+
+**Enabled and locked are two things.** `switch.enabled` is what the interlocking
+finds at this moment: nothing holds the points. `switch.locked` is the dispatcher's
+authority: the switch is not given to a crew. Neither is the point lock, which a
+layout does not have.
+
+**A switch starts disabled.** Every term starts `UNASSERTED`, so nothing moves until
+the interlocking has found the points free and called `enable()`.
+
+**Authorization and operation are two facts.** A `LOCKED` or a `CREW` switch can have a
+motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
+hand thrown. The prototype calls a `DISPATCHER` switch a powered switch ([Background](Background.md) 5.3).
+
+**The defaults describe a switch about which nothing has been said.** A crew throws it
+by hand and the dispatcher has no part. It grants nothing.

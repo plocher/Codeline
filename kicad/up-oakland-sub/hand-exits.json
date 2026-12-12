@@ -1,0 +1,55 @@
+{
+ "_note": "Exits of the sheets drawn by hand, as kicad/add_cats_sheets.py read them when it added the five generated sheets. Radum's EMT1 (North Back) is not listed: the owner joined it to Berryessa's WMT by hand afterwards; see README.md.",
+ "Radum": {
+  "WMT": {
+   "inside": [
+    12,
+    2,
+    "LEFT"
+   ],
+   "outside": [
+    11,
+    2,
+    "RIGHT"
+   ]
+  },
+  "EMT2": {
+   "inside": [
+    27,
+    8,
+    "RIGHT"
+   ],
+   "outside": [
+    28,
+    8,
+    "LEFT"
+   ]
+  }
+ },
+ "Hearst": {
+  "WMT": {
+   "inside": [
+    28,
+    8,
+    "LEFT"
+   ],
+   "outside": [
+    27,
+    8,
+    "RIGHT"
+   ]
+  },
+  "EMT": {
+   "inside": [
+    38,
+    8,
+    "RIGHT"
+   ],
+   "outside": [
+    39,
+    8,
+    "LEFT"
+   ]
+  }
+ }
+}

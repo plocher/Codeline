@@ -44,11 +44,22 @@ FRAMES_PER_STATION = 40
 
 
 def lever_names(model, chart):
-    """(style, name) of every lever of a station, from the chart's own functions."""
+    """(style, name) of every lever of a station: a chart function that a lever device of the
+    project file gives (Appliance `lever`, the Style of the function's class). A control with
+    no such device (a yard selector's switch, a signal whose lever is not drawn) has no lever
+    on the page: nothing asserts it, so every frame the page sends states it dropped."""
     seen = []
     for f in chart["controls"] + chart["indications"]:
-        if f["class"] in FORMS and (f["class"], f["appliance"]) not in seen:
-            seen.append((f["class"], f["appliance"]))
+        if f["class"] not in FORMS or (f["class"], f["appliance"]) in seen:
+            continue
+        for source in f["sources"]:
+            part = source.split("/")
+            if part[0] != "officeUnits":
+                continue
+            given = model["officeUnits"][part[1]]["devices"][int(part[3])].get("given", {})
+            if given.get("Appliance") == "lever" and given.get("Style") == f["class"]:
+                seen.append((f["class"], f["appliance"]))
+                break
     return seen
 
 

@@ -1,0 +1,149 @@
+Switches: the three legs
+  DIFF   F044 legs
+           KiCad: {"C": ["joint(F044.AB).governed"], "N": ["joint(F044.A).governed"], "R": ["joint(F044.B).governed"]}
+           CATS:  {"C": ["OS.F044.TC", "joint(F044.AB).governed"], "N": ["joint(F044.A).governed"], "R": ["joint(F044.B).governed"]}
+  DIFF   NI020 legs
+           KiCad: {"C": ["joint(NI020.AB).governed"], "N": ["joint(NI020.A).governed"], "R": ["joint(NI020.B).governed"]}
+           CATS:  {"C": ["joint(NI020.AB).governed"], "N": ["OS.NI020.TC", "joint(NI020.A).governed"], "R": ["joint(NI020.B).governed"]}
+  DIFF   F043 legs
+           KiCad: {"C": ["joint(F043.AB).governed"], "N": ["joint(F043.A).governed"], "R": ["joint(F043.B).governed"]}
+           CATS:  {"C": ["joint(F043.AB).governed"], "N": ["OS.F043.TC", "joint(F043.A).governed"], "R": ["joint(F043.B).governed"]}
+  same   Radum.Sand legs: {"C": ["OD.Pleasanton.TC", "Radum.Lead.N"], "N": ["joint(F043.AB).approach"], "R": ["joint(Radum.Sand.R).A"]}
+  DIFF   Radum.Lead legs
+           KiCad: {"C": ["55a83d71-74ed-5697-bad5-2d6df4be2639.approach"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
+           CATS:  {"C": ["joint(F039.AB).approach"], "N": ["OD.Pleasanton.TC", "Radum.Sand.C"], "R": ["joint(Radum.Lead.R).B"]}
+Switches: what is stated about them
+  DIFF   F044 given
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "OS.F044K", "Style": "dual", "TC": "OS.F044"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F044"}
+  DIFF   NI020 given
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Indication": "OS.NI020K", "Style": "dual", "TC": "OS.NI020"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.NI020"}
+  DIFF   F043 given
+           KiCad: {"Appliance": "switch", "Indication": "OS.F043K", "Style": "dual", "TC": "OS.F043"}
+           CATS:  {"Appliance": "switch", "Authorization": "dual", "Operation": "power", "TC": "OS.F043"}
+  DIFF   Radum.Sand given
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+  DIFF   Radum.Lead given
+           KiCad: {"Appliance": "switch", "CP Name": "Radum", "Style": "lock"}
+           CATS:  {"Appliance": "switch", "Authorization": "locked", "Operation": "power"}
+Masts: Kind, Style, signal, heads
+  DIFF   F044.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "E", "heads": "A,B", "signal": "F044"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F044"}
+  DIFF   F044.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "A", "signal": "F044"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F044"}
+  DIFF   F044.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "W", "heads": "B", "signal": "F044"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F044"}
+  DIFF   NI020.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "NI020"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "NI020"}
+  DIFF   NI020.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "NI020"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "NI020"}
+  DIFF   NI020.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "NI020"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "NI020"}
+  DIFF   F043.AB given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "direction": "W", "heads": "A,B", "signal": "F043"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "double", "heads": "A,B", "signal": "F043"}
+  DIFF   F043.A given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "A", "signal": "F043"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "A", "signal": "F043"}
+  DIFF   F043.B given
+           KiCad: {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "direction": "E", "heads": "B", "signal": "F043"}
+           CATS:  {"Appliance": "mast", "Kind": "CONTROLLED", "Style": "single", "heads": "B", "signal": "F043"}
+Masts: facing
+  same   F044.AB facing: {"facing": "RIGHT"}
+  same   F044.A facing: {"facing": "LEFT"}
+  same   F044.B facing: {"facing": "LEFT"}
+  same   NI020.AB facing: {"facing": "LEFT"}
+  same   NI020.A facing: {"facing": "RIGHT"}
+  same   NI020.B facing: {"facing": "RIGHT"}
+  same   F043.AB facing: {"facing": "LEFT"}
+  same   F043.A facing: {"facing": "RIGHT"}
+  same   F043.B facing: {"facing": "RIGHT"}
+Signal joints: governed side, approach side, mast
+  DIFF   joint(F044.AB)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "fa9a67d0-5ae6-50b6-b387-5780104060b7.approach"], "governed": ["F044.C"], "mast": "F044.AB"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.Stockton.TC", "joint(SG.STAGE.ENTRY.AB).approach"], "governed": ["F044.C", "OS.F044.TC"], "mast": "F044.AB"}]
+  same   joint(F044.A): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(NI020.A).approach"], "governed": ["F044.N"], "mast": "F044.A"}]
+  same   joint(F044.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F043.A).approach"], "governed": ["F044.R"], "mast": "F044.B"}]
+  same   joint(NI020.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.North Back.TC"], "governed": ["NI020.C"], "mast": "NI020.AB"}]
+  DIFF   joint(NI020.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N"], "mast": "NI020.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.South Leg Wye.TC", "joint(F044.A).approach"], "governed": ["NI020.N", "OS.NI020.TC"], "mast": "NI020.A"}]
+  same   joint(NI020.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.West Leg Wye.TC", "joint(F043.B).approach"], "governed": ["NI020.R"], "mast": "NI020.B"}]
+  same   joint(F043.AB): [{"Kind": "IRJ_SIGNAL", "approach": ["Radum.Sand.N"], "governed": ["F043.C"], "mast": "F043.AB"}]
+  DIFF   joint(F043.A)
+           KiCad: [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F044.B).approach"], "governed": ["F043.N"], "mast": "F043.A"}]
+           CATS:  [{"Kind": "IRJ_SIGNAL", "approach": ["OD.East Leg Wye.TC", "joint(F044.B).approach"], "governed": ["F043.N", "OS.F043.TC"], "mast": "F043.A"}]
+  same   joint(F043.B): [{"Kind": "IRJ_SIGNAL", "approach": ["OD.West Leg Wye.TC", "joint(NI020.B).approach"], "governed": ["F043.R"], "mast": "F043.B"}]
+Plain joints and ends on the spurs
+  same   spur of Radum.Sand: [{"Kind": "IRJ", "faces": ["[\"Radum.Sand.R\"]", "[\"end.EoT\"]"]}, {"end": "BUMPER"}]
+  same   spur of Radum.Lead: [{"Kind": "IRJ", "faces": ["[\"Radum.Lead.R\"]", "[\"end.EoT\"]"]}, {"end": "BUMPER"}]
+Track circuits: what each marker stands on
+  DIFF   OS.F044
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["F044.C", "joint(F044.AB).governed"]}
+  DIFF   OS.NI020
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["NI020.N", "joint(NI020.A).governed"]}
+  DIFF   OS.F043
+           KiCad: "no such appliance"
+           CATS:  {"TC": ["F043.N", "joint(F043.A).governed"]}
+  same   OD.South Leg Wye: {"TC": ["joint(F044.A).approach", "joint(NI020.A).approach"]}
+  same   OD.East Leg Wye: {"TC": ["joint(F043.A).approach", "joint(F044.B).approach"]}
+  same   OD.West Leg Wye: {"TC": ["joint(F043.B).approach", "joint(NI020.B).approach"]}
+  DIFF   OD.Stockton
+           KiCad: {"TC": ["fa9a67d0-5ae6-50b6-b387-5780104060b7.approach", "joint(F044.AB).approach"]}
+           CATS:  {"TC": ["joint(F044.AB).approach", "joint(SG.STAGE.ENTRY.AB).approach"]}
+  same   OD.North Back: {"TC": ["joint(NI020.AB).approach"]}
+  same   OD.Pleasanton: {"TC": ["Radum.Lead.N", "Radum.Sand.C"]}
+Track circuits: what is stated about them
+  DIFF   OS.F044 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.NI020 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OS.F043 given
+           KiCad: "no such appliance"
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.South Leg Wye given
+           KiCad: {"Appliance": "track_circuit", "CP Name": "Radum", "Indication": "OD.South Leg WyeK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.East Leg Wye given
+           KiCad: {"Appliance": "track_circuit", "CP Name": "Radum", "Indication": "OD.East Leg WyeK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.West Leg Wye given
+           KiCad: {"Appliance": "track_circuit", "CP Name": "Radum", "Indication": "OD.West Leg WyeK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Stockton given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.StocktonK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.North Back given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.North BackK"}
+           CATS:  {"Appliance": "track_circuit"}
+  DIFF   OD.Pleasanton given
+           KiCad: {"Appliance": "track_circuit", "Indication": "OD.PleasantonK"}
+           CATS:  {"Appliance": "track_circuit"}
+Ends of the three tracks that leave the sheet
+  same   end toward Stockton: []
+  same   end toward North Back: []
+  same   end toward Hearst: []
+Regime signs, houses, office
+  DIFF   GCOR_RULE_10 signs on these nets
+           KiCad: 0
+           CATS:  9
+  DIFF   houses
+           KiCad: ["Radum"]
+           CATS:  []
+  DIFF   interlocking
+           KiCad: "Radum"
+           CATS:  "UP-Oakland-Sub"
+
+26 of 63 comparisons agree.

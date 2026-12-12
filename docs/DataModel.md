@@ -1,0 +1,830 @@
+[![Codeline](images/codeline-logo.svg)](../README.md)
+[Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
+↳ **▸ Data Model** · [Objects](DataModelObjects.md) · [Glossary](Glossary.md)
+---
+
+# The Functional Data Model
+
+<details>
+<summary>Contents</summary>
+
+- [1. What the Data Model Is](#1-what-the-data-model-is)
+- [2. The Objects](#2-the-objects)
+- [3. The Relationships](#3-the-relationships)
+  - [3.1 A relationship is part of the data model](#31-a-relationship-is-part-of-the-data-model)
+  - [3.2 The graph has four levels](#32-the-graph-has-four-levels)
+  - [3.3 Level 1: the main line schematic](#33-level-1-the-main-line-schematic)
+  - [3.4 Level 2: the track work](#34-level-2-the-track-work)
+  - [3.5 Level 3: the office and the field](#35-level-3-the-office-and-the-field)
+  - [3.6 Level 4: the implementation](#36-level-4-the-implementation)
+- [4. The Form of an Object](#4-the-form-of-an-object)
+  - [4.1 An object is an API with a behavioral contract](#41-an-object-is-an-api-with-a-behavioral-contract)
+  - [4.2 An object owns its facts and its logic](#42-an-object-owns-its-facts-and-its-logic)
+  - [4.3 What changes the data model, and what reads it](#43-what-changes-the-data-model-and-what-reads-it)
+- [5. Requirements](#5-requirements)
+- [6. Tests](#6-tests)
+
+</details>
+
+## 1. What the Data Model Is
+
+Codeline's data model is the set of railroad objects that a layout is made of, and the
+relationships between them.
+
+- The **objects** are the line, the location, the track, the switch, the signal and
+  the others of section 2. Each is defined by its attributes, which are its complete
+  state, by its commands and events, and by scenarios that state its behavior.
+- The **relationships** say what is joined to what. They start from the lines and
+  their locations (section 3).
+
+The data model is the **Functional Data Model**: it says what a thing does. A second
+model, the **implementation model**, says how it does it, by relating each object to
+the physical devices, sensors and actuators on the layout. The data model ends at the
+Smart Appliance contract, and the implementation model is below it ([Codeline](Codeline.md) 6).
+
+![The Functional Data Model in its context](datamodel/context.svg)
+
+Three words are kept apart:
+
+- The **layout** is the model railroad that is designed and built.
+- The **prototype** is the full-size railroad whose operation the layout follows.
+  "Railroad" alone means the prototype's practice, which the layout shares.
+- The **data model** is short for the Functional Data Model.
+
+The word "model" is not used alone.
+
+This document is the authority on the data model. It is used to settle a disagreement
+about what the data model means, and to judge whether a new idea fits it. Section 6
+gives the tests for both.
+
+| Part of the data model | Where it is |
+| :--- | :--- |
+| What it is, its relationships, the form of an object, its requirements and tests | This document. |
+| Each object | [Objects](DataModelObjects.md). |
+| Flows: how a demand becomes a command, a changed attribute and an event, and what happens when a step fails | Not written. |
+| The form in the filesystem | Not written. It follows the data model. |
+
+| About the data model | Where it is |
+| :--- | :--- |
+| The prototype's terms that the data model uses | [Background](Background.md) 5. |
+| How the design tool shows a design, grows it in stages and validates it | [Studio](Studio.md) 5 and 6. |
+| How the office, the code line and a field unit use the objects | [Codeline](Codeline.md) 6 and 7. |
+| The terms of the project | [Glossary](Glossary.md). |
+
+## 2. The Objects
+
+| Object | What it is | Entry |
+| :--- | :--- | :--- |
+| Line | A main line or a branch line: its locations in order, and the group of its main tracks. | Not written. |
+| Location | A named place along a line. | Not written. |
+| Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
+| Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
+| Insulated joint | A boundary between two track sections, at a place on the track. | Not written. |
+| Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
+| Crossing | Two tracks that cross at grade and do not connect. | Not written. |
+| End of track | Where a track stops, or where it leaves the layout. | Not written. |
+| Method of operation | The way authority is granted on one stretch of a line, between two locations. | Not written. |
+| Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
+| Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
+| Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
+| Gang | Switches that move together on one demand. The leader's name stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
+| Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
+| Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
+| Detection block | One or more track circuits that the logic treats as one piece. | [`Object:DETECTION_BLOCK`](DataModelObjects.md#15-objectdetection_block) |
+| Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
+| Route | The signal-protected track from one signal mast to the next: its sections, each with a signal, its switches, locks and track circuits, and the H and D from what is in front. | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
+| Control point | One point where absolute signals control traffic. | Not written. |
+| Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
+| Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#16-objectfield_unit) |
+| Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
+| Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
+
+The list is the present one. A new kind of object is added by the tests of section 6.
+
+The Smart Appliances (turnout, sensor, signal mast, control, lamp) are not in this
+list. They are defined in the [Smart Appliance Catalog](appliances/README.Appliances.md),
+and an object of the data model is tied to the appliance that carries it.
+
+## 3. The Relationships
+
+### 3.1 A relationship is part of the data model
+
+*Serves R1, R4.*
+
+A relationship is a line between two objects. It has a kind, and it can be followed
+from either end. A relationship that has attributes or behavior of its own, or more
+than two ends, is an object.
+
+The objects and their relationships are a graph. Every relationship is of one of four
+kinds:
+
+| Kind | What it states | Examples |
+| :--- | :--- | :--- |
+| **Joins** | One end of a track object meets one end of another. The joints are the track graph (3.4). | A segment's end meets the `normal` end of a switch. |
+| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal mast, an insulated joint. |
+| **Covers** | An object takes in a connected part of the track graph, and so has a boundary. | A track section, a block, a method of operation, a territory. |
+| **Works** | An object acts on another, or reports it. | A lever, a control, a field unit, a switch, its turnout appliance. |
+
+Most of what the data model computes comes from relationships: which signal masts bound an
+interlocking, which method of operation a track is under. The data model holds each
+relationship once, and both ends see it.
+
+### 3.2 The graph has four levels
+
+*Serves R1, R3.*
+
+Each level is a diagram that a person reads, and each adds detail to the one above it.
+
+| Level | What it is | It holds |
+| :--- | :--- | :--- |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Lines, locations, distances, main tracks, methods of operation. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
+| 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
+| 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
+
+A relationship between two levels is held once and followed from either end: given a
+line, its segments can be listed. What a level does not know of the level below is how
+that level is made. A line is made of segments, and it does not depend on what a
+segment is made of.
+
+A layout can stop at any level. Levels 1 and 2 alone are a layout, and so is a layout
+with no office. A diorama can have one location, and a main track of one segment that
+leaves the layout at both ends, as the anchor of a switching puzzle. A branch can meet
+its parent line at a location, under timetable and train order or under TWC. Nothing
+in levels 1 and 2 requires a signal, a control point, a field unit or an office.
+
+All the trackage of a layout is in the data model, including a track that no
+dispatcher controls.
+
+### 3.3 Level 1: the main line schematic
+
+*Serves R1, R3.*
+
+The data model begins with the layout's lines and the locations along them
+([Background](Background.md) 5.1). This is the **linear structure**. It is how the
+prototype describes itself, and it is the first thing a designer knows.
+
+**A line is the designer's statement.** A track is a line because the designer says so,
+and gives it locations of its own in order from an origin. Nothing in its shape makes
+a track a line or a spur. A timetable follows from a line: its stations, from the
+origin in increasing milepost order to the other end.
+
+**The direction of a line** is that of increasing timetable station order.
+
+**Lines meet at a location.** A line meets other things there: a branch, another
+subdivision, an interchange with another railroad, a crossing of another railroad.
+
+**A distance** is a track distance from the timetable origin of a line, in miles and
+tenths. There is one rule for every place:
+
+- A place on a track that is not a line continues the count from the switch where that
+  track leaves the main track.
+- Where a place can be reached along a main track and along another track, the main
+  track's distance prevails. The switch at each end of a siding has its distance along
+  the main track.
+- Each line has an origin of its own. A place where two lines meet has two distances:
+  the switch where the Hollister Branch leaves the Coast Line at Carnadero is at
+  milepost 83.2 of the Coast Line, measured from San Francisco by way of San Jose, and
+  at milepost 0.0 of the Hollister Branch. A division point has two in the same way.
+
+A **position** is a line and a place along it: at a location, or between two locations
+in their order, with a distance where one is known.
+
+**An equation is where the count steps.** Two ways between the same two places can
+differ in length: a siding and the main track beside it, or two main tracks. The
+railroad notes the difference and marks a point of equation. An equation is at a place
+on a line and states two distances: the one that the count arrives with, and the one
+that it leaves with.
+
+Distances are critical items of an engineering track plan. A design can state none,
+some or all of them.
+
+**Main tracks are defined here.** A designer says which tracks are main tracks, and
+names each: MT where there is one, MT1 and MT2 where there are two. The line holds
+them as a group. The designation alone makes the group. Level 2 gives each main track
+its segments and joins it to everything else.
+
+A stretch with more than one main track is one of two things, and the prototype has a
+term for each. **Double track** is two main tracks, each signaled for traffic in one
+direction. **Two main tracks**, or more, are main tracks that are each signaled for
+traffic in both directions.
+
+Two tracks side by side can also be one main track and a siding. The difference is how
+the railroad runs traffic on them: a main track for each direction, two main tracks
+that the dispatcher works with crossovers between them, or one main track beside a
+track used for storage or to pass a station. Only the designer can say which.
+
+**Authority is stated here.** A method of operation is on a stretch of a line, and it
+governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
+from place to place along a line, and the group of main tracks does not depend on it.
+
+Everything that is not main track has one rule, and needs no statement: no authority
+is needed, and a train moves prepared to stop. One case is stated: a siding whose
+switches and signals the dispatcher works is under the method of its stretch.
+
+An industry can have arrangements of its own, such as a locked gate that its owner
+opens. They are not in the data model.
+
+### 3.4 Level 2: the track work
+
+*Serves R1, R3.*
+
+#### The track graph
+
+A track object has named ends. A joint is one end of one track object meeting one end
+of another, and an end is in at most one joint. The track graph is the track objects
+and their joints.
+
+| Track object | Ends | Paths |
+| :--- | :--- | :--- |
+| Segment | `a`, `b` | One, from `a` to `b`. |
+| Switch | `common`, `normal`, `reverse` | Two. The points say which one a train can take. |
+| Derail | `common`, `normal`, `reverse` | The same two. Nothing is joined to `normal`: at `NORMAL` a car leaves the rails, and at `REVERSE` it passes between `common` and `reverse`. |
+| Crossing | Four | Two, which do not connect. |
+| End of track | One | None. |
+
+A track object states its own paths. Following the track through a switch needs only
+the switch.
+
+**A joint is a rail joint.** It can be insulated or not.
+
+**A switch is the whole assembly, out to its rail joints.** It holds the points, the
+closure rails, the frog and the guard rails, and the track that connects them to the
+rail joints at its three ends. It includes the fouling point at each end: a car that
+stands clear of the switch fouls neither path.
+
+**A segment** is a continuous, unbranched stretch of track between two other track
+objects: from the rail joint at the end of one switch to the rail joint at the end of
+the next, to a crossing, or to the end of track. Nothing but the shape of the track
+ends a segment. "Segment" is a term of this project.
+
+**A crossover is not an object.** It is two switches joined `reverse` to `reverse`, and
+a gang where one lever works both.
+
+**An end of track** is one of two things: the track stops, or it leaves the layout. A
+track that leaves the layout continues on the prototype, to staging or to nothing.
+
+#### Paths and tracks
+
+A **path** is a run of track objects, joined end to end, with the way taken through
+each. The data model has three uses of a path:
+
+| Path | Who states it | Bounded by |
+| :--- | :--- | :--- |
+| Track (MT, MT1, the siding) | The designer | Where the track begins and ends. |
+| Reachable route | Computed | A point, and the end of what can be reached from it. |
+| Signal-protected route | Computed | A governing signal mast, and the next. |
+
+**A track is a named path.** A segment states the track that it belongs to. The
+segments of one track, with the switches between them, form one run without a branch.
+A name whose segments do not is a finding. A main track of level 1 gets its segments
+in this way.
+
+A track other than a main track is tied at its switches. A siding is tied at both
+ends. A spur is tied at one end, and its other end is the end of track. Such a track
+can state its kind (siding, yard track, spur), which says what it is for. The design
+tool can propose a kind from the shape of the track, as a proposal. No method of
+operation depends on it.
+
+**The direction of a track that is not on a line** is away from the place where it
+leaves the line. A spur, an industry track and a yard ladder have this direction. A
+crew that works such a track enters it from the main track, and each switch along it
+then faces that movement or trails it.
+
+#### A place
+
+A signal mast, an insulated joint and a block limit sign are placed on the track graph: each
+**is at** a place. A place is one of two things:
+
+- A segment and an order along it, among the other things placed on that segment.
+- A joint of the track graph.
+
+A place can state a distance (3.3). A switch has one distance for the whole assembly:
+the few feet between its points, its frog and its rail joints do not show in tenths of
+a mile. The distance of a segment is that of its end with the least distance. The
+**length** of a segment is a separate fact: how long it is, from one end to the other.
+
+The distances stated along one segment agree with the order of their places, or it is
+a finding. An equation is the one place where the count may step.
+
+#### Three divisions of the track
+
+The track is divided in three domains. Each division is over the same track graph and
+has boundaries of its own.
+
+| Domain | Divides the track into | Boundaries | Says |
+| :--- | :--- | :--- | :--- |
+| Shape | Segments | Switches, crossings, ends of track | What is joined to what. |
+| Detection | Track sections (track circuits), grouped into detection blocks | Insulated joints | Which piece of track is occupied. |
+| Authority | Authority blocks | By method of operation, below | Which track a train has been given. |
+
+A track section, a detection block and an authority block **cover** what lies between
+their boundaries.
+
+**Detection has two levels.** A track section is the piece that one track relay
+detects. It is short, because the technology limits its length. A **detection block**
+is one or more track sections that the logic treats as one piece: three one-mile track
+sections can be one three-mile detection block. A dispatcher's diagram can light each
+track section by itself.
+
+An insulated joint is a rail joint that is insulated. It is at a joint of the track
+graph or along a segment, and never within a switch. A track section therefore holds
+whole switches, and whole segments or parts of them.
+
+An **OS section** is the track section that holds a switch. Where the rail joints at
+the three ends of the switch are insulated, the OS section is the switch and nothing
+more.
+
+**Authority is a layer above the track.** An **authority block** is the unit of a grant
+of authority, and its limits depend on the method of operation:
+
+| Method of operation | An authority block is |
+| :--- | :--- |
+| CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
+| Current of traffic | The track between two block signals, in the designated direction. It is also a detection block. |
+| DTC | A named block between named locations. The dispatcher grants it by name. |
+| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
+
+**Automatic block signals are not a method of operation.** They are laid over one:
+over CTC between two control points, over current of traffic, or over DTC or TWC
+track. They give safety information about the block ahead, and the authority comes
+from the method ([Background](Background.md) 5.2).
+
+**Detection follows the method of operation.** Track that is signaled is detected, and
+track that is not detected is not signaled:
+
+| Track | Detection |
+| :--- | :--- |
+| Main track under CTC or current of traffic, or with automatic block signals | Covered by track circuits end to end. A gap is a mistake in the design, and a rule check reports it ([plocher/Codeline#43](https://github.com/plocher/Codeline/issues/43)). |
+| Main track with no detection | It cannot be CTC and cannot carry automatic block signals. Its method is DTC, TWC or timetable and train order. |
+| Track that is not main track: an industry track, a yard track, a spur | Validly undetected, whatever the main track beside it is. The beet loader tracks between Corporal and Sargent are so. |
+
+So a piece of track with no track circuit is never read as vacant. Either its method of
+operation needs no detection, or the design is wrong.
+
+"Block" alone is one of these two: a detection block or an authority block.
+
+#### Speed
+
+Track has a speed limit of its own. It is a fact of the track: the curve of the
+diverging path of a switch, the weight of the rail, the roadbed and its maintenance. A
+switch has one for each of its two paths. A segment has one. A change of speed, of rail
+or of curve within a segment is a fact of a fourth domain, the civil one of the
+prototype's track charts, and it is not built.
+
+#### The orientation of a switch on a drawing
+
+It is two facts, in the terms of the prototype's engineering plans:
+
+| Fact | Values | Defined | Source |
+| :--- | :--- | :--- | :--- |
+| Hand | `LH`, `RH`, `EQ`, `LHC`, `RHC` | Standing at the point of switch and looking toward the frog. `RH`: the diverging track curves off to the right of the through track. `LH`: to the left. `EQ`: both tracks diverge equally, and there is no straight through track. `LHC`, `RHC`: the main track is itself on a curve. | Stated on the switch (`switch.hand`). |
+| Point | `FP`, `TP` | Moving in the direction of the line, or of the track. `FP`, facing point: a train meets the switch points first. `TP`, trailing point: it meets the frog first. | Derived from the joints and that direction. |
+
+These are terms of the drawing and are fixed. Whether a switch is facing or trailing
+to one train is an operating term. It depends on the direction of that train, and it
+is not an attribute.
+
+A diagram draws a diverging track above or below the through track from the hand, the
+point and which end of the line the diagram puts on the left.
+
+### 3.5 Level 3: the office and the field
+
+*Serves R1, R4.*
+
+Level 3 says who works a thing, and through what. Its relationships are of the kind
+"works".
+
+#### The tower, pulled apart
+
+Level 3 begins with the tower ([Background](Background.md) 5.4). In a tower one
+operator worked levers that moved the switch points and the semaphore blades, and a
+locking bed between the levers prevented an unsafe move. The levers, the logic and the
+devices were in one place.
+
+The office and the field unit are that tower pulled apart. The levers went to a remote
+office. Relay logic in a bungalow beside the track took the place of the locking bed,
+and of the people along the line. A code line joined the two places.
+
+#### An office and a field unit have the same three parts
+
+| | Appliances | Logic | Code line |
+| :--- | :--- | :--- | :--- |
+| Office | Levers and lamps. | The office's own. It makes controls from where its levers stand, and it sets its lamps from indications. It decides nothing about safety. | The end that sends controls. |
+| Field unit | Turnouts, sensors and signal masts, and the levers and lamps of a crew, on the fascia or on a local panel. | The safety logic. | The end that sends indications. |
+
+A lever or a lamp is one kind of object wherever it stands. What differs is the logic
+that reads it: the office's, which states intent, or the field unit's, which decides.
+
+**The field unit holds the safety logic.** It is Codeline's form of the prototype's
+relay logic. It is above the switch, the signal and the track circuit, and below the
+code line, and it is the one place that sees every demand and every report. It decides
+which demand becomes a command, it refuses a demand that is unsafe, and it makes each
+indication from what an object reports.
+
+**The safety logic follows the AREMA relay logic.** That logic is proven in the field
+and robust, and it is the core of the field unit. The aim is that the
+locking, the indications of the signal masts and the sequence of an operation can be
+checked against it.
+
+**A layout sometimes needs that logic relaxed, or set aside.** One case is an office
+that goes offline. A mode that suits a layout then gives the railroad to the crews:
+every switch that a crew can work is the crew's, and every signal shows clear until a
+train enters the track ahead, as an automatic block signal does, and gives no authority. The
+crews arrange their moves among themselves. Such a mode is a stated departure from the
+relay logic. A layout chooses it once, for all its interlockings
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+**A field unit and an interlocking are different things.** A field unit holds the
+safety logic and the local logic for one or more interlockings. An interlocking is
+never split between field units.
+
+**The local logic** is the logic for what is worked at the place and not from an
+office: a lever and lamps on the fascia that work a switch, a control panel for a
+garage door that moves, streetlights, an animated stoplight. That logic needs a place
+to run, and the field unit is that place. Part of it is defined: the logic of a Smart
+Appliance. The rest is not defined yet.
+
+**A lever is a control input, and what it works decides whether the safety logic has
+a part.** A lever can ask for something that the safety logic protects, such as the
+points of a switch in an interlocking. That demand passes the safety logic as every
+other demand does. A lever can also work something that is independent of the safety
+logic, or that touches it only in part: a lever for the streetlights, a button that
+starts an animation, the selection of a route through a yard by entrance and exit
+(N/X), a telephone ringer. Only the local logic reads such a lever.
+
+The interlocking is what most of the safety logic is about: its routes, its home
+signals and its limits. A field unit also works what lies outside those limits. A switch beyond
+the last signal that a crew works with a lever is the field unit's: the field unit
+takes the crew's demand and holds the points while a train is on them.
+
+**A layout adds to the field unit.** On the prototype the relays worked the machines,
+and people worked everything else. On a layout many more things are sensors and
+actuators, so a field unit also carries their inputs and outputs, and the levers and
+lamps of a fascia or a local panel. The safety logic is the same.
+
+The field unit's logic reaches every appliance through the Smart Appliance contract,
+whatever stands behind it: a device of its own on the network, or a Smart Appliance
+that is generated on top of a remote I/O system or of the field unit's own inputs and
+outputs. Level 4 states which (3.6), and the safety logic does not depend on it.
+
+#### Where "works" is stated
+
+"Works" is stated in three places: at each end of the code line, and on the line.
+
+| Place | What works what |
+| :--- | :--- |
+| The office | A dispatcher works a lever. The office's logic reads its levers and makes the controls of each station from them. It takes the indications of each station and sets its lamps from them. |
+| The code line | The code line carries the controls of a station from the office to its field unit, and the indications of that station from the field unit to the office. |
+| The field unit | The safety logic takes the controls of its station and the levers of its crews. It commands an object with that object's commands (`normal()`, `reverse()`, `lock()`, `unlock()` for a switch), and it reads that object's attributes. It makes the indications from those attributes, and it sets the crew's lamps. The object works its appliance (3.6). |
+
+**The office never commands a switch.** It states a control, and the field unit decides
+whether that control becomes a command. No refusal is sent. The indication is the only
+answer, and a lever that disagrees with its lamp is how a dispatcher learns that the
+field unit did not act.
+
+**What a lamp shows is made by the office's logic.** An indication states a fact, and
+a lamp is on or off. The office's logic stands between the two:
+
+- It lights the stop lamp of a signal lever while neither direction is indicated. No
+  indication says stop.
+- It blinks the stop lamp of a signal lever while time is running.
+- It blinks the lit lamp of a switch lever while the lever does not stand at the end
+  that is indicated.
+- It does what belongs to one office machine alone: a lamp that shows activity on the
+  code line, a bell that rings when an OS section becomes occupied.
+
+These are equations of the office, as the lockings are equations of the interlocking
+([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). A lever and its lamps have no part in this. They are an appliance whose inputs and
+lamps are on or off ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control)).
+The same appliance on a fascia is read by the field unit's logic.
+
+**A crew's lever reaches the field unit with no code line.** It is one more demand
+that the safety logic sees.
+
+**An interlocking is joined to the next one along the track.** Each end of the track
+between two interlockings is protected by the interlocking at that end, and neither
+clears a signal onto that track against the other. The connection is the same whatever
+is on the other side: another interlocking that the same dispatcher works, with
+automatic block signals between the two; a tower; or a yard, which originates and ends
+traffic by itself. It is also the same whether one field unit holds both interlockings
+or each has a field unit of its own. The connection is H and D: what the place in
+front gives to the signal in rear of it. H says the track in front may be entered, and
+D says the next signal shows better than stop. Nothing else passes between the two,
+and each giver owns what goes into its H
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+**The track between two interlockings is signaled, or it is worked under an
+authority.** Where it is signaled, it is detected end to end (3.4), and H and D join
+the two as above. Where the main line between them has no detection and no automatic
+block signals, nothing passes between the two interlockings. Trains are kept apart by
+the dispatcher's authority (a track warrant, a DTC block, a track authority) and by
+what the crews report, and no track circuit proves the track vacant. A mast that
+governs movement onto such track, and likewise onto an industry track or into a yard,
+has no one in front of it: its H is given by rule, its D is not, and it says only that
+its own interlocking is lined and clear
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+**A designer states four things** at this level:
+
+- who may ask for a thing (for a switch, `switch.authorization`);
+- the office whose territory holds it;
+- the field unit that works it;
+- the levers and lamps that someone builds.
+
+The controls and the indications follow from these by rule, and nobody states them
+([Code Line Interface](codeline/README.CodeLine.md) 7). A control exists whether or
+not a lever is built for it.
+
+[Codeline](Codeline.md) 7 follows these relationships for the switch.
+
+#### From a control to the points, at the field unit
+
+The dispatcher moves switch lever 829 to reverse and presses CODE
+([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control), example).
+Switch 829 at CP Corporal is a power switch that the dispatcher works. At the field unit:
+
+| Step | What happens | The switch | The indication |
+| :--- | :--- | :--- | :--- |
+| 1 | A control packet arrives. The field unit reads it against the control packet of its station. A packet that does not have exactly those terms is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `829NWK (829RWK)` |
+| 2 | The safety logic takes the packet as one transaction. It applies all of it or none of it. | | |
+| 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(829NWS) 829RWS`. | | |
+| 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds, so it has the switch enabled. They are checked whoever asks. | `enabled` | |
+| 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `position` `NEITHER` | `(829NWK) (829RWK)` |
+| 6 | The switch works its turnout appliance: it commands the turnout to reverse. Level 4 states what kind of Smart Appliance that is (3.6). | | |
+| 7 | The turnout reports that the points move. | `position` `NEITHER` | `(829NWK) (829RWK)` |
+| 8 | The turnout reports the points at reverse. The switch is proven. | `position` `REVERSE` | `(829NWK) 829RWK` |
+
+**The indications follow what the switch has proven.** They are the switch's terms
+`NWC` and `RWC`: the turnout's report, where it agrees with the demand. They are never
+made from the control. The field unit
+sends an indication packet after every control packet that it receives, and whenever an
+indication changes.
+
+**A vital locking that holds ends the path at step 4.** The switch gets no command,
+`switch.demanded` stays `NORMAL`, and the indication stays `829NWK (829RWK)`. Nothing is
+sent that says no. In the office, the lever stands at reverse against a normal
+indication, and the normal lamp goes on blinking.
+
+**A crew's lever enters at step 3.** The field unit reads the crew's switch control as
+the office's logic reads the dispatcher's, and the arbiter finds the allowed demand
+among the two ([Codeline](Codeline.md) 7). Steps 4 to 8 are the same, and the field
+unit's logic sets the crew's lamps.
+
+#### Territories
+
+The track that one office covers is its **territory**. The office is a CTC machine or
+a tower. Within a territory the linear structure gives every view one common axis of
+position. An office model board shows this: its overview and its detailed track
+diagram are two views, one above the other and aligned along that axis. The overview
+is level 1 and the track diagram is level 2. Each shows only what the dispatcher works
+through that machine.
+
+A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
+train order, or it has a CTC machine and a code line of its own. The same dispatcher
+can be responsible for both. A territory therefore belongs to an office, and a
+dispatcher can have more than one.
+
+Two territories meet at a boundary, which is at a location and is marked by a signal mast.
+The people on each side are different, and a train is handed from one to the other
+there. Neither works a switch or a signal of the other. They coordinate in two ways:
+
+- By voice: telephone, telegraph or radio. This is not in the data model.
+- By signals. The interlockings on the two sides of the boundary are joined as any two
+  interlockings along the track are, above.
+
+The safety logic on each side is in its own field units, and it does not depend on
+what the people arrange by voice.
+
+**A tower** is an office whose levers reach its field unit with no code line. It has a
+territory of its own, and its operator coordinates with a dispatcher at the boundary
+as above.
+
+The switch where a spur leaves a CTC main line is on both diagrams, because it is
+powered, locked or dual ([Background](Background.md) 5.3). A switch further along the
+spur that only a crew works is in the data model and on the builder's plan, and is on
+neither diagram.
+
+### 3.6 Level 4: the implementation
+
+The implementation model is below the Smart Appliance contract
+([Codeline](Codeline.md) 6). An appliance states the object of the data model that it
+carries.
+
+**There are three kinds of Smart Appliance.** A logic uses all three through the same
+API.
+
+| Kind | What it is | Example |
+| :--- | :--- | :--- |
+| A device of its own | An existing device that speaks MQTT. | A battery-powered signal mast on WiFi. |
+| One of a bank on a remote I/O system | A Smart Appliance generated as a proxy on top of that system. | A node on C/MRI or on LocoNet. |
+| One of a bank on local I/O | The same, on top of I2C expanders and the pins of the processor. | A field unit's own expander. |
+
+**An appliance supplies what its hardware cannot sense.** A requirement of the safety
+logic that needs a report is met by the appliance. Where a sensor exists, the appliance
+reports what it senses. Where none exists, the appliance reports what it was commanded:
+a signal mast with no sensor for its lamp, a turnout with one point contact or none.
+The safety logic believes only a report, and it never asks which of the two it was
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+**A bank that goes offline takes every appliance on it.** The bank is a node of a
+remote I/O system, such as C/MRI, or a local one, such as an I2C expander. One that
+does not answer is not one appliance at fault. Nothing on it works and
+nothing on it can be controlled, and that can stop a layout. An object that reads its
+restrictive state, one by one, is not an answer to that. A robust system tells the
+maintainer the root cause once, for a remote node and for a local expander alike:
+"node 17 (Watsonville) is offline" can be acted on, and a dozen faults of single
+appliances cannot. How that alert is made, and what still
+runs, is not defined ([Roadmap](Roadmap.md) 6).
+
+**A generated Smart Appliance that is local to the logic that uses it is used
+locally.** The logic calls its API directly. The call does not pass through encoding,
+a broker and decoding, and so it has none of their delay.
+
+## 4. The Form of an Object
+
+### 4.1 An object is an API with a behavioral contract
+
+*Serves R2, R5, R7.*
+
+The data model is a set of objects. The pattern is that of Matter, a standard for
+home IoT devices. The design takes the pattern from Matter and does not use Matter
+itself. The Smart Appliances are defined in this pattern
+([Smart Appliances](SmartAppliances.md)), and the design applies it to every object in
+the data model.
+
+An object has one or more **clusters**. A cluster is one capability that an object
+has, and that other kinds of object can also have. A Matter light bulb shows the
+pattern: it is an on/off device, a level device and a color device at once, and each
+of those is a cluster.
+
+A switch shows the same pattern on a layout. Every switch has a shape: its positions,
+and the track that each leads to. The common switch has two positions, normal and
+reverse. A three-way switch and a slip switch have more, and a design can state one as
+a composition of two-position switches.
+
+A switch has one cluster of its own, which holds what the railroad says about it: who
+may ask for its points, how they move, where they are asked to be, where they are, and
+whether a train is on them. The motor and the point feedback belong to a second
+object, its turnout appliance, which has a cluster of its own. A hand-thrown switch
+that no field unit reads has no turnout appliance. Nothing can command it, and it
+reports nothing. It is a switch like any other.
+
+An object's entry states what the object is and what it does. The relationships
+(section 3) state what it is connected to, and [Codeline](Codeline.md) 7 states how an office and a code
+line use it.
+
+The [Cluster Reference](clusters/README.Clusters.md) fixes how a cluster is described,
+and the data model uses it for every object. A cluster has these parts:
+
+| Part | What it is |
+| :--- | :--- |
+| Commands | Typed operations that express intent. A command returns nothing. Its result arrives as a changed attribute. |
+| Events | Notices of something that happened once: a fault, a button. |
+| Attributes | Named properties, each with a type, a persistence class and an access class. |
+
+**The attributes are the state.** The set of an object's attributes is, by definition,
+its complete functional state. An attribute's classes say who writes it:
+
+| Classes | Who writes it |
+| :--- | :--- |
+| `NV config`, with access `VITAL` or `RW` | A designer or a maintainer. A `VITAL` attribute is read at any time and written while the object is in maintenance. |
+| `volatile`, with access `RO` | The object alone: from a command, from a report of the world, or from its other attributes. It starts at its restrictive value. |
+
+How and when a running implementation takes new configuration belongs to that
+implementation.
+
+The API says what can be asked. The **contract** says what the object promises:
+
+- what is true after each command;
+- what the object requires of the objects it depends on;
+- what it does when a requirement is not met.
+
+The contract is written as scenarios that use only the object's commands and
+attributes, so that each promise can be tested.
+
+The prototype is built for safe operation in the face of failures, and the contract
+carries that. An object fails safe: where its state is ambiguous, or an object it
+depends on cannot be trusted, it presents its restrictive state and never a permissive
+one.
+
+### 4.2 An object owns its facts and its logic
+
+*Serves R4, R7.*
+
+Each fact has one owner: the object that the fact is about. A value that follows from
+other values is written only by its owner. An object that needs another object's answer asks that
+object.
+
+A change to one kind of object therefore stays inside that kind.
+
+A name is a label, and it is unique on the layout. Nothing is read out of a name.
+Railroads name things in different ways: one calls a signal mast 124EAB, and another calls
+one M123.A. What such a name encodes (that the thing is a signal, its direction, its
+heads) is stated as attributes and relationships of the object. A name is required
+where people or other objects refer to the object. Elsewhere it is optional and serves
+the documentation: a crew-only switch or a siding can have one.
+
+A railroad is free to keep a naming practice, such as 815 and 815A for two switches
+that move together. The data model states the fact itself: the two are members of a
+gang, which is a grouping relationship. An importer that meets such a practice in its
+source turns it into the relationship.
+
+### 4.3 What changes the data model, and what reads it
+
+*Serves R2, R4.*
+
+The objects and their relationships are the data model, and a fact about the layout
+is held there and nowhere else. The data model changes all the time. A designer adds,
+changes and removes objects and relationships, and operation changes attributes.
+
+Three things change the data model:
+
+- A **controller** turns a person's action into a change. In operation the change is a
+  command on an object: a dispatcher's lever, a crew's lever. In the design tool it is
+  also the addition, change or removal of an object, a relationship or a configuration
+  attribute.
+- An **appliance's report** carries a change in the world into the data model: a track
+  becomes occupied, or the points reach reverse. No person takes part.
+- An **object's own logic** writes its derived values when the values they follow
+  from change.
+
+One thing reads the data model:
+
+- A **view** reads attributes and receives events: a track plan, the face of a CTC
+  machine, a control and indication chart, a wiring list. A view holds no fact of its
+  own.
+
+Validation and each generator are views. A simulation runs the objects as they are. Its
+simulated world ([Codeline](Codeline.md) 7) supplies the appliances' reports, and people act on it through
+controllers.
+
+A CTC machine is a view and a controller at once.
+
+Each view is defined by a rule that the data model can evaluate. [Studio](Studio.md) 5 defines the
+views.
+
+## 5. Requirements
+
+The requirements come from the statement of what the project builds:
+
+> We are building a model railroad layout design tool that supports historical
+> prototypical railroad operation. It will validate and simulate the design, and it will
+> generate derivative artifacts from the design, including builder plans, wiring
+> diagrams, operational documentation and firmware source code.
+>
+> The architectural design of this system is based on functional objects that combine an
+> API with a behavioral contract. These are collected into a Functional Data Model and
+> an implementation model.
+
+Each requirement has a measure that shows when it is met.
+
+| # | Requirement | From the statement | Measure |
+| :--- | :--- | :--- | :--- |
+| R1 | **Fidelity.** The data model states a layout's operation in the prototype's own terms. | "historical prototypical railroad operation" | The reference layout is stated in full, with no fact held outside the data model. |
+| R2 | **Executable.** The data model contains enough to operate the layout without hardware. | "validate and simulate the design" | The reference layout operates in simulation from the Functional Data Model alone. |
+| R3 | **Usable when partial.** A design validates and simulates at every stage of its growth. Each finding is reported with a way forward. | "design tool" | The running example ([Background](Background.md) 5.1) simulates after each stage of [Studio](Studio.md) 6. |
+| R4 | **Single source.** Every artifact is generated from the data model, and each fact is in the data model once. | "generate derivative artifacts" | Each artifact is produced through the objects' APIs. No fact of the reference layout is given twice. |
+| R5 | **One definition, host and field unit.** The object that the design tool simulates and the object that runs in a field unit have the same definition. | "firmware source code" | One set of scenarios passes against both. |
+| R6 | **Independent of implementation.** The Functional Data Model states nothing about a physical device. | "a Functional Data Model ... and an implementation model" | A change of implementation changes no functional object. |
+| R7 | **Extensible by rule.** A new kind of thing is added without a change to the kinds that exist. | "functional objects that combine an API with a behavioral contract" | A new kind of appliance is added, and no existing definition changes. |
+
+Two constraints bind every part of the design:
+
+- **The Functional Data Model says what, never how.** It states positions and
+  aspects. A bit, a level or a pin is how one device carries them, and it belongs to
+  the implementation model.
+- **Safety logic acts on what an appliance reports**, never on what was commanded.
+
+The reference layout is SPCoast, from Gilroy to Watsonville. The Functional Data Model
+is done when every measure is met for it.
+
+These people rely on the data model:
+
+| Person | Relies on it to |
+| :--- | :--- |
+| Layout designer | State the layout: its lines, its locations, its control. |
+| Builder and electrician | Know what to install and how to wire it. |
+| Maintainer | Find what is at fault. |
+| Dispatcher | Control traffic from the office. |
+| Crew | Operate a train over the layout under the authority in force, know where an instruction takes force, and work switches on the ground. |
+
+A crew is an engineer, a conductor and a brakeman. On a layout one person often does
+all three jobs.
+
+## 6. Tests
+
+The rules of sections 3 and 4 are applied through seven tests. A disagreement about
+what the data model means is settled by the test for its question. A new idea fits the
+data model when it passes every test that applies to it.
+
+| # | Question | Test |
+| :--- | :--- | :--- |
+| T1 | Is it an object, a cluster or an attribute? | It is an **object** if the prototype names it and it has relationships of its own. It is a **cluster** if it is a capability that more than one kind of object can have. It is an **attribute** if it is one fact about one object. |
+| T2 | Is a relationship an object? | Yes, if it has an attribute or behavior of its own, or more than two ends (3.1). |
+| T3 | Is a fact functional or implementation? | Replace the hardware with a simulation. If the fact is still true, it is functional ([Codeline](Codeline.md) 6). |
+| T4 | Which object owns a fact? | The object that a railroader would ask. If the fact can change while that object stays the same, the owner is wrong (4.2). |
+| T5 | Which class of attribute is a value? | Every value of an object is an attribute (4.1). It is **configuration** (`NV config`) if a designer or a maintainer chooses it and no command changes it. It is **volatile** and `RO` if it changes in operation, by a command or by a report of the world, or if it follows from other attributes. Then only the object writes it. |
+| T6 | Is it data model or view? | If two presentations must agree about it, it is data model. If one presentation can differ, it belongs to that view (4.3). |
+| T7 | What is it called? | By the prototype's term where one exists. A term of this project is defined by its function where it first appears. |

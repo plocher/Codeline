@@ -1,0 +1,78 @@
+{
+ "name": "Niles",
+ "window": [
+  39,
+  4,
+  49,
+  10
+ ],
+ "exits": [
+  {
+   "name": "WMT1",
+   "inside": [
+    39,
+    8,
+    "LEFT"
+   ],
+   "outside": [
+    38,
+    8,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "WMT2",
+   "inside": [
+    39,
+    10,
+    "LEFT"
+   ],
+   "outside": [
+    38,
+    10,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "NMT",
+   "inside": [
+    44,
+    4,
+    "TOP"
+   ],
+   "outside": [
+    44,
+    3,
+    "BOTTOM"
+   ]
+  },
+  {
+   "name": "EMT",
+   "inside": [
+    49,
+    8,
+    "RIGHT"
+   ],
+   "outside": [
+    1,
+    17,
+    "LEFT"
+   ]
+  }
+ ],
+ "switches": [
+  "F030",
+  "NCRY.Niles",
+  "Niles.Industrial",
+  "Pabrico"
+ ],
+ "masts": [
+  "F030.A",
+  "F030.AB",
+  "F030.B"
+ ],
+ "circuits": [
+  "OD.Irvington",
+  "OS.F030"
+ ]
+}

@@ -6,19 +6,24 @@ A chart is the ordered list of control functions and indication functions of one
 829 / NORMAL. This tool also spells each function as its AAR token (docs/bindings/CodeLineMQTT.md),
 because that is the encoding in use today; the spelled token is included in the chart's identity.
 
-Where the functions come from (the office description in the project file):
+Where the functions come from:
 
-- Controls reflect levers. A desk lever in officeUnits.<unit>.devices gives the controls of the
-  appliance it serves (derived.serves). A selector gives a NORMAL or REVERSE control for every
-  switch in any of its choices.
-- Indications reflect lamps. A lever's own lamps give the indications of its appliance. A
-  model-board lamp gives the indication its token names, for the appliance that reports it.
+- Controls, and the indications of what is controlled, come from the plant as the data model states
+  it: the dispatcher's functions (tools/railroad/office.py; Codeline issue 14). A switch the dispatcher throws or releases, a
+  signal (its CONTROLLED masts) and a maintainer call each give their functions, whatever office
+  works them: a lever machine and a screen have the same chart. A desk lever in
+  officeUnits.<unit>.devices that serves the thing (derived.serves) gives the function its station
+  and its column; a lever that serves nothing in the set is a problem. A selector gives a NORMAL
+  or REVERSE control for every switch in any of its choices.
+- The other indications reflect lamps. A model-board lamp gives the indication its token names,
+  for the appliance that reports it. (Which track circuits and field lamps are the dispatcher's
+  is not stated in the file yet, so a screen office has none of these.)
 
-The fixture still states lever and lamp content as FieldUnit tokens (derived.controls,
-derived.indications). This tool decodes each one into a function with one table (SUFFIXES) and
-spells it again with another (spell). No token is copied through.
+The fixture still states lamp content as FieldUnit tokens (derived.indications). This tool reads
+the token to find the reporting appliance and spells the function again (spell). No token is
+copied through.
 
-Standard library only. Usage:
+Usage (through uv; the tools packages need the project's dependencies):
 
     python3 tools/codeline_chart.py [project.json] [--station NAME]
 
@@ -33,13 +38,21 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))     # the repository root, for the tools packages
+
+from tools.railroad import office  # noqa: E402
+
 DERIVER = "codeline_chart/1"
 DEFAULT_PROJECT = Path(__file__).resolve().parent / "spcoast.layout.json"
 
 # The order of classes in a chart, and of words inside one appliance. This is the chart's ordering
 # rule; nothing else may restate it.
-# A design may letter directions by compass (N, S) or by timetable (W, E); on this railroad north
-# is timetable west. Charts always spell the timetable letter, so either lettering gives one chart.
+# The layout file's one convention for direction: LEFT is north and west, RIGHT is south and east
+# (tools/layout_model/grammar.py DIRECTION; a drawing letters its masts N/S, E/W or L/R as it likes,
+# and a writer of the file turns that into LEFT and RIGHT). Charts always spell the timetable
+# letter, and on this railroad north is timetable west, so every lettering gives one chart.
+TIMETABLE = {"LEFT": "W", "RIGHT": "E"}
+# For a label only (tools/trackplan.py): a mast drawn with a compass letter is shown with its timetable letter.
 DIRECTION_LETTER = {"N": "W", "S": "E"}
 
 CLASS_ORDER = ("switch", "lock", "signal", "maintainer_call", "track_circuit", "lamp")
@@ -176,54 +189,59 @@ class Deriver:
                 return self.stations[(ix_name, hn)]
         return None
 
-    def _timetable(self, ix_name: str, lever: str, masts: list[str], where: str) -> dict[str, str]:
-        """For a signal lever: the timetable direction letter of its LEFT and RIGHT sides, read from
-        the names of the masts facing each way (mast id = signal number + direction + heads)."""
-        out: dict[str, set[str]] = {"LEFT": set(), "RIGHT": set()}
+    def _field_station(self, ix_name: str, fn, where: str) -> dict | None:
+        """The station of a function no lever is drawn for: the interlocking where that is the station;
+        on a line whose station is a house, the house of the thing (for a signal, of its CONTROLLED
+        masts, which must be one house)."""
+        scope = self._scope(ix_name)
+        if scope == "interlocking":
+            return self._station(ix_name, None)
         apps = self.ixs.get(ix_name, {}).get("appliances", {})
-        for qualified in masts:
-            name = _split(qualified)[1]
-            facing = apps.get(name, {}).get("relations", {}).get("facing")
-            if facing in out and name.startswith(lever) and len(name) > len(lever):
-                out[facing].add(DIRECTION_LETTER.get(name[len(lever)], name[len(lever)]))
-        letters = {}
-        for side, found in out.items():
-            if len(found) != 1:
-                self._problem(where, f"signal {ix_name}:{lever}: masts facing {side} give direction letters "
-                                     f"{sorted(found) or 'none'}; need exactly one to spell its {side} functions")
-            else:
-                letters[side] = found.pop()
-        return letters
+        if fn.cls == "signal":
+            things = [a for a in apps.values() if a.get("given", {}).get("Appliance") == "mast"
+                      and a["given"].get("Kind") == "CONTROLLED" and a["given"].get("signal") == fn.appliance]
+        else:
+            things = [apps.get(fn.appliance, {})]
+        houses = {a.get("derived", {}).get("controlPoint", "") for a in things}
+        if len(houses) != 1:
+            self._problem(where, f"{fn.cls} {ix_name}:{fn.appliance} is in {len(houses)} houses; need one to know its station")
+            return None
+        return self._reporter_station(ix_name, houses.pop())
 
     def levers(self) -> None:
+        """Controls, and the indications of what is controlled: the dispatcher's functions, which follow
+        from the plant as the model states it (tools/railroad/office.py). A desk lever that serves the thing gives the function its
+        station (the lever's column) and its column; with no lever drawn, the station is the
+        thing's own. A lever that serves nothing in the set is a problem."""
+        served: dict[tuple[str, str, str], list[tuple[dict, str]]] = {}
         for unit_name, unit in self.model.get("officeUnits", {}).items():
             for i, dev in enumerate(unit.get("devices", [])):
                 g, d = dev.get("given", {}), dev.get("derived", {})
                 if g.get("Appliance") != "lever" or not d.get("serves"):
                     continue
-                where = f"officeUnits/{unit_name}/devices/{i}"
                 ix_name, name = _split(d["serves"])
-                style = g.get("Style", "")
-                table = SUFFIXES.get(style)
-                if table is None:
-                    self._problem(where, f"lever {d['serves']} has Style {style!r}, which has no code line functions")
-                    continue
-                station = self._lever_station(dev, ix_name)
-                letters = self._timetable(ix_name, name, d.get("masts", []), where) if style == "signal" else {}
-                for direction, key in (("control", "controls"), ("indication", "indications")):
-                    for token in d.get(key, []):
-                        tb, bare = _split(token)
-                        suffix = bare[len(name):] if bare.startswith(name) else None
-                        if tb != ix_name or suffix not in table or table[suffix][0] != direction:
-                            self._problem(where, f"lever {d['serves']}: {direction} {token} decodes to no function of a {style} lever")
-                            continue
-                        word = table[suffix][1]
-                        fn = {"class": style, "appliance": name, "word": word, "column": _column_number(dev), "sources": [where]}
-                        if style == "signal" and word in ("LEFT", "RIGHT"):
-                            if word not in letters:
-                                continue                     # reported by _timetable
-                            fn["timetable"] = letters[word]
-                        self._add(station, direction, fn)
+                served.setdefault((ix_name, g.get("Style", ""), name), []).append((dev, f"officeUnits/{unit_name}/devices/{i}"))
+        used = set()
+        for ix_name in self.ixs:
+            if self._scope(ix_name) is None:
+                continue
+            for f in sorted(office.functions(self.model, ix_name)):
+                key = (ix_name, f.cls, f.appliance)
+                fn = {"class": f.cls, "appliance": f.appliance, "word": f.word}
+                if f.cls == "signal" and f.word in TIMETABLE:
+                    fn["timetable"] = TIMETABLE[f.word]
+                if key in served:
+                    used.add(key)
+                    for dev, where in served[key]:
+                        self._add(self._lever_station(dev, ix_name), f.direction,
+                                  {**fn, "column": _column_number(dev), "sources": [where]})
+                else:
+                    where = f"interlockings/{ix_name}/appliances/{f.appliance}" if f.cls != "signal" \
+                        else f"interlockings/{ix_name}/signals/{f.appliance}"
+                    self._add(self._field_station(ix_name, f, where), f.direction, {**fn, "column": None, "sources": [where]})
+        for key in sorted(set(served) - used):
+            for _, where in served[key]:
+                self._problem(where, f"lever {key[0]}:{key[2]} (Style {key[1]!r}) serves nothing the dispatcher controls there")
 
     def selectors(self) -> None:
         for unit_name, unit in self.model.get("officeUnits", {}).items():
@@ -312,11 +330,11 @@ class Deriver:
 
 
 def _order(fn: dict) -> tuple:
-    """The chart ordering rule: class, then panel column (lamps and selectors have none and sort
-    after), then appliance name in natural order, then the plain name (so "01" and "1" are ordered
-    by code point, not by file order), then the word's place in its class."""
-    col = fn.get("column")
-    return (CLASS_ORDER.index(fn["class"]), col is None, col or 0, _natural(fn["appliance"]), fn["appliance"],
+    """The chart ordering rule: class, then appliance name in natural order, then the plain name
+    (so "01" and "1" are ordered by code point, not by file order), then the word's place in its
+    class. Where a lever stands on a panel is no part of it: a column is how one kind of office
+    presents a function, and an office with no columns has the same chart (Codeline issue 14)."""
+    return (CLASS_ORDER.index(fn["class"]), _natural(fn["appliance"]), fn["appliance"],
             WORD_ORDER[fn["class"]].index(fn["word"]))
 
 

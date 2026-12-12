@@ -25,7 +25,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 - **COMMANDS** *(Controller → Appliance, one-way `void` intent)*: Typed operations expressing intent. Commands never return synchronous RPC status codes; physical completion and management updates always arrive asynchronously through **STATE** and **EVENTS**. Invalid operational values are unrepresentable in strongly typed bindings and rejected at wire codec boundaries; `VITAL` writes sent while `ONLINE` are silently ignored.
 - **STATE** *(Appliance → Controller, observable physical truth)*: The appliance's current physical condition, exposed both as a non-blocking cached getter (`state()`, initialized unproven/restrictive until first confirmation) for deterministic evaluation ticks and as a push notification (`onStateChanged`) for observers and transport adapters.
 - **EVENTS** *(Appliance → Controller, discrete transient notifications)*: Edge-triggered lifecycle, fault, operator-button, and management notifications delivered via `onEvent`. Transport-level disconnects surface as a logical `UNAVAILABLE` event/condition from the active binding.
-- **ATTRIBUTES** *(Cluster-qualified runtime and configuration properties)*: Addressable through [`Cluster:MAINTENANCE`](#clustermaintenance) using canonical `[<component>.]<cluster>.<attribute>` paths—root-level on simple appliances (`position.speed`) and component-qualified on compound appliances (`head.A.position.current`, `head.A.color.palette.YELLOW`, `head.A.RED.onoff.on`).
+- **ATTRIBUTES** *(Cluster-qualified runtime and configuration properties)*: Addressable through [`Cluster:MAINTENANCE`](#clustermaintenance) using canonical `[<component>.]<cluster>.<attribute>` paths—root-level on simple appliances (`position.speed`) and component-qualified on compound appliances (`head.A.position.current`, `head.A.color.palette.YELLOW`, `head.A.RED.onoff.state`).
 - **Cooperative Lifecycle (`tick(now_ms)`)**: Every appliance implementation provides a non-blocking `tick(uint32 now_ms)` entry point to advance rollover-safe elapsed timers (motion ramps, holdoff timers, simulated transit delays, flasher cadences, `CYCLE` sweeps, and `IDENTIFY` timeouts) deterministically—without requiring an RTOS thread per appliance or coupling logic directly to a platform wall clock.
 
 ### Canonical Types & Access Classes
@@ -46,7 +46,7 @@ Every cluster follows the same non-blocking, asynchronous interaction model so l
 - **Positive Control & Atomic Frames**: Complementary pairs (`TurnoutCommand`, `TurnoutState`, `ApbLineState`) enforce explicit positive-control semantics (neither asserted = unchanged/unproven; both asserted = invalid/fault). Multi-channel operator frames (`Cluster:LEVER`) are always applied and reported as complete, atomic `BitVector` frames.
 - **Unified Attribute Maintenance**: Clusters define no separate management verbs; all attribute writes, nudges, clears, and bulk provisioning flow through `Cluster:MAINTENANCE`.
 - **Honest Physical State & Vital Fail-Safe Ownership**: Appliances report honest physical state, `OFFLINE`, and `FAULT`, while the active transport binding reports `UNAVAILABLE` on link loss. Vital fail-safe substitution belongs to the supervisory controller (or `Cluster:APB` on standalone lines), never to individual generic appliances.
-- **Orthogonal Dimensions & No Fake Capabilities**: Disabling illumination (e.g., `lit = false` or `on = false`) preserves saved `DIMMING` and `COLOR` attributes. Operational turnout commands always use `TurnoutCommand`, never `POSITION` percentages. Fixed-resistor GPIO LEDs compose `ON/OFF` without `DIMMING` or `COLOR`; Tortoise stall motors compose `TURNOUT` without `POSITION`.
+- **Orthogonal Dimensions & No Fake Capabilities**: Disabling illumination (e.g., `lit = false` or `onoff.state = OFF`) preserves saved `DIMMING` and `COLOR` attributes. Operational turnout commands always use `TurnoutCommand`, never `POSITION` percentages. Fixed-resistor GPIO LEDs compose `ON/OFF` without `DIMMING` or `COLOR`; Tortoise stall motors compose `TURNOUT` without `POSITION`.
 - **Hardware Hygiene Below the Seam**: Contact debouncing, pin polarity (Active-Low), and wiring multiplexers (`3MUX2A`) live in hardware or driver bindings below the Smart Appliance API.
 
 ### `FAULT <TYPE>` Registry
@@ -153,23 +153,100 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 ## `Cluster:ON/OFF`
 *Base indicator and relay cluster — binary active/inactive output orthogonal to `DIMMING` and `COLOR`.*
 
+### TYPES
+
+| Type | Values | Behavior |
+| :--- | :--- | :--- |
+| `OnOff` | `ON`, `OFF` | The two values of a lamp, a relay or a contact. They are the values of a term under other names: `ON` is `ASSERTED` and `OFF` is `UNASSERTED`, and either name may be read or written. |
+
 ### COMMANDS
 
-| Command Signature | Gate | Behavior |
-| :--- | :--- | :--- |
-| `setOn(on: bool)` | Operational | *(Root-level `ON/OFF` appliances such as [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp); omitted on sub-components driven by a parent cluster such as `MAST` or `LEVER`.)* Sets binary output orthogonally to `DIMMING` and `COLOR`. |
+Commands take no arguments ([Data Model Objects](../DataModelObjects.md) 1).
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `on()` | Operational | `onoff.state` | *(Outputs: a root-level [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp), or a named lamp of a control. Omitted on an input, and on sub-components driven by a parent cluster such as `MAST`.)* Turns the output on. `DIMMING` and `COLOR` are not touched. |
+| `off()` | Operational | `onoff.state` | Turns the output off. `DIMMING` and `COLOR` settings are preserved for the next `on()`. |
 
 ### STATE
 
 | State Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `on` | `bool` | *(Root-level `ON/OFF` appliances such as [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp); omitted on sub-components.)* Initializes to `false` on boot. |
+| `state` | `OnOff` | *(Root-level `ON/OFF` appliances such as [`Appliance:LAMP`](../appliances/README.Appliances.md#appliancelamp); omitted on sub-components.)* Initializes to `OFF` on boot. On the wire it is `ON` or `(ON)` ([MQTT Binding](../bindings/MQTT.md)). |
 
 ### ATTRIBUTES
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `onoff.on` | `bool`, volatile, `VITAL` *(wayside)* / `RW` *(`LAMP`)* | `false` | Current binary output state. Turning `false` and back `true` preserves composed `DIMMING` and `COLOR` settings. |
+| `onoff.state` | `OnOff`, volatile, `VITAL` *(wayside)* / `RW` *(`LAMP`)* | `OFF` | Current binary state: of an output, what `on()` and `off()` wrote; of an input, what the device reports. |
+
+**A named instance is read by its name.** An object that composes several instances
+names each for what it is (`switch_control.normal_lamp`, `switch_control.normal_lever`).
+The instance's name alone reads its `onoff.state`, and its commands are
+`normal_lamp.on()` and `normal_lamp.off()`.
+
+**Not built yet.** The schema, the lamp appliance and its MQTT codec still have
+`setOn(on: bool)` and `onoff.on` of type `bool`
+([plocher/Codeline#38](https://github.com/plocher/Codeline/issues/38)).
+
+---
+
+## `Cluster:LAMP`
+*A lamp that is dark, lit or blinking. It wraps one `ON/OFF` and adds the blink.*
+
+### TYPES
+
+None. It uses `OnOff` of [`Cluster:ON/OFF`](#clusteronoff).
+
+### COMMANDS
+
+`on()` and `off()` are those of the lamp's `ON/OFF`.
+
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `blink()` | Operational | `lamp.blink` | The lamp blinks while it is on. |
+| `steady()` | Operational | `lamp.blink` | The lamp is steady while it is on. |
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `lamp.blink` | `OnOff`, volatile, `RW` | `OFF` | Written. The lamp is asked to blink. It says nothing about the rate, and a lamp that is off stays dark. |
+| `lamp.flash_hz` | `hz`, NV config, `RW` | `1.0` | The rate of the blink, in flashes a second, as [`mast.flash_hz`](#clustermast) is. The lamp is lit for half of each flash and dark for half. |
+| `lamp.FL` | `OnOff`, volatile, `RO` | | Computed. The flasher, as this lamp reads it from the tick clock. |
+| `lamp.lit` | `OnOff`, volatile, `RO` | `OFF` | Computed. What the lamp shows at this tick. |
+
+```
+period   := 1000 / lamp.flash_hz;              (* milliseconds in one flash *)
+lamp.FL  := (now_ms MOD period) < period / 2;  (* asserted for the first half of each flash *)
+lamp.lit := onoff.state AND (NOT lamp.blink OR lamp.FL);
+```
+
+`lamp.FL` is the flasher of a CTC machine, in series with the lamp. Nobody owns it and
+nobody writes it: each lamp computes it from the tick clock, the `now_ms` of `tick()`,
+and a tool that watches the lamp reads it as it reads any other term.
+
+**Lamps that get the same `now_ms` and have the same `lamp.flash_hz` blink
+together.** Nothing else keeps them in step: no lamp reads another, and nothing is
+shared between them. Lamps with different `lamp.flash_hz` are different classes of
+lamp, each in step with its own class. Lamps on two processors are in step as well as
+the two clocks agree, as [`mast.flash_hz`](#clustermast) says of masts.
+
+**The cost of blinking together is the first and the last half of a flash.** The
+phase comes from the clock and not from the command. A lamp that is asked to blink is
+lit or dark at once, whichever the clock says, for what is left of that half: any time
+from none to half a period. From its first change on, every change is at a determinate
+time. `off()` and `steady()` cut the last half short in the same way.
+
+**The request and the rate are separate.** `lamp.blink` is only the request. Because
+the flasher comes from the clock, no relay can stick and hold a lamp dark, and a
+blinking lamp needs no watchdog.
+
+**Not built yet.** [plocher/Codeline#38](https://github.com/plocher/Codeline/issues/38).
 
 ---
 
@@ -251,21 +328,86 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 ---
 
 ## `Cluster:LEVER`
-*Operator I/O cluster — hardware-neutral multi-position switch/lever inputs (`1..lever.inputs`) paired with feedback indicator outputs (`1..lever.outputs`).*
+*A lever, a switch or a pushbutton: one pole that stands at one of its positions. It wraps one `ON/OFF` for each position.*
+
+### TYPES
+
+None. It uses `OnOff` of [`Cluster:ON/OFF`](#clusteronoff).
 
 ### COMMANDS
+
+None. A lever follows its device.
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `FaultEvent` | Raised when `lever.in_transit` has been asserted for longer than `lever.settle_ms`. It is the `FaultEvent` of [`Cluster:MAINTENANCE`](#clustermaintenance), and it stands until the maintainer clears it. Its type is not named yet. |
+
+### ATTRIBUTES
+
+Each position is an instance of [`Cluster:ON/OFF`](#clusteronoff) that is read and
+not written. The object that composes the lever names the positions for what they
+mean (`normal_lever` and `reverse_lever` of a switch control), and their number is
+then a fact of that object. A lever that belongs to no such object
+([`Appliance:LEVER`](../appliances/README.Appliances.md#appliancelever)) has
+`lever.positions` of them, numbered from 1.
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `lever.positions` | `uint8` (`1..32`), NV config, `VITAL` | `2` | How many positions the lever has. Provisioned only where the composing object does not fix it. |
+| `lever.position_<k>` | `OnOff`, volatile, `RO` | `OFF` | Input. The contact of position `k` (`1..lever.positions`) is closed. It follows the device. |
+| `lever.settle_ms` | `duration_ms`, NV config, `RW` | `500` | How long a lever may be in transit before that is a fault. |
+| `lever.in_transit` | `OnOff`, volatile, `RO` | | Computed. The lever states no position. |
+
+```
+lever.in_transit := NOT (exactly one position is ON);
+```
+
+**The lever stands at a position when that position alone is `ON`. With none `ON`, or
+with more than one, it is in transit.** A switch that breaks before it makes shows
+none on its way, and one that makes before it breaks shows two. The lever does not
+tell them apart and has no attribute for it. No intent can be read from a lever in
+transit: what reads a lever acts on a position only while `lever.in_transit` is
+`OFF`.
+
+**The lever holds nothing.** Its positions are its contacts as they are now. What has
+to outlast the transit is held one level up, as the stick of a control is.
+
+**A lever in transit for too long is at fault.** The lever of a CTC machine snaps over
+and is held by a detent, so it passes between its positions in less than
+`lever.settle_ms` and raises nothing. One that stays there has stopped between two
+positions (none `ON`), or its device or a wire has failed (none, or several).
+
+**A lever of one position is never in transit.** A pushbutton, or a lever with one
+contact, has one position that is `ON` or `OFF`, and neither is a fault.
+
+**The contacts belong to the encoder.** How the positions are made (one contact for
+each, a binary-coded rotary switch, two momentary buttons that step a position) and
+which pins carry them is the lever's encoder
+([Building Appliances](../BuildingAppliances.md) 2).
+
+**Not built yet.** [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+
+### AS BUILT, TO BE REPLACED
+
+*Operator I/O cluster — hardware-neutral multi-position switch/lever inputs (`1..lever.inputs`) paired with feedback indicator outputs (`1..lever.outputs`).*
+
+The cluster above takes the place of this one. This one states an I/O card: numbered contacts and numbered lamps, whose meaning is held by whatever reads them. The card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+
+#### COMMANDS
 
 | Command Signature | Gate | Behavior |
 | :--- | :--- | :--- |
 | `setLamps(lamps: BitVector)` | Operational | Atomic all-or-nothing state vector specifying every feedback output `1..lever.outputs`. If `lamps.count != lever.outputs`, the entire command is rejected with no partial output change. *(One-way output with no lamp-confirmation channel; electric-lock release withdrawal relies on two-step re-lock-then-clear transactions or an optional controller-side withdrawal dwell.)* |
 
-### STATE
+#### STATE
 
 | State Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `switches` | `BitVector` *(length `lever.inputs`)* | Complete ordered physical switch/lever contact vector `1..lever.inputs`. Emitted on boot and whenever any physical lever/contact position changes. |
 
-### ATTRIBUTES
+#### ATTRIBUTES
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -277,6 +419,8 @@ To prevent broadcast/group commands from overwriting per-device calibration (`di
 
 ## `Cluster:BUTTON`
 *Optional operator input cluster — hardware-neutral momentary pushbutton(s) (`1..button.inputs`) used alongside `Cluster:LEVER`.*
+
+**To be replaced.** This cluster states an I/O card: numbered pushbuttons, whose meaning is held by whatever reads them. The model has the five controls in its place, each with a lever of named positions ([`Cluster:LEVER`](#clusterlever); a pushbutton is a lever of one position) and named lamps ([`Cluster:LAMP`](#clusterlamp)) ([Data Model Objects](../DataModelObjects.md#4-objectswitch_control)), and the card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
 
 ### EVENTS
 

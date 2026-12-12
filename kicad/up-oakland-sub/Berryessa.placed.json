@@ -1,0 +1,77 @@
+{
+ "name": "Berryessa",
+ "window": [
+  26,
+  1,
+  49,
+  3
+ ],
+ "exits": [
+  {
+   "name": "WMT",
+   "inside": [
+    26,
+    2,
+    "LEFT"
+   ],
+   "outside": [
+    25,
+    2,
+    "RIGHT"
+   ]
+  },
+  {
+   "name": "SMT1",
+   "inside": [
+    28,
+    3,
+    "BOTTOM"
+   ],
+   "outside": [
+    28,
+    4,
+    "TOP"
+   ]
+  },
+  {
+   "name": "SMT2",
+   "inside": [
+    44,
+    3,
+    "BOTTOM"
+   ],
+   "outside": [
+    44,
+    4,
+    "TOP"
+   ]
+  },
+  {
+   "name": "EMT",
+   "inside": [
+    49,
+    2,
+    "RIGHT"
+   ],
+   "outside": [
+    49,
+    17,
+    "RIGHT"
+   ]
+  }
+ ],
+ "switches": [
+  "NCRY.Back",
+  "NI010"
+ ],
+ "masts": [
+  "NI010.A",
+  "NI010.AB",
+  "NI010.B"
+ ],
+ "circuits": [
+  "OD.Berryessa",
+  "OD.Niles.Cutoff",
+  "OS.NI010"
+ ]
+}

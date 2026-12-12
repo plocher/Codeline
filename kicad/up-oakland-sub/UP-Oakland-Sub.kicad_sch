@@ -1,0 +1,732 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "e6eab1c5-7349-5706-bcb1-793e3b724541")
+	(paper "USLetter")
+	(title_block
+		(title "UP-Oakland-Sub")
+		(date "2026-12-05")
+		(rev "playtest")
+		(company "UP Oakland Sub (Seth Neumann), from CATS")
+		(comment 1 "written by kicad/draw_cats_root.py: one sheet per segment")
+	)
+	(lib_symbols)
+	(text "Altamont and North Back"
+		(exclude_from_sim no)
+		(at 107.696 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "caf6c681-d5fb-40e0-8ce1-a83bc2dbf807")
+	)
+	(text "UP-Oakland-Sub"
+		(exclude_from_sim no)
+		(at 25.4 25.4 0)
+		(effects
+			(font
+				(size 5.08 5.08)
+			)
+			(justify left top)
+		)
+		(uuid "f8016b70-ad22-5d07-b762-1c1847e960b1")
+	)
+	(wire
+		(pts
+			(xy 90.17 77.47) (xy 119.38 77.47)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "028ca34c-daba-4d1d-85c9-824f753ac064")
+	)
+	(wire
+		(pts
+			(xy 223.52 115.57) (xy 229.87 115.57)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "112dbab9-579f-48d7-906c-e6fc0f0c351d")
+	)
+	(wire
+		(pts
+			(xy 118.11 115.57) (xy 130.81 115.57)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "20ba88eb-2723-5558-b963-1c1b5405b06f")
+	)
+	(wire
+		(pts
+			(xy 261.62 115.57) (xy 261.62 77.47)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "400e8bcc-b7dd-421e-b9bd-b8bcd8a0b6a8")
+	)
+	(wire
+		(pts
+			(xy 143.51 91.44) (xy 143.51 102.87)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "45d23a4d-587f-531e-9700-92f5cedd715f")
+	)
+	(wire
+		(pts
+			(xy 90.17 115.57) (xy 93.98 115.57)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "511db542-40ee-4666-8440-eb27f29758dd")
+	)
+	(wire
+		(pts
+			(xy 50.8 77.47) (xy 68.58 77.47)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "74d9f93f-c132-496b-96ff-f9668d979282")
+	)
+	(wire
+		(pts
+			(xy 261.62 77.47) (xy 151.13 77.47)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "8fbadeec-238e-46bf-8ceb-f2a68215c429")
+	)
+	(wire
+		(pts
+			(xy 256.54 115.57) (xy 261.62 115.57)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "a1fbad6c-d0ae-4ed0-9d21-044237cbe3ed")
+	)
+	(wire
+		(pts
+			(xy 125.73 109.22) (xy 130.81 109.22)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "ad76b977-e892-44ef-92b0-43c929dcab9a")
+	)
+	(wire
+		(pts
+			(xy 125.73 91.44) (xy 125.73 109.22)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "cdcf46c0-1149-4dc6-a026-9a80eb71dadb")
+	)
+	(wire
+		(pts
+			(xy 196.85 115.57) (xy 201.93 115.57)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "efa06f96-1c63-43ee-85cb-d5032f7c57fd")
+	)
+	(wire
+		(pts
+			(xy 168.91 115.57) (xy 173.99 115.57)
+		)
+		(stroke
+			(width 0.4064)
+			(type default)
+		)
+		(uuid "fd2d71ee-6d52-4f68-8b7e-9d2754d50b56")
+	)
+	(sheet
+		(at 68.58 71.12)
+		(size 21.59 52.07)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1bde0a6e-f0b8-5b88-9a71-0250f8febec9")
+		(property "Sheetname" "Radum"
+			(at 68.58 70.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Radum.kicad_sch"
+			(at 68.326 120.142 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT2" bidirectional
+			(at 90.17 115.57 0)
+			(uuid "86197276-c9e9-4c5b-a91f-d45450843b47")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 68.58 77.47 180)
+			(uuid "b079a6d5-7299-455d-af7d-9ddcf8639457")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "EMT1" bidirectional
+			(at 90.17 77.47 0)
+			(uuid "547077f3-2d4f-4091-942f-36c6c61e09b2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "1")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 173.99 102.87)
+		(size 22.86 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5f7306b4-3b39-5286-a43a-b943eb46a2ab")
+		(property "Sheetname" "Nummi"
+			(at 174.244 100.838 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "Nummi.kicad_sch"
+			(at 173.99 125.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT1" bidirectional
+			(at 196.85 115.57 0)
+			(uuid "5921392c-9975-5c8f-8b45-c9fb586610e2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 173.99 115.57 180)
+			(uuid "cf90a3ea-88c1-53e1-8306-a81b81f79fba")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 93.98 93.98)
+		(size 24.13 29.21)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "79a7c467-6c27-5451-8798-8613e4165a2f")
+		(property "Sheetname" "Hearst"
+			(at 93.98 93.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Hearst.kicad_sch"
+			(at 93.98 119.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 93.98 115.57 180)
+			(uuid "15683402-dc86-468f-be28-13f49d02c6bf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 118.11 115.57 0)
+			(uuid "5ccc0345-60a8-42f9-8451-226de29cca93")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 130.81 102.87)
+		(size 38.1 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "af3b7159-66ed-552c-9558-6eb472db36b1")
+		(property "Sheetname" "Niles"
+			(at 131.064 100.838 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "Niles.kicad_sch"
+			(at 130.81 125.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 168.91 115.57 0)
+			(uuid "312ac33e-3c94-52ee-9bc6-1b13a8f8ad11")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "NMT" bidirectional
+			(at 143.51 102.87 90)
+			(uuid "055c87ed-e533-56c0-87fc-2e865d68e7b8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT1" bidirectional
+			(at 130.81 115.57 180)
+			(uuid "67e44753-f621-5f01-a464-d67aed218a31")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "WMT2" bidirectional
+			(at 130.81 109.22 180)
+			(uuid "a78d315b-267c-57c4-bb59-fdf259fd5b32")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 229.87 102.87)
+		(size 26.67 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b807010a-7349-5e2b-a7bd-060c3e12d4e0")
+		(property "Sheetname" "San Jose"
+			(at 229.87 123.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "San-Jose.kicad_sch"
+			(at 229.87 125.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 256.54 115.57 0)
+			(uuid "754a47ab-d2f0-5c4c-bcba-a6ad8d5316a1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 229.87 115.57 180)
+			(uuid "9e9b7a0f-eb75-57f2-bb84-7f1ead6a5576")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 201.93 102.87)
+		(size 21.59 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ba6bc249-8721-53f0-9c55-f6291c265cb5")
+		(property "Sheetname" "Milpitas"
+			(at 202.184 100.838 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "Milpitas.kicad_sch"
+			(at 201.93 125.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 223.52 115.57 0)
+			(uuid "36432c2d-2664-5c84-a220-19b0fde14cc6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 201.93 115.57 180)
+			(uuid "e298d95e-3f49-487b-8636-621ccd6c08a8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 119.38 71.12)
+		(size 31.75 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "bb834407-ec4e-5962-bf21-c6d26908d577")
+		(property "Sheetname" "Berryessa"
+			(at 119.126 69.088 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "Berryessa.kicad_sch"
+			(at 119.38 94.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 151.13 77.47 0)
+			(uuid "61853c1b-224d-5188-b047-e73cfd7336ac")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "SMT1" bidirectional
+			(at 125.73 91.44 270)
+			(uuid "f9de6bf8-d64f-5a70-8036-aba8ce5a241e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "SMT2" bidirectional
+			(at 143.51 91.44 270)
+			(uuid "bea4edf8-d92c-5871-bea2-27fce7e86119")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "WMT" bidirectional
+			(at 119.38 77.47 180)
+			(uuid "dcdf06b8-a4ef-527c-ad13-8c25457706b9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 38.1 72.39)
+		(size 12.7 20.32)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d6d5d70e-d90b-553f-b8a4-b06aa8c4e656")
+		(property "Sheetname" "Staging"
+			(at 38.1 93.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(property "Sheetfile" "Staging.kicad_sch"
+			(at 38.1 95.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "EMT" bidirectional
+			(at 50.8 77.47 0)
+			(uuid "66637503-ce22-564c-bec9-0cf893df13d0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "UP-Oakland-Sub"
+				(path "/e6eab1c5-7349-5706-bcb1-793e3b724541"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

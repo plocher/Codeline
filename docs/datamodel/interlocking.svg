@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 216" font-family="Helvetica, Arial, sans-serif">
+<title>Interlocking limits set by home signals</title>
+<desc>One switch in automatic block territory. A home signal stands on each of the three legs of the switch. The track between the three home signals is the interlocking.</desc>
+<rect width="680" height="216" fill="#FFFFFF"/>
+<rect x="220" y="50" width="260" height="130" rx="8" fill="none" stroke="#5F5E5A" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="232" y="72" font-size="14" font-weight="bold" fill="#2C2C2A">Interlocking limits</text>
+<g stroke="#2C2C2A" fill="none">
+<line x1="60" y1="140" x2="620" y2="140" stroke-width="1.5"/>
+<path d="M300 140 L460 90 L620 90" stroke-width="1.5"/>
+<line x1="220" y1="140" x2="220" y2="159"/><line x1="480" y1="140" x2="480" y2="159"/><line x1="480" y1="90" x2="480" y2="71"/>
+</g>
+<g fill="#FAECE7" stroke="#993C1D"><circle cx="220" cy="165" r="6"/><circle cx="480" cy="165" r="6"/><circle cx="480" cy="65" r="6"/></g>
+<g font-size="12" fill="#2C2C2A">
+<text x="220" y="198" text-anchor="middle">Home signal</text>
+<text x="480" y="198" text-anchor="middle">Home signal</text>
+<text x="494" y="69">Home signal</text>
+<text x="130" y="126" text-anchor="middle">Automatic block</text>
+<text x="560" y="126" text-anchor="middle">Automatic block</text>
+</g>
+</svg>

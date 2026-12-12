@@ -31,6 +31,8 @@ Whatever is missing or out of date is built first through `make`. A stop is clea
 
 **The broker is anonymous. Anyone who can reach it can operate the layout.** Keep it on `127.0.0.1`, or put it behind a proxy that controls who gets in.
 
+**One office at a time on a code line.** A layout can have several offices at once: this page, a second page, a lever machine on the same topics. Only one of them may send controls on a code line at a time. Nothing enforces it, and nothing will (owner, 2026-12-06; [Codeline 21](https://github.com/plocher/Codeline/issues/21)): the field unit obeys the last well-formed frame, so two offices working one code line overwrite each other. Do not use two at once.
+
 ### 1.1 An appliance that two stations share
 
 A track circuit between two stations is one appliance on the wire. The first station's host simulates it. The launcher starts each later host with `--remote` for that appliance: that host binds its vital logic to the appliance's topics and simulates nothing for it.
@@ -118,10 +120,10 @@ The full sequence between crew and dispatcher, as the field view and the panel s
 1. The crew presses **Request unlock**. The dispatcher's panel shows the request (`REQUEST`).
 2. The dispatcher moves the lock lever to release and presses CODE. If the release is safe, the field lights the release lamp, and the panel's lamp shows the lock not proven locked (`RELEASED`).
 3. The crew opens the lock, puts the lever to reverse, does its work, puts the lever to normal, and closes the lock. The field unit moves the switch and its derail each time.
-4. The field takes the release back when the lock closes. The release lamp goes out, and `RELEASED` drops while the dispatcher's lever still stands at release, so the lever shows out of correspondence. This is the crew's report that it is clear.
-5. The dispatcher restores the lever and presses CODE. A new release needs a new move of the lever.
+4. The release stands while the lock is closed. The crew can open the lock again, and the signals over the switch stay at stop. When the crew puts its lock plate back to locked, `REQUEST` drops and the dispatcher sees the lamp change. The dispatcher may then choose to take the release back, and the crew may also report by voice.
+5. The dispatcher restores the lever and presses CODE. The release ends, the release lamp goes out, and `RELEASED` drops when the lock is proven locked.
 
-Step 4 is a rule of the Vital Field Logic, not of the simulation: see [**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4.
+Steps 4 and 5 are a rule of the Vital Field Logic, not of the simulation: see [**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4.
 
 ---
 
@@ -158,6 +160,6 @@ Each station says what its vital logic did and why, as text for a person. `{stat
 | `{station}/debug` | One line per event, not retained: `<plant ms> <text>`. |
 | `{station}/debug/plant` | The plant now, retained: one line per route, switch, lock, signal lever, mast, track circuit, contact and maintainer call. Published again only when its text changes. A stopped host leaves `UNAVAILABLE` there. |
 
-The events cover control frames (applied, vital controls ignored with the hazard, malformed, out of sync), dropped signal and switch demands with the reason, route state changes (time locking starts and expires here), switch travel, lock states, track circuits, maintainer calls, and appliance health.
+The events cover control packets (applied, vital controls ignored with the hazard, malformed, out of sync), dropped signal and switch demands with the reason, route state changes (time locking starts and expires here), switch travel, lock states, track circuits, maintainer calls, and appliance health.
 
 **The debug channel is informative only.** No office and no field logic may read it, and nothing on it feeds back into the plant. Every reason it gives is the vital logic's own, recorded where the logic refused. If the channel's connection is lost, the station runs on.

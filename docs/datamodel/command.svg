@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 150" font-family="Helvetica, Arial, sans-serif">
+<title>Command and control</title>
+<desc>The office sends controls over the code line to a field unit and receives indications from it. The field unit commands its Smart Appliances and reads their state.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="150" fill="#FFFFFF"/>
+<rect x="40" y="40" width="130" height="56" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="105" y="64" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Office</text>
+<text x="105" y="83" text-anchor="middle" font-size="12" fill="#534AB7">Dispatcher</text>
+<rect x="210" y="40" width="130" height="56" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="275" y="64" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C2C2A">Code line</text>
+<text x="275" y="83" text-anchor="middle" font-size="12" fill="#5F5E5A">Frames</text>
+<rect x="380" y="40" width="130" height="56" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="445" y="64" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Field unit</text>
+<text x="445" y="83" text-anchor="middle" font-size="12" fill="#534AB7">Vital logic</text>
+<rect x="550" y="40" width="110" height="56" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="605" y="64" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">Appliances</text>
+<text x="605" y="83" text-anchor="middle" font-size="12" fill="#0F6E56">On the layout</text>
+<g stroke="#5F5E5A" stroke-width="1.5">
+<line x1="174" y1="68" x2="206" y2="68" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="344" y1="68" x2="376" y2="68" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="514" y1="68" x2="546" y2="68" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+</g>
+<text x="275" y="124" text-anchor="middle" font-size="12" fill="#2C2C2A">Controls go out, indications come back</text>
+<text x="530" y="124" text-anchor="middle" font-size="12" fill="#2C2C2A">Commands go out, state comes back</text>
+</svg>

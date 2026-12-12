@@ -1,6 +1,6 @@
 """The registry of rule checks (ADR 0012 §3.3), checked against its raisers: the reference derivation and the domain
-libraries, registered with the schema. Every raised code is registered; every active code is raised. (The donor,
-FieldUnit-Subdivision, also checks the KiCad importer's registry here; Codeline did not harvest the importer.)"""
+libraries, registered with the schema. Every raised code is registered; every active code is raised. (The KiCad
+importer's registry has its gate in ``tests/layout_compiler/test_import_registry.py``.)"""
 from __future__ import annotations
 
 import unittest
