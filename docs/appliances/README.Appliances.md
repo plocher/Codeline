@@ -157,14 +157,14 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 # Part II: Operator & Auxiliary Appliances (Human Control Surfaces & General Lighting)
 
-Part II defines two general-purpose appliances for operator control surfaces, indicators, and layout lighting: **`CONTROL`** (multi-position levers, pushbuttons, and feedback indicators) and **`LAMP`** (binary, dimmable, or color-capable indicators and lighting).
+Part II defines the appliances for operator control surfaces, indicators, and layout lighting: the five **Controls**, **`LAMP`** (binary, dimmable, or color-capable indicators and lighting) and **`LEVER`** (a lever, switch or pushbutton that belongs to no control). **`CONTROL`** (numbered levers, pushbuttons, and feedback indicators) is the as-built form of the controls.
 
 ## Controls
 *The levers, buttons and lamps with which a dispatcher or a crew asks, and is shown.*
 
 Five appliances, each one object of the data model. A control stands on an office's panel or on a fascia; it is the same appliance in both places, and where it stands decides which logic reads it. A control decides nothing, and its lamps do not follow its lever.
 
-| Appliance | Role | Lever positions (`ON/OFF`, read only) | Lamps (`Cluster:LAMP`) | Defined in |
+| Appliance | Role | Lever positions (`Cluster:LEVER`) | Lamps (`Cluster:LAMP`) | Defined in |
 | :--- | :--- | :--- | :--- | :--- |
 | Switch control | `switch_control` | `normal_lever`, `reverse_lever` | `normal_lamp`, `reverse_lamp` | [`Object:SWITCH_CONTROL`](../DataModelObjects.md#4-objectswitch_control) |
 | Signal control | `signal_control` | `left_lever`, `stop_lever`, `right_lever` | `left_lamp`, `stop_lamp`, `right_lamp` | [`Object:SIGNAL_CONTROL`](../DataModelObjects.md#5-objectsignal_control) |
@@ -174,7 +174,7 @@ Five appliances, each one object of the data model. A control stands on an offic
 
 Each composes [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) and its own cluster. How a lever's positions are made from contacts (a maintained toggle, two momentary buttons, a rotary switch), and which pins carry them and the lamps, is its encoder ([Building Appliances](../BuildingAppliances.md) 2).
 
-A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). *Not written:* an input with no meaning of its own: a single contact, or a lever of several positions that belongs to no control, as a depot train-order lever or a yard's route selector needs. *Not built yet:* all five; the code has [`Appliance:CONTROL`](#appliancecontrol) below ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).
+A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). An input with no meaning of its own (a single contact, a depot train-order lever, a yard's route selector) is an [`Appliance:LEVER`](#appliancelever). *Not built yet:* all five; the code has [`Appliance:CONTROL`](#appliancecontrol) below ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).
 
 ---
 
@@ -234,3 +234,24 @@ A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). *Not
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Toggles `on` (`true` / `false`)—or sweeps configured palette entries when `Cluster:COLOR` is composed—for `count` passes at `dwell_ms` per step.
 - **Direct Calibration & `VITAL` Writes**: Unlocks `groups.members` and `importConfig()`; `onoff.state`, `dimming.*`, and `color.*` remain `RW` in both `ONLINE` and `OFFLINE`.
+
+---
+
+## `Appliance:LEVER`
+*A lever, a switch or a pushbutton that belongs to no control.*
+
+### ROLE
+`lever`: one pole with one or more positions, read by whatever logic gives the positions their meaning: a depot's train-order lever, a yard's route selector, a single contact. A lever with a meaning of its own is one of the [Controls](#controls).
+
+### COMPOSED CLUSTERS
+- [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
+- [`Cluster:LEVER`](../clusters/README.Clusters.md#clusterlever) *(required: `lever.positions` positions, `lever.position_1` to `lever.position_<N>`)*
+
+### BEHAVIOR & INVARIANTS
+1. **Startup State**: The positions follow the device from the first tick. Nothing is remembered.
+2. **In transit**: With no position `ON`, or with more than one, `lever.in_transit` is `ON`; after `lever.settle_ms` that is a `FaultEvent`. A lever of one position is never in transit.
+
+### MAINTENANCE MODE (`OFFLINE`)
+- **Direct Calibration & `VITAL` Writes**: Unlocks `lever.positions` and `importConfig()`.
+
+*Not built yet:* [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).

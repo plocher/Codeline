@@ -28,7 +28,7 @@
 - [10. `Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)
 - [11. `Object:SIGNAL`](#11-objectsignal)
 - [12. `Object:ROUTE`](#12-objectroute)
-- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff) and [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp), in the Cluster Reference
+- [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
@@ -57,10 +57,10 @@ A crew uses the fascia's versions of the switch plate and the lock plate.
 
 A single lamp with no meaning of its own is a lamp:
 [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp), and as an appliance
-[`Appliance:LAMP`](appliances/README.Appliances.md#appliancelamp). A single contact
-with no meaning of its own is an [`ON/OFF`](clusters/README.Clusters.md#clusteronoff)
-that is read and not written. No appliance is written for a contact alone, or for a
-lever of several positions that belongs to no control.
+[`Appliance:LAMP`](appliances/README.Appliances.md#appliancelamp). A single contact,
+or a lever of several positions that belongs to no control, is a lever:
+[`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), and as an appliance
+[`Appliance:LEVER`](appliances/README.Appliances.md#appliancelever).
 
 ## 1. The form of an entry
 
@@ -534,12 +534,20 @@ Feature: A switch control
     When the lever is moved to reverse
     Then no fault is raised
 
-  Scenario: A lever that states no position is a fault for the maintainer
+  Scenario: A lever between its positions is in transit
     When the lever is held between normal and reverse
-    And the time of a snap-over has passed
     Then switch_control.normal_lever is OFF
     And switch_control.reverse_lever is OFF
-    And a fault is raised
+    And switch_control.lever.in_transit is ON
+
+  Scenario: A lever with both contacts closed is in transit as well
+    When both contacts of the lever are closed
+    Then switch_control.lever.in_transit is ON
+
+  Scenario: A lever that stays in transit is a fault for the maintainer
+    When the lever is held between normal and reverse
+    And switch_control.lever.settle_ms has passed
+    Then a fault is raised
 
   Scenario: A lamp is lit by a command and by nothing else
     When the lever is moved to reverse
@@ -590,11 +598,11 @@ lamp. `(N)` is one that is off, or a dark lamp. `*N*` is a blinking lamp.
 | `(829NWK) 829RWK` | `(N) R` | `(N) R` |
 | `(829NWK) 829RWK` | `N (R)` | `(N) *R*` |
 | `(829NWK) (829RWK)` | `N (R)` or `(N) R` | `(N) (R)` |
-| Any | `(N) (R)` or `N R` | As the indication says, steady. The control is at fault. |
+| Any | `(N) (R)` or `N R` | As the indication says, steady. The lever is in transit. |
 
 The lamp of the end that is indicated is lit. It blinks while the lever stands at the
 other end: the lever asks for one end and the points are at the other. Both lamps are
-dark while no end is indicated. For a lever at fault the lamps go on showing where the
+dark while no end is indicated. For a lever in transit the lamps go on showing where the
 points are, because a display of the fault on them would hide that.
 
 The lamps follow the indication and the lever as they are now, and nothing that went
@@ -2246,13 +2254,20 @@ None.
 
 | Event | Behavior |
 | :--- | :--- |
-| `FaultEvent` | Raised when the inputs have stated no position for longer than a lever takes to snap over. It is the `FaultEvent` of [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance), and it stands until the maintainer clears it. Its type and the time are not named yet. |
+| `FaultEvent` | That of the lever ([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)): raised when the lever has been in transit for longer than `switch_control.lever.settle_ms`. |
 
 ### ATTRIBUTES
 
-Each position of the lever is an instance of
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) of two
+positions. Each position is an instance of
 [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), named for what it is. Its
-value is `ON` or `OFF`. It takes no command: it follows the device.
+value is `ON` or `OFF`. It takes no command: it follows the device. The lever's own
+attributes are read under `lever`:
+
+| Of the lever | Kind | Behavior |
+| :--- | :--- | :--- |
+| `switch_control.lever.in_transit` | `OnOff`, volatile, `RO` | Computed. The lever states no position. |
+| `switch_control.lever.settle_ms` | `duration_ms`, NV config, `RW` | How long the lever may be in transit before that is a fault. |
 
 Each lamp is an instance of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp),
 which wraps an `ON/OFF` and adds the blink. The lamp's name alone reads whether it is
@@ -2278,20 +2293,18 @@ takes the flasher from the tick clock.
 | `switch_control.normal_lamp` | `OnOff`, volatile, `RW` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`, or directly. |
 | `switch_control.reverse_lamp` | `OnOff`, volatile, `RW` | `OFF` | The reverse lamp is lit. Written by `reverse_lamp.on()` and `reverse_lamp.off()`, or directly. |
 
-**Exactly one input is on.** The device has one pole, and the lever stands at one
-position. That is a constraint of this cluster: two independent toggle switches could
-not implement it.
+**The lever stands at a position when that position alone is `ON`.** That is the
+rule of [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), which also states
+the fault.
 
-| Lever | `normal_lever` | `reverse_lever` |
-| :--- | :--- | :--- |
-| At normal | `ON` | `OFF` |
-| At reverse | `OFF` | `ON` |
-| No position, a fault: the lever has stopped between the two | `OFF` | `OFF` |
-| No position, a fault: the device or a wire | `ON` | `ON` |
+| Lever | `normal_lever` | `reverse_lever` | `lever.in_transit` |
+| :--- | :--- | :--- | :--- |
+| At normal | `ON` | `OFF` | `OFF` |
+| At reverse | `OFF` | `ON` | `OFF` |
+| In transit | `OFF` | `OFF` | `ON` |
+| In transit | `ON` | `ON` | `ON` |
 
-The lever of a CTC machine snaps over and is held by a detent, so that it does not
-stop between its positions. A lever that passes between them raises nothing. No intent
-can be read from a lever that states no position.
+No intent can be read from a lever in transit.
 
 **The two lamps are independent.** What they show is the concern of the logic that
 sets them.
@@ -2320,13 +2333,14 @@ None.
 
 | Event | Behavior |
 | :--- | :--- |
-| `FaultEvent` | As in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control). |
+| `FaultEvent` | That of the lever ([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)), as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control). |
 
 ### ATTRIBUTES
 
 The positions of the lever and the lamps are instances, as in
 [`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
 `.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -2338,8 +2352,9 @@ The positions of the lever and the lamps are instances, as in
 | `signal_control.stop_lamp` | `OnOff`, volatile, `RW` | `OFF` | The stop lamp is lit. Written by `stop_lamp.on()` and `stop_lamp.off()`, or directly. |
 | `signal_control.right_lamp` | `OnOff`, volatile, `RW` | `OFF` | The right lamp is lit. Written by `right_lamp.on()` and `right_lamp.off()`, or directly. |
 
-**Exactly one input is on**, as in [`Cluster:SWITCH_CONTROL`](#clusterswitch_control).
-With none on, or with more than one, the lever states no position, and that is a fault.
+**The lever stands at a position when that position alone is `ON`.** With none on, or
+with more than one, `signal_control.lever.in_transit` is `ON`, and after
+`signal_control.lever.settle_ms` that is a fault.
 
 ---
 
@@ -2361,13 +2376,14 @@ None.
 
 ### EVENTS
 
-None. One input is on or off, and neither is a fault.
+None. A lever of one position is on or off, and neither is a fault.
 
 ### ATTRIBUTES
 
 The positions of the lever and the lamps are instances, as in
 [`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
 `.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -2401,6 +2417,7 @@ None.
 The positions of the lever and the lamps are instances, as in
 [`Cluster:SWITCH_CONTROL`](#clusterswitch_control): each lamp has `blink()`, `steady()`,
 `.blink`, `.flash_hz`, `.FL` and `.lit` of [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp).
+The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |

@@ -328,23 +328,86 @@ blinking lamp needs no watchdog.
 ---
 
 ## `Cluster:LEVER`
-*Operator I/O cluster — hardware-neutral multi-position switch/lever inputs (`1..lever.inputs`) paired with feedback indicator outputs (`1..lever.outputs`).*
+*A lever, a switch or a pushbutton: one pole that stands at one of its positions. It wraps one `ON/OFF` for each position.*
 
-**To be replaced.** This cluster states an I/O card: numbered contacts and numbered lamps, whose meaning is held by whatever reads them. The model has the five controls in its place, each with named lever positions ([`Cluster:ON/OFF`](#clusteronoff)) and named lamps ([`Cluster:LAMP`](#clusterlamp)) ([Data Model Objects](../DataModelObjects.md#4-objectswitch_control)), and the card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+### TYPES
+
+None. It uses `OnOff` of [`Cluster:ON/OFF`](#clusteronoff).
 
 ### COMMANDS
+
+None. A lever follows its device.
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `FaultEvent` | Raised when `lever.in_transit` has been asserted for longer than `lever.settle_ms`. It is the `FaultEvent` of [`Cluster:MAINTENANCE`](#clustermaintenance), and it stands until the maintainer clears it. Its type is not named yet. |
+
+### ATTRIBUTES
+
+Each position is an instance of [`Cluster:ON/OFF`](#clusteronoff) that is read and
+not written. The object that composes the lever names the positions for what they
+mean (`normal_lever` and `reverse_lever` of a switch control), and their number is
+then a fact of that object. A lever that belongs to no such object
+([`Appliance:LEVER`](../appliances/README.Appliances.md#appliancelever)) has
+`lever.positions` of them, numbered from 1.
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `lever.positions` | `uint8` (`1..32`), NV config, `VITAL` | `2` | How many positions the lever has. Provisioned only where the composing object does not fix it. |
+| `lever.position_<k>` | `OnOff`, volatile, `RO` | `OFF` | Input. The contact of position `k` (`1..lever.positions`) is closed. It follows the device. |
+| `lever.settle_ms` | `duration_ms`, NV config, `RW` | `500` | How long a lever may be in transit before that is a fault. |
+| `lever.in_transit` | `OnOff`, volatile, `RO` | | Computed. The lever states no position. |
+
+```
+lever.in_transit := NOT (exactly one position is ON);
+```
+
+**The lever stands at a position when that position alone is `ON`. With none `ON`, or
+with more than one, it is in transit.** A switch that breaks before it makes shows
+none on its way, and one that makes before it breaks shows two. The lever does not
+tell them apart and has no attribute for it. No intent can be read from a lever in
+transit: what reads a lever acts on a position only while `lever.in_transit` is
+`OFF`.
+
+**The lever holds nothing.** Its positions are its contacts as they are now. What has
+to outlast the transit is held one level up, as the stick of a control is.
+
+**A lever in transit for too long is at fault.** The lever of a CTC machine snaps over
+and is held by a detent, so it passes between its positions in less than
+`lever.settle_ms` and raises nothing. One that stays there has stopped between two
+positions (none `ON`), or its device or a wire has failed (none, or several).
+
+**A lever of one position is never in transit.** A pushbutton, or a lever with one
+contact, has one position that is `ON` or `OFF`, and neither is a fault.
+
+**The contacts belong to the encoder.** How the positions are made (one contact for
+each, a binary-coded rotary switch, two momentary buttons that step a position) and
+which pins carry them is the lever's encoder
+([Building Appliances](../BuildingAppliances.md) 2).
+
+**Not built yet.** [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+
+### AS BUILT, TO BE REPLACED
+
+*Operator I/O cluster — hardware-neutral multi-position switch/lever inputs (`1..lever.inputs`) paired with feedback indicator outputs (`1..lever.outputs`).*
+
+The cluster above takes the place of this one. This one states an I/O card: numbered contacts and numbered lamps, whose meaning is held by whatever reads them. The card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+
+#### COMMANDS
 
 | Command Signature | Gate | Behavior |
 | :--- | :--- | :--- |
 | `setLamps(lamps: BitVector)` | Operational | Atomic all-or-nothing state vector specifying every feedback output `1..lever.outputs`. If `lamps.count != lever.outputs`, the entire command is rejected with no partial output change. *(One-way output with no lamp-confirmation channel; electric-lock release withdrawal relies on two-step re-lock-then-clear transactions or an optional controller-side withdrawal dwell.)* |
 
-### STATE
+#### STATE
 
 | State Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `switches` | `BitVector` *(length `lever.inputs`)* | Complete ordered physical switch/lever contact vector `1..lever.inputs`. Emitted on boot and whenever any physical lever/contact position changes. |
 
-### ATTRIBUTES
+#### ATTRIBUTES
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -357,7 +420,7 @@ blinking lamp needs no watchdog.
 ## `Cluster:BUTTON`
 *Optional operator input cluster — hardware-neutral momentary pushbutton(s) (`1..button.inputs`) used alongside `Cluster:LEVER`.*
 
-**To be replaced.** This cluster states an I/O card: numbered pushbuttons, whose meaning is held by whatever reads them. The model has the five controls in its place, each with named lever positions ([`Cluster:ON/OFF`](#clusteronoff)) and named lamps ([`Cluster:LAMP`](#clusterlamp)) ([Data Model Objects](../DataModelObjects.md#4-objectswitch_control)), and the card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
+**To be replaced.** This cluster states an I/O card: numbered pushbuttons, whose meaning is held by whatever reads them. The model has the five controls in its place, each with a lever of named positions ([`Cluster:LEVER`](#clusterlever); a pushbutton is a lever of one position) and named lamps ([`Cluster:LAMP`](#clusterlamp)) ([Data Model Objects](../DataModelObjects.md#4-objectswitch_control)), and the card is what an encoder is given ([Building Appliances](../BuildingAppliances.md) 2). What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
 
 ### EVENTS
 
