@@ -1220,8 +1220,9 @@ stays as it is, for work on one thing.
 
 **Out of service does not outlast a restart.** At start every term is dropped, and
 `interlocking.out_of_service` with them: the interlocking starts in service, with
-every switch disabled and every signal taken to have just dropped. A maintainer who
-still has the interlocking takes it again.
+every switch disabled and every signal taken to have just dropped. The reason for
+taking it may be that the firmware needs a reset, and a restart must then give a clean
+start. A maintainer who still needs the interlocking takes it again after the reset.
 
 **An interlocking can be released to the crews while no office works it.** This is
 the stated departure from the relay logic ([Data Model](DataModel.md) 3.5), and a
