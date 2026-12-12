@@ -513,9 +513,16 @@ or each has a field unit of its own. The connection is H and D: what the place i
 front gives to the signal in rear of it. H says the track in front may be entered, and
 D says the next signal shows better than stop. Nothing else passes between the two,
 and each giver owns what goes into its H
-([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). The track between the
-two is detected end to end, because it is signaled (3.4). What is given at the
-end of signaled track, toward dark track, an industry track or a yard, is not stated yet.
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+**The track between two interlockings is signaled, or it is worked under an
+authority.** Where it is signaled, it is detected end to end (3.4), and H and D join
+the two as above. Where the main line between them has no detection and no automatic
+block signals, nothing passes between the two interlockings. Trains are kept apart by
+the dispatcher's authority (a track warrant, a DTC block, a track authority) and by
+what the crews report, and no track circuit proves the track vacant. What a mast that
+governs movement onto such track is given as H, and likewise toward an industry track
+or a yard, is not stated yet.
 
 **A designer states four things** at this level:
 
