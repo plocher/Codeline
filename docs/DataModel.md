@@ -98,7 +98,7 @@ gives the tests for both.
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
 | Code line | The controls and the indications between an office and its field units. | Not written. |
 | Office | A CTC machine or a tower, with its territory. | Not written. |
-| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, has no entry. |
+| Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
 
