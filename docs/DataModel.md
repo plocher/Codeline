@@ -93,7 +93,7 @@ gives the tests for both.
 | Detection block | One or more track circuits that the logic treats as one piece. | [`Object:DETECTION_BLOCK`](DataModelObjects.md#15-objectdetection_block) |
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
 | Route | The signal-protected track from one signal mast to the next: its sections, each with a signal, its switches, locks and track circuits, and the H and D from what is in front. | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
-| Control point | One point where absolute signals control traffic. | Not written. |
+| Control point | A point on the railroad that is controlled with signal authority. An interlocking is one control point, or several that are managed as a unit. An interlocking that states no control point is the control point itself: nothing in it has to name one. On a US&S machine each control point is a station of the code line. | Not written. |
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#16-objectfield_unit) |
 | Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |

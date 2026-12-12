@@ -838,6 +838,13 @@ logic then reads every control of the station and states its controls in one pac
 `interlocking`: one or more related control points, and the safety logic that works
 them. A field unit holds it, whole ([Data Model](DataModel.md) 3.5).
 
+An interlocking and a control point are the same kind of thing: a point on the
+railroad that is controlled with signal authority. A US&S CTC machine knows only
+stations, one for each control point. An interlocking is the word for all the
+stations that are managed as a unit. So an interlocking that states no control point
+is itself the control point, and no switch, signal or track circuit in it has to name
+one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
+
 The safety logic stands between everything that asks and the objects that act. It is
 the only caller of the commands of a switch and of a signal. It has no operating
 commands of its own, and it sends no refusal: a demand that is not allowed changes nothing, and the
