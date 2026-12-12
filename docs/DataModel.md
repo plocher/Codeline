@@ -96,7 +96,7 @@ gives the tests for both.
 | Control point | One point where absolute signals control traffic. | Not written. |
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | Not written. |
-| Code line | The controls and the indications between an office and its field units. | Not written. |
+| Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 

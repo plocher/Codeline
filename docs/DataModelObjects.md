@@ -29,6 +29,7 @@
 - [11. `Object:SIGNAL`](#11-objectsignal)
 - [12. `Object:ROUTE`](#12-objectroute)
 - [13. `Object:OFFICE`](#13-objectoffice)
+- [14. `Object:CODE_LINE`](#14-objectcode_line)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -36,6 +37,7 @@
 - [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call)
 - [`Cluster:CODE`](#clustercode)
 - [`Cluster:OFFICE`](#clusteroffice)
+- [`Cluster:CODE_LINE`](#clustercode_line)
 - [`Cluster:INTERLOCKING`](#clusterinterlocking)
 - [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit)
 - [`Cluster:SIGNAL`](#clustersignal)
@@ -50,10 +52,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Twelve objects are written: the switch, the derail, five controls of a panel or a
+Thirteen objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office twelve. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office and the code line thirteen. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -1190,6 +1192,9 @@ in it. While the interlocking is out of service:
   a shorted contact that the logic believes.
 - The maintainer's demand is the one that counts, before the dispatcher's and the
   crew's.
+- Its station states the status `OFFLINE` on the code line, and goes on sending its
+  indication packet. That is how the office learns of it
+  ([`Object:CODE_LINE`](#14-objectcode_line)).
 
 With `inService()` the equations above take over again at the next tick, and they
 write every input from what the objects then report. The maintenance of one appliance
@@ -2305,11 +2310,45 @@ stop_lamp.blink  := 830TEK
                     OR (NOT signal_control.stop_lever AND NOT signal_control.lever.in_transit);
 ```
 
-**A station that is not current shows nothing.** `station.current` is asserted while
-the office has a valid indication packet of the station, and it drops when a packet is
-out of sync or malformed, or when the code line reports the field unit unavailable
-([Code Line Interface](codeline/README.CodeLine.md) 5.4). Every lamp of the station is
-then dark, and CODE sends nothing.
+**A station that is not current shows nothing.** Every lamp of the station is then
+dark, and CODE sends nothing.
+
+```
+station.current := office.online
+                   AND station.status <> UNAVAILABLE
+                   AND (the last indication packet of the station was valid);
+```
+
+A packet that is out of sync or malformed is discarded as a whole and drops
+`station.current` until a valid one arrives
+([Code Line Interface](codeline/README.CodeLine.md) 5.4). `station.why` says which of
+the reasons holds.
+
+**An office can be taken offline.** `offline()` and `online()` write `office.online`,
+and that is the office's status on its code line
+([`Object:CODE_LINE`](#14-objectcode_line)). An office that is offline sends nothing
+and shows nothing. What its stations do about it is theirs. At `online()` the office
+waits for a valid indication packet of each station, as at start.
+
+**A station that is out of service is still shown.** Its status is `OFFLINE`, its
+indications are true, and `station.current` holds. The office shows that the station
+is out of service; how (a lamp, a message) is the office machine's.
+
+**What the office is connected to** is stated as relationships, and a tool reads them
+as it reads the attributes:
+
+| From | To |
+| :--- | :--- |
+| Office | Its territory, its code line, and its stations. |
+| Station | Its CODE button and its controls. At the field, what the encoding says a station is: an interlocking on the AAR encoding. |
+| Lever position of a control | The control that it states. |
+| Lamp of a control | The indication that it shows. |
+
+**What a tool that watches an office sees**, for each station: whether it is current
+and why not; the indication packet as last received and the control packet as last
+sent, term by term, each with its time; each control with its lever, its indications
+and its lamp equations as they evaluate; and the counts of packets sent, received and
+discarded.
 
 **The bell and the activity lamp** are options of one office machine. The bell is
 struck once at the tick the indication of an OS section goes from unasserted to
@@ -2377,8 +2416,19 @@ Feature: An office
   Scenario: A station that is not current shows nothing and sends nothing
     When a malformed indication packet arrives
     Then every lamp of the station is OFF
+    And station.why is MALFORMED
+    And a StationNotCurrentEvent is raised
     When CODE is pressed
     Then no control packet is sent
+
+  Scenario: An office that is offline shows nothing and sends nothing
+    When office.offline()
+    Then every lamp of the station is OFF
+    When CODE is pressed
+    Then no control packet is sent
+    When office.online()
+    And a valid indication packet arrives
+    Then switch_control.normal_lamp.lit is ON
 ```
 
 The features enter the gate when the object is built.
@@ -2400,6 +2450,108 @@ The example of each control shows the lamps step by step
 ([`Object:SWITCH_CONTROL`](#4-objectswitch_control),
 [`Object:SIGNAL_CONTROL`](#5-objectsignal_control),
 [`Object:LOCK_CONTROL`](#6-objectlock_control)).
+
+## 14. `Object:CODE_LINE`
+*What passes between an office and its stations: two packets for each station, and the status of each end.*
+
+### ROLE
+
+`code_line`: the connection between one office and the stations that it works
+([Code Line Interface](codeline/README.CodeLine.md)). On the prototype it is a pair of
+line wires and the coding units at each end. It has no logic and decides nothing.
+
+A code line has an encoding, and the encoding says what a station is: an interlocking
+on the AAR encoding, a house on a US&S 506 encoding. One office is the source of a
+station's controls.
+
+A code line carries three things for each station:
+
+| What | Direction | When |
+| :--- | :--- | :--- |
+| The control packet: every control of the station. | Office to station | When CODE is pressed. |
+| The indication packet: every indication of the station. | Station to office | After every control packet, when an indication changes, and at start. |
+| The status of each end. | Both | Whenever it changes. It does not wait for CODE and is in no packet. |
+
+The terms of the two packets follow by rule from what the field unit works
+([Code Line Interface](codeline/README.CodeLine.md) 7). Nobody states them.
+
+**Each end states its own status.** A status is a fact about an end. It is not a
+control and not an indication.
+
+| Status | Meaning | Who writes it |
+| :--- | :--- | :--- |
+| `ONLINE` | The end is working. | The end itself. |
+| `OFFLINE` | The end is present, and deliberately not working. | The end itself: an office by `offline()`, a station while its interlocking is out of service. |
+| `UNAVAILABLE` | The end is not heard from. | Nobody. The binding reports it: on MQTT, the last will of the end. |
+
+`OFFLINE` and `UNAVAILABLE` are kept apart because the other end may act differently
+on them. A dispatcher who goes home has decided something. A link that drops may be
+back in a second.
+
+**The office has one status, and each station has one.** Every station of an office
+reads the office's status. The office reads the status of each of its stations.
+
+**A status is an input and nothing more.** Each end reads the other's status as it
+reads an indication or a control, and its own logic says what follows:
+
+| End | Reads | What follows |
+| :--- | :--- | :--- |
+| Office | `station.status` | The station is current only while it is not `UNAVAILABLE` ([`Object:OFFICE`](#13-objectoffice)). An `OFFLINE` station is shown as out of service; its indications are still true. |
+| Interlocking | `code_line.office_status` | Not designed. A mode that gives the railroad to the crews while no office works the station would read it ([Data Model](DataModel.md) 3.5). Until then a station does as it does today: its demands stay as last accepted. |
+
+**No control is ever replayed.** A status that returns to `ONLINE` brings nothing with
+it: the station sends its indication packet, and the dispatcher presses CODE.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:CODE_LINE`](#clustercode_line) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A code line
+
+  Background:
+    Given a code line between an office and the station Corporal
+    And the office is ONLINE and the station is ONLINE
+
+  Scenario: An office that is taken offline says so to its stations
+    When office.offline()
+    Then code_line.office_status is OFFLINE at Corporal
+
+  Scenario: An office that is lost is unavailable, not offline
+    When the office is cut off
+    Then code_line.office_status is UNAVAILABLE at Corporal
+
+  Scenario: An interlocking out of service says so to the office
+    When interlocking.outOfService()
+    Then station.status of Corporal is OFFLINE at the office
+    And the indication packet of Corporal is still sent
+
+  Scenario: A station that is lost is not current at the office
+    When the station is cut off
+    Then station.status of Corporal is UNAVAILABLE at the office
+    And station.current of Corporal is UNASSERTED
+
+  Scenario: Nothing is replayed when an end returns
+    When the office is cut off
+    And the office returns
+    Then no control packet is sent until CODE is pressed
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE: The code line of CP Corporal
+
+One office works the station `Corporal` on a code line with the AAR encoding, so the
+station is the interlocking. Its control packet begins `829NWS (829RWS) ...` and its
+indication packet `829NWK (829RWK) ...`.
+
+The dispatcher closes the office for the night with `offline()`. Corporal reads
+`code_line.office_status` as `OFFLINE`. Next morning a maintainer takes Corporal out
+of service before the office is back. When the dispatcher brings the office online,
+the office reads Corporal's status as `OFFLINE`, shows the station as out of service,
+and still lights its lamps from the indication packet.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
@@ -2623,11 +2775,67 @@ None.
 
 ### TYPES
 
-None.
+| Logical Type | Semantics |
+| :--- | :--- |
+| `NotCurrent` (`NONE` \| `OFFICE_OFFLINE` \| `NEVER_RECEIVED` \| `OUT_OF_SYNC` \| `MALFORMED` \| `UNAVAILABLE`) | Why a station is not current. `NONE`: it is current. |
 
 ### COMMANDS
 
-None. A person works the office through its controls.
+| Command Signature | Gate | Writes | Behavior |
+| :--- | :--- | :--- | :--- |
+| `online()` | Operational | `office.online` | The office works its stations. |
+| `offline()` | Operational | `office.online` | The office sends nothing and shows nothing. |
+
+A person works the railroad through the office's controls, not through a command of
+the office.
+
+### EVENTS
+
+| Event | Behavior |
+| :--- | :--- |
+| `StationNotCurrentEvent` | Raised once when `station.current` of a station drops. It carries the station and `station.why`. |
+
+### ATTRIBUTES
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `office.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `office.bell` | `bool`, NV config, `RW` | `false` | The bell is struck once when an OS section becomes occupied. |
+| `office.activity_ms` | `duration_ms`, NV config, `RW` | `0` | How long the activity lamp is lit after a packet is sent or received. `0`: there is no activity lamp. |
+| `office.online` | `bool`, volatile, `RO` | `true` | Written by `online()` and `offline()`. It is the office's status on its code line: `ONLINE` or `OFFLINE`. |
+
+Of each station of the office:
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `station.current` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The office is online, the station is not unavailable, and its last indication packet was valid. |
+| `station.why` | `NotCurrent`, volatile, `RO` | `NEVER_RECEIVED` | Why the station is not current. |
+| Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad. |
+| `station.received_ms` | `uint32`, volatile, `RO` | | When the last valid indication packet came, on the tick clock. |
+| Each control of the station, under its spelling (`829NWS`) | `term`, volatile, `RO` | `UNASSERTED` | The control, as last sent. No equation reads it: it is held for a tool that watches the office. |
+| `station.sent_ms` | `uint32`, volatile, `RO` | | When the last control packet was sent. |
+| `station.sent`, `station.received`, `station.discarded` | `uint32`, volatile, `RO` | `0` | Counts of control packets sent, and of indication packets received and discarded, since the office started. |
+
+The wiring of lever positions to controls and of indications to lamps is a
+relationship, and is stated with the controls. A control packet is made from the
+levers at each press, and what was last sent is kept only to be looked at.
+
+**Not built yet.** `online()`, `offline()` and what is held for a tool: [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).
+
+---
+
+## `Cluster:CODE_LINE`
+*The encoding of a code line, and the status of its ends.*
+
+### TYPES
+
+| Logical Type | Semantics |
+| :--- | :--- |
+| `EndStatus` (`ONLINE` \| `OFFLINE` \| `UNAVAILABLE`) | The status of one end of a code line. `ONLINE`: working. `OFFLINE`: present, and deliberately not working. `UNAVAILABLE`: not heard from. |
+
+### COMMANDS
+
+None. An end's status is written by that end's own commands (`office.online()`, `office.offline()`, `interlocking.outOfService()`, `interlocking.inService()`).
 
 ### EVENTS
 
@@ -2637,20 +2845,23 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `office.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `office.bell` | `bool`, NV config, `RW` | `false` | The bell is struck once when an OS section becomes occupied. |
-| `office.activity_ms` | `duration_ms`, NV config, `RW` | `0` | How long the activity lamp is lit after a packet is sent or received. `0`: there is no activity lamp. |
+| `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `code_line.encoding` | `string`, NV config, `VITAL` | `"AAR"` | How terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
+| `code_line.office_status` | `EndStatus`, volatile, `RO` | `UNAVAILABLE` | The status of the office. `ONLINE` or `OFFLINE` as the office states it; `UNAVAILABLE` as the binding reports it. |
 
-Of each station of the office:
+Of each station on the code line:
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `station.current` | `term`, volatile, `RO` | `UNASSERTED` | The office has a valid indication packet of the station. |
-| Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad. |
+| `station.name` | `string`, NV config, `RW` | `""` | The station's name (`Corporal`). |
+| `station.identity` | `string`, volatile, `RO` | | The identity of the station's two packets: a digest of their terms ([Code Line Interface](codeline/README.CodeLine.md) 7). Each end checks a packet against it. |
+| `station.status` | `EndStatus`, volatile, `RO` | `UNAVAILABLE` | The status of the station. `OFFLINE` while its interlocking is out of service; `UNAVAILABLE` as the binding reports it. |
 
-The wiring of lever positions to controls and of indications to lamps is a
-relationship, and is stated with the controls. The office holds nothing of a control:
-a control packet is made from the levers at each press.
+A code line holds no packet. The indications as last received are the office's
+([`Cluster:OFFICE`](#clusteroffice)), and a control is acted on or not when it arrives.
+
+**Not built yet.** As built, only a station has a status and only for failure: its
+last will stands in for the indication packet. [plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41).
 
 ---
 

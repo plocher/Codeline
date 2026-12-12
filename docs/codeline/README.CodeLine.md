@@ -254,6 +254,8 @@ The office never infers what is indicated from a lever, and never "corrects" a l
 
 ## 6. Link Loss
 
+*The model now has a status for each end of a code line (`ONLINE`, `OFFLINE`, `UNAVAILABLE`), carried beside the packets: [`Object:CODE_LINE`](../DataModelObjects.md#14-objectcode_line). What follows is the as-built form, in which only the field has a presence and only for failure ([plocher/Codeline#41](https://github.com/plocher/Codeline/issues/41)).*
+
 - **Field loses the office**: in physical field deployments, both field and office must recover when the link returns; while disconnected, stored demands stay as last accepted and the field keeps processing local inputs under its vital logic. No control is ever replayed. *(Optional modeler fallback on prolonged or initial office loss: drop back to standalone permissive automatic block operation so crews can throw switches and run on signal indication without a dispatcher; see [**Codeline: Engineering Principles**](../Codeline.md#engineering-principles). A purely simulated host process with no physical field hardware may exit on broker loss.)*
 - **Office loses the field**: the binding reports the station unavailable; the office shows it as not current until the field recovers and sends a valid indication packet.
 
