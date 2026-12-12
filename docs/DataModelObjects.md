@@ -30,6 +30,7 @@
 - [12. `Object:ROUTE`](#12-objectroute)
 - [13. `Object:OFFICE`](#13-objectoffice)
 - [14. `Object:CODE_LINE`](#14-objectcode_line)
+- [15. `Object:DETECTION_BLOCK`](#15-objectdetection_block)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -52,10 +53,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Thirteen objects are written: the switch, the derail, five controls of a panel or a
+Fourteen objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office and the code line thirteen. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the detection block fourteen. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -2609,6 +2610,85 @@ The dispatcher closes the office for the night with `offline()`. Corporal reads
 of service before the office is back. When the dispatcher brings the office online,
 the office reads Corporal's status as `OFFLINE`, shows the station as out of service,
 and still lights its lamps from the indication packet.
+
+## 15. `Object:DETECTION_BLOCK`
+*One or more track circuits that the logic treats as one piece.*
+
+### ROLE
+
+`detection_block`: one or more track circuits, in order along the track, that are read
+as one piece ([Data Model](DataModel.md) 3.4). A track circuit is short, because the
+technology limits its length; three one-mile track circuits can be one three-mile
+detection block. On the prototype it is a track repeater, picked through the track
+relays of its track circuits in series.
+
+A detection block is a named type and not an object: it has no commands, no events
+and no state that anyone writes. It is computed from its track circuits, and the logic
+reads it where it would otherwise read each of them: the approach of a signal, the
+track between two block signals.
+
+It has one term:
+
+```
+TP := TR of every track circuit of the block;   (* asserted while all are vacant *)
+detection_block.occupied := NOT TP;
+```
+
+So a detection block reads occupied when any of its track circuits does, and for the
+same three reasons: a train, nothing known, or a shunt
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). It adds no delay and remembers
+nothing.
+
+A detection block does not hide its track circuits. A dispatcher's diagram can still
+light each of them by itself, and the indication of each (`TK`) is sent as before.
+
+It is not an authority block. Under current of traffic the track between two block
+signals is both, and they are still two facts about the same track.
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `detection_block.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| Its track circuits | A relationship | In order along the track. At least one. |
+| `detection_block.TP` | `term` | Computed. Every track circuit of the block is vacant. |
+| `detection_block.occupied` | `bool` | `NOT TP`. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A detection block
+
+  Background:
+    Given a detection block of the track circuits 1T, 2T and 3T
+    And every track circuit is reported vacant
+
+  Scenario: It is vacant while every track circuit is
+    Then detection_block.occupied is false
+
+  Scenario: It is occupied while any track circuit is
+    When 2T is reported occupied
+    Then detection_block.occupied is true
+    When 2T is reported vacant
+    Then detection_block.occupied is false
+
+  Scenario: A track circuit about which nothing is known makes it occupied
+    When the report of 3T is lost
+    Then detection_block.occupied is true
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE
+
+Three track circuits `1T`, `2T` and `3T` lie between two block signals. A train enters
+`1T`: `TP` drops, and the block reads occupied. The train moves on through `2T` into
+`3T`, and the block stays occupied the whole time, with no gap as the train passes
+from one track circuit to the next. When the rear of the train leaves `3T`, `TP` is
+asserted again.
+
+No detection block of CP Corporal is written here: its two track circuits, `829T1`
+and `827T1`, are each read by themselves.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
