@@ -1630,12 +1630,10 @@ for one direction has the terms of that direction only:
 | `TP` | Input | The OS section is vacant: the first track circuit that a train enters when it passes a mast of the signal. Which track circuit that is, for the route that is lined, is the interlocking's choice. |
 | `LAR`, `RAR` | Input | The approach is vacant: the track in rear of the mast that is lined, from which a train can have seen its indication. |
 | `LD`, `RD` | Input | What is in front of the route that is lined shows approach or better. |
-| `LB`, `RB` | Input | The block in front is vacant: the signaled track that this direction leads into, up to the next interlocking. A direction that leads into no such track has no `B` and no `FS`. |
 | `LRC`, `RRC` | Computed | The interlocking consents to a route of this direction. |
 | `LAS`, `RAS` | Computed | The approach stick: nothing of this direction is cleared, and what was cleared is released. |
 | `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
 | `TE` | Computed | The time has run. It is a timer. |
-| `LFS`, `RFS` | Computed | The traffic stick: this direction is in use into the block in front. It is not a memory of the last direction. |
 | `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
 
 A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
@@ -1671,8 +1669,7 @@ allow():   RC := TRUE;     deny():  RC := FALSE;          (* of one route *)
 osVacant():              TP  := TRUE;     osOccupied():             TP  := FALSE;
 approachVacantLeft():    LAR := TRUE;     approachOccupiedLeft():   LAR := FALSE;
 aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE;
-blockVacantLeft():       LB  := TRUE;     blockOccupiedLeft():      LB  := FALSE;
-(* and the same four pairs for Right *)
+(* and the same three pairs for Right *)
 
 (* each tick, in this order. The equations for R are the same with the letters exchanged. *)
 
@@ -1710,10 +1707,6 @@ signal.demanded  := LEFT if LHS AND NOT RHS,  RIGHT if RHS AND NOT LHS,  otherwi
 signal.direction := LEFT if H of a route to the left,  RIGHT if H of a route to the right,  otherwise STOP;
 signal.timing    := TE.IN AND NOT TE;
 signal.fleeting  := FL;
-
-(* traffic, for a direction that leads into signaled track between two interlockings *)
-LFS := NOT LAS OR (LFS AND (NOT TP OR NOT LB));
-signal.traffic   := LEFT if LFS,  RIGHT if RFS,  otherwise STOP;
 ```
 
 What the equations say:
@@ -1739,25 +1732,14 @@ What the equations say:
   takes the signal does not end the request. The mast goes to stop under the train, as
   always, and it clears again when the interlocking consents again behind the train.
   Fleeting changes nothing else.
-- **Traffic is set by clearing a signal, and the field unit indicates it.** The
-  traffic stick of a direction is asserted from the moment its approach stick drops,
-  which is when a mast of the direction is cleared. It stays asserted while that
-  signal is cleared or not yet released, then while the train is on the OS section,
-  and then until the block in front is vacant again. A signal that is put back to
-  stop with no train loses it when the signal is released. **No direction is
-  remembered.** When the block is vacant and no signal is cleared into it, no
-  direction is in use, until the dispatcher codes a signal again. A fleeted signal
-  clears again behind each train, so its direction stays in use from train to train.
-  That is the whole of what a remembered direction would give. Nothing new holds the
-  opposing direction: the opposing signals are already held at stop by the chain of H
-  and D, and the two traffic sticks of one block cannot both be asserted. The
-  indications are `LFK` and `RFK`, and `LBK` and `RBK` for the block
-  ([`Object:OFFICE`](#13-objectoffice) says when they exist). The AAR drawing 8059A
-  has this relay (`4-6RFSR`), its lamp (`4-6RFE`) and the block indication (`4RBKR`).
-  No traffic lever is required. A machine that has one is not described
-  ([plocher/Codeline#48](https://github.com/plocher/Codeline/issues/48)). Where the
-  routes of one direction lead into different blocks, the direction has a `B` and an
-  `FS` for each.
+- **Traffic is set by clearing a signal, and the signal has no term for it.** The
+  opposing signals are held at stop by the chain of H and D, and the opposing
+  direction is locked out while a route is cleared or releasing. That is all the
+  safety logic needs. The direction that is in use is shown by a lamp, and the lamp
+  is an equation of the office, because an interlocking knows only its side of the
+  track between two interlockings ([`Object:OFFICE`](#13-objectoffice)). No traffic
+  lever is required. A machine that has one is not described
+  ([plocher/Codeline#48](https://github.com/plocher/Codeline/issues/48)).
 - **Fleeting lives in the field unit, and the field unit indicates it.** The
   indication is `FL`, so the dispatcher sees whether the signal will clear again for
   the next train. Fleeting is knocked down by `stop()`, by a command for the other
@@ -2424,19 +2406,39 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 | Track | Its lamp | What is indicated |
 | :--- | :--- | :--- |
 | An OS section | Follows by rule. Every OS section has a lamp. | The track circuit (`829T1K`). |
-| Signaled track between two interlockings | Follows by rule: one lamp for the block, and a traffic lamp for each direction. | The block (`BK`) from one of its two interlockings, and the traffic (`FK`) from each ([`Object:SIGNAL`](#11-objectsignal)). |
+| Signaled track between two interlockings | Follows by rule: one lamp for the section, and a traffic lamp for each direction. | Each of the two interlockings indicates its side (`BK`). Nothing is indicated for traffic. |
 | Any other track circuit | Only where the designer places a lamp. | That track circuit, or the detection block that the lamp names. |
 
 A track circuit that no lamp shows has no indication. The interlocking reads it for
-its locking and its signals all the same. Both interlockings at the ends of a block
-know whether it is vacant. Its lamp shows the indication of one of them, and which
-one is the designer's choice
-([plocher/Codeline#5](https://github.com/plocher/Codeline/issues/5)).
+its locking and its signals all the same.
+
+**The track between two interlockings is shown as one section.** It is single track
+with automatic block signals, and it follows from the masts: the absolute masts at
+the limits of the two interlockings bound it, and the permissive masts between them
+cut it into blocks. The dispatcher needs to know whether a train is using the
+section, not which block it is on. Each track circuit of the section is tied to one of
+the two interlockings, and each interlocking indicates its side as one detection
+block ([`Object:DETECTION_BLOCK`](#15-objectdetection_block)): between Corporal and
+Sargent there are three blocks, Corporal reads two of them and Sargent the third.
+Neither knows the other's side. The office is where the two meet, and the lamp is
+lit when either station says occupied. A designer who wants to see a single block
+places a lamp for it.
+
+**The traffic lamp is the office's, and it holds itself.** It lights when the signal
+into the section is indicated clear, and it stays lit until the whole section is
+vacant. No direction is remembered after that: with no train in the section and no
+signal cleared into it, no direction is in use, until the dispatcher codes a signal
+again. A fleeted signal clears again behind each train, before the section is
+vacant, so its lamp stays lit from train to train. The AAR drawing 8059A has this
+relay at the control machine (`4-6RFSR`, lamp `4-6RFE`), held by the block
+indication (`4RBKR`).
 
 ```
-track_lamp   := station.current AND 829T1K;            (* lit while occupied *)
-block_lamp   := station.current AND NOT 830RBK;       (* lit while occupied *)
-traffic_lamp := station.current AND 830RFK;
+track_lamp   := station.current AND 829T1K;                 (* an OS section *)
+
+(* the section between Corporal and Sargent *)
+block_lamp   := (corporal.current AND NOT 830RBK) OR (sargent.current AND NOT 812LBK);
+traffic_lamp := (corporal.current AND 830RGK) OR (traffic_lamp AND block_lamp);
 ```
 
 **The controls, when CODE is pressed.** Each control is the lever position that is
@@ -3177,7 +3179,7 @@ Of each station of the office:
 | :--- | :--- | :--- | :--- |
 | `station.current` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The office is online, the station is not down, and its last indication packet was valid. |
 | `station.why` | `NotCurrent`, volatile, `RO` | `NEVER_RECEIVED` | Why the station is not current. |
-| Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad. |
+| Each indication of the station, under its spelling (`829NWK`) | `term`, volatile, `RO` | `UNASSERTED` | The indication, as last received. It is the office's only state about the railroad, beside a traffic lamp that holds itself while its section is occupied. |
 | `station.received_ms` | `uint32`, volatile, `RO` | | When the last valid indication packet came, on the tick clock. |
 | Each control of the station, under its spelling (`829NWS`) | `term`, volatile, `RO` | `UNASSERTED` | The control, as last sent. No equation reads it: it is held for a tool that watches the office. |
 | `station.sent_ms` | `uint32`, volatile, `RO` | | When the last control packet was sent. |
@@ -3381,7 +3383,6 @@ The logical attributes. Each is volatile, `RO`, and is read from the terms:
 | `signal.direction` | `SignalDemand` | `STOP` | `H` of the routes. The direction for which a mast may show better than stop. Indicated as `LGK`, `RGK`. |
 | `signal.timing` | `bool` | `false` | The timer `TE` is fed and has not run out. Indicated as `TEK`. |
 | `signal.fleeting` | `bool` | `false` | `FL`. |
-| `signal.traffic` | `SignalDemand` | `STOP` | `LFS`, `RFS`. The direction that is in use into the block in front, and `STOP` when none is. Indicated as `LFK`, `RFK`. |
 
 **Stop is the restrictive state.** A signal about which nothing has been asked asks for
 stop.
