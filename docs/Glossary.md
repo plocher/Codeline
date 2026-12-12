@@ -48,7 +48,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object. |
-| Station | A place that the timetable names. The data model says location. |
+| Station | One of two things. On the railroad, a place that the timetable names; the data model says location. On a code line, the unit that one packet addresses: an interlocking on the AAR encoding ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A part of a railroad's line with its own timetable and mileposts. |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
@@ -61,19 +61,23 @@ one place in command and control ([Background](Background.md) 5.4).
 | Term | Meaning |
 | :--- | :--- |
 | Appliance, Smart Appliance | See [Background](Background.md) 5.4 and [Codeline](Codeline.md) 6 and 7. |
+| Announcement, census | An announcement is the status of one end of a code line (`ONLINE`, `OFFLINE`, `DOWN`), said to everyone on the line and in no packet. A census is the question that every end answers with its own ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Animation | Scenery on a layout that moves or lights, such as crossing gates. |
 | Control and Indication Chart | The table that assigns each control and each indication of one field unit to its place on the code line. The prototype also calls it a code assignment chart, a step assignment chart or a function assignment table, by the kind of code line. |
 | C/MRI, JMRI, I2C | Three ways to reach hardware, named in [Codeline](Codeline.md) 6 as examples. C/MRI is an interface system for model railroads, JMRI is a program that operates one, and I2C is a wiring bus between chips. |
 | Cluster, attribute, command, event, contract | See [Data Model](DataModel.md) 4.1. |
 | Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
+| Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
 | Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
+| Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |
 | Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.5). |
 | Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
 | Reference layout | The layout that measures the data model ([Data Model](DataModel.md) 5): SPCoast, a model of the Southern Pacific's Coast Line from Gilroy to Watsonville. |
+| Released to the crews | Of an interlocking: no office works it, the crews work its switches, and its signals give no authority ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
 | Simulated world | See [Codeline](Codeline.md) 7. |
 | Studio | The design tool. |
