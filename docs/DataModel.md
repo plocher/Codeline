@@ -365,10 +365,25 @@ track. They give safety information about the block ahead, and the authority com
 from the method ([Background](Background.md) 5.2).
 
 **Main track is signaled until an area says that it is dark.** With nothing more
-stated, main track has track circuits and automatic block signals, and a layout runs
-on them with no dispatcher. The signaled track between two ends is an automatic block
+stated, main track is detected, the signals at its ends read it, and a layout runs on
+them with no dispatcher. The signaled track between two ends is an automatic block
 ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)), and it
-follows from the track: nobody places it. An office, a code line and an interlocking
+follows from the track: nobody places it.
+
+**It is one block until the designer divides it.** On a layout the track between two
+interlockings is often short: one block, with an absolute mast at each end and no
+signal between them. An insulated joint in it means one of two things, and the
+designer says which:
+
+| The insulated joint | What it makes |
+| :--- | :--- |
+| By itself | Two cut sections of one block: two track circuits, read as one detection block. |
+| With signal masts at it | A block boundary. The masts are permissive, and the track is now two blocks with automatic block signals between them. |
+
+Space on a layout is dear, so many layouts have no automatic block signals between
+their interlockings at all.
+
+An office, a code line and an interlocking
 that a dispatcher works are added to a railroad that already runs.
 
 **Detection follows the method of operation.** Track that is signaled is detected, and

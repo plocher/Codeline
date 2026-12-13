@@ -2935,12 +2935,12 @@ One field unit holds the interlocking Corporal: switches 829 and 827 with derail
 controls on the fascia. On the code line it is the station `Corporal`.
 
 ## 17. `Object:AUTOMATIC_BLOCK`
-*A stretch of main track with automatic block signals, as one named unit.*
+*The signaled main track between two ends, as one named unit: one block or several.*
 
 ### ROLE
 
-`automatic_block`: a stretch of main track that automatic block signals protect. Its
-signals show whether the track ahead is occupied, and they grant nothing: the
+`automatic_block`: a stretch of signaled main track between two ends, as one unit. It
+is one block, or several with automatic block signals between them. Its signals show whether the track ahead is occupied, and they grant nothing: the
 authority to use the track comes from the method of operation
 ([Data Model](DataModel.md) 3.4). So an automatic block is the same thing under CTC,
 under DTC, under track warrants and under timetable and train order, and with an
@@ -2952,10 +2952,17 @@ automatic block: an absolute signal of an interlocking, the edge of a dark area,
 the end of main track. The signaled main track between two such ends is one automatic
 block. Its name is made from its two ends, unless the designer gives it one.
 
-**It holds what such track has**: track circuits, the insulated joints between them,
-the permissive masts that cut it into blocks, and the switches that crews work within
-it. A design tool can place these and suggest their names; the model holds the
-result.
+**It is one block until the designer divides it.** With nothing placed in it, it is
+one track circuit between the signals at its ends, and it has no automatic block
+signals: on a layout that is the usual case. An insulated joint by itself makes two
+cut sections of the same block, which are read as one detection block
+([`Object:DETECTION_BLOCK`](#15-objectdetection_block)). An insulated joint with
+signal masts at it is a block boundary, and the masts are permissive. The designer
+says which of the two a joint is ([Data Model](DataModel.md) 3.4).
+
+**It holds what the designer put there**: track circuits, the insulated joints between
+them, the permissive masts that cut it into blocks, and the switches that crews work
+within it. A design tool can suggest their names; the model holds the result.
 
 **It groups what lies between its ends, as an interlocking groups its appliances.**
 Each track circuit of it is read by one interlocking, and the model states which. That
