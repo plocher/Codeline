@@ -2418,7 +2418,7 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 | Track | Its lamp | What is indicated |
 | :--- | :--- | :--- |
 | An OS section | Follows by rule. Every OS section has a lamp. | The track circuit (`829T1K`). |
-| Signaled track between two interlockings | Follows by rule: one lamp for the automatic block, and a traffic lamp for each direction. | Each track circuit of the block, by the interlocking that reads it (`832TK`). Nothing is indicated for the block, and nothing for traffic. |
+| Signaled track between two interlockings | Follows by rule: one lamp for the track between them, and a traffic lamp for each direction. | Each track circuit of that track, by the interlocking that reads it (`832TK`). Nothing more is indicated where it is an automatic block, and nothing for traffic. |
 | Any other track circuit | Only where the designer places a lamp. | That track circuit, or the detection block that the lamp names. |
 
 A track circuit that no lamp shows has no indication. The interlocking reads it for
@@ -2946,22 +2946,29 @@ One field unit holds the interlocking Corporal: switches 829 and 827 with derail
 controls on the fascia. On the code line it is the station `Corporal`.
 
 ## 17. `Object:AUTOMATIC_BLOCK`
-*The signaled main track between two ends, as one named unit: one block or several.*
+*Two or more blocks of signaled main track between two ends, as one named unit.*
 
 ### ROLE
 
-`automatic_block`: a stretch of signaled main track between two ends, as one unit. It
-is one block, or several with automatic block signals between them. Its signals show whether the track ahead is occupied, and they grant nothing: the
-authority to use the track comes from the method of operation
+`automatic_block`: a stretch of signaled main track between two ends that permissive
+masts cut into two or more blocks, as one unit. Its signals show whether the track
+ahead is occupied, and they grant nothing: the authority to use the track comes from
+the method of operation
 ([Data Model](DataModel.md) 3.4). So an automatic block is the same thing under CTC,
 under DTC, under track warrants and under timetable and train order, and with an
 office or with none.
 
-**It follows from the track, and nobody places it.** Main track is signaled until an
-method of operation says that it is dark ([Data Model](DataModel.md) 3.4). Three things
-end an automatic block: an absolute signal of an interlocking, the edge of dark track, and
-the end of main track. The signaled main track between two such ends is one automatic
-block.
+**It follows from the masts, and nobody places it.** Main track is signaled until a
+method of operation says that it is dark ([Data Model](DataModel.md) 3.4). Three
+things end an automatic block: an absolute signal of an interlocking, the edge of dark
+track, and the end of main track. Where permissive masts stand between two such ends,
+the track between the ends is one automatic block.
+
+**A single block is not an automatic block.** The track between two interlockings
+with no mast between them is one detected block: a track circuit, or a detection
+block of cut sections ([`Object:DETECTION_BLOCK`](#15-objectdetection_block)). It is
+the approach of both interlockings, and this entry does not apply to it. On a layout
+that is the usual case.
 
 **It is of one main track.** Where two tracks run side by side, each has its own
 automatic block. On double track each is signaled for its one direction, the current
@@ -2981,13 +2988,10 @@ none, from the first of these that applies:
 A name is unique on the layout, so the tool adds to a suggestion that is already in
 use.
 
-**It is one block until the designer divides it.** With nothing placed in it, it is
-one track circuit between the signals at its ends, and it has no automatic block
-signals: on a layout that is the usual case. An insulated joint by itself makes two
-cut sections of the same block, which are read as one detection block
-([`Object:DETECTION_BLOCK`](#15-objectdetection_block)). An insulated joint with
-signal masts at it is a block boundary, and the masts are permissive. The designer
-says which of the two a joint is ([Data Model](DataModel.md) 3.4).
+**A joint with masts makes it.** An insulated joint by itself makes two cut sections
+of one block. An insulated joint with signal masts at it is a block boundary, and the
+masts are permissive: the single block becomes an automatic block of two. The
+designer says which of the two a joint is ([Data Model](DataModel.md) 3.4).
 
 **It holds what the designer put there**: track circuits, the insulated joints between
 them, the permissive masts that cut it into blocks, and the switches that crews work
@@ -3033,7 +3037,7 @@ events and no state that anyone writes.
 | Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of dark track, or the end of main track. |
 | Its main track | A relationship | One. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
-| Its permissive masts | A relationship | The masts between the ends. None is valid. |
+| Its permissive masts | A relationship | The masts between the ends. At least one place with masts. |
 | Its switches | A relationship | The switches within it that crews work. None is valid. |
 | `<name>BK` | `term` | Computed at the office, where a lamp states it. Any track circuit of the automatic block is indicated occupied. |
 

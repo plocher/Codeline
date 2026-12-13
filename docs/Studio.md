@@ -99,7 +99,7 @@ train order, for example. The choice of railroad and era can suggest it. Then:
 | The designer | What it means |
 | :--- | :--- |
 | Draws track and switches. | It is all main track, and all of it is signaled: each stretch is one block, detected, with a signal where a train enters it. |
-| Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two cut sections of the same block. With signal masts it makes two blocks, and Studio suggests names for the track circuits and the permissive masts. |
+| Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two cut sections of the same block. With signal masts it makes two blocks, which are an automatic block, and Studio suggests names for it, its track circuits and its permissive masts. |
 | Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two mileposts or a tag on the track: they state the same thing. |
 | Answers "dark, or signaled?" | Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track is not main track. |

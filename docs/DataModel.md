@@ -92,7 +92,7 @@ gives the tests for both.
 | Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | Detection block | One or more track circuits that the logic treats as one piece. | [`Object:DETECTION_BLOCK`](DataModelObjects.md#15-objectdetection_block) |
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
-| Automatic block | A stretch of main track with automatic block signals, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block) |
+| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block) |
 | Route | The signal-protected track from one signal mast to the next: its sections, each with a signal, its switches, locks and track circuits, and the H and D from what is in front. | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
 | Control point | A point on the railroad that is controlled with signal authority. An interlocking is one control point, or several that are managed as a unit. An interlocking that states no control point is the control point itself: nothing in it has to name one. On a US&S machine each control point is a station: one column, with its CODE button. | Not written. |
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
@@ -368,27 +368,25 @@ over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
-**Main track is signaled until a method of operation says that it is dark.** With nothing more
-stated, main track is detected, the signals at its ends read it, and a layout runs on
-them with no dispatcher. The signaled track between two ends is an automatic block
-([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)), and it
-follows from the track: nobody places it.
+**Main track is signaled until a method of operation says that it is dark.** With
+nothing more stated, main track is detected, the signals at its ends read it, and a
+layout runs on them with no dispatcher. An office, a code line and an interlocking
+that a dispatcher works are added to a railroad that already runs.
 
-**It is one block until the designer divides it.** On a layout the track between two
-interlockings is often short: one block, with an absolute mast at each end and no
-signal between them. An insulated joint in it means one of two things, and the
-designer says which:
+**The track between two interlockings is one detected block until the designer
+divides it.** On a layout it is often short: one block, with an absolute mast at each
+end and no signal between them. It is the approach of both interlockings, and it is
+not automatic block signaling. An insulated joint in it means one of two things, and
+the designer says which:
 
 | The insulated joint | What it makes |
 | :--- | :--- |
-| By itself | Two cut sections of one block: two track circuits, read as one detection block. |
-| With signal masts at it | A block boundary. The masts are permissive, and the track is now two blocks with automatic block signals between them. |
+| By itself | Two cut sections of one block: two track circuits, read as one detection block. It is still one block. |
+| With signal masts at it | A block boundary. The masts are permissive, and the track is now two blocks: an automatic block ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)). |
 
-Space on a layout is dear, so many layouts have no automatic block signals between
-their interlockings at all.
-
-An office, a code line and an interlocking
-that a dispatcher works are added to a railroad that already runs.
+So an automatic block exists only where there are two or more blocks between two
+ends. It follows from the masts, and nobody places it. Space on a layout is dear, and
+many layouts have none.
 
 **Detection follows the method of operation.** Track that is signaled is detected, and
 track that is not detected is not signaled:
