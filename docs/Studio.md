@@ -93,19 +93,19 @@ Stages A to C together are the Functional Data Model, and the design simulates a
 stands after each of them. Stage D adds nothing to it.
 
 **A new design is a railroad that runs with no dispatcher.** The designer starts with
-a division and its choices: the railroad, the era and the rulebook, and with them its
+a subdivision and its choices: the railroad, the era and the rulebook, and with them its
 method of operation (timetable and train order, for example) and whether its main
-track is signaled or dark. A layout of two railroads, or with a branch, has a division
-for each. The table is for a division that is signaled:
+track is signaled or dark. A layout of two railroads, or with a branch, has a subdivision
+for each. The table is for a subdivision that is signaled:
 
 | The designer | What it means |
 | :--- | :--- |
 | Draws track and switches. | It is all main track, and all of it is signaled: each stretch is one block, detected, with a signal where a train enters it. |
 | Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two cut sections of the same block. With signal masts it makes two blocks, which are an automatic block, and Studio suggests names for it, its track circuits and its permissive masts. |
 | Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two mileposts or a tag on the track: they state the same thing. |
-| Answers "dark, or signaled?" | The answer holds for that track in place of the division's. Dark track has no track circuits and no block signals. |
+| Answers "dark, or signaled?" | The answer holds for that track in place of the subdivision's. Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track is not main track. |
-| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the division's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
+| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
 The two answers are separate facts in the data model ([Data Model](DataModel.md) 3.3
 and 3.4). Studio asks them together because the designer has to decide both.

@@ -31,9 +31,10 @@ one place in command and control ([Background](Background.md) 5.4).
 | Automatic block | Two or more blocks of signaled main track between two ends, as one named unit. A single block between two interlockings is not one ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)). |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
 | Block | One of two things ([Data Model](DataModel.md) 3.4). A **detection block** is one or more track sections that the logic treats as one piece. An **authority block** is the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
+| Branch | A secondary line that leaves a main route. In the data model it is stated as a subdivision is. |
 | Control point, interlocking, home signal | See [Background](Background.md) 5.3. An interlocking that states no control point is the control point itself ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Crossover | Two switches and a short track that join two tracks side by side. |
-| Division | A part of a railroad with a timetable of its own. In the data model it holds the railroad, the era, the rulebook and the direction words, and a branch is a division ([Data Model](DataModel.md) 3.3). |
+| Division | A railroad's territory of operation and management. The data model does not hold it; see Subdivision. |
 | Double track, two main tracks | See [Data Model](DataModel.md) 3.3. |
 | Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
 | Gang | Switches that move together on one demand. Each has its own turnout appliance, and the gang is proven at a position only when every member is ([Data Model](DataModel.md) 4.2). |
@@ -51,7 +52,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object. |
 | Station | One of two things. On the railroad, a place that the timetable names; the data model says location. On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
-| Subdivision | A part of a railroad's line with its own timetable and mileposts. |
+| Subdivision | A route of a railroad with its own timetable and mileposts, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
 | Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |

@@ -75,9 +75,9 @@ gives the tests for both.
 
 | Object | What it is | Entry |
 | :--- | :--- | :--- |
-| Layout | The whole model railroad: its name and its divisions. | Not written. |
-| Division | A part of a railroad with a timetable of its own: its railroad, era and rulebook, the direction words of its timetable, and what holds on its track where nothing else is stated. A branch is a division. | Not written. |
-| Line | The main line of a division: its locations in order, and the group of its main tracks. | Not written. |
+| Layout | The whole model railroad: its name and its subsubdivisions. | Not written. |
+| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: its railroad, era and rulebook, the direction words of its timetable, and what holds on its track where nothing else is stated. A branch is stated in the same way. | Not written. |
+| Line | The main line of a subdivision or of a branch: its locations in order, and the group of its main tracks. | Not written. |
 | Location | A named place along a line. | Not written. |
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
@@ -85,7 +85,7 @@ gives the tests for both.
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | Not written. |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
-| Method of operation | The way authority is granted on the track that it covers: its name, the method, the office that grants it, whether the track is signaled or dark, and that track. The division states what holds where none covers the track. | Not written. |
+| Method of operation | The way authority is granted on the track that it covers: its name, the method, the office that grants it, whether the track is signaled or dark, and that track. The subdivision states what holds where none covers the track. | Not written. |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
@@ -141,7 +141,7 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
-| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Divisions, lines, locations, distances, main tracks, methods of operation. |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subsubsubdivisions, lines, locations, distances, main tracks, methods of operation. |
 | 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
@@ -164,27 +164,34 @@ dispatcher controls.
 
 *Serves R1, R3.*
 
-The data model begins with the layout's divisions, their lines and the locations along
+The data model begins with the layout's subsubdivisions, their lines and the locations along
 them ([Background](Background.md) 5.1). This is the **linear structure**. It is how the
 prototype describes itself, and it is the first thing a designer knows.
 
-**A layout has one or more divisions.** A division is a part of a railroad that has a
-timetable of its own. Most layouts are one division, or a part of one: SPCoast is the
-Southern Pacific's Coast Division. A branch is a division as well: SPCoast has the
-Coast Division and the Hollister Branch. A layout that holds two railroads has a
-division for each. The layers are thin, and neither is a special case.
+**A layout has one or more subdivisions.** A subdivision is a route of a railroad
+that has a timetable of its own and is used for dispatching. A branch is a secondary
+line that leaves a main route, and it is stated in the same way. A division is the
+railroad's territory of management above them, and the data model does not hold it:
+SPCoast has the Coast Line of the Southern Pacific's Coast Division, and the Hollister
+Branch. A layout that holds two railroads has a subdivision for each. The layers are
+thin, and neither is a special case.
 
 | Object | It holds |
 | :--- | :--- |
-| Layout | Its name and its divisions. |
-| Division | Its railroad, its era and its rulebook; the direction words of its timetable (west and east, north and south); its method of operation, and whether its main track is signaled or dark. |
+| Layout | Its name and its subsubdivisions. |
+| Subsubdivision | Its railroad, its era and its rulebook; the direction words of its timetable (west and east, north and south); its method of operation, and whether its main track is signaled or dark. |
 | Line | Its origin, its locations in order, and the group of its main tracks. |
 
-**Divisions meet at a place, and one of them works it.** The Coast Division and the
+**Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at the switch at Carnadero. The switch and its signals are the
-Coast Division's, in the interlocking Luchessa, and the Hollister Branch begins there.
-What stands at a meeting place follows the division that works it: its rulebook, its
-direction words, its office.
+Coast Line's, in the interlocking Luchessa, and the Hollister Branch begins there.
+What stands at a meeting place follows the subdivision that works it: its rulebook,
+its direction words, its office.
+
+**Two things can change where subdivisions meet.** The direction words: west and east
+on one, north and south on the other. And the dispatching: which office grants the
+authority, and by which method. Both are stated on each subdivision, so a train that
+passes the meeting place passes from one to the other.
 
 On the prototype crews often change where divisions meet. The data model does not
 hold that.
@@ -193,7 +200,7 @@ hold that.
 dispatcher works from here to there" before any lever exists. That statement is a
 method of operation: it covers the track from here to there, and it names the office
 whose dispatcher grants the authority (below). The territory of an office is the track
-of the methods of operation that name it. It can be a part of a division, or parts of
+of the methods of operation that name it. It can be a part of a subdivision, or parts of
 several.
 
 **A line is the designer's statement.** A track is a line because the designer says so,
@@ -250,15 +257,15 @@ track used for storage or to pass a station. Only the designer can say which.
 governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
 from place to place along a line, and the group of main tracks does not depend on it.
 
-**A division states what holds where nothing else is stated.** It states two things,
+**A subdivision states what holds where nothing else is stated.** It states two things,
 chosen at the start: its method of operation (timetable and train order, for example),
 and whether its main track is signaled or dark (3.4). Both can follow from its
-railroad and its era. A division that states neither is signaled. So the Coast
-Division can be CTC while the Hollister Branch is DTC.
+railroad and its era. A subdivision that states neither is signaled. So the Coast
+Line can be CTC while the Hollister Branch is DTC.
 
 **A method of operation is one object, and it covers track.** The designer states it
 on a connected part of the track and names it. It holds the method, and whether the
-track it covers is signaled or dark (3.4), each in place of the division's. It can cover as little as one track. The data model
+track it covers is signaled or dark (3.4), each in place of the subdivision's. It can cover as little as one track. The data model
 holds the track that it covers; its boundary and the mileposts that it runs between
 follow from that. Tagging track, marking a boundary, giving two mileposts and drawing
 a box are ways for a design tool to take the same statement.
@@ -268,14 +275,14 @@ someone who grants: a dispatcher by signal under CTC, a dispatcher by voice unde
 and track warrants, a dispatcher through operators under timetable and train order.
 Yard track and industry track have nobody. So two dispatchers on one CTC railroad are
 two methods of operation with the same method, and the place where they meet is a
-place on the timetable. A division's own method names an office in the same way.
+place on the timetable. A subdivision's own method names an office in the same way.
 
 Three things follow:
 
 - The levers and lamps of an office follow from the interlockings in its territory. A
   lever for something outside it is a finding.
 - An interlocking where two territories meet is worked by one of the two offices, as a
-  place where two divisions meet is worked by one division.
+  place where two subsubdivisions meet is worked by one subdivision.
 - The territory says what an office works, and not what it sees. A lamp of the model
   board can show track that another office works: the approach from a neighbor, or
   the far end of an automatic block.
@@ -424,8 +431,8 @@ over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
-**Main track is signaled or dark as its division states, and a method of operation
-says otherwise for the track that it covers.** A division that states nothing is
+**Main track is signaled or dark as its subdivision states, and a method of operation
+says otherwise for the track that it covers.** A subdivision that states nothing is
 signaled: main track is detected, the signals at its ends read it, and a
 layout runs on them with no dispatcher. An office, a code line and an interlocking
 that a dispatcher works are added to a railroad that already runs.

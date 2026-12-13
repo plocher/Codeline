@@ -658,7 +658,7 @@ It is the same as a switch control, with an SP3T and one more lamp.
 **Left and right are the only directions the model has.** The lever stands at left, at
 stop or at right, and a signal is asked `LEFT`, `RIGHT` or `STOP`. Which way a train
 then moves on the railroad, west or north or any other, is stated nowhere. A railroad
-chooses the directions of each timetable, and one layout can hold divisions that chose
+chooses the directions of each timetable, and one layout can hold subsubdivisions that chose
 differently, so no property of the layout can say it. The designer names the masts,
 and each mast is of one side of its signal: that tie is all the model reads. A
 direction letter in a mast's name, and in the spelling of a control or an indication
@@ -875,7 +875,7 @@ which in `interlocking.operator`:
 | `TOWER` | An operator at the place. | A tower: an office of its own for this interlocking, with no code line. |
 
 Where it states neither, it is `DISPATCHER` under CTC and `TOWER` under any other
-method of operation. A division of an era before CTC has no CTC, so its interlockings
+method of operation. A subdivision of an era before CTC has no CTC, so its interlockings
 are towers. The safety logic is the same for both, and so is everything in it that
 says "dispatcher": at a tower, the tower operator is the one who asks.
 
@@ -2980,7 +2980,7 @@ under DTC, under track warrants and under timetable and train order, and with an
 office or with none.
 
 **It follows from the masts, and nobody places it.** Main track is signaled or dark
-as its division states, or as a method of operation states for the track it covers
+as its subdivision states, or as a method of operation states for the track it covers
 ([Data Model](DataModel.md) 3.4). Three
 things end an automatic block: an absolute signal of an interlocking, the edge of dark
 track, and the end of main track. Where permissive masts stand between two such ends,
