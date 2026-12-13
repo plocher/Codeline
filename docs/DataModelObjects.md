@@ -2950,7 +2950,25 @@ office or with none.
 area says that it is dark ([Data Model](DataModel.md) 3.4). Three things end an
 automatic block: an absolute signal of an interlocking, the edge of a dark area, and
 the end of main track. The signaled main track between two such ends is one automatic
-block. Its name is made from its two ends, unless the designer gives it one.
+block.
+
+**It is of one main track.** Where two tracks run side by side, each has its own
+automatic block. On double track each is signaled for its one direction, the current
+of traffic: the signals for the reverse movement would show stop in all normal
+operation, and leaving them out is the saving. On two main tracks each is signaled in
+both directions ([Data Model](DataModel.md) 3.3).
+
+**Its name is the designer's.** A design tool suggests one where the designer gives
+none, from the first of these that applies:
+
+| Source | The name |
+| :--- | :--- |
+| The layout that is imported names it. | That name. |
+| The main track has mileposts. | `ABS` and the milepost: `ABS832`. |
+| An interlocking is at one end. | `ABS_` and the interlocking's name: `ABS_Corporal`. |
+
+A name is unique on the layout, so the tool adds to a suggestion that is already in
+use.
 
 **It is one block until the designer divides it.** With nothing placed in it, it is
 one track circuit between the signals at its ends, and it has no automatic block
@@ -2999,9 +3017,10 @@ events and no state that anyone writes.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `automatic_block.name` | `string` | A label, unique on the layout. The designer's, or made from the two ends. Nothing is read out of it (4.2). |
-| `automatic_block.kind` | `ABS`, `APB` | `ABS`: each signal follows the track ahead of it, for one direction. `APB`: single track for both directions, where a train that enters at one end puts the opposing signals to stop through to the other end. The equations of that tumble-down are not written. |
+| `automatic_block.name` | `string` | A label, unique on the layout. The designer's, or a design tool's suggestion. Nothing is read out of it (4.2). |
+| `automatic_block.directions` | `ONE`, `BOTH` | `ONE`: a track of double track, signaled only for the current of traffic. `BOTH`: single track, and each track of two main tracks. A train that enters at one end then puts the opposing signals to stop through to the other end; the equations of that tumble-down are not written. |
 | Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of a dark area, or the end of main track. |
+| Its main track | A relationship | One. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
 | Its permissive masts | A relationship | The masts between the ends. None is valid. |
 | Its switches | A relationship | The switches within it that crews work. None is valid. |
