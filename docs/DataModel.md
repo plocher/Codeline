@@ -280,11 +280,12 @@ Three things follow:
   board can show track that another office works: the approach from a neighbor, or
   the far end of an automatic block.
 
-**An interlocking is worked remotely or locally.** Worked remotely, its levers are at
-the office of the method of operation that covers it. Worked locally, an operator at
-the place works it from a panel of its own, as a tower operator does, and that panel
-is its office. The interlocking states which
-([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+**An interlocking is worked by a dispatcher or by a tower operator.** A dispatcher
+works it from the office of the method of operation that covers it. A tower operator
+works it at the place, from a tower: an office of its own, with no code line, whose
+panel and model board are the same as any office's. The interlocking states which
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). Under CTC it is
+the dispatcher, and otherwise the tower, as before CTC.
 
 **Track is main track until the designer says otherwise.** The designer says that a
 track is yard track or industry track, and it is then not main track. That is a fact

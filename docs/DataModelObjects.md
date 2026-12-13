@@ -866,12 +866,18 @@ that are managed as a unit. So an interlocking that states no control point
 is itself the control point, and no switch, signal or track circuit in it has to name
 one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
 
-**An interlocking is worked remotely or locally**, and it states which. Worked
-remotely, its levers are at the office of the method of operation that covers it, and
-a code line joins the two ([Data Model](DataModel.md) 3.3). Worked locally, an
-operator at the place works it from a panel of its own, as a tower operator does. The
-safety logic is the same for both. *Not written:* the field for it, and the local
-operator's panel.
+**An interlocking is worked by a dispatcher or by a tower operator**, and it states
+which in `interlocking.operator`:
+
+| `interlocking.operator` | Who works it | Its office |
+| :--- | :--- | :--- |
+| `DISPATCHER` | A dispatcher, from a distance. | The office of the method of operation that covers it, joined by a code line ([Data Model](DataModel.md) 3.3). |
+| `TOWER` | An operator at the place. | A tower: an office of its own for this interlocking, with no code line. |
+
+Where it states neither, it is `DISPATCHER` under CTC and `TOWER` under any other
+method of operation. A division of an era before CTC has no CTC, so its interlockings
+are towers. The safety logic is the same for both, and so is everything in it that
+says "dispatcher": at a tower, the tower operator is the one who asks.
 
 The safety logic stands between everything that asks and the objects that act. It is
 the only caller of the commands of a switch and of a signal. It has no operating
@@ -2398,7 +2404,10 @@ toward Sargent.
 ### ROLE
 
 `office`: a CTC machine or a tower, with its territory
-([Data Model](DataModel.md) 3.5). It holds the controls of its stations (for each
+([Data Model](DataModel.md) 3.5). A tower is the office of one interlocking that an
+operator works at the place ([`Object:INTERLOCKING`](#9-objectinterlocking)). It has
+no code line, and its panel and its model board are the same as any office's. *Not
+written:* how a tower's levers reach its interlocking with no CODE button. It holds the controls of its stations (for each
 station a column or more of switch, signal and lock controls, and one CODE button) and
 the office's end of the code line.
 
@@ -3557,6 +3566,7 @@ neither is needed. [plocher/Codeline#41](https://github.com/plocher/Codeline/iss
 
 | Logical Type | Semantics |
 | :--- | :--- |
+| `Operator` (`DISPATCHER` \| `TOWER`) | Who works the interlocking: a dispatcher from a distance, or an operator at the place. |
 | `WithoutOffice` (`HOLD` \| `CREWS`) | What the interlocking does while its office is not `ONLINE`. `HOLD`: its demands stay as last accepted. `CREWS`: it is released to the crews. |
 | `DirectionChange` (`refuse` \| `stop_first`) | What is done with a control that asks a cleared signal for the other direction. `refuse`: the control is not acted on, and the signal stays as it was. `stop_first`: the control is kept, the signal is put to stop, and when the masts are proven at stop and the time has run where it must, the direction is asked as a new demand. |
 
@@ -3581,6 +3591,7 @@ None.
 | `interlocking.direction_change` | `DirectionChange`, NV config, `VITAL` | `refuse` | What is done with a control that asks a cleared signal for the other direction ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself, and its only one. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
+| `interlocking.operator` | `Operator`, NV config, `VITAL` | `DISPATCHER` under CTC, `TOWER` otherwise | Who works the interlocking, and so where its office is. |
 | `interlocking.office_hold_ms` | `duration_ms`, NV config, `RW` | `30000` | How long the office may be `DOWN` before the interlocking is released to the crews. |
 | `interlocking.released_to_crews` | `bool`, volatile, `RO` | `false` | Computed. No office works the interlocking, and the crews have it ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
