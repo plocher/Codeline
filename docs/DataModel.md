@@ -78,7 +78,7 @@ gives the tests for both.
 | Layout | The whole model railroad: its name and its subsubdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: its railroad, era and rulebook, the direction words of its timetable, and what holds on its track where nothing else is stated. A branch is stated in the same way. | Not written. |
 | Line | The main line of a subdivision or of a branch: its locations in order, and the group of its main tracks. | Not written. |
-| Location | A named place along a line. | Not written. |
+| Location | A named place on a timetable, with its milepost distance from the beginning of its subdivision or branch. | Not written. |
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint | A boundary between two track sections, at a place on the track. | Not written. |
