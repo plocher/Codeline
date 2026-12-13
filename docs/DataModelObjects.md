@@ -866,6 +866,13 @@ that are managed as a unit. So an interlocking that states no control point
 is itself the control point, and no switch, signal or track circuit in it has to name
 one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
 
+**An interlocking is worked remotely or locally**, and it states which. Worked
+remotely, its levers are at the office of the method of operation that covers it, and
+a code line joins the two ([Data Model](DataModel.md) 3.3). Worked locally, an
+operator at the place works it from a panel of its own, as a tower operator does. The
+safety logic is the same for both. *Not written:* the field for it, and the local
+operator's panel.
+
 The safety logic stands between everything that asks and the objects that act. It is
 the only caller of the commands of a switch and of a signal. It has no operating
 commands of its own, and it sends no refusal: a demand that is not allowed changes nothing, and the

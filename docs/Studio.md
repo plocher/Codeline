@@ -105,7 +105,7 @@ for each. The table is for a division that is signaled:
 | Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two mileposts or a tag on the track: they state the same thing. |
 | Answers "dark, or signaled?" | The answer holds for that track in place of the division's. Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track is not main track. |
-| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the division's. |
+| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the division's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
 The two answers are separate facts in the data model ([Data Model](DataModel.md) 3.3
 and 3.4). Studio asks them together because the designer has to decide both.
