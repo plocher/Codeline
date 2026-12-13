@@ -83,7 +83,7 @@ gives the tests for both.
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | Not written. |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
-| Method of operation | The way authority is granted on the track that it covers: its name, the method, whether the track is dark, and that track. The layout states the one that holds where none covers the track. | Not written. |
+| Method of operation | The way authority is granted on the track that it covers: its name, the method, whether the track is signaled or dark, and that track. The layout states what holds where none covers the track. | Not written. |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
@@ -220,13 +220,14 @@ track used for storage or to pass a station. Only the designer can say which.
 governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
 from place to place along a line, and the group of main tracks does not depend on it.
 
-**The layout states the method that holds where nothing else is stated.** It is a
-property of the layout, chosen at the start: timetable and train order, for example.
-It can follow from the railroad and the era that the layout models.
+**The layout states what holds where nothing else is stated.** It states two things,
+chosen at the start: its method of operation (timetable and train order, for example),
+and whether its main track is signaled or dark (3.4). Both can follow from the
+railroad and the era that the layout models. A layout that states neither is signaled.
 
 **A method of operation is one object, and it covers track.** The designer states it
 on a connected part of the track and names it. It holds the method, and whether the
-track it covers is dark (3.4). It can cover as little as one track. The data model
+track it covers is signaled or dark (3.4), each in place of the layout's. It can cover as little as one track. The data model
 holds the track that it covers; its boundary and the mileposts that it runs between
 follow from that. Tagging track, marking a boundary, giving two mileposts and drawing
 a box are ways for a design tool to take the same statement.
@@ -368,8 +369,9 @@ over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
-**Main track is signaled until a method of operation says that it is dark.** With
-nothing more stated, main track is detected, the signals at its ends read it, and a
+**Main track is signaled or dark as the layout states, and a method of operation
+says otherwise for the track that it covers.** A layout that states nothing is
+signaled: main track is detected, the signals at its ends read it, and a
 layout runs on them with no dispatcher. An office, a code line and an interlocking
 that a dispatcher works are added to a railroad that already runs.
 

@@ -2958,8 +2958,9 @@ the method of operation
 under DTC, under track warrants and under timetable and train order, and with an
 office or with none.
 
-**It follows from the masts, and nobody places it.** Main track is signaled until a
-method of operation says that it is dark ([Data Model](DataModel.md) 3.4). Three
+**It follows from the masts, and nobody places it.** Main track is signaled or dark
+as the layout states, or as a method of operation states for the track it covers
+([Data Model](DataModel.md) 3.4). Three
 things end an automatic block: an absolute signal of an interlocking, the edge of dark
 track, and the end of main track. Where permissive masts stand between two such ends,
 the track between the ends is one automatic block.
