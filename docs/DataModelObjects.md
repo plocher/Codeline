@@ -654,6 +654,17 @@ for stop, and its lamps. It is an appliance, backed by four devices:
 
 It is the same as a switch control, with an SP3T and one more lamp.
 
+**Left and right are the only directions the model has.** The lever stands at left, at
+stop or at right, and a signal is asked `LEFT`, `RIGHT` or `STOP`. Which way a train
+then moves on the railroad, west or north or any other, is stated nowhere. A railroad
+chooses the directions of each timetable, and one layout can hold divisions that chose
+differently, so no property of the layout can say it. The designer names the masts,
+and each mast is of one side of its signal: that tie is all the model reads. A
+direction letter in a mast's name, and in the spelling of a control or an indication
+that follows from it (`830WGS`), is a label
+([plocher/Codeline#12](https://github.com/plocher/Codeline/issues/12)). A design tool
+can use a line's timetable directions to suggest names.
+
 ### COMPOSED CLUSTERS
 
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control) *(required)*
