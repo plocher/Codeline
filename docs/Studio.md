@@ -116,6 +116,7 @@ relationships as they are and simulates them. Three masts in a row are a stretch
 automatic block signals, whether or not the designer meant to put a switch among them.
 The simulation then shows a wrong answer, and that is how the designer finds the
 omission.
+
 Failing safe ([Data Model](DataModel.md) 4.1) answers a fault in operation. An omission in the design is a
 different thing, and findings answer it. An appliance that stops reporting makes the
 objects that depend on it restrictive. A track circuit that was never drawn makes
