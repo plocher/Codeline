@@ -112,6 +112,15 @@ and 3.4). Studio asks them together because the designer has to decide both.
 An existing layout is imported in the reverse order. The importer finds the main line
 schematic in its source. Where it cannot, it asks a person.
 
+**A tool can propose what an object needs.** When a designer places a switch that a
+dispatcher works, Studio can ask for the milepost of the control point and propose
+the rest of it: the switch, its OS track circuit, the three masts that protect it, the
+insulated joints and the connecting track, with names that follow the railroad's
+practice. A second switch joined to the first lets more be derived. How much Studio
+proposes is Studio's design, and it is not stated here. What the data model requires
+is that each of those steps can also be taken alone, and that the design is valid
+after each ([Data Model](DataModel.md) 4.3).
+
 **A design means what it says.** The data model takes the stated objects and
 relationships as they are and simulates them. Three masts in a row are a stretch of
 automatic block signals, whether or not the designer meant to put a switch among them.

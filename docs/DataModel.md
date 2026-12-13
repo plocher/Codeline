@@ -801,6 +801,21 @@ controllers.
 
 A CTC machine is a view and a controller at once.
 
+**The data model is built one step at a time, and it is valid after every step**
+(R3). No object has to arrive together with what it needs:
+
+- A switch that a dispatcher works can exist before its OS track circuit, before a
+  signal protects it, and with ends that join nothing yet.
+- An object can exist with no place on the track. A switch can be stated from its
+  controls alone, `1NWS` and `1RWS`, before anyone draws it. It is the same switch, and
+  the same record, as one that was drawn first and has no controls yet.
+- Whatever is missing is reported by a finding, with a way forward. A finding is not a
+  fault: the design simulates as it stands
+  ([plocher/Codeline#50](https://github.com/plocher/Codeline/issues/50)).
+
+A design tool can take many steps for the designer at once, and the result is the
+same as if each had been taken alone ([Studio](Studio.md) 6).
+
 Each view is defined by a rule that the data model can evaluate. [Studio](Studio.md) 5 defines the
 views.
 
