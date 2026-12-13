@@ -119,8 +119,10 @@ omission.
 
 Failing safe ([Data Model](DataModel.md) 4.1) answers a fault in operation. An omission in the design is a
 different thing, and findings answer it. An appliance that stops reporting makes the
-objects that depend on it restrictive. A track circuit that was never drawn makes
-nothing restrictive.
+objects that depend on it restrictive. Signaled main track with no track
+circuit is reported by a rule check
+([plocher/Codeline#43](https://github.com/plocher/Codeline/issues/43)), and it is
+never read as vacant ([Data Model](DataModel.md) 3.4).
 
 **Validation produces findings. It never stops a simulation.**
 
