@@ -3114,27 +3114,16 @@ names where a train enters and where it leaves, and the switches between follow.
 selector has one entrance, and each of its positions is an exit. A yard that is
 entered and left by different ladders has two: one for arrival and one for departure.
 
-**The direction is the signal's.** A selector does not say which way a train goes. Its
-entrance is one position of a signal control, `LEFT` or `RIGHT`, and the selector
-states its switches only while that signal control stands there:
+**A selector states its position whenever CODE is pressed**, as a switch control
+does. It does not say which way a train goes: the direction is the signal's, and the
+signal has its own lever. So a dispatcher can line a ladder with one press and clear
+the signal with the next.
 
-```
-selector.in_effect := no entrance is stated
-                      OR the signal control of the entrance stands at its position;
-```
-
-On the prototype the contacts of the selector are fed through a contact of the signal
-lever. With the signal control at stop, or at the other position, the selector states
-nothing, and each of its switches is left as it lies.
-
-**Two selectors can state the same switch**, each its own way: the arrival selector
-and the departure selector of a yard both state the switch at the yard's throat. Their
-entrances are the two positions of one signal control, so only one of them is in
-effect at a time. Two selectors that state the same switch and whose entrances can be
-asked together are a fault in the design.
-
-**A selector with no entrance is always in effect.** A crew's selector for a ladder
-that no signal leads into has none.
+**Two selectors that state the same switch are a fault in the design.** A rotary
+always stands at some position, so both would ask for the switch at every press, each
+its own way. The way forward is to take that switch out of both and give it a lever
+of its own. The switch at the throat of a yard, which an arrival and a departure both
+use, is such a switch.
 
 **The physical form is the lever's encoder**
 ([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)), and the selector is the
@@ -3183,9 +3172,7 @@ what was chosen.
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `selector.name` | `string` | A label, unique at its office or fascia. Nothing is read out of it (4.2). |
-| Its entrance | A relationship | Optional. A signal control and one of its positions, `LEFT` or `RIGHT`. |
 | Its positions | A table | For each position `1..N`: a label, and the switches it states, each at `NORMAL` or `REVERSE`. A position can state none. |
-| `selector.in_effect` | `bool` | Computed. It has no entrance, or its entrance is asked. |
 
 ### BEHAVIOR
 
@@ -3222,27 +3209,6 @@ Feature: A selector on a fascia
     Then no switch is asked
 ```
 
-```gherkin
-Feature: Two selectors at an office that state the same switch
-
-  Background:
-    Given signal control 840 and switch 837
-    And an arrival selector whose entrance is 840 at LEFT and whose position 3 states 837 at NORMAL
-    And a departure selector whose entrance is 840 at RIGHT and whose position 4 states 837 at REVERSE
-    And the arrival selector stands at position 3 and the departure selector at position 4
-
-  Scenario: The signal control at left puts the arrival selector in effect
-    When signal control 840 stands at left and CODE is pressed
-    Then the control of 837 for NORMAL is sent asserted, and the one for REVERSE unasserted
-
-  Scenario: The signal control at right puts the departure selector in effect
-    When signal control 840 stands at right and CODE is pressed
-    Then the control of 837 for REVERSE is sent asserted, and the one for NORMAL unasserted
-
-  Scenario: At stop neither selector states the switch
-    When signal control 840 stands at stop and CODE is pressed
-    Then both controls of 837 are sent unasserted
-```
 
 The features enter the gate when the object is built.
 
@@ -3254,7 +3220,9 @@ the feature above. A crew turns the selector to "Track 3": switches 1 and 3 are 
 asked for `REVERSE`, each moves when nothing locks it, and each is proven by its own
 report.
 
-Watsonville has two selectors at the office, one for arrival and one for departure
+Watsonville has two selectors at the office, one for arrival and one for departure,
+worked with signal 840. Switch 837 at the throat and signal 838 have levers of their
+own in a column, so the two selectors share no switch
 ([plocher/Codeline#3](https://github.com/plocher/Codeline/issues/3)). The staging
 ladder of UP-Oakland-Sub has one that a crew works
 ([plocher/Codeline#18](https://github.com/plocher/Codeline/issues/18)). Their tables
