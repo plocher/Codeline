@@ -83,7 +83,7 @@ gives the tests for both.
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | Not written. |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
-| Method of operation | The way authority is granted. The layout states one, and an area of track that the designer draws and names states its own. | Not written. |
+| Method of operation | The way authority is granted on the track that it covers: its name, the method, whether the track is dark, and that track. The layout states the one that holds where none covers the track. | Not written. |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
@@ -222,10 +222,14 @@ from place to place along a line, and the group of main tracks does not depend o
 
 **The layout states the method that holds where nothing else is stated.** It is a
 property of the layout, chosen at the start: timetable and train order, for example.
-It can follow from the railroad and the era that the layout models. An **area** is a
-connected part of the track that the designer marks and names, and it states two
-things: its own method of operation, and whether it is dark (3.4). An area can be as
-small as one track.
+It can follow from the railroad and the era that the layout models.
+
+**A method of operation is one object, and it covers track.** The designer states it
+on a connected part of the track and names it. It holds the method, and whether the
+track it covers is dark (3.4). It can cover as little as one track. The data model
+holds the track that it covers; its boundary and the mileposts that it runs between
+follow from that. Tagging track, marking a boundary, giving two mileposts and drawing
+a box are ways for a design tool to take the same statement.
 
 **Track is main track until the designer says otherwise.** The designer says that a
 track is yard track or industry track, and it is then not main track. That is a fact
@@ -364,7 +368,7 @@ over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
-**Main track is signaled until an area says that it is dark.** With nothing more
+**Main track is signaled until a method of operation says that it is dark.** With nothing more
 stated, main track is detected, the signals at its ends read it, and a layout runs on
 them with no dispatcher. The signaled track between two ends is an automatic block
 ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)), and it

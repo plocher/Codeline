@@ -100,10 +100,10 @@ train order, for example. The choice of railroad and era can suggest it. Then:
 | :--- | :--- |
 | Draws track and switches. | It is all main track, and all of it is signaled: each stretch is one block, detected, with a signal where a train enters it. |
 | Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two cut sections of the same block. With signal masts it makes two blocks, and Studio suggests names for the track circuits and the permissive masts. |
-| Marks an area of track, or one track, and names it. | Studio asks two things about it. |
-| Answers "dark, or signaled?" | A dark area has no track circuits and no block signals. |
+| Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two mileposts or a tag on the track: they state the same thing. |
+| Answers "dark, or signaled?" | Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track is not main track. |
-| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The area is main track under that method, in place of the layout's. |
+| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the layout's. |
 
 The two answers are separate facts in the data model ([Data Model](DataModel.md) 3.3
 and 3.4). Studio asks them together because the designer has to decide both.

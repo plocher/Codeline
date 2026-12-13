@@ -2947,8 +2947,8 @@ under DTC, under track warrants and under timetable and train order, and with an
 office or with none.
 
 **It follows from the track, and nobody places it.** Main track is signaled until an
-area says that it is dark ([Data Model](DataModel.md) 3.4). Three things end an
-automatic block: an absolute signal of an interlocking, the edge of a dark area, and
+method of operation says that it is dark ([Data Model](DataModel.md) 3.4). Three things
+end an automatic block: an absolute signal of an interlocking, the edge of dark track, and
 the end of main track. The signaled main track between two such ends is one automatic
 block.
 
@@ -3019,7 +3019,7 @@ events and no state that anyone writes.
 | :--- | :--- | :--- |
 | `automatic_block.name` | `string` | A label, unique on the layout. The designer's, or a design tool's suggestion. Nothing is read out of it (4.2). |
 | `automatic_block.directions` | `ONE`, `BOTH` | `ONE`: a track of double track, signaled only for the current of traffic. `BOTH`: single track, and each track of two main tracks. A train that enters at one end then puts the opposing signals to stop through to the other end; the equations of that tumble-down are not written. |
-| Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of a dark area, or the end of main track. |
+| Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of dark track, or the end of main track. |
 | Its main track | A relationship | One. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
 | Its permissive masts | A relationship | The masts between the ends. None is valid. |
