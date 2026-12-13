@@ -2970,6 +2970,14 @@ block of cut sections ([`Object:DETECTION_BLOCK`](#15-objectdetection_block)). I
 the approach of both interlockings, and this entry does not apply to it. On a layout
 that is the usual case.
 
+**Between two absolute signals it works as absolute permissive block.** The absolute
+signals at its two ends lead into the same track, and each clears only while the
+other is at stop. The H that one end receives from the other carries it: the track is
+vacant, and the far signal does not oppose
+([`Object:INTERLOCKING`](#9-objectinterlocking)). The permissive masts between them
+tumble down with that chain. A single block between two interlockings has the same H
+between its ends, with no mast for it to pass through.
+
 **It is of one main track.** Where two tracks run side by side, each has its own
 automatic block. On double track each is signaled for its one direction, the current
 of traffic: the signals for the reverse movement would show stop in all normal
