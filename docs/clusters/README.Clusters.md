@@ -383,8 +383,9 @@ positions (none `ON`), or its device or a wire has failed (none, or several).
 contact, has one position that is `ON` or `OFF`, and neither is a fault.
 
 **The contacts belong to the encoder.** How the positions are made (one contact for
-each, a binary-coded rotary switch, two momentary buttons that step a position) and
-which pins carry them is the lever's encoder
+each, a binary-coded rotary switch, two momentary buttons that step a position, a
+pushbutton for each position where the last one pressed is kept) and which pins carry
+them is the lever's encoder
 ([Building Appliances](../BuildingAppliances.md) 2).
 
 **Not built yet.** [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).

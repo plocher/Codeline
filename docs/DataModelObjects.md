@@ -33,6 +33,7 @@
 - [15. `Object:DETECTION_BLOCK`](#15-objectdetection_block)
 - [16. `Object:FIELD_UNIT`](#16-objectfield_unit)
 - [17. `Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)
+- [18. `Object:SELECTOR`](#18-objectselector)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -2405,7 +2406,8 @@ things:
 | Optional | One stroke of a bell when an OS section becomes occupied. A lamp that shows activity on the code line. |
 
 **A lever position is wired to a control, and an indication to a lamp.** That wiring
-is the office's provisioning: each lever position names the control it states, and
+is the office's provisioning: each lever position names the control it states, or the several that a position of a
+selector states ([`Object:SELECTOR`](#18-objectselector)), and
 each lamp names the indication it shows. The controls and the indications of a station
 follow by rule from what the field unit works
 ([Code Line Interface](codeline/README.CodeLine.md) 7), so a control with no lever is
@@ -3090,6 +3092,121 @@ The features enter the gate when the type is built.
 
 The name `832` is an example. The beet loader tracks beside this track are not main
 track, and they are not in the automatic block.
+
+## 18. `Object:SELECTOR`
+*One control that asks for a set of switches at once: a yard ladder, an entrance and its exits.*
+
+### ROLE
+
+`selector`: the control with which a person chooses one path out of several, and so
+asks for every switch of that path. It is an appliance, backed by one device:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| A lever of N positions | `position_1` to `position_N` | Input | The position that is chosen. |
+
+**Each position states a set of switches**, each at `NORMAL` or `REVERSE`. That table
+is all that a selector adds. It decides nothing: on the prototype it is the wiring
+from the contacts of a rotary switch, or a diode matrix, to the switch controls.
+
+**An entrance and its exits are one selector.** In entrance-exit control a person
+names where a train enters and where it leaves, and the switches between follow. A
+selector has one entrance, and each of its positions is an exit. A yard that is
+entered and left by different ladders has two: one for arrival and one for departure.
+
+**The physical form is the lever's encoder**
+([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)), and the selector is the
+same over each:
+
+| Form | The encoder |
+| :--- | :--- |
+| A rotary switch with a contact for each path | Gives the position where the switch stands, once it has stood there for the encoder's debounce time. A position that the knob passes on its way is not given. |
+| A rotary switch and a pushbutton | Gives the rotary's position when the button is pressed, and keeps it. |
+| A pushbutton for each path | Gives the path of the button that was pressed last, and keeps it. |
+| A rotary encoder with a display | Steps a position, shows it, and gives it. |
+| A click sequence on a screen | Gives the path that was clicked. |
+
+The encoder holds what has to outlast a button, and the display of what is chosen is
+the encoder's. The selector sees a lever that stands at one position.
+
+**It stands at an office or on a fascia**, as a switch control does:
+
+| Where | What a position does |
+| :--- | :--- |
+| At an office | It states the controls of its switches when CODE is pressed: one lever position, several controls ([`Object:OFFICE`](#13-objectoffice)). The interlocking needs nothing new. |
+| On a fascia | It is a crew's demand on each of its switches, as a crew's lever is on one ([`Object:SWITCH`](#2-objectswitch)). |
+
+**Each switch keeps its own lockings.** A selector is one more source of demand. A
+switch that is locked does not move, whatever the selector says, and a switch that a
+crew may not work is not worked by a crew's selector. A signal over the path is asked
+by its own lever, and its route proves each switch as it lies
+([`Object:ROUTE`](#12-objectroute)).
+
+**Not defined:** two selectors that state the same switch, and a display that shows
+what the interlocking has lined in place of what was chosen.
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `selector.name` | `string` | A label, unique at its office or fascia. Nothing is read out of it (4.2). |
+| Its positions | A table | For each position `1..N`: a label, and the switches it states, each at `NORMAL` or `REVERSE`. A position can state none. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A selector on a fascia
+
+  Background:
+    Given switches 1 and 3 that a crew may work, both at NORMAL
+    And a selector whose positions state:
+      | position | label   | switch 1 | switch 3 |
+      | 1        | Track 1 | NORMAL   |          |
+      | 2        | Track 2 | REVERSE  | NORMAL   |
+      | 3        | Track 3 | REVERSE  | REVERSE  |
+
+  Scenario: A position asks for every switch that it states
+    When the selector stands at position 3
+    Then switch 1 is asked for REVERSE
+    And switch 3 is asked for REVERSE
+
+  Scenario: A switch that a position does not state is left as it is
+    Given the selector stands at position 3
+    When the selector stands at position 1
+    Then switch 1 is asked for NORMAL
+    And switch 3 is not asked
+
+  Scenario: A locked switch does not move
+    Given switch 3 is locked at NORMAL
+    When the selector stands at position 3
+    Then switch 1 moves to REVERSE
+    And switch 3 stays at NORMAL
+
+  Scenario: In transit it asks for nothing
+    When the lever of the selector is in transit
+    Then no switch is asked
+```
+
+The features enter the gate when the object is built.
+
+### EXAMPLE
+
+A ladder of two switches serves three tracks. Switch 1 leaves the lead for track 1 at
+`NORMAL`. Switch 3 lies beyond it and parts tracks 2 and 3. The table is the one of
+the feature above. A crew turns the selector to "Track 3": switches 1 and 3 are each
+asked for `REVERSE`, each moves when nothing locks it, and each is proven by its own
+report.
+
+Watsonville has two selectors at the office, one for arrival and one for departure
+([plocher/Codeline#3](https://github.com/plocher/Codeline/issues/3)). The staging
+ladder of UP-Oakland-Sub has one that a crew works
+([plocher/Codeline#18](https://github.com/plocher/Codeline/issues/18)). Their tables
+are not written here.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
