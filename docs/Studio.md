@@ -92,6 +92,21 @@ a design can stop after any of them.
 Stages A to C together are the Functional Data Model, and the design simulates as it
 stands after each of them. Stage D adds nothing to it.
 
+**A new design is a railroad that runs with no dispatcher.** The designer starts with
+the layout's own choices, and one of them is its method of operation: timetable and
+train order, for example. The choice of railroad and era can suggest it. Then:
+
+| The designer | What it means |
+| :--- | :--- |
+| Draws track and switches. | It is all main track, and all of it is signaled: Studio places track circuits, insulated joints and automatic block signals, and suggests their names. |
+| Marks an area of track, or one track, and names it. | Studio asks two things about it. |
+| Answers "dark, or signaled?" | A dark area has no track circuits and no block signals. |
+| Answers "what is this track?" with yard or industry. | The track is not main track. |
+| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The area is main track under that method, in place of the layout's. |
+
+The two answers are separate facts in the data model ([Data Model](DataModel.md) 3.3
+and 3.4). Studio asks them together because the designer has to decide both.
+
 An existing layout is imported in the reverse order. The importer finds the main line
 schematic in its source. Where it cannot, it asks a person.
 

@@ -2413,8 +2413,8 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 A track circuit that no lamp shows has no indication. The interlocking reads it for
 its locking and its signals all the same.
 
-**The track between two interlockings is shown as one automatic block.** The designer
-places the block between the two interlockings and names it
+**The track between two interlockings is shown as one automatic block.** The block
+follows from the track, and the designer can name it
 ([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)). The dispatcher needs to know
 whether a train is using the block, not which track circuit it is on, so the block has
 one lamp, and the lamp states the block: `<name>BK`. The model holds what the block is
@@ -2946,12 +2946,16 @@ authority to use the track comes from the method of operation
 under DTC, under track warrants and under timetable and train order, and with an
 office or with none.
 
-**The designer places it and names it.** Each of its ends is an interlocking, where
-an absolute signal leads into it, or the place where the automatic block signals end.
-The designer fills it with what such track has: track circuits, the insulated joints
-between them, the permissive masts that cut it into blocks, and the switches that
-crews work within it. A design tool can place these and suggest their names; the
-model holds the result.
+**It follows from the track, and nobody places it.** Main track is signaled until an
+area says that it is dark ([Data Model](DataModel.md) 3.4). Three things end an
+automatic block: an absolute signal of an interlocking, the edge of a dark area, and
+the end of main track. The signaled main track between two such ends is one automatic
+block. Its name is made from its two ends, unless the designer gives it one.
+
+**It holds what such track has**: track circuits, the insulated joints between them,
+the permissive masts that cut it into blocks, and the switches that crews work within
+it. A design tool can place these and suggest their names; the model holds the
+result.
 
 **It groups what lies between its ends, as an interlocking groups its appliances.**
 Each track circuit of it is read by one interlocking, and the model states which. That
@@ -2988,9 +2992,9 @@ events and no state that anyone writes.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `automatic_block.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `automatic_block.name` | `string` | A label, unique on the layout. The designer's, or made from the two ends. Nothing is read out of it (4.2). |
 | `automatic_block.kind` | `ABS`, `APB` | `ABS`: each signal follows the track ahead of it, for one direction. `APB`: single track for both directions, where a train that enters at one end puts the opposing signals to stop through to the other end. The equations of that tumble-down are not written. |
-| Its ends | A relationship | Two. Each is an interlocking, by the absolute signal that leads into it, or the end of the signaled track. |
+| Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of a dark area, or the end of main track. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
 | Its permissive masts | A relationship | The masts between the ends. None is valid. |
 | Its switches | A relationship | The switches within it that crews work. None is valid. |
