@@ -283,7 +283,7 @@ Three things follow:
 **An interlocking is worked by a dispatcher or by a tower operator.** A dispatcher
 works it from the office of the method of operation that covers it. A tower operator
 works it at the place, from a tower: an office of its own, with no code line, whose
-panel and model board are the same as any office's. The interlocking states which
+panel, model board and CODE button are the same as any office's. The interlocking states which
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). Under CTC it is
 the dispatcher, and otherwise the tower, as before CTC.
 

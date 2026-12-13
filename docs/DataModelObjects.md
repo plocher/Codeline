@@ -2406,8 +2406,11 @@ toward Sargent.
 `office`: a CTC machine or a tower, with its territory
 ([Data Model](DataModel.md) 3.5). A tower is the office of one interlocking that an
 operator works at the place ([`Object:INTERLOCKING`](#9-objectinterlocking)). It has
-no code line, and its panel and its model board are the same as any office's. *Not
-written:* how a tower's levers reach its interlocking with no CODE button. It holds the controls of its stations (for each
+no code line, and its panel and its model board are the same as any office's. It has
+its CODE button as well: nothing mechanical keeps a lever of the panel from moving, as
+the locking bed of an interlocking machine did, so a lever states a demand only when
+the operator presses the button. What a CTC machine sends over the code line, a tower
+hands to its interlocking directly. It holds the controls of its stations (for each
 station a column or more of switch, signal and lock controls, and one CODE button) and
 the office's end of the code line.
 
