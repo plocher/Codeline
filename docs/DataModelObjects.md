@@ -3129,6 +3129,12 @@ same over each:
 The encoder holds what has to outlast a button, and the display of what is chosen is
 the encoder's. The selector sees a lever that stands at one position.
 
+**The design states which form it is, so that the firmware and the simulation can be
+made.** That is the encoder's kind, in the implementation model
+([Data Model](DataModel.md) 3.6, [Building Appliances](BuildingAppliances.md) 2): the
+kind, the selector that it serves, and the pin of each of its terminals. A kind with a
+display is given the labels of the selector's positions, which are stated here.
+
 **It stands at an office or on a fascia**, as a switch control does:
 
 | Where | What a position does |
