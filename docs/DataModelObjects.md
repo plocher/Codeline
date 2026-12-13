@@ -32,7 +32,7 @@
 - [14. `Object:CODE_LINE`](#14-objectcode_line)
 - [15. `Object:DETECTION_BLOCK`](#15-objectdetection_block)
 - [16. `Object:FIELD_UNIT`](#16-objectfield_unit)
-- [17. `Object:AUTHORITY_BLOCK`](#17-objectauthority_block)
+- [17. `Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -2407,15 +2407,15 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 | Track | Its lamp | What is indicated |
 | :--- | :--- | :--- |
 | An OS section | Follows by rule. Every OS section has a lamp. | The track circuit (`829T1K`). |
-| Signaled track between two interlockings | Follows by rule: one lamp for the authority block, and a traffic lamp for each direction. | Each track circuit of the block, by the interlocking that reads it (`832TK`). Nothing is indicated for the block, and nothing for traffic. |
+| Signaled track between two interlockings | Follows by rule: one lamp for the automatic block, and a traffic lamp for each direction. | Each track circuit of the block, by the interlocking that reads it (`832TK`). Nothing is indicated for the block, and nothing for traffic. |
 | Any other track circuit | Only where the designer places a lamp. | That track circuit, or the detection block that the lamp names. |
 
 A track circuit that no lamp shows has no indication. The interlocking reads it for
 its locking and its signals all the same.
 
-**The track between two interlockings is shown as one authority block.** The designer
+**The track between two interlockings is shown as one automatic block.** The designer
 places the block between the two interlockings and names it
-([`Object:AUTHORITY_BLOCK`](#17-objectauthority_block)). The dispatcher needs to know
+([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)). The dispatcher needs to know
 whether a train is using the block, not which track circuit it is on, so the block has
 one lamp, and the lamp states the block: `<name>BK`. The model holds what the block is
 made of: its track circuits, and the interlocking that reads each. From that the
@@ -2443,7 +2443,7 @@ this example; the name is the designer's.
 ```
 track_lamp   := station.current AND 829T1K;                 (* an OS section *)
 
-(* the authority block 832 between Corporal and Sargent; Sargent is to the east *)
+(* the automatic block 832 between Corporal and Sargent; Sargent is to the east *)
 832BK        := (corporal.current AND (832TK OR 834TK)) OR (sargent.current AND 836TK);
 block_lamp   := 832BK;
 east_lamp    := (corporal.current AND 830EGK) OR (east_lamp AND 832BK);
@@ -2820,8 +2820,9 @@ A detection block does not hide its track circuits. A dispatcher's diagram can s
 light each of them by itself: the indication of a track circuit (`TK`) is sent where
 a lamp shows it ([`Object:OFFICE`](#13-objectoffice)).
 
-It is not an authority block ([`Object:AUTHORITY_BLOCK`](#17-objectauthority_block)).
-Under current of traffic the track between two block signals is both, and they are
+It is not an automatic block ([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)),
+which is a whole stretch of signaled track, and it is not an authority block. Under
+current of traffic the track between two block signals is both, and they are
 still two facts about the same track.
 
 ### TYPES
@@ -2933,38 +2934,52 @@ One field unit holds the interlocking Corporal: switches 829 and 827 with derail
 `827D`, signals 830 and 828, track circuits `829T1` and `827T1`, and the crew's
 controls on the fascia. On the code line it is the station `Corporal`.
 
-## 17. `Object:AUTHORITY_BLOCK`
-*The track between two interlockings, as one named unit.*
+## 17. `Object:AUTOMATIC_BLOCK`
+*A stretch of main track with automatic block signals, as one named unit.*
 
 ### ROLE
 
-`authority_block`: the unit of a grant of authority ([Data Model](DataModel.md) 3.4).
-This entry states the one under CTC: the main track between two interlockings, with
-automatic block signals. The authority blocks of the other methods of operation (a
-named DTC block, the limits of a track warrant) are not written.
+`automatic_block`: a stretch of main track that automatic block signals protect. Its
+signals show whether the track ahead is occupied, and they grant nothing: the
+authority to use the track comes from the method of operation
+([Data Model](DataModel.md) 3.4). So an automatic block is the same thing under CTC,
+under DTC, under track warrants and under timetable and train order, and with an
+office or with none.
 
-**The designer places it and names it.** An authority block lies between two
-interlockings, and the absolute signals that face each other across it are its ends.
+**The designer places it and names it.** Each of its ends is an interlocking, where
+an absolute signal leads into it, or the place where the automatic block signals end.
 The designer fills it with what such track has: track circuits, the insulated joints
-between them, and the permissive masts that cut it into blocks. A design tool can
-place these and suggest their names; the model holds the result.
+between them, the permissive masts that cut it into blocks, and the switches that
+crews work within it. A design tool can place these and suggest their names; the
+model holds the result.
 
 **It groups what lies between its ends, as an interlocking groups its appliances.**
-Each track circuit of the block is read by one of the two interlockings, and the model
-states which. That interlocking uses the track circuit for its signals, and indicates
-it by the track circuit's own name. The block adds no indication and no logic at the
+Each track circuit of it is read by one interlocking, and the model states which. That
+interlocking uses the track circuit for its signals, and indicates it by the track
+circuit's own name. The automatic block adds no indication and no logic at the
 interlocking.
 
-**The office reads it as one piece.** A lamp of the model board states the block,
-`<name>BK`. The office's logic for that name is made from the block's composition:
+**A switch within it is an input to its signals.** A switch that a crew has unlocked,
+or that is not proven normal, puts the block signals that protect it to their most
+restrictive, as an occupied track circuit does.
+
+**It is not an authority block.** Under CTC the authority block is the track between
+two control points, and its limits are those of the automatic block between them.
+Under DTC or track warrants the limits of authority are stated apart, and they need not
+fall where a block signal stands. The authority block has no entry yet.
+
+**An office reads it as one piece, where it has a lamp.** A lamp of the model board
+states the automatic block, `<name>BK`. The office's logic for that name is made from
+the composition:
 
 ```
-<name>BK := TK of any track circuit of the block;   (* asserted while any is occupied *)
+<name>BK := TK of any track circuit of the automatic block;   (* asserted while any is occupied *)
 ```
 
 Each `TK` is taken from the station of the interlocking that reads the track circuit,
-so the block reads occupied when either interlocking says so. The traffic lamps of the
-block hold themselves on the same term ([`Object:OFFICE`](#13-objectoffice)).
+so the lamp is lit when either interlocking says occupied. The traffic lamps hold
+themselves on the same term ([`Object:OFFICE`](#13-objectoffice)). With no office
+there is no lamp, and nothing else changes.
 
 It is a named type and not an object, as a detection block is: it has no commands, no
 events and no state that anyone writes.
@@ -2973,19 +2988,21 @@ events and no state that anyone writes.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `authority_block.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| Its ends | A relationship | Two interlockings, each by the absolute signal that leads into the block. |
+| `automatic_block.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `automatic_block.kind` | `ABS`, `APB` | `ABS`: each signal follows the track ahead of it, for one direction. `APB`: single track for both directions, where a train that enters at one end puts the opposing signals to stop through to the other end. The equations of that tumble-down are not written. |
+| Its ends | A relationship | Two. Each is an interlocking, by the absolute signal that leads into it, or the end of the signaled track. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
 | Its permissive masts | A relationship | The masts between the ends. None is valid. |
-| `<name>BK` | `term` | Computed at the office. Any track circuit of the block is indicated occupied. |
+| Its switches | A relationship | The switches within it that crews work. None is valid. |
+| `<name>BK` | `term` | Computed at the office, where a lamp states it. Any track circuit of the automatic block is indicated occupied. |
 
 ### BEHAVIOR
 
 ```gherkin
-Feature: An authority block between two interlockings
+Feature: An automatic block between two interlockings
 
   Background:
-    Given the authority block 832 between Corporal and Sargent
+    Given the automatic block 832 between Corporal and Sargent
     And its track circuits 832T and 834T, read by Corporal, and 836T, read by Sargent
     And a lamp of the model board that states 832BK
     And every track circuit is indicated vacant
@@ -3008,7 +3025,7 @@ Feature: An authority block between two interlockings
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: The block between Corporal and Sargent
+### EXAMPLE: The automatic block between Corporal and Sargent
 
 | Part | At Corporal | At Sargent |
 | :--- | :--- | :--- |
@@ -3018,7 +3035,7 @@ The features enter the gate when the type is built.
 | Indications sent | `832TK`, `834TK` | `836TK` |
 
 The name `832` is an example. The beet loader tracks beside this track are not main
-track, and they are not in the block.
+track, and they are not in the automatic block.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*

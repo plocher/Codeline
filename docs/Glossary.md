@@ -28,6 +28,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | :--- | :--- |
 | Absolute signal | See [Background](Background.md) 5.3. |
 | Aspect | What a signal shows to a train: the colors or positions of its heads. |
+| Automatic block | A stretch of main track with automatic block signals, placed and named by the designer as one unit ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)). |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
 | Block | One of two things ([Data Model](DataModel.md) 3.4). A **detection block** is one or more track sections that the logic treats as one piece. An **authority block** is the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
 | Control point, interlocking, home signal | See [Background](Background.md) 5.3. An interlocking that states no control point is the control point itself ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
