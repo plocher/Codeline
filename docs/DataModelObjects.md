@@ -1234,7 +1234,6 @@ Then the interlocking calls the commands that carry a demand:
 | The crew's lock lever stands at unlock, and the crew's switch lever stands at normal | `open()` of the switch. The switch does nothing unless it is released. |
 | The crew's lock lever stands at locked, and the switch is proven at `NORMAL` | `close()` of the switch. |
 | The dispatcher's lock is asked for, and the switch is at `NORMAL` | `lock()` of the switch. The switch does nothing while the crew's lock is open. |
-| The lock is asked for, the switch is not at `NORMAL`, and `switch.on_lock` is `restore` | `normal()` of the switch, in place of the crew's lever. |
 | A release or the lock is asked for, the switch is not at `NORMAL`, and nothing above applies | Nothing. `switch.locked` does not change. |
 
 **Authority over a switch is handed over with the switch at normal.** That holds in
@@ -1253,8 +1252,7 @@ seems correct). A lock that no dispatcher can release is not a dispatcher's lock
 
 **The lock is a thing that goes on only with the points at normal** (owner,
 2026-12-14; at this point it seems correct). That is the physical protocol a layout
-simulates, and it gives two locks and four steps. The reading of it as two terms is
-the planning session's and this session's, and the owner has not reviewed it:
+simulates, and it gives two locks and four steps:
 
 | Step | Who | What it needs | Term |
 | :--- | :--- | :--- | :--- |
@@ -1311,15 +1309,29 @@ the planning session's and this session's, and the owner has not reviewed it:
 - **Where the crew's lever is the switch stand itself**, as on a hand-thrown switch,
   the lever and the points are one thing, and "the switch lever at normal" is the
   points at normal.
-- **Open: a lock demand of the dispatcher that fails.** Either it takes effect when
-  the crew puts its lock back, as a standing release waits, or the dispatcher must
-  code it again. The table has the first, because the interlocking calls `lock()`
-  while the control stands. The owner has not decided.
-- **Open: has `switch.on_lock` a place left?** `restore` has the interlocking drive
-  the points to normal to get a lock back. With the crew's lock, the dispatcher's
-  lock waits for the crew and the interlocking never drives the points for it. If
-  that is right the attribute, its type and the row for it above go. They are left
-  in until the owner says.
+- **The interlocking never moves the points to get a lock back.** A lock demand over
+  a switch that the crew holds simply fails until the crew has put its lock back
+  (owner, 2026-12-14). Nothing is provisioned for it.
+- **Open: what holds a lock demand that failed.** The owner asked which stick relay
+  in the field remembers the dispatcher's request to lock. As step 4 is written
+  above, `WLS` drops only with the crew's lock in place, so the interlocking would
+  have to go on asking, and nothing in the field holds the ask. The planning session
+  proposes this in its place, and the owner has not ruled on it:
+
+  ```
+  lock():   WLS := FALSE;                              (* at once, and it judges nothing *)
+  WLK    := WLS OR WL OR the turnout is out of service;
+  (* the dispatcher's lock is in place while NOT WLS AND NOT WL *)
+  ```
+
+  `WLS` is then the control as it was delivered and nothing more. A lock coded while
+  the crew holds the switch drops `WLS`; the switch is still in local hands because
+  `WL` stands; and the lock is in place by itself when the crew's lock closes. The
+  crew cannot open again, because `WL` picks up only through `WLS`. Between the two
+  the office shows released against a lever at lock. Nothing is remembered beyond
+  the two sticks. Under it `switch.locked` is `NOT WLS AND NOT WL`, and the gate in
+  `lock()` goes. How the prototype's delivery sticks hold a lock control was not
+  checked against a drawing.
 
 The signal itself ends its request when a train takes it, and when a consent is
 withdrawn with no train ([`Object:SIGNAL`](#11-objectsignal), step 4). The
@@ -1437,7 +1449,7 @@ changes who is listened to. While `released_to_crews` is asserted:
 | :--- | :--- | :--- |
 | Who asks for a switch | The arbiter decides, above. | The crew's lever, for every switch that has one. |
 | The switch locks | Locked, until the dispatcher releases one. | Every lock is released, and none can be put back: there is no dispatcher to take a release back. |
-| What clears a signal | The lever's consent and the route's consent. | The route's terms alone: each switch proven as it lies, each track circuit vacant, and H from what is in front, which then says only that the track is vacant. No lever is read, no opposing mast is checked, and D is not waited for. |
+| What clears a signal | The lever's consent and the route's consent. | The route's terms alone, without the lock term: each switch proven as it lies, each track circuit vacant, and H from what is in front, which then says only that the track is vacant. No lever is read, no opposing mast is checked, and D is not waited for. |
 | What a signal means | Authority to occupy the track. | What is known of the track ahead, as an automatic block signal gives it. It gives no authority. |
 | What holds the points | Detector, route, approach and time locking. | Detector locking alone. |
 
@@ -1446,13 +1458,19 @@ itself over a lined route has no lever to put it to stop. So a demand for the po
 drops the signal over them, as a hand-throw switch does in automatic block territory,
 and the signal does not hold the switch.
 
-**Open: what a released lock does to the signals over it.** As the route's equation
-stands, a switch in local hands (`WLK`) takes the consent from every signal over it,
-so a layout with no office would have every signal over a `LOCKED` or `DUAL` switch
-at stop for good. A reading, not ruled: while the interlocking is released to the
-crews the lock term is set aside with the other lockings of a dispatcher's route, and
-the switch proven as it lies is enough. Also open: whether a switch that stands at
-reverse when the office is lost is released as it lies.
+**A released lock does not hold the signals at stop while the interlocking is
+released to the crews.** The prototype has no way to run without a dispatcher: it
+would stop, or fall back to something safe such as track warrants by radio. A layout
+makes this up, and with no office the crews must still be able to work, ready to
+stop short of anything unsafe (owner, 2026-12-14; at this point it seems correct).
+So the lock term of a route (`NOT WLK`, and no release requested) is set aside with
+the other lockings of a dispatcher's route, and the switch proven as it lies is
+enough. Not ruled, the planning session's question: whether a signal over a switch
+whose lock is released then shows no better than restricting.
+
+**Open: a switch that stands at reverse when the office is lost.** A reading: nothing
+moves by itself, and its lock opens when the crew's levers allow, as a standing
+release waits.
 
 **An office that returns finds the switches as the crews left them**, also unlocked
 and at reverse. That is so on the prototype and with lock levers, and nothing special
@@ -3963,7 +3981,6 @@ stop.
 | `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it, with an office's lock lever; a `LOCKED` or `DUAL` switch with no such lever is a mistake in the design. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
-| `OnLock` (`refuse` \| `restore`) | What is done when the lock is asked for over a switch that is not at `NORMAL`. `refuse`: the lock is not given. `restore`: the switch is sent to `NORMAL`. |
 | `Location` | A reference to a location of the layout ([Data Model](DataModel.md) 3.3). |
 | `Indication` (`CLEAR` \| `MEDIUM_CLEAR` \| `APPROACH` \| `RESTRICTING` \| `STOP`) | A word of the rulebook for what a signal shows, ranked by the `permissiveness` reference table. |
 | `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
@@ -4000,7 +4017,6 @@ None.
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
-| `switch.on_lock` | `OnLock` (`refuse` \| `restore`), NV config, `VITAL` | `refuse` | What the interlocking does when the lock is asked for and the switch is not at `NORMAL` ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
