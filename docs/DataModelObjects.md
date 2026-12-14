@@ -1141,7 +1141,46 @@ D given := H of the route that is lined from its mast that faces the arriving tr
 `S.H` of an automatic block signal already holds its own block, its switches and the H
 from in front, because the consent to its one route needs them
 ([`Object:SIGNAL`](#11-objectsignal)). These equations are a reading of the table and
-of the AAR line circuits (8027A, 8066A), and they are not reviewed.
+of the AAR line circuits (8027A, 8066A). The planning session reviewed them and found
+the defect below.
+
+**Open defect: an interlocking gives H again while the train it cleared is still on
+its OS section.** The owner has not ruled on the fix. The case is single track K
+between the interlockings A (west) and B (east), and one westward train that is not
+fleeted:
+
+| Step | What happens | By which equation |
+| :--- | :--- | :--- |
+| 1 | B clears its westward signal onto K. B gives no H eastward, and the eastward signals of K go to stop. | The giver's equation: the stick of the signal is down. This is right. |
+| 2 | The train takes the signal and is on B's OS section. The request ends, and the stick is released at once. | The signal's step 4 (`NOT TP AND NOT FL`) and step 2 (`OR NOT TP`). |
+| 3 | B gives H eastward again, with the train still on the OS section and not yet on K. | The giver's equation reads the track circuits of K, the stick and the request. The OS section is not a track circuit of K. |
+| 4 | With automatic block signals on K: the eastward signal nearest B has its block vacant and H from in front, so its H is asserted again. The train enters that block, and the signal's `SR` picks up, for a train that never passed it. | The signal's step 0: `NOT TP`, and H of last tick. |
+| 5 | That signal now gives H to the rear through `SR`. The eastward signals west of it clear as their blocks are vacant, and A's eastward signal gets H. A dispatcher can clear an eastward train into K toward the westward train. | `H given := S.H OR S.SR`. |
+
+The cause: step 0 proves that the mast showed better than stop when its block became
+occupied, and not that the train passed the mast. Between two automatic block signals
+that is enough, because a train that enters a block from the far end still occupies
+the block beyond, which holds the signal at stop. At an interlocking nothing holds it.
+
+My reading, beyond the planning session's trace: step 3 is a defect without any
+automatic block signal. Where K is a single block, A gets H from B for as long as the
+train is on B's OS section and not yet on K, and A's eastward signal can clear in
+that time.
+
+Two fixes are possible, one or both, and none is chosen:
+
+| Fix | What it changes | What it covers |
+| :--- | :--- | :--- |
+| (a) The interlocking gives H for K only while the track circuits of its routes onto K, the OS section among them, are vacant as well. | The giver's equation of the interlocking. In relay terms, the traffic stick of 8059A holds while the train is on the OS section. | Step 3, and so steps 4 and 5, and the single block. |
+| (b) The cross-check of 8044A: a directional stick picks up only while the opposing stick of the same block is down. | The signal's step 0. | Two automatic block signals. Not this case by itself: the westward signal at B is absolute and has no `SR`, so the interlocking would have to supply the equivalent, and step 3 stays as it is. |
+
+**Open: who holds a single block that only one interlocking reads.** Where one
+interlocking reads the whole of a single block K between two interlockings, the other
+reads no track circuit of K, and its "H given" holds no occupancy. Whether the route
+of the reading interlocking's own mast onto K holds K's track circuit as a term of
+its own is not said anywhere. A route's sections hold the track circuits of the
+signals it runs over, and its tail is the H from the far end
+([`Object:ROUTE`](#12-objectroute)); K's track circuit is in neither as written.
 
 **The opposing signals tumble down by this chain, and no equation is added for it.**
 An interlocking that clears a signal onto single track takes H from the far end at
@@ -2028,7 +2067,11 @@ What the equations say:
   matters to the signal in rear alone, which gets H through it
   ([`Object:INTERLOCKING`](#9-objectinterlocking)). A train that comes the other way
   enters the block with the mast at stop, so `SR` does not pick up, and the signal in
-  rear stays at stop against it.
+  rear stays at stop against it. That fails next to an interlocking, which is an open
+  defect ([`Object:INTERLOCKING`](#9-objectinterlocking), "Open defect").
+- **A train that passes a permissive signal at stop does not pick `SR` up.** The
+  signals in rear of it then stay at stop until it has left the block. That is safe,
+  and stricter than a following move needs.
 - **How `SR` is held is a reading, and one check is not written.** The equation holds
   `SR` on the track circuits of the block, so it ends when the train has left. The
   AAR circuits hold it while the home relay is down (8029A), and coded track gives it
