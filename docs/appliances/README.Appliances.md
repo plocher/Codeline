@@ -222,14 +222,14 @@ A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). An i
 
 ### COMPOSED CLUSTERS
 - [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
-- [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `on()`, `off()` → `state().state: OnOff`)*
+- [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `on()`, `off()` → `state().state: OnOff`; not built yet: the code still has `setOn(on: bool)` and `onoff.on`, [plocher/Codeline#38](https://github.com/plocher/Codeline/issues/38))*
 - [`Cluster:LAMP`](../clusters/README.Clusters.md#clusterlamp) *(optional — `blink()`, `steady()`; an indicator that blinks)*
 - [`Cluster:DIMMING`](../clusters/README.Clusters.md#clusterdimming) *(optional — PWM brightness and fade ramp)*
 - [`Cluster:COLOR`](../clusters/README.Clusters.md#clustercolor) *(optional — calibrated palette, 16-bit `Rgb16`, or `Hsb16`)*
 - [`Cluster:GROUPS`](../clusters/README.Clusters.md#clustergroups) *(optional — synchronized room lighting, station, or panel dimming groups)*
 
 ### BEHAVIOR & INVARIANTS
-1. **Startup State**: Initializes to `onoff.state = OFF` (preserving saved `dimming.*` and `color.palette` settings) and emits `state().on = false`.
+1. **Startup State**: Initializes to `onoff.state = OFF` (preserving saved `dimming.*` and `color.palette` settings) and emits `state().state = OFF`.
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Toggles `on` (`true` / `false`)—or sweeps configured palette entries when `Cluster:COLOR` is composed—for `count` passes at `dwell_ms` per step.

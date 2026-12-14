@@ -152,7 +152,9 @@ in the repository.
   `uncontrolled`. **`Operation`** says how they move: `power`, `spring`, `automatic`,
   `variable`, `manual`. Anything but `manual` has a motor. Controlled or dual with
   `manual` is refused. See `engine/Types.h` and "Kinds of Switches" in
-  `docs/Codeline.md`.
+  `docs/Codeline.md`. These are the code's words. The documents say `DISPATCHER`, `DUAL`,
+  `LOCKED` and `CREW` (and `POWER` and the rest in capitals); the code follows in
+  issue 39.
 - **Gang, leader, followers.** A follower states the switch it follows
   (`relations.switch`); that switch is the leader. Where none is stated the names are
   still read: `XXX` and `XXX[A-Z]` in one interlocking are a gang led by `XXX` (`815`
@@ -197,7 +199,8 @@ in the repository.
 | `README.md` | The three actors and the documentation guide. |
 | `docs/Codeline.md` | The vital logic in prose: locking, kinds of switches, routes, deployment. The reference for section 5. |
 | `docs/codeline/README.CodeLine.md` | The code line interface: packets, transactions, rules. |
-| `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters (normative). |
+| `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters. They state the design; where it is ahead of the code, a "Not built yet" note links the issue. |
+| `docs/DataModel.md`, `docs/DataModelObjects.md`, `docs/Glossary.md` | The Functional Data Model on paper: the railroad objects and their relationships in four levels, the catalog of objects and clusters with their terms and equations, and the words. No code follows it yet; issue 44 collects what the engine lacks against it. |
 | `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
 | `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |
 | `docs/Simulation.md` | The launcher, the simulation channel, electric locks and crew levers, the debug channel. |
