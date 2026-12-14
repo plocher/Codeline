@@ -1465,8 +1465,16 @@ makes this up, and with no office the crews must still be able to work, ready to
 stop short of anything unsafe (owner, 2026-12-14; at this point it seems correct).
 So the lock term of a route (`NOT WLK`, and no release requested) is set aside with
 the other lockings of a dispatcher's route, and the switch proven as it lies is
-enough. Not ruled, the planning session's question: whether a signal over a switch
-whose lock is released then shows no better than restricting.
+enough.
+
+**The aspects are computed as always, and the caution is a rule of the railroad.**
+The field logic limits no aspect because the interlocking is released to the crews.
+The restriction is an operating rule for the crews: *while the dispatcher is offline,
+all trains run at restricted speed, prepared to stop.* That keeps the signal rules as
+they are (owner, 2026-12-14; at this point it seems correct). The rule is the
+layout's own, since the prototype has no such state, and it has no place in the data
+model yet: a rulebook file holds the table of indications and aspects, and no
+operating rules.
 
 **Open: a switch that stands at reverse when the office is lost.** A reading: nothing
 moves by itself, and its lock opens when the crew's levers allow, as a standing
