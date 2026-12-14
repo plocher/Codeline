@@ -152,7 +152,8 @@ the terms at the next tick to see what it did.
 its turnout, and a signal reads its masts. It never reads the interlocking and never
 reads another object. The interlocking reads every object, and it tells an object what
 it needs to know of the others by asserting and dropping that object's input terms. So
-the interlocking has equations and no state of its own about any object.
+the interlocking has equations and its provisioning, and no operating state of its
+own about any object.
 
 ## 2. `Object:SWITCH`
 *A railroad track switch.*
@@ -988,6 +989,11 @@ Three rules stand beside the steps:
 
 - **A control toward stop is always acted on.** Stop and cancel are never held back.
   What follows them, the release of the locks, is governed by time.
+- **Where two controls of one packet conflict, the one toward the safer state wins.**
+  The safer state of a signal is stop, of a switch normal, and of a switch lock
+  locked. The other control is not acted on. A control toward normal or toward locked
+  is still held by its own rules: points do not move under a train, and a switch is
+  locked at normal.
 - **Indications are sent in response to a control, and when the state of any of the
   interlocking's indications changes.** They show what is true and never what was
   asked. A control that was not acted on is seen at the office as a lever that
@@ -1327,10 +1333,16 @@ the train stays at stop until the track is vacant, as any block signal does.
 clear until one of the trains is on the track, and that is accepted. Authority is
 among the crews: they arrange their moves by voice, and that is not in the data model.
 
-**The whole layout is released, or none of it.** The office that is offline is the
-layout's, so no released interlocking stands beside one that a dispatcher works. An
-interlocking that is out of service is a different thing: it is one interlocking, a
-maintainer has it, and its signals are at stop.
+**Two things take an interlocking from the dispatcher, and they are different:**
+
+| | The office is shut down | A maintainer takes an interlocking |
+| :--- | :--- | :--- |
+| What it is | Released to the crews: `interlocking.released_to_crews`. | Out of service: `interlocking.out_of_service`. |
+| How much of the layout | All of it. The office that is offline is the layout's, so no released interlocking stands beside one that a dispatcher works. | One interlocking, by itself. |
+| Whose demand counts | The crews'. | The maintainer's, who needs to try things. |
+| The signals | Clear by themselves over a lined route. | At stop. |
+| The switches | Held by detector locking alone. | Every switch is enabled, whatever the logic says. |
+| What the office sees | Nothing: it is not there. | The station's status `OFFLINE`. |
 
 **The return.** When the office is `ONLINE` again the term drops. Every signal goes
 to stop and is released as a signal that drops for any reason is: at once with the
@@ -2938,8 +2950,9 @@ objects. It does four things for what it holds:
 | The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office`. |
 
 **A field unit and an interlocking are different things.** An interlocking is never
-split between field units. Where one field unit holds several, each is provisioned,
-taken out of service and released to the crews by itself.
+split between field units. Where one field unit holds several, each is provisioned
+and taken out of service by itself. Released to the crews is the whole layout's, and
+every interlocking has it together ([`Object:INTERLOCKING`](#9-objectinterlocking)).
 
 **Not defined:** the local logic beyond that of a Smart Appliance
 ([Data Model](DataModel.md) 3.5).
@@ -3607,7 +3620,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `interlocking.direction_change` | `DirectionChange`, NV config, `VITAL` | `refuse` | What is done with a control that asks a cleared signal for the other direction ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
-| `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself, and its only one. |
+| `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself. Beside it the interlocking holds its provisioning, and no operating state about any object. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
 | `interlocking.operator` | `Operator`, NV config, `VITAL` | `DISPATCHER` under CTC, `TOWER` otherwise | Who works the interlocking, and so where its office is. |
 | `interlocking.office_hold_ms` | `duration_ms`, NV config, `RW` | `30000` | How long the office may be `DOWN` before the interlocking is released to the crews. |

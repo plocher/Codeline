@@ -649,7 +649,7 @@ Switch 829 at CP Corporal is a power switch that the dispatcher works. At the fi
 | Step | What happens | The switch | The indication |
 | :--- | :--- | :--- | :--- |
 | 1 | A control packet arrives. The field unit reads it against the control packet of its station. A packet that does not have exactly those terms is ignored as a whole. | `demanded` `NORMAL`, `position` `NORMAL` | `829NWK (829RWK)` |
-| 2 | The safety logic takes the packet as one transaction. It applies all of it or none of it. | | |
+| 2 | The safety logic judges each control of the packet on its own. A control that is unsafe is not acted on, and every safe one is ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | | |
 | 3 | The arbiter finds the demand that is allowed. `switch.authorization` is `DISPATCHER`, so it is the control `(829NWS) 829RWS`. | | |
 | 4 | The safety logic checks the vital lockings of the switch: detector, route, approach and time. None holds, so it has the switch enabled. They are checked whoever asks. | `enabled` | |
 | 5 | The safety logic commands the switch: `reverse()`. | `demanded` `REVERSE`, `position` `NEITHER` | `(829NWK) (829RWK)` |
