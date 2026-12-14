@@ -126,6 +126,15 @@ the circuits draw it ([notes on the circuits](AREMA/aar-relay-logic.md)). A layo
 does not have every relay of the prototype, and a relay whose mechanism a layout lacks
 has no term.
 
+**A name is the railroad's, and it is read in its context.** The railroad's names are
+not unique in the absolute sense: `FL` is the fleeting of a signal and the flasher of
+a lamp, a traffic relay is `FSR` or `FR` in the drawings, and "stick" names three
+different relays of a signal. No name is changed here to avoid such a meeting. A term
+is always written with its object (`signal.FL`, `switch_control.normal_lamp.FL`), and
+where two meanings could be confused the text says which is meant. A name is checked
+against a drawing or an addendum before it is used
+([notes on the circuits](AREMA/aar-relay-logic.md)).
+
 A term is one of three kinds:
 
 | Kind | Who asserts and drops it |
@@ -943,9 +952,17 @@ names the term that carries each:
 | 11 | The unlock is refused while a route over the switch is not idle or a signal over it is not proven at stop. An unlock stands until the dispatcher takes it back with a control; a crew that locks the switch again in the field does not end it. | |
 | | **Track circuits and memory** | |
 | 12 | A track circuit reads occupied when a train shunts it, and when nothing is known. | `TR` |
-| 13 | The direction of a train is remembered. It holds the opposing signals at stop and releases the blocks behind the train. | `SR` |
+| 13 | In an automatic block, a signal that a train has passed remembers it while the train is in its block. The signal in rear may then show approach behind the train, and the opposing signals stay at stop. This is the direction of traffic of automatic block signaling ([`Object:SIGNAL`](#11-objectsignal)). | `SR` |
 | | **Start** | |
 | 14 | At start, every signal is taken to have just dropped, and time locking applies wherever an approach is occupied or not known. | |
+
+**"Direction" is two things, and they are kept apart.** The direction that is
+*authorized* is the absolute signal that the dispatcher cleared: its request and its
+approach stick (`LHS` and `LAS`, or `RHS` and `RAS`). It has no term of its own, and
+nothing of it outlasts the signal and its release. The direction that a train is
+*seen* to run is requirement 13: the directional stick `SR` of an automatic block
+signal, which the train picks up as it passes. An interlocking has no `SR`: within it
+the track circuits say where the train is.
 
 **A signal proven at stop** is a signal that is known to display stop: a sensor reports
 that the semaphore blade is at stop, or that the stop lamp is lit and its filament
@@ -1057,12 +1074,43 @@ Each giver owns what goes into its H:
 
 | The giver, in front | It gives H while | It gives D while |
 | :--- | :--- | :--- |
-| An automatic block signal | Its own block is vacant. Each hand-thrown switch in the block is proven at `NORMAL`, locked, with no release requested. And it gets H from in front, or it remembers the direction of a train ([`Object:SIGNAL`](#11-objectsignal)). | Its mast shows approach or better. |
+| An automatic block signal | Its own block is vacant. Each hand-thrown switch in the block is proven at `NORMAL`, locked, with no release requested. And it gets H from in front. Or a train has passed it and is in its block: its directional stick `SR` ([`Object:SIGNAL`](#11-objectsignal)). | Its mast shows approach or better. |
 | An interlocking, for the track that leads to it | The track between that it detects is vacant, and none of its signals is asked for, or not yet released from, a movement onto that track toward the receiver. | Its mast that faces the arriving train shows approach or better. |
 
 So everything that takes H away is the giver's own: a train in the block, a crew's
 request to unlock a switch, a movement that the giver has cleared the other way. The
 receiver needs to know none of it.
+
+As equations. The interlocking that reads the giver's track circuits computes them,
+for the place in rear:
+
+```
+(* An automatic block signal S gives, to the place in rear of it: *)
+H given := S.H OR S.SR;      (* its route allows better than stop, or a train passed it
+                                and is in its block *)
+D given := S.H;              (* its mast shows approach or better *)
+
+(* An interlocking gives, for a track K that leads to it, to the place at the far end: *)
+H given := each track circuit of K that it reads:  TR
+       AND each of its signals S with a route onto K:
+               the stick of S for that direction                 (* not cleared, and released *)
+           AND NOT (S is asked for that direction AND such a route is lined);
+D given := H of the route that is lined from its mast that faces the arriving train;
+```
+
+`S.H` of an automatic block signal already holds its own block, its switches and the H
+from in front, because the consent to its one route needs them
+([`Object:SIGNAL`](#11-objectsignal)). These equations are a reading of the table and
+of the AAR line circuits (8027A, 8066A), and they are not reviewed.
+
+**The opposing signals tumble down by this chain, and no equation is added for it.**
+An interlocking that clears a signal onto single track takes H from the far end at
+once. Each opposing automatic block signal then loses the H from in front of it, goes
+to stop, and gives no H to the next, through to the opposing absolute signal at the
+far end, which cannot clear. The signals of the train's own direction are not touched,
+because their H comes from the other end. When the train has passed a signal and is
+in its block, that signal's `SR` gives H to the rear, so a following train is let in
+behind it on approach.
 
 **The end of signaled track is not a special case.** A place gives H and D toward
 dark track or a yard as it does anywhere, and nothing is there to take them.
@@ -1162,9 +1210,10 @@ Then the interlocking calls the commands that carry a demand:
 | A request does not get its consent once the switches that were asked for with it have finished moving | `stop()` of the signal. An unfulfilled demand is not kept ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 1). |
 | The control for fleeting is acted on | `fleet()` or `stick()` of the signal. |
 | The demand that counts asks for an end | `normal()` or `reverse()` of the switch. The switch does nothing while it is disabled. |
-| A release is asked for, and the switch is at `NORMAL` | `unlock()` of the switch. The switch does nothing while it is disabled. |
+| A release is asked for, the switch is at `NORMAL`, and the crew's lever stands at normal | `unlock()` of the switch. The switch does nothing while it is disabled. |
 | The lock is asked for, and the switch is at `NORMAL` | `lock()` of the switch. |
 | The lock is asked for, the switch is not at `NORMAL`, and `switch.on_lock` is `restore` | `normal()` of the switch, in place of the crew's lever. |
+| A release is asked for, and the crew's lever does not stand at normal | Nothing. `switch.locked` does not change. |
 | A release or the lock is asked for, the switch is not at `NORMAL`, and nothing above applies | Nothing. `switch.locked` does not change. |
 
 **Authority over a switch is handed over with the switch at normal.** That holds in
@@ -1186,8 +1235,24 @@ for the lock, by the crew's lock plate going back to locked.
   must be put back to normal before it can be given to a crew again.
 - **`switch.on_lock`** says what is done when the lock is asked for over a switch that
   is not at normal. `refuse`: nothing, and the crew must put the switch to normal.
-  `restore`: the interlocking asks the switch for normal itself. The crew's lever is
-  then no demand until it stands at normal again.
+  `restore`: the interlocking asks the switch for normal itself.
+- **A lock opens only while the crew's lever stands at normal.** On the prototype the
+  lock cannot be put back unless the points are normal, and the lever that throws
+  them is then normal as well. A layout's lever is not tied to its points, so the
+  rule is stated for both ends of the release: the lock is put back with the switch
+  at normal, and it is not opened unless the crew's lever stands at normal (owner,
+  2026-12-14; at this point it seems correct). In relay terms the release picks up
+  through the lever's normal contact and then holds itself. So a lever that was left
+  at reverse can ask for nothing at the moment the lock opens, and the interlocking
+  remembers nothing about it: while the switch is locked the lever does not count,
+  and the lock does not open until the lever is back. Where the lever is the switch
+  stand itself, as on a hand-thrown switch, the lever and the points are one thing
+  and the rule adds nothing.
+- **Open: a dispatcher's release that stands while the crew's lever is at reverse.**
+  The release stands in the control until the dispatcher takes it back. Either the
+  lock opens when the lever is put to normal, so the release waits, or the release is
+  refused and the dispatcher codes it again. The table above has the first, because a
+  standing ask is tried while it stands; the owner has not decided.
 
 The signal itself ends its request when a train takes it, and when a consent is
 withdrawn with no train ([`Object:SIGNAL`](#11-objectsignal), step 4). The
@@ -1205,7 +1270,9 @@ What the equations say:
   comes back, because the train has taken the signal. A switch of the route stays
   disabled while its own track circuit, or one in rear of it on the route, is
   occupied, so the switches come free in order behind the train. Nothing is
-  remembered: the track circuits say where the train is. This follows the revised
+  remembered within the interlocking: the track circuits say where the train is. (The
+  directional stick of an automatic block signal, requirement 13, is another matter
+  and stands outside the interlocking's routes.) This follows the revised
   issue of the AAR drawing (8055, sheet 2), whose lock relays list the approach sticks
   and the track relays. The older issue kept a stick relay for each track section and
   direction.
@@ -1645,7 +1712,8 @@ Its own track circuit must be vacant as well, and every hand-thrown switch in it
 block locked at `NORMAL`. The signal in turn gives H and D to the
 signal in rear of it: H while its own block is vacant and the signal in front gives H
 or the direction of a train is remembered, and D while its own mast shows approach or
-better. The chain begins at the home signals at the two ends of the track, and the
+better. "Remembered" is its directional stick `SR`, below: a train has passed the
+signal and is still in its block. The chain begins at the home signals at the two ends of the track, and the
 dispatcher works those. So the left, stop and right of an automatic block signal comes
 from its H and D, and through them from the dispatcher
 ([`Cluster:APB`](clusters/README.Clusters.md#clusterapb)).
@@ -1663,7 +1731,8 @@ end when the switch is locked again at `NORMAL`.
 
 On single track the chain tumbles the opposing signals down to `STOP` from one end of
 the track to the other, and it lets a following train advance behind the first on the
-intermediate signals.
+intermediate signals ([`Object:INTERLOCKING`](#9-objectinterlocking), "H and D are
+what one place tells the next").
 
 ### COMPOSED CLUSTERS
 
@@ -1687,6 +1756,7 @@ for one direction has the terms of that direction only:
 | `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
 | `TE` | Computed | The time has run. It is a timer. |
 | `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
+| `SR` | Computed | The directional stick, of an automatic block signal only: a train passed the signal while it showed better than stop, and is still in its block. |
 
 A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
 knows the routes of each mast by name, and what each may show. It does not know which
@@ -1724,6 +1794,10 @@ aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE
 (* and the same three pairs for Right *)
 
 (* each tick, in this order. The equations for R are the same with the letters exchanged. *)
+
+(* 0. The directional stick, where signal.kind = AUTOMATIC_BLOCK.
+      H is still last tick's: the mast showed better than stop when the train passed. *)
+SR := NOT TP AND (H of its route OR SR);
 
 (* 1. Each route r of each mast that governs movement to the left.
       LAS is still last tick's. *)
@@ -1796,8 +1870,27 @@ What the equations say:
   indication is `FLK`, so the dispatcher sees whether the signal will clear again for
   the next train. Fleeting is knocked down by `stop()`, by a command for the other
   direction, by a consent that is withdrawn with no train, and at start.
-- **"Stick" names two things.** `stick()` makes the signal a stick signal. `LAS` and
-  `RAS` are the approach stick relays. They are not related.
+- **"Stick" names three things.** `stick()` makes the signal a stick signal. `LAS` and
+  `RAS` are the approach stick relays. `SR` is the directional stick of an automatic
+  block signal. They are not related.
+- **`SR` is the direction of traffic of automatic block signaling** (owner,
+  2026-12-14; at this point it seems correct). It is what a train was seen to do, and
+  not what a dispatcher authorized: the train passed the signal while the mast showed
+  better than stop, and `SR` holds while the train is in the signal's block. It
+  matters to the signal in rear alone, which gets H through it
+  ([`Object:INTERLOCKING`](#9-objectinterlocking)). A train that comes the other way
+  enters the block with the mast at stop, so `SR` does not pick up, and the signal in
+  rear stays at stop against it.
+- **How `SR` is held is a reading, and one check is not written.** The equation holds
+  `SR` on the track circuits of the block, so it ends when the train has left. The
+  AAR circuits hold it while the home relay is down (8029A), and coded track gives it
+  a release time (8 seconds). They also select each stick over the opposing stick
+  dropped (8044A), and warn of both sticks picking up after a track circuit failure
+  or the operation of a hand-thrown switch. In this form both cannot pick up while
+  the track circuits are true, because a pick-up needs `H`; whether the cross-check
+  is needed against a track circuit that fails is not examined. The pick-up circuit
+  of 8027A was not traced contact by contact
+  ([notes](AREMA/aar-relay-logic.md), "Directional stick relay").
 - **A signal has one time element**, whether it has masts for one direction or for
   two. `TE` is one term: a timer that is fed while a direction waits to be released,
   and that is asserted when the time has run. While it is fed, a stick is down, so no
@@ -1814,7 +1907,9 @@ that delay matters on a layout, is not examined.
 
 **An automatic block signal has no lever.** Where `signal.kind` is `AUTOMATIC_BLOCK`
 the signal has masts for one direction, nobody calls `left()` or `right()`, and the
-request of that direction is held asserted. Step 4 does not apply. Everything else is
+request of that direction is held asserted. Step 4 does not apply, and step 0 applies
+to it alone. Its `TP` is the whole of its own block: the interlocking calls
+`osOccupied()` while any track circuit of the block is occupied. Everything else is
 the same, with the one route of its mast.
 
 **Most of the time the lever is at stop, and every mast of the signal shows `STOP`.**
@@ -3091,7 +3186,7 @@ events and no state that anyone writes.
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `automatic_block.name` | `string` | A label, unique on the layout. The designer's, or a design tool's suggestion. Nothing is read out of it (4.2). |
-| `automatic_block.directions` | `ONE`, `BOTH` | `ONE`: a track of double track, signaled only for the current of traffic. `BOTH`: single track, and each track of two main tracks. A train that enters at one end then puts the opposing signals to stop through to the other end; the equations of that tumble-down are not written. |
+| `automatic_block.directions` | `ONE`, `BOTH` | `ONE`: a track of double track, signaled only for the current of traffic. `BOTH`: single track, and each track of two main tracks. A train that is cleared in at one end then puts the opposing signals to stop through to the other end. That tumble-down is the chain of H and D, and has no equation of its own ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of dark track, or the end of main track. |
 | Its main track | A relationship | One. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
@@ -3724,6 +3819,7 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | `signal.LGP`, `signal.RGP` | Computed | `RGPR` | Every mast of this direction is proven at stop. |
 | `signal.TE` | Computed | `TER` | The time has run. A timer, fed while a direction waits to be released. |
 | `H`, `D`, of each route | Computed | `HR`, `DR`. The drawings, which are route signaling, have one `HR` for each head (`AHR`, `CHR`). | The route allows better than stop; better than approach. |
+| `signal.SR` | Computed | `SR` (`22SR`), the directional (APB stick) relay | Where `signal.kind` is `AUTOMATIC_BLOCK`: a train passed the signal and is still in its block. |
 
 The prototype has one route check relay for a direction, and the contacts of the
 switches then choose among its home relays. A signal does not read a switch, so the
