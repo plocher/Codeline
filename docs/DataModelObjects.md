@@ -1454,8 +1454,7 @@ its preference. It measures no time and remembers nothing of the office
 ([`Object:CODE_LINE`](#14-objectcode_line)). An office that is `OFFLINE` has decided,
 so the release is at once. One that is `DOWN` may be back in a moment, so the code
 line waits for its hold. Whether a lost office is ever `DOWN` depends on the binding
-([`Object:CODE_LINE`](#14-objectcode_line), "Open: an end that is lost without saying
-so"). A layout with no office is nothing special: its office is
+([`Object:CODE_LINE`](#14-objectcode_line), "An end that is lost without saying so"). A layout with no office is nothing special: its office is
 `DOWN` from the start.
 
 In relay terms it is the local-control relay of a field location: one relay that
@@ -2993,13 +2992,14 @@ control and not an indication.
 on them. A dispatcher who goes home has decided something. A link that drops may be
 back in a second.
 
-**Open: an end that is lost without saying so.** The owner (2026-12-14): "`Current`
+**An end that is lost without saying so is detected by the binding, where the binding
+can** (owner, 2026-12-14; at this point it seems correct). His words: "`Current`
 requires constant back and forth heartbeat between office and codeline; on MQTT the
 codeline can use LW&T, but that doesn't exist in other transports. Framing this
 better: A codeline detected station disconnect should be passed on for this scenario,
 but the requirement to detect `currency` or `health` might need to be optional..."
 
-The planning session proposes this reading of it, and the owner has not ruled on it:
+So:
 
 - **The data model requires no heartbeat.** No end sends anything only to show that
   it is there.
@@ -3012,13 +3012,17 @@ The planning session proposes this reading of it, and the owner has not ruled on
   showing the last indications, as a relay machine does, and learns of the loss as a
   dispatcher of one does: a control that is coded changes no lamp. An interlocking is
   then released to the crews only by a deliberate `OFFLINE`, and the hold of
-  `code_line.office_hold_ms` never starts.
+  `code_line.office_hold_ms` never starts. So on such a binding an office that
+  crashes never releases the layout to the crews. That consequence is accepted.
 - **An orderly shutdown announces itself on any binding.** The end writes its own
   `DOWN`. At start every other end is `DOWN` until it is heard, also on any binding:
   that is a starting value and not a detection.
 
 So "current" at the office is a claim about the last packet and the last announcement,
 and not a promise that the station is there at this moment.
+
+**Not built, and not designed:** a way to detect a lost end in the code line protocol
+itself, for bindings that have none. It may be added later.
 
 **The office has one status, and each station has one.** Every station of an office
 reads the office's status. The office reads the status of each of its stations.
