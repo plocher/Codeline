@@ -206,10 +206,10 @@ The terms of a switch, and what its commands and its tick do with them:
 | :--- | :--- | :--- |
 | `NWS`, `RWS` | Written | The points are asked to be at `NORMAL`, at `REVERSE`. |
 | `LR` | Input | The points may be asked to move. The interlocking drops it while a signal is cleared over the switch, while a train is on it, and while a time runs ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
-| `WLS` | Written | The switch lock is released: the dispatcher has given the switch to a crew. |
+| `WLS` | Written | The dispatcher's release, as it was delivered: the dispatcher has given the switch to a crew. |
 | `WL` | Input | The crew's lock is open: the crew has taken the switch that the dispatcher released. |
 | `NWC`, `RWC` | Computed | The switch is proven at `NORMAL`, at `REVERSE`. |
-| `WLK` | Computed | The switch is in local hands: released to a crew, or taken out of service by a maintainer. |
+| `WLK` | Computed | The switch is in local hands: released to a crew, held by a crew whose lock is open, or taken out of service by a maintainer. |
 
 ```
 (* commands *)
@@ -218,7 +218,7 @@ reverse():  IF LR THEN NWS := FALSE; RWS := TRUE;  END_IF;
 enable():   LR  := TRUE;
 disable():  LR  := FALSE;
 unlock():   IF LR THEN WLS := TRUE; END_IF;
-lock():     IF NOT WL THEN WLS := FALSE; END_IF;
+lock():     WLS := FALSE;
 
 (* commands that only the interlocking calls *)
 open():     IF WLS THEN WL := TRUE; END_IF;
@@ -227,13 +227,13 @@ close():    WL := FALSE;
 (* each tick *)
 NWC := NWS AND the turnout reports NORMAL;
 RWC := RWS AND the turnout reports REVERSE;
-WLK := WLS OR the turnout is out of service;
+WLK := WLS OR WL OR the turnout is out of service;
 
 (* logical attributes *)
 switch.demanded := NORMAL if NWS AND NOT RWS,  REVERSE if RWS AND NOT NWS,  otherwise NEITHER;
 switch.position := NORMAL if NWC AND NOT RWC,  REVERSE if RWC AND NOT NWC,  otherwise NEITHER;
 switch.enabled  := LR;
-switch.locked   := NOT WLS;
+switch.locked   := NOT WLS AND NOT WL;
 ```
 
 A switch is **proven** at an end when `NWC` or `RWC` is asserted: its points are
@@ -262,8 +262,10 @@ What the equations say:
   switch is at stop ([`Object:ROUTE`](#12-objectroute)).
 - **A switch on a main track that a crew works has two locks.** The dispatcher's
   release is `WLS`. The crew's lock is `WL`: the padlock and the lock lever at the
-  switch. The dispatcher's lock does not go back while the crew's lock is open, which
-  is the gate in `lock()`
+  switch. `WLS` is the dispatcher's control as it was delivered and nothing more:
+  `lock()` drops it at once and judges nothing. The dispatcher's lock is in place
+  while neither term is asserted, so it does not go back while the crew's lock is
+  open, and it goes back by itself when the crew's lock closes
   ([`Object:INTERLOCKING`](#9-objectinterlocking), "Authority over a switch"). `WL`
   is the name of the lock at the switch in the AAR drawings (`7WL`, 8055 sheet 6).
 - **The turnout's report is not a term of the switch.** The prototype has no relay
@@ -271,11 +273,11 @@ What the equations say:
   the turnout appliance's state, and the switch reads it as a part of itself.
 - **The switch lock is not in the proof.** A switch that the dispatcher has given to a
   crew goes on reporting, and its ends go on being indicated as the crew moves the
-  points. What holds the signals at stop then is the interlocking, which reads `WLS`.
+  points. What holds the signals at stop then is the interlocking, which reads `WLK`.
 - **`WLK` says that the switch is in local hands.** A layout has no door or magnet on
-  its switch lock, so `WLK` is asserted by the release, and also while a maintainer
-  has the turnout out of service. The interlocking consents to no route over such a
-  switch, and the office sees why.
+  its switch lock, so `WLK` is asserted by the release, by the crew's open lock, and
+  also while a maintainer has the turnout out of service. The interlocking consents
+  to no route over such a switch, and the office sees why.
 - **A hand-thrown switch sets its demand from its report.** It has no motor and
   nobody asks it, so where `switch.operation` is `MANUAL` the tick first does
   `NWS := the turnout reports NORMAL; RWS := the turnout reports REVERSE;`. That
@@ -405,6 +407,24 @@ Feature: A dual-control switch
     And disable()
     When lock()
     Then switch.locked is true
+
+  Scenario: Taken back while the crew's lock is open, it is locked when the crew's lock closes
+    Given unlock()
+    And open()
+    When lock()
+    Then switch.WLS is UNASSERTED
+    And switch.WLK is ASSERTED
+    And switch.locked is false
+    When close()
+    Then switch.locked is true
+
+  Scenario: Once the release is taken back, the crew's lock does not open again
+    Given unlock()
+    And open()
+    And lock()
+    And close()
+    When open()
+    Then switch.WL is UNASSERTED
 
 
 Feature: A hand-thrown switch
@@ -940,7 +960,7 @@ It has two parts, and a demand passes them in this order:
 | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | | | The dispatcher's control. |
 | `DUAL` | `true` | | The dispatcher's control. |
-| `DUAL` or `LOCKED` | `false` | In place | Nobody's. The switch is released and the crew has not taken it. |
+| `DUAL` or `LOCKED` | `false` | In place | Nobody's. The switch is released and the crew does not hold it. |
 | `DUAL` or `LOCKED` | `false` | Open | The crew's lever. |
 | `CREW` | | | The crew's lever. |
 
@@ -1233,12 +1253,14 @@ Then the interlocking calls the commands that carry a demand:
 | The dispatcher's release is asked for, and the switch is at `NORMAL` | `unlock()` of the switch. The switch does nothing while it is disabled. |
 | The crew's lock lever stands at unlock, and the crew's switch lever stands at normal | `open()` of the switch. The switch does nothing unless it is released. |
 | The crew's lock lever stands at locked, and the switch is proven at `NORMAL` | `close()` of the switch. |
-| The dispatcher's lock is asked for, and the switch is at `NORMAL` | `lock()` of the switch. The switch does nothing while the crew's lock is open. |
-| A release or the lock is asked for, the switch is not at `NORMAL`, and nothing above applies | Nothing. `switch.locked` does not change. |
+| The dispatcher's lock is asked for | `lock()` of the switch, whatever the switch does. The release ends at once, and the lock is in place when the crew's lock is. |
+| A release is asked for, and the switch is not at `NORMAL` | Nothing. `switch.locked` does not change. |
 
 **Authority over a switch is handed over with the switch at normal.** That holds in
-both directions, for a `LOCKED` and for a `DUAL` switch. A release is asked for by the
-dispatcher's control, and the lock is asked for by the dispatcher's control. The
+both directions, for a `LOCKED` and for a `DUAL` switch: a release is taken only with
+the switch at normal, and the lock is in place only when the crew's lock is, which
+closes only on points proven normal. A release is asked for by the dispatcher's
+control, and the lock is asked for by the dispatcher's control. The
 crew's lock plate requests, and grants nothing.
 
 **A switch lock is the dispatcher's, always** (owner, 2026-12-14; at this point it
@@ -1259,7 +1281,7 @@ simulates, and it gives two locks and four steps:
 | 1. The release | The dispatcher, with the lock lever. | The switch at `NORMAL` and enabled. | `WLS` asserted |
 | 2. The crew takes the switch | The crew, with its lock lever at unlock. | The release in effect, and the crew's switch lever at normal. | `WL` asserted |
 | 3. The crew gives it back | The crew, with its lock lever at locked. | The points proven at `NORMAL`. | `WL` dropped |
-| 4. The dispatcher's lock | The dispatcher, with the lock lever restored. | The crew's lock in place. | `WLS` dropped |
+| 4. The dispatcher's lock | The dispatcher, with the lock lever restored. | Nothing to drop the release. The lock is in place once the crew's lock is. | `WLS` dropped; locked while `NOT WLS AND NOT WL` |
 
 - **The points are free for a crew only between steps 2 and 3.** The crew's lever
   counts while `WL` is asserted, and at no other time.
@@ -1267,11 +1289,23 @@ simulates, and it gives two locks and four steps:
   never happens in the middle of a move or by accident. The crew's lock lever stays
   at unlock until the crew has finished.
 - **The dispatcher cannot take the switch back until the crew has locked it.** A
-  dispatcher can code the lock, and with the crew's lock open that demand fails: the
-  demand is to verify that the points are normal and the crew's lock is in place, and
-  then to hold the switch there. That cannot be done while the crew holds the switch.
+  dispatcher can code the lock, and with the crew's lock open that demand does not
+  lock the switch: the demand is to verify that the points are normal and the crew's
+  lock is in place, and then to hold the switch there. That cannot be done while the
+  crew holds the switch.
+- **A lock that was coded while the crew holds the switch goes in by itself** (owner,
+  2026-12-14: the proposal "looks reasonable"; at this point it seems correct). The
+  control is delivered once: `lock()` drops `WLS` at once. The switch stays in local
+  hands because `WL` stands, and the dispatcher's lock is in place when the crew's
+  lock closes. So the dispatcher does not code again, and the interlocking does not
+  go on asking: what remembers the dispatcher's lock is the dropped `WLS`, and what
+  holds it off is `WL`. Between the two the office shows released against a lever at
+  lock, so the lamp blinks. How the prototype's delivery sticks hold a lock control
+  was not checked against a drawing.
 - **A crew that locks again does not end the release.** After step 3 the release
-  still stands, and the crew may open its lock again (step 2) while it stands.
+  still stands, and the crew may open its lock again (step 2) while it stands. Once
+  the dispatcher has coded the lock it does not stand, and the crew's lock does not
+  open again: `WL` picks up only through `WLS`.
 - **A release needs no request.** A crew asks by radio, or the dispatcher releases
   the switch before the crew is there. The release then stands, and the crew's lock
   opens when the crew comes (step 2). The request lamp is one way to ask and not a
@@ -1309,29 +1343,9 @@ simulates, and it gives two locks and four steps:
 - **Where the crew's lever is the switch stand itself**, as on a hand-thrown switch,
   the lever and the points are one thing, and "the switch lever at normal" is the
   points at normal.
-- **The interlocking never moves the points to get a lock back.** A lock demand over
-  a switch that the crew holds simply fails until the crew has put its lock back
-  (owner, 2026-12-14). Nothing is provisioned for it.
-- **Open: what holds a lock demand that failed.** The owner asked which stick relay
-  in the field remembers the dispatcher's request to lock. As step 4 is written
-  above, `WLS` drops only with the crew's lock in place, so the interlocking would
-  have to go on asking, and nothing in the field holds the ask. The planning session
-  proposes this in its place, and the owner has not ruled on it:
-
-  ```
-  lock():   WLS := FALSE;                              (* at once, and it judges nothing *)
-  WLK    := WLS OR WL OR the turnout is out of service;
-  (* the dispatcher's lock is in place while NOT WLS AND NOT WL *)
-  ```
-
-  `WLS` is then the control as it was delivered and nothing more. A lock coded while
-  the crew holds the switch drops `WLS`; the switch is still in local hands because
-  `WL` stands; and the lock is in place by itself when the crew's lock closes. The
-  crew cannot open again, because `WL` picks up only through `WLS`. Between the two
-  the office shows released against a lever at lock. Nothing is remembered beyond
-  the two sticks. Under it `switch.locked` is `NOT WLS AND NOT WL`, and the gate in
-  `lock()` goes. How the prototype's delivery sticks hold a lock control was not
-  checked against a drawing.
+- **The interlocking never moves the points to get a lock back.** A lock coded over
+  a switch that the crew holds waits until the crew has put its lock back (owner,
+  2026-12-14). Nothing is provisioned for it.
 
 The signal itself ends its request when a train takes it, and when a consent is
 withdrawn with no train ([`Object:SIGNAL`](#11-objectsignal), step 4). The
@@ -1361,12 +1375,12 @@ What the equations say:
   `reverse()` do nothing, and nothing remembers them. The dispatcher presses CODE
   again. A crew's lever still stands where it was, so it counts when the switch is
   enabled again.
-- **The switch lock is one term, `WLS`.** The release is taken only while the switch
-  is enabled. While the switch is unlocked the crew's lever counts, the points are
-  proven and indicated as they move, and every signal over the switch is at stop,
-  because the consent needs `NOT WLK`. A crew that locks the switch again in the
-  field does not end the release. The dispatcher ends it, once the crew's lock is in
-  place.
+- **The switch lock is two terms, `WLS` and `WL`.** The release is taken only while
+  the switch is enabled. While the crew's lock is open the crew's lever counts and
+  the points are proven and indicated as they move. While either term is asserted
+  every signal over the switch is at stop, because the consent needs `NOT WLK`. A
+  crew that locks the switch again in the field does not end the release. The
+  dispatcher ends it, and the lock is in place once the crew's lock is.
 - **A lock in an automatic block opens when the signals are at stop and no time
   runs.** The crew's request takes the consent from the signals that govern the block,
   in both directions, and the switch is enabled only when their sticks are back. Two
@@ -1439,7 +1453,9 @@ Whether the office is lost is the code line's to say, and the interlocking keeps
 its preference. It measures no time and remembers nothing of the office
 ([`Object:CODE_LINE`](#14-objectcode_line)). An office that is `OFFLINE` has decided,
 so the release is at once. One that is `DOWN` may be back in a moment, so the code
-line waits for its hold. A layout with no office is nothing special: its office is
+line waits for its hold. Whether a lost office is ever `DOWN` depends on the binding
+([`Object:CODE_LINE`](#14-objectcode_line), "Open: an end that is lost without saying
+so"). A layout with no office is nothing special: its office is
 `DOWN` from the start.
 
 In relay terms it is the local-control relay of a field location: one relay that
@@ -1624,13 +1640,15 @@ Feature: A dual-control switch
     When the crew's lever for switch 7 states NORMAL
     Then switch.WL is ASSERTED
 
-  Scenario: The dispatcher cannot take the switch back while the crew's lock is open
+  Scenario: A lock coded while the crew's lock is open goes in when the crew locks
     Given the dispatcher's control for switch 7 states unlocked
     And switch.WL is ASSERTED
     When the dispatcher's control for switch 7 states locked
-    Then switch.locked is false
+    Then switch.WLS is UNASSERTED
+    And switch.locked is false
     When the crew's lock lever for switch 7 is moved to locked
     Then switch.WL is UNASSERTED
+    And switch.locked is true
 
   Scenario: While the crew's lock is open, the crew's lever counts
     Given the dispatcher's control for switch 7 states unlocked
@@ -2969,11 +2987,38 @@ control and not an indication.
 | :--- | :--- | :--- |
 | `ONLINE` | The end is working. | The end itself. |
 | `OFFLINE` | The end is present, and deliberately not working. | The end itself: an office by `offline()`, a station while its interlocking is out of service. |
-| `DOWN` | The end is not heard from. | The end itself when it shuts down in order. Otherwise the binding: on MQTT, the last will of the processor. |
+| `DOWN` | The end is not heard from. | The end itself when it shuts down in order. Otherwise the binding, where it can tell (below): on MQTT, the last will of the processor. |
 
 `OFFLINE` and `DOWN` are kept apart because the other end may act differently
 on them. A dispatcher who goes home has decided something. A link that drops may be
 back in a second.
+
+**Open: an end that is lost without saying so.** The owner (2026-12-14): "`Current`
+requires constant back and forth heartbeat between office and codeline; on MQTT the
+codeline can use LW&T, but that doesn't exist in other transports. Framing this
+better: A codeline detected station disconnect should be passed on for this scenario,
+but the requirement to detect `currency` or `health` might need to be optional..."
+
+The planning session proposes this reading of it, and the owner has not ruled on it:
+
+- **The data model requires no heartbeat.** No end sends anything only to show that
+  it is there.
+- **To detect that an end is lost is a capability of the binding**, and a binding
+  states whether it has it. The MQTT binding has it: the last will.
+- **Where the binding detects a loss, it passes it on as `DOWN`.** Everything that
+  reads `DOWN` then works as written: the station that is not current and blinks
+  ([`Object:OFFICE`](#13-objectoffice)), and `code_line.office_lost` below.
+- **Where it does not, an end that vanishes is never `DOWN`.** The office goes on
+  showing the last indications, as a relay machine does, and learns of the loss as a
+  dispatcher of one does: a control that is coded changes no lamp. An interlocking is
+  then released to the crews only by a deliberate `OFFLINE`, and the hold of
+  `code_line.office_hold_ms` never starts.
+- **An orderly shutdown announces itself on any binding.** The end writes its own
+  `DOWN`. At start every other end is `DOWN` until it is heard, also on any binding:
+  that is a starting value and not a detection.
+
+So "current" at the office is a claim about the last packet and the last announcement,
+and not a promise that the station is there at this moment.
 
 **The office has one status, and each station has one.** Every station of an office
 reads the office's status. The office reads the status of each of its stations.
@@ -3042,6 +3087,7 @@ Feature: A code line
     Then code_line.office_status is OFFLINE at Corporal
 
   Scenario: An office that is lost is down, not offline
+    Given a binding that detects the loss of an end
     When the office is cut off
     Then code_line.office_status is DOWN at Corporal
 
@@ -3051,6 +3097,7 @@ Feature: A code line
     And the indication packet of Corporal is still sent
 
   Scenario: A station that is lost is not current at the office
+    Given a binding that detects the loss of an end
     When the station is cut off
     Then station.status of Corporal is DOWN at the office
     And station.current of Corporal is UNASSERTED
@@ -3073,7 +3120,8 @@ Feature: A code line
     And station.current of Corporal is UNASSERTED
 
   Scenario: One announcement takes down every station of a field unit
-    Given a field unit that holds the stations Corporal and Sargent
+    Given a binding that detects the loss of an end
+    And a field unit that holds the stations Corporal and Sargent
     When the field unit is cut off
     Then the announcement is "DOWN Corporal Sargent"
 
@@ -3233,6 +3281,7 @@ Feature: A field unit
     Then every object of Corporal and of Sargent has the same now_ms
 
   Scenario: One announcement takes down all its stations
+    Given a binding that detects the loss of an end
     When the field unit is cut off
     Then the announcement is "DOWN Corporal Sargent"
 
@@ -4023,7 +4072,7 @@ line carries the terms themselves, under the names the code line gives them
 | `enable()` | Operational | `LR` | The points may be asked to move. Only the interlocking calls it. |
 | `disable()` | Operational | `LR` | The points are held where they are asked to be. Only the interlocking calls it. |
 | `unlock()` | Operational | `WLS` | Gives the switch to a crew. Nothing happens while `LR` is dropped, or unless `switch.authorization` is `LOCKED` or `DUAL`. |
-| `lock()` | Operational | `WLS` | Locks the switch against a crew. Nothing happens while the crew's lock is open (`WL`). Ignored unless `switch.authorization` is `LOCKED` or `DUAL`. |
+| `lock()` | Operational | `WLS` | Ends the release, at once. The switch is locked against a crew when the crew's lock is also in place (`NOT WL`). Ignored unless `switch.authorization` is `LOCKED` or `DUAL`. |
 | `open()`, `close()` | Operational | `WL` | The crew's lock is opened, and put back. Only the interlocking calls them. `open()` does nothing unless the switch is released (`WLS`). |
 
 A command names what it asks for. It has no `set` prefix, because every command sets
@@ -4055,10 +4104,10 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | :--- | :--- | :--- | :--- |
 | `switch.NWS`, `switch.RWS` | Written | `NWSR`, `RWSR` | The points are asked to be at `NORMAL`, at `REVERSE`. |
 | `switch.LR` | Input | `LR` | The points may be asked to move. |
-| `switch.WLS` | Written | The electric switch lock's control | The switch lock is released to a crew. |
+| `switch.WLS` | Written | The electric switch lock's control | The dispatcher's release, as it was delivered. |
 | `switch.WL` | Input | `WL`, the lock at the switch | The crew's lock is open. |
 | `switch.NWC`, `switch.RWC` | Computed | `NWCR`, `RWCR` | The switch is proven at `NORMAL`, at `REVERSE`. Indicated as `NWK`, `RWK`. |
-| `switch.WLK` | Computed | The lock's indication | The switch is in local hands: released to a crew, or its turnout is out of service. |
+| `switch.WLK` | Computed | The lock's indication | The switch is in local hands: released to a crew, the crew's lock open, or its turnout out of service. |
 
 The logical attributes. Each is volatile, `RO`, and is read from the terms:
 
@@ -4067,7 +4116,7 @@ The logical attributes. Each is volatile, `RO`, and is read from the terms:
 | `switch.demanded` | `SwitchDirection` | `NEITHER` | `NWS`, `RWS`. Where the points are asked to be. |
 | `switch.position` | `SwitchDirection` | `NEITHER` | `NWC`, `RWC`. Where the points are proven. |
 | `switch.enabled` | `bool` | `false` | `LR`. |
-| `switch.locked` | `bool` | `true` | `NOT WLS`. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. |
+| `switch.locked` | `bool` | `true` | `NOT WLS AND NOT WL`. It has meaning where `switch.authorization` is `LOCKED` or `DUAL`. |
 
 **Speed and ceiling are facts of the drawing, read when the routes are computed.**
 They are not terms, and nothing changes them while the layout runs. The ceiling is
