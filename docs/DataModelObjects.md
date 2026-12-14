@@ -702,6 +702,9 @@ At Corporal a westward train moves to the left.
 | `right_lamp` | Indication: signal `830`, eastward. | `830EGK` |
 | `stop_lamp` | No indication of its own. The office's logic lights it while neither `830WGK` nor `830EGK` is asserted. | |
 
+`HS` is the control term that becomes the signal's `stop()`
+([Code Line Interface](codeline/README.CodeLine.md#what-each-object-puts-on-the-code-line)).
+
 The left and right lamps blink as those of a switch control do: while the lever does not
 stand at the direction that is indicated. The stop lamp blinks while the lever does not
 stand at stop, and while time is running (`830TEK`). The equations are in
@@ -770,6 +773,8 @@ Lever 827 releases the lock of switch 827 and its derail.
 
 When CODE is pressed, the office's logic reads `release_lever` and states the control.
 When an indication packet is received, it sets the two lamps from `827WLK` and `827WLQK`.
+`WLQK` is the crew's request for the release, as the code line names it
+([Code Line Interface](codeline/README.CodeLine.md#what-each-object-puts-on-the-code-line)).
 The released lamp blinks while `827WLK` is asserted and the lever does not stand at
 release, as every lamp that answers a lever does ([`Object:OFFICE`](#13-objectoffice)).
 
