@@ -75,7 +75,7 @@ gives the tests for both.
 
 | Object | What it is | Entry |
 | :--- | :--- | :--- |
-| Layout | The whole model railroad: its name and its subsubdivisions. | Not written. |
+| Layout | The whole model railroad: its name and its subdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: its railroad, era and rulebook, the direction words of its timetable, and what holds on its track where nothing else is stated. A branch is stated in the same way. | Not written. |
 | Line | The main line of a subdivision or of a branch: its locations in order, and the group of its main tracks. | Not written. |
 | Location | A named place on a timetable, with its milepost distance from the beginning of its subdivision or branch. | Not written. |
@@ -141,7 +141,7 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
-| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subsubsubdivisions, lines, locations, distances, main tracks, methods of operation. |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, main tracks, methods of operation. |
 | 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
@@ -164,7 +164,7 @@ dispatcher controls.
 
 *Serves R1, R3.*
 
-The data model begins with the layout's subsubdivisions, their lines and the locations along
+The data model begins with the layout's subdivisions, their lines and the locations along
 them ([Background](Background.md) 5.1). This is the **linear structure**. It is how the
 prototype describes itself, and it is the first thing a designer knows.
 
@@ -178,8 +178,8 @@ thin, and neither is a special case.
 
 | Object | It holds |
 | :--- | :--- |
-| Layout | Its name and its subsubdivisions. |
-| Subsubdivision | Its railroad, its era and its rulebook; the direction words of its timetable (west and east, north and south); its method of operation, and whether its main track is signaled or dark. |
+| Layout | Its name and its subdivisions. |
+| Subdivision | Its railroad, its era and its rulebook; the direction words of its timetable (west and east, north and south); its method of operation, and whether its main track is signaled or dark. |
 | Line | Its origin, its locations in order, and the group of its main tracks. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
@@ -282,7 +282,7 @@ Three things follow:
 - The levers and lamps of an office follow from the interlockings in its territory. A
   lever for something outside it is a finding.
 - An interlocking where two territories meet is worked by one of the two offices, as a
-  place where two subsubdivisions meet is worked by one subdivision.
+  place where two subdivisions meet is worked by one subdivision.
 - The territory says what an office works, and not what it sees. A lamp of the model
   board can show track that another office works: the approach from a neighbor, or
   the far end of an automatic block.

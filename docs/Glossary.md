@@ -20,7 +20,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Command | What changes an object's attributes ([Data Model](DataModel.md) 4.1). A field unit sends commands to its appliances. |
 | State | The attributes of an object as they are now. An appliance reports its state. |
 | Indication | State as the code line carries it from a field unit to the office. |
-| Event | The notice that an attribute changed ([Data Model](DataModel.md) 4.1). |
+| Event | The notice of something that happened once: a fault, a button ([Data Model](DataModel.md) 4.1). |
 
 ## 2. Terms of the prototype
 
@@ -50,7 +50,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
-| Signal mast | A post beside the track that carries a signal's heads. "Signal" and "signal mast" name the same object. |
+| Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
 | Station | One of two things. On the railroad, a place that the timetable names; the data model says location. On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A route of a railroad with its own timetable and mileposts, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |

@@ -56,10 +56,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Fifteen objects are written: the switch, the derail, five controls of a panel or a
+Seventeen objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The automatic block and the selector make seventeen. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -130,7 +130,7 @@ A term is one of three kinds:
 
 | Kind | Who asserts and drops it |
 | :--- | :--- |
-| Written | A command of the object. |
+| Written | A command of the object. One exception is stated where it occurs: a hand-thrown switch has no command that anyone calls, so its tick writes `NWS` and `RWS` from the report of its turnout ([`Object:SWITCH`](#2-objectswitch)). |
 | Input | A command of the object that only the interlocking calls. It carries a fact about another object into this one. |
 | Computed | The object, at each tick, by its own equation. |
 
@@ -139,7 +139,10 @@ A term is one of three kinds:
 logical attribute is admitted only if its Structured Text uses nothing but the
 object's own terms.
 
-**A command writes terms, and takes no arguments.** It is admitted by the same test:
+**A command writes terms, and takes no arguments.** Where an object has one term for
+each of several things, it has one command for each: a signal has an `RC`, an
+`allow()` and a `deny()` for each of its routes, and the route says which command is
+meant. It is admitted by the same test:
 its Structured Text uses nothing but the object's own terms and its provisioning
 attributes. Where a term can be asserted and dropped from outside, there are two
 commands (`enable()`, `disable()`). A command returns nothing. Whoever called it reads
@@ -412,7 +415,7 @@ Feature: A hand-thrown switch
     Then switch.position is NEITHER
 ```
 
-The two conflicts above are rules of the layout model, not behavior of one switch. They
+The three conflicts above are rules of the layout model, not behavior of one switch. They
 are checked where a design is validated, and no feature here states them.
 
 The features enter the gate when the object is built.
@@ -655,12 +658,12 @@ for stop, and its lamps. It is an appliance, backed by four devices:
 
 It is the same as a switch control, with an SP3T and one more lamp.
 
-**Left and right are the only directions the model has.** The lever stands at left, at
+**Left and right are the only directions the data model has.** The lever stands at left, at
 stop or at right, and a signal is asked `LEFT`, `RIGHT` or `STOP`. Which way a train
 then moves on the railroad, west or north or any other, is stated nowhere. A railroad
-chooses the directions of each timetable, and one layout can hold subsubdivisions that chose
+chooses the directions of each timetable, and one layout can hold subdivisions that chose
 differently, so no property of the layout can say it. The designer names the masts,
-and each mast is of one side of its signal: that tie is all the model reads. A
+and each mast is of one side of its signal: that tie is all the data model reads. A
 direction letter in a mast's name, and in the spelling of a control or an indication
 that follows from it (`830WGS`), is a label
 ([plocher/Codeline#12](https://github.com/plocher/Codeline/issues/12)). A design tool
@@ -914,11 +917,10 @@ not know who asks.
 | `LOCKED` | `false` | The crew's lever. |
 | `CREW` | | The crew's lever. |
 
-The Relay column names the term that carries each requirement.
-
 **The vital lockings** follow the AREMA relay logic, as [Codeline](Codeline.md) 4 and
 [Background](Background.md) 4 state it. Where this entry and those circuits differ,
-the circuits are right. The requirements, by what they protect:
+the circuits are right. The requirements, by what they protect; the Relay column
+names the term that carries each:
 
 | | Requirement | Relay |
 | :--- | :--- | :--- |
@@ -976,8 +978,8 @@ controls of the same packet are judged on their own:
 | Step | What is checked | When it fails |
 | :--- | :--- | :--- |
 | 1. The packet | It is for this station, it is well formed, and it is intact. | The whole packet is discarded. No control in it is acted on. |
-| 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. A gang is one switch here: if any member may not move, none does. |
-| 3. The object itself | The object's own rule, which looks only inward: the track circuit that covers this switch is vacant, this lever states one position. | That control is not acted on. |
+| 2. Across objects | What the control needs of other objects: the route locking, approach locking and time locking on a switch, the routes over a lock, the release of a signal that was cleared, the track circuit that covers a switch. | That control is not acted on. A control that depends on it does not happen either: a signal does not clear over a switch that was not allowed to move. A gang is one switch here: if any member may not move, none does. |
+| 3. The object itself | The object's own rule, which looks only inward: this switch has a motor, this lever states one position. | That control is not acted on. |
 
 Step 2 comes before step 3 because it rules out the most, and it leaves each object a
 simple check of its own.
@@ -1162,8 +1164,8 @@ Then the interlocking calls the commands that carry a demand:
 **Authority over a switch is handed over with the switch at normal.** That holds in
 both directions, for a `LOCKED` and for a `DUAL` switch. A release is asked for by the
 dispatcher's control, or by the crew's request where no office has a lever for the
-lock. The lock is asked for by the dispatcher's control, or by the crew's lock plate
-going back to locked.
+lock. The lock is asked for by the dispatcher's control, or, where no office has a lever
+for the lock, by the crew's lock plate going back to locked.
 
 - **The ask is a request, as a control is.** Whether it was done is read from
   `switch.locked`. A request that is refused changes nothing, and nothing is sent that
@@ -1210,8 +1212,9 @@ What the equations say:
 - **The switch lock is one term, `WLS`.** The release is taken only while the switch
   is enabled. While the switch is unlocked the crew's lever counts, the points are
   proven and indicated as they move, and every signal over the switch is at stop,
-  because the consent needs `NOT WLK`. A crew that locks the switch again in the field
-  does not end the release. The dispatcher ends it.
+  because the consent needs `NOT WLK`. Where an office has a lever
+  for the lock, a crew that locks the switch again in the field does not end the
+  release. The dispatcher ends it.
 - **A lock in an automatic block opens when the signals are at stop and no time
   runs.** The crew's request takes the consent from the signals that govern the block,
   in both directions, and the switch is enabled only when their sticks are back. Two
@@ -1343,8 +1346,8 @@ What a layout leaves out of the prototype:
 - **The door, latch and magnet of an electric switch lock.** The lock is `WLS`, and
   the signals go to stop when the release is taken.
 - **The sensing of a mast at stop.** A mast reports what it was commanded.
-- **The check that the time element is back at rest**, and the release of a lock for a
-  train that already stands at the switch, without the dispatcher.
+- **The release of a lock for a train that already stands at the switch**, without
+  the dispatcher.
 
 Not from the AREMA circuits, or not written:
 
@@ -1550,6 +1553,17 @@ Feature: A track circuit
   Scenario: A report that returns is believed
     Given the report of the track is lost
     When the track is reported vacant
+    Then track_circuit.occupied is false
+
+  Scenario: Shunted, it reads occupied whatever is reported
+    When shunt() is called
+    Then track_circuit.occupied is true
+    When the track is reported vacant
+    Then track_circuit.occupied is true
+
+  Scenario: Unshunted, it follows the report again
+    Given shunt() is called
+    When unshunt() is called
     Then track_circuit.occupied is false
 ```
 
@@ -1767,7 +1781,7 @@ What the equations say:
   lever is required. A machine that has one is not described
   ([plocher/Codeline#48](https://github.com/plocher/Codeline/issues/48)).
 - **Fleeting lives in the field unit, and the field unit indicates it.** The
-  indication is `FL`, so the dispatcher sees whether the signal will clear again for
+  indication is `FLK`, so the dispatcher sees whether the signal will clear again for
   the next train. Fleeting is knocked down by `stop()`, by a command for the other
   direction, by a consent that is withdrawn with no train, and at start.
 - **"Stick" names two things.** `stick()` makes the signal a stick signal. `LAS` and
@@ -1990,7 +2004,7 @@ What the interlocking tells an automatic block signal, for the one route of its 
 ```
 allow() of the route of m  while  H from the block in front
                      AND TR of the track circuit of its own block
-                     AND each hand-thrown switch in the block: NWC AND NOT WLS,
+                     AND each hand-thrown switch in the block: NWC AND NOT WLK,
                          and no release of its lock requested;
 aheadProceed  while  D from the block in front;
 ```
@@ -2077,7 +2091,7 @@ Its function then passes to the mast in rear, and that is a route of two section
 | :--- | :--- |
 | Each signal of the route | It is at the position that the route needs. |
 | Each switch | It is proven where the route needs it. A switch that is in motion or out of correspondence is proven at neither end. |
-| Each lock | The switch lock is in place: the switch is not given to a crew (`NOT WLS`). |
+| Each lock | The switch lock is in place: the switch is not in local hands (`NOT WLK`): it is not given to a crew, and its turnout is not out of service. |
 | Each track circuit | It is vacant. |
 | Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
 | The time element of each signal of the route | It is at rest. |
@@ -2445,9 +2459,10 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 A track circuit that no lamp shows has no indication. The interlocking reads it for
 its locking and its signals all the same.
 
-**The track between two interlockings is shown as one automatic block.** The block
-follows from the track, and the designer can name it
-([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)). The dispatcher needs to know
+**The track between two interlockings is shown as one piece.** Where it is an
+automatic block, the block follows from the track, and the designer can name it
+([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)); a single block is shown the
+same way. The dispatcher needs to know
 whether a train is using the block, not which track circuit it is on, so the block has
 one lamp, and the lamp states the block: `<name>BK`. The model holds what the block is
 made of: its track circuits, and the interlocking that reads each. From that the
@@ -3025,10 +3040,10 @@ designer says which of the two a joint is ([Data Model](DataModel.md) 3.4).
 
 **It holds what the designer put there**: track circuits, the insulated joints between
 them, the permissive masts that cut it into blocks, and the switches that crews work
-within it. A design tool can suggest their names; the model holds the result.
+within it. A design tool can suggest their names; the data model holds the result.
 
 **It groups what lies between its ends, as an interlocking groups its appliances.**
-Each track circuit of it is read by one interlocking, and the model states which. That
+Each track circuit of it is read by one interlocking, and the data model states which. That
 interlocking uses the track circuit for its signals, and indicates it by the track
 circuit's own name. The automatic block adds no indication and no logic at the
 interlocking.
@@ -3181,17 +3196,17 @@ by its own lever, and its route proves each switch as it lies
 **Not defined:** a display that shows what the interlocking has lined in place of
 what was chosen.
 
-### COMPOSED CLUSTERS
-
-- [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) *(required)*
-- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
-
-### TYPES
+**Its provisioning:**
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `selector.name` | `string` | A label, unique at its office or fascia. Nothing is read out of it (4.2). |
 | Its positions | A table | For each position `1..N`: a label, and the switches it states, each at `NORMAL` or `REVERSE`. A position can state none. |
+
+### COMPOSED CLUSTERS
+
+- [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
 
 ### BEHAVIOR
 
@@ -3726,6 +3741,9 @@ stop.
 | `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it where an office has a lock lever for it; where none has, the safety logic releases it on the crew's request. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
+| `OnLock` (`refuse` \| `restore`) | What is done when the lock is asked for over a switch that is not at `NORMAL`. `refuse`: the lock is not given. `restore`: the switch is sent to `NORMAL`. |
+| `Location` | A reference to a location of the layout ([Data Model](DataModel.md) 3.3). |
+| `Indication` (`CLEAR` \| `MEDIUM_CLEAR` \| `APPROACH` \| `RESTRICTING` \| `STOP`) | A word of the rulebook for what a signal shows, ranked by the `permissiveness` reference table. |
 | `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
 
 **In code, a logical attribute is an enumeration, and that is what is wanted.** A code
