@@ -240,7 +240,7 @@ The field sends an indication packet after every control packet it receives (acc
 
 | The indication packet is … | The office … |
 | :--- | :--- |
-| **Out of sync** or **malformed** | Discards it as a whole, keeps nothing from it, and shows the station as not current (lamps dark, a fault lamp or message) until a valid packet arrives. |
+| **Out of sync** or **malformed** | Discards it as a whole, keeps nothing from it, and shows the station as not current (every lamp of it blinks; [`Object:OFFICE`](../DataModelObjects.md#13-objectoffice)) until a valid packet arrives. |
 | **Valid** | Sets every lamp of the station from it. |
 | **Absent** because the transport reports the field unavailable | Shows the station as not current. |
 

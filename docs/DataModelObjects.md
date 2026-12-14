@@ -2745,28 +2745,44 @@ not stand at the position that answers it: the lever asks for one thing and the
 indication says another.
 
 ```
-normal_lamp        := station.current AND 829NWK;
-normal_lamp.blink  := NOT switch_control.normal_lever AND NOT switch_control.lever.in_transit;
+normal_lamp        := office.online AND (829NWK OR NOT station.current);
+normal_lamp.blink  := NOT station.current
+                      OR (NOT switch_control.normal_lever AND NOT switch_control.lever.in_transit);
 ```
 
 The same two equations serve every lamp that answers a lever position: the two lamps
 of a switch control, the left and right lamps of a signal control, the released lamp
 of a lock control, the call lamp. A lamp that answers no lever (the request lamp of a
-lock control, a track lamp of the model board) has the first equation alone and is
-steady. While the lever is in transit no lamp of it blinks: no intent can be read from
+lock control, a track lamp of the model board) has the first equation, and blinks
+only while the station is not current. While the lever is in transit no lamp of it blinks: no intent can be read from
 it, and the lamps go on showing what is indicated.
 
 **The stop lamp of a signal control has no indication of its own.** No indication says
 stop, so it is made from the two that exist, and it blinks while time runs as well:
 
 ```
-stop_lamp        := station.current AND NOT 830WGK AND NOT 830EGK;
-stop_lamp.blink  := 830TEK
+stop_lamp        := office.online AND ((NOT 830WGK AND NOT 830EGK) OR NOT station.current);
+stop_lamp.blink  := NOT station.current
+                    OR 830TEK
                     OR (NOT signal_control.stop_lever AND NOT signal_control.lever.in_transit);
 ```
 
-**A station that is not current shows nothing.** Every lamp of the station is then
-dark, and CODE sends nothing.
+**Every lamp of a station that is not current blinks, and CODE sends nothing.** Dark
+is not a safe thing to show: a dark lamp already says something of a current station
+(a switch in transit, a signal that runs its time), and a lamp that is lit steadily
+reads as a valid state. So the whole station blinks, lit and dark together, as a
+lever out of correspondence does (owner, 2026-12-14; at this point it seems correct).
+
+- **The whole station tells it, and one lamp does not.** A current station never
+  blinks every lamp at once: at most one lamp of a lever blinks, with the others of
+  that lever dark.
+- **Open: one lamp looked at alone.** A blink is also a valid state of a current
+  station: the lamp of a lever that disagrees with its indication, and the stop lamp
+  while time runs. A dispatcher who looks at one blinking lamp cannot tell these from
+  a station that is not current. Whether that needs another pattern, a second rate,
+  or a lamp for the station is not decided.
+- **An office that is offline is dark.** That is a reading: the dispatcher switched
+  it off, and a panel that is off shows nothing.
 
 ```
 station.current := office.online
@@ -2868,9 +2884,10 @@ Feature: An office
     When an indication packet arrives with 830TEK asserted
     Then signal_control.stop_lamp.blink is ON
 
-  Scenario: A station that is not current shows nothing and sends nothing
+  Scenario: Every lamp of a station that is not current blinks, and it sends nothing
     When a malformed indication packet arrives
-    Then every lamp of the station is OFF
+    Then every lamp of the station is ON
+    And every lamp of the station blinks
     And station.why is MALFORMED
     And a StationNotCurrentEvent is raised
     When CODE is pressed
