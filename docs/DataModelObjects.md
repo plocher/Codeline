@@ -1115,7 +1115,7 @@ Each giver owns what goes into its H:
 | The giver, in front | It gives H while | It gives D while |
 | :--- | :--- | :--- |
 | An automatic block signal | Its own block is vacant. Each hand-thrown switch in the block is proven at `NORMAL`, locked, with no release requested. And it gets H from in front. Or a train has passed it and is in its block: its directional stick `SR` ([`Object:SIGNAL`](#11-objectsignal)). | Its mast shows approach or better. |
-| An interlocking, for the track that leads to it | The track between that it detects is vacant, and none of its signals is asked for, or not yet released from, a movement onto that track toward the receiver. | Its mast that faces the arriving train shows approach or better. |
+| An interlocking, for the track that leads to it | The track between that it detects is vacant, and it has no traffic outbound onto that track: none of its signals is asked for, or not yet released from, a movement onto that track toward the receiver, and its OS section toward that track is vacant. | Its mast that faces the arriving train shows approach or better. |
 
 So everything that takes H away is the giver's own: a train in the block, a crew's
 request to unlock a switch, a movement that the giver has cleared the other way. The
@@ -1131,48 +1131,47 @@ H given := S.H OR S.SR;      (* its route allows better than stop, or a train pa
 D given := S.H;              (* its mast shows approach or better *)
 
 (* An interlocking gives, for a track K that leads to it, to the place at the far end: *)
+traffic outbound onto K :=
+           any of its signals S with a route onto K:
+               NOT the stick of S for that direction             (* cleared, or not yet released *)
+            OR (S is asked for that direction AND such a route is lined)
+        OR NOT TR of the OS section of such a route;             (* its train has not left yet *)
 H given := each track circuit of K that it reads:  TR
-       AND each of its signals S with a route onto K:
-               the stick of S for that direction                 (* not cleared, and released *)
-           AND NOT (S is asked for that direction AND such a route is lined);
+       AND NOT traffic outbound onto K;
 D given := H of the route that is lined from its mast that faces the arriving train;
 ```
 
 `S.H` of an automatic block signal already holds its own block, its switches and the H
 from in front, because the consent to its one route needs them
 ([`Object:SIGNAL`](#11-objectsignal)). These equations are a reading of the table and
-of the AAR line circuits (8027A, 8066A). The planning session reviewed them and found
-the defect below.
+of the AAR line circuits (8027A, 8066A).
 
-**Open defect: an interlocking gives H again while the train it cleared is still on
-its OS section.** The owner has not ruled on the fix. The case is single track K
-between the interlockings A (west) and B (east), and one westward train that is not
-fleeted:
+**Traffic outbound is a traffic stick without a name, and it has no memory** (the
+planning session's reading of the owner's answer of 2026-12-14, and its proposal; at
+this point it seems correct). For each track that leads away from an interlocking it
+is one computed term: one of its signals is asked onto the track, or is cleared or
+not yet released, or the OS section toward the track is occupied.
 
-| Step | What happens | By which equation |
-| :--- | :--- | :--- |
-| 1 | B clears its westward signal onto K. B gives no H eastward, and the eastward signals of K go to stop. | The giver's equation: the stick of the signal is down. This is right. |
-| 2 | The train takes the signal and is on B's OS section. The request ends, and the stick is released at once. | The signal's step 4 (`NOT TP AND NOT FL`) and step 2 (`OR NOT TP`). |
-| 3 | B gives H eastward again, with the train still on the OS section and not yet on K. | The giver's equation reads the track circuits of K, the stick and the request. The OS section is not a track circuit of K. |
-| 4 | With automatic block signals on K: the eastward signal nearest B has its block vacant and H from in front, so its H is asserted again. The train enters that block, and the signal's `SR` picks up, for a train that never passed it. | The signal's step 0: `NOT TP`, and H of last tick. |
-| 5 | That signal now gives H to the rear through `SR`. The eastward signals west of it clear as their blocks are vacant, and A's eastward signal gets H. A dispatcher can clear an eastward train into K toward the westward train. | `H given := S.H OR S.SR`. |
-
-The cause: step 0 proves that the mast showed better than stop when its block became
-occupied, and not that the train passed the mast. Between two automatic block signals
-that is enough, because a train that enters a block from the far end still occupies
-the block beyond, which holds the signal at stop. At an interlocking nothing holds it.
-
-My reading, beyond the planning session's trace: step 3 is a defect without any
-automatic block signal. Where K is a single block, A gets H from B for as long as the
-train is on B's OS section and not yet on K, and A's eastward signal can clear in
-that time.
-
-Two fixes are possible, one or both, and none is chosen:
-
-| Fix | What it changes | What it covers |
-| :--- | :--- | :--- |
-| (a) The interlocking gives H for K only while the track circuits of its routes onto K, the OS section among them, are vacant as well. | The giver's equation of the interlocking. In relay terms, the traffic stick of 8059A holds while the train is on the OS section. | Step 3, and so steps 4 and 5, and the single block. |
-| (b) The cross-check of 8044A: a directional stick picks up only while the opposing stick of the same block is down. | The signal's step 0. | Two automatic block signals. Not this case by itself: the westward signal at B is absolute and has no `SR`, so the interlocking would have to supply the equivalent, and step 3 stays as it is. |
+- **The OS section is in it because the stick is released at once.** A train that
+  takes a signal ends the request and releases the stick while it is still on the OS
+  section and not yet on the track beyond. Without the OS section the interlocking
+  would give H toward itself again in that time, and the far end could clear a signal
+  toward the train. This holds for a single block as for an automatic block.
+- **A fleeted signal holds it by its standing request.** That is how fleeting keeps a
+  direction.
+- **Its name is a description.** The AAR names of the traffic relays (`FS`, `FR`;
+  8059A, 8066A) are not used for it until they are checked against the drawings.
+- **My reading of one consequence:** the term cannot tell which way a train on the OS
+  section runs. A train that arrives from K and stands on the OS section also
+  withholds H toward K, so the last automatic block signal in rear of it stays at
+  stop until the OS section is vacant, with its own block vacant. That is safe, and
+  stricter than a following move needs.
+- **Not built, and not designed:** a direction that is kept while the track is vacant
+  and that a traffic lever sets
+  ([plocher/Codeline#48](https://github.com/plocher/Codeline/issues/48)). The owner
+  names two levers: "1) the signal lever allowing traffic into the APB/ABS route 2) a
+  traffic direction lever on a machine". The catalog is the first, with fleeting on
+  the signal.
 
 **Open: who holds a single block that only one interlocking reads.** Where one
 interlocking reads the whole of a single block K between two interlockings, the other
@@ -1943,7 +1942,7 @@ for one direction has the terms of that direction only:
 | `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
 | `TE` | Computed | The time has run. It is a timer. |
 | `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
-| `SR` | Computed | The directional stick, of an automatic block signal only: a train passed the signal while it showed better than stop, and is still in its block. |
+| `SR` | Computed | The directional stick, of an automatic block signal only: a train came from the approach and passed the signal while it showed better than stop, and is still in its block. |
 
 A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
 knows the routes of each mast by name, and what each may show. It does not know which
@@ -1982,9 +1981,10 @@ aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE
 
 (* each tick, in this order. The equations for R are the same with the letters exchanged. *)
 
-(* 0. The directional stick, where signal.kind = AUTOMATIC_BLOCK.
-      H is still last tick's: the mast showed better than stop when the train passed. *)
-SR := NOT TP AND (H of its route OR SR);
+(* 0. The directional stick, where signal.kind = AUTOMATIC_BLOCK. It is written for a
+      mast that governs movement to the left. H is still last tick's: the mast showed
+      better than stop, and the train came from its approach. *)
+SR := NOT TP AND ((H of its route AND NOT LAR) OR SR);
 
 (* 1. Each route r of each mast that governs movement to the left.
       LAS is still last tick's. *)
@@ -2067,8 +2067,23 @@ What the equations say:
   matters to the signal in rear alone, which gets H through it
   ([`Object:INTERLOCKING`](#9-objectinterlocking)). A train that comes the other way
   enters the block with the mast at stop, so `SR` does not pick up, and the signal in
-  rear stays at stop against it. That fails next to an interlocking, which is an open
-  defect ([`Object:INTERLOCKING`](#9-objectinterlocking), "Open defect").
+  rear stays at stop against it.
+- **`SR` picks up only with the approach occupied as well** (the planning session's
+  reading of the owner's answer of 2026-12-14; at this point it seems correct). The
+  mast showing better than stop when its block becomes occupied does not prove that
+  the train passed the mast: the train may have entered the block from the far end.
+  With the approach occupied at the same moment, it came from the rear. The AAR book
+  has this form: 8027A sheet 1, note 2 ("alternate stick circuit for use when 2 track
+  circuit pick up is desired"), and the title of sheet 6, "approach pick up of
+  directional stick relay". An interlocking's traffic outbound is the first barrier
+  against a train from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)),
+  and this is the second.
+- **The approach of an automatic block signal is the block in rear of its mast.** That
+  is my reading of the term's definition ("the track in rear of the mast"), and it is
+  not said for an automatic block signal anywhere else. What is in rear of the first
+  automatic block signal beyond an interlocking is the interlocking's own track, so
+  its approach is the OS section it adjoins. Where an approach is not detected,
+  `LAR` is never asserted, and `SR` picks up as it did without the term.
 - **A train that passes a permissive signal at stop does not pick `SR` up.** The
   signals in rear of it then stay at stop until it has left the block. That is safe,
   and stricter than a following move needs.
