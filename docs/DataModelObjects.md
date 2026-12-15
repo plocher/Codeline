@@ -1157,7 +1157,8 @@ along the track. A signal never reads a neighbour's track circuit, switch or loc
 reads H and D, and whoever gives them has already taken those facts into account. This
 holds between two automatic block signals, between an automatic block signal and an
 interlocking, and between two interlockings, also where they are one block apart, and
-whether one field unit holds both or not.
+whether one field unit holds both or not. Between two field units they go over MQTT or
+over wires ("What carries a report, and what carries H and D", below).
 
 | H and D say | H | D |
 | :--- | :--- | :--- |
@@ -1888,9 +1889,42 @@ tick is shorter than the delay. The count follows from the track. The prototype'
 timer before `AR` on coded track is set for the same cascade (AREMA 16.6.6, D.3).
 Until it is ruled, a route onto an automatic block has the wait of a single block.
 
-**Open: nothing states what carries H and D between two field units.** The catalog
-says what is given and by whom, and no binding for it is written. Whatever carries
-them, the report delay bounds it.
+**What carries a report, and what carries H and D** (owner, 2026-12-14; at this point
+it seems correct): "The transport for appliances will probably be MQTT, witht he
+nuance that local (I2C) and proxied (CMRI...) appliances can be short circuited to be
+low latency in-memory data passing structures. H and D will be either MQTT when used,
+else can be realized as physical wires between fieldunits."
+
+| What is carried | By |
+| :--- | :--- |
+| A report from an appliance, and a command to it | MQTT. In memory, where the appliance is local to the field unit or proxied by it. |
+| H and D between two field units | MQTT. Or wires between the field units. |
+| H and D within one field unit | Nothing: they are equations of this tick. |
+
+The report delay bounds the slowest of these that a layout uses. In memory and on a
+wire the time is near nothing, so the default is set by MQTT.
+
+**Proposal, not ruled: whatever carries H reads as "not given" when the giver is
+lost** (the planning session's). A wire does that by itself, since a dead giver does
+not energize it. MQTT does it only through the last will. So for H and D the
+detection of a lost end would be required of the binding, where for the office it is
+optional; the rule on the loss of an end stays as it is for the office
+([`Object:CODE_LINE`](#14-objectcode_line)).
+
+I checked the reason against the equations, and it holds. The tail of a route onto a
+single block is `TR` of the track circuits of K that the route's own interlocking
+reads, and the H given by the far end. Where the far end reads K, or a part of it,
+its H is the only term that stands for that track and for its traffic outbound. If it
+dies and the last H it sent stays, the near end clears a signal onto track that
+nobody watches, and toward a signal that may be cleared against it. It is the rule
+for an appliance, applied to a place: one that is not heard reads as its restrictive
+state. For D the loss is smaller, since a D that stays shows clear where approach is
+due, and the same rule covers it. Two limits, mine: a last will, like a wire, says
+that the giver is gone, and not that its logic has stopped while its connection
+stands; and a wire that breaks reads as not given, which is the safe side.
+
+**Not defined:** the MQTT binding for H and D: its topics, and whether a message is
+retained.
 
 **Time and order: where a slow relay is warranted** (the frame is the owner's,
 2026-12-14; the tables and findings are mine. The three proposals that followed are
@@ -3737,7 +3771,7 @@ objects. It does four things for what it holds:
 | What | How |
 | :--- | :--- |
 | The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
-| The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6). |
+| The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6): over MQTT, or in memory where the appliance is local to it or proxied by it. It gives H and D to another field unit over MQTT or over wires ([`Object:INTERLOCKING`](#9-objectinterlocking), "What carries a report"). |
 | The code line | It is one end of the code line for each of its stations. It has one connection, so when it goes down, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
 | The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office` and `interlocking.report_delay`. |
 
