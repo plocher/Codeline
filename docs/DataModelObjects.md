@@ -2093,12 +2093,25 @@ What the equations say:
   directional stick relay". An interlocking's traffic outbound is the first barrier
   against a train from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)),
   and this is the second.
-- **The approach of an automatic block signal is the block in rear of its mast.** That
-  is my reading of the term's definition ("the track in rear of the mast"), and it is
-  not said for an automatic block signal anywhere else. What is in rear of the first
-  automatic block signal beyond an interlocking is the interlocking's own track, so
-  its approach is the OS section it adjoins. Where an approach is not detected,
-  `LAR` is never asserted, and `SR` picks up as it did without the term.
+- **The approach of an automatic block signal is the one block in rear of its mast**
+  (the planning session's reading, which the owner has seen; at this point it seems
+  correct). The track states it, and the designer states nothing.
+  - For the first automatic block signal beyond an interlocking, it is the OS section
+    that adjoins its block.
+  - Where the approach is not detected, `LAR` is never asserted, and `SR` picks up
+    from `H` and the block alone. That is not a mistake in the design. It is harmless
+    at the edge of signaled track, because `SR` matters only to the signal in rear,
+    and at such an edge there is none to take the H.
+- **`SR` picks up only in the tick in which the block is first reported occupied, and
+  the approach must be reported occupied in that same tick.** One tick later `H` is
+  already dropped. So two things are required of the track and of its detection:
+  - The approach adjoins the block, with no undetected track between them.
+  - The detection does not release the approach before it reports the block.
+
+  Where that overlap is missed, `SR` does not pick up, and the signals in rear stay
+  at stop until the train has left the block: the failure is to the safe side. When
+  this is built, a scenario must show it: a single short engine that runs out of an
+  OS section into the first automatic block.
 - **A train that passes a permissive signal at stop does not pick `SR` up.** The
   signals in rear of it then stay at stop until it has left the block. That is safe,
   and stricter than a following move needs.
