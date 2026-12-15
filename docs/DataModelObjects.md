@@ -1940,8 +1940,9 @@ rule that is stated for a lost office ("The aspects are computed as always", abo
     near end cleared runs into the far part, the near end's own track circuits read
     vacant behind it, and the H of the dead end still says vacant. The near end can
     then clear a second train into the block.
-- **Nothing is built until the binding for H and D is defined**, and the requirement
-  belongs to that binding's definition. For the office the detection of a lost end
+- **Nothing is built until the binding for H and D is defined**
+  ([plocher/Codeline#56](https://github.com/plocher/Codeline/issues/56)), and
+  the requirement belongs to that binding's definition. For the office the detection of a lost end
   stays optional ([`Object:CODE_LINE`](#14-objectcode_line)).
 - **Not covered, and not designed:** a giver whose connection stands while its logic
   has stopped. The owner: "this COULD be turned into a nonce or the field unit can
@@ -1949,7 +1950,7 @@ rule that is stated for a lost office ("The aspects are computed as always", abo
   heartbeat for the office is.
 
 **Not defined:** the MQTT binding for H and D: its topics, and whether a message is
-retained.
+retained ([plocher/Codeline#56](https://github.com/plocher/Codeline/issues/56)).
 
 **Time and order: where a slow relay is warranted** (the frame is the owner's,
 2026-12-14; the tables and findings are mine. The three proposals that followed are
