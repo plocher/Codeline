@@ -1222,6 +1222,12 @@ because their H comes from the other end. When the train has passed a signal and
 in its block, that signal's `SR` gives H to the rear, so a following train is let in
 behind it on approach.
 
+**H passes one signal in each tick.** The interlocking reads the `H` and `SR` of the
+signal in front as that signal computed them one tick before. So a chain tumbles down
+in as many ticks as it has signals, and where the signals are in different field
+units, in as many delays of the transport. For that long the far end still has its H
+("Time and order", below).
+
 **The end of signaled track is not a special case.** A place gives H and D toward
 dark track or a yard as it does anywhere, and nothing is there to take them.
 
@@ -1275,7 +1281,16 @@ S.aheadProceedLeft()     while  D from what is in front of the route lined to th
                          (* otherwise osOccupied(), approachOccupiedLeft(), aheadStopLeft();
                             and the same for Right *)
 
-(* 2. Each route r of each mast m of each signal S. *)
+(* 2. Each switch W. It comes before the routes: a route is consented to only
+      with its switches already held. *)
+W.enable()  while
+        each signal S with a route over W:   S.LAS AND S.RAS
+    AND each automatic block signal that governs the block W is in:  its stick
+    AND the track circuit that covers W:     TR
+    AND each track circuit in rear of W, on a route that is lined over W:  TR;
+                         (* otherwise disable() *)
+
+(* 3. Each route r of each mast m of each signal S. *)
 S.allow() of r  while
         each switch W of r:           asked for the end that r needs      (* r is lined *)
     AND each switch W of r:           W.NWC or W.RWC, as r needs
@@ -1285,22 +1300,21 @@ S.allow() of r  while
     AND each signal S' of r:          the stick of its other direction, and NOT S'.timing
     AND H from what is in front of r
     AND (the stick of S for the direction of m          (* not cleared yet: the first stage *)
-         OR each switch W of r: NOT W.LR);              (* cleared: its switches are held *)
+         OR each switch W of r: NOT W.LR);              (* cleared: step 2 has its switches held *)
                          (* otherwise deny() of r *)
-
-(* 3. Each switch W. *)
-W.enable()  while
-        each signal S with a route over W:   S.LAS AND S.RAS
-    AND each automatic block signal that governs the block W is in:  its stick
-    AND the track circuit that covers W:     TR
-    AND each track circuit in rear of W, on a route that is lined over W:  TR;
-                         (* otherwise disable() *)
 
 (* 4. Each track circuit T that covers a hand-thrown switch W which no route of a
       signal chooses. *)
 T.shunt()   while  W.WLK OR a release of its lock is requested OR NOT W.NWC;
                          (* otherwise unshunt() *)
 ```
+
+**The switches come before the routes.** The consent to a route that is cleared needs
+its switches disabled, so the step that disables them is evaluated first. In the tick
+after a stick has dropped, step 2 disables the switches and step 3 then consents, and
+the mast clears in that tick. The steps were first written in the other order, with
+which no signal clears; the analysis of time and order found it ("Time and order",
+below).
 
 A route is **lined** when each of its switches is asked for the end the route needs.
 At most one route of a mast is lined, since a switch is asked for one end. A route
@@ -1788,7 +1802,7 @@ message: the appliance's own time, and the transport's.
 | A control packet | Two packets, or a packet and the state it was coded for. | Each control is judged when it arrives, by the same rules as any demand. Nothing is stored or replayed. | Yes. | No. |
 | The office's status, into `code_line.office_lost` | The loss of the office, and its return a moment later. | The code line waits for its hold before the office is taken as lost. | Yes. | It has one. |
 | A maintainer's commands | None. | Out of service is taken at once. | Yes. | No. |
-| H given by another place | Two ends that clear onto the same track within the delay of H between them. Each has the H of the other when its stick drops, and neither has yet heard the other withdraw it. | Both sticks drop, and one tick later both masts show proceed. When the withdrawals arrive both consents are denied, both signals go to stop, and time runs. | No, for that time: two opposing signals are cleared. Within one field unit the time is a few ticks; between two field units it is the transport's. | Proposal 1. |
+| H given by another place | Two ends that are asked onto the same track within the delay of H between them. A request with a route lined withdraws the H toward the far end at once, before the stick drops. Each end still has the H of the other when it consents, and neither has yet heard the other withdraw it. | Both sticks drop, and one tick later both masts show proceed. When the withdrawals arrive both consents are denied, both signals go to stop, and time runs. | No, for that time: two opposing signals are cleared. Within one field unit the time is a few ticks; between two field units it is the transport's. | Proposal 1. |
 | D given by another place | The next signal goes to stop, and D is withdrawn late. | The mast shows clear for that time where approach is due. | No, for that time. The train still meets the next signal at stop, and the prototype's line relay has the same gap. | No. |
 | At the office: an indication packet and a station's status | The packet and the announcement come by two paths. | The station is current only with both ([`Object:OFFICE`](#13-objectoffice)). The office is not an interlocking and decides nothing. | Yes. | No. |
 
@@ -1802,9 +1816,9 @@ for a relay's timing only where it is meant.
 | Every term of an object that the interlocking reads | The interlocking writes the inputs, and the objects run after it. | Yes, and stated. | The pick-up or drop time of one relay: every fact reaches the logic one tick late, all alike. |
 | `H`, in `SR` | The signal's step 0, before step 1. | Yes, and stated. | The quick pick-up of the stick, "to insure it is energized before relay H opens" (8044A). |
 | `LAS`, in `H` | The signal's step 1, before step 2. | Yes, and stated: a mast clears in two stages. | The switches are locked before the signal clears. |
-| `TE`, in `LAS` and in `H` | The signal's steps 1 and 2, before step 3. | Not stated. Finding 3. | Nothing. The release comes one tick after the time has run. |
-| `LR` of a switch, in the consent to a route | The interlocking's step 2, before its step 3. | No. Finding 1. | |
-| H given by one signal to the next within one interlocking | The interlocking's step 2 reads `H` and `SR` of the signal in front as that signal computed them one tick before. | Not stated. Finding 2. | The line relay of each signal picks or drops after the one in front: the tumble-down takes one tick for each signal. |
+| `TE`, in `LAS` and in `H` | The signal's steps 1 and 2, before step 3. | Yes, and stated since finding 3. | Nothing. The release comes one tick after the time has run, to the safe side. |
+| `LR` of a switch, in the consent to a route | It was read from the tick before, with the routes' step ahead of the switches' step. | No. Finding 1, corrected: the switches' step is now step 2 and the routes' step 3, so the consent reads `LR` of this tick. | |
+| H given by one signal to the next within one interlocking | The interlocking's step 3 reads `H` and `SR` of the signal in front as that signal computed them one tick before. | Yes, and stated since finding 2. | The line relay of each signal picks or drops after the one in front: the tumble-down takes one tick for each signal. |
 
 Objects never read each other, so the order in which the objects of one tick run does
 not matter.
@@ -1836,32 +1850,30 @@ addendum of 8027A, and the figures of AREMA 16.6.6. The highway crossing drawing
 have timers of their own and were skimmed; they are outside the data model. Nothing in
 the table is from memory.
 
-**Findings.**
+**Findings.** All three are corrected in the text.
 
-1. **As the interlocking's steps are ordered, a signal does not clear.** The consent
-   to a route (step 2) needs the stick of the signal, or every switch of the route
-   disabled. The switches are disabled in step 3. In the tick after the stick has
-   dropped, step 2 comes first and reads `LR` still asserted, so it denies the route.
-   With the approach vacant the stick then picks up again, and the two alternate; with
-   the approach occupied the signal's step 4 takes the denial as a consent withdrawn
-   and ends the request. The text on the two stages says what is meant: the
-   interlocking disables the switches, and then consents. That is step 3 before step
-   2. I traced this by hand; nothing runs these equations yet.
-2. **H passes one signal in each tick, and that is not said.** A chain of N automatic
-   block signals tumbles down in N ticks within one interlocking, and in N delays of
-   the transport where each signal is another field unit's. For that long the far end
-   still has its H. This is the time of proposal 1.
-3. **`TE` is read one tick late**, in the stick and in `H`. It costs one tick and is
-   to the safe side. It should be stated, as the other two orders of the signal are.
+1. **As the interlocking's steps were first ordered, a signal did not clear.** The
+   consent to a route needs the stick of the signal, or every switch of the route
+   disabled. The routes' step came before the switches' step. In the tick after the
+   stick had dropped, the consent read `LR` still asserted and was denied. With the
+   approach vacant the stick then picked up again, and the two alternated; with the
+   approach occupied the signal's step 4 took the denial as a consent withdrawn and
+   ended the request. The switches' step is now step 2 and the routes' step is step
+   3. Two hand traces agree, mine and the planning session's, on the first tick, the
+   clearing and the release; nothing runs these equations yet.
+2. **H passes one signal in each tick.** It is now stated where H is given ("The
+   opposing signals tumble down by this chain"). This is the time of proposal 1.
+3. **`TE` is read one tick late**, in the stick and in `H`, to the safe side. It is
+   now stated with the signal's equations.
 
 **Proposals.** Each is mine, and the owner rules on each.
 
 1. **A signal that clears onto track whose H comes from another place waits before
    its second stage.** After the stick has dropped, `H` is asserted only once the H
    from in front has still been given for a time that is longer than the way there and
-   back: a slow pick-up. The reason is the row "H given by another place": the stick
-   that drops is what withdraws the H toward the far end, and the far end needs time
-   to hear it. Within one field unit the time is the ticks of finding 2; between two
+   back: a slow pick-up. The reason is the row "H given by another place": the
+   request with a route lined is what withdraws the H toward the far end, and the far
+   end needs time to hear it. The first stage already gives it one tick. Within one field unit the time is the ticks of finding 2; between two
    it is the transport's. The prototype has the need too (the timer before `AR`, and
    the check of `FSR`), by other means. Which term carries the timer, and whether a
    single field unit needs it at all, is open.
@@ -2337,6 +2349,9 @@ What the equations say:
   run while a train is on the OS section.
 - **`NOT TE` in `H` is the prototype's check** that the time element is back at rest
   before a signal clears.
+- **`TE` is read one tick late.** Steps 1 and 2 come before step 3, so `H` and the
+  stick read the `TE` of the tick before: the release comes one tick after the time
+  has run. That is to the safe side.
 - **At start every term is dropped.** Both sticks are down, so the signal is taken to
   have just dropped: the time runs once the masts report stop, unless the approach is
   vacant.
