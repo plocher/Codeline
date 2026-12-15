@@ -2111,8 +2111,12 @@ What the equations say:
   The owner (2026-12-14): "The hysteresis in the detectors will help, but I've seen
   this sort of thing happen on the prototype with a short block and a high speed
   train..." So a detector's release delay is what keeps the approach reported
-  occupied in the tick in which the block is first reported occupied. The miss is
-  known on the prototype too. Where the overlap is missed, `SR` does not pick up,
+  occupied in the tick in which the block is first reported occupied. The layout's
+  detectors do this (owner, 2026-12-14): "detection (minus possibly a few ms of
+  debounce) is immediate, dropout delay is on the order of 1,000ms". The delays
+  belong to the detector, below the appliance; the data model fixes no number and
+  has no attribute for them, and requires only that the release is not shorter than
+  the pick-up. The miss is known on the prototype too. Where the overlap is missed, `SR` does not pick up,
   and the signals in rear stay at stop until the train has left the block: the
   failure is to the safe side. When
   this is built, a scenario must show it: a single short engine that runs out of an
