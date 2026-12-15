@@ -26,6 +26,7 @@ CP Corporal.
 | `src/codeline/sim/` | Simulated drivers and the simulated machines behind real drivers' pins. |
 | `src/codeline/mqtt/` | The MQTT binding: codecs, adapters (appliance side), proxies (engine side), an in-memory broker for scenarios, the mosquitto client. |
 | `src/codeline/engine/` | The vital logic: `Plant`, `Switch`, `SwitchLever`, `ElectricLock`, `Route`, `SignalLever`, `SignalMast`, `TrackCircuit`. Hardware-agnostic. |
+| `src/codeline/model/` | The Functional Data Model as code, beside the engine and to replace it: one object for each entry of `docs/DataModelObjects.md`, whose operating state is its terms and whose equations run once in each tick. Built so far: the primitives (`Term`, the timers `TON` and `TOF`), `TrackCircuit` and `Switch`. Their scenarios are `scenarios/model_*.cpp`. It reads the appliance layer and nothing of the engine. |
 | `src/codeline/station/` | One station on a host: station file reader, appliance factory, `StationHost`, code line binding, debug channel, simulation clock. |
 | `src/codeline/testing/` | Rigs and stand-ins for scenarios, and the hand-written reference plant `CorporalPlant.h`. |
 | `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
@@ -200,7 +201,7 @@ in the repository.
 | `docs/Codeline.md` | The vital logic in prose: locking, kinds of switches, routes, deployment. The reference for section 5. |
 | `docs/codeline/README.CodeLine.md` | The code line interface: packets, transactions, rules. |
 | `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters. They state the design; where it is ahead of the code, a "Not built yet" note links the issue. |
-| `docs/DataModel.md`, `docs/DataModelObjects.md`, `docs/Glossary.md` | The Functional Data Model on paper: the railroad objects and their relationships in four levels, the catalog of objects and clusters with their terms and equations, and the words. No code follows it yet; issue 44 collects what the engine lacks against it. |
+| `docs/DataModel.md`, `docs/DataModelObjects.md`, `docs/Glossary.md` | The Functional Data Model on paper: the railroad objects and their relationships in four levels, the catalog of objects and clusters with their terms and equations, and the words. `src/codeline/model/` builds it object by object, beside the engine; issue 44 collects what the engine lacks against it. |
 | `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
 | `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |
 | `docs/Simulation.md` | The launcher, the simulation channel, electric locks and crew levers, the debug channel. |
