@@ -2094,8 +2094,8 @@ What the equations say:
   against a train from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)),
   and this is the second.
 - **The approach of an automatic block signal is the one block in rear of its mast**
-  (the planning session's reading, which the owner has seen; at this point it seems
-  correct). The track states it, and the designer states nothing.
+  (owner, 2026-12-14: it "matched my (and your) understanding"; at this point it
+  seems correct). The track states it, and the designer states nothing.
   - For the first automatic block signal beyond an interlocking, it is the OS section
     that adjoins its block.
   - Where the approach is not detected, `LAR` is never asserted, and `SR` picks up
@@ -2108,8 +2108,13 @@ What the equations say:
   - The approach adjoins the block, with no undetected track between them.
   - The detection does not release the approach before it reports the block.
 
-  Where that overlap is missed, `SR` does not pick up, and the signals in rear stay
-  at stop until the train has left the block: the failure is to the safe side. When
+  The owner (2026-12-14): "The hysteresis in the detectors will help, but I've seen
+  this sort of thing happen on the prototype with a short block and a high speed
+  train..." So a detector's release delay is what keeps the approach reported
+  occupied in the tick in which the block is first reported occupied. The miss is
+  known on the prototype too. Where the overlap is missed, `SR` does not pick up,
+  and the signals in rear stay at stop until the train has left the block: the
+  failure is to the safe side. When
   this is built, a scenario must show it: a single short engine that runs out of an
   OS section into the first automatic block.
 - **A train that passes a permissive signal at stop does not pick `SR` up.** The
