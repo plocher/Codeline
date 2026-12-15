@@ -188,6 +188,11 @@ it needs to know of the others by asserting and dropping that object's input ter
 the interlocking has equations and its provisioning, and no operating state of its
 own about any object.
 
+One value is the exception in name only: `interlocking.report_delay`. The
+interlocking makes each of its objects with it, so in an object's equation it is that
+object's provisioning. It keeps the interlocking's name because the layout states it
+once.
+
 ## 2. `Object:SWITCH`
 *A railroad track switch.*
 
@@ -1871,9 +1876,8 @@ toward the other. Within twice the delay each hears the other's withdrawal, each
 consent is denied in the wait, and no mast shows proceed. By the signal's step 4 a
 consent that is withdrawn with the stick dropped and no train ends the request. So
 both requests end by themselves: with the approach vacant the stick is released at
-once, and with it occupied the time runs. The dispatcher asks again. The ruling as it
-reached me says that neither clears "until one request is taken back"; the equations
-take both back, and that is the difference.
+once, and with it occupied the time runs, although no mast cleared. The dispatcher
+asks again. Both sessions traced this, and the owner has not seen it yet.
 
 **One field unit** (my conclusion from the order of the tick):
 
@@ -1904,24 +1908,45 @@ else can be realized as physical wires between fieldunits."
 The report delay bounds the slowest of these that a layout uses. In memory and on a
 wire the time is near nothing, so the default is set by MQTT.
 
-**Proposal, not ruled: whatever carries H reads as "not given" when the giver is
-lost** (the planning session's). A wire does that by itself, since a dead giver does
-not energize it. MQTT does it only through the last will. So for H and D the
-detection of a lost end would be required of the binding, where for the office it is
-optional; the rule on the loss of an end stays as it is for the office
-([`Object:CODE_LINE`](#14-objectcode_line)).
+**H and D read as not given once their giver is known to be lost** (owner,
+2026-12-14; at this point it seems correct), by whatever the binding can detect. On
+MQTT that is the last will. A wire does it by itself, since a dead giver does not
+energize it. So the live end holds its signal at stop toward a lost neighbor, and a
+crew that must go there goes at restricted speed, prepared to stop, by the operating
+rule that is stated for a lost office ("The aspects are computed as always", above).
 
-I checked the reason against the equations, and it holds. The tail of a route onto a
-single block is `TR` of the track circuits of K that the route's own interlocking
-reads, and the H given by the far end. Where the far end reads K, or a part of it,
-its H is the only term that stands for that track and for its traffic outbound. If it
-dies and the last H it sent stays, the near end clears a signal onto track that
-nobody watches, and toward a signal that may be cleared against it. It is the rule
-for an appliance, applied to a place: one that is not heard reads as its restrictive
-state. For D the loss is smaller, since a D that stays shows clear where approach is
-due, and the same rule covers it. Two limits, mine: a last will, like a wire, says
-that the giver is gone, and not that its logic has stopped while its connection
-stands; and a wire that breaks reads as not given, which is the safe side.
+- **What it is for.** The owner: "at which point the train heads into a dead field
+  unit controlled interlocking where nothing is working. In particular, trains going
+  the other way can't be approved". And: "The behavior should be deterministic, but
+  implementing it doesn't feel P0 urgent". So the rule makes the behavior determined,
+  and no train is cleared toward an interlocking where nothing works.
+- **For a single block whose giver alone reads it, the H that stays is not false by
+  itself** (the planning session's trace, which I checked against traffic outbound).
+  A giver that dies while giving H had the track between vacant and no traffic
+  outbound at that moment: none of its signals asked, cleared or not yet released
+  onto that track, and its OS section vacant. Once dead it authorizes nothing. A
+  request made just before it died withdrew the H, and the wait of twice the report
+  delay gave the withdrawal time to arrive before its own mast could clear. So that
+  H stays true unless something enters the track without authority: a train past a
+  dead mast, a crew that works by hand out of the dead interlocking, a car that
+  rolls.
+- **Two cases escape that trace, with authorized trains** (mine). In both, the H
+  that stays is false, so the rule is needed for more than a determined behavior.
+  - A dead field unit holds an automatic block signal between two live ends. The
+    tumble-down from one end stops at the dead signal, and the H that the dead
+    signal last gave to its rear stays. The other end can then clear an opposing
+    train.
+  - Each end reads a part of a single block, and the far end dies. A train that the
+    near end cleared runs into the far part, the near end's own track circuits read
+    vacant behind it, and the H of the dead end still says vacant. The near end can
+    then clear a second train into the block.
+- **Nothing is built until the binding for H and D is defined**, and the requirement
+  belongs to that binding's definition. For the office the detection of a lost end
+  stays optional ([`Object:CODE_LINE`](#14-objectcode_line)).
+- **Not covered, and not designed:** a giver whose connection stands while its logic
+  has stopped. The owner: "this COULD be turned into a nonce or the field unit can
+  watch for its neighbor's death rattle or loss of currency". It is left as the
+  heartbeat for the office is.
 
 **Not defined:** the MQTT binding for H and D: its topics, and whether a message is
 retained.
