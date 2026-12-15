@@ -1800,6 +1800,42 @@ This is requirement 12 of the safety logic
 ([`Object:INTERLOCKING`](#9-objectinterlocking)): a track circuit reads occupied when
 a train shunts it, and when nothing is known.
 
+```
+(* each tick *)
+OCC(IN := NOT (the detection reports the track vacant), PT := track_circuit.release);
+                    (* a TOF timer: OCC reads TRUE while IN, and for PT after it *)
+TR := NOT OCC AND NOT SH;
+
+(* logical attributes *)
+track_circuit.occupied := NOT TR;
+```
+
+**The track relay is slow to pick up** (owner, 2026-12-14; at this point it seems
+correct). `TR` drops at once when the detection reports occupied, or reports nothing.
+It picks up only after the detection has reported vacant for the whole of
+`track_circuit.release`.
+
+- **What it is for.** The reports of two track circuits come from different
+  appliances and can arrive apart. And the detector below may have no hysteresis of
+  its own: a bare contact, or the simulated detector. The object cannot know what is
+  below it, so it holds for itself.
+- **It is a duration, and not a count of ticks**, as every time in the data model is:
+  the behavior must not change with the rate of the tick. A timer that is evaluated
+  each tick holds for at least one tick, so the race inside one evaluation needs no
+  rule of its own.
+- **It adds to the detector's own hysteresis and does not replace it.** The owner:
+  "The optical detector symbology has a hysteresis field; commercial layout detectors
+  (like Chubb's DCCOD) have a 1-2s delay." That delay is the detector's, below the
+  appliance, and it covers the physical gap: a point detector, a short engine, the
+  space between two cars.
+- **It errs to the restrictive side only.** Everything that waits for a vacant track
+  circuit waits that much longer: detector locking, the release of a directional
+  stick, a fleeted signal that clears again.
+- **A shunt is not delayed.** `unshunt()` takes effect at once, because the shunt is
+  the interlocking's own and no report is behind it. That is my reading.
+- **Open: the hysteresis field of the detector's symbol has no path to the appliance
+  yet.** It belongs to the file form of the layout.
+
 ```gherkin
 Feature: A track circuit about which nothing is known
 
@@ -1818,13 +1854,30 @@ Feature: A track circuit
       | attribute          | value |
       | track_circuit.name | 1T    |
     And the track is reported vacant
+    And track_circuit.release has passed
 
   Scenario: It follows the report
     Then track_circuit.occupied is false
     When the track is reported occupied
     Then track_circuit.occupied is true
     When the track is reported vacant
+    And track_circuit.release has passed
     Then track_circuit.occupied is false
+
+  Scenario: Occupied is believed at once, and vacant only after the release time
+    When the track is reported occupied
+    Then track_circuit.occupied is true
+    When the track is reported vacant
+    Then track_circuit.occupied is true
+    When track_circuit.release has passed
+    Then track_circuit.occupied is false
+
+  Scenario: A report of occupied within the release time starts the time again
+    Given the track is reported occupied
+    And the track is reported vacant
+    When the track is reported occupied before track_circuit.release has passed
+    And the track is reported vacant
+    Then track_circuit.occupied is true
 
   Scenario: A report that is lost reads occupied
     When the report of the track is lost
@@ -1833,6 +1886,7 @@ Feature: A track circuit
   Scenario: A report that returns is believed
     Given the report of the track is lost
     When the track is reported vacant
+    And track_circuit.release has passed
     Then track_circuit.occupied is false
 
   Scenario: Shunted, it reads occupied whatever is reported
@@ -1861,7 +1915,8 @@ circuit as occupied (`829T1K`), and the office's logic lights a lamp on its trac
 diagram.
 
 The gaps between the cars of a train are bridged by the sensor appliance, below this
-object. The track circuit and the safety logic add no delay of their own.
+object. The track circuit adds its release time when the train has left, and the
+safety logic adds no delay of its own.
 
 ## 11. `Object:SIGNAL`
 *The signal masts of one place, and what is asked of them: movement to the left, movement to the right, or stop.*
@@ -2116,7 +2171,9 @@ What the equations say:
   debounce) is immediate, dropout delay is on the order of 1,000ms". The delays
   belong to the detector, below the appliance; the data model fixes no number and
   has no attribute for them, and requires only that the release is not shorter than
-  the pick-up. The miss is known on the prototype too. Where the overlap is missed, `SR` does not pick up,
+  the pick-up. The track circuit object now meets that by itself, whatever is below
+  it: its `TR` drops at once and picks up after `track_circuit.release`
+  ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). The miss is known on the prototype too. Where the overlap is missed, `SR` does not pick up,
   and the signals in rear stay at stop until the train has left the block: the
   failure is to the safe side. When
   this is built, a scenario must show it: a single short engine that runs out of an
@@ -3275,7 +3332,8 @@ detection_block.occupied := NOT TP;
 So a detection block reads occupied when any of its track circuits does, and for the
 same three reasons: a train, nothing known, or a shunt
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). It adds no delay and remembers
-nothing.
+nothing: the release time is each track circuit's own, so the block is vacant no
+sooner than the last of them.
 
 A detection block does not hide its track circuits. A dispatcher's diagram can still
 light each of them by itself: the indication of a track circuit (`TK`) is sent where
@@ -4058,8 +4116,9 @@ None.
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
-| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: `TR := the detection reports the track vacant AND NOT SH`. |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
+| `track_circuit.release` | `duration_ms`, NV config, `RW` | `100` | How long the detection must report the track vacant before `TR` picks up. |
+| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: the detection has reported the track vacant for `track_circuit.release`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection, at once to occupied and after the release time to vacant. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
