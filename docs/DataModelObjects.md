@@ -1173,13 +1173,28 @@ not yet released, or the OS section toward the track is occupied.
   traffic direction lever on a machine". The catalog is the first, with fleeting on
   the signal.
 
-**Open: who holds a single block that only one interlocking reads.** Where one
-interlocking reads the whole of a single block K between two interlockings, the other
-reads no track circuit of K, and its "H given" holds no occupancy. Whether the route
-of the reading interlocking's own mast onto K holds K's track circuit as a term of
-its own is not said anywhere. A route's sections hold the track circuits of the
-signals it runs over, and its tail is the H from the far end
-([`Object:ROUTE`](#12-objectroute)); K's track circuit is in neither as written.
+**A single block is held by the signals at both of its ends.** The owner (2026-12-14):
+"A single block between interlockings is not an ABS section, as it has no intermediate
+block signals. the railroad treats the entire stretch between the two interlocking
+limits as one single block governed by the governing signals at each end". The
+planning session's reading of it, and at this point it seems correct that:
+
+- **The single block K is a term of H of every signal, at either end, that has a route
+  onto K.** No signal clears onto K while K is occupied.
+- **It does not matter which interlocking reads K's track circuit.** The interlocking
+  that reads it takes its `TR` into the H of its own routes onto K directly. The other
+  end takes it through "H given", as above. So the tail of a route onto a single
+  block is two terms ([`Object:ROUTE`](#12-objectroute)):
+
+  ```
+  H from what is in front of r :=
+          each track circuit of K that its own interlocking reads:  TR
+      AND H given by the interlocking at the far end of K;
+  ```
+
+- **A single block has no directional stick and no following move.** A second train
+  enters only when K is vacant again.
+- **Nothing else changes.** Traffic outbound is as written.
 
 **The opposing signals tumble down by this chain, and no equation is added for it.**
 An interlocking that clears a signal onto single track takes H from the far end at
@@ -2377,7 +2392,7 @@ The words, as this catalog uses them:
 | Part | What it holds |
 | :--- | :--- |
 | A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
-| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. |
+| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
 The first section is that of the mast's own signal. A route has a further section for
 each signal whose switches it runs over before it meets the next mast:
@@ -3384,7 +3399,9 @@ the track between the ends is one automatic block.
 with no mast between them is one detected block: a track circuit, or a detection
 block of cut sections ([`Object:DETECTION_BLOCK`](#15-objectdetection_block)). It is
 the approach of both interlockings, and this entry does not apply to it. On a layout
-that is the usual case.
+that is the usual case. The signals at its two ends hold it, and it has no following
+move ([`Object:INTERLOCKING`](#9-objectinterlocking), "A single block is held by the
+signals at both of its ends").
 
 **Between two absolute signals it works as absolute permissive block.** The absolute
 signals at its two ends lead into the same track, and each clears only while the
