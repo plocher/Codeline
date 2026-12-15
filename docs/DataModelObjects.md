@@ -152,8 +152,7 @@ count of ticks: the behavior must not change with the rate of the tick.
 | Slow pick-up | `TON` (on-delay) | The term is asserted only after its condition has held for the whole time. It drops at once. |
 | Slow release | `TOF` (off-delay) | The term is asserted at once, and stays asserted for the time after its condition has ended. |
 
-One timer can be read either way: the track relay is slow to pick up, and its equation
-is a `TOF` on the report of occupied. Slow pick-up is used with a time of its own
+Slow pick-up is used with a time of its own
 twice: the time element of a signal (`TE`), and the hold of the code line before an
 office is taken as lost (`code_line.office_hold_ms`). It is used with the one report
 delay of the layout (`interlocking.report_delay`) three times: by the track relay, by
@@ -242,11 +241,11 @@ The terms of a switch, and what its commands and its tick do with them:
 
 ```
 (* commands *)
-normal():   IF LR THEN NWS := TRUE;  RWS := FALSE; END_IF;
-reverse():  IF LR THEN NWS := FALSE; RWS := TRUE;  END_IF;
+normal():   IF LR AND switch.operation <> MANUAL THEN NWS := TRUE;  RWS := FALSE; END_IF;
+reverse():  IF LR AND switch.operation <> MANUAL THEN NWS := FALSE; RWS := TRUE;  END_IF;
 enable():   LR  := TRUE;
 disable():  LR  := FALSE;
-unlock():   IF LR THEN WLS := TRUE; END_IF;
+unlock():   IF LR AND switch.authorization is LOCKED or DUAL THEN WLS := TRUE; END_IF;
 lock():     WLS := FALSE;
 
 (* commands that only the interlocking calls *)
@@ -259,6 +258,10 @@ RASK(IN := RWS, PT := interlocking.report_delay);     (* has stood for the delay
 NWC := NASK AND the turnout reports NORMAL;
 RWC := RASK AND the turnout reports REVERSE;
 WLK := WLS OR WL OR the turnout is out of service;
+(* last, where switch.operation <> MANUAL: *)
+IF switch.demanded <> NEITHER AND switch.demanded <> the end last commanded THEN
+    the turnout is commanded switch.demanded;
+END_IF;
 
 (* logical attributes *)
 switch.demanded := NORMAL if NWS AND NOT RWS,  REVERSE if RWS AND NOT NWS,  otherwise NEITHER;
@@ -274,6 +277,20 @@ end that is indicated. On the code line the two terms are named `NWK` and `RWK`.
 
 What the equations say:
 
+- **Only the tick talks to the turnout.** That is my statement of what the text
+  implied. A command of the switch writes terms and sends nothing. The tick
+  commands the turnout, after its equations, when the demand differs from the end
+  it last commanded. So the turnout hears exactly the demands that `NASK` and `RASK`
+  saw. A `reverse()` and a `normal()` within one tick leave `NWS` asserted
+  throughout: the turnout heard neither, the points did not move, and `NWC` rightly
+  stands.
+- **The repetition of a command has no equation yet.** `switch.retries` says how
+  often a command is repeated while the points are not at the demand
+  ([Codeline](Codeline.md) 4, "Kinds of Switches"). Whether the catalog states that
+  as an equation, or leaves it out of the object, is the owner's.
+- **The gates of a command are `LR` and the kind of switch.** A hand-thrown switch
+  takes no demand, and only a `LOCKED` or `DUAL` switch is released. `lock()` has no
+  gate at all.
 - **A proof answers the demand it proves** (owner, 2026-12-14: "reasonable - I
   agree"; at this point it seems correct). `NWC` and `RWC` pick up only after the
   demand has stood for the report delay
@@ -319,7 +336,10 @@ What the equations say:
 - **`WLK` says that the switch is in local hands.** A layout has no door or magnet on
   its switch lock, so `WLK` is asserted by the release, by the crew's open lock, and
   also while a maintainer has the turnout out of service. The interlocking consents
-  to no route over such a switch, and the office sees why.
+  to no route over such a switch, and the office sees why. What "out of service" is
+  on the appliance is not defined here. The reading of the session that built the
+  object is `maintenance.offline` of the turnout, as the turnout reports it; whether
+  that is right is the owner's.
 - **A hand-thrown switch sets its demand from its report.** It has no motor and
   nobody asks it, so where `switch.operation` is `MANUAL` the tick first does
   `NWS := the turnout reports NORMAL; RWS := the turnout reports REVERSE;`. That
@@ -356,7 +376,9 @@ dispatcher, or make the switch `LOCKED` or `DUAL`. How that choice is put to the
 designer is not defined.
 
 A Background creates the switch. Its table gives the provisioning attributes, and an
-attribute that the table leaves out has its default.
+attribute that the table leaves out has its default. The attributes of the table are
+taken together, so their order does not matter (my statement): `DISPATCHER` with
+`POWER` is accepted in either order.
 
 ```gherkin
 Feature: A switch about which nothing has been said
@@ -399,6 +421,7 @@ Feature: A power switch that the dispatcher works
 
   Scenario: A report that is older than the demand is not taken as proof
     Given reverse()
+    And a tick passes
     When normal() before the turnout has reported anything new
     Then switch.demanded is NORMAL
     And switch.position is NEITHER
@@ -453,8 +476,15 @@ Feature: A dual-control switch
   Scenario: The dispatcher gives it to a crew and takes it back
     When unlock()
     Then switch.locked is false
+    And switch.WLK is ASSERTED
     When lock()
     Then switch.locked is true
+    And switch.WLK is UNASSERTED
+
+  Scenario: A turnout that is out of service puts the switch in local hands
+    When the turnout is out of service
+    Then switch.WLK is ASSERTED
+    And switch.locked is true
 
   Scenario: A disabled switch is not given to a crew
     Given disable()
@@ -496,8 +526,10 @@ Feature: A hand-thrown switch
       | switch.operation     | MANUAL |
 
   Scenario: It takes no demand
+    Given enable()
+    And the turnout reports NORMAL
     When reverse()
-    Then switch.demanded is NEITHER
+    Then switch.demanded is NORMAL
 
   Scenario: Its demand follows its points
     When the turnout reports REVERSE
@@ -2133,9 +2165,9 @@ a train shunts it, and when nothing is known.
 
 ```
 (* each tick *)
-OCC(IN := NOT (the detection reports the track vacant), PT := interlocking.report_delay);
-                    (* a TOF timer: OCC reads TRUE while IN, and for PT after it *)
-TR := NOT OCC AND NOT SH;
+VAC(IN := the detection reports the track vacant, PT := interlocking.report_delay);
+                    (* a TON timer: VAC reads TRUE once IN has held for PT *)
+TR := VAC AND NOT SH;
 
 (* logical attributes *)
 track_circuit.occupied := NOT TR;
@@ -2149,6 +2181,13 @@ delay, `interlocking.report_delay`
 
 - **What it is for.** The reports of two track circuits come from different
   appliances and can arrive apart, by as much as the report delay.
+- **It holds at start as well.** A track circuit whose first evaluation already finds
+  the track reported vacant waits the delay like any other. `VAC` is the timer, and
+  it is not a relay name.
+- **A report counts only from an appliance that is known to be usable.** That is my
+  statement of what "the detection reports" means, here and for the turnout of a
+  switch: an appliance that is not heard, or not healthy, reports nothing, and one
+  that returns is believed once it is known usable again.
 - **The track circuit has no time of its own.** The delay is the layout's, one value
   for every track circuit. A detector with no hysteresis is not covered by it: that
   is the detector's to have, below the appliance.
@@ -2209,9 +2248,19 @@ Feature: A track circuit
   Scenario: A report of occupied within the report delay starts the time again
     Given the track is reported occupied
     And the track is reported vacant
-    When the track is reported occupied before interlocking.report_delay has passed
+    And half of interlocking.report_delay has passed
+    When the track is reported occupied
     And the track is reported vacant
+    And half of interlocking.report_delay has passed
     Then track_circuit.occupied is true
+    When half of interlocking.report_delay has passed
+    Then track_circuit.occupied is false
+
+  Scenario: Reported vacant from the start, it still waits the report delay
+    Given a track circuit whose first tick finds the track reported vacant
+    Then track_circuit.occupied is true
+    When interlocking.report_delay has passed
+    Then track_circuit.occupied is false
 
   Scenario: A report that is lost reads occupied
     When the report of the track is lost
@@ -4640,7 +4689,7 @@ line carries the terms themselves, under the names the code line gives them
 | `enable()` | Operational | `LR` | The points may be asked to move. Only the interlocking calls it. |
 | `disable()` | Operational | `LR` | The points are held where they are asked to be. Only the interlocking calls it. |
 | `unlock()` | Operational | `WLS` | Gives the switch to a crew. Nothing happens while `LR` is dropped, or unless `switch.authorization` is `LOCKED` or `DUAL`. |
-| `lock()` | Operational | `WLS` | Ends the release, at once. The switch is locked against a crew when the crew's lock is also in place (`NOT WL`). Ignored unless `switch.authorization` is `LOCKED` or `DUAL`. |
+| `lock()` | Operational | `WLS` | Ends the release, at once, on any switch: it has no gate. The switch is locked against a crew when the crew's lock is also in place (`NOT WL`). |
 | `open()`, `close()` | Operational | `WL` | The crew's lock is opened, and put back. Only the interlocking calls them. `open()` does nothing unless the switch is released (`WLS`). |
 
 A command names what it asks for. It has no `set` prefix, because every command sets
@@ -4657,7 +4706,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `switch.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
-| `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. |
+| `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
