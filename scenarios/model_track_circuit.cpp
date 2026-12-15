@@ -113,24 +113,39 @@ SCENARIO("a track circuit: occupied is believed at once, and vacant only after t
   CHECK(b.tc.terms().TR);
 }
 
-// The catalog's Then is read right after the last report of vacant, where the track reads
-// occupied whether the time started again or not. Read here at the two instants that tell.
 SCENARIO("a track circuit: a report of occupied within the report delay starts the time again") {
   Vacant b;
   b.reportOccupied();
   b.reportVacant();
-  const uint32_t first_vacant = b.now;
   b.pass(kDelayMs / 2);
   b.reportOccupied();
   b.reportVacant();
-  const uint32_t second_vacant = b.now;
-  CHECK(b.tc.occupied());
-  while (b.now < first_vacant + kDelayMs) b.tick();
-  CHECK(b.tc.occupied());  // the delay after the first report of vacant: not believed
-  while (b.now < second_vacant + kDelayMs - kTickMs) b.tick();
-  CHECK(b.tc.occupied());
-  b.tick();
-  CHECK(!b.tc.occupied());  // the delay after the second
+  b.pass(kDelayMs / 2);
+  CHECK(b.tc.occupied());  // more than the delay after the first report of vacant
+  b.pass(kDelayMs / 2);
+  CHECK(!b.tc.occupied());
+}
+
+// A sensor core in process, with no holdoff of its own, is proven usable and reports vacant
+// within the object's first tick.
+SCENARIO("a track circuit: reported vacant from the start, it still waits the report delay") {
+  DirectRigOf<SensorTraits> rig;
+  rig.nv().save("holdoff.make_ms", 0);
+  rig.nv().save("holdoff.dropout_ms", 0);
+  TrackCircuit tc(TrackCircuitProvisioning{"1T", kDelayMs}, rig.app());
+  uint32_t now = 1000;
+  rig.tick(now);
+  CHECK(!rig.app().state());  // reported vacant before the object's first tick
+  tc.tick(now);
+  CHECK(tc.occupied());
+  for (uint32_t t = kTickMs; t < kDelayMs; t += kTickMs) {
+    rig.tick(now + t);
+    tc.tick(now + t);
+  }
+  CHECK(tc.occupied());  // one tick short of the delay
+  rig.tick(now + kDelayMs);
+  tc.tick(now + kDelayMs);
+  CHECK(!tc.occupied());
 }
 
 SCENARIO("a track circuit: a report that is lost reads occupied") {

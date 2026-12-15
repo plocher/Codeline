@@ -3,11 +3,11 @@
 // be, where they are proven, and what holds them.
 //
 //   (* commands *)
-//   normal():   IF LR THEN NWS := TRUE;  RWS := FALSE; END_IF;
-//   reverse():  IF LR THEN NWS := FALSE; RWS := TRUE;  END_IF;
+//   normal():   IF LR AND switch.operation <> MANUAL THEN NWS := TRUE;  RWS := FALSE; END_IF;
+//   reverse():  IF LR AND switch.operation <> MANUAL THEN NWS := FALSE; RWS := TRUE;  END_IF;
 //   enable():   LR  := TRUE;
 //   disable():  LR  := FALSE;
-//   unlock():   IF LR THEN WLS := TRUE; END_IF;
+//   unlock():   IF LR AND switch.authorization is LOCKED or DUAL THEN WLS := TRUE; END_IF;
 //   lock():     WLS := FALSE;
 //   (* commands that only the interlocking calls *)
 //   open():     IF WLS THEN WL := TRUE; END_IF;
@@ -19,6 +19,13 @@
 //   NWC := NASK AND the turnout reports NORMAL;
 //   RWC := RASK AND the turnout reports REVERSE;
 //   WLK := WLS OR WL OR the turnout is out of service;
+//   (* last, where switch.operation <> MANUAL: *)
+//   IF switch.demanded <> NEITHER AND switch.demanded <> the end last commanded THEN
+//       the turnout is commanded switch.demanded;
+//   END_IF;
+//
+// Only the tick talks to the turnout: a command writes terms and sends
+// nothing, so the turnout hears exactly the demands that NASK and RASK saw.
 //
 // Its part is its turnout, one Appliance:TURNOUT, read through ITurnout. A
 // switch with no turnout is dark: nothing reports its points and nothing
@@ -26,26 +33,18 @@
 // - "The turnout reports NORMAL" is: the appliance is proven usable
 //   (ApplianceHealth: online, not faulted, reachable) and its state is NORMAL.
 //   The switch never takes its own command as a report.
-// - "The turnout is out of service" is: the appliance has proven that a
-//   maintainer holds it (maintenance.offline). Such a turnout reports neither
-//   end, so the switch is then proven at neither.
+// - "The turnout is out of service" is not defined by the catalog; it waits
+//   for the owner. Read here as: the appliance has proven that a maintainer
+//   holds it (maintenance.offline). Such a turnout reports neither end, so
+//   the switch is then proven at neither. Marked CATALOG below.
 //
 // The object takes the turnout's one observer slot. Make it before the
 // turnout's first tick, or the first report is never seen.
 //
-// What the catalog's equations do not state, and this object does (each is
-// marked CATALOG below and listed in the slice's report):
-// - It sends its demand to its turnout. The tick does it, after the
-//   equations, when the demand it sees differs from the one it last sent. So
-//   the turnout hears exactly the demands that the timers NASK and RASK saw.
-// - The gates of Cluster:SWITCH's table of commands, which the Structured
-//   Text above leaves out: no demand where switch.operation is MANUAL, and no
-//   unlock() unless switch.authorization is LOCKED or DUAL. The table also
-//   gates lock(); there the Structured Text is kept, because a release that
-//   cannot be ended is the one unsafe reading.
-//
-// Not built: switch.retries (the repeats of a command to points that are not
-// at the demand; the catalog has no equation for it). switch.location,
+// Not built, each waiting for the owner: switch.retries (the repeats of a
+// command to points that are not at the demand; the catalog has no equation
+// for it), and a write of switch.operation (what MANUAL does on a DISPATCHER
+// or DUAL switch is not stated, so the object has no such write). switch.location,
 // switch.hand, switch.speed.* and switch.ceiling.* are facts of the drawing
 // that no equation of the switch reads. switch.name is kept and nothing
 // reads it.
@@ -89,8 +88,8 @@ public:
 
   // `turnout` may be null: a dark switch.
   Switch(const SwitchProvisioning& provisioning, ITurnout* turnout) : provisioning_(provisioning), turnout_(turnout) {
-    // CATALOG: the attributes are taken together, so the order of a Background's table does not
-    // matter. DISPATCHER or DUAL with MANUAL is refused, and the default stands.
+    // The attributes are taken together. DISPATCHER or DUAL with MANUAL is refused, and the
+    // default stands.
     if (!admits(provisioning_.authorization)) provisioning_.authorization = Authorization::Crew;
     if (turnout_) turnout_->setObserver(&link_);
   }
@@ -108,8 +107,6 @@ public:
   }
 
   // ---- commands ----
-  // CATALOG: `motor()` and `releasable()` are the gates of Cluster:SWITCH's table; the Structured
-  // Text of Object:SWITCH has only LR.
   void normal() {
     if (motor() && t_.LR) {
       t_.NWS = true;
@@ -127,7 +124,7 @@ public:
   void unlock() {
     if (releasable() && t_.LR) t_.WLS = true;
   }
-  void lock() { t_.WLS = false; }  // CATALOG: ungated, as the Structured Text; the table says "ignored unless LOCKED or DUAL"
+  void lock() { t_.WLS = false; }
 
   // ---- commands that only the interlocking calls ----
   void open() {
@@ -144,7 +141,7 @@ public:
     if (turnout_) {
       if (link_.health.attributesDue(now_ms)) turnout_->exportAttributes();
       const Health health = link_.health.health();
-      out_of_service = health == Health::Offline;
+      out_of_service = health == Health::Offline;  // CATALOG: "out of service" is not defined; read as maintenance.offline
       if (health == Health::Ok) {
         const TurnoutState reported = turnout_->state();
         reports_normal = reported == TurnoutState::Normal;
@@ -163,8 +160,8 @@ public:
     t_.RWC = RASK_(static_cast<bool>(t_.RWS), pt, now_ms) && reports_reverse;
     t_.WLK = t_.WLS || t_.WL || out_of_service;
 
-    // CATALOG: no equation sends the demand to the turnout. Sent here, once for each demand
-    // that a tick saw. A command that the turnout does not hear is not repeated (switch.retries).
+    // Last: the turnout is commanded. CATALOG: a command that the turnout does not hear is not
+    // repeated; switch.retries has no equation.
     if (turnout_ && motor()) {
       const SwitchDirection asked = demanded();
       if (asked != sent_ && asked != SwitchDirection::Neither) {
@@ -207,7 +204,7 @@ private:
   Link link_;
   Terms t_;
   TON NASK_, RASK_;  // two timers, not relay names: the demand has stood for the delay
-  SwitchDirection sent_ = SwitchDirection::Neither;  // the demand last sent to the turnout
+  SwitchDirection sent_ = SwitchDirection::Neither;  // the end last commanded
 };
 
 }  // namespace codeline::model

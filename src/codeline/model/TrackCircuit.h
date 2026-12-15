@@ -3,8 +3,8 @@
 // a train. It says one thing: whether its track is occupied.
 //
 //   (* each tick *)
-//   OCC(IN := NOT (the detection reports the track vacant), PT := interlocking.report_delay);
-//   TR := NOT OCC AND NOT SH;
+//   VAC(IN := the detection reports the track vacant, PT := interlocking.report_delay);
+//   TR := VAC AND NOT SH;
 //
 //   track_circuit.occupied := NOT TR;
 //
@@ -12,7 +12,8 @@
 // "The detection reports the track vacant" is: the appliance is proven usable
 // (ApplianceHealth: online, not faulted, reachable) and its state is vacant.
 // Before a first report, and while the report is lost, that is false, so the
-// track reads occupied.
+// track reads occupied. A report that returns is believed once the appliance
+// is known usable again.
 //
 // The object takes the sensor's one observer slot. Make it before the
 // sensor's first tick, or the first report is never seen.
@@ -61,10 +62,8 @@ public:
     if (link_.health.attributesDue(now_ms)) detection_.exportAttributes();
     const bool reports_vacant = link_.health.ok() && !detection_.state();
 
-    // CATALOG: a TOF starts with Q false, so a first evaluation that already finds the track
-    // reported vacant picks TR up with no delay. Literal; see the slice's report.
-    const bool occ = OCC_(!reports_vacant, provisioning_.report_delay_ms, now_ms);
-    t_.TR = !occ && !t_.SH;
+    const bool vac = VAC_(reports_vacant, provisioning_.report_delay_ms, now_ms);
+    t_.TR = vac && !t_.SH;
   }
 
   // ---- the terms, and the logical attributes read from them ----
@@ -82,7 +81,7 @@ private:
   ISensor& detection_;
   Link link_;
   Terms t_;
-  TOF OCC_;  // a timer, not a relay name
+  TON VAC_;  // a timer, not a relay name
 };
 
 }  // namespace codeline::model

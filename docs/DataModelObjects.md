@@ -551,7 +551,7 @@ Feature: A hand-thrown switch
 The three conflicts above are rules of the layout model, not behavior of one switch. They
 are checked where a design is validated, and no feature here states them.
 
-The features enter the gate when the object is built.
+The features are in the gate: `scenarios/model_switch.cpp` runs them against `src/codeline/model/Switch.h`.
 
 ### EXAMPLE: Switch 829 at CP Corporal
 
@@ -2284,7 +2284,7 @@ Feature: A track circuit
     Then track_circuit.occupied is false
 ```
 
-The features enter the gate when the object is built.
+The features are in the gate: `scenarios/model_track_circuit.cpp` runs them against `src/codeline/model/TrackCircuit.h`.
 
 ### EXAMPLE: The OS section of switch 829 at CP Corporal
 

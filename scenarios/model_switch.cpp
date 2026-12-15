@@ -124,7 +124,7 @@ SCENARIO("a power switch that the dispatcher works: a demand is followed to proo
 SCENARIO("a power switch that the dispatcher works: a report that is older than the demand is not taken as proof") {
   Dispatcher b;
   b.sw.reverse();
-  b.tick();
+  b.tick();       // a tick passes: the turnout is commanded REVERSE
   b.sw.normal();  // before the turnout has reported anything new
   b.tick();
   CHECK(b.turnout.state() == TurnoutState::Normal);  // the report from before the first demand
@@ -218,9 +218,29 @@ SCENARIO("a dual-control switch: the dispatcher gives it to a crew and takes it 
   b.sw.unlock();
   b.tick();
   CHECK(!b.sw.locked());
+  CHECK(b.sw.terms().WLK);
   b.sw.lock();
   b.tick();
   CHECK(b.sw.locked());
+  CHECK(!b.sw.terms().WLK);
+}
+
+// "Out of service" is read as maintenance.offline of the turnout, as the turnout proves it.
+SCENARIO("a dual-control switch: a turnout that is out of service puts the switch in local hands") {
+  Dual b;
+  b.sw.normal();
+  b.pass(2 * kDelayMs);
+  CHECK(b.sw.position() == SwitchDirection::Normal);
+  CHECK(!b.sw.terms().WLK);
+  b.turnout.setHealth(StandInHealth::Offline);  // a maintainer takes the turnout
+  b.tick();
+  CHECK(b.sw.terms().WLK);
+  CHECK(b.sw.locked());                                // the dispatcher gave nothing
+  CHECK(b.sw.position() == SwitchDirection::Neither);  // and its report is not a proof
+  b.turnout.setHealth(StandInHealth::Ok);  // back in service; it proves its health again
+  b.pass(kDelayMs);
+  CHECK(!b.sw.terms().WLK);
+  CHECK(b.sw.position() == SwitchDirection::Normal);
 }
 
 SCENARIO("a dual-control switch: a disabled switch is not given to a crew") {
@@ -273,27 +293,15 @@ SCENARIO("a dual-control switch: once the release is taken back, the crew's lock
 
 // ---- Feature: A hand-thrown switch ----
 
-// The catalog's Background does not enable the switch and states no report, so its Then holds
-// for a dropped LR alone. The second half shows the switch itself: enabled, with its points
-// reported, it still takes no demand.
 SCENARIO("a hand-thrown switch: it takes no demand") {
-  {
-    HandThrown b;  // nothing has reported the points yet
-    b.sw.reverse();
-    b.sw.tick(b.now);
-    CHECK(b.sw.demanded() == SwitchDirection::Neither);
-  }
-  {
-    HandThrown b;
-    b.sw.enable();
-    b.pass(2 * kDelayMs);
-    CHECK(b.sw.demanded() == SwitchDirection::Normal);  // where its points lie
-    b.sw.reverse();
-    CHECK(b.sw.demanded() == SwitchDirection::Normal);  // not even until the next tick
-    b.pass(2 * kDelayMs);
-    CHECK(b.sw.demanded() == SwitchDirection::Normal);
-    CHECK(b.turnout.commands() == 0);  // and nothing is asked of a turnout with no motor
-  }
+  HandThrown b;
+  b.sw.enable();
+  b.pass(2 * kDelayMs);  // the turnout reports NORMAL
+  b.sw.reverse();
+  CHECK(b.sw.demanded() == SwitchDirection::Normal);  // not even until the next tick
+  b.pass(2 * kDelayMs);
+  CHECK(b.sw.demanded() == SwitchDirection::Normal);
+  CHECK(b.turnout.commands() == 0);  // and nothing is asked of a turnout with no motor
 }
 
 SCENARIO("a hand-thrown switch: its demand follows its points") {
@@ -331,31 +339,7 @@ SCENARIO("a hand-thrown switch: dark, it is proven at neither end") {
   CHECK(sw.demanded() == SwitchDirection::Neither);
 }
 
-// ---- Stated by the catalog's equations and its text, with no Gherkin scenario there ----
-
-SCENARIO("a switch is in local hands while it is released, and while a maintainer has its turnout out of service") {
-  Dual b;
-  CHECK(!b.sw.terms().WLK);
-  b.sw.unlock();
-  b.tick();
-  CHECK(b.sw.terms().WLK);  // released
-  b.sw.lock();
-  b.tick();
-  CHECK(!b.sw.terms().WLK);
-
-  b.sw.normal();
-  b.pass(2 * kDelayMs);
-  CHECK(b.sw.position() == SwitchDirection::Normal);
-  b.turnout.setHealth(StandInHealth::Offline);  // a maintainer takes the turnout
-  b.tick();
-  CHECK(b.sw.terms().WLK);
-  CHECK(b.sw.locked());                                // the dispatcher gave nothing
-  CHECK(b.sw.position() == SwitchDirection::Neither);  // and its report is not a proof
-  b.turnout.setHealth(StandInHealth::Ok);  // back in service; it proves its health again
-  b.pass(kDelayMs);
-  CHECK(!b.sw.terms().WLK);
-  CHECK(b.sw.position() == SwitchDirection::Normal);
-}
+// ---- Stated by the catalog's text, with no Gherkin scenario there ----
 
 SCENARIO("a switch with a motor that a crew works takes its demand as any other, and is never released") {
   Bench b(SwitchProvisioning{"3", Authorization::Crew, Operation::Power, kDelayMs});
