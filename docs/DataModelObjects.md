@@ -153,12 +153,19 @@ count of ticks: the behavior must not change with the rate of the tick.
 | Slow release | `TOF` (off-delay) | The term is asserted at once, and stays asserted for the time after its condition has ended. |
 
 One timer can be read either way: the track relay is slow to pick up, and its equation
-is a `TOF` on the report of occupied. Slow pick-up is used three times: the time
-element of a signal (`TE`), the track relay (`track_circuit.release`), and the hold
-of the code line before an office is taken as lost (`code_line.office_hold_ms`). Slow
-release of a term is used nowhere. Where a timer is warranted, and where a slow relay
+is a `TOF` on the report of occupied. Slow pick-up is used with a time of its own
+twice: the time element of a signal (`TE`), and the hold of the code line before an
+office is taken as lost (`code_line.office_hold_ms`). It is used with the one report
+delay of the layout (`interlocking.report_delay`) three times: by the track relay, by
+the proof of a switch and of a signal at stop, and by a signal that clears onto track
+whose H another place gives ([`Object:INTERLOCKING`](#9-objectinterlocking), "The
+report delay"). Slow release of a term is used nowhere. Where a timer is warranted, and where a slow relay
 of the prototype is not mirrored, is examined in
 [`Object:INTERLOCKING`](#9-objectinterlocking), "Time and order".
+
+**A scenario states the report delay only where it is the subject.** The scenarios of
+the track circuit, the switch and the signal state it. Every other scenario is read
+with the delay passed after each report and each demand.
 
 **A logical attribute is a reading of the terms.** `switch.demanded` is `NORMAL`,
 `NEITHER` or `REVERSE`, and code reads that value and does not test two terms. A
@@ -225,7 +232,7 @@ The terms of a switch, and what its commands and its tick do with them:
 | `LR` | Input | The points may be asked to move. The interlocking drops it while a signal is cleared over the switch, while a train is on it, and while a time runs ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | `WLS` | Written | The dispatcher's release, as it was delivered: the dispatcher has given the switch to a crew. |
 | `WL` | Input | The crew's lock is open: the crew has taken the switch that the dispatcher released. |
-| `NWC`, `RWC` | Computed | The switch is proven at `NORMAL`, at `REVERSE`. |
+| `NWC`, `RWC` | Computed | The switch is proven at `NORMAL`, at `REVERSE`. They are slow to pick up. |
 | `WLK` | Computed | The switch is in local hands: released to a crew, held by a crew whose lock is open, or taken out of service by a maintainer. |
 
 ```
@@ -242,8 +249,10 @@ open():     IF WLS THEN WL := TRUE; END_IF;
 close():    WL := FALSE;
 
 (* each tick *)
-NWC := NWS AND the turnout reports NORMAL;
-RWC := RWS AND the turnout reports REVERSE;
+NASK(IN := NWS, PT := interlocking.report_delay);     (* two TON timers: the demand *)
+RASK(IN := RWS, PT := interlocking.report_delay);     (* has stood for the delay    *)
+NWC := NASK AND the turnout reports NORMAL;
+RWC := RASK AND the turnout reports REVERSE;
 WLK := WLS OR WL OR the turnout is out of service;
 
 (* logical attributes *)
@@ -254,11 +263,22 @@ switch.locked   := NOT WLS AND NOT WL;
 ```
 
 A switch is **proven** at an end when `NWC` or `RWC` is asserted: its points are
-reported there, and that is where they were asked to be. The end that is proven is the
+reported there, that is where they were asked to be, and they were asked long enough
+ago that the report answers the demand. The end that is proven is the
 end that is indicated. On the code line the two terms are named `NWK` and `RWK`.
 
 What the equations say:
 
+- **A proof answers the demand it proves** (owner, 2026-12-14: "reasonable - I
+  agree"; at this point it seems correct). `NWC` and `RWC` pick up only after the
+  demand has stood for the report delay
+  ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). They drop at
+  once. Without the wait, a demand for `REVERSE` followed at once by one for `NORMAL`
+  met the report of `NORMAL` from before the first demand, and the switch read as
+  proven with its points moving. After the delay every report is newer than the
+  demand. `NASK` and `RASK` are the two timers, and they are not relay names. A
+  hand-thrown switch has the same wait after its points are reported at an end, and
+  it costs nothing.
 - **`LR` is the gate of the switch.** While it is dropped, `normal()`, `reverse()` and
   `unlock()` change nothing. The switch does not judge whether a movement is safe. It
   obeys its own term, which the interlocking wrote. A demand against a dropped `LR` is
@@ -360,6 +380,7 @@ Feature: A power switch that the dispatcher works
     And enable()
     And normal()
     And the turnout reports NORMAL
+    And interlocking.report_delay has passed
 
   Scenario: A demand is followed to proof
     When reverse()
@@ -367,8 +388,24 @@ Feature: A power switch that the dispatcher works
     And switch.position is NEITHER
     When the turnout reports IN_TRANSIT
     Then switch.position is NEITHER
-    When the turnout reports REVERSE
+    When interlocking.report_delay has passed
+    And the turnout reports REVERSE
     Then switch.position is REVERSE
+
+  Scenario: A report that is older than the demand is not taken as proof
+    Given reverse()
+    When normal() before the turnout has reported anything new
+    Then switch.demanded is NORMAL
+    And switch.position is NEITHER
+    When the turnout reports IN_TRANSIT before interlocking.report_delay has passed
+    And interlocking.report_delay has passed
+    Then switch.position is NEITHER
+    When the turnout reports NORMAL
+    Then switch.position is NORMAL
+
+  Scenario: A proof drops at once
+    When the turnout reports IN_TRANSIT
+    Then switch.position is NEITHER
 
   Scenario: Points that lie where they were not asked are proven at neither end
     When the turnout reports REVERSE
@@ -460,7 +497,8 @@ Feature: A hand-thrown switch
   Scenario: Its demand follows its points
     When the turnout reports REVERSE
     Then switch.demanded is REVERSE
-    And switch.position is REVERSE
+    When interlocking.report_delay has passed
+    Then switch.position is REVERSE
     When the turnout reports IN_TRANSIT
     Then switch.position is NEITHER
 
@@ -1226,7 +1264,13 @@ behind it on approach.
 signal in front as that signal computed them one tick before. So a chain tumbles down
 in as many ticks as it has signals, and where the signals are in different field
 units, in as many delays of the transport. For that long the far end still has its H
-("Time and order", below).
+("The report delay" and "Time and order", below).
+
+**Within one field unit, "H given" is an equation of this tick.** A field unit reads
+the terms of every object it holds once, at the start of the tick, and each of its
+interlockings evaluates "H given" and "traffic outbound" from that one reading.
+Nothing stores them from one tick to the next. So two interlockings of one field unit
+that adjoin the same track see each other's request in the same tick.
 
 **The end of signaled track is not a special case.** A place gives H and D toward
 dark track or a yard as it does anywhere, and nothing is there to take them.
@@ -1769,9 +1813,88 @@ Feature: A switch that only a crew works
 
 The features enter the gate when the object is built.
 
+**The report delay: one duration, used by three slow pick-ups** (owner, 2026-12-14;
+at this point it seems correct). `interlocking.report_delay` is the longest time that
+a report may take to reach the logic of an interlocking, from an appliance or from
+another place. It is a `duration_ms`, and its default is 100 ms. The owner: "sounds
+like a 100ms-ish pick up delay would be useful in several places. As with hardcoded
+constants, the value belongs in the data model".
+
+- **It is a requirement on every binding in use.** A binding that cannot deliver a
+  report within the delay is not fit for the layout, or the layout states a longer
+  delay.
+- **For a report that answers a command, the delay is counted from the command.**
+  That is my addition, and the proof of a switch and of a signal needs it: within the
+  delay after a command, the report no longer states what the command ended (a
+  turnout that is commanded away from where it lies reports `IN_TRANSIT`). If a
+  binding can promise only the report's way, the two proofs must wait twice the
+  delay, as H does.
+
+| The slow pick-up | Where | It waits | Why |
+| :--- | :--- | :--- | :--- |
+| The track relay, `TR` | [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit) | The delay, after the detection reports vacant. | The reports of two track circuits that a train bridges can arrive apart. |
+| A proof: `NWC` and `RWC` of a switch, `LGP` and `RGP` of a signal | [`Object:SWITCH`](#2-objectswitch), [`Object:SIGNAL`](#11-objectsignal) | The delay, after the demand that the report answers. | A report may be older than the demand. The owner: "reasonable - I agree". |
+| `H` of a route whose H in front another place gives | [`Object:SIGNAL`](#11-objectsignal) | Twice the delay, there and back, after the stick has dropped. | The far end needs the time to hear the request, and this end needs the time to hear the far end's. The owner: "reasonable - I agree". |
+
+**Where the value lives** is the planning session's proposal, and it may move. The
+field unit hands it to each interlocking as that interlocking's own provisioning, as
+it does `interlocking.without_office`
+([`Object:FIELD_UNIT`](#16-objectfield_unit)). The interlocking makes its objects
+with it: to a switch, a signal or a track circuit it is provisioning, and no object
+reads the interlocking for it. An override for one interlocking is not built. The
+owner named three places: "maybe Railroad, possibly interlocking?", and then "Would
+this be better as a property of the code line object, since it knows what that
+latency might be for its domain". The catalog has no Railroad object. The code line
+carries controls and indications between an office and its stations, and none of the
+three delays is on it; its own time (`code_line.office_hold_ms`) stays its own. This
+paragraph and the attribute's row in
+[`Cluster:INTERLOCKING`](#clusterinterlocking) define the value, and every equation
+names it, so moving it is one edit and a change of name.
+
+**H from another place: the term that carries the timer is `H` of the route.** `H` is
+slow to pick up by "the wait of r", a field of the route that is computed from the
+track ([`Object:ROUTE`](#12-objectroute)). The reasons are mine:
+
+- **The wait must start with this end's own request, and not with the H from the far
+  end.** That H has usually stood for a long time. What matters is the time since
+  this end's request withdrew its own H toward the far end. The stick drops in the
+  tick of the request and the consent, and `H` is the second stage, so a slow pick-up
+  of `H` starts there.
+- **Everything that fails in the wait starts it again**, because the consent is a
+  term of `H`: the far end's H is one term of the consent.
+- **The interlocking keeps no timer.** It stays without operating state, and the
+  signal already holds the two stages and the time element.
+
+**What two ends that ask together then do.** Each end's request withdraws its H
+toward the other. Within twice the delay each hears the other's withdrawal, each
+consent is denied in the wait, and no mast shows proceed. By the signal's step 4 a
+consent that is withdrawn with the stick dropped and no train ends the request. So
+both requests end by themselves: with the approach vacant the stick is released at
+once, and with it occupied the time runs. The dispatcher asks again. The ruling as it
+reached me says that neither clears "until one request is taken back"; the equations
+take both back, and that is the difference.
+
+**One field unit** (my conclusion from the order of the tick):
+
+| Between the two ends | The wait | Why |
+| :--- | :--- | :--- |
+| A single block, and one field unit holds both interlockings | None. | "H given" is an equation of this tick: both see the other's request in the tick after it, both consents are denied, and neither `H` is asserted. |
+| A single block, and two field units | Twice the delay. | The ruling. |
+| Automatic block signals between the two ends, in one field unit or in several | **Open.** Twice the delay is not enough. | H passes one signal in each tick, and one binding between two field units in each delay. The withdrawal must pass every signal between the ends, and the answer must pass them back. |
+
+For the third row my proposal, not ruled, is: the wait of r is twice the delay for
+each place that the H passes between the mast and the opposing absolute signal, and a
+tick is shorter than the delay. The count follows from the track. The prototype's
+timer before `AR` on coded track is set for the same cascade (AREMA 16.6.6, D.3).
+Until it is ruled, a route onto an automatic block has the wait of a single block.
+
+**Open: nothing states what carries H and D between two field units.** The catalog
+says what is given and by whom, and no binding for it is written. Whatever carries
+them, the report delay bounds it.
+
 **Time and order: where a slow relay is warranted** (the frame is the owner's,
-2026-12-14; the tables, findings and proposals are mine, and no equation is changed by
-them). The logic follows relay behavior, so the reason for each slow relay must be
+2026-12-14; the tables and findings are mine. The three proposals that followed are
+ruled, and are "The report delay", above). The logic follows relay behavior, so the reason for each slow relay must be
 known before it is copied or left out. A slow relay on the prototype does one of two
 jobs:
 
@@ -1790,11 +1913,11 @@ message: the appliance's own time, and the transport's.
 | What enters | The two events that time can separate | What the logic does then | To the safe side | A timer |
 | :--- | :--- | :--- | :--- | :--- |
 | The turnout's report, into `NWC` and `RWC` | The demand and the report of the points. | A late report proves the switch late. A report that is lost for a moment drops the proof, the consent and a cleared signal with it, and the signal is not asked again. | Yes. The cost is a signal knocked down by a contact that bounces. | No. |
-| The same report, after two demands close together | A demand for `REVERSE`, then one for `NORMAL` before the report of the first has come: the report still says `NORMAL`, and the points are moving. | `NWC` is asserted for as long as the report is late, with the points not at rest. | No, for that time. It needs two demands within the delay, with the switch enabled. | Proposal 2. |
+| The same report, after two demands close together | A demand for `REVERSE`, then one for `NORMAL` before the report of the first has come: the report still says `NORMAL`, and the points are moving. | `NWC` is asserted for as long as the report is late, with the points not at rest. | No, without a timer. It needs two demands within the delay, with the switch enabled. | It has one: `NWC` and `RWC` are slow to pick up by the report delay. |
 | The turnout out of service or unhealthy, into `WLK` | None that the logic needs together. | The switch reads as in local hands. | Yes. | No. |
-| A mast's report, into `LGP` | `H` asserted, then dropped before the mast's report of proceed has come: the report still says `STOP`. | `LGP` is asserted with the mast still showing proceed, and with the approach vacant the stick is released and the switches are enabled. | No, for that time. It needs a signal that clears and drops within the delay. | Proposal 2. |
+| A mast's report, into `LGP` | `H` asserted, then dropped before the mast's report of proceed has come: the report still says `STOP`. | `LGP` is asserted with the mast still showing proceed, and with the approach vacant the stick is released and the switches are enabled. | No, without a timer. It needs a signal that clears and drops within the delay. | It has one: `LGP` and `RGP` are slow to pick up by the report delay. |
 | A mast that is unhealthy or not heard | None. | It is not proven at stop, so the stick is not released. | Yes. | No. |
-| The detection's report, into `TR` | The reports of two track circuits that a train bridges: vacant of the one before occupied of the other. | The train reads as on neither for that time. `TR` is slow to pick up, so the first holds. | Yes, while the delay is shorter than `track_circuit.release`. | It has one. Proposal 3. |
+| The detection's report, into `TR` | The reports of two track circuits that a train bridges: vacant of the one before occupied of the other. | The train reads as on neither for that time. `TR` is slow to pick up, so the first holds. | Yes. | It has one: the report delay, which every binding must keep. |
 | The same report, for the approach, into `LAR` | A train enters the approach, and the signal is taken away before the report has come. | The signal is released without its time. | No, for that time. The prototype has the same gap, the drop time of a track relay. | No. |
 | The crew's switch lever | The lever and the opening of the crew's lock. | The lever is read as a level. It counts while `WL` is asserted, whatever came first. | Yes. | No. The lever has its own settle time below the object. |
 | The crew's lock lever, into `open()`, `close()` and `WLQK` | The lock lever at locked, and the points proven at `NORMAL`. | `close()` waits for both as levels. Until then the crew's lever still counts and brings the points to normal. | Yes. | No. |
@@ -1802,7 +1925,7 @@ message: the appliance's own time, and the transport's.
 | A control packet | Two packets, or a packet and the state it was coded for. | Each control is judged when it arrives, by the same rules as any demand. Nothing is stored or replayed. | Yes. | No. |
 | The office's status, into `code_line.office_lost` | The loss of the office, and its return a moment later. | The code line waits for its hold before the office is taken as lost. | Yes. | It has one. |
 | A maintainer's commands | None. | Out of service is taken at once. | Yes. | No. |
-| H given by another place | Two ends that are asked onto the same track within the delay of H between them. A request with a route lined withdraws the H toward the far end at once, before the stick drops. Each end still has the H of the other when it consents, and neither has yet heard the other withdraw it. | Both sticks drop, and one tick later both masts show proceed. When the withdrawals arrive both consents are denied, both signals go to stop, and time runs. | No, for that time: two opposing signals are cleared. Within one field unit the time is a few ticks; between two field units it is the transport's. | Proposal 1. |
+| H given by another place | Two ends that are asked onto the same track within the delay of H between them. A request with a route lined withdraws the H toward the far end at once, before the stick drops. Each end still has the H of the other when it consents, and neither has yet heard the other withdraw it. | Both sticks drop, and one tick later both masts show proceed. When the withdrawals arrive both consents are denied, both signals go to stop, and time runs. | No, without a timer: two opposing signals are cleared. | It has one for a single block: `H` is slow to pick up by twice the report delay. Open where automatic block signals stand between the ends ("The report delay"). |
 | D given by another place | The next signal goes to stop, and D is withdrawn late. | The mast shows clear for that time where approach is due. | No, for that time. The train still meets the next signal at stop, and the prototype's line relay has the same gap. | No. |
 | At the office: an indication packet and a station's status | The packet and the announcement come by two paths. | The station is current only with both ([`Object:OFFICE`](#13-objectoffice)). The office is not an interlocking and decides nothing. | Yes. | No. |
 
@@ -1829,12 +1952,12 @@ text of an addendum, and the sheets were not traced.
 
 | Relay | Slow how | Its job, as the source states it | (a) or (b) | In the data model |
 | :--- | :--- | :--- | :--- | :--- |
-| `TPR`, the track repeater | Slow pick-up | "momentary loss of shunt protection" (8055, 8058, 8066A). | (b) | `track_circuit.release`. |
+| `TPR`, the track repeater | Slow pick-up | "momentary loss of shunt protection" (8055, 8058, 8066A). | (b) | `TR` is slow to pick up by the report delay. |
 | `TER`, the time element | A time | Time locking. | (b) | `TE` of the signal. |
 | `SR` on coded track | "an 8-second release time" (8081A, list of names) | Not stated in what was read. | Not determined | Not mirrored. `SR` holds on the track circuits of its block, and ends with the slow pick-up of their `TR`. |
 | `SR` on a two-wire line | Quick pick-up | "to insure it is energized before relay H opens" (8044A). | (a) | The order: step 0 before step 1. |
-| `FSR`, the traffic stick | Quick pick-up | It "checks that code is being received in the block before allowing the signal to clear", and then keeps code from the opposite end (8081A). | (b), my reading | Not mirrored. Traffic outbound has no memory and no check of the far end before a signal clears. Proposal 1. |
-| The timer before `AR` on coded track | A delay of pick-up | "This timer allows the tumbledown to cascade" (AREMA 16.6.6, D.3). | (b) | Not mirrored. Finding 2 and proposal 1. |
+| `FSR`, the traffic stick | Quick pick-up | It "checks that code is being received in the block before allowing the signal to clear", and then keeps code from the opposite end (8081A). | (b), my reading | Not mirrored. Traffic outbound has no memory. The check of the far end before a signal clears is the slow pick-up of `H` ("The report delay"). |
+| The timer before `AR` on coded track | A delay of pick-up | "This timer allows the tumbledown to cascade" (AREMA 16.6.6, D.3). | (b) | The slow pick-up of `H`, for a single block. For the cascade through automatic block signals it is open ("The report delay"). |
 | `RCR`, the route check relay | Slow pick-up | "to prevent dropping the time locking relay before the new route is established if a composite switch and signal control is sent out" (8059A). | (a) | Not mirrored. A route is lined only when its switches are asked for its ends, so the former route is not lined from the moment the packet is acted on. |
 | `GZPR` | Slow pick-up | "to insure a route is lined before locking becomes effective" (8066A). | (a) | The same. |
 | The track repeater behind `HSR` | Slow release | With a back contact of the track relay it makes "an impulse" that resets the signal stick (8055A). | (a) | Not mirrored. The signal's step 4 reads a level (`NOT TP`). |
@@ -1862,32 +1985,18 @@ the table is from memory.
    3. Two hand traces agree, mine and the planning session's, on the first tick, the
    clearing and the release; nothing runs these equations yet.
 2. **H passes one signal in each tick.** It is now stated where H is given ("The
-   opposing signals tumble down by this chain"). This is the time of proposal 1.
+   opposing signals tumble down by this chain"). This is the time that the slow
+   pick-up of `H` must cover.
 3. **`TE` is read one tick late**, in the stick and in `H`, to the safe side. It is
    now stated with the signal's equations.
 
-**Proposals.** Each is mine, and the owner rules on each.
+**The three proposals are ruled** (owner, 2026-12-14). A signal that clears onto
+track whose H another place gives waits; a proof answers the demand it proves; and the
+delay of a binding is bounded. All three use one stated delay ("The report delay",
+above). The other form of the second, a report that names the demand it answers, is
+not taken.
 
-1. **A signal that clears onto track whose H comes from another place waits before
-   its second stage.** After the stick has dropped, `H` is asserted only once the H
-   from in front has still been given for a time that is longer than the way there and
-   back: a slow pick-up. The reason is the row "H given by another place": the
-   request with a route lined is what withdraws the H toward the far end, and the far
-   end needs time to hear it. The first stage already gives it one tick. Within one field unit the time is the ticks of finding 2; between two
-   it is the transport's. The prototype has the need too (the timer before `AR`, and
-   the check of `FSR`), by other means. Which term carries the timer, and whether a
-   single field unit needs it at all, is open.
-2. **A proof answers the demand it proves.** `NWC`, `RWC` and `LGP` join a demand of
-   this tick with a report that may be older than the demand. Two forms are possible.
-   A slow pick-up of the proof, longer than the report's delay. Or a report that
-   names the demand it answers, so that an older one is not taken; that is not a
-   timer, and it changes the appliance's report. The gap is short and needs two
-   changes of demand within the delay.
-3. **`track_circuit.release` is longer than the delay between the reports of two
-   track circuits, and that is a requirement on the binding.** The default of 100 ms
-   assumes it. No sentence states what delay a binding may have.
-
-No timer is proposed for a turnout's report that bounces, for the approach, or for D.
+No timer is used for a turnout's report that bounces, for the approach, or for D.
 
 ### EXAMPLE: CP Corporal
 
@@ -1953,7 +2062,7 @@ a train shunts it, and when nothing is known.
 
 ```
 (* each tick *)
-OCC(IN := NOT (the detection reports the track vacant), PT := track_circuit.release);
+OCC(IN := NOT (the detection reports the track vacant), PT := interlocking.report_delay);
                     (* a TOF timer: OCC reads TRUE while IN, and for PT after it *)
 TR := NOT OCC AND NOT SH;
 
@@ -1963,13 +2072,15 @@ track_circuit.occupied := NOT TR;
 
 **The track relay is slow to pick up** (owner, 2026-12-14; at this point it seems
 correct). `TR` drops at once when the detection reports occupied, or reports nothing.
-It picks up only after the detection has reported vacant for the whole of
-`track_circuit.release`.
+It picks up only after the detection has reported vacant for the whole of the report
+delay, `interlocking.report_delay`
+([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay").
 
 - **What it is for.** The reports of two track circuits come from different
-  appliances and can arrive apart. And the detector below may have no hysteresis of
-  its own: a bare contact, or the simulated detector. The object cannot know what is
-  below it, so it holds for itself.
+  appliances and can arrive apart, by as much as the report delay.
+- **The track circuit has no time of its own.** The delay is the layout's, one value
+  for every track circuit. A detector with no hysteresis is not covered by it: that
+  is the detector's to have, below the appliance.
 - **It is a duration, and not a count of ticks**, as every time in the data model is:
   the behavior must not change with the rate of the tick. A timer that is evaluated
   each tick holds for at least one tick, so the race inside one evaluation needs no
@@ -2005,28 +2116,28 @@ Feature: A track circuit
       | attribute          | value |
       | track_circuit.name | 1T    |
     And the track is reported vacant
-    And track_circuit.release has passed
+    And interlocking.report_delay has passed
 
   Scenario: It follows the report
     Then track_circuit.occupied is false
     When the track is reported occupied
     Then track_circuit.occupied is true
     When the track is reported vacant
-    And track_circuit.release has passed
+    And interlocking.report_delay has passed
     Then track_circuit.occupied is false
 
-  Scenario: Occupied is believed at once, and vacant only after the release time
+  Scenario: Occupied is believed at once, and vacant only after the report delay
     When the track is reported occupied
     Then track_circuit.occupied is true
     When the track is reported vacant
     Then track_circuit.occupied is true
-    When track_circuit.release has passed
+    When interlocking.report_delay has passed
     Then track_circuit.occupied is false
 
-  Scenario: A report of occupied within the release time starts the time again
+  Scenario: A report of occupied within the report delay starts the time again
     Given the track is reported occupied
     And the track is reported vacant
-    When the track is reported occupied before track_circuit.release has passed
+    When the track is reported occupied before interlocking.report_delay has passed
     And the track is reported vacant
     Then track_circuit.occupied is true
 
@@ -2037,7 +2148,7 @@ Feature: A track circuit
   Scenario: A report that returns is believed
     Given the report of the track is lost
     When the track is reported vacant
-    And track_circuit.release has passed
+    And interlocking.report_delay has passed
     Then track_circuit.occupied is false
 
   Scenario: Shunted, it reads occupied whatever is reported
@@ -2066,7 +2177,7 @@ circuit as occupied (`829T1K`), and the office's logic lights a lamp on its trac
 diagram.
 
 The gaps between the cars of a train are bridged by the sensor appliance, below this
-object. The track circuit adds its release time when the train has left, and the
+object. The track circuit adds the report delay when the train has left, and the
 safety logic adds no delay of its own.
 
 ## 11. `Object:SIGNAL`
@@ -2160,9 +2271,9 @@ for one direction has the terms of that direction only:
 | `LD`, `RD` | Input | What is in front of the route that is lined shows approach or better. |
 | `LRC`, `RRC` | Computed | The interlocking consents to a route of this direction. |
 | `LAS`, `RAS` | Computed | The approach stick: nothing of this direction is cleared, and what was cleared is released. |
-| `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. |
+| `LGP`, `RGP` | Computed | Every mast of this direction is proven at stop. They are slow to pick up. |
 | `TE` | Computed | The time has run. It is a timer. |
-| `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. |
+| `H`, `D`, one of each for each route | Computed | Home: the route allows better than stop. Distant: it allows better than approach. `H` is slow to pick up where another place gives the H in front of its route. |
 | `SR` | Computed | The directional stick, of an automatic block signal only: a train came from the approach and passed the signal while it showed better than stop, and is still in its block. |
 
 A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
@@ -2209,14 +2320,20 @@ SR := NOT TP AND ((H of its route AND NOT LAR) OR SR);
 
 (* 1. Each route r of each mast that governs movement to the left.
       LAS is still last tick's. *)
-H(r) := RC(r) AND LHS AND NOT LAS AND RAS AND NOT TE;
+H(r)(IN := RC(r) AND LHS AND NOT LAS AND RAS AND NOT TE,
+     PT := the wait of r);             (* a TON timer. The wait is twice
+                                          interlocking.report_delay where another place
+                                          gives the H in front of r, and nothing otherwise *)
 D(r) := H(r) AND LD;
 (* each mast is commanded the best of what its routes give, through the signal's
    tables: CLEAR for D(r), APPROACH for H(r), otherwise STOP *)
 
 (* 2. The direction. *)
 LRC := RC of any route to the left;
-LGP := NOT H of every route to the left AND every mast to the left reports STOP;
+LSTOP(IN := NOT H of every route to the left, PT := interlocking.report_delay);
+                                       (* a TON timer: every mast to the left has been
+                                          commanded STOP for the delay *)
+LGP := LSTOP AND every mast to the left reports STOP;
 LAS := LGP AND NOT (LHS AND LRC)
        AND (LAS          (* it stays released *)
             OR NOT TP    (* a train took the signal *)
@@ -2252,9 +2369,25 @@ What the equations say:
   route. One tick later `H` is asserted (step 1), if the consent still stands, and the
   consent stands only with the switches disabled
   ([`Object:INTERLOCKING`](#9-objectinterlocking)).
+- **Where another place gives the H in front, the second stage waits** (owner,
+  2026-12-14: "reasonable - I agree"; at this point it seems correct). `H` of such a
+  route is slow to pick up by the wait of the route, which is twice the report delay.
+  In that time the far end hears that this signal was asked, and this end hears if
+  the far end was asked too. Why `H` carries the timer, what two ends that ask
+  together do, and what is open, is in
+  [`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay". Every other
+  route has no wait, and its mast clears one tick after the stick drops.
 - **A signal that drops is not released at once.** The stick stays down until every
   mast of the direction is proven at stop, and then until a train has taken the
   signal, the approach is vacant, or the time has run.
+- **Proven at stop answers the command to stop.** `LGP` picks up only after `H` of
+  every route of the direction has been dropped for the report delay, and it drops at
+  once. Without the wait, a signal that cleared and dropped again within the delay
+  met the mast's report of `STOP` from before it cleared, and was released with the
+  mast still showing proceed. The reasoning is that of the switch's proof
+  ([`Object:SWITCH`](#2-objectswitch)), and it holds here unchanged: a mast reports
+  its commanded state, so after the delay its report is newer than the command.
+  `LSTOP` is the timer, and it is not a relay name.
 - **The other direction is locked out.** `H` needs the stick of the other direction
   asserted.
 - **A signal holds what it was asked** until `stop()`, a command for the other
@@ -2323,7 +2456,7 @@ What the equations say:
   belong to the detector, below the appliance; the data model fixes no number and
   has no attribute for them, and requires only that the release is not shorter than
   the pick-up. The track circuit object now meets that by itself, whatever is below
-  it: its `TR` drops at once and picks up after `track_circuit.release`
+  it: its `TR` drops at once and picks up after the report delay
   ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). The miss is known on the prototype too. Where the overlap is missed, `SR` does not pick up,
   and the signals in rear stay at stop until the train has left the block: the
   failure is to the safe side. When
@@ -2495,14 +2628,29 @@ Feature: A signal clears with two consents
   Scenario: Taken away with the approach vacant, it is released when the mast reports stop
     Given mast 2LA shows APPROACH
     When stop()
+    And interlocking.report_delay has passed
     And mast 2LA reports STOP
     Then signal.LAS is ASSERTED
     And signal.timing is false
+
+  Scenario: A report of stop that is older than the command is not taken as proof
+    Given left()
+    And allow() of the route of mast 2LA
+    And a tick passes
+    When stop() before mast 2LA has reported anything new
+    Then signal.LGP is UNASSERTED
+    And signal.LAS is UNASSERTED
+    When mast 2LA reports APPROACH before interlocking.report_delay has passed
+    And interlocking.report_delay has passed
+    Then signal.LGP is UNASSERTED
+    When mast 2LA reports STOP
+    Then signal.LGP is ASSERTED
 
   Scenario: Taken away with the approach occupied, the time runs
     Given mast 2LA shows APPROACH
     And approachOccupiedLeft()
     When stop()
+    And interlocking.report_delay has passed
     And mast 2LA reports STOP
     Then signal.timing is true
     And signal.LAS is UNASSERTED
@@ -2514,6 +2662,36 @@ Feature: A signal clears with two consents
     When right()
     And allow() of the route of mast 2RA
     Then signal.direction is STOP
+```
+
+```gherkin
+Feature: A signal onto track whose H another place gives
+
+  Background:
+    Given a signal created with:
+      | attribute   | value    |
+      | signal.name | 2        |
+      | signal.kind | ABSOLUTE |
+    And a mast 2LA that governs movement to the left, with one route
+    And the wait of that route is twice interlocking.report_delay
+    And every mast reports STOP
+    And osVacant()
+    And approachVacantLeft()
+    And allow() of the route of mast 2LA
+    And left()
+
+  Scenario: The stick drops at once, and the mast clears only after the wait
+    Then signal.LAS is UNASSERTED
+    When a tick passes
+    Then signal.direction is STOP
+    When twice interlocking.report_delay has passed
+    Then signal.direction is LEFT
+
+  Scenario: A consent that is withdrawn in the wait ends the request, and no mast has cleared
+    When deny() of the route of mast 2LA before the wait has passed
+    Then signal.demanded is STOP
+    And mast 2LA was never commanded better than STOP
+    And signal.LAS is ASSERTED
 ```
 
 ```gherkin
@@ -2625,7 +2803,7 @@ The words, as this catalog uses them:
 | Part | What it holds |
 | :--- | :--- |
 | A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
-| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). Where another place gives that H, the route has a wait: `H` of the route is slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
 
 The first section is that of the mast's own signal. A route has a further section for
 each signal whose switches it runs over before it meets the next mast:
@@ -2730,7 +2908,7 @@ switches, the locks and the track circuits that it names.
 
 | Type | Fields |
 | :--- | :--- |
-| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. `ceiling`: the most that the route may ever allow. |
+| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. `wait`: how long `H` is slow to pick up, twice `interlocking.report_delay` where another place gives the H in front, and otherwise nothing. `ceiling`: the most that the route may ever allow. |
 | `RouteSection` | `signal`, and the position the route needs of it. `switches`: each with the end the route needs. `locks`: the switch locks that must be in place. `track_circuits`. |
 | `RouteState` (`IDLE` \| `ALIGNING` \| `CLEARED` \| `OCCUPIED` \| `RELEASING`) | The state of a route, below. It is read off the terms of the mast, the signal and the switches; nothing stores it. |
 
@@ -3486,8 +3664,8 @@ detection_block.occupied := NOT TP;
 So a detection block reads occupied when any of its track circuits does, and for the
 same three reasons: a train, nothing known, or a shunt
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). It adds no delay and remembers
-nothing: the release time is each track circuit's own, so the block is vacant no
-sooner than the last of them.
+nothing: each track circuit waits the report delay for itself, so the block is
+vacant no sooner than the last of them.
 
 A detection block does not hide its track circuits. A dispatcher's diagram can still
 light each of them by itself: the indication of a track circuit (`TK`) is sent where
@@ -3561,7 +3739,7 @@ objects. It does four things for what it holds:
 | The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
 | The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6). |
 | The code line | It is one end of the code line for each of its stations. It has one connection, so when it goes down, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
-| The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office`. |
+| The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office` and `interlocking.report_delay`. |
 
 **A field unit and an interlocking are different things.** An interlocking is never
 split between field units. Where one field unit holds several, each is provisioned
@@ -4239,6 +4417,7 @@ None.
 | `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself. Beside it the interlocking holds its provisioning, and no operating state about any object. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
+| `interlocking.report_delay` | `duration_ms`, NV config, `VITAL` | `100` | The layout's value, stated once and given to every interlocking. The longest time that a report may take to reach the logic, and a requirement on every binding in use. The track relay, the proofs of a switch and of a signal at stop, and `H` onto track whose H another place gives are slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
 | `interlocking.operator` | `Operator`, NV config, `VITAL` | `DISPATCHER` under CTC, `TOWER` otherwise | Who works the interlocking, and so where its office is. |
 | `interlocking.released_to_crews` | `bool`, volatile, `RO` | `false` | Computed, from `code_line.office_lost` and the preference. No office works the interlocking, and the crews have it ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
@@ -4270,9 +4449,8 @@ None.
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
-| `track_circuit.release` | `duration_ms`, NV config, `RW` | `100` | How long the detection must report the track vacant before `TR` picks up. |
-| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: the detection has reported the track vacant for `track_circuit.release`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection, at once to occupied and after the release time to vacant. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
+| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: the detection has reported the track vacant for `interlocking.report_delay`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection, at once to occupied and after the report delay to vacant. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
@@ -4335,7 +4513,7 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | `signal.LD`, `signal.RD` | Input | The line, `HDR` | What is in front shows approach or better. |
 | `signal.LRC`, `signal.RRC` | Computed | `RCR` | The interlocking consents to a route of this direction. |
 | `signal.LAS`, `signal.RAS` | Computed | `LASR`, `RASR` | Nothing of this direction is cleared, and what was cleared is released. |
-| `signal.LGP`, `signal.RGP` | Computed | `RGPR` | Every mast of this direction is proven at stop. |
+| `signal.LGP`, `signal.RGP` | Computed | `RGPR` | Every mast of this direction is proven at stop. Slow to pick up by `interlocking.report_delay`. |
 | `signal.TE` | Computed | `TER` | The time has run. A timer, fed while a direction waits to be released. |
 | `H`, `D`, of each route | Computed | `HR`, `DR`. The drawings, which are route signaling, have one `HR` for each head (`AHR`, `CHR`). | The route allows better than stop; better than approach. |
 | `signal.SR` | Computed | `SR` (`22SR`), the directional (APB stick) relay | Where `signal.kind` is `AUTOMATIC_BLOCK`: a train passed the signal and is still in its block. |
@@ -4420,7 +4598,7 @@ The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 | `switch.LR` | Input | `LR` | The points may be asked to move. |
 | `switch.WLS` | Written | The electric switch lock's control | The dispatcher's release, as it was delivered. |
 | `switch.WL` | Input | `WL`, the lock at the switch | The crew's lock is open. |
-| `switch.NWC`, `switch.RWC` | Computed | `NWCR`, `RWCR` | The switch is proven at `NORMAL`, at `REVERSE`. Indicated as `NWK`, `RWK`. |
+| `switch.NWC`, `switch.RWC` | Computed | `NWCR`, `RWCR` | The switch is proven at `NORMAL`, at `REVERSE`. Slow to pick up by `interlocking.report_delay`. Indicated as `NWK`, `RWK`. |
 | `switch.WLK` | Computed | The lock's indication | The switch is in local hands: released to a crew, the crew's lock open, or its turnout out of service. |
 
 The logical attributes. Each is volatile, `RO`, and is read from the terms:
