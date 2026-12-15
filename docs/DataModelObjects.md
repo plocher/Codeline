@@ -1052,9 +1052,14 @@ It has two parts, and a demand passes them in this order:
 | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | | | The dispatcher's control. |
 | `DUAL` | `true` | | The dispatcher's control. |
+| `LOCKED` | `true` | | Nobody's. The interlocking asks for `NORMAL`: a locked switch is held at normal (my statement of what "the lock goes on only with the points at normal" implies). |
 | `DUAL` or `LOCKED` | `false` | In place | Nobody's. The switch is released and the crew does not hold it. |
 | `DUAL` or `LOCKED` | `false` | Open | The crew's lever. |
 | `CREW` | | | The crew's lever. |
+
+**Not stated: what a `DISPATCHER` switch is asked for before its first control.** The
+table gives it the dispatcher's control, and at start there is none, so the switch
+has no demand and is proven at neither end.
 
 **The vital lockings** follow the AREMA relay logic, as [Codeline](Codeline.md) 4 and
 [Background](Background.md) 4 state it. Where this entry and those circuits differ,
@@ -1176,7 +1181,7 @@ them and writes the inputs (section 1, "Dependency runs one way").
 
 The points of a switch are **free** when the track circuit that covers the switch is
 not occupied and no route, approach or time locking holds the switch. The interlocking
-then has the switch enabled (`LR`), and otherwise disabled (equation 3 below). A switch does not
+then has the switch enabled (`LR`), and otherwise disabled (step 2 of the equations below). A switch does not
 say whether a train is on it: its OS section does
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)).
 
@@ -1358,7 +1363,8 @@ and the objects then run their own equations:
 
 ```
 (* 1. Each signal S: the track just beyond it and just in rear of it. *)
-S.osVacant()             while  TR of the first track circuit of the route lined from S;
+S.osVacant()             while  no route is lined from S,
+                                OR TR of the first track circuit of each route lined from S;
 S.approachVacantLeft()   while  the approach of the mast to the left that is lined is known vacant;
 S.aheadProceedLeft()     while  D from what is in front of the route lined to the left;
                          (* otherwise osOccupied(), approachOccupiedLeft(), aheadStopLeft();
@@ -1399,6 +1405,32 @@ the mast clears in that tick. The steps were first written in the other order, w
 which no signal clears; the analysis of time and order found it ("Time and order",
 below).
 
+**Direction in the terms that tie a signal to the track: what the AAR circuits do,
+and three proposals.** The proposals are mine, and no equation is changed by them:
+the owner rules. They come from running CP Corporal, where one route has two signals
+(the route of `830WAB` needs 830 and 828 at `LEFT`) and signal 828 has an eastward
+mast `828EA` and no westward mast on the main track.
+
+What the circuits do ([notes](AREMA/aar-relay-logic.md); "READ" there means read off
+the drawing):
+
+| The question | What was read | Source |
+| :--- | :--- | :--- |
+| What tells a signal that a train took it | Each direction's stick has its own track contacts, chosen by the switches: `4RASR` picks through `3TPR` back and `4RTR` back; `6RASR` through `1TR` back (by-passed by `5NWCR`) and `3TR` back; `2RASR` through `1TR` back. "Two track restoring of ASR is provided for all train movements, except straight through movements against the normal direction of traffic". | 8058 revised p240; 8055 revised p216 and addendum p214; 8055A p211 |
+| What ends the request | The interlocking track circuit "between home signals", or a stop code. With one track circuit between the home signals only one direction can be asked, so no direction is needed there. Which track circuit ends which request on 8055, with two, was not read. | 8055 addendum p213 |
+| Which signals lock a switch | The stick of each direction of every signal that governs over it. A signal that cannot reach the switch as the switches lie is by-passed: `1-7LR` has `6RASR` and `6LASR` only unless `3NWCR` and `5NWCR`. | 8055 revised p216 |
+| Which track circuits lock a switch | The detector track of its own group, and that of the other group outright (`3-5LR` has `1TPR` and `3TPR`) or unless the switches between lie away from it (`1-7LR`). No direction of travel is in it. | 8055 revised p216 |
+| Release behind a train, section by section | Only in the older issue, by two route locking sticks for each track section, one for each direction: `3ELSR := 6RASR AND (3TR OR 3ELSR)`. They are memory that the signal's stick sets. | 8055A p211 |
+
+Not read: the sheets of 8071 (route type interlocking, with a "switch locking stick"),
+and how the request relay of 8055 chooses its track circuit.
+
+| | The equation now | At CP Corporal | Proposal |
+| :--- | :--- | :--- | :--- |
+| `TP` has no direction | One `TP` for the signal, from the first track circuit of any route lined from it. | A westward train on `827T1` reads as a train that took 828, through the lined route of `828EA`, and ends the `LEFT` of 828. "Signal 828 can be left at `LEFT`" fails, and a fleeted 830 does not clear again until 828 is asked again. | `LTP` and `RTP`, as `LAR` and `RAR` are: each from the first track circuit of the route lined from a mast of that direction, and vacant where none is. The stick, the request and `TE` of a direction read their own. That is what each `ASR` does. |
+| A signal locks every switch that any of its routes crosses | `each signal S with a route over W: S.LAS AND S.RAS`. | 830 cleared to the right over 829 reverse holds 827, which that route does not cross. Safe, and coarse. | The by-pass of 8055: `S.LAS AND S.RAS`, or no route of S over W is lined. The switches that decide "lined" are held by the same sticks, so the by-pass cannot change under a cleared signal. |
+| A lined route has no direction | `each track circuit in rear of W, on a route that is lined over W`, and "in rear" includes the section that holds W (my statement, as it is built). | The lined route of `828EA` keeps 829 held behind a westward train until `827T1` is vacant. The feature "The locks release behind the train, section by section" holds only where one route is lined over the switch. | None to the equation: this is what the revised 8055 does. The proposal is to say so, and to correct the feature to "829 is free when `829T1` and `827T1` are vacant". Release section by section needs the two route locking sticks of 8055A, which are memory, and is not proposed. |
+
 A route is **lined** when each of its switches is asked for the end the route needs.
 At most one route of a mast is lined, since a switch is asked for one end. A route
 whose switches lie against it fails at its first term, and most routes fail there.
@@ -1414,7 +1446,7 @@ Then the interlocking calls the commands that carry a demand:
 | :--- | :--- |
 | A control for a direction is acted on | `left()` or `right()` of the signal. |
 | A control for stop is acted on | `stop()` of the signal. |
-| A request does not get its consent once the switches that were asked for with it have finished moving, and the stick of the signal's other direction is up | `stop()` of the signal. An unfulfilled demand is not kept ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 1). While the other direction is still being released, the request waits ("A signal asked for the other direction", above). |
+| A request does not get its consent once the switches that were asked for with it have finished moving, and the stick of the signal's other direction is up | `stop()` of the signal. An unfulfilled demand is not kept ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 1). While the other direction is still being released, the request waits ("A signal asked for the other direction", above). Three cases are not judged, and they are my statement of what other text implies: a fleeted signal, which waits for its consent behind each train; a signal that a lined route of another signal needs at that position (828 at `LEFT` for the route of `830WAB`); and any request in the tick that carried its packet, because the controls of one packet are acted on together. |
 | The control for fleeting is acted on | `fleet()` or `stick()` of the signal. |
 | The demand that counts asks for an end | `normal()` or `reverse()` of the switch. The switch does nothing while it is disabled. |
 | The dispatcher's release is asked for, and the switch is at `NORMAL` | `unlock()` of the switch. The switch does nothing while it is disabled. |
@@ -1761,7 +1793,7 @@ Feature: A switch that the dispatcher works
 
   Scenario: The indication follows the report
     When the dispatcher's control for switch 1 states REVERSE
-    Then the indication for switch 1 is NORMAL (REVERSE)
+    Then the indication for switch 1 is (NORMAL) (REVERSE)
     When the points are reported IN_TRANSIT
     Then the indication for switch 1 is (NORMAL) (REVERSE)
     When the points are reported REVERSE
@@ -1906,11 +1938,12 @@ track ([`Object:ROUTE`](#12-objectroute)). The reasons are mine:
 
 **What two ends that ask together then do.** Each end's request withdraws its H
 toward the other. Within the wait each hears the other's withdrawal, each
-consent is denied in the wait, and no mast shows proceed. By the signal's step 4 a
-consent that is withdrawn with the stick dropped and no train ends the request. So
-both requests end by themselves: with the approach vacant the stick is released at
-once, and with it occupied the time runs, although no mast cleared. The dispatcher
-asks again (owner, 2026-12-14; at this point it seems correct).
+consent is denied in the wait, and no mast shows proceed. Both requests then end by
+themselves, by one of two ways. With the approach occupied, the stick stays down, the
+signal's step 4 ends the request, and the time runs although no mast cleared. With
+the approach vacant, the stick is released at once and the signal keeps its request;
+the interlocking then calls `stop()`, because the request has no consent ("Then the
+interlocking calls the commands that carry a demand"). The dispatcher asks again (owner, 2026-12-14; at this point it seems correct).
 
 **The wait of a route counts the places that the H passes** (owner, 2026-12-14; at this point it seems correct):
 
@@ -2432,7 +2465,9 @@ approachVacantLeft():    LAR := TRUE;     approachOccupiedLeft():   LAR := FALSE
 aheadProceedLeft():      LD  := TRUE;     aheadStopLeft():          LD  := FALSE;
 (* and the same three pairs for Right *)
 
-(* each tick, in this order. The equations for R are the same with the letters exchanged. *)
+(* each tick, in this order. The equations for R are the same with the letters exchanged.
+   Each step is done for both directions before the next step is done for either, so
+   H reads both sticks as the tick before left them. *)
 
 (* 0. The directional stick, where signal.kind = AUTOMATIC_BLOCK. It is written for a
       mast that governs movement to the left. H is still last tick's: the mast showed
@@ -2447,8 +2482,9 @@ H(r)(IN := RC(r) AND LHS AND NOT LAS AND RAS AND NOT TE,
                                           the H in front of r passes, and nothing where
                                           it passes none *)
 D(r) := H(r) AND LD;
-(* each mast is commanded the best of what its routes give, through the signal's
-   tables: CLEAR for D(r), APPROACH for H(r), otherwise STOP *)
+(* each mast is commanded what its one route with H gives, through the signal's
+   tables: CLEAR for D(r), APPROACH for H(r); with no such route, STOP. At most one
+   route of a mast is lined, so at most one has H. *)
 
 (* 2. The direction. *)
 LRC := RC of any route to the left;
@@ -2513,6 +2549,14 @@ What the equations say:
   `LSTOP` is the timer, and it is not a relay name.
 - **The other direction is locked out.** `H` needs the stick of the other direction
   asserted.
+- **A direction with no mast can still be asked, and has no other term** (my
+  statement). Signal 828 is asked `LEFT` for the route of `830WAB` and has no mast
+  for it. Such a direction has no stick and no proof of stop, and both read as
+  asserted in the equations of the other direction and of `TE`.
+- **The interlocking never consents to one direction while the other is being
+  released.** The signal relies on it: with one stick down and a consent for the
+  other direction, both sticks are down and `TE` is not fed. Step 3 of the interlocking excludes it,
+  because the consent needs the stick of the other direction.
 - **A signal holds what it was asked** until `stop()`, a command for the other
   direction, a train that takes it, or a consent that is withdrawn. It does not clear
   again by itself: the dispatcher asks again.
@@ -2759,7 +2803,7 @@ Feature: A signal clears with two consents
   Scenario: A report of stop that is older than the command is not taken as proof
     Given left()
     And allow() of the route of mast 2LA
-    And a tick passes
+    And two ticks pass
     When stop() before mast 2LA has reported anything new
     Then signal.LGP is UNASSERTED
     And signal.LAS is UNASSERTED
@@ -2810,11 +2854,18 @@ Feature: A signal onto track whose H another place gives
     When twice interlocking.report_delay has passed
     Then signal.direction is LEFT
 
-  Scenario: A consent that is withdrawn in the wait ends the request, and no mast has cleared
+  Scenario: A consent that is withdrawn in the wait, with the approach vacant, releases the stick and leaves the request
+    When deny() of the route of mast 2LA before the wait has passed
+    Then signal.LAS is ASSERTED
+    And signal.demanded is LEFT
+    And mast 2LA was never commanded better than STOP
+
+  Scenario: A consent that is withdrawn in the wait, with the approach occupied, ends the request, and the time runs
+    Given approachOccupiedLeft()
     When deny() of the route of mast 2LA before the wait has passed
     Then signal.demanded is STOP
+    And signal.timing is true
     And mast 2LA was never commanded better than STOP
-    And signal.LAS is ASSERTED
 ```
 
 ```gherkin
@@ -2983,7 +3034,7 @@ of the route that governs the other direction over the same track. Its own route
 the signal at the other position, and one signal is at one position, so those routes
 give `STOP`. The equation does not rely on that. It needs each opposing mast proven at
 stop by its report and released, as it needs every other term
-([`Object:INTERLOCKING`](#9-objectinterlocking), equation 2).
+([`Object:INTERLOCKING`](#9-objectinterlocking), step 3).
 
 **A mast in front, or no mast, is not the same thing for a train.** The terms are the
 same and the result differs. With a mast between two sections, an occupied second
@@ -3031,13 +3082,13 @@ switches, the locks and the track circuits that it names.
 
 | Type | Fields |
 | :--- | :--- |
-| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `tail`: what is in front, which gives H and D. `wait`: how long `H` is slow to pick up: twice `interlocking.report_delay` for each place that the H in front passes, counted from the track, and nothing where it passes none ([`Object:INTERLOCKING`](#9-objectinterlocking), "The wait of a route"). `ceiling`: the most that the route may ever allow. |
-| `RouteSection` | `signal`, and the position the route needs of it. `switches`: each with the end the route needs. `locks`: the switch locks that must be in place. `track_circuits`. |
+| `Route` | `mast`: the signal mast it starts at. `direction`: `LEFT` or `RIGHT`. `sections`: an ordered list of `RouteSection`, the first being that of the mast's own signal. `approach`: the track circuits in rear of its mast from which a train can have seen the indication, computed from the track, the same for every route of the mast, and none where that track is not detected. `tail`: what is in front, which gives H and D. `wait`: how long `H` is slow to pick up: twice `interlocking.report_delay` for each place that the H in front passes, counted from the track, and nothing where it passes none ([`Object:INTERLOCKING`](#9-objectinterlocking), "The wait of a route"). `ceiling`: the most that the route may ever allow. |
+| `RouteSection` | `signal`, and the position the route needs of it. `switches`: each with the end the route needs. `locks`: the switch locks that must be in place; step 3 of the interlocking reads the lock of every switch of the section, so this field names no switch beyond those. `track_circuits`. |
 | `RouteState` (`IDLE` \| `ALIGNING` \| `CLEARED` \| `OCCUPIED` \| `RELEASING`) | The state of a route, below. It is read off the terms of the mast, the signal and the switches; nothing stores it. |
 
 ### BEHAVIOR
 
-**The equation of a route** is the interlocking's consent to it: equation 2 of
+**The equation of a route** is the interlocking's consent to it: step 3 of
 [`Object:INTERLOCKING`](#9-objectinterlocking), "The vital logic, as equations". Each
 line of that equation is one kind of term of the ROLE. Its three terms, `RC`, `H` and `D`, are held by the signal of its mast. What it
 allows is its `H` and `D`, which the signal computes from the consent, its own
@@ -3105,9 +3156,17 @@ Feature: The equation of a route of two sections
     Then the route allows STOP
 
   Scenario: An open lock holds it at stop
-    Given what is in front gives H D
-    When lock 827 is unlocked
+    Given signal 830 is at STOP and the route is idle
+    And lock 827 is unlocked
+    And what is in front gives H D
+    When signal 830 is asked LEFT
     Then the route allows STOP
+
+  Scenario: A lock is not opened under a route that is cleared
+    Given what is in front gives H D
+    When the release of lock 827 is asked for
+    Then lock 827 is locked
+    And the route allows CLEAR
 
   Scenario: A train in its second section holds it at stop
     Given what is in front gives H D
@@ -4529,7 +4588,10 @@ neither is needed. [plocher/Codeline#41](https://github.com/plocher/Codeline/iss
 | `outOfService()` | Maintenance | A maintainer takes the interlocking. |
 | `inService()` | Maintenance | The maintainer gives it back. |
 
-No operating command addresses the safety logic.
+No operating command addresses the safety logic. What reaches it from outside is
+read, as the objects are, and is not a command (my statement; the code that runs the
+catalog has input methods for them): the controls that the code line delivers, the
+crew's levers of the field unit, and the H and D that another place gives.
 
 ### EVENTS
 
