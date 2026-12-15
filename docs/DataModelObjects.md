@@ -143,6 +143,23 @@ A term is one of three kinds:
 | Input | A command of the object that only the interlocking calls. It carries a fact about another object into this one. |
 | Computed | The object, at each tick, by its own equation. |
 
+**A term may be slow to pick up or slow to release.** These are the railroad's words
+for the two timers that any term's equation may use. Each is a duration, and never a
+count of ticks: the behavior must not change with the rate of the tick.
+
+| The railroad's word | Structured Text | What it does |
+| :--- | :--- | :--- |
+| Slow pick-up | `TON` (on-delay) | The term is asserted only after its condition has held for the whole time. It drops at once. |
+| Slow release | `TOF` (off-delay) | The term is asserted at once, and stays asserted for the time after its condition has ended. |
+
+One timer can be read either way: the track relay is slow to pick up, and its equation
+is a `TOF` on the report of occupied. Slow pick-up is used three times: the time
+element of a signal (`TE`), the track relay (`track_circuit.release`), and the hold
+of the code line before an office is taken as lost (`code_line.office_hold_ms`). Slow
+release of a term is used nowhere. Where a timer is warranted, and where a slow relay
+of the prototype is not mirrored, is examined in
+[`Object:INTERLOCKING`](#9-objectinterlocking), "Time and order".
+
 **A logical attribute is a reading of the terms.** `switch.demanded` is `NORMAL`,
 `NEITHER` or `REVERSE`, and code reads that value and does not test two terms. A
 logical attribute is admitted only if its Structured Text uses nothing but the
@@ -1737,6 +1754,128 @@ Feature: A switch that only a crew works
 ```
 
 The features enter the gate when the object is built.
+
+**Time and order: where a slow relay is warranted** (the frame is the owner's,
+2026-12-14; the tables, findings and proposals are mine, and no equation is changed by
+them). The logic follows relay behavior, so the reason for each slow relay must be
+known before it is copied or left out. A slow relay on the prototype does one of two
+jobs:
+
+| Job | What the slow relay bridges | In the data model |
+| :--- | :--- | :--- |
+| (a) | A contact transfer, or a race between relays, inside one location. | It does not arise as a race: the equations of an interlocking are evaluated in a fixed order each tick. The order then stands for the relay's timing, and it must be stated (the second table). |
+| (b) | A gap in real time between two places or two devices. | It arises wherever a term comes from outside the interlocking (the first table). |
+
+The test for a timer: does the term cross a boundary where real time can separate two
+events that the logic needs together or in order? A slow relay that only covers a
+contact transfer is not mirrored.
+
+**What enters an interlocking from outside.** "Late" is the delay of a report or a
+message: the appliance's own time, and the transport's.
+
+| What enters | The two events that time can separate | What the logic does then | To the safe side | A timer |
+| :--- | :--- | :--- | :--- | :--- |
+| The turnout's report, into `NWC` and `RWC` | The demand and the report of the points. | A late report proves the switch late. A report that is lost for a moment drops the proof, the consent and a cleared signal with it, and the signal is not asked again. | Yes. The cost is a signal knocked down by a contact that bounces. | No. |
+| The same report, after two demands close together | A demand for `REVERSE`, then one for `NORMAL` before the report of the first has come: the report still says `NORMAL`, and the points are moving. | `NWC` is asserted for as long as the report is late, with the points not at rest. | No, for that time. It needs two demands within the delay, with the switch enabled. | Proposal 2. |
+| The turnout out of service or unhealthy, into `WLK` | None that the logic needs together. | The switch reads as in local hands. | Yes. | No. |
+| A mast's report, into `LGP` | `H` asserted, then dropped before the mast's report of proceed has come: the report still says `STOP`. | `LGP` is asserted with the mast still showing proceed, and with the approach vacant the stick is released and the switches are enabled. | No, for that time. It needs a signal that clears and drops within the delay. | Proposal 2. |
+| A mast that is unhealthy or not heard | None. | It is not proven at stop, so the stick is not released. | Yes. | No. |
+| The detection's report, into `TR` | The reports of two track circuits that a train bridges: vacant of the one before occupied of the other. | The train reads as on neither for that time. `TR` is slow to pick up, so the first holds. | Yes, while the delay is shorter than `track_circuit.release`. | It has one. Proposal 3. |
+| The same report, for the approach, into `LAR` | A train enters the approach, and the signal is taken away before the report has come. | The signal is released without its time. | No, for that time. The prototype has the same gap, the drop time of a track relay. | No. |
+| The crew's switch lever | The lever and the opening of the crew's lock. | The lever is read as a level. It counts while `WL` is asserted, whatever came first. | Yes. | No. The lever has its own settle time below the object. |
+| The crew's lock lever, into `open()`, `close()` and `WLQK` | The lock lever at locked, and the points proven at `NORMAL`. | `close()` waits for both as levels. Until then the crew's lever still counts and brings the points to normal. | Yes. | No. |
+| A selector's position | The positions that the knob passes. | The position is given once the knob has stood there for the encoder's debounce time ([`Object:SELECTOR`](#18-objectselector)). | Yes. | It has one, below the object. |
+| A control packet | Two packets, or a packet and the state it was coded for. | Each control is judged when it arrives, by the same rules as any demand. Nothing is stored or replayed. | Yes. | No. |
+| The office's status, into `code_line.office_lost` | The loss of the office, and its return a moment later. | The code line waits for its hold before the office is taken as lost. | Yes. | It has one. |
+| A maintainer's commands | None. | Out of service is taken at once. | Yes. | No. |
+| H given by another place | Two ends that clear onto the same track within the delay of H between them. Each has the H of the other when its stick drops, and neither has yet heard the other withdraw it. | Both sticks drop, and one tick later both masts show proceed. When the withdrawals arrive both consents are denied, both signals go to stop, and time runs. | No, for that time: two opposing signals are cleared. Within one field unit the time is a few ticks; between two field units it is the transport's. | Proposal 1. |
+| D given by another place | The next signal goes to stop, and D is withdrawn late. | The mast shows clear for that time where approach is due. | No, for that time. The train still meets the next signal at stop, and the prototype's line relay has the same gap. | No. |
+| At the office: an indication packet and a station's status | The packet and the announcement come by two paths. | The station is current only with both ([`Object:OFFICE`](#13-objectoffice)). The office is not an interlocking and decides nothing. | Yes. | No. |
+
+**Inside one interlocking.** The order of the tick removes every race in the sense
+that the result does not depend on chance. It does not remove the order: where an
+equation reads a value of the tick before, that is one tick of delay, and it stands
+for a relay's timing only where it is meant.
+
+| What is read from the tick before | Where | Meant | What it stands for |
+| :--- | :--- | :--- | :--- |
+| Every term of an object that the interlocking reads | The interlocking writes the inputs, and the objects run after it. | Yes, and stated. | The pick-up or drop time of one relay: every fact reaches the logic one tick late, all alike. |
+| `H`, in `SR` | The signal's step 0, before step 1. | Yes, and stated. | The quick pick-up of the stick, "to insure it is energized before relay H opens" (8044A). |
+| `LAS`, in `H` | The signal's step 1, before step 2. | Yes, and stated: a mast clears in two stages. | The switches are locked before the signal clears. |
+| `TE`, in `LAS` and in `H` | The signal's steps 1 and 2, before step 3. | Not stated. Finding 3. | Nothing. The release comes one tick after the time has run. |
+| `LR` of a switch, in the consent to a route | The interlocking's step 2, before its step 3. | No. Finding 1. | |
+| H given by one signal to the next within one interlocking | The interlocking's step 2 reads `H` and `SR` of the signal in front as that signal computed them one tick before. | Not stated. Finding 2. | The line relay of each signal picks or drops after the one in front: the tumble-down takes one tick for each signal. |
+
+Objects never read each other, so the order in which the objects of one tick run does
+not matter.
+
+**The slow relays of the AAR drawings**, as far as the
+[notes on the circuits](AREMA/aar-relay-logic.md) have them. Most are known from the
+text of an addendum, and the sheets were not traced.
+
+| Relay | Slow how | Its job, as the source states it | (a) or (b) | In the data model |
+| :--- | :--- | :--- | :--- | :--- |
+| `TPR`, the track repeater | Slow pick-up | "momentary loss of shunt protection" (8055, 8058, 8066A). | (b) | `track_circuit.release`. |
+| `TER`, the time element | A time | Time locking. | (b) | `TE` of the signal. |
+| `SR` on coded track | "an 8-second release time" (8081A, list of names) | Not stated in what was read. | Not determined | Not mirrored. `SR` holds on the track circuits of its block, and ends with the slow pick-up of their `TR`. |
+| `SR` on a two-wire line | Quick pick-up | "to insure it is energized before relay H opens" (8044A). | (a) | The order: step 0 before step 1. |
+| `FSR`, the traffic stick | Quick pick-up | It "checks that code is being received in the block before allowing the signal to clear", and then keeps code from the opposite end (8081A). | (b), my reading | Not mirrored. Traffic outbound has no memory and no check of the far end before a signal clears. Proposal 1. |
+| The timer before `AR` on coded track | A delay of pick-up | "This timer allows the tumbledown to cascade" (AREMA 16.6.6, D.3). | (b) | Not mirrored. Finding 2 and proposal 1. |
+| `RCR`, the route check relay | Slow pick-up | "to prevent dropping the time locking relay before the new route is established if a composite switch and signal control is sent out" (8059A). | (a) | Not mirrored. A route is lined only when its switches are asked for its ends, so the former route is not lined from the moment the packet is acted on. |
+| `GZPR` | Slow pick-up | "to insure a route is lined before locking becomes effective" (8066A). | (a) | The same. |
+| The track repeater behind `HSR` | Slow release | With a back contact of the track relay it makes "an impulse" that resets the signal stick (8055A). | (a) | Not mirrored. The signal's step 4 reads a level (`NOT TP`). |
+| `HPR`, the repeater of the line relay | Slow release | Not stated in what was read (8002, 8029A). My guess is the reversal of the polar line between approach and clear; it is a guess. | (a), if the guess holds | Not mirrored. H and D are two terms, and no polarity is reversed. |
+| The D relay, the AD relays | Slow release | Not stated in what was read (8000, 8060). | Not determined | Not mirrored. |
+| `NLPR`, the repeater of the signal lever at normal | Slow release | Not stated in what was read (8010, 8036). | Not determined | Not mirrored. |
+| `AER`, the approach lighting relay | Slow release | Not stated in what was read (8000 to 8009). | Not determined | Approach lighting has no entry. |
+| `TDR`, the transfer delay relay | By its name | The name alone was read (8081A). | Not determined | Not mirrored. |
+
+What was not read: the sheets of most of these drawings (the addenda were read, and a
+few sheets were looked at), pages 356 and 357 of the 8081A addendum, the damaged
+addendum of 8027A, and the figures of AREMA 16.6.6. The highway crossing drawings
+have timers of their own and were skimmed; they are outside the data model. Nothing in
+the table is from memory.
+
+**Findings.**
+
+1. **As the interlocking's steps are ordered, a signal does not clear.** The consent
+   to a route (step 2) needs the stick of the signal, or every switch of the route
+   disabled. The switches are disabled in step 3. In the tick after the stick has
+   dropped, step 2 comes first and reads `LR` still asserted, so it denies the route.
+   With the approach vacant the stick then picks up again, and the two alternate; with
+   the approach occupied the signal's step 4 takes the denial as a consent withdrawn
+   and ends the request. The text on the two stages says what is meant: the
+   interlocking disables the switches, and then consents. That is step 3 before step
+   2. I traced this by hand; nothing runs these equations yet.
+2. **H passes one signal in each tick, and that is not said.** A chain of N automatic
+   block signals tumbles down in N ticks within one interlocking, and in N delays of
+   the transport where each signal is another field unit's. For that long the far end
+   still has its H. This is the time of proposal 1.
+3. **`TE` is read one tick late**, in the stick and in `H`. It costs one tick and is
+   to the safe side. It should be stated, as the other two orders of the signal are.
+
+**Proposals.** Each is mine, and the owner rules on each.
+
+1. **A signal that clears onto track whose H comes from another place waits before
+   its second stage.** After the stick has dropped, `H` is asserted only once the H
+   from in front has still been given for a time that is longer than the way there and
+   back: a slow pick-up. The reason is the row "H given by another place": the stick
+   that drops is what withdraws the H toward the far end, and the far end needs time
+   to hear it. Within one field unit the time is the ticks of finding 2; between two
+   it is the transport's. The prototype has the need too (the timer before `AR`, and
+   the check of `FSR`), by other means. Which term carries the timer, and whether a
+   single field unit needs it at all, is open.
+2. **A proof answers the demand it proves.** `NWC`, `RWC` and `LGP` join a demand of
+   this tick with a report that may be older than the demand. Two forms are possible.
+   A slow pick-up of the proof, longer than the report's delay. Or a report that
+   names the demand it answers, so that an older one is not taken; that is not a
+   timer, and it changes the appliance's report. The gap is short and needs two
+   changes of demand within the delay.
+3. **`track_circuit.release` is longer than the delay between the reports of two
+   track circuits, and that is a requirement on the binding.** The default of 100 ms
+   assumes it. No sentence states what delay a binding may have.
+
+No timer is proposed for a turnout's report that bounces, for the approach, or for D.
 
 ### EXAMPLE: CP Corporal
 
