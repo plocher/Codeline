@@ -134,7 +134,11 @@ lays the plan out again. At this point these rules seem correct:
 - **The plan stays still during a gesture**, and is laid out again when the designer lets go.
 - **Cut, move, copy and paste work on any selection.** Where the selection was joined to the rest,
   both sides are left open, and the designer joins it again, there or somewhere else. Track that is
-  joined to nothing is a valid design, with findings that list its open ends.
+  joined to nothing is a valid design, with findings that list its open ends. A pasted collection
+  becomes a place of its own, with a made-up name. When it is joined to the rest, the designer keeps
+  it as a place or merges it into another.
+- **A copy is independent.** It is made of new records, and a later change to the original does not
+  reach it.
 
 | Operation | What changes in the data model |
 | :--- | :--- |

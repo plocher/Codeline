@@ -336,6 +336,10 @@ A place is therefore not an interlocking, whose limits follow from the signals. 
 hold two interlockings, as Luchessa does, or none. A track between two places belongs to one
 of them, as the designer chooses.
 
+An industry can be a place of its own, and so can a collection of track that is not joined to
+anything yet. It needs only a name that no other place has, and a made-up one such as `Group 1` will
+do until it has a better one. The names within it are its own (3.0).
+
 **Open: place, station and location.** A line lists the station `Corporal`, and `places`
 has the place `Corporal`. Nothing in the file says that they are the same, and the Data
 Model has a third word, location. Until this is settled, a program takes a station and a
