@@ -44,7 +44,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
 | Location, line, main line, main track | See [Background](Background.md) 5.1. |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). |
-| Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
+| Maintainer call | A lamp at a telephone bungalow that the dispatcher lights to call the signal maintainer. An interlocking can have one at each end, named West and East. |
 | Method of operation | See [Background](Background.md) 5.2. |
 | OS section | The track circuit over the switch at a control point. The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |

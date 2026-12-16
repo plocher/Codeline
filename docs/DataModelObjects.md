@@ -946,6 +946,12 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 | SPST, behind the lever | `call_lever` | Input | Closed while the call is asked for. |
 | Lamp | `call_lamp` | Output | The call lamp. |
 
+**Where the lamp stands.** A maintainer call has its lamp at a bungalow with a telephone, where the
+maintainer answers. The ends of a siding can be a mile or more apart, so an interlocking can have a
+bungalow at each end, and they are named for them: Christopher West and Christopher East. Each has a call of
+its own, and `maintainer_call.name` is the name of its bungalow. The number of bungalows says nothing about
+the number of signals: a place with one signal can have two, and a place with two signals can have one.
+
 ### COMPOSED CLUSTERS
 
 - [`Cluster:MAINTAINER_CALL`](#clustermaintainer_call) *(required)*
@@ -4734,7 +4740,7 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `maintainer_call.name` | `string`, NV config, `RW` | `""` | The name of the bungalow where the lamp stands, such as `West`. A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
 | `maintainer_call.call_lamp` | `OnOff`, volatile, `RW` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`, or directly. |
 

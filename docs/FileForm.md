@@ -430,9 +430,10 @@ An interlocking is worked by a dispatcher or by a tower operator
 | :--- | :--- | :--- | :--- | :--- |
 | `operator` | `DISPATCHER` or `TOWER` | Optional | `DISPATCHER` where the method of operation is CTC, `TOWER` elsewhere | Who works the interlocking of this place. |
 
-**Open: the name of a control point.** Railroads call the control points at the two ends of an interlocking
-West and East, or North and South, so that "Corporal West switch" names one switch. The file has the
-number of the signal and no field for such a name.
+A control point has no name of its own in the file: the number of its signal tells it apart. The names West
+and East, or North and South, belong to the telephone bungalows at the two ends of an interlocking, where a
+maintainer answers a call ([`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call)). They are
+not in this form, which holds the track and its signals.
 
 **Open: the limits on track signaled one way.** The limits are found by following the track
 from each absolute mast to the next one (5.5). Where a track is signaled for one direction

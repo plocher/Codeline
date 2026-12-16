@@ -283,19 +283,18 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 11. **A node or an expander that goes offline.** A C/MRI node, an I2C expander, or any bank of generated Smart Appliances, that stops answering takes every appliance on it: nothing there works or can be controlled, and the layout is broken. Each object reading its restrictive state by itself does not express that. It needs a statement at a higher level, and it is a maintainer's alert that a robust system can give: one "node 17 (Watsonville) is offline" is an actionable root cause, where a dozen appliance failures are not. Not designed (owner, 2026-12-09: to be surfaced so that thought goes into it). Related: [Codeline 1](https://github.com/plocher/Codeline/issues/1), the broker outage. See [Data Model](DataModel.md) 3.6.
 12. **Dark track.** On unsignalled, undetected track, every part of the field unit's logic that depends on a track circuit or on turnout feedback must degrade gracefully. Which requirement gives way to what is not stated ([Objects](DataModelObjects.md) 9).
 13. **The layout file's form.** [The Layout File](FileForm.md) marks each of these **Open** where it occurs, with the problem and what a program does until it is settled. In the order in which they are to be settled:
-    1. The name of a control point, such as West and East ([2.3](FileForm.md#23-what-a-place-is)).
-    2. Which office works an interlocking at the limit of a band ([3.3](FileForm.md#33-a-band)).
-    3. Where signaled or dark is stated ([3.5](FileForm.md#35-track)).
-    4. Permissive masts and automatic blocks, each defined by the other ([3.13](FileForm.md#313-mast)).
-    5. A record for an automatic block signal ([3.12](FileForm.md#312-signal)).
-    6. Whether `Object:DETECTION_BLOCK` remains ([3.11](FileForm.md#311-block)).
-    7. Speed: the normal path of a switch, and track off the line ([3.5](FileForm.md#35-track), [3.6](FileForm.md#36-switch)).
-    8. What keeps two routes over a crossing apart ([3.8](FileForm.md#38-crossing)).
-    9. The two meanings of "section" ([3.11](FileForm.md#311-block)).
-    10. Things with no form: track that leaves the layout and a siding of several pieces ([3.5](FileForm.md#35-track)), a block limit sign and an optical detector with its hysteresis ([3.9](FileForm.md#39-irj)), and a band for one of several tracks ([3.3](FileForm.md#33-a-band)).
-    11. Where a piece of track lies on its line, so that the band of its stretch can be found ([3.5](FileForm.md#35-track)).
-    12. The limits of an interlocking on track signaled one way ([2.3](FileForm.md#23-what-a-place-is)).
-    13. Smaller points: the words for the methods of operation ([3.3](FileForm.md#33-a-band)), the order of stations that state no milepost ([3.2](FileForm.md#32-a-station-of-a-line)), and a field that a loader does not know ([5.2](FileForm.md#52-errors-of-form)).
+    1. Which office works an interlocking at the limit of a band ([3.3](FileForm.md#33-a-band)).
+    2. Where signaled or dark is stated ([3.5](FileForm.md#35-track)).
+    3. Permissive masts and automatic blocks, each defined by the other ([3.13](FileForm.md#313-mast)).
+    4. A record for an automatic block signal ([3.12](FileForm.md#312-signal)).
+    5. Whether `Object:DETECTION_BLOCK` remains ([3.11](FileForm.md#311-block)).
+    6. Speed: the normal path of a switch, and track off the line ([3.5](FileForm.md#35-track), [3.6](FileForm.md#36-switch)).
+    7. What keeps two routes over a crossing apart ([3.8](FileForm.md#38-crossing)).
+    8. The two meanings of "section" ([3.11](FileForm.md#311-block)).
+    9. Things with no form: track that leaves the layout and a siding of several pieces ([3.5](FileForm.md#35-track)), a block limit sign and an optical detector with its hysteresis ([3.9](FileForm.md#39-irj)), and a band for one of several tracks ([3.3](FileForm.md#33-a-band)).
+    10. Where a piece of track lies on its line, so that the band of its stretch can be found ([3.5](FileForm.md#35-track)).
+    11. The limits of an interlocking on track signaled one way ([2.3](FileForm.md#23-what-a-place-is)).
+    12. Smaller points: the words for the methods of operation ([3.3](FileForm.md#33-a-band)), the order of stations that state no milepost ([3.2](FileForm.md#32-a-station-of-a-line)), and a field that a loader does not know ([5.2](FileForm.md#52-errors-of-form)).
 14. **How a view lays out a track plan.** A view draws the plan from the schematic alone, and the same design always gives the same picture. The lanes, and which track moves when two want one, are stated ([Data Model](DataModel.md#the-lane-of-a-track) 3.4). Not stated: which of two things is drawn further left when nothing in the design orders them, how the second track of a crossing is drawn, which way a leg goes when its switch has no hand, how track is drawn that turns a train around, such as a wye or a balloon, where track goes that is joined to nothing yet, such as a complex that was cut out and not joined again, and how far a plan may be condensed.
 15. **Patterns: several copies that stay alike on purpose.** The seven staging tracks of Watsonville have one arrangement. A designer who adds two blocks to one may want them in all seven, or in some, or only there. That is the designer's intent, in a new design and in a change order alike. Not built, because copies that are independent are enough today. The form does not stand in the way: a place can be given a field that says what it was made from, the file still holds every copy in full, and a place without the field is independent, as now. To be decided when there is a need: how a thing in a copy is matched with the original where their names differ, as with the dwarf signals 840WA to 840WG.
 
