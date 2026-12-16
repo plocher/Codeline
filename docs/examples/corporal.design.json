@@ -52,7 +52,7 @@
    },
    "switch": {
     "827": {"common": {"irj": "J1"}, "normal": {"irj": "J5"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH"},
-    "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH"}
+    "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH"}
    },
    "track": {
     "832T": {},
@@ -61,7 +61,7 @@
   }
  },
  "derived": {
-  "of": "sha256:e97e39c092f2251a",
+  "of": "sha256:feea388319cc7009",
   "places": {
    "Corporal": {
     "route": {

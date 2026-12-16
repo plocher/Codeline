@@ -697,7 +697,7 @@ The catalog's `switch.name` and `switch.location` are not fields. They are the n
 the place in the path.
 
 ```json
-"829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH"}
+"829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH"}
 ```
 
 **Switches that move together are a gang.** One lever works both ends of a crossover, or a
@@ -1364,7 +1364,7 @@ joint meet directly, and each names the other:
 
 ```json
 "switch": {
- "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH"}
+ "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH"}
 },
 "irj": {
  "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}}
@@ -1378,7 +1378,8 @@ is main track, and the line says so once, so that the rest can be found from it:
 "main track": {"at": "Corporal", "track": "832T"}
 ```
 
-The dispatcher works switch 829, so both tracks from Christopher are main track. Only a crew
+Switch 829 is a spring switch, and the dispatcher can ask for it too. So both tracks from
+Christopher are main track. Only a crew
 throws 827, so main track goes on along its `normal` leg and the beet loader is a spur.
 
 ### 7.3 The beet loader

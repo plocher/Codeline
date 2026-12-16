@@ -568,7 +568,7 @@ reverse.
 | :--- | :--- | :--- |
 | `switch.name` | `829` | `827` |
 | `switch.authorization` | `DISPATCHER` | `LOCKED` |
-| `switch.operation` | `POWER` | `POWER` |
+| `switch.operation` | `SPRING` | `POWER` |
 | `switch.location` | Corporal | Corporal |
 
 Switch 827 is on main track 1, where the industry track of the beet loader leaves it.
