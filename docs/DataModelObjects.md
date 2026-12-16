@@ -3960,7 +3960,7 @@ still two facts about the same track.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `detection_block.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `detection_block.name` | `string` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | Its track circuits | A relationship | In order along the track. At least one. |
 | `detection_block.TP` | `term` | Computed. Every track circuit of the block is vacant. |
 | `detection_block.occupied` | `bool` | `NOT TP`. |
@@ -4118,8 +4118,8 @@ none, from the first of these that applies:
 | The main track has mileposts. | `ABS` and the milepost: `ABS832`. |
 | An interlocking is at one end. | `ABS_` and the interlocking's name: `ABS_Corporal`. |
 
-A name is unique on the layout, so the tool adds to a suggestion that is already in
-use.
+A name is unique within its place and kind (4.2), so the tool adds to a suggestion that is already
+in use there.
 
 **Permissive masts make it.** An insulated joint with the same block on both sides makes
 two cut sections of that block. An insulated joint with a block on each side is a block
@@ -4166,7 +4166,7 @@ events and no state that anyone writes.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `automatic_block.name` | `string` | A label, unique on the layout. The designer's, or a design tool's suggestion. Nothing is read out of it (4.2). |
+| `automatic_block.name` | `string` | A label, unique within its place and kind. The designer's, or a design tool's suggestion. Nothing is read out of it (4.2). |
 | `automatic_block.directions` | `ONE`, `BOTH` | `ONE`: a track of double track, signaled only for the current of traffic. `BOTH`: single track, and each track of two main tracks. A train that is cleared in at one end then puts the opposing signals to stop through to the other end. That tumble-down is the chain of H and D, and has no equation of its own ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of dark track, or the end of main track. |
 | Its main track | A relationship | One. |
@@ -4600,7 +4600,7 @@ takes the flasher from the tick clock.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `switch_control.normal_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at normal. It follows the device. |
 | `switch_control.reverse_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at reverse. It follows the device. |
 | `switch_control.normal_lamp` | `OnOff`, volatile, `RW` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`, or directly. |
@@ -4657,7 +4657,7 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `signal_control.left_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at left. It follows the device. |
 | `signal_control.stop_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at stop. It follows the device. |
 | `signal_control.right_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at right. It follows the device. |
@@ -4700,7 +4700,7 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `lock_control.release_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at release. It follows the device. |
 | `lock_control.released_lamp` | `OnOff`, volatile, `RW` | `OFF` | The released lamp is lit. Written by `released_lamp.on()` and `released_lamp.off()`, or directly. |
 | `lock_control.request_lamp` | `OnOff`, volatile, `RW` | `OFF` | The request lamp is lit. Written by `request_lamp.on()` and `request_lamp.off()`, or directly. |
@@ -4734,7 +4734,7 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
 | `maintainer_call.call_lamp` | `OnOff`, volatile, `RW` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`, or directly. |
 
@@ -4759,7 +4759,7 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `code.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `code.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `code.button` | `OnOff`, volatile, `RO` | `OFF` | The button is pressed. It follows the device. |
 
 ---
@@ -4894,7 +4894,7 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself. Beside it the interlocking holds its provisioning, and no operating state about any object. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
 | `interlocking.report_delay` | `duration_ms`, NV config, `VITAL` | `100` | The layout's value, stated once and given to every interlocking. The longest time that a report may take to reach the logic, and a requirement on every binding in use. The track relay, the proofs of a switch and of a signal at stop, and `H` onto track whose H another place gives are slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
@@ -4927,7 +4927,7 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
 | `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: every detector of the block has reported vacant for `interlocking.report_delay`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
 | `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is in the block. It follows the reports of its detectors, at once to occupied and after the report delay to vacant. `true` until a first report, and `true` while the report of any detector is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
@@ -4977,7 +4977,7 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `signal.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `signal.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | The kind of signal. |
 | `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
 
@@ -5059,7 +5059,7 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `switch.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `switch.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |

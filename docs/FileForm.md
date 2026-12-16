@@ -425,10 +425,9 @@ holds the finished name and never the pattern, and a suggestion never replaces a
 the designer gave. A program that renames a thing changes its key and every reference to it
 in one step.
 
-**Open: unique names.** In the file a name has to be unique only within its place and
-kind. The [Data Model](DataModel.md) (4.2) asks that a name be unique on the whole
-layout. Until this is settled, a reader accepts the same name at two places, and refers
-to a thing by place, kind and name.
+A name is unique within its place and kind ([Data Model](DataModel.md) 4.2). Corporal and
+Sargent can each have a switch `1`, and a reference from one place to the other says which place
+it means (4.1).
 
 ### 3.1 `line`
 

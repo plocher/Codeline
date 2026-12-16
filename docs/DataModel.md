@@ -952,8 +952,15 @@ object.
 
 A change to one kind of object therefore stays inside that kind.
 
-A name is a label, and it is unique on the layout. It has no defined structure, so no logic
-reads anything out of it.
+A name is a label. It has no defined structure, so no logic reads anything out of it.
+
+**A name is unique within its place and kind.** At this point that seems correct, because
+railroads use a name again: Corporal and Sargent each have a switch 1. The same name can stand for
+two kinds at one place too, as Corporal has a track 832T and a block 832T. So a thing is known by
+its place, its kind and its name together, and a list that covers the whole layout shows all three.
+A thing that is at no place, such as a line, an office or a field unit, has a name that is unique
+for its kind on the layout.
+
 Railroads name things in different ways: one calls a signal mast 124EAB, and another calls
 one M123.A. What such a name encodes (that the thing is a signal, its direction, its
 heads) is stated as attributes and relationships of the object. A name is required
