@@ -122,6 +122,23 @@ proposes is Studio's design, and it is not stated here. What the data model requ
 is that each of those steps can also be taken alone, and that the design is valid
 after each ([Data Model](DataModel.md) 4.3).
 
+**The track plan and the office panel show one design.** A designer can start from either. What the
+dispatcher works has one record in the design, and both views draw it, so adding it in one adds it in the
+other and the two cannot disagree:
+
+| The record | On the track plan | On the panel of the office |
+| :--- | :--- | :--- |
+| A switch that the dispatcher works (`DISPATCHER`, `DUAL`) | The switch | A switch lever and its lamps |
+| A switch with a lock (`LOCKED`, `DUAL`) | The same switch, with its lock | A lock lever and its lamps |
+| A signal | Its masts | A signal lever and its lamps |
+| A maintainer call | The call lamp at its bungalow | A call lever and its lamp |
+
+- **What is added on the panel is in the design at once, and unfinished on the track plan.** A new switch lever
+  gives a switch that is joined to nothing, a signal lever gives a signal with no masts, and findings say so.
+  A call lever gives a whole maintainer call, at the location of its place until the designer moves it.
+- **Taking it away in one view takes it away in the other.** A switch is the exception, since the rails can stay
+  when the dispatcher's lever goes. Studio asks whether the switch goes or becomes one that a crew works.
+
 **Track is edited by what it joins.** A track plan is drawn from the connections
 ([Data Model](DataModel.md#the-lane-of-a-track) 3.4), so an edit changes connections, and the view
 lays the plan out again. At this point these rules seem correct:

@@ -1127,9 +1127,10 @@ signals. It is [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer
 }
 ```
 
-The mileposts here are illustrative. A place with one bungalow at its station needs only the name: `"maintainer call": {"Corporal": {}}`. The file says
-that the lamp is there. Which lever lights it belongs to the office, and which output drives it to the field
-unit.
+The mileposts here are illustrative. A place with one bungalow at its station needs only the name: `"maintainer call": {"Corporal": {}}`. One record
+stands for the whole call: the lamp at the bungalow, and the lever and the lamp on the panel of the office that
+works the place. So a call that is added on the panel and one that is added on the track plan are written alike.
+Where the lever sits on a panel and which output drives the lamp have no form yet (1.2).
 
 ## 4. References and Connections
 

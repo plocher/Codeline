@@ -324,7 +324,8 @@ place on the timetable. A subdivision's own method names an office in the same w
 
 Three things follow:
 
-- The levers and lamps of an office follow from the interlockings in its territory. A
+- The levers and lamps of an office follow from the interlockings in its territory. A switch, a
+  signal or a maintainer call has one record, and its lever is not a second one. A
   lever for something outside it is a finding.
 - An interlocking where two territories meet is worked by one of the two offices, as a
   place where two subdivisions meet is worked by one subdivision.
