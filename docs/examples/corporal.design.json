@@ -30,14 +30,14 @@
     "B1": {"track": "Beet Loader"}
    },
    "derail": {
-    "827D": {"common": "Beet Loader", "reverse": {"irj": "J4"}, "follows": "827"}
+    "827D": {"common": {"irj": "J4"}, "reverse": {"switch": "827", "end": "reverse"}, "follows": "827", "switch.operation": "POWER"}
    },
    "irj": {
-    "J1": {"right": {"switch": "827", "end": "normal"}, "masts": ["828EA"]},
+    "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
     "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"]},
     "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]},
-    "J4": {"left": {"derail": "827D", "end": "reverse"}, "right": {"switch": "827", "end": "reverse"}, "masts": ["828WA"]},
-    "J5": {"left": {"switch": "827", "end": "common"}, "right": {"switch": "829", "end": "normal"}}
+    "J4": {"left": {"derail": "827D", "end": "common"}, "right": "Beet Loader", "masts": ["828WA"]},
+    "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}}
    },
    "mast": {
     "828EA": {"signal": "828", "direction": "right", "heads": ["A"]},
@@ -50,17 +50,17 @@
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J5"}, "normal": {"irj": "J1"}, "reverse": {"irj": "J4"}, "switch.authorization": "LOCKED", "switch.operation": "POWER"},
+    "827": {"common": {"irj": "J1"}, "normal": {"irj": "J5"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER"},
     "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"}
    },
    "track": {
     "832T": {},
-    "Beet Loader": {"track circuits": [], "track.lane": 2}
+    "Beet Loader": {"track circuits": [], "track.lane": -1}
    }
   }
  },
  "derived": {
-  "of": "sha256:c6e0cfdbc69f76a9",
+  "of": "sha256:743ebbec49344922",
   "places": {
    "Corporal": {
     "route": {
