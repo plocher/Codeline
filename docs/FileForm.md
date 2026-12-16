@@ -1086,10 +1086,10 @@ mast is missing. The route runs on until it meets one.
 A switch with no mast at its section, such as one in the middle of a crossover or a ladder, belongs to no
 signal. A route over it still needs it in position, and needs no further signal for it.
 
-**Open: automatic block signals.** The catalog has a signal of the kind
-`AUTOMATIC_BLOCK`, an object with a name. The file has only its mast (3.13) and no record
-for the signal. `signal.kind` is therefore not a field: a signal in the file is an
-absolute one.
+**An automatic mast has no signal record.** A signal is a lever that gives permission, and a mast that is `ABSOLUTE`
+or `PERMISSIVE` (3.13) needs none: it gives no authority, and shows by itself how safe the route ahead is. The
+catalog's signal of the kind `AUTOMATIC_BLOCK` is made by the loader, one for each such mast and with its name. So
+`signal.kind` is not a field, and every signal in the file is one that a person works.
 
 ### 3.13 `mast`
 
