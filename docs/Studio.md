@@ -141,10 +141,14 @@ lays the plan out again. At this point these rules seem correct:
 | Move a complex along the line, past another switch | The order in which the switches are joined. |
 | Move it to the other side of the main track | The hand of the switch that leads to it. |
 | Move it to another station | Its place. |
-| Copy it | New records. Each needs a name that its place does not have yet. |
-| Any of these | Its mileposts, which were true only where it stood. Studio asks for new ones. |
+| Copy it | New records. |
 
-A move that would change none of these changes only the picture. The data model does not hold it.
+**Studio cleans up after such an edit before it writes the file.** A copied or moved thing can carry
+a milepost that is no longer true, a name that its new place already has, or a reference to
+something that stayed behind. Studio can work out the right value, remove it or ask the designer.
+An open end is not one of these: it is unfinished work, and Studio writes it as it is.
+
+A move that changes nothing in the table changes only the picture. The data model does not hold it.
 Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.
 
 **A design means what it says.** The data model takes the stated objects and
