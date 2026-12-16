@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340" font-family="Helvetica, Arial, sans-serif">
 <title>The Functional Data Model in its context</title>
 <desc>Controllers (dispatcher, crew, designer) send commands to the Functional Data Model. It holds the linear structure and the layout objects. Views (track plan, machine face, control and indication chart and wiring list) read its attributes and receive its events. Below it is the Smart Appliance contract, and below that the implementation model.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>

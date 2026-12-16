@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 132" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="132" viewBox="0 0 680 132" font-family="Helvetica, Arial, sans-serif">
 <title>Main track follows from the switches</title>
 <desc>Main track is drawn green. From a starting point at the right it passes on both ways through every switch that the dispatcher works: the two ends of the double track, and both switches of the crossover. At each of two locked switches it goes on along normal, and the spur on the reverse leg is not main track. At the left it stops at the insulated joint where staging begins. A train that leaves there sees END CTC, and one that enters sees BEGIN CTC, each on its own right-hand side.</desc>
 <rect width="680" height="132" rx="4" fill="#F1EFE8"/>

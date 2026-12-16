@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 142" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="142" viewBox="0 0 680 142" font-family="Helvetica, Arial, sans-serif">
 <title>The line</title>
 <desc>A line with stations A and B. One main track comes to A, double track runs from A to B, and one main track goes on from B. For each of the three stretches, bands state the kind of main track, CTC, and a speed limit. The bands are silent at the stations.</desc>
 <rect width="680" height="142" rx="4" fill="#F1EFE8"/>
