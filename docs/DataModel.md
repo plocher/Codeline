@@ -451,7 +451,7 @@ not say where its masts are. Where a block limit sign is installed is not stated
 **A place is a name that things belong to**, such as Corporal. Everything at a place
 nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place is not an
 interlocking: the limits of an interlocking are derived from the masts of its absolute
-signals, and one place can hold more than one set of limits, as Luchessa does. Outside
+signals, and one place can hold more than one set of limits, as Watsonville does. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
 
 A joint, a switch and a piece of track can each state a milepost (3.3), and two

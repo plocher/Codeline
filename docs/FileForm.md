@@ -386,7 +386,7 @@ is a name to group things by, and it states no facts about how the railroad work
 place to another changes how it is found and nothing about how the railroad works.
 
 A place is therefore not an interlocking, whose limits follow from the signals. One place can
-hold two interlockings, as Luchessa does, or none. A track between two places belongs to one
+hold several interlockings, as Watsonville does, or none. A track between two places belongs to one
 of them, as the designer chooses.
 
 An industry can be a place of its own, and so can a collection of track that is not joined to
@@ -420,7 +420,7 @@ line the place is on, and so whose rulebook, direction words and preferences hol
 **Open: the interlocking.** No kind stands for an interlocking. Its limits are derived
 (5.5). It also has a name, and a statement of whether a dispatcher or a tower operator
 works it ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)), and the
-file has no field for either. Luchessa needs two of each.
+file has no field for either. Watsonville needs three of each: switch 837 and the two ladders.
 
 **Open: the limits on track signaled one way.** The limits are found by following the track
 from each absolute mast to the next one (5.5). Where a track is signaled for one direction
@@ -1033,10 +1033,20 @@ their number.
 "830": {"signal.time": 2000}
 ```
 
-**Open: the switches that a signal governs.** A route needs each signal on its way together
-with the switches of that signal (6.4), and no record joins the two. Until this is settled,
-a program takes the switches in the first block beyond each of the signal's masts. At
-Corporal that gives 829 to signal 830 and 827 to signal 828, which is right.
+**The switches of a signal follow from its masts**, and nobody states them. They are the switches in the
+first section beyond each mast: from its joint, in its direction, out to the next insulated joints. At
+Corporal switch 827 is signal 828's and 829 is 830's. At Luchessa the masts of signal 784 lead into the
+sections of 783, 795 and 799, so all three are its own.
+
+**A route needs every signal whose switches it runs over**, each at the direction of the train:
+
+| The train at Corporal | Runs over | Needs at `LEFT` |
+| :--- | :--- | :--- |
+| From the single track to main track 1 | 829, then 827 | 830 and 828 |
+| From the beet loader to main track 1 | 827 | 828. Signal 830 can be at stop, or at right for another train. |
+
+A switch with no mast at its section, such as one in the middle of a crossover or a ladder, belongs to no
+signal. A route over it still needs it in position, and needs no further signal for it.
 
 **Open: automatic block signals.** The catalog has a signal of the kind
 `AUTOMATIC_BLOCK`, an object with a name. The file has only its mast (3.13) and no record

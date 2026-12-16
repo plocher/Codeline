@@ -3071,7 +3071,8 @@ The words, as this catalog uses them:
 | A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
 | The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). Where another place gives that H, the route has a wait: `H` of the route is slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
 
-The first section is that of the mast's own signal. A route has a further section for
+A signal governs the switches in the first track section beyond each of its masts
+([the layout file](FileForm.md#312-signal)). The first section of a route is that of the mast's own signal. A route has a further section for
 each signal whose switches it runs over before it meets the next mast:
 
 | Where one section meets the next | The route |
