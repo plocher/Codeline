@@ -623,7 +623,8 @@ a derail is an object of a kind of its own and states the switch that it follows
 | Absent | It is independent. It has a demand of its own, as a switch has. |
 | A switch | The two are a gang, with one demand ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
-Nothing reads the relationship out of the names: `827D` follows 827 because it says so.
+The names suggest the relationship, and a design tool or an importer can state it from them.
+The logic does not read it out of the names: `827D` follows 827 because it says so.
 
 ### COMPOSED CLUSTERS
 
@@ -1355,7 +1356,9 @@ is the move from the main track onto the beet loader track through switch 827.
 **A gang is treated as one switch, in everything.** A gang is a set of switches that
 move together on one demand: the two ends of a crossover, a switch and its derail. One
 of them is the leader only because its name stands for the whole set, on a lever and
-on the code line. It has no other standing. Wherever this logic speaks of a switch, a
+on the code line. Each of the others states that it follows the leader, whether it is a switch
+or a derail ([the layout file](FileForm.md#36-switch)), and `switch.authorization` is the
+leader's for all of them. The leader has no other standing. Wherever this logic speaks of a switch, a
 gang is every one of its members together:
 
 | For one switch | For a gang |

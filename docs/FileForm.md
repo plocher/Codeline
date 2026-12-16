@@ -167,7 +167,14 @@ can disagree, so a loader checks them.
 **A name is a label, and what it suggests is stated in fields.** To a railroader `830WAB` says
 signal 830, westward, heads A and B, and another railroad does it differently. A program that
 took names apart would work for one railroad. So the signal, the direction and the heads are
-each stated, and a reference is a structure and never a path to be split. The cost: more text.
+each stated, and a reference is a structure and never a path to be split. The cost: more text,
+which a design tool can mostly write for the designer.
+
+The railroad's naming is still worth a great deal at the moment when a design is entered. A
+design tool or an importer that knows the practice can work out that 3, 3A, 3B and 3C are the
+four switches of a complete crossover, and that `827D` is the derail of 827. It fills in the
+fields, and the designer can correct them. From then on the fields are the fact, and every
+other program reads them and not the name.
 
 #### What the designer has to say
 
@@ -575,9 +582,10 @@ The switch reaches out to the rail joints at its three ends. It is
 | `common` | connection | Expected | | What meets the end that both paths share. |
 | `normal` | connection | Expected | | What meets the end that a train takes at `NORMAL`. |
 | `reverse` | connection | Expected | | What meets the end that a train takes at `REVERSE`. |
+| `follows` | reference to a switch | Optional | It moves on a demand of its own | The leader of its gang: the switch whose demand it shares. |
 | `milepost` | milepost | Optional | None | One for the whole switch. |
 | `track circuits` | list of names, unordered | Optional | One, named by the block | The detectors of its section. |
-| `switch.authorization` | `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` | Optional | `CREW` | Who may ask for the points to move. |
+| `switch.authorization` | `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` | Optional | `CREW`, or the leader's where it follows a switch | Who may ask for the points to move. |
 | `switch.operation` | `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` | Optional | `MANUAL` | How the points move. Every word but `MANUAL` means that there is a motor. |
 | `switch.retries` | whole number, 0 to 255 | Optional | 3 | How often a command is repeated to points that do not arrive. |
 | `switch.hand` | `LH`, `RH`, `EQ`, `LHC` or `RHC` | Optional | None | The side to which the diverging track leaves. |
@@ -599,10 +607,33 @@ the place in the path.
 "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"}
 ```
 
-**Open: gangs.** Switches that move together on one demand are a gang. Only a derail can
-say so, with `follows` (3.7). The two ends of a crossover have no way to state it. Until
-they have, a reader treats every switch as moving by itself, and never concludes from two
-names that they move together.
+**Switches that move together are a gang.** One lever works both ends of a crossover, or a
+switch and its derail. One of them is the leader, and each of the others states that it
+`follows` the leader. What each record then says:
+
+| Fact | Stated by |
+| :--- | :--- |
+| Who may ask for the points to move | The leader only, for the whole gang. |
+| How the points move, and how often a command is repeated | Each member, for its own machine. |
+| What is joined at the ends | Each member. |
+
+The gang has one demand. It is proven at an end only when every member is proven there
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). The leader does not list
+its followers. A follower names the leader itself and not another follower, so a gang has one
+leader and no chain.
+
+Here one lever works a crossover between two main tracks:
+
+```json
+"switch": {
+ "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"},
+ "3A": {"common": "MT2 east", "normal": "MT2 west", "reverse": {"switch": "3", "end": "reverse"}, "follows": "3", "switch.operation": "POWER"}
+}
+```
+
+The names suggest the gang, and a design tool or an importer can fill in `follows` from them
+(1.4). A loader goes by the field alone: without it, 3 and 3A are two switches that each move
+by themselves.
 
 **Open: the speed of the normal path.** The catalog has a speed for each path. The Data
 Model (3.4) gives a switch only the speed of its diverging path, since the straight path
@@ -624,22 +655,18 @@ it derails, and at `REVERSE` a car passes between `common` and `reverse`. It is
 | :--- | :--- | :--- | :--- | :--- |
 | `common` | connection | Expected | | What meets one end. |
 | `reverse` | connection | Expected | | What meets the other. |
-| `follows` | reference to a switch | Optional | It is independent | The switch whose demand it shares. |
+| `follows` | reference to a switch | Optional | It is independent | The leader of its gang (3.6). |
 | Every field of a `switch` from `milepost` on | | | | As for a switch. |
 
 There is no `normal` field, and one is an error of form: at `NORMAL` the path leads off the
 rails, and nothing can be joined there.
 
-A derail that follows a switch has no demand of its own. It has its own motor and its own
-feedback, so it states its own `switch.operation`.
+A derail that follows a switch is a member of a gang like any other: it has no demand and no
+authorization of its own, and it states its own `switch.operation`.
 
 ```json
 "827D": {"common": {"irj": "J4"}, "reverse": {"switch": "827", "end": "reverse"}, "follows": "827", "switch.operation": "POWER"}
 ```
-
-**Open: the authorization of a follower.** It belongs to gangs (3.6). Derail `827D` states
-none, and the default `CREW` would be wrong, since the demand is that of switch 827. Until
-this is settled, a reader uses the authorization of the switch that is followed.
 
 ### 3.8 `crossing`
 
@@ -1012,6 +1039,7 @@ runs with what there is.
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
 | A lane of a `mains` band has no name. | |
+| A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. |
 
@@ -1040,6 +1068,7 @@ program that needs one derives it:
 | A section | The thing that a block names, followed out to the insulated joints (3.11). |
 | Whether a joint divides a block or ends it | The same block on both sides divides it. A block on each side ends one and begins the other. |
 | The names of the track circuits | The block's name and the number of its sections. |
+| The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | Whether a piece is main track, and its name | Its lane and the `mains` band of its stretch. |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
 | The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
@@ -1133,7 +1162,7 @@ A route as it is written:
 | :--- | :--- | :--- |
 | `mast` | name | Where it begins. |
 | `direction` | side | Which way it goes. |
-| `sections` | list, ordered | For each signal on the way: `signal`, `switches` (each with the position that the route needs) and `blocks`. A gang is written as the switch that the others follow. |
+| `sections` | list, ordered | For each signal on the way: `signal`, `switches` (each with the position that the route needs) and `blocks`. A gang is written as its leader. |
 | `approach` | name | The block in rear of its mast. |
 
 **A loader never reads this part**, and a schema should accept anything in it. Its form can

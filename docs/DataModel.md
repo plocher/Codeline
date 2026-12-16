@@ -914,7 +914,8 @@ object.
 
 A change to one kind of object therefore stays inside that kind.
 
-A name is a label, and it is unique on the layout. Nothing is read out of a name.
+A name is a label, and it is unique on the layout. It has no defined structure, so no logic
+reads anything out of it.
 Railroads name things in different ways: one calls a signal mast 124EAB, and another calls
 one M123.A. What such a name encodes (that the thing is a signal, its direction, its
 heads) is stated as attributes and relationships of the object. A name is required
@@ -923,8 +924,10 @@ the documentation: a crew-only switch or a siding can have one.
 
 A railroad is free to keep a naming practice, such as 815 and 815A for two switches
 that move together. The data model states the fact itself: the two are members of a
-gang, which is a grouping relationship. An importer that meets such a practice in its
-source turns it into the relationship.
+gang, which is a grouping relationship. The design tool, or an importer, can use the practice
+as a heuristic: from 3, 3A, 3B and 3C it works out a gang of four, and from 827 and 827D a
+switch and its derail. It writes the relationship into the design, where the designer can
+correct it, and everything else reads the relationship.
 
 ### 4.3 What changes the data model, and what reads it
 
@@ -999,8 +1002,8 @@ The form keeps these promises to the data model:
   names. Operating state is never written.
 - **A design is a valid file at every stage** (R3). Only a mistake of form makes a file
   invalid. A missing piece or a mistake of logic is a finding (4.3).
-- **No program reads anything out of a name** (4.2). What a name suggests is stated in
-  fields.
+- **What a name suggests is stated in fields** (4.2). A design tool or an importer can fill
+  them in from the railroad's naming. Every other program reads the fields and not the name.
 - **The thing that does not move states what is installed on it** (3.4).
 
 ## 5. Requirements
