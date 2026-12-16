@@ -282,6 +282,26 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 10. **Real drivers.** The crew's lever and the other non-turnout appliances have only simulated drivers.
 11. **A node or an expander that goes offline.** A C/MRI node, an I2C expander, or any bank of generated Smart Appliances, that stops answering takes every appliance on it: nothing there works or can be controlled, and the layout is broken. Each object reading its restrictive state by itself does not express that. It needs a statement at a higher level, and it is a maintainer's alert that a robust system can give: one "node 17 (Watsonville) is offline" is an actionable root cause, where a dozen appliance failures are not. Not designed (owner, 2026-12-09: to be surfaced so that thought goes into it). Related: [Codeline 1](https://github.com/plocher/Codeline/issues/1), the broker outage. See [Data Model](DataModel.md) 3.6.
 12. **Dark track.** On unsignalled, undetected track, every part of the field unit's logic that depends on a track circuit or on turnout feedback must degrade gracefully. Which requirement gives way to what is not stated ([Objects](DataModelObjects.md) 9).
+13. **The layout file's form.** [The Layout File](FileForm.md) marks each of these **Open** where it occurs, with the problem and what a program does until it is settled. In the order in which they are to be settled:
+    1. Gangs: only a derail can say that it moves with a switch, and whose authorization a follower has ([3.6](FileForm.md#36-switch), [3.7](FileForm.md#37-derail)).
+    2. The lane of a track that states none ([3.5](FileForm.md#35-track)).
+    3. Whether a name is unique on the layout, or within its place and kind ([2.2](FileForm.md#22-place-kind-name)).
+    4. The layout's own facts: railroad, era, rulebook, direction words, the naming pattern, the default time of a signal ([2.1](FileForm.md#21-the-four-parts)).
+    5. Location, station and place: one thing or three ([2.3](FileForm.md#23-what-a-place-is)).
+    6. The name and the operator of an interlocking ([2.3](FileForm.md#23-what-a-place-is)).
+    7. Which office works an interlocking at the limit of a band ([3.3](FileForm.md#33-a-band)).
+    8. Where signaled or dark is stated ([3.5](FileForm.md#35-track)).
+    9. Permissive masts and automatic blocks, each defined by the other ([3.13](FileForm.md#313-mast)).
+    10. A record for an automatic block signal ([3.12](FileForm.md#312-signal)).
+    11. Whether `Object:DETECTION_BLOCK` remains ([3.11](FileForm.md#311-block)).
+    12. Speed: the normal path of a switch, and track off the line ([3.5](FileForm.md#35-track), [3.6](FileForm.md#36-switch)).
+    13. The hand of a switch and the lanes, where they disagree ([3.6](FileForm.md#36-switch)).
+    14. What keeps two routes over a crossing apart ([3.8](FileForm.md#38-crossing)).
+    15. The two meanings of "section" ([3.11](FileForm.md#311-block)).
+    16. Things with no form: a milepost equation ([4.4](FileForm.md#44-limits)), track that leaves the layout and a siding of several pieces ([3.5](FileForm.md#35-track)), a block limit sign and an optical detector with its hysteresis ([3.9](FileForm.md#39-irj)), and a band for one of several tracks ([3.3](FileForm.md#33-a-band)).
+    17. Where a piece of track lies on its line, so that the band of its stretch can be found ([3.5](FileForm.md#35-track)).
+    18. Which switches a signal governs ([3.12](FileForm.md#312-signal)), and the limits of an interlocking on track signaled one way ([2.3](FileForm.md#23-what-a-place-is)).
+    19. Smaller points: the words for the methods of operation ([3.3](FileForm.md#33-a-band)), the order of stations that state no milepost ([3.2](FileForm.md#32-a-station-of-a-line)), and a field that a loader does not know ([5.2](FileForm.md#52-errors-of-form)).
 
 Now issues, listed here because Codeline waits for them:
 

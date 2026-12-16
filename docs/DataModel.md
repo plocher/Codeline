@@ -1,6 +1,6 @@
 [![Codeline](images/codeline-logo.svg)](../README.md)
 [Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
-↳ **▸ Data Model** · [Objects](DataModelObjects.md) · [Glossary](Glossary.md)
+↳ **▸ Data Model** · [Objects](DataModelObjects.md) · [Layout File](FileForm.md) · [Glossary](Glossary.md)
 ---
 
 # The Functional Data Model
@@ -63,7 +63,7 @@ gives the tests for both.
 | What it is, its relationships, the form of an object, its requirements and tests | This document. |
 | Each object | [Objects](DataModelObjects.md). |
 | Flows: how a demand becomes a command, a changed attribute and an event, and what happens when a step fails | Not written. |
-| The form in the filesystem, for levels 1 and 2 | 4.4, with its [rules](examples/FileForm.rules.md) and [CP Corporal](examples/corporal.design.json) as the worked example. |
+| The form in the filesystem, for levels 1 and 2 | [The Layout File](FileForm.md), with [CP Corporal](examples/corporal.design.json) as the worked example. Section 4.4 is its summary. |
 
 | About the data model | Where it is |
 | :--- | :--- |
@@ -382,7 +382,7 @@ stands clear of the switch fouls neither path.
 objects: from the rail joint at the end of one switch to the rail joint at the end of
 the next, to a crossing, or to the end of track. Nothing but the shape of the track
 ends a segment. A segment that insulated joints cut is written in the file as several
-pieces in a row, one between each two joints (4.4; my reading, which keeps shape and
+pieces in a row, one between each two joints ([Layout File](FileForm.md#35-track) 3.5; my reading, which keeps shape and
 detection apart). "Segment" is a term of this project.
 
 **A crossover is not an object.** It is two switches joined `reverse` to `reverse`, and
@@ -433,7 +433,7 @@ So a signal mast stands at an insulated joint, and that joint lists it. The sign
 not say where its masts are. Where a block limit sign is installed is not stated yet.
 
 **A place is a name that things belong to**, such as Corporal. Everything at a place
-nests under it, and a name is read within its place (4.4). A place is not an
+nests under it, and a name is read within its place ([Layout File](FileForm.md#2-anatomy) 2). A place is not an
 interlocking: the limits of an interlocking are derived from the masts of its absolute
 signals, and one place can hold more than one set of limits, as Luchessa does. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
@@ -979,111 +979,29 @@ views.
 
 *Serves R3, R4, R7.*
 
-At this point it seems correct that **one JSON file records a design**, in the form that
-this section describes (owner, 2026-12-15). The [rules](examples/FileForm.rules.md)
-state it in full, with a mark at each choice that the owner has not confirmed, and
-[CP Corporal](examples/corporal.design.json) is written by them. The form covers levels
-1 and 2 and stops at the Smart Appliance. Levels 3 and 4 have no form yet.
+**One JSON file records a design.** [The Layout File](FileForm.md) defines its form: every
+kind with its fields, how one record refers to another, and how a program reads and writes
+the file. [CP Corporal](examples/corporal.design.json) is the worked example. The form
+covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 have no form yet.
 
 | Part of the file | It holds |
 | :--- | :--- |
 | `codeline` | The version of the form. |
 | `layout` | What belongs to no place: the lines, each with its stations, its bands and its annotations. |
 | `places` | Everything else, by place, then kind, then name. |
-| `derived` | What was worked out from the rest when the file was saved: routes, packets and findings. |
+| `derived` | What was worked out from the rest when the file was saved. |
 
-**Only what the designer stated is written.** What is absent has its default, and the
-catalog states each default once. A place gives no defaults to what is in it. Operating
-state is never written: the attributes in the file are those of class `NV config` (4.1),
-under their catalog names.
+The form keeps these promises to the data model:
 
-**The derived part is a convenience for a reader.** No loader reads it. It carries a
-fingerprint of the stated part, and where the two do not match it means only that the
-file has to be saved again. So each fact still has one source (R4).
-
-**A file is valid when its form has no errors.** The loader works as the front end of a
-compiler does: it reports every error of form and every warning that it meets, each with
-its place in the file. A band with a limit left out and a key written twice are errors of form. A
-missing piece and a mistake of logic are findings (4.3), and the file is valid with them.
-A timetable alone is a valid file, and so is one appliance alone.
-
-**The file is written in a defined order**, with each object on its own line, so that a
-difference between two versions shows only what changed.
-
-#### Names in the file
-
-The names are the keys, and the path is the qualified name: switch `829` of Corporal is
-`places`, `Corporal`, `switch`, `829`. It is stated once. Whether a name must then still
-be unique on the whole layout (4.2) is not settled. No tool reads anything out of a
-name (4.2). How a railroad makes its names is a property of the layout, and only a design
-tool reads it, to suggest one. It never puts a suggestion over a name that the designer
-gave.
-
-A reference is never taken apart either. A plain name refers to a thing of the expected
-kind at the same place. A reference that needs more is written as structure:
-
-```json
-{"switch": "829", "end": "common"}
-{"irj": "J3"}
-{"at": "Christopher", "track": "MT1"}
-```
-
-A reference to a thing that does not exist is a finding.
-
-#### Track in the file
-
-The kinds are `track`, `switch`, `derail`, `irj` (an insulated joint), `bumper` (an end of
-track) and `crossing`. Four rules give the track graph of 3.4:
-
-- **The thing at the end of a track names the track, and the track names nothing.** A
-  `track` is one piece: it runs to a switch, a crossing, a bumper or an insulated joint.
-- An end of a switch, of a derail or of a crossing joins a track, an insulated joint, or
-  an end of another. A side of an insulated joint joins a track or such an end. Two
-  insulated joints always have a track between them.
-- Where a switch meets an insulated joint or another switch, both records state the
-  joint, and they must agree. In memory it is one relationship (3.1).
-- The sides of an insulated joint are `left`, toward decreasing mileposts, and `right`,
-  toward increasing ones. A mast's `direction` uses the same two words. Every name and
-  every displayed word stays the railroad's: `830WAB`, "westward".
-
-Mast `830WAB` at CP Corporal shows the whole pattern. The joint states its two
-neighbors and its mast, the mast states its direction, its heads and its signal, and
-the signal states neither:
-
-```json
-"irj":    {"J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]}},
-"mast":   {"830WAB": {"signal": "830", "direction": "left", "heads": ["A", "B"]}},
-"signal": {"830": {"signal.time": 2000}}
-```
-
-**A mast is read by what it states and where it stands.** One that states a signal is
-absolute. One that states none and stands in an automatic block is permissive. One that
-states none and stands anywhere else is a finding. A permissive mast never stands in an
-interlocking.
-
-**A block that is not cut needs no more than its name.** Where it is cut, or where its
-section holds a switch, it names one track object in each section, and the section runs
-out from there to the insulated joints:
-
-```json
-"block": {"829T1": {"sections": [{"switch": "829"}]}}
-```
-
-Each section has one track circuit, named after the block: `XXXT`, or `01XXXT` and
-`02XXXT` where it is cut. Dark track is written `"track circuits": []`. A list that is
-written is the whole set.
-
-#### Versions
-
-A tool reads every older version of the form, and what it reads behaves as it did. A
-tool that meets a newer version loads it, keeps the attributes and kinds that it does not
-know, and can simulate and work with it. It does not save over that file, and it says
-only which version it knows and that the file is newer.
-
-From the first file outside this repository, an attribute is only added, with a default
-that reproduces the old behavior. A meaning never changes, and a renamed attribute keeps
-its old name as an alias. Until then the form is changed in place, together with every
-file.
+- **Each fact has one source** (R4). The file holds what the designer stated. What is
+  absent has the default that the catalog states. No loader reads the derived part.
+- **The attributes in the file are those of class `NV config`** (4.1), under their catalog
+  names. Operating state is never written.
+- **A design is a valid file at every stage** (R3). Only a mistake of form makes a file
+  invalid. A missing piece or a mistake of logic is a finding (4.3).
+- **No program reads anything out of a name** (4.2). What a name suggests is stated in
+  fields.
+- **The thing that does not move states what is installed on it** (3.4).
 
 ## 5. Requirements
 

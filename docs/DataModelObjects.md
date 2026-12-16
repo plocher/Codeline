@@ -1,6 +1,6 @@
 [![Codeline](images/codeline-logo.svg)](../README.md)
 [Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
-↳ [Data Model](DataModel.md) · **▸ Objects** · [Glossary](Glossary.md)
+↳ [Data Model](DataModel.md) · **▸ Objects** · [Layout File](FileForm.md) · [Glossary](Glossary.md)
 ---
 
 # The Functional Data Model: Objects
@@ -616,8 +616,7 @@ Traffic through a derail always goes from `common` to `reverse` or from `reverse
 
 **A derail is independent, or it follows a switch.** At this point it seems correct that
 a derail is an object of a kind of its own and states the switch that it follows (owner,
-2026-12-15; the kind and the word `follows` are proposals in the
-[rules of the file](examples/FileForm.rules.md)):
+2026-12-15). How the file states it is in [the layout file](FileForm.md#37-derail):
 
 | `follows` | The derail |
 | :--- | :--- |
@@ -4464,9 +4463,8 @@ It has two tracks, in a stated order, and each has two ends:
 | `left` and `right` of track 2 | From one to the other. |
 
 `left` is toward decreasing mileposts and `right` toward increasing ones, each by the
-line of its own track. A reference to an end states the track, 1 or 2, and the end. The
-kind's name and this way of writing it are proposals in the
-[rules of the file](examples/FileForm.rules.md).
+line of its own track. A reference to an end states the track, 1 or 2, and the end. How
+the file writes it is in [the layout file](FileForm.md#38-crossing).
 
 **The two tracks are independent and they conflict.** A train on one can never pass to
 the other, and the two cannot be used at once. Where two switches conflict, their
@@ -4522,8 +4520,8 @@ track, belongs to the kind.
 
 **An annotation connects to nothing, and no logic reads it.** What a field unit works is
 not an annotation. A grade crossing with flashers and gates, or a movable bridge, is an
-object with appliances, and neither has an entry until a layout has one (a proposal in
-the [rules of the file](examples/FileForm.rules.md)).
+object with appliances, and neither has an entry until a layout has one. How the file
+writes an annotation is in [the layout file](FileForm.md#34-an-annotation).
 
 An annotation is a named type and not an object: it has no commands, no events and no
 state.
