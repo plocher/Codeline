@@ -4979,7 +4979,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `signal.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
 | `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | The kind of signal. |
-| `signal.time` | `duration_ms`, NV config, `VITAL` | *(the layout's)* | The length of the time element. |
+| `signal.time` | `duration_ms`, NV config, `VITAL` | *(none)* | The length of the time element. It is stated for each signal, and Studio suggests it. A signal that states none is a finding, and the time is never taken as zero. |
 
 The terms. Each is `term`, volatile, `RO`, and starts `UNASSERTED`:
 

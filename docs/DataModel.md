@@ -76,8 +76,8 @@ gives the tests for both.
 
 | Object | What it is | Entry |
 | :--- | :--- | :--- |
-| Layout | The whole model railroad: its name and its subdivisions. | Not written. |
-| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: its railroad, era and rulebook, the direction words of its timetable, and what holds on its track where nothing else is stated. A branch is stated in the same way. | Not written. |
+| Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
+| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
 | Line | The main line of a subdivision or of a branch: its locations in order, its bands and its annotations. | Not written. |
 | Band | A value from one point of a line to another: the main tracks, the method of operation or the speed limit of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#19-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#21-objectannotation) |
@@ -181,8 +181,8 @@ thin, and neither is a special case.
 
 | Object | It holds |
 | :--- | :--- |
-| Layout | Its name and its subdivisions. |
-| Subdivision | Its railroad, its era and its rulebook; the direction words of its timetable (west and east, north and south); its method of operation, and whether its main track is signaled or dark. |
+| Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
+| Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation, and whether its main track is signaled or dark. |
 | Line | Its origin, its locations in order, each with its milepost on that line, its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
@@ -193,7 +193,7 @@ its direction words, its office.
 
 **Two things can change where subdivisions meet.** The direction words: west and east
 on one, north and south on the other. And the dispatching: which office grants the
-authority, and by which method. Both are stated on each subdivision, so a train that
+authority, and by which method. Each subdivision has its own, so a train that
 passes the meeting place passes from one to the other.
 
 On the prototype crews often change where divisions meet. The data model does not

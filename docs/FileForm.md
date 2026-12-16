@@ -246,7 +246,7 @@ kept away from both, so that nobody takes it for a decision of the designer.
 | Part | What it is for |
 | :--- | :--- |
 | `version` | Tells a program which edition of this form the file follows, before it reads the rest. It is not the version of the design. |
-| `layout` | Holds the line layer. What is stated here holds for long stretches, and the track at every place along them can rely on it. |
+| `layout` | Says which railroad this is, and holds the line layer. What is stated here holds for long stretches, and the track at every place along them can rely on it. |
 | `places` | Holds the track, detection and signal layers, one place at a time, as the designer draws them. |
 | `derived` | Gives the routes and the findings to a reader that cannot work them out. |
 
@@ -289,17 +289,44 @@ to put in it:
 | Part | JSON type | If it is absent |
 | :--- | :--- | :--- |
 | `version` | string: `"0.1"` (6.3) | An error of form, because a reader cannot know how to read the rest. |
-| `layout` | object | The design has no lines yet. |
+| `layout` | object, below | The design does not say what railroad it is, and has no lines yet. |
 | `places` | object | The design has no track yet. |
 | `derived` | object | No program that derives has saved the file. Nothing is lost. |
 
-The line is the only kind of thing in `layout` today.
+**`layout` says which railroad this is.** These facts are true of the whole layout, and they are the
+ones that the Railroad symbol of a drawing carries:
 
-**Open: the layout's own facts.** The Data Model gives a subdivision its railroad, era,
-rulebook and direction words, and what holds on its track where nothing else is stated.
-The layout has a pattern by which it makes names, a way of numbering its main tracks and a side that trains keep to (3.1), and a
-default for the time element of its signals. All of these would belong in `layout`, and the file has no field for any of
-them. Until it has, a program asks the person, or uses a setting of its own and says so.
+| Field | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | name | Expected | | The layout's name. |
+| `railroad` | text | Optional | Not known | The prototype railroad. |
+| `region` | text | Optional | Not known | The part of it that the layout follows. |
+| `era` | text | Optional | Not known | The year or years: `"1992"`, `"1960+"`. |
+| `rulebook` | name | Optional | Not known | The rulebook, which gives the aspects of the signals. |
+| `directions` | object: `left` and `right`, each text | Optional | Left and right | The timetable's words for the two directions. |
+| `mast names` | text | Optional | None | How Studio makes a name for a mast. |
+| `main track numbers` | `"top down"` or `"bottom up"` | Optional | `"top down"` | How Studio numbers the main tracks (3.1). |
+| `trains keep to` | side | Optional | `"right"` | The side on which trains run on `Double` (3.1). |
+| `line` | object: name to line (3.1) | Optional | No lines yet | The lines of the layout. |
+
+```json
+"layout": {
+ "name": "SPCoast",
+ "railroad": "Southern Pacific",
+ "region": "Coast Line",
+ "era": "1992",
+ "rulebook": "GCOR",
+ "directions": {"left": "West", "right": "East"},
+ "mast names": "${signal}${direction}${heads}"
+}
+```
+
+Only Studio and the importers read `mast names`, `main track numbers` and `trains keep to`. They write
+what follows from them on the things themselves, so a change to one of the three changes nothing that
+is already in the design.
+
+A layout that models two railroads, or a branch whose timetable has other direction words, would
+state what differs on the line. No field for that exists until a layout needs it.
 
 ### 2.2 Place, kind, name
 
@@ -942,7 +969,7 @@ can be asked for at a time. It is
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `signal.time` | whole number, milliseconds | Optional | The layout's, which is open (2.1) | The length of its time element. |
+| `signal.time` | whole number, milliseconds | Expected | | The length of its time element. Studio suggests one. An absent time is never taken as zero. |
 
 A signal does not list its masts. Each mast names its signal, and there is no limit to
 their number.
@@ -1240,7 +1267,7 @@ a version control system shows a moved signal as the few lines of the things tha
 | Spacing in a line | One space after each colon and each comma, and none inside brackets. |
 | Parts | `version`, `layout`, `places`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
-| The fields of a line | In the order of the table in 3.1. |
+| The fields of the layout and of a line | In the order of the tables in 2.1 and 3.1, each on a line of its own. |
 | The fields of a record | In the order of its table. The keys of a reference: `at`, then the kind, then `track`, then `end`. |
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
