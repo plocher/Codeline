@@ -135,6 +135,19 @@ The layers are kept apart so that an edit stays small:
 Other forms could hold the same design. These choices give the file its shape, and most rules
 later in this document follow from one of them.
 
+#### What belongs in the file
+
+**The file is a schematic of the railroad, and not a picture of it.** It states what the parts
+are, how they are joined and how they work. The test for a fact is whether it would still be true
+of the railroad if nobody drew it. The hand of a switch, a milepost and the river that the line
+crosses all pass. The level at which a siding is drawn does not, and neither does a bend that makes
+room on a crowded page, or the space between two stations.
+
+So a view draws the whole plan from the schematic, by rules of its own, and the same file always
+gives the same picture. The cost: nobody can move a track on a drawing to make it look better. If a
+plan looks wrong, either a fact in the file is wrong or the rules of the view need to be improved,
+and better rules improve every plan.
+
 #### Where a fact is stated
 
 **One file, and not a file for each place or each kind.** A design is saved, compared and
@@ -374,7 +387,6 @@ thing is for, and what follows when it is stated. The table after it gives the e
 | text | A string that people read and no program does. | `"Westbound Main"` |
 | milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
 | side | `"left"`, toward decreasing mileposts, or `"right"`, toward increasing mileposts. | `"left"` |
-| lane | A whole number, negative, zero or positive. A whole number has no decimal point: `2.0` is an error of form. | `-1` |
 | limit | One point of a line (4.4). | `{"station": "Corporal"}` |
 | reference to ... | Section 4.1. | `"832T"`, `{"irj": "J3"}` |
 | connection | What an end of track meets (4.2). | `{"switch": "829", "end": "common"}` |
@@ -479,7 +491,7 @@ Three things follow:
   `reverse` end of a `LOCKED` or `CREW` switch, the track is a spur that is joined at its far end,
   or a crossover is missing. It is a finding.
 
-Lanes have no part in this. A main track is drawn wherever there is room for it.
+Where a diagram draws the track has no part in this.
 
 **A main track has its name on the track itself.** One piece states it, in `main` (3.5), and the
 name runs from there in both directions: through joints and derails, and along `normal` at each
@@ -631,7 +643,6 @@ is three records.
 | `track circuits` | list of names, unordered | Optional | One, named by the block (3.11) | The detectors of its section. `[]` is dark track: it has none. |
 | `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
 | `direction` | `left` or `right` | Expected beside `main` on `Double` | Trains run both ways | The direction that the main track is dedicated to (3.1). |
-| `track.lane` | lane | Optional | It follows from the track, below | The level at which a diagram draws the piece: negative above lane 0, positive below it. |
 
 **A track does not say what it connects to.** The thing at each of its ends names it
 (4.2). A track that fewer than two ends name is unfinished, and that is a finding.
@@ -643,33 +654,8 @@ is three records.
 }
 ```
 
-**A lane follows from the track, and the designer rarely states one.** Track stays in its lane
-until a switch changes it. The diverging leg of a switch leads to the next lane, up or down,
-and the track beyond stays in that lane until another switch changes it:
-
-![The lanes of a siding and a spur follow from the hands of the switches](datamodel/lanes.svg)
-
-To work the lanes out, a program starts at a piece whose lane is known and follows the track in
-every direction:
-
-| It passes | The lane |
-| :--- | :--- |
-| An insulated joint, a derail, or a switch from `common` to `normal` | Stays. |
-| A switch from `common` to `reverse` | Changes by one: to the side that `switch.hand` gives for a train that meets the points first. For one that moves to the right, `LH` is up and `RH` is down. For one that moves to the left, it is the other way around. `LHC` and `RHC` count as `LH` and `RH`. |
-| A switch from `reverse` to `common` | Changes back. |
-
-It starts at the pieces that state a lane. Where none of the track that is joined together
-states one, it starts at the piece with the least milepost, or the first by name, in lane 0.
-So a layout with one main track states no lane at all.
-
-A designer who draws the diverging leg up or down has said the same thing as the hand, and a
-design tool writes the hand. A switch with no hand, or with `EQ`, does not say which way its leg
-goes, and the piece beyond it then states its own lane. Where a stated lane disagrees with the
-switches, a diagram uses the stated one, and it is a finding.
-
-**Open: track that changes lane with no switch.** On a crowded plan a track may have to move up
-or down to make room. The second track of a crossing does it too. The file has no way to say
-where. Until this is settled, a program changes lanes only at switches.
+**A track does not say where a diagram draws it.** A view works that out from the connections and
+the hands of the switches ([Data Model](DataModel.md#the-lane-of-a-track) 3.4).
 
 **Open: where a piece lies on its line.** The method and the speed of a piece of main track are
 those of the band of its stretch, so a program has to know the line and the stretch. A track
@@ -709,7 +695,7 @@ The switch reaches out to the rail joints at its three ends. It is
 | `switch.authorization` | `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` | Optional | `CREW`, or the leader's where it follows a switch | Who may ask for the points to move. |
 | `switch.operation` | `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` | Optional | `MANUAL` | How the points move. Every word but `MANUAL` means that there is a motor. |
 | `switch.retries` | whole number, 0 to 255 | Optional | 3 | How often a command is repeated to points that do not arrive. |
-| `switch.hand` | `LH`, `RH`, `EQ`, `LHC` or `RHC` | Optional | None | The side to which the diverging track leaves, as seen from the points. It gives the lane of that track (3.5). |
+| `switch.hand` | `LH`, `RH`, `EQ`, `LHC` or `RHC` | Optional | None | The side to which the diverging track leaves, as seen from the points. |
 | `switch.frog` | number | Optional | None | The frog number. |
 | `switch.speed.normal`, `switch.speed.reverse` | whole number, mph | Optional | None | The speed limit of each path. |
 | `switch.ceiling.normal`, `switch.ceiling.reverse` | `CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING` or `STOP` | Optional | None | The most that a signal may show for a route over that path. |
@@ -1191,7 +1177,6 @@ runs with what there is.
 | A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 3.1 |
 | A track of `Double` states no direction, or both state the same one. A direction is stated where trains run both ways. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
-| A stated lane disagrees with the switches, or two ways along the track give one piece two lanes. | 3.5 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
 
@@ -1221,7 +1206,6 @@ program that needs one derives it:
 | Whether a joint divides a block or ends it | The same block on both sides divides it. A block on each side ends one and begins the other. |
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
-| The lane of a piece of track | The lane of the track that it is joined to, and the hand of each switch (3.5). |
 | Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
 | The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the limits of its band (3.1). |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
@@ -1429,8 +1413,7 @@ them:
 }
 ```
 
-Beyond joint `J4` is the track itself. It ends at a bumper, it has no detector, and a
-diagram draws it one lane above the main track, because switch 827 is left-hand:
+Beyond joint `J4` is the track itself. It ends at a bumper, and it has no detector:
 
 ```json
 "track": {"Beet Loader": {"track circuits": []}},

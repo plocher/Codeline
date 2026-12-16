@@ -572,17 +572,29 @@ prototype's track charts, and they are not built.
 
 #### The lane of a track
 
-A **lane** is the level at which a diagram draws a track. It is a signed number: negative
-above lane 0, positive below it. At this point it seems correct that a lane comes from the
-geometry of the track: a track stays in its lane until a switch changes it, and the diverging
-leg of a switch leads to the next lane up or down, on the side that the hand of the switch
-gives ([Layout File](FileForm.md#35-track) 3.5). A track states a lane only where the switches
-do not give one.
+A track plan is drawn from the schematic, and nothing in the data model says where on the page a
+track goes ([Layout File](FileForm.md#14-the-choices-and-what-they-cost) 1.4). The view works it
+out, with the same result each time.
 
-The numbers are arbitrary, and no lane has a meaning of its own. A line may have many lanes on
-one side and none on the other. Main track does not depend on it (3.3).
-Everything else that a view draws is a rule over the data model (4.3). How a track changes lane
-with no switch, to make room on a crowded plan, is not settled.
+It uses **lanes**: horizontal levels, with a leg at 45 degrees where a switch leads from one to
+another. Lane 0 is in the middle, with negative lanes above it and positive lanes below. A lane
+belongs to the view and not to the track. At this point it seems correct that a track stays in its
+lane until a switch changes it, and that the diverging leg leads to the next lane, up or down:
+
+![The lanes of a siding and a spur follow from the hands of the switches](datamodel/lanes.svg)
+
+| Along the track, the view passes | The lane |
+| :--- | :--- |
+| An insulated joint, a derail, or a switch from `common` to `normal` | Stays. |
+| A switch from `common` to `reverse` | Changes by one, to the side that the hand gives for a train that meets the points first. For one that moves to the right, `LH` is up and `RH` is down. For one that moves to the left, it is the other way around. `LHC` and `RHC` count as `LH` and `RH`. |
+| A switch from `reverse` to `common` | Changes back. |
+
+The view starts in lane 0, at the piece of main track that the line names.
+
+Not every plan fits these rules as they stand. Two tracks can want the same lane, a crossing takes a
+track to the other side of another, and a switch may state no hand. The view then moves a track up
+or down, by a rule and never by a fact in the data model. That rule is not written yet
+([Roadmap](Roadmap.md) 6).
 
 #### The orientation of a switch on a drawing
 
@@ -598,8 +610,7 @@ to one train is an operating term. It depends on the direction of that train, an
 is not an attribute.
 
 A diagram draws a diverging track above or below the through track from the hand, the
-point and which end of the line the diagram puts on the left. Where a track states a lane that
-disagrees, the diagram uses the stated lane, and it is a finding.
+point and which end of the line the diagram puts on the left.
 
 ### 3.5 Level 3: the office and the field
 
