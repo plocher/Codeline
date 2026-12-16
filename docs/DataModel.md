@@ -591,10 +591,20 @@ lane until a switch changes it, and that the diverging leg leads to the next lan
 
 The view starts in lane 0, at the piece of main track that the line names.
 
-Not every plan fits these rules as they stand. Two tracks can want the same lane, a crossing takes a
-track to the other side of another, and a switch may state no hand. The view then moves a track up
-or down, by a rule and never by a fact in the data model. That rule is not written yet
-([Roadmap](Roadmap.md) 6).
+**The view makes room by itself.** Where a leg leads into a lane that another track has there, the
+order of the tracks says which one moves. At this point two rules seem correct:
+
+- **A line is never drawn across another unless the design states a crossing there.** So a leg that
+  leaves between the two ends of another track's loop lies inside that loop, and the outer track
+  moves one lane further out. Add a spur to the main track under the Beet Loader, and the whole
+  loader moves up one lane.
+- **A leg that joins two different tracks takes no lane.** It is a crossover, and nothing moves. Join
+  the same new switch to a loader track, and the plan stays as it was.
+
+Where no order of the tracks avoids a line across another, the plan cannot be built as it is
+stated: a crossing is missing, or the hand of a switch is wrong. It is a finding.
+
+The rules are not complete ([Roadmap](Roadmap.md) 6).
 
 #### The orientation of a switch on a drawing
 
