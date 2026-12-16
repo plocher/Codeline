@@ -48,10 +48,10 @@
     "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}}
    },
    "mast": {
-    "828EA": {"signal": "828", "direction": "right", "heads": ["A"]},
-    "828WA": {"signal": "828", "direction": "left", "heads": ["A"]},
-    "830EAB": {"signal": "830", "direction": "right", "heads": ["A", "B"]},
-    "830WAB": {"signal": "830", "direction": "left", "heads": ["A", "B"]}
+    "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": ["A"]},
+    "828WA": {"kind": "CONTROLLED", "signal": "828", "direction": "left", "heads": ["A"]},
+    "830EAB": {"kind": "CONTROLLED", "signal": "830", "direction": "right", "heads": ["A", "B"]},
+    "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": ["A", "B"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -68,7 +68,7 @@
   }
  },
  "derived": {
-  "of": "sha256:fa9947a412169da1",
+  "of": "sha256:2bba55a44d619f5d",
   "places": {
    "Corporal": {
     "route": {

@@ -4128,7 +4128,8 @@ A name is unique within its place and kind (4.2), so the tool adds to a suggesti
 in use there.
 
 **Permissive masts make it.** An insulated joint with the same block on both sides makes
-two cut sections of that block. An insulated joint with a block on each side is a block
+two cut sections of that block. A mast is permissive because the designer placed it as one, with a number plate, and
+the file states it ([the layout file](FileForm.md#313-mast)). An insulated joint with a block on each side is a block
 boundary, and where permissive masts stand at it the track becomes an automatic block of
 two. Which of the two a joint is follows from the block records
 ([Data Model](DataModel.md) 3.4).

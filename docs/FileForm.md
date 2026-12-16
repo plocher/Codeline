@@ -273,7 +273,7 @@ The file is one JSON object with these four keys. Here is a piece of CP Corporal
     "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]}
    },
    "mast": {
-    "830WAB": {"signal": "830", "direction": "left", "heads": ["A", "B"]}
+    "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": ["A", "B"]}
    }
   }
  }
@@ -417,7 +417,7 @@ A place with no location and no station of its name is nowhere yet. The location
 line the place is on, and so whose rulebook, direction words and preferences hold there (2.1).
 
 **A place has at most one interlocking**, and the interlocking has the name of the place. No kind stands
-for it. A place with an absolute mast has one, and its limits are derived from all such masts of the
+for it. A place with a controlled mast (3.13) has one, and its limits are derived from all such masts of the
 place (5.5).
 
 **Each signal is a control point.** Signals control the movement of trains, so an interlocking has as many
@@ -437,7 +437,7 @@ and East, or North and South, belong to the telephone bungalows at the two ends 
 maintainer answers a call. Each is a record with a name and a location (3.14).
 
 **Open: the limits on track signaled one way.** The limits are found by following the track
-from each absolute mast to the next one (5.5). Where a track is signaled for one direction
+from each controlled mast to the next one (5.5). Where a track is signaled for one direction
 only, no mast faces the other way, and the search runs on to the next interlocking.
 
 ## 3. Reference by Kind
@@ -1100,30 +1100,35 @@ signal works it, if any. What it can show is its appliance's matter
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `signal` | reference to a signal | Optional | It is not an absolute mast | The signal that works it. |
+| `kind` | `CONTROLLED`, `ABSOLUTE` or `PERMISSIVE` | Expected | | What a train does at it, and who works it, below. |
+| `signal` | reference to a signal | Expected where `CONTROLLED` | | The signal that works it. |
 | `direction` | side | Expected | | The way that a train moves past it. The mast governs the track on that side of its joint. |
 | `heads` | list of names, ordered from top to bottom | Expected | | Its heads. |
 
 The insulated joint where the mast stands lists it (3.9). A mast that no joint lists is a
 finding, and so is a mast that two joints list.
 
-**What kind of mast it is follows from what it states and where it stands:**
+**A mast states its kind, and nothing is inferred**: not from its name, and not from where it stands. The designer
+places one kind of mast or another.
 
-| It states a signal | It stands | It is |
-| :--- | :--- | :--- |
-| Yes | Anywhere | Absolute. |
-| No | In an automatic block | Permissive. |
-| No | Anywhere else | A finding: an absolute mast without its signal, or a mast where none belongs. |
+| `kind` | What it is | At stop | `signal` |
+| :--- | :--- | :--- | :--- |
+| `CONTROLLED` | A dispatcher or a tower operator works it. It belongs to an interlocking. | A train stays until it clears. | Expected |
+| `ABSOLUTE` | It works by itself and has no number plate, as at the head block of an APB stretch. | A train stays until it clears. | Not used |
+| `PERMISSIVE` | It works by itself, and a number plate is fixed to it. | A train stops, and then may go on at restricted speed. | Not used |
+
+A `CONTROLLED` mast with no signal is a finding, and so is either of the others with one, or with a powered switch on
+its route.
 
 ```json
-"830WAB": {"signal": "830", "direction": "left", "heads": ["A", "B"]}
+"830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": ["A", "B"]}
 ```
 
-**Open: permissive masts are defined in a circle.** A mast is permissive because it stands
-in an automatic block, and track is an automatic block because permissive masts stand on
-it. Until this is settled, a reader takes a mast that states no signal as permissive where
-its joint has a different block on each side and is outside the limits of every
-interlocking (5.5).
+An automatic block follows from its masts: permissive masts between two ends make one
+([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)).
+
+**Open: a grade plate.** A permissive mast can also carry a "G" plate, which lets a train pass it at stop without
+stopping first. It has no field.
 
 ### 3.14 `maintainer call`
 
@@ -1341,7 +1346,7 @@ runs with what there is.
 | The two records of a connection disagree. | 4.3 |
 | A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
-| A mast states no signal and stands where no permissive mast can. | 3.13 |
+| A mast states no kind, or a signal that does not agree with its kind. | 3.13 |
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
 | A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 3.1 |
@@ -1382,13 +1387,13 @@ program that needs one derives it:
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
 | The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the limits of its band (3.1). |
-| Absolute or permissive | What the mast states and where it stands (3.13). |
-| The limits of an interlocking | The absolute masts of its place, as below. |
+| An automatic block | The permissive masts, and the track between two ends (3.13). |
+| The limits of an interlocking | The controlled masts of its place, as below. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
 
-**To find the limits of an interlocking**, start at each absolute mast of the place and follow the
+**To find the limits of an interlocking**, start at each `CONTROLLED` mast of the place and follow the
 track from its joint in the mast's direction. Take every path that a train could take
-through a switch, and stop at a joint where another absolute mast stands, whichever way it
+through a switch, and stop at a joint where another mast stands that is `CONTROLLED` or `ABSOLUTE`, whichever way it
 faces, or where the track ends. The track that was covered is the interlocking. It can be in several
 pieces that do not touch, as at Watsonville, where switch 837 and the two ladders are apart. Track that the
 masts of two places both cover is a finding. At Corporal the search covers switches
@@ -1610,7 +1615,7 @@ the joint where it stands lists it:
 
 ```json
 "signal": {"830": {"signal.time": 2000}},
-"mast": {"830WAB": {"signal": "830", "direction": "left", "heads": ["A", "B"]}},
+"mast": {"830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": ["A", "B"]}},
 "irj": {"J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]}}
 ```
 
