@@ -912,11 +912,11 @@ gives the number of the track (4.2).
 "X1": {"tracks": [{"left": "MT1", "right": "MT2"}, {"left": "Branch 1", "right": "Branch 2"}]}
 ```
 
-**Open: two routes over a crossing.** Two trains must not be on a crossing together. The
-position of a switch keeps two routes apart, and a crossing has no position. Nothing in the
-file states what does it instead. Until this is settled, a program that computes routes
-reports a crossing as a finding and clears no signal over it. A block that names a crossing
-covers both of its tracks.
+**A crossing is always in an interlocking**, with at least two signals: one for each of the lines that cross. The
+interlocking keeps two trains apart, and the file states nothing more for it, because two routes that pass one
+crossing on its two tracks conflict ([`Object:CROSSING`](DataModelObjects.md#19-objectcrossing)). One office or one
+tower works all the signals of it, as of any interlocking (2.3). A block that names a crossing covers both of its
+tracks. A crossing with a track that no signal of its interlocking governs is a finding.
 
 ### 3.9 `irj`
 
@@ -1039,9 +1039,8 @@ detected track that reports to nobody, and that is a finding.
 }
 ```
 
-**Open: the word "section".** Here it is the track between insulated joints. A route also
-has sections, each a signal with its switches and blocks (6.4). They are two things with
-one name.
+"Section" alone always means this, a section of track. A **route section** is another thing: one signal on the way of a
+route, with its switches and blocks (6.4).
 
 ### 3.12 `signal`
 
@@ -1350,6 +1349,7 @@ runs with what there is.
 | A track of `Double` states no direction, or both state the same one. A direction is stated where trains run both ways. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | Two bands that name two offices cover or end at one station. | 3.3 |
+| No signal governs one of the tracks of a crossing. | 3.8 |
 | The masts of two places cover the same track. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |

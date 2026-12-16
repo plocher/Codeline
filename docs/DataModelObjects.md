@@ -3070,7 +3070,8 @@ The words, as this catalog uses them:
 | The routes of a signal mast | One route for each way the switches in front of the mast can lie. Each has an equation. |
 | What the mast shows | The result of evaluating all of its routes. All but one give `STOP`, because their switches lie against them. The one that is lined gives what its track circuits and the signals in front allow. |
 
-**A route is a list of sections, in order, and a tail.**
+**A route is a list of route sections, in order, and a tail.** A route section is not a section of track
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)).
 
 | Part | What it holds |
 | :--- | :--- |
@@ -3128,9 +3129,10 @@ table, and `CLEAR` where there is none. The words of the ceiling carry the speed
 the rulebook's table reads what the route allows.
 
 **The opposing signal masts are terms.** An opposing signal mast is a mast of a signal
-of the route that governs the other direction over the same track. Its own routes need
-the signal at the other position, and one signal is at one position, so those routes
-give `STOP`. The equation does not rely on that. It needs each opposing mast proven at
+of the route that governs the other direction over the same track, or a mast with a route over the other track
+of a crossing ([`Object:CROSSING`](#19-objectcrossing)). Where the two masts are
+of one signal, the routes of the other need the signal at the other position, and one signal is at one position,
+so those routes give `STOP`. The equation does not rely on that. It needs each opposing mast proven at
 stop by its report and released, as it needs every other term
 ([`Object:INTERLOCKING`](#9-objectinterlocking), step 3).
 
@@ -4355,7 +4357,8 @@ illustrative.
 ### ROLE
 
 `crossing`: the place where one track crosses another on the level, a diamond on a
-drawing. It stands in an interlocking, or is the whole of one. At this point it seems
+drawing. It always stands in an interlocking, or is the whole of one, with at least two signals: one for each
+of the lines that cross. At this point it seems
 correct that it is an object of its own, and not a kind of switch (owner, 2026-12-15):
 it has no points, no position and no lever.
 
@@ -4372,8 +4375,11 @@ the file writes it is in [the layout file](FileForm.md#38-crossing).
 
 **The two tracks are independent and they conflict.** A train on one can never pass to
 the other, and the two cannot be used at once. Where two switches conflict, their
-position says which route is lined. A crossing has no position, so nothing of its own
-keeps two routes apart. Which term of the safety logic does that is not stated yet.
+position says which route is lined. A crossing has no position, so its interlocking keeps two routes apart by the
+signals. For a route over one track, every signal mast with a route over the other track is an opposing signal mast
+([`Object:ROUTE`](#12-objectroute)): its signal is not asked for that direction, it is proven at stop, and what it
+cleared is released. The block of the crossing is vacant as well. So the first of two requests is cleared, and the
+other waits.
 
 A crossing is a named type and not an object with clusters: it has no commands, no events
 and no state. Whether a train stands on it is asked of the block that covers it
@@ -4400,6 +4406,12 @@ Feature: A crossing
 
   Scenario: The tracks do not connect
     Then no path leads from track 1 to track 2
+
+  Scenario: A cleared route over one track holds the signals of the other at stop
+    Given a signal for track 1 and a signal for track 2
+    And a route over track 1 is cleared
+    When the signal for track 2 is asked for
+    Then every mast with a route over track 2 shows STOP
 ```
 
 The features enter the gate when the type is built.
