@@ -304,9 +304,7 @@ ones that the Railroad symbol of a drawing carries:
 | `era` | text | Optional | Not known | The year or years: `"1992"`, `"1960+"`. |
 | `rulebook` | name | Optional | Not known | The rulebook, which gives the aspects of the signals. |
 | `directions` | object: `left` and `right`, each text | Optional | Left and right | The timetable's words for the two directions. |
-| `mast names` | text | Optional | None | How Studio makes a name for a mast. |
-| `main track numbers` | `"top down"` or `"bottom up"` | Optional | `"top down"` | How Studio numbers the main tracks (3.1). |
-| `trains keep to` | side | Optional | `"right"` | The side on which trains run on `Double` (3.1). |
+| `preferences` | object, below | Optional | The default of each | How Studio and the importers fill in what the designer leaves to them. |
 | `line` | object: name to line (3.1) | Optional | No lines yet | The lines of the layout. |
 
 ```json
@@ -317,16 +315,28 @@ ones that the Railroad symbol of a drawing carries:
  "era": "1992",
  "rulebook": "GCOR",
  "directions": {"left": "West", "right": "East"},
- "mast names": "${signal}${direction}${heads}"
+ "preferences": {"mast names": "${signal}${direction}${heads}"}
 }
 ```
 
-Only Studio and the importers read `mast names`, `main track numbers` and `trains keep to`. They write
-what follows from them on the things themselves, so a change to one of the three changes nothing that
-is already in the design.
+**Facts and preferences are kept apart**, because they have different readers. Any program may need to
+know the rulebook. A preference is an aid to entering a design, and there will be more of them:
 
-A layout that models two railroads, or a branch whose timetable has other direction words, would
-state what differs on the line. No field for that exists until a layout needs it.
+| In `preferences` | Type | Default | What it guides |
+| :--- | :--- | :--- | :--- |
+| `mast names` | text | None | The name of a new mast. |
+| `main track numbers` | `"top down"` or `"bottom up"` | `"top down"` | The names of the main tracks (3.1). |
+| `trains keep to` | side | `"right"` | The direction of each track of `Double` (3.1). |
+
+Only Studio and the importers read `preferences`. They write what follows from a preference on the
+things themselves, so a change to one changes nothing that is already in the design, and every other
+program can skip the whole object.
+
+**Not built: more than one railroad's facts on a layout.** A layout can model two railroads, a
+branch whose timetable has other direction words, or a line that runs through several divisions. The
+line would then state what differs, as a field where it holds for the whole line, or as a band (3.3)
+where it changes along the way. Neither exists until a layout needs it, and adding them changes no
+file that does without.
 
 ### 2.2 Place, kind, name
 

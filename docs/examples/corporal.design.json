@@ -7,7 +7,7 @@
   "era": "1992",
   "rulebook": "GCOR",
   "directions": {"left": "West", "right": "East"},
-  "mast names": "${signal}${direction}${heads}",
+  "preferences": {"mast names": "${signal}${direction}${heads}"},
   "line": {
    "Coast": {
     "station": {
@@ -68,7 +68,7 @@
   }
  },
  "derived": {
-  "of": "sha256:fb969fdffb42a34a",
+  "of": "sha256:fa9947a412169da1",
   "places": {
    "Corporal": {
     "route": {
