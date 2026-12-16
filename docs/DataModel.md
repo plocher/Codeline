@@ -832,7 +832,15 @@ dispatcher can have more than one.
 **Between two territories is track that neither office works.** It runs from the last interlocking of the one to
 the first interlocking of the other. It has automatic block signals that work by themselves, and the absolute home
 signals of the two interlockings stand at its ends. The people on each side are different, and a train is handed
-from one to the other there. Neither works a switch or a signal of the other. They coordinate in two ways:
+from one to the other there.
+
+**The authority on that track comes from the absolute signal that lets a train onto it.** One of the two dispatchers
+clears that signal, and its state reaches the other end as H. The other end then cannot clear a signal onto the
+same track against it. The authority ends at the home signal of the next interlocking. So while signal 784 at Luchessa
+is at `STOP` or at `LEFT`, a train can be given authority to leave Hollister for Luchessa. It stops at mast `784WD` if
+784 is at `STOP`, and waits there until the dispatcher of the Coast Line codes 784 to `LEFT`.
+
+Neither office works a switch or a signal of the other. They coordinate in two ways:
 
 - By voice: telephone, telegraph or radio. This is not in the data model.
 - By signals. The two interlockings at the ends of that track are joined as any two

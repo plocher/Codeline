@@ -712,9 +712,9 @@ signals of the two interlockings at its ends:
 Here North works the interlocking at A and South the one at B. Two bands that name two offices and cover or end at
 one station are a finding.
 
-**Open: the authority between two offices.** Automatic block signals are not a method of operation, and no band
-covers the track between A and B. Until it is settled what a band says there, a program takes the method as not
-stated, and that is not a finding.
+No band covers the track between A and B, and none is needed. A train gets its authority there from the absolute
+signal that lets it out of A or of B, and those signals are in the file
+([Data Model](DataModel.md#territories) 3.5).
 
 **Open: a band for one of several tracks.** Where two main tracks differ in speed or in
 method, a band has to say which one it is for. It has no field for that. Until it has, a
