@@ -784,8 +784,9 @@ which is optional. Until this is settled, a program treats any other piece as un
 That choice is the preference `new track` (2.1), and Studio then writes `"track circuits": []` on each piece that is
 placed there. A program that asks whether a piece is dark reads the piece and not the preference.
 
-**Open: speed off the line.** A speed limit is a band on a line. A siding, a spur or a
-yard track is not on one, and has no field for its speed.
+**A piece of track states no speed.** A route gets its limit from the switches that it passes: a siding that is slower
+than the main track has slower switches, and their speed or ceiling (3.6) holds the mast to an indication that fits.
+What the signals do not say, the railroad's rulebook tells the crew.
 
 **Open: a track of several pieces.** Nothing says that three pieces are together one
 siding with one name.
@@ -861,9 +862,9 @@ The names suggest the gang, and a design tool or an importer can fill in `follow
 (1.4). A loader goes by the field alone: without it, 3 and 3A are two switches that each move
 by themselves.
 
-**Open: the speed of the normal path.** The catalog has a speed for each path. The Data
-Model (3.4) gives a switch only the speed of its diverging path, since the straight path
-has the speed of its track.
+**Each path can state a speed**, and one that states none sets no limit of its own. The normal path seldom needs one,
+since it is mostly the straight one. The routes over a switch take its limits into the most that their mast may show
+([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
 
 ### 3.7 `derail`
 

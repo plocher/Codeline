@@ -571,10 +571,12 @@ operation needs no detection, or the design is wrong.
 The speed limit of a main track is a band on the line (3.3). It is a fact of the track:
 the curve, the weight of the rail, the roadbed and its maintenance.
 
-A switch may state two facts of its own: its **frog number**, and the speed of its
-diverging path. They are related. A high-speed switch is long, and a sharp slow one fits
+A switch may state its **frog number**, and a speed for each of its paths, mostly for the diverging one. They are related. A high-speed switch is long, and a sharp slow one fits
 in an alley. Both are optional, and nothing is derived from either for the other: where
 one is absent, there is none.
+
+A siding or a spur states no speed. The switches that lead to it are what limits a train, and through them the
+limit reaches the routes and what their masts show. The rest is in the railroad's rulebook.
 
 Rail, curve and grade along the line are facts of a fourth domain, the civil one of the
 prototype's track charts, and they are not built.
