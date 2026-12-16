@@ -443,7 +443,7 @@ thing is for, and what follows when it is stated. The table after it gives the e
 | name | A string that names a thing. | `"830"` |
 | text | A string that people read and no program does. | `"Westbound Main"` |
 | milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
-| side | `"left"`, toward decreasing mileposts, or `"right"`, toward increasing mileposts. | `"left"` |
+| side | `"left"` or `"right"`. Along a line, left is toward decreasing mileposts, unless the line says otherwise (3.1). At a joint or a crossing it is one of the two sides of that thing, below. | `"left"` |
 | limit | One point of a line (4.4). | `{"station": "Corporal"}` |
 | reference to ... | Section 4.1. | `"832T"`, `{"irj": "J3"}` |
 | connection | What an end of track meets (4.2). | `{"switch": "829", "end": "common"}` |
@@ -459,6 +459,13 @@ points lie, never is. A field without a dot belongs to this form.
 
 **Closed lists of words** are written as the tables show them: `left` and `right` in lower
 case, the catalog's words in capitals.
+
+**Left and right are local to a joint.** On a wye or a balloon track a train comes back facing the
+other way, so no left can hold for a whole layout. A joint's `left` and `right` name its own two sides,
+and the `direction` of a mast is one of the sides of its joint. Where the track belongs to a line, the
+designer uses the line's left. Where it turns around, either choice is sound, and the designer picks the
+one that agrees with the lever. No program compares the left of one joint with the left of another: it
+follows the connections.
 
 **Drawings.** Every drawing of track in this document uses one style, and left is toward
 decreasing mileposts:
@@ -498,6 +505,7 @@ main track starts.
 | :--- | :--- | :--- | :--- | :--- |
 | `railroad`, `region`, `era`, `rulebook`, `directions` | as in the layout (2.1) | Optional | The layout's | What differs on this line. |
 | `preferences` | object, as in the layout (2.1) | Optional | The layout's, one by one | The preferences that differ on this line. |
+| `mileposts rise to` | side | Optional | `"right"` | The side toward which the mileposts of this line increase. |
 | `station` | object: name to station (3.2) | Optional | No stations | The bare timetable of the line. |
 | `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest is found from it, below. A line is at no place, so the reference always states `at`. |
 | `mains` | list of bands (3.3), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
@@ -843,7 +851,7 @@ that a train on either track occupies both. It is
 | `tracks` | list of two `{"left": connection, "right": connection}`, ordered | Expected | | The two tracks through it. The first is track 1 and the second is track 2. |
 | `milepost` | milepost | Optional | None | Its milepost. |
 
-`left` and `right` are by the mileposts of each track's own line. A reference to an end
+`left` and `right` are the two ends of that track (3.0). A reference to an end
 gives the number of the track (4.2).
 
 ![Crossing X1, with the two ends of each of its tracks](datamodel/crossing.svg)
@@ -866,8 +874,8 @@ to stand. The joint therefore states what is on each side of it and which masts 
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `left` | connection | Expected | | What meets its side toward decreasing mileposts. |
-| `right` | connection | Expected | | What meets its side toward increasing mileposts. |
+| `left` | connection | Expected | | What meets its left side (3.0). |
+| `right` | connection | Expected | | What meets its right side. |
 | `milepost` | milepost | Optional | None | Its milepost. |
 | `masts` | list of references to masts, unordered | Optional | None stand there | The masts that stand at the joint. |
 | `method` | object: `left`, `right` or both, each the word for a method of operation (3.3) | Optional | The method does not change here | The method on each side of the joint. A side that is left out has none: no authority is needed there. |
@@ -1162,9 +1170,9 @@ exactly one of three keys:
 line ends and another begins, and the two meet at a station that each lists with its own milepost. The
 point where a count is zero is never stated, so it need not be on the layout.
 
-**Open: a count that turns around.** Left is toward lower mileposts. Where the count rises to the
-right on one line and to the left on the next, left changes sides where they meet. Until this is
-settled, the mileposts of every line rise to the right.
+**Where the count runs the other way** on the next line, that line says `"mileposts rise to": "left"`. A
+train that goes left on the one then goes left on the other, and a dispatcher's lever means the same on
+both.
 
 ## 5. Reading a File
 
@@ -1303,7 +1311,7 @@ a version control system shows a moved signal as the few lines of the things tha
 | The fields of a record | In the order of its table. The keys of a reference: `at`, then the kind, then `track`, then `end`. |
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
-| An unordered list of bands or annotations | By where each begins along the line: `{"end": "left"}` first, then by milepost, then `{"end": "right"}`, then a station with no milepost. Equal ones by their text. |
+| An unordered list of bands or annotations | By where each begins along the line: first the end with the lower mileposts, then by milepost, then the other end, then a station with no milepost. Equal ones by their text. |
 | An ordered list | As the model has it. |
 | A whole number | With no decimal point: `40`. |
 | A milepost | With one decimal: `83.0`. |

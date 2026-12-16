@@ -4447,8 +4447,8 @@ It has two tracks, in a stated order, and each has two ends:
 | `left` and `right` of track 1 | From one to the other. |
 | `left` and `right` of track 2 | From one to the other. |
 
-`left` is toward decreasing mileposts and `right` toward increasing ones, each by the
-line of its own track. A reference to an end states the track, 1 or 2, and the end. How
+`left` and `right` are the two ends of that track, and left is by its own line where it has one
+([the layout file](FileForm.md#30-notation)). A reference to an end states the track, 1 or 2, and the end. How
 the file writes it is in [the layout file](FileForm.md#38-crossing).
 
 **The two tracks are independent and they conflict.** A train on one can never pass to

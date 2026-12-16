@@ -211,7 +211,9 @@ and gives it locations of its own in order from an origin. Nothing in its shape 
 a track a line or a spur. A timetable follows from a line: its stations, from the
 origin in increasing milepost order to the other end.
 
-**The direction of a line** is that of increasing timetable station order.
+**The direction of a line** is that of increasing timetable station order. Two lines can run opposite
+ways where they meet, and a wye or a balloon track turns a train around. So no direction holds for a
+whole layout: left and right belong to one line, or to one joint, and the logic follows the connections.
 
 **Lines meet at a location.** A line meets other things there: a branch, another
 subdivision, an interchange with another railroad, a crossing of another railroad.
