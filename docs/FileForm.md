@@ -105,7 +105,7 @@ left to the main track or to the spur, and from each of those back to the left.
 
 | Derived | From |
 | :--- | :--- |
-| Which track is main track. A view of the main line alone needs no more. | A starting point, and who may ask for each switch. |
+| Which track is main track. A view of the main line alone needs no more. | A starting point, who may ask for each switch, and the signs where CTC ends. |
 | The limits of each interlocking. | The signal masts, and the track between them. |
 | The routes from each mast, with the switches and the blocks that each one needs. | The track, the blocks and the masts. |
 | Findings: what is missing from the design, and what contradicts. | All of it. |
@@ -460,10 +460,11 @@ direction:
 
 | It comes to | Main track goes on |
 | :--- | :--- |
-| An insulated joint, or a derail | To the other side. |
+| A derail, or any other insulated joint | To the other side. |
 | A switch whose `switch.authorization` is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's counts (3.6). |
 | A switch whose `switch.authorization` is `LOCKED` or `CREW` | Between `common` and `normal`. |
 | A crossing | Straight across, on the same track. |
+| An insulated joint where CTC ends (3.9) | No further. A yard or staging begins there, even where the dispatcher works the switches that lead to it. |
 | A bumper | No further. |
 
 Three things follow:
@@ -478,10 +479,9 @@ Three things follow:
 
 Lanes have no part in this. A main track is drawn wherever there is room for it.
 
-**Open: where main track ends.** The switches of a staging yard can all be worked by the
-dispatcher, and the track beyond them is then found to be main track as far as the bumpers.
-Nothing in the file states the point where staging or a yard begins. Until it does, a program
-goes on to the bumpers.
+**Open: another method beyond CTC.** CTC can end where DTC or track warrants begin, as on a branch,
+and main track then goes on under the other method. An insulated joint states only that CTC ends.
+Until it can state what begins, a program stops there.
 
 **Open: the names of the main tracks.** A railroad names them: MT1 and MT2, or Westbound Main and
 Eastbound Main. The file does not say which is which. Until it does, a program writes `MT` where
@@ -800,7 +800,17 @@ to stand. The joint therefore states what is on each side of it and which masts 
 | `right` | connection | Expected | | What meets its side toward increasing mileposts. |
 | `milepost` | milepost | Optional | None | Its milepost. |
 | `masts` | list of references to masts, unordered | Optional | None stand there | The masts that stand at the joint. |
+| `ctc` | side | Optional | CTC neither begins nor ends here | The side on which CTC lies. A BEGIN CTC and END CTC sign stands at the joint. |
 | `track circuits` | list of names, unordered | Optional | None | Optical detectors at the joint. Open, below. |
+
+The signs are exact where a `method` band is not. A band says that CTC holds from one station to
+another, and it is silent inside the station at its limit. The signs say at which joint within
+that station it ends, on each track. Main track ends there too (3.1). At a staging yard every
+staging track has one:
+
+```json
+"J20": {"left": {"switch": "3", "end": "normal"}, "right": "Staging 1", "ctc": "left"}
+```
 
 A joint never connects to another joint: there is always a track between two.
 
@@ -1176,7 +1186,7 @@ program that needs one derives it:
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | The lane of a piece of track | The lane of the track that it is joined to, and the hand of each switch (3.5). |
-| Whether a piece is main track | The piece that the line names, and who may ask for each switch on the way from it (3.1). |
+| Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where CTC ends (3.1). |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
 | The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |

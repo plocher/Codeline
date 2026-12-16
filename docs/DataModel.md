@@ -336,15 +336,16 @@ the dispatcher, and otherwise the tower, as before CTC. Which band covers an
 interlocking that stands at the limit of two is not settled, since a band says nothing
 about the track inside the station at its limit.
 
-**Main track follows from the switches.** At this point it seems correct that main track is the
-track on which the dispatcher directs trains. The line names one piece of it. From there it goes
-on through every switch: to all three ends where the dispatcher may ask for the points
-(`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may (`LOCKED`,
-`CREW`). So a crossover that the dispatcher works is main track, and so are both legs of a
-passing siding. Double track that ends at a switch that a crew throws is a mistake in the
-design. How a track is drawn has no part in it
-([Layout File](FileForm.md#31-line) 3.1). Where main track ends, at staging or a yard, is not
-settled, and neither is how the main tracks get their names.
+**Main track follows from the switches.** At this point it seems correct that main track is
+the track on which the dispatcher directs trains. The line names one piece of it. From there
+it goes on through every switch: to all three ends where the dispatcher may ask for the
+points (`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may
+(`LOCKED`, `CREW`). So a crossover that the dispatcher works is main track, and so are both
+legs of a passing siding. Double track that ends at a switch that a crew throws is a mistake
+in the design. How a track is drawn has no part in it ([Layout File](FileForm.md#31-line)
+3.1). Main track ends at the sign where CTC ends, as at each track of a staging yard,
+whoever works the switches that lead there. How the main tracks get their names is not
+settled, and neither is how main track goes on where another method begins at that sign.
 
 Everything that is not main track has one rule, and needs no statement: no authority
 is needed, and a train moves prepared to stop.
@@ -428,7 +429,7 @@ where it is (owner, 2026-12-15).
 
 | It states | What |
 | :--- | :--- |
-| An insulated joint | Its masts, its detector, its milepost. |
+| An insulated joint | Its masts, its detector, its milepost, and the sign where CTC begins or ends. |
 | A switch, or a piece of track | Its detector, its milepost. |
 
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
