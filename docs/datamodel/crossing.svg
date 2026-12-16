@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 120" font-family="Helvetica, Arial, sans-serif">
+<title>A crossing</title>
+<desc>Track 1, from MT1 on the left to MT2 on the right, is crossed by track 2, from Branch 1 to Branch 2. Nothing joins the two tracks.</desc>
+<rect width="680" height="120" rx="4" fill="#F1EFE8"/>
+<g stroke="#2C2C2A" stroke-width="1.5" fill="none"><path d="M30 60 H650"/><path d="M30 100 H250 L430 20 H650"/></g>
+<path d="M340 48 L358 60 L340 72 L322 60 Z" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="340" y="40" text-anchor="middle" font-size="12" fill="#3C3489">X1</text>
+<text x="110" y="52" text-anchor="middle" font-size="12" fill="#2C2C2A">track 1, left: MT1</text>
+<text x="570" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">track 1, right: MT2</text>
+<text x="110" y="92" text-anchor="middle" font-size="12" fill="#2C2C2A">track 2, left: Branch 1</text>
+<text x="560" y="36" text-anchor="middle" font-size="12" fill="#2C2C2A">track 2, right: Branch 2</text>
+</svg>

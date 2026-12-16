@@ -240,7 +240,8 @@ importer on the designer's behalf, put it there.
 A program that uses a design never works on the text. A loader reads the stated part and
 builds a model in memory, with every reference followed and every default filled in. Views,
 the simulation and the generators work on that model. A save goes the other way, and writes
-the derived part anew.
+the derived part anew. No arrow leads from the derived part to the model, because no loader
+reads it.
 
 The file is one JSON object with these four keys. Here is a piece of CP Corporal, cut short:
 
@@ -385,6 +386,20 @@ points lie, never is. A field without a dot belongs to this form.
 **Closed lists of words** are written as the tables show them: `left` and `right` in lower
 case, the catalog's words in capitals.
 
+**Drawings.** Every drawing of track in this document uses one style, and left is toward
+decreasing mileposts:
+
+| Drawn | It means |
+| :--- | :--- |
+| A thin line | Track, where its detection is not the subject. |
+| A thick, solid line | Detected track. |
+| A hollow line | Dark track. |
+| A dashed line | Track that the point being made does not cover. |
+| A short bar across the track | An insulated joint. |
+| A circle on a stem | A signal mast, on the right-hand side of the track as the engineer of an approaching train sees it. |
+| A circle on the track | A switch that the text names. |
+| A bar above the line | A band. |
+
 **Names.** A name is a string with at least one character, and any character is allowed.
 Names are compared exactly, so `J1` and `j1` are two names. Two kinds at one place can use
 the same name: Corporal has a track `832T` and a block `832T`. A pattern such as
@@ -486,6 +501,11 @@ Four rules follow from what a band is:
 - **Bands of one kind do not cut bands of another.** A speed limit can change in the
   middle of a stretch of CTC.
 - **On a line that is a loop**, one station at both limits means the whole loop.
+
+Two bands that meet at station B, where one main track becomes two. Neither speaks for the
+track within B, which is dashed:
+
+![Two mains bands meet at station B, and each names its lanes](datamodel/band-lanes.svg)
 
 ```json
 "mains": [
@@ -634,6 +654,8 @@ leader and no chain.
 
 Here one lever works a crossover between two main tracks:
 
+![Switches 3 and 3A, joined reverse to reverse, are one gang](datamodel/gang-crossover.svg)
+
 ```json
 "switch": {
  "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"},
@@ -692,6 +714,8 @@ that a train on either track occupies both. It is
 
 `left` and `right` are by the mileposts of each track's own line. A reference to an end
 gives the number of the track (4.2).
+
+![Crossing X1, with the two ends of each of its tracks](datamodel/crossing.svg)
 
 ```json
 "X1": {"tracks": [{"left": "MT1", "right": "MT2"}, {"left": "Branch 1", "right": "Branch 2"}]}
@@ -781,6 +805,15 @@ follows from the block:
 | :--- | :--- |
 | `829T1`, one section | `829T1` |
 | `832T`, cut in two | `01832T` and `02832T`, in the order of `sections`, with two digits |
+
+**A joint in detected track either cuts a block or ends it**, and the block records say which.
+Where one block has both sides, the dispatcher still sees one block, with two track circuits:
+
+![A joint that cuts block 832T into two sections](datamodel/block-cut.svg)
+
+Where each side has a block of its own, the joint is the boundary between them:
+
+![A joint where block 832T ends and block 834T begins](datamodel/block-boundary.svg)
 
 A `track circuits` list on a track, a switch or a derail speaks for the whole section, and
 it is the complete set: it adds nothing to the default. It is enough to state it on one

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 294" font-family="Helvetica, Arial, sans-serif">
 <title>The layout file, and what reads and writes it</title>
 <desc>The file has a stated part, which is version, layout and places, and a derived part. The loader reads only the stated part into the model in memory. Views, the simulation and the generators use the model. When the design is saved, the writer writes the stated part, and the derivation works out the derived part from the model. Nothing is loaded from the derived part.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect width="680" height="320" fill="#FFFFFF"/>
+<rect width="680" height="294" fill="#FFFFFF"/>
 
 <text x="125" y="30" text-anchor="middle" font-size="14" font-weight="bold" fill="#2C2C2A">The file</text>
 <rect x="30" y="42" width="190" height="236" rx="4" fill="#F1EFE8" stroke="#5F5E5A"/>
@@ -52,5 +52,4 @@
 <text x="264" y="138">save</text>
 <text x="264" y="227">save</text>
 </g>
-<text x="340" y="304" text-anchor="middle" font-size="12" fill="#2C2C2A">No arrow leaves the derived part for the model: no loader reads it.</text>
 </svg>

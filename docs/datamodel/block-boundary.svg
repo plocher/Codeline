@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 84" font-family="Helvetica, Arial, sans-serif">
+<title>A joint that ends a block</title>
+<desc>An insulated joint with block 832T on its left and block 834T on its right. Each block has one track circuit, with the name of the block.</desc>
+<rect width="680" height="84" rx="4" fill="#F1EFE8"/>
+<path d="M30 32 V26 H334 V32 M346 32 V26 H650 V32" fill="none" stroke="#5F5E5A"/>
+<text x="182" y="18" text-anchor="middle" font-size="12" fill="#2C2C2A">block 832T</text>
+<text x="498" y="18" text-anchor="middle" font-size="12" fill="#2C2C2A">block 834T</text>
+<path d="M30 48 H650" stroke="#2C2C2A" stroke-width="6"/>
+<path d="M340 38 V58" stroke="#F1EFE8" stroke-width="8"/><path d="M340 38 V58" stroke="#993C1D" stroke-width="2.5"/>
+<text x="185" y="72" text-anchor="middle" font-size="12" fill="#5F5E5A">track circuit 832T</text>
+<text x="495" y="72" text-anchor="middle" font-size="12" fill="#5F5E5A">track circuit 834T</text>
+</svg>
