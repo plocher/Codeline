@@ -114,8 +114,9 @@ left to the main track or to the spur, and from each of those back to the left.
 that the dispatcher may ask for it. It does not say which wire reaches the motor. A
 [Smart Appliance](SmartAppliances.md) carries out what the switch asks for, and the
 office, the code line, the field units and the wiring are further layers that join on at
-that point. They are levels 3 and 4 of the [Data Model](DataModel.md) (3.2). This document
-covers levels 1 and 2, the railroad itself.
+that point. They are levels 3 and 4 of the [Data Model](DataModel.md) (3.2). Studio records all of it in
+this one file. So far the form has the railroad itself, which is levels 1 and 2, and from the levels above it
+the maintainer call (3.14). The rest has no form yet, and will be added to this one.
 
 ### 1.3 What changes when something is edited
 
@@ -432,8 +433,7 @@ An interlocking is worked by a dispatcher or by a tower operator
 
 A control point has no name of its own in the file: the number of its signal tells it apart. The names West
 and East, or North and South, belong to the telephone bungalows at the two ends of an interlocking, where a
-maintainer answers a call ([`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call)). They are
-not in this form, which holds the track and its signals.
+maintainer answers a call. Each is a record with a name and a location (3.14).
 
 **Open: the limits on track signaled one way.** The limits are found by following the track
 from each absolute mast to the next one (5.5). Where a track is signaled for one direction
@@ -456,6 +456,7 @@ thing is for, and what follows when it is stated. The table after it gives the e
 | Detection | `block` | What the dispatcher sees occupied or vacant. | 3.11 |
 | Signals | `signal` | What one signal lever works. | 3.12 |
 | | `mast` | A signal mast, and the way that it governs. | 3.13 |
+| Calling the maintainer | `maintainer call` | A call lamp at a telephone bungalow. | 3.14 |
 
 ### 3.0 Notation
 
@@ -1105,6 +1106,30 @@ in an automatic block, and track is an automatic block because permissive masts 
 it. Until this is settled, a reader takes a mast that states no signal as permissive where
 its joint has a different block on each side and is outside the limits of every
 interlocking (5.5).
+
+### 3.14 `maintainer call`
+
+A maintainer call is a lamp that the dispatcher lights to call the signal maintainer. It stands at a bungalow
+with a telephone, where the maintainer answers. The two ends of a siding can be a mile or more apart, so a place
+can have several, each with the name of its bungalow. The name and the number of bungalows say nothing about the
+signals. It is [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call).
+
+| Field | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `location` | location, with `line` (4.4) | Optional | The location of its place (2.3) | Where the bungalow stands. |
+
+```json
+"Christopher": {
+ "maintainer call": {
+  "East": {"location": {"line": "Coast", "milepost": 81.9}},
+  "West": {"location": {"line": "Coast", "milepost": 80.8}}
+ }
+}
+```
+
+The mileposts here are illustrative. A place with one bungalow at its station needs only the name: `"maintainer call": {"Corporal": {}}`. The file says
+that the lamp is there. Which lever lights it belongs to the office, and which output drives it to the field
+unit.
 
 ## 4. References and Connections
 

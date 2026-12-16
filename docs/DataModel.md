@@ -1035,7 +1035,8 @@ views.
 **One JSON file records a design.** [The Layout File](FileForm.md) defines its form: every
 kind with its fields, how one record refers to another, and how a program reads and writes
 the file. [CP Corporal](examples/corporal.design.json) is the worked example. The form
-covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 have no form yet.
+covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 go into the same file. Of them only
+the maintainer call has a form yet.
 
 | Part of the file | It holds |
 | :--- | :--- |
