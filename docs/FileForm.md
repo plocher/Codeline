@@ -1045,6 +1045,12 @@ sections of 783, 795 and 799, so all three are its own.
 | From the single track to main track 1 | 829, then 827 | 830 and 828 |
 | From the beet loader to main track 1 | 827 | 828. Signal 830 can be at stop, or at right for another train. |
 
+The first row is how the prototype deals with a mast that there is no room for. Signal 828 would have a
+westward mast between 829 and 827, and the two switches are too close together. So the route of `830WAB`
+takes on everything that the missing mast would have protected: signal 828, switch 827 and its lock, and
+its track circuit ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). Nobody has to state that a
+mast is missing. The route runs on until it meets one.
+
 A switch with no mast at its section, such as one in the middle of a crossover or a ladder, belongs to no
 signal. A route over it still needs it in position, and needs no further signal for it.
 
