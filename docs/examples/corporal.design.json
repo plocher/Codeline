@@ -50,16 +50,17 @@
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J5"}, "normal": {"irj": "J1"}, "reverse": {"irj": "J4"}, "switch.authorization": "LOCKED"},
-    "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}}
+    "827": {"common": {"irj": "J5"}, "normal": {"irj": "J1"}, "reverse": {"irj": "J4"}, "switch.authorization": "LOCKED", "switch.operation": "POWER"},
+    "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"}
    },
    "track": {
+    "832T": {},
     "Beet Loader": {"track circuits": [], "track.lane": 2}
    }
   }
  },
  "derived": {
-  "of": "sha256:7c16e74c5ea6c507",
+  "of": "sha256:c6e0cfdbc69f76a9",
   "places": {
    "Corporal": {
     "route": {
