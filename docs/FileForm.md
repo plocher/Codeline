@@ -646,7 +646,7 @@ milepost has no known position on its line, and the loader reports a finding.
 A band says what holds over a stretch, so that no piece of track in the stretch has to. A
 `mains` band says how many main tracks there are and how trains use them. A `method` band says how
 trains are given authority there, and by which office. A `speed` band sets the limit. It is
-[`Object:BAND`](DataModelObjects.md#19-objectband).
+[`Object:BAND`](DataModelObjects.md#18-objectband).
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -729,7 +729,7 @@ in `office` as written and does not look for the thing it names.
 An annotation helps a person recognize where they are: a tunnel, a river, a highway. A view
 draws it beside the line. No logic reads it, so it can be added or removed with no effect on
 how the railroad works. It is
-[`Object:ANNOTATION`](DataModelObjects.md#21-objectannotation).
+[`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation).
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -895,7 +895,7 @@ authorization of its own, and it states its own `switch.operation`.
 A crossing lets two tracks share a piece of ground with no way from one to the other: a
 diamond on a drawing. Stating one tells a program to go straight through it on each track, and
 that a train on either track occupies both. It is
-[`Object:CROSSING`](DataModelObjects.md#20-objectcrossing).
+[`Object:CROSSING`](DataModelObjects.md#19-objectcrossing).
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1038,11 +1038,6 @@ detected track that reports to nobody, and that is a finding.
 }
 ```
 
-**Open: the detection block.** The catalog also has
-[`Object:DETECTION_BLOCK`](DataModelObjects.md#15-objectdetection_block), several blocks
-that the logic reads as one. The file has no record for it, and it may not be needed now
-that a block has several sections.
-
 **Open: the word "section".** Here it is the track between insulated joints. A route also
 has sections, each a signal with its switches and blocks (6.4). They are two things with
 one name.
@@ -1125,7 +1120,7 @@ its route.
 ```
 
 An automatic block follows from its masts: permissive masts between two ends make one
-([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)).
+([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)).
 
 **Open: a grade plate.** A permissive mast can also carry a "G" plate, which lets a train pass it at stop without
 stopping first. It has no field.

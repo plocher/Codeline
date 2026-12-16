@@ -79,8 +79,8 @@ gives the tests for both.
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
 | Line | The main line of a subdivision or of a branch: its locations in order, its bands and its annotations. | Not written. |
-| Band | A value from one point of a line to another: the main tracks, the method of operation or the speed limit of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#19-objectband) |
-| Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#21-objectannotation) |
+| Band | A value from one point of a line to another: the main tracks, the method of operation or the speed limit of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
+| Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
 | Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
 | Place | A named collection of objects, which may be at a location ([Layout File](FileForm.md#23-what-a-place-is) 2.3). | Not written. |
@@ -88,22 +88,21 @@ gives the tests for both.
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint (IRJ) | A boundary between two track sections. It states what is installed at it: its masts, its detector, its milepost (3.4). | Not written. |
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
-| Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#20-objectcrossing) |
+| Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
-| Method of operation | The way authority is granted on a stretch of a line: the method, and the office that grants it. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#19-objectband) |
+| Method of operation | The way authority is granted on a stretch of a line: the method, and the office that grants it. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. It is independent, or it follows a switch. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
 | Gang | Switches that move together on one demand. The leader's name stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
 | Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
 | Track circuit | A block: what the dispatcher sees occupied or vacant (`829T1`), read from every detector of its track. The one over a switch is its OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
-| Detection block | One or more track circuits that the logic treats as one piece. Whether it remains beside the block is not settled. | [`Object:DETECTION_BLOCK`](DataModelObjects.md#15-objectdetection_block) |
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
-| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block) |
+| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block) |
 | Route | The signal-protected track from one signal mast to the next: its sections, each with a signal, its switches, locks and track circuits, and the H and D from what is in front. | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
 | Control point | A point on the railroad that is controlled with signal authority. Each absolute signal is one, with the switches that it governs. An interlocking is one control point, or several that are managed as a unit. On a US&S machine each control point is a station: one column, with its CODE button. | Not written. |
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
-| Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#16-objectfield_unit) |
+| Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#15-objectfield_unit) |
 | Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
@@ -254,7 +253,7 @@ line to another, as a railroad's track chart states it. At this point it seems c
 that three things are bands: the main tracks, the method of operation and the speed
 limit (owner, 2026-12-15). Each kind has its own bands, so a change of speed does not
 cut a method of operation in two
-([`Object:BAND`](DataModelObjects.md#19-objectband)).
+([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
 A band states both of its limits. Each is a location, written as one of these:
 
@@ -494,8 +493,8 @@ their boundaries.
 The designer places blocks. A block has one section until the designer cuts it: a track
 section can be short, because the technology limits its length, and three one-mile
 sections can be one three-mile block. The object of the catalog is the block
-([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)), and this
-document calls it a **detection block** where an authority block could be meant.
+([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
+An authority block (below) is another thing, and is always called by its full name.
 
 Each section has one track circuit until the designer says otherwise. An **optical
 detector** at an insulated joint is one more, and it belongs to the block on each side
@@ -516,7 +515,7 @@ of authority, and its limits depend on the method of operation:
 | Method of operation | An authority block is |
 | :--- | :--- |
 | CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
-| Current of traffic | The track between two block signals, in the designated direction. It is also a detection block. |
+| Current of traffic | The track between two block signals, in the designated direction. Often it is also one block. |
 | DTC | A named block between named locations. The dispatcher grants it by name. |
 | TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
 
@@ -540,7 +539,7 @@ of the two follows from the block records, and the joint does not state it:
 | The insulated joint | What it makes |
 | :--- | :--- |
 | Has the same block on both sides | Two cut sections of one block: two track circuits, one report. |
-| Has a block on each side | A block boundary. Where permissive masts stand at it, the track is now an automatic block of two ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)). |
+| Has a block on each side | A block boundary. Where permissive masts stand at it, the track is now an automatic block of two ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). |
 
 Putting a joint into a block, and taking one out, is one operation each for a design
 tool.
@@ -565,7 +564,7 @@ finding.
 So a piece of track with no track circuit is never read as vacant. Either its method of
 operation needs no detection, or the design is wrong.
 
-"Block" alone is one of these two: a detection block or an authority block.
+"Block" alone is always the block of the track, and never an authority block.
 
 #### Speed
 

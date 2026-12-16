@@ -30,13 +30,12 @@
 - [12. `Object:ROUTE`](#12-objectroute)
 - [13. `Object:OFFICE`](#13-objectoffice)
 - [14. `Object:CODE_LINE`](#14-objectcode_line)
-- [15. `Object:DETECTION_BLOCK`](#15-objectdetection_block)
-- [16. `Object:FIELD_UNIT`](#16-objectfield_unit)
-- [17. `Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)
-- [18. `Object:SELECTOR`](#18-objectselector)
-- [19. `Object:BAND`](#19-objectband)
-- [20. `Object:CROSSING`](#20-objectcrossing)
-- [21. `Object:ANNOTATION`](#21-objectannotation)
+- [15. `Object:FIELD_UNIT`](#15-objectfield_unit)
+- [16. `Object:AUTOMATIC_BLOCK`](#16-objectautomatic_block)
+- [17. `Object:SELECTOR`](#17-objectselector)
+- [18. `Object:BAND`](#18-objectband)
+- [19. `Object:CROSSING`](#19-objectcrossing)
+- [20. `Object:ANNOTATION`](#20-objectannotation)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -59,10 +58,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Twenty objects are written: the switch, the derail, five controls of a panel or a
+Nineteen objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The automatic block and the selector make seventeen, and the band, the crossing and the annotation twenty. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -1936,7 +1935,7 @@ constants, the value belongs in the data model".
 **The value lives on the interlocking** (owner, 2026-12-14; at this point it seems correct).
 The layout states it once, and the field unit hands it to each interlocking as that interlocking's own provisioning, as
 it does `interlocking.without_office`
-([`Object:FIELD_UNIT`](#16-objectfield_unit)). The interlocking makes its objects
+([`Object:FIELD_UNIT`](#15-objectfield_unit)). The interlocking makes its objects
 with it: to a switch, a signal or a track circuit it is provisioning, and no object
 reads the interlocking for it. An override for one interlocking is not built. The
 owner named three places: "maybe Railroad, possibly interlocking?", and then "Would
@@ -2083,7 +2082,7 @@ message: the appliance's own time, and the transport's.
 | The same report, for the approach, into `LAR` | A train enters the approach, and the signal is taken away before the report has come. | The signal is released without its time. | No, for that time. The prototype has the same gap, the drop time of a track relay. | No. |
 | The crew's switch lever | The lever and the opening of the crew's lock. | The lever is read as a level. It counts while `WL` is asserted, whatever came first. | Yes. | No. The lever has its own settle time below the object. |
 | The crew's lock lever, into `open()`, `close()` and `WLQK` | The lock lever at locked, and the points proven at `NORMAL`. | `close()` waits for both as levels. Until then the crew's lever still counts and brings the points to normal. | Yes. | No. |
-| A selector's position | The positions that the knob passes. | The position is given once the knob has stood there for the encoder's debounce time ([`Object:SELECTOR`](#18-objectselector)). | Yes. | It has one, below the object. |
+| A selector's position | The positions that the knob passes. | The position is given once the knob has stood there for the encoder's debounce time ([`Object:SELECTOR`](#17-objectselector)). | Yes. | It has one, below the object. |
 | A control packet | Two packets, or a packet and the state it was coded for. | Each control is judged when it arrives, by the same rules as any demand. Nothing is stored or replayed. | Yes. | No. |
 | The office's status, into `code_line.office_lost` | The loss of the office, and its return a moment later. | The code line waits for its hold before the office is taken as lost. | Yes. | It has one. |
 | A maintainer's commands | None. | Out of service is taken at once. | Yes. | No. |
@@ -3460,7 +3459,7 @@ things:
 
 **A lever position is wired to a control, and an indication to a lamp.** That wiring
 is the office's provisioning: each lever position names the control it states, or the several that a position of a
-selector states ([`Object:SELECTOR`](#18-objectselector)), and
+selector states ([`Object:SELECTOR`](#17-objectselector)), and
 each lamp names the indication it shows. The controls and the indications of a station
 follow by rule from what the field unit works
 ([Code Line Interface](codeline/README.CodeLine.md) 7), so a control with no lever is
@@ -3474,14 +3473,14 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 | :--- | :--- | :--- |
 | An OS section | Follows by rule. Every OS section has a lamp. | The track circuit (`829T1K`). |
 | Signaled track between two interlockings | Follows by rule: one lamp for the track between them, and a traffic lamp for each direction. | Each track circuit of that track, by the interlocking that reads it (`832TK`). Nothing more is indicated where it is an automatic block, and nothing for traffic. |
-| Any other track circuit | Only where the designer places a lamp. | That track circuit, or the detection block that the lamp names. |
+| Any other track circuit | Only where the designer places a lamp. | That track circuit, or the block that the lamp names. |
 
 A track circuit that no lamp shows has no indication. The interlocking reads it for
 its locking and its signals all the same.
 
 **The track between two interlockings is shown as one piece.** Where it is an
 automatic block, the block follows from the track, and the designer can name it
-([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)); a single block is shown the
+([`Object:AUTOMATIC_BLOCK`](#16-objectautomatic_block)); a single block is shown the
 same way. The dispatcher needs to know
 whether a train is using the block, not which track circuit it is on, so the block has
 one lamp, and the lamp states the block: `<name>BK`. The model holds what the block is
@@ -3921,94 +3920,7 @@ of service before the office is back. When the dispatcher brings the office onli
 the office reads Corporal's status as `OFFLINE`, shows the station as out of service,
 and still lights its lamps from the indication packet.
 
-## 15. `Object:DETECTION_BLOCK`
-*One or more track circuits that the logic treats as one piece.*
-
-### ROLE
-
-`detection_block`: one or more track circuits, in order along the track, that are read
-as one piece ([Data Model](DataModel.md) 3.4). On the prototype it is a track repeater,
-picked through the track relays of its track circuits in series.
-
-**Whether this entry remains is not settled.** A piece of track that is cut only because
-the technology limits the length of a circuit is one block with several sections, and that
-is now [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). What is left for this entry is
-several blocks that the logic reads as one. Until the owner has said, each part of a
-detection block below is a whole track circuit in that sense.
-
-A detection block is a named type and not an object: it has no commands, no events
-and no state that anyone writes. It is computed from its track circuits, and the logic
-reads it where it would otherwise read each of them: the approach of a signal, the
-track between two block signals.
-
-It has one term:
-
-```
-TP := TR of every track circuit of the block;   (* asserted while all are vacant *)
-detection_block.occupied := NOT TP;
-```
-
-So a detection block reads occupied when any of its track circuits does, and for the
-same three reasons: a train, nothing known, or a shunt
-([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). It adds no delay and remembers
-nothing: each track circuit waits the report delay for itself, so the block is
-vacant no sooner than the last of them.
-
-A detection block does not hide its track circuits. A dispatcher's diagram can still
-light each of them by itself: the indication of a track circuit (`TK`) is sent where
-a lamp shows it ([`Object:OFFICE`](#13-objectoffice)).
-
-It is not an automatic block ([`Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)),
-which is a whole stretch of signaled track, and it is not an authority block. Under
-current of traffic the track between two block signals is both, and they are
-still two facts about the same track.
-
-### TYPES
-
-| Field | Type | Behavior |
-| :--- | :--- | :--- |
-| `detection_block.name` | `string` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
-| Its track circuits | A relationship | In order along the track. At least one. |
-| `detection_block.TP` | `term` | Computed. Every track circuit of the block is vacant. |
-| `detection_block.occupied` | `bool` | `NOT TP`. |
-
-### BEHAVIOR
-
-```gherkin
-Feature: A detection block
-
-  Background:
-    Given a detection block of the track circuits 1T, 2T and 3T
-    And every track circuit is reported vacant
-
-  Scenario: It is vacant while every track circuit is
-    Then detection_block.occupied is false
-
-  Scenario: It is occupied while any track circuit is
-    When 2T is reported occupied
-    Then detection_block.occupied is true
-    When 2T is reported vacant
-    Then detection_block.occupied is false
-
-  Scenario: A track circuit about which nothing is known makes it occupied
-    When the report of 3T is lost
-    Then detection_block.occupied is true
-```
-
-The features enter the gate when the type is built.
-
-### EXAMPLE
-
-Three track circuits `1T`, `2T` and `3T` lie between two block signals. A train enters
-`1T`: `TP` drops, and the block reads occupied. The train moves on through `2T` into
-`3T`, and the block stays occupied the whole time, with no gap as the train passes
-from one track circuit to the next. When the rear of the train leaves `3T`, `TP` is
-asserted again.
-
-No detection block of CP Corporal is written here: its two track circuits, `829T1`
-and `827T1`, are each read by themselves.
-
-## 16. `Object:FIELD_UNIT`
+## 15. `Object:FIELD_UNIT`
 *The holder of the safety logic and the local logic for one or more interlockings.*
 
 ### ROLE
@@ -4074,7 +3986,7 @@ One field unit holds the interlocking Corporal: switches 829 and 827 with derail
 `827D`, signals 830 and 828, track circuits `829T1` and `827T1`, and the crew's
 controls on the fascia. On the code line it is the station `Corporal`.
 
-## 17. `Object:AUTOMATIC_BLOCK`
+## 16. `Object:AUTOMATIC_BLOCK`
 *Two or more blocks of signaled main track between two ends, as one named unit.*
 
 ### ROLE
@@ -4166,7 +4078,7 @@ so the lamp is lit when either interlocking says occupied. The traffic lamps hol
 themselves on the same term ([`Object:OFFICE`](#13-objectoffice)). With no office
 there is no lamp, and nothing else changes.
 
-It is a named type and not an object, as a detection block is: it has no commands, no
+It is a named type and not an object: it has no commands, no
 events and no state that anyone writes.
 
 ### TYPES
@@ -4223,7 +4135,7 @@ The features enter the gate when the type is built.
 The name `832` is an example. The beet loader tracks beside this track are not main
 track, and they are not in the automatic block.
 
-## 18. `Object:SELECTOR`
+## 17. `Object:SELECTOR`
 *One control that asks for a set of switches at once: a yard ladder, an entrance and its exits.*
 
 ### ROLE
@@ -4358,7 +4270,7 @@ ladder of UP-Oakland-Sub has one that a crew works
 ([plocher/Codeline#18](https://github.com/plocher/Codeline/issues/18)). Their tables
 are not written here.
 
-## 19. `Object:BAND`
+## 18. `Object:BAND`
 *A value that holds from one point of a line to another.*
 
 ### ROLE
@@ -4437,7 +4349,7 @@ The features enter the gate when the type is built.
 [The file](examples/corporal.design.json) states them. Its mileposts and its speed are
 illustrative.
 
-## 20. `Object:CROSSING`
+## 19. `Object:CROSSING`
 *Two tracks that cross at grade and do not connect.*
 
 ### ROLE
@@ -4496,7 +4408,7 @@ The features enter the gate when the type is built.
 
 None. CP Corporal has no crossing.
 
-## 21. `Object:ANNOTATION`
+## 20. `Object:ANNOTATION`
 *A named thing along a line that a view draws and no logic reads.*
 
 ### ROLE
@@ -4524,7 +4436,7 @@ state.
 | :--- | :--- | :--- |
 | Its kind | `string` | An open word: `tunnel`, `river`. |
 | Its name | `string` | What the view writes. Nothing is read out of it (4.2). |
-| `at` | `Location` ([`Object:BAND`](#19-objectband)) | Its position, where it is one point. |
+| `at` | `Location` ([`Object:BAND`](#18-objectband)) | Its position, where it is one point. |
 | `from`, `to` | `Location` | Its position, where it is an extent. |
 
 ### BEHAVIOR
@@ -5034,7 +4946,7 @@ stop.
 | `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it, with an office's lock lever; a `LOCKED` or `DUAL` switch with no such lever is a mistake in the design. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
-| `Location` | A point on a line ([`Object:BAND`](#19-objectband)). |
+| `Location` | A point on a line ([`Object:BAND`](#18-objectband)). |
 | `Indication` (`CLEAR` \| `MEDIUM_CLEAR` \| `APPROACH` \| `RESTRICTING` \| `STOP`) | A word of the rulebook for what a signal shows, ranked by the `permissiveness` reference table. |
 | `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
 
