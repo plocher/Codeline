@@ -329,6 +329,7 @@ more of them:
 | `mast names` | text | None | The name of a new mast. |
 | `main track numbers` | `"top down"` or `"bottom up"` | `"top down"` | The names of the main tracks (3.1). |
 | `trains keep to` | side | `"right"` | The direction of each track of `Double` (3.1). |
+| `new track` | `"detected"` or `"dark"` | `"detected"` | Whether track that the designer places has track circuits (3.5). |
 
 Any program can read both. Studio and the importers write what follows from a preference on the things
 themselves, so a program does not have to work it out again, and a change to a preference changes
@@ -779,10 +780,9 @@ those of the band of its stretch, so a program has to know the line and the stre
 place of a piece gives the line (2.3). The stretch follows only where the piece states a milepost,
 which is optional. Until this is settled, a program treats any other piece as unknown.
 
-**Open: signaled or dark.** This table states dark track on each piece. The Data Model
-also lets a subdivision say that its main track is signaled or dark, and leaves open
-whether a `method` band says so. Until this is settled, the track's own statement is the
-only one in the file.
+**Only the track says that it is dark.** A designer can choose dark for a whole line, as for a branch under DTC.
+That choice is the preference `new track` (2.1), and Studio then writes `"track circuits": []` on each piece that is
+placed there. A program that asks whether a piece is dark reads the piece and not the preference.
 
 **Open: speed off the line.** A speed limit is a band on a line. A siding, a spur or a
 yard track is not on one, and has no field for its speed.

@@ -184,7 +184,7 @@ thin, and neither is a special case.
 | Object | It holds |
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
-| Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation, and whether its main track is signaled or dark. |
+| Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation. |
 | Line | One unbroken count of mileposts: its stations in order, each with its milepost on that line; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
@@ -302,18 +302,18 @@ governs the main tracks of that stretch ([Background](Background.md) 5.2). It ch
 from place to place along a line, and the main tracks do not depend on it: each has bands
 of its own.
 
-**A subdivision states what holds where nothing else is stated.** It states two things,
-chosen at the start: its method of operation (timetable and train order, for example),
-and whether its main track is signaled or dark (3.4). Both can follow from its
-railroad and its era. A subdivision that states neither is signaled. So the Coast
+**A subdivision states what holds where nothing else is stated.** It states one
+thing, chosen at the start: its method of operation (timetable and train order, for example). That can follow
+from its railroad and its era. Whether its track is dark is stated by the track (3.4), and the subdivision has
+only a preference for what a design tool gives to new track. So the Coast
 Line can be CTC while the Hollister Branch is DTC.
 
 **A method of operation is a band on the line.** The designer states it from one limit to
 another, for one main track where the tracks differ, and it holds in place of the
 subdivision's own. The track that it governs follows from its limits. Tagging track,
 marking a boundary, giving two mileposts and drawing a box are ways for a design tool to
-take the same statement. Whether a band also says that its track is signaled or dark is
-not settled: dark track is stated on the track itself (3.4).
+take the same statement. A band does not say
+whether its track is signaled or dark: the track itself does (3.4).
 
 **A method of operation names the office that grants its authority.** Each method has
 someone who grants: a dispatcher by signal under CTC, a dispatcher by voice under DTC
@@ -525,9 +525,9 @@ over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
-**Main track is signaled or dark as its subdivision states, and a method of operation
-says otherwise for the track that it covers.** A subdivision that states nothing is
-signaled: main track is detected, the signals at its ends read it, and a
+**Track is detected unless it says that it is dark**, and nothing else says it: not its subdivision, and not
+its method of operation. A design tool marks new track as the designer prefers for that line. A design that
+says nothing is signaled: main track is detected, the signals at its ends read it, and a
 layout runs on them with no dispatcher. An office, a code line and an interlocking
 that a dispatcher works are added to a railroad that already runs.
 
