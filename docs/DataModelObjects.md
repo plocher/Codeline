@@ -34,6 +34,9 @@
 - [16. `Object:FIELD_UNIT`](#16-objectfield_unit)
 - [17. `Object:AUTOMATIC_BLOCK`](#17-objectautomatic_block)
 - [18. `Object:SELECTOR`](#18-objectselector)
+- [19. `Object:BAND`](#19-objectband)
+- [20. `Object:CROSSING`](#20-objectcrossing)
+- [21. `Object:ANNOTATION`](#21-objectannotation)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -56,10 +59,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Seventeen objects are written: the switch, the derail, five controls of a panel or a
+Twenty objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The automatic block and the selector make seventeen. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line, the detection block and the field unit fifteen. The automatic block and the selector make seventeen, and the band, the crossing and the annotation twenty. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -359,8 +362,8 @@ track that costs nothing: no signal and no route asks for the proof.
 | Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
 | Is `DISPATCHER`, `DUAL` or `LOCKED`, and refers to no track circuit | Nothing knows whether a train is on the switch, so a dispatcher who cannot see it could move the points under a train. | Give the switch a track circuit, its own or one that it shares, or make it `CREW` ([plocher/Codeline#49](https://github.com/plocher/Codeline/issues/49)). |
 
-**A switch refers to zero or one track circuit, its OS section**
-([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). A `CREW` switch that refers to
+**A switch lies in zero or one block, its OS section**
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), and refers to that track circuit. A `CREW` switch that refers to
 none is valid, with a motor or without: the crew stands at the switch and sees the
 train.
 
@@ -611,17 +614,31 @@ joined to `normal`:
 Traffic through a derail always goes from `common` to `reverse` or from `reverse` to
 `common`.
 
+**A derail is independent, or it follows a switch.** At this point it seems correct that
+a derail is an object of a kind of its own and states the switch that it follows (owner,
+2026-12-15; the kind and the word `follows` are proposals in the
+[rules of the file](examples/FileForm.rules.md)):
+
+| `follows` | The derail |
+| :--- | :--- |
+| Absent | It is independent. It has a demand of its own, as a switch has. |
+| A switch | The two are a gang, with one demand ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
+
+Nothing reads the relationship out of the names: `827D` follows 827 because it says so.
+
 ### COMPOSED CLUSTERS
 
 - [`Cluster:SWITCH`](#clusterswitch) *(required)*
 
 ### BEHAVIOR
 
-The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail.
+The features of [`Object:SWITCH`](#2-objectswitch) hold for a derail. One that follows a
+switch gets the gang's demand, and the gang's behavior is the interlocking's.
 
 ### EXAMPLE: Derail `827D` at CP Corporal
 
-`827D` is on the industry track of the beet loader, short of switch 827. It follows
+`827D` is on the industry track of the beet loader, short of switch 827. Its `common`
+end is toward the beet loader, and its `reverse` end toward the switch. It follows
 switch 827: the two are a gang, with one demand, and the crew's lever for 827 works
 both. With the gang at `NORMAL`, 827 is lined for main track 1 and `827D` is on the
 rail: a car that rolls out of the industry track does not reach the main track. With
@@ -2149,34 +2166,54 @@ the office the normal lamp of lever 829 blinks. When the train has left, the lam
 still blinks: the control was not kept, and the dispatcher presses CODE again.
 
 ## 10. `Object:TRACK_CIRCUIT`
-*A track section: the piece of track on which one track relay detects a train.*
+*A block: the track that the dispatcher sees occupied or vacant as one piece.*
 
 ### ROLE
 
-`track_circuit`: a track section (`829T1`). It is the piece of track between insulated
-joints on which one track relay detects a train. On the prototype the two rails are
-the circuit: the wheels of a train shunt it, and the track relay drops.
+`track_circuit`: a block (`829T1`), which is one track section or more. One track relay
+reads every detector of the block, and the dispatcher sees one report, `XXXT`. On the
+prototype the two rails are the circuit: the wheels of a train shunt it, and the track
+relay drops.
 
-A track circuit **covers** the track between its joints: whole switches, and whole
-segments or parts of them ([Data Model](DataModel.md) 3.4).
+Three words are kept apart ([Data Model](DataModel.md) 3.4). At this point it seems
+correct that this object is the block, and not the single detector (owner, 2026-12-15):
 
-**A switch refers to zero or one track circuit, and that one is its OS section.** A
-switch in signaled territory usually has an OS section of its own. Several switches
-can refer to the same track circuit: the switches of a yard lead share one group
-detector. The switch has no fact of its own about a train: what is asked of the
-switch is asked of its OS section. Detector locking does not know who asks, so a
-shared detector holds every switch that refers to it, against the dispatcher and
-against a crew's lever alike, while a train is anywhere on it. A switch that refers
-to none has no detector locking, and only a crew may work it
-([`Object:SWITCH`](#2-objectswitch)). Nothing gives such a switch an OS section that
-it does not state.
+| Word | What it is | Its name |
+| :--- | :--- | :--- |
+| Track circuit | A detector. It is an appliance, or one input of one. | `XXXT`, or `01XXXT` and `02XXXT` where the block is cut. |
+| Section | The track between insulated joints, with a detector. | None of its own. |
+| Block | One section or more, as one piece. It is this object. | `XXXT`. |
+
+The object has the name of its track relay's circuit, as `829T1` has on a drawing.
+
+**The designer places the block.** It has one section until the designer cuts it, and
+each section has one detector until the designer says otherwise. Where a block is cut, or
+its section holds a switch, the block names one track object in each section, and the
+section runs out from there to the insulated joints. Whether a joint cuts a block or ends
+it follows from these records.
+
+**An optical detector at an insulated joint belongs to the block on each side.** It is
+one more detector of both blocks. A current detector does not see every car. The optical
+detector holds the block behind a train occupied until the last car has passed the joint.
+
+A block **covers** the track between its joints: whole switches, and whole segments or
+parts of them ([Data Model](DataModel.md) 3.4).
+
+**A switch lies in zero or one block, and that one is its OS section.** A switch in
+signaled territory usually has an OS section of its own. Several switches can lie in the
+same block: the switches of a yard lead share one group detector. The switch has no fact
+of its own about a train: what is asked of the switch is asked of its OS section.
+Detector locking does not know who asks, so a shared detector holds every switch in the
+block, against the dispatcher and against a crew's lever alike, while a train is
+anywhere on it. A switch that lies in no block has no detector locking, and only a crew
+may work it ([`Object:SWITCH`](#2-objectswitch)). Nothing assumes an OS section for such
+a switch.
 
 A track circuit says one thing: whether its track is occupied. It does not say whether
 the dispatcher sees it: a lamp of the model board says that
 ([`Object:OFFICE`](#13-objectoffice)). It does not say which
-train is there, where on the section it is, or which way it moves. It is not a
-detection block, which is one or more track circuits that the logic treats as one
-piece, and it is not an authority block.
+train is there, where in the block it is, or which way it moves. It is not an authority
+block.
 
 A track circuit reads occupied for three reasons. A train is on it. Nothing is known
 about it. Or it is shunted: the interlocking shunts it while a hand-thrown switch that it
@@ -2194,11 +2231,12 @@ prototype breaks a circuit and shunts it as well.
 
 This is requirement 12 of the safety logic
 ([`Object:INTERLOCKING`](#9-objectinterlocking)): a track circuit reads occupied when
-a train shunts it, and when nothing is known.
+a train shunts it, and when nothing is known. One detector that reports occupied, or that
+reports nothing, is enough.
 
 ```
 (* each tick *)
-VAC(IN := the detection reports the track vacant, PT := interlocking.report_delay);
+VAC(IN := every detector of the block reports vacant, PT := interlocking.report_delay);
                     (* a TON timer: VAC reads TRUE once IN has held for PT *)
 TR := VAC AND NOT SH;
 
@@ -2207,8 +2245,8 @@ track_circuit.occupied := NOT TR;
 ```
 
 **The track relay is slow to pick up** (owner, 2026-12-14; at this point it seems
-correct). `TR` drops at once when the detection reports occupied, or reports nothing.
-It picks up only after the detection has reported vacant for the whole of the report
+correct). `TR` drops at once when any detector of the block reports occupied, or reports nothing.
+It picks up only after all of them have reported vacant for the whole of the report
 delay, `interlocking.report_delay`
 ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay").
 
@@ -2221,6 +2259,9 @@ delay, `interlocking.report_delay`
   statement of what "the detection reports" means, here and for the turnout of a
   switch: an appliance that is not heard, or not healthy, reports nothing, and one
   that returns is believed once it is known usable again.
+- **One timer serves every detector of the block.** A train that passes from one section
+  to the next can leave the first before the second has reported it. That gap is shorter
+  than the report delay, so the block stays occupied.
 - **The track circuit has no time of its own.** The delay is the layout's, one value
   for every track circuit. A detector with no hysteresis is not covered by it: that
   is the detector's to have, below the appliance.
@@ -2315,13 +2356,62 @@ Feature: A track circuit
     Given shunt() is called
     When unshunt() is called
     Then track_circuit.occupied is false
+
+
+Feature: A block that is cut into sections
+
+  Background:
+    Given the track circuit 1T with the detectors 011T and 021T
+    And every detector is reported vacant
+    And interlocking.report_delay has passed
+
+  Scenario: It is occupied while any section is
+    When 021T is reported occupied
+    Then track_circuit.occupied is true
+
+  Scenario: A train that passes from one section to the next leaves no gap
+    Given 011T is reported occupied
+    When 011T is reported vacant
+    And half of interlocking.report_delay has passed
+    Then track_circuit.occupied is true
+    When 021T is reported occupied
+    Then track_circuit.occupied is true
+
+  Scenario: A detector about which nothing is known makes it occupied
+    When the report of 021T is lost
+    Then track_circuit.occupied is true
+
+
+Feature: An optical detector at an insulated joint
+
+  Background:
+    Given the track circuits 1T and 2T on the two sides of an insulated joint
+    And an optical detector at that joint
+    And every detector is reported vacant
+    And interlocking.report_delay has passed
+
+  Scenario: It holds the block behind a train until the last car has passed
+    Given a train has passed from 1T onto 2T
+    And the last car is one that no current detector sees
+    When the optical detector is reported occupied
+    And the detector of 1T is reported vacant
+    And interlocking.report_delay has passed
+    Then 1T is occupied
+    And 2T is occupied
+
+  Scenario: Both blocks follow their own detectors once it is clear
+    Given the optical detector is reported occupied
+    When the optical detector is reported vacant
+    And interlocking.report_delay has passed
+    Then 1T is vacant
+    And 2T is vacant
 ```
 
 The features enter the gate when the object is built.
 
 ### EXAMPLE: The OS section of switch 829 at CP Corporal
 
-Track circuit `829T1` covers switch 829. Its insulated joints are at masts `830WAB`
+Track circuit `829T1` is a block of one section, and it covers switch 829. Its insulated joints are at masts `830WAB`
 and `830EAB`, and on main track 1 where `827T1` begins. A sensor appliance reports it.
 
 A train enters the switch. The sensor reports the track occupied, `TR` drops, and
@@ -3828,10 +3918,14 @@ and still lights its lamps from the indication packet.
 ### ROLE
 
 `detection_block`: one or more track circuits, in order along the track, that are read
-as one piece ([Data Model](DataModel.md) 3.4). A track circuit is short, because the
-technology limits its length; three one-mile track circuits can be one three-mile
-detection block. On the prototype it is a track repeater, picked through the track
-relays of its track circuits in series.
+as one piece ([Data Model](DataModel.md) 3.4). On the prototype it is a track repeater,
+picked through the track relays of its track circuits in series.
+
+**Whether this entry remains is not settled.** A piece of track that is cut only because
+the technology limits the length of a circuit is one block with several sections, and that
+is now [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit). What is left for this entry is
+several blocks that the logic reads as one. Until the owner has said, each part of a
+detection block below is a whole track circuit in that sense.
 
 A detection block is a named type and not an object: it has no commands, no events
 and no state that anyone writes. It is computed from its track circuits, and the logic
@@ -3992,8 +4086,8 @@ track, and the end of main track. Where permissive masts stand between two such 
 the track between the ends is one automatic block.
 
 **A single block is not an automatic block.** The track between two interlockings
-with no mast between them is one detected block: a track circuit, or a detection
-block of cut sections ([`Object:DETECTION_BLOCK`](#15-objectdetection_block)). It is
+with no mast between them is usually one block, cut or not
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). It is
 the approach of both interlockings, and this entry does not apply to it. On a layout
 that is the usual case. The signals at its two ends hold it, and it has no following
 move ([`Object:INTERLOCKING`](#9-objectinterlocking), "A single block is held by the
@@ -4025,10 +4119,11 @@ none, from the first of these that applies:
 A name is unique on the layout, so the tool adds to a suggestion that is already in
 use.
 
-**A joint with masts makes it.** An insulated joint by itself makes two cut sections
-of one block. An insulated joint with signal masts at it is a block boundary, and the
-masts are permissive: the single block becomes an automatic block of two. The
-designer says which of the two a joint is ([Data Model](DataModel.md) 3.4).
+**Permissive masts make it.** An insulated joint with the same block on both sides makes
+two cut sections of that block. An insulated joint with a block on each side is a block
+boundary, and where permissive masts stand at it the track becomes an automatic block of
+two. Which of the two a joint is follows from the block records
+([Data Model](DataModel.md) 3.4).
 
 **It holds what the designer put there**: track circuits, the insulated joints between
 them, the permissive masts that cut it into blocks, and the switches that crews work
@@ -4253,6 +4348,221 @@ own in a column, so the two selectors share no switch
 ladder of UP-Oakland-Sub has one that a crew works
 ([plocher/Codeline#18](https://github.com/plocher/Codeline/issues/18)). Their tables
 are not written here.
+
+## 19. `Object:BAND`
+*A value that holds from one point of a line to another.*
+
+### ROLE
+
+`band`: one value on a stretch of a line, as a railroad's track chart draws it: a bar
+beside the line, from here to there ([Data Model](DataModel.md) 3.3). At this point it
+seems correct that three things are stated so (owner, 2026-12-15):
+
+| The bands of a line | The value | What else it states |
+| :--- | :--- | :--- |
+| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | The lanes that are main track, each with its name. |
+| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority. |
+| `speed` | The speed limit. | Nothing. |
+
+A band holds for every main track of its stretch, or for one of them where the tracks
+differ. How a band names that one track is not stated yet.
+
+**A band has two limits, and both are stated.** A limit is a station of the line, a
+milepost, or an end of the line's track. A limit at a station has no number of its own,
+so a correction of the station's milepost disturbs no band. A band says nothing about
+the track inside the station at its limit.
+
+**A piece of track is main track where a band names its lane.** The piece does not state
+it. It takes its name from the band, and level 1 shows it.
+
+The railroad's word for a main track is in the band as written text. How a railroad
+names its main tracks is its own scheme, and only a design tool reads that scheme, to
+suggest a name.
+
+A band is a named type and not an object: it has no commands, no events and no operating
+state.
+
+### TYPES
+
+| Type | Values or fields |
+| :--- | :--- |
+| `Limit` | One of: `station`, a station of the same line. `milepost`, a number. `end`, `left` or `right`: an end of the line's track where no station stands. |
+| `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each dedicated to one direction. The signals against it can be left out, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
+| `MainLane` | `lane`, a lane number. `name`, the main track's name. |
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `from`, `to` | `Limit` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
+| `is` | `Mains`, the word of a method, or a speed `uint16` *(mph)*, by the kind of band | None | The value. |
+| `lanes` | list of `MainLane` | None | Of `mains` only. The lanes that are main track. A lane with no name is a finding. |
+| `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: The bands of a line
+
+  Background:
+    Given a line with the stations A, B and C in order
+    And a mains band MT from A to B with lane 0 named MT
+
+  Scenario: Track in a lane that the band names is main track
+    Given a piece of track in lane 0 between A and B
+    Then the piece is the main track MT
+
+  Scenario: The same lane outside the band means nothing
+    Given a piece of track in lane 0 between B and C
+    Then the piece is not main track
+
+  Scenario: Correcting a station's milepost disturbs no band
+    When the milepost of B is changed
+    Then the band still ends at B
+
+  Scenario: A main track with no name is a finding
+    Given a mains band MT from B to C with lane 0 and no name
+    Then the design is valid
+    And a finding says that lane 0 has no name
+
+  Scenario: A band with one limit is an error of form
+    Given a speed band from A with no other limit
+    Then the file is not valid
+
+  Scenario: On a loop, one station is both limits
+    Given a line that runs in a loop through the station D
+    And a method band from D to D
+    Then the band covers the whole loop
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The Coast Line from Corporal to Watsonville
+
+| Bands | From | To | The value |
+| :--- | :--- | :--- | :--- |
+| `mains` | Corporal | Watsonville | `MT`, lane 0, named `MT` |
+| `method` | Corporal | Watsonville | `CTC`, granted by the office `Dispatcher` |
+| `speed` | Corporal | Watsonville | 40 |
+
+[The file](examples/corporal.design.json) states them. Its mileposts and its speed are
+illustrative.
+
+## 20. `Object:CROSSING`
+*Two tracks that cross at grade and do not connect.*
+
+### ROLE
+
+`crossing`: the place where one track crosses another on the level, a diamond on a
+drawing. It stands in an interlocking, or is the whole of one. At this point it seems
+correct that it is an object of its own, and not a kind of switch (owner, 2026-12-15):
+it has no points, no position and no lever.
+
+It has two tracks, in a stated order, and each has two ends:
+
+| End | Path |
+| :--- | :--- |
+| `left` and `right` of track 1 | From one to the other. |
+| `left` and `right` of track 2 | From one to the other. |
+
+`left` is toward decreasing mileposts and `right` toward increasing ones, each by the
+line of its own track. A reference to an end states the track, 1 or 2, and the end. The
+kind's name and this way of writing it are proposals in the
+[rules of the file](examples/FileForm.rules.md).
+
+**The two tracks are independent and they conflict.** A train on one can never pass to
+the other, and the two cannot be used at once. Where two switches conflict, their
+position says which route is lined. A crossing has no position, so nothing of its own
+keeps two routes apart. Which term of the safety logic does that is not stated yet.
+
+A crossing is a named type and not an object with clusters: it has no commands, no events
+and no state. Whether a train stands on it is asked of the block that covers it
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)).
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `crossing.name` | `string` | A label. Nothing is read out of it (4.2). |
+| Its tracks | An ordered list of two | Each has a `left` end and a `right` end, and each end joins one thing. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A crossing
+
+  Background:
+    Given a crossing of track 1 and track 2
+
+  Scenario: Each track leads through to its own other end
+    Then the path from the left of track 1 leads to the right of track 1
+    And the path from the left of track 2 leads to the right of track 2
+
+  Scenario: The tracks do not connect
+    Then no path leads from track 1 to track 2
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE
+
+None. CP Corporal has no crossing.
+
+## 21. `Object:ANNOTATION`
+*A named thing along a line that a view draws and no logic reads.*
+
+### ROLE
+
+`annotation`: what a timetable or a track chart notes along a line, such as a tunnel, a
+fixed bridge, an overpass, a river or a highway crossing. At this point it seems correct
+that a line holds its annotations, each with a kind, a name and a position, and that this
+is a starting point (owner, 2026-12-15).
+
+**The kind is an open word, and none is built in.** A view draws the kinds that it knows,
+and a plain label for any other. Anything more, such as the way a river passes under the
+track, belongs to the kind.
+
+**An annotation connects to nothing, and no logic reads it.** What a field unit works is
+not an annotation. A grade crossing with flashers and gates, or a movable bridge, is an
+object with appliances, and neither has an entry until a layout has one (a proposal in
+the [rules of the file](examples/FileForm.rules.md)).
+
+An annotation is a named type and not an object: it has no commands, no events and no
+state.
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| Its kind | `string` | An open word: `tunnel`, `river`. |
+| Its name | `string` | What the view writes. Nothing is read out of it (4.2). |
+| `at` | `Limit` ([`Object:BAND`](#19-objectband)) | Its position, where it is one point. |
+| `from`, `to` | `Limit` | Its position, where it is an extent. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: An annotation
+
+  Background:
+    Given a line with an annotation of the kind "tunnel"
+
+  Scenario: A view that knows the kind draws it
+    Given a view that knows the kind "tunnel"
+    Then the view draws a tunnel at its position
+
+  Scenario: A view that does not know the kind draws a label
+    Given a view that knows no kinds
+    Then the view draws the annotation's name at its position
+
+  Scenario: No logic reads it
+    When the annotation is removed
+    Then every route of the line is as it was
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE
+
+None is stated for the line through CP Corporal.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
@@ -4611,7 +4921,7 @@ None.
 ---
 
 ## `Cluster:TRACK_CIRCUIT`
-*Whether one track section is occupied.*
+*Whether one block is occupied.*
 
 ### TYPES
 
@@ -4636,8 +4946,8 @@ None.
 | :--- | :--- | :--- | :--- |
 | `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
-| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: the detection has reported the track vacant for `interlocking.report_delay`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
-| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is on the track section. It follows the report of the detection, at once to occupied and after the report delay to vacant. `true` until a first report, and `true` while the report is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
+| `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: every detector of the block has reported vacant for `interlocking.report_delay`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
+| `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is in the block. It follows the reports of its detectors, at once to occupied and after the report delay to vacant. `true` until a first report, and `true` while the report of any detector is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
 
 **Occupied is the restrictive state.** A track circuit that knows nothing says
 occupied, so that nothing moves and nothing clears over track that is not known to be
@@ -4773,7 +5083,8 @@ None.
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
-| `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `reverse`. |
+| `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the diverging path, from `common` to `reverse`. Optional. With none, the switch sets no limit, and nothing derives one from `switch.frog`. |
+| `switch.frog` | `float32`, NV config, `RW` | *(none)* | The frog number. Optional. With none, the switch has none stated, and nothing derives one from the speed ([Data Model](DataModel.md) 3.4). |
 | `switch.ceiling.normal` | `Indication`, NV config, `VITAL` | *(none)* | The most that a signal may show for a route over the path from `common` to `normal`. With none, the switch sets no ceiling. |
 | `switch.ceiling.reverse` | `Indication`, NV config, `VITAL` | *(none)* | The same for the path from `common` to `reverse`. |
 
