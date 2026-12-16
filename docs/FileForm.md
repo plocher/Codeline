@@ -319,8 +319,9 @@ ones that the Railroad symbol of a drawing carries:
 }
 ```
 
-**Facts and preferences are kept apart**, because they have different readers. Any program may need to
-know the rulebook. A preference is an aid to entering a design, and there will be more of them:
+**Facts and preferences are kept apart.** A fact says what the railroad is: its name, its rulebook,
+which way is left. A preference says how this designer likes things to be filled in, and there will be
+more of them:
 
 | In `preferences` | Type | Default | What it guides |
 | :--- | :--- | :--- | :--- |
@@ -328,9 +329,9 @@ know the rulebook. A preference is an aid to entering a design, and there will b
 | `main track numbers` | `"top down"` or `"bottom up"` | `"top down"` | The names of the main tracks (3.1). |
 | `trains keep to` | side | `"right"` | The direction of each track of `Double` (3.1). |
 
-Only Studio and the importers read `preferences`. They write what follows from a preference on the
-things themselves, so a change to one changes nothing that is already in the design, and every other
-program can skip the whole object.
+Any program can read both. Studio and the importers write what follows from a preference on the things
+themselves, so a program does not have to work it out again, and a change to a preference changes
+nothing that is already in the design.
 
 **Not built: more than one railroad's facts on a layout.** A layout can model two railroads, a
 branch whose timetable has other direction words, or a line that runs through several divisions. The
