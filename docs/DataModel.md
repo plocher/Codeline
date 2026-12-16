@@ -332,8 +332,8 @@ Three things follow:
   milepost 0.0, and whoever works the branch does not control it. The two sides coordinate through the
   signals: the track circuits and block signals of the branch give H and D to the interlocking, and it gives
   H and D to them. A tower that stands like an island in CTC territory is joined to its neighbors in the same way.
-- An interlocking where two territories meet is worked by one of the two offices, as a
-  place where two subdivisions meet is worked by one subdivision.
+- **Every interlocking has one office.** Along a line, the territory of an office ends with the last interlocking
+  that it works, and the territory of the next one begins with another interlocking.
 - The territory says what an office works, and not what it sees. A lamp of the model
   board can show track that another office works: the approach from a neighbor, or
   the far end of an automatic block.
@@ -343,9 +343,8 @@ works it from the office of the method of operation that covers it. A tower oper
 works it at the place, from a tower: an office of its own, with no code line, whose
 panel, model board and CODE button are the same as any office's. The interlocking states which
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). Under CTC it is
-the dispatcher, and otherwise the tower, as before CTC. Which band covers an
-interlocking that stands at the limit of two is not settled, since a band says nothing
-about the track inside the station at its limit.
+the dispatcher, and otherwise the tower, as before CTC. A band that ends at an
+interlocking covers it.
 
 **Main track follows from the switches.** At this point it seems correct that main track is the
 track that trains occupy by authority, under any method of operation. The line names one piece
@@ -830,20 +829,20 @@ train order, or it has a CTC machine and a code line of its own. The same dispat
 can be responsible for both, and a screen can show both. A territory therefore belongs to an office, and a
 dispatcher can have more than one.
 
-Two territories meet at a boundary, which is at a location and is marked by a signal mast.
-The people on each side are different, and a train is handed from one to the other
-there. Neither works a switch or a signal of the other. They coordinate in two ways:
+**Between two territories is track that neither office works.** It runs from the last interlocking of the one to
+the first interlocking of the other. It has automatic block signals that work by themselves, and the absolute home
+signals of the two interlockings stand at its ends. The people on each side are different, and a train is handed
+from one to the other there. Neither works a switch or a signal of the other. They coordinate in two ways:
 
 - By voice: telephone, telegraph or radio. This is not in the data model.
-- By signals. The interlockings on the two sides of the boundary are joined as any two
+- By signals. The two interlockings at the ends of that track are joined as any two
   interlockings along the track are, above.
 
 The safety logic on each side is in its own field units, and it does not depend on
 what the people arrange by voice.
 
 **A tower** is an office whose levers reach its field unit with no code line. It has a
-territory of its own, and its operator coordinates with a dispatcher at the boundary
-as above.
+territory of its own, and its operator coordinates with a dispatcher as above.
 
 The switch where a spur leaves a CTC main line is on both diagrams, because it is
 powered, locked or dual ([Background](Background.md) 5.3). A switch further along the

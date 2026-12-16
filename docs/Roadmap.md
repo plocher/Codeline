@@ -283,7 +283,7 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 11. **A node or an expander that goes offline.** A C/MRI node, an I2C expander, or any bank of generated Smart Appliances, that stops answering takes every appliance on it: nothing there works or can be controlled, and the layout is broken. Each object reading its restrictive state by itself does not express that. It needs a statement at a higher level, and it is a maintainer's alert that a robust system can give: one "node 17 (Watsonville) is offline" is an actionable root cause, where a dozen appliance failures are not. Not designed (owner, 2026-12-09: to be surfaced so that thought goes into it). Related: [Codeline 1](https://github.com/plocher/Codeline/issues/1), the broker outage. See [Data Model](DataModel.md) 3.6.
 12. **Dark track.** On unsignalled, undetected track, every part of the field unit's logic that depends on a track circuit or on turnout feedback must degrade gracefully. Which requirement gives way to what is not stated ([Objects](DataModelObjects.md) 9).
 13. **The layout file's form.** [The Layout File](FileForm.md) marks each of these **Open** where it occurs, with the problem and what a program does until it is settled. In the order in which they are to be settled:
-    1. Which office works an interlocking at the limit of a band ([3.3](FileForm.md#33-a-band)).
+    1. The authority on the track between the territories of two offices ([3.3](FileForm.md#33-a-band)).
     2. Where signaled or dark is stated ([3.5](FileForm.md#35-track)).
     3. Permissive masts and automatic blocks, each defined by the other ([3.13](FileForm.md#313-mast)).
     4. A record for an automatic block signal ([3.12](FileForm.md#312-signal)).

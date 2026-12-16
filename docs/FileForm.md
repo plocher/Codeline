@@ -694,13 +694,27 @@ of them speaks for the track within a station:
 5.2 lists the methods. Until the words are fixed, a reader keeps an unknown word as it is
 and reports it as a warning.
 
-**The office of an interlocking** is the one that the `method` band names, on the line of its place (2.3). So
-where a branch leaves, the office of the line that it leaves works the switch, and a `method` band of the branch
-has no say in it.
+**The office of an interlocking** is the one that a `method` band names, where the band covers the station of the
+interlocking or ends at it, on the line of its place (2.3). So where a branch leaves, the office of the line that it
+leaves works the switch, and a `method` band of the branch has no say in it.
 
-**Open: the office of an interlocking between two offices.** Where two `method` bands of one line name two
-offices and meet at a station, the interlocking there is worked by one of them. A band is silent inside the
-station, so the file does not say which.
+**Two offices on one line never share a station.** The band of each ends at the last interlocking that it works, and
+the track between the two interlockings belongs to neither. Its automatic blocks work by themselves, with the home
+signals of the two interlockings at its ends:
+
+```json
+"method": [
+ {"from": {"end": "left"}, "to": {"station": "A"}, "is": "CTC", "office": "North"},
+ {"from": {"station": "B"}, "to": {"end": "right"}, "is": "CTC", "office": "South"}
+]
+```
+
+Here North works the interlocking at A and South the one at B. Two bands that name two offices and cover or end at
+one station are a finding.
+
+**Open: the authority between two offices.** Automatic block signals are not a method of operation, and no band
+covers the track between A and B. Until it is settled what a band says there, a program takes the method as not
+stated, and that is not a finding.
 
 **Open: a band for one of several tracks.** Where two main tracks differ in speed or in
 method, a band has to say which one it is for. It has no field for that. Until it has, a
@@ -1334,6 +1348,7 @@ runs with what there is.
 | A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 3.1 |
 | A track of `Double` states no direction, or both state the same one. A direction is stated where trains run both ways. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
+| Two bands that name two offices cover or end at one station. | 3.3 |
 | The masts of two places cover the same track. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
