@@ -820,9 +820,9 @@ diagram are two views, one above the other and aligned along that axis. The over
 is level 1 and the track diagram is level 2. Each shows only what the dispatcher works
 through that machine.
 
-A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
+A branch is never on the same machine. It is under DTC or TWC, or under timetable and
 train order, or it has a CTC machine and a code line of its own. The same dispatcher
-can be responsible for both. A territory therefore belongs to an office, and a
+can be responsible for both, and a screen can show both. A territory therefore belongs to an office, and a
 dispatcher can have more than one.
 
 Two territories meet at a boundary, which is at a location and is marked by a signal mast.

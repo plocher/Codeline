@@ -73,8 +73,9 @@ defined here:
 **The panel of an office lays itself out.** The interlockings that the office works stand from left to right in
 the order of their locations on the line, and the columns of one interlocking in the order of its switches. At
 Corporal that gives 827 with signal 828, then 829 with signal 830. Nothing states a column, so a new
-interlocking takes its place between its neighbors and the others move over. An office that works several lines
-shows one after the other.
+interlocking takes its place between its neighbors and the others move over. A main line and its branch are never
+on one machine: each has an office of its own, with a panel of its own. A screen is free to show several panels
+together, and to arrange them as suits the person who works them.
 
 The set of views is open. Appliance views, wiring views and maintainer views are added
 in the same way, each by its rule.
