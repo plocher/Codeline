@@ -101,7 +101,7 @@ gives the tests for both.
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
 | Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block) |
 | Route | The signal-protected track from one signal mast to the next: its sections, each with a signal, its switches, locks and track circuits, and the H and D from what is in front. | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
-| Control point | A point on the railroad that is controlled with signal authority. An interlocking is one control point, or several that are managed as a unit. An interlocking that states no control point is the control point itself: nothing in it has to name one. On a US&S machine each control point is a station: one column, with its CODE button. | Not written. |
+| Control point | A point on the railroad that is controlled with signal authority. Each absolute signal is one, with the switches that it governs. An interlocking is one control point, or several that are managed as a unit. On a US&S machine each control point is a station: one column, with its CODE button. | Not written. |
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#16-objectfield_unit) |
 | Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
@@ -449,9 +449,9 @@ So a signal mast stands at an insulated joint, and that joint lists it. The sign
 not say where its masts are. Where a block limit sign is installed is not stated yet.
 
 **A place is a name that things belong to**, such as Corporal. Everything at a place
-nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place is not an
-interlocking: the limits of an interlocking are derived from the masts of its absolute
-signals, and one place can hold more than one set of limits, as Watsonville does. Outside
+nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place
+has at most one interlocking, which has its name, and whose limits are derived from the masts of its
+absolute signals. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
 
 A joint, a switch and a piece of track can each state a milepost (3.3), and two

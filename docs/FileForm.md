@@ -382,12 +382,9 @@ there is no place to ask for, and a line is found by its kind and its name: `lin
 ### 2.3 What a place is
 
 A **place** gathers what a designer thinks of together, usually the track at one station. It
-is a name to group things by, and it states no facts about how the railroad works. Moving a thing from one
-place to another changes how it is found and nothing about how the railroad works.
-
-A place is therefore not an interlocking, whose limits follow from the signals. One place can
-hold several interlockings, as Watsonville does, or none. A track between two places belongs to one
-of them, as the designer chooses.
+is a name to group things by. A track between two places belongs to one of them, as the designer
+chooses, and that choice changes how the track is found and nothing about how the railroad works. A signal
+and its masts belong to the place whose interlocking they are part of.
 
 An industry can be a place of its own, and so can a collection of track that is not joined to
 anything yet. It needs only a name that no other place has, and a made-up one such as `Group 1` will
@@ -417,10 +414,25 @@ A place states its location beside its kinds:
 A place with no location and no station of its name is nowhere yet. The location tells a program which
 line the place is on, and so whose rulebook, direction words and preferences hold there (2.1).
 
-**Open: the interlocking.** No kind stands for an interlocking. Its limits are derived
-(5.5). It also has a name, and a statement of whether a dispatcher or a tower operator
-works it ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)), and the
-file has no field for either. Watsonville needs three of each: switch 837 and the two ladders.
+**A place has at most one interlocking**, and the interlocking has the name of the place. No kind stands
+for it. A place with an absolute mast has one, and its limits are derived from all such masts of the
+place (5.5).
+
+**Each signal is a control point.** Signals control the movement of trains, so an interlocking has as many
+control points as it has signals: Luchessa has one, signal 784, and Corporal has two, 828 and 830. A signal
+can govern many switches, and a switch is governed by at most one signal (3.12).
+
+An interlocking is worked by a dispatcher or by a tower operator
+([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). A place says which, beside its
+`location`, only where the default is wrong:
+
+| Field | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `operator` | `DISPATCHER` or `TOWER` | Optional | `DISPATCHER` where the method of operation is CTC, `TOWER` elsewhere | Who works the interlocking of this place. |
+
+**Open: the name of a control point.** Railroads call the control points at the two ends of an interlocking
+West and East, or North and South, so that "Corporal West switch" names one switch. The file has the
+number of the signal and no field for such a name.
 
 **Open: the limits on track signaled one way.** The limits are found by following the track
 from each absolute mast to the next one (5.5). Where a track is signaled for one direction
@@ -1290,6 +1302,8 @@ runs with what there is.
 | A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 3.1 |
 | A track of `Double` states no direction, or both state the same one. A direction is stated where trains run both ways. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
+| The masts of two places cover the same track. | 5.5 |
+| A switch stands in the first section beyond the masts of two signals. | 3.12 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
 
@@ -1322,14 +1336,15 @@ program that needs one derives it:
 | Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
 | The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the limits of its band (3.1). |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
-| The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
+| The limits of an interlocking | The absolute masts of its place, as below. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
 
-**To find the limits of the interlockings**, start at each absolute mast and follow the
+**To find the limits of an interlocking**, start at each absolute mast of the place and follow the
 track from its joint in the mast's direction. Take every path that a train could take
 through a switch, and stop at a joint where another absolute mast stands, whichever way it
-faces, or where the track ends. The track that was covered is within an interlocking, and
-two pieces of it are in the same one where they touch. At Corporal the search covers switches
+faces, or where the track ends. The track that was covered is the interlocking. It can be in several
+pieces that do not touch, as at Watsonville, where switch 837 and the two ladders are apart. Track that the
+masts of two places both cover is a finding. At Corporal the search covers switches
 827 and 829 and derail `827D`, and it stops at `J1`, `J2`, `J3` and `J4`.
 
 ## 6. Writing a File
@@ -1351,7 +1366,7 @@ a version control system shows a moved signal as the few lines of the things tha
 | Parts | `version`, `layout`, `places`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout and of a line | In the order of the tables in 2.1 and 3.1, each on a line of its own. |
-| The fields of a record | In the order of its table. A place writes its `location` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
+| The fields of a record | In the order of its table. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands or annotations | By where each begins along the line: first the end with the lower mileposts, then by milepost, then the other end, then a station with no milepost. Equal ones by their text. |

@@ -32,7 +32,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
 | Block | One of two things ([Data Model](DataModel.md) 3.4). A **detection block** is one or more track sections that the logic treats as one piece. An **authority block** is the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
 | Branch | A secondary line that leaves a main route. In the data model it is stated as a subdivision is. |
-| Control point, interlocking, home signal | See [Background](Background.md) 5.3. An interlocking that states no control point is the control point itself ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
+| Control point, interlocking, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Crossover | Two switches and a short track that join two tracks side by side. |
 | Direction of traffic, directional stick | Two things are called direction. The direction authorized is the absolute signal that the dispatcher cleared, until it is released. The direction of traffic of automatic block signaling is what a train was seen to do: the directional stick `SR` of an automatic block signal, held while the train that passed it is in its block ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). |
 | Division | A railroad's territory of operation and management. The data model does not hold it; see Subdivision. |

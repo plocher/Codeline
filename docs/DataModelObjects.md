@@ -1021,9 +1021,9 @@ railroad that is controlled with signal authority. A US&S CTC machine knows only
 stations: a station is one column of the machine, and every column has its CODE
 button. A later office manages many columns with one CODE button, and on a screen
 the columns need not exist at all. An interlocking is the word for all the stations
-that are managed as a unit. So an interlocking that states no control point
-is itself the control point, and no switch, signal or track circuit in it has to name
-one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
+that are managed as a unit. Signals control the movement of trains, so each signal of an
+interlocking is one control point, with the switches that it governs, and no switch or track
+circuit has to name one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
 
 **An interlocking is worked by a dispatcher or by a tower operator**, and it states
 which in `interlocking.operator`:
@@ -3081,8 +3081,7 @@ each signal whose switches it runs over before it meets the next mast:
 | No signal mast stands there | Runs on. The terms of the next section are terms of this route as well. |
 
 **The sections are why a route releases behind a train piece by piece.** Each switch
-is a controlled point of its own, with its own optional signal and optional track
-circuit, so a
+can have its own signal and its own track circuit, so a
 route over several switches is several sections. When the rear of a train clears the
 track circuit of one section, the switches of that section come free, while the
 sections in front of the train stay held. This sectional release is not a separate
@@ -4895,7 +4894,7 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `interlocking.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `interlocking.name` | `string`, NV config, `RW` | The name of its place | A label. A place has at most one interlocking. Nothing is read out of it (4.2). |
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself. Beside it the interlocking holds its provisioning, and no operating state about any object. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
 | `interlocking.report_delay` | `duration_ms`, NV config, `VITAL` | `100` | The layout's value, stated once and given to every interlocking. The longest time that a report may take to reach the logic, and a requirement on every binding in use. The track relay, the proofs of a switch and of a signal at stop, and `H` onto track whose H another place gives are slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
