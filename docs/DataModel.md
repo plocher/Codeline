@@ -327,6 +327,11 @@ Three things follow:
 - The levers and lamps of an office follow from the interlockings in its territory. A switch, a
   signal or a maintainer call has one record, and its lever is not a second one. A
   lever for something outside it is a finding.
+- **The switch where a branch leaves is worked by the office of the line that it leaves**, and by no other.
+  The office of the Coast Line works the switch at Carnadero. The Hollister Branch begins at that switch, at
+  milepost 0.0, and whoever works the branch does not control it. The two sides coordinate through the
+  signals: the track circuits and block signals of the branch give H and D to the interlocking, and it gives
+  H and D to them. A tower that stands like an island in CTC territory is joined to its neighbors in the same way.
 - An interlocking where two territories meet is worked by one of the two offices, as a
   place where two subdivisions meet is worked by one subdivision.
 - The territory says what an office works, and not what it sees. A lamp of the model
