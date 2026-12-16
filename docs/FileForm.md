@@ -147,9 +147,9 @@ and the designer has to choose one for the track between two.
 **The ends of things state what they join, and there are no separate records for
 relationships.** A graph is often stored as a list of things and a list of the links between
 them. On a track plan the symbols already show what is joined, and the file does as the plan
-does. In a trial on CP Corporal, relationship records took 97 lines and this form took 36. The
-cost: a reader has to follow the references to get the graph. A separate record suits a thing
-whose connections are not part of it, such as a field unit and its ports.
+does, with one record less for every joint. The cost: a reader has to follow the references to
+get the graph. A separate record suits a thing whose connections are not part of it, such as a
+field unit and its ports.
 
 **The thing that does not move states what is installed on it.** Rails stay where they are,
 and signals are added, moved and taken away. So the joint lists its masts, and a mast does not
