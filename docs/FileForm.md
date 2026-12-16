@@ -1130,7 +1130,8 @@ signals. It is [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer
 The mileposts here are illustrative. A place with one bungalow at its station needs only the name: `"maintainer call": {"Corporal": {}}`. One record
 stands for the whole call: the lamp at the bungalow, and the lever and the lamp on the panel of the office that
 works the place. So a call that is added on the panel and one that is added on the track plan are written alike.
-Where the lever sits on a panel and which output drives the lamp have no form yet (1.2).
+Where the lever sits on a panel is not stated, because the view orders a panel by the locations of the
+interlockings ([Studio](Studio.md#5-views-of-the-data-model) 5). Which output drives the lamp has no form yet (1.2).
 
 ## 4. References and Connections
 

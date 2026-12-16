@@ -70,6 +70,12 @@ defined here:
 | Field unit | The track that one field unit manages through its appliances. |
 | Everything | All of the data model. It is the basis for the layout's documentation. |
 
+**The panel of an office lays itself out.** The interlockings that the office works stand from left to right in
+the order of their locations on the line, and the columns of one interlocking in the order of its switches. At
+Corporal that gives 827 with signal 828, then 829 with signal 830. Nothing states a column, so a new
+interlocking takes its place between its neighbors and the others move over. An office that works several lines
+shows one after the other.
+
 The set of views is open. Appliance views, wiring views and maintainer views are added
 in the same way, each by its rule.
 
@@ -142,8 +148,9 @@ other and the two cannot disagree:
   Yard switch `3` at Watsonville gives nothing near 99.1, so it starts at the location of the place. The view then
   draws the switch at that point along the line, beside the main track that is there. It is still joined to
   nothing: being near a track is not being in it, and the designer drops it in.
-- **Taking it away in one view takes it away in the other.** A switch is the exception, since the rails can stay
-  when the dispatcher's lever goes. Studio asks whether the switch goes or becomes one that a crew works.
+- **Taking it away in one view takes it away in the other.** For a switch, what Studio does
+  is Studio's design and is not decided here. One thing it cannot do: a powered switch on the main track does not
+  become an unlocked, hand-thrown one because its lever was removed.
 
 **Track is edited by what it joins.** A track plan is drawn from the connections
 ([Data Model](DataModel.md#the-lane-of-a-track) 3.4), so an edit changes connections, and the view
