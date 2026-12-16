@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 112" font-family="Helvetica, Arial, sans-serif">
+<title>The line</title>
+<desc>A line with a station. On each side of the station, bands state one main track, CTC, and a speed limit of 40 miles per hour on the left and 60 on the right. The bands are silent at the station.</desc>
+<rect width="680" height="112" rx="4" fill="#F1EFE8"/>
+<path d="M30 96 H650" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="285" cy="96" r="5" fill="#2C2C2A"/>
+<text x="285" y="82" text-anchor="middle" font-size="12" fill="#2C2C2A">station</text>
+<g fill="#E1F5EE" stroke="#0F6E56"><rect x="30" y="14" width="180" height="17"/><rect x="360" y="14" width="290" height="17"/></g>
+<text x="120" y="27" text-anchor="middle" font-size="12" fill="#085041">one main track</text>
+<text x="505" y="27" text-anchor="middle" font-size="12" fill="#085041">one main track</text>
+<g fill="#E1F5EE" stroke="#0F6E56"><rect x="30" y="35" width="180" height="17"/><rect x="360" y="35" width="290" height="17"/></g>
+<text x="120" y="48" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
+<text x="505" y="48" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
+<g fill="#E1F5EE" stroke="#0F6E56"><rect x="30" y="56" width="180" height="17"/><rect x="360" y="56" width="290" height="17"/></g>
+<text x="120" y="69" text-anchor="middle" font-size="12" fill="#085041">40 mph</text>
+<text x="505" y="69" text-anchor="middle" font-size="12" fill="#085041">60 mph</text>
+<text x="285" y="48" text-anchor="middle" font-size="12" fill="#5F5E5A">bands</text>
+</svg>

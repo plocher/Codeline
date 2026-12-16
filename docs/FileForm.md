@@ -55,19 +55,21 @@ A railroad is described in layers. Each layer answers one question, and can be d
 the next one exists. The first is the line. The others are one drawing of the track, which
 gains detail: the rails come first, then detection and signals are added to them.
 
-![The layers of a layout, and what follows from them](datamodel/architecture.svg)
-
 **The line: where are we, and what holds here?** A line is the spine of the layout: its
 stations in order, as a timetable lists them. Some facts hold for miles, such as how many
 main tracks there are, by what method trains are given authority, and how fast they may go.
 Each is laid along the line as a **band**, from one station to another. The line asks nothing
 of the other layers. A timetable alone is a layout.
 
+![The line: a station, with bands on each side of it](datamodel/layer-line.svg)
+
 **The track: what is joined to what?** At each **place** along the line are the rails
 themselves: pieces of track, switches, derails, crossings and ends of track, each joined end
 to end to the next. This layer tells a program every way that a train can go. It asks one
 thing of the line, which is what the bands say about the stretch that a piece lies in. So a
 piece of track does not say that it is main track, or how fast a train may go on it.
+
+![The track: the rails at the station, with a switch and a spur](datamodel/layer-track.svg)
 
 **Detection: where is a train?** **Insulated joints** cut the rails into sections, and a
 detector watches each section. A **block** is one section or several that the dispatcher sees
@@ -76,17 +78,25 @@ shows it in how the track itself is drawn: here, detected track is thick and sol
 track, which has no detector, is hollow. Detection asks the track how far a section runs, so
 the designer names one thing in the block and not everything in it.
 
+![Detection added: solid track is detected, hollow track is dark](datamodel/layer-detection.svg)
+
 **Signals: may a train go?** A **mast** stands at an insulated joint and governs the track
-beyond it. It is drawn on the right-hand side of the track, as the engineer of an approaching
-train sees it, so a drawing shows which way each mast governs. A **signal** is what the
-dispatcher works with one lever, and it can have several masts. Signals ask the track for the ways beyond the mast, and they ask detection whether
-the blocks on that way are vacant.
+beyond it. It is drawn on the right-hand side of the track, as the engineer of an
+approaching train sees it, so a drawing shows which way each mast governs. A **signal** is
+what the dispatcher works with one lever, and it can have several masts. Signals ask the
+track for the ways beyond the mast, and they ask detection whether the blocks on that way
+are vacant.
+
+![Signals added: a mast at each joint around the switch](datamodel/layer-signals.svg)
 
 **The insulated joint holds the layers together.** It ends a piece of track, it bounds a
 section, and masts stand at it. The three layers therefore meet at the same points, and no
 layer has to measure where another one is.
 
-**What follows from them** is not described, because it can be worked out:
+**What follows from them** is not described, because it can be worked out. The masts give
+the limits of the interlocking, and a route runs from a mast over the track that it governs:
+
+![Derived: the limits of the interlocking, and a route through it](datamodel/layer-derived.svg)
 
 | Derived | From |
 | :--- | :--- |
