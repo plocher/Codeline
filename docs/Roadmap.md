@@ -283,10 +283,10 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 11. **A node or an expander that goes offline.** A C/MRI node, an I2C expander, or any bank of generated Smart Appliances, that stops answering takes every appliance on it: nothing there works or can be controlled, and the layout is broken. Each object reading its restrictive state by itself does not express that. It needs a statement at a higher level, and it is a maintainer's alert that a robust system can give: one "node 17 (Watsonville) is offline" is an actionable root cause, where a dozen appliance failures are not. Not designed (owner, 2026-12-09: to be surfaced so that thought goes into it). Related: [Codeline 1](https://github.com/plocher/Codeline/issues/1), the broker outage. See [Data Model](DataModel.md) 3.6.
 12. **Dark track.** On unsignalled, undetected track, every part of the field unit's logic that depends on a track circuit or on turnout feedback must degrade gracefully. Which requirement gives way to what is not stated ([Objects](DataModelObjects.md) 9).
 13. **The layout file's form.** [The Layout File](FileForm.md) marks each of these **Open** where it occurs, with the problem and what a program does until it is settled. In the order in which they are to be settled:
-    1. How the main tracks get their names ([3.1](FileForm.md#31-line)).
+    1. Which direction each track of `Double` is dedicated to ([3.3](FileForm.md#33-a-band)).
     2. How a track changes lane with no switch, to make room on a crowded plan or at a crossing ([3.5](FileForm.md#35-track)).
     3. Whether a name is unique on the layout, or within its place and kind ([3.0](FileForm.md#30-notation)).
-    4. The layout's own facts: railroad, era, rulebook, direction words, the naming pattern, the default time of a signal ([2.1](FileForm.md#21-the-four-parts)).
+    4. The layout's own facts: railroad, era, rulebook, direction words, the naming pattern, the numbering of main tracks, the default time of a signal ([2.1](FileForm.md#21-the-four-parts)).
     5. Location, station and place: one thing or three ([2.3](FileForm.md#23-what-a-place-is)).
     6. The name and the operator of an interlocking ([2.3](FileForm.md#23-what-a-place-is)).
     7. Which office works an interlocking at the limit of a band ([3.3](FileForm.md#33-a-band)).

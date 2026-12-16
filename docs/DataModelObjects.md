@@ -4375,8 +4375,8 @@ so a correction of the station's milepost disturbs no band. A band says nothing 
 the track inside the station at its limit.
 
 **A band does not say which track is main track.** That follows from the switches
-([the layout file](FileForm.md#31-line)). How a railroad's names for its main tracks are stated is
-not settled.
+([the layout file](FileForm.md#31-line)). The name of a main track is on the track, and not on the
+band.
 
 A band is a named type and not an object: it has no commands, no events and no operating
 state.

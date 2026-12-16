@@ -347,8 +347,12 @@ design. How a track is drawn has no part in it ([Layout File](FileForm.md#31-lin
 **Main track ends where no method of operation goes on.** An insulated joint where the method
 changes states the method on each side, and the railroad's signs (BEGIN CTC, END CTC) follow from
 it. Where one side has none, main track ends, as at each track of a staging yard, whoever works
-the switches that lead there. Where both sides have one, main track goes on under the other. How
-the main tracks get their names is not settled.
+the switches that lead there. Where both sides have one, main track goes on under the other.
+
+**A main track's name is on the track.** One piece states it, and the name runs along `normal` to
+the limits of its band. A single main track is `MT` and states nothing. How a railroad numbers its
+main tracks is a property of the layout. Only Studio and the importers read that property, and they
+write the names.
 
 Everything that is not main track has one rule, and needs no statement: no authority
 is needed, and a train moves prepared to stop.
@@ -410,7 +414,7 @@ each. The data model has three uses of a path:
 
 **A track is a named path.** The segments of one track, with the switches between them,
 form one run without a branch. A name whose segments do not is a finding. A main track
-gets its segments and its name from the bands of level 1. A segment of any other track
+gets its segments from the switches, and its name from one segment that states it (3.3). A segment of any other track
 states the track that it belongs to.
 
 A track other than a main track is tied at its switches. A siding is tied at both
