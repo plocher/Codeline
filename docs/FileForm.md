@@ -5,17 +5,16 @@
 
 # The Layout File
 
-This document defines the file that holds the design of a layout. It is for a developer
-who writes a program that reads or writes the file, or a JSON schema that checks it.
-
-The file writes down the objects of the [Data Model](DataModel.md). That document says
-what a switch or a signal is and what it does. This one says how it is written.
+A layout's design is held in one file: the line and its stations, the track, the detection of
+trains, and the signals. This document says what that description is for and how its parts
+work together, and then how it is written. It is for a developer who writes a program that
+reads or writes the file, or a JSON schema that checks it.
 
 <details>
 <summary>Contents</summary>
 
-- [1. Purpose and Shape](#1-purpose-and-shape)
-- [2. Anatomy](#2-anatomy)
+- [1. The Design and Its File](#1-the-design-and-its-file)
+- [2. From the Design to the File](#2-from-the-design-to-the-file)
 - [3. Reference by Kind](#3-reference-by-kind)
 - [4. References and Connections](#4-references-and-connections)
 - [5. Reading a File](#5-reading-a-file)
@@ -24,50 +23,209 @@ what a switch or a signal is and what it does. This one says how it is written.
 
 </details>
 
-## 1. Purpose and Shape
+## 1. The Design and Its File
 
-### 1.1 What the file is for
+### 1.1 The problem that the file solves
 
-**The layout file is the source code of a layout.** The designer's statements are in it
-and nowhere else. A track plan, a simulation, a wiring list and the firmware of a field
-unit are all made from it, as a program is made from its source, and a change to any of
-them starts as a change to the file.
+A model railroad that runs as the prototype did is one design with many faces. The builder
+sees track to lay. The dispatcher sees a track diagram with levers. The safety logic sees
+switches, blocks and signals, and the person with the soldering iron sees wires. When each
+of these has a drawing, a table or a program of its own, the same facts are in all of them.
+A signal is moved on one, the others are not corrected, and after a while nobody can say
+which is right.
 
-The comparison holds for the programs too. A loader is the front end of a compiler: it
-reads text, reports what is wrong with it and where, and builds a model in memory. The
-simulation, the views and the generators work on that model and never on the text.
+**The layout file gives the design one home.** It describes the railroad once, and
+everything else is made from that description, as a program is made from its source code. A
+change starts in the file, and every track plan, simulation, wiring list and program that is
+made from it changes with it.
 
-| Who | Reads | Writes | Needs from the form |
-| :--- | :--- | :--- | :--- |
-| A design tool | Yes | Yes | To save a design at any stage, however little of it exists. |
-| An importer, from a drawing or from another program's layout | | Yes | To state what its source states, and leave the rest out. |
-| A simulation, a view, a generator | Yes | | One model, with every reference resolved and every default filled in. |
-| A person who compares two versions | Yes | | A difference that shows what changed and nothing more. |
+That lets each of its users do something that a set of separate drawings does not:
 
-The file states the **railroad**: the line with its stations, the track, the switches and
-the signals. These are levels 1 and 2 of the [Data Model](DataModel.md) (3.2). The
-offices, the code line, the field units and the wiring are levels 3 and 4, and the form
-does not have them yet.
+| Who | Can | Because the file |
+| :--- | :--- | :--- |
+| The designer | Start with a list of stations, draw one place at a time over years, and simulate what there is so far. | Accepts an unfinished design, and a program can say what is still missing. |
+| The designer | Correct a fact in one place and have it right everywhere. | States each fact once. |
+| Someone with a layout drawn in another program | Bring it in, and go on from there. | Holds what is known, and leaves out what is not. |
+| A view, a simulation, a generator | Answer its own questions: what a train can reach, which signal protects a switch, what the dispatcher sees. | States how things are joined, so that the rest can be worked out and nobody has to enter it. |
+| Two people who work on one design | See exactly what the other one changed. | Is always written in the same order. |
 
-### 1.2 The shape
+### 1.2 How a layout is described
+
+A railroad is described in layers. Each layer answers one question. It rests on the layer
+before it, and can be drawn before the next one exists.
+
+![The layers of a layout, and what follows from them](datamodel/architecture.svg)
+
+**The line: where are we, and what holds here?** A line is the spine of the layout: its
+stations in order, as a timetable lists them. Some facts hold for miles, such as how many
+main tracks there are, by what method trains are given authority, and how fast they may go.
+Each is laid along the line as a **band**, from one station to another. The line asks nothing
+of the other layers. A timetable alone is a layout.
+
+**The track: what is joined to what?** At each **place** along the line are the rails
+themselves: pieces of track, switches, derails, crossings and ends of track, each joined end
+to end to the next. This layer tells a program every way that a train can go. It asks one
+thing of the line, which is what the bands say about the stretch that a piece lies in. So a
+piece of track does not say that it is main track, or how fast a train may go on it.
+
+**Detection: where is a train?** **Insulated joints** cut the rails into sections, and a
+detector watches each section. A **block** is one section or several that the dispatcher sees
+as one. Detection is laid over the track and does not change it. It asks the track how far a
+section runs, so the designer names one thing in the block and not everything in it.
+
+**Signals: may a train go?** A **mast** stands at an insulated joint and governs the track
+beyond it. A **signal** is what the dispatcher works with one lever, and it can have several
+masts. Signals ask the track for the ways beyond the mast, and they ask detection whether
+the blocks on that way are vacant.
+
+**The insulated joint holds the layers together.** It ends a piece of track, it bounds a
+section, and masts stand at it. The three layers therefore meet at the same points, and no
+layer has to measure where another one is.
+
+**What follows from them** is not described, because it can be worked out:
+
+| Derived | From |
+| :--- | :--- |
+| Which track is main track, and its name. A view of the main line alone needs no more. | The bands, and the lanes of the track. |
+| The limits of each interlocking. | The signal masts, and the track between them. |
+| The routes from each mast, with the switches and the blocks that each one needs. | The track, the blocks and the masts. |
+| Findings: what is missing from the design, and what contradicts. | All of it. |
+
+**The description ends at the appliance.** It says that switch 829 is moved by a motor and
+that the dispatcher may ask for it. It does not say which wire reaches the motor. A
+[Smart Appliance](SmartAppliances.md) carries out what the switch asks for, and the
+office, the code line, the field units and the wiring are further layers that join on at
+that point. They are levels 3 and 4 of the [Data Model](DataModel.md) (3.2). This document
+covers levels 1 and 2, the railroad itself.
+
+### 1.3 What changes when something is edited
+
+The layers are kept apart so that an edit stays small:
+
+| The designer | Changes in the description | What follows with no further edit |
+| :--- | :--- | :--- |
+| Corrects the milepost of a station. | One number. | Every band that begins or ends at the station. |
+| Moves a mast to another joint. | The lists of the two joints. | The limits of the interlocking, and the routes. |
+| Cuts a block with an insulated joint. | The track becomes two pieces with the joint between them, and the block names both. | A second detector. The dispatcher still sees one block. |
+| Ends a block at that joint instead. | Each piece gets a block of its own. | Two blocks to see, and a point where automatic signals can stand. |
+| Draws the next place. | The new place, and what lies beyond the joint at its edge. | The routes run on into it, and the findings about the open joint go. |
+| Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Nothing about the track changes. |
+
+### 1.4 The choices, and what they cost
+
+Other forms could hold the same design. These choices give the file its shape, and most rules
+later in this document follow from one of them.
+
+#### Where a fact is stated
+
+**One file, and not a file for each place or each kind.** A design is saved, compared and
+shared as one thing, and no part of it can be lost or be out of step. The cost: a large
+layout is a large file. The order of the file is therefore fixed, so that a small edit is
+still a small difference.
+
+**A fact is stated once, and an absent fact has its default.** Two copies can disagree, and
+then a program has to guess. So the file holds only what somebody decided, and an ordinary
+thing has a very short record. The cost: a record cannot be fully understood without the
+table of its kind, which gives the defaults. There is one such table for each kind. No place,
+line or file sets a default for what is inside it, so a record means the same wherever it
+stands.
+
+**What holds along a line is a band, and not a fact of each piece of track.** It is said once
+for the whole stretch, as a railroad's track chart says it. The cost: a program has to work
+out which band covers a piece.
+
+**A band ends at a station, and not at a milepost.** The milepost is stated at the station
+alone, so a correction disturbs nothing else. A milepost can still be a limit where no station
+stands.
+
+**Things are grouped by place, and do not each state their place.** This is shorter, and a
+person sees the whole of Corporal together. The cost: a thing belongs to exactly one place,
+and the designer has to choose one for the track between two.
+
+#### How things are related
+
+**The ends of things state what they join, and there are no separate records for
+relationships.** A graph is often stored as a list of things and a list of the links between
+them. On a track plan the symbols already show what is joined, and the file does as the plan
+does. In a trial on CP Corporal, relationship records took 97 lines and this form took 36. The
+cost: a reader has to follow the references to get the graph. A separate record suits a thing
+whose connections are not part of it, such as a field unit and its ports.
+
+**The thing that does not move states what is installed on it.** Rails stay where they are,
+and signals are added, moved and taken away. So the joint lists its masts, and a mast does not
+say where it stands. The cost: to find where a mast stands, a program looks through the
+joints.
+
+**Where a switch meets an insulated joint, both state it.** This is the one fact that is
+stated twice. Each of the two can then be read alone, as a person reads them. The cost: they
+can disagree, so a loader checks them.
+
+**A name is a label, and what it suggests is stated in fields.** To a railroader `830WAB` says
+signal 830, westward, heads A and B, and another railroad does it differently. A program that
+took names apart would work for one railroad. So the signal, the direction and the heads are
+each stated, and a reference is a structure and never a path to be split. The cost: more text.
+
+#### What the designer has to say
+
+**The designer places blocks, and not detectors.** In the usual case a block is one piece of
+track with one detector, and a name is all that it takes. The cost: track with no detector,
+which railroaders call dark, has to say so.
+
+**An unfinished design is a valid file.** A design takes years, and it has to be saved, opened
+and simulated on every day of them. A file can hold a timetable and nothing else, or one
+switch that is joined to nothing. The cost: every program that uses a design has to cope with
+missing parts. To help it, a loader tells an **error of form**, where the text cannot be read
+as a design, from a **finding**, where the design is incomplete or mistaken.
+
+**What is derived is saved in the file, and never read back.** A person or a script can look
+up a route without a program that derives routes. The cost: after an edit by hand, the derived
+part can be out of date. It carries a fingerprint of what it was made from, so that anyone can
+tell.
+
+### 1.5 What this document assumes
+
+The words of the railroad are defined in the [Data Model](DataModel.md) and the
+[Glossary](Glossary.md). What each object does, and the meaning of each attribute such as
+`switch.authorization`, is in [Objects](DataModelObjects.md). This document says how they are
+written.
+
+**Not built yet.** No program reads or writes this form. The programs of this repository
+read `tools/spcoast.layout.json`, which has another form
+(`schema/layout-model/v0.0.1.json`).
+
+A point that the form does not settle is marked **Open** where it occurs, with what a
+program can rely on until it is settled.
+
+## 2. From the Design to the File
+
+### 2.1 The four parts
+
+The file divides the description where section 1 divides it. What runs the length of the
+railroad is in one part, what stands at a place is in another, and what was worked out is
+kept away from both, so that nobody takes it for a decision of the designer.
+
+| Part | What it is for |
+| :--- | :--- |
+| `version` | Tells a program which edition of this form the file follows, before it reads the rest. It is not the version of the design. |
+| `layout` | Holds the line layer. What is stated here holds for long stretches, and the track at every place along them can rely on it. |
+| `places` | Holds the track, detection and signal layers, one place at a time, as the designer draws them. |
+| `derived` | Gives the routes and the findings to a reader that cannot work them out. |
+
+The first three are the **stated part**: every value in it is there because a designer, or an
+importer on the designer's behalf, put it there.
 
 ![The layout file, and what reads and writes it](datamodel/file.svg)
 
-The file is one JSON object with four parts:
+A program that uses a design never works on the text. A loader reads the stated part and
+builds a model in memory, with every reference followed and every default filled in. Views,
+the simulation and the generators work on that model. A save goes the other way, and writes
+the derived part anew.
 
-| Part | It holds |
-| :--- | :--- |
-| `codeline` | The version of the form. |
-| `layout` | What runs through the whole layout: its lines. |
-| `places` | What stands somewhere: the track, the switches, the signals, by place, then kind, then name. |
-| `derived` | What was worked out from the other three when the file was saved. |
-
-The first three are the **stated part**. A designer, or an importer on the designer's
-behalf, put every value there. Here is a piece of CP Corporal, cut short:
+The file is one JSON object with these four keys. Here is a piece of CP Corporal, cut short:
 
 ```json
 {
- "codeline": "0.1",
+ "version": "0.1",
  "places": {
   "Corporal": {
    "irj": {
@@ -85,81 +243,29 @@ It reads: at Corporal there is an insulated joint (`irj`) `J3`. On its left is t
 end of switch 829, and on its right is track `832T`. Signal mast `830WAB` stands at it.
 That mast belongs to signal 830, governs movement to the left, and has two heads.
 
-### 1.3 The ideas that the rest follows from
+Only the version has to be there. Each of the other parts can wait until there is something
+to put in it:
 
-Six ideas decide nearly every rule in this document. Where a rule seems arbitrary, look
-for its reason here.
-
-**A fact is stated once.** Two copies of a fact can disagree, and then a program has to
-guess. So a name is written once, as a key. A station has its milepost, and a speed limit
-that ends at the station names the station and not the number. One fact is stated twice on
-purpose: where a switch meets an insulated joint or another switch, each of the two
-records names the other. Each record can then be read by itself, and a loader checks that
-they agree.
-
-**The thing that does not move states what is installed on it.** Rails stay where they
-are, and signals are added, moved and taken away. So an insulated joint lists the masts
-that stand at it, and the mast does not say where it stands. In the same way a switch
-names the track at each of its ends, and the track names nothing. The track plan can be
-read from the track records alone, and a mast can be moved without a change to its own
-record.
-
-**A name is a label.** Railroads name things in different ways, and `830WAB` means
-something only to a person who knows the scheme. No program takes a name apart. What the
-name suggests (the signal, the direction, the two heads) is stated in fields of its own,
-and a reference is JSON structure and never a path to be split.
-
-**What is absent has its default.** The file holds only what somebody stated, so a record
-is as short as the thing is ordinary. Each kind has its defaults in one place, section 3.
-No place, line or file sets a default for what is inside it, so a record means the same
-wherever it stands.
-
-**An unfinished design is a valid file.** A layout is designed over years, and it has to
-be saved, opened and simulated on every day of them. A file can hold a timetable and
-nothing else, or one switch that connects to nothing. A loader therefore keeps two kinds
-of problem apart. An **error of form** means that the text cannot be read as a design. A
-**finding** means that the design is incomplete or mistaken, and the file is still valid.
-
-**What is derived is never read back.** Routes, and the findings themselves, follow from
-the stated part. They are saved for the convenience of a reader that has no derivation of
-its own, such as a person or a script. A loader ignores them and works them out again.
-
-### 1.4 What this document assumes
-
-The words of the railroad are defined in the [Data Model](DataModel.md) and the
-[Glossary](Glossary.md). What each object does, and the meaning of each attribute such as
-`switch.authorization`, is in [Objects](DataModelObjects.md).
-
-**Not built yet.** No program reads or writes this form. The programs of this repository
-read `tools/spcoast.layout.json`, which has another form
-(`schema/layout-model/v0.0.1.json`).
-
-A point that the form does not settle is marked **Open** where it occurs, with what a
-program can rely on until it is settled.
-
-## 2. Anatomy
-
-### 2.1 The four parts
-
-| Part | Type | If it is absent |
+| Part | JSON type | If it is absent |
 | :--- | :--- | :--- |
-| `codeline` | string, the version of the form: `"0.1"` | An error of form: without it a reader cannot know how to read the rest. |
+| `version` | string: `"0.1"` (6.3) | An error of form, because a reader cannot know how to read the rest. |
 | `layout` | object | The design has no lines yet. |
 | `places` | object | The design has no track yet. |
-| `derived` | object | The file was never saved by a program that derives. Nothing is lost. |
+| `derived` | object | No program that derives has saved the file. Nothing is lost. |
 
-`layout` has one kind, `line`. Whatever else belongs to no place would stand beside it.
+The line is the only kind of thing in `layout` today.
 
 **Open: the layout's own facts.** The Data Model gives a subdivision its railroad, era,
 rulebook and direction words, and what holds on its track where nothing else is stated.
 The layout has a pattern by which it makes names, and a default for the time element of
-its signals. The file has no field for any of them. Until it has, a program asks the
-person, or uses a setting of its own and says so.
+its signals. All of these would belong in `layout`, and the file has no field for any of
+them. Until it has, a program asks the person, or uses a setting of its own and says so.
 
 ### 2.2 Place, kind, name
 
-Everything in `places` is nested three deep, and at the third level is a **record**: an
-object with the fields of its kind.
+A railroader finds a thing by asking where it is, what it is, and which one: at Corporal, the
+switch, 829. The file is arranged by the same three questions, so a person can find a thing in
+it, and a program can refer to a thing, without any other identifier.
 
 ```json
 "places": {
@@ -171,35 +277,24 @@ object with the fields of its kind.
 }
 ```
 
-| Level | Key | What it says |
+| Question | Key | What it gives |
 | :--- | :--- | :--- |
-| 1 | A place: `Corporal` | Everything inside belongs to this place. |
-| 2 | A kind: `switch` | What sort of thing it is. The kinds are the closed list of section 3. |
-| 3 | A name: `829` | Which one it is. |
+| Where is it? | The place: `Corporal` | Everything at one place is together. A reference to something at the same place can leave the place out (4.1). |
+| What is it? | The kind: `switch` | Tells a program which facts to expect, and what is meant by the absence of one. Section 3 has a table for each kind. |
+| Which one? | The name: `829` | Tells it from the others of its kind at that place. |
 
-The three keys together identify the thing, and the record does not repeat them. Two
-kinds at one place can use the same name: Corporal has a track `832T` and a block `832T`.
-
-`layout` is nested in the same way without the place: `layout`, `line`, `Coast`.
-
-A **name** is a string with at least one character. Any character is allowed. Names are
-compared exactly, so `J1` and `j1` are two names. No program reads anything out of one.
-A pattern such as `${signal}${direction}${heads}` is a design tool's help for suggesting
-a name. The file holds the finished name and never the pattern, and a suggestion never
-replaces a name that the designer gave.
-
-A program that renames a thing changes its key and every reference to it in one step.
-
-**Open: unique names.** In the file a name has to be unique only within its place and
-kind. The [Data Model](DataModel.md) (4.2) asks that a name be unique on the whole
-layout. Until this is settled, a reader accepts the same name at two places, and refers
-to a thing by place, kind and name.
+What the three lead to is the thing's **record**: the facts about this one thing. In `layout`
+there is no place to ask for, and a line is found by its kind and its name: `line`, `Coast`.
 
 ### 2.3 What a place is
 
-A **place** is a name that things belong to. It has no fields. A place is not an
-interlocking: one place can hold two, as Luchessa does, or none. A track between two
-places belongs to one of them, as the designer chooses.
+A **place** gathers what a designer thinks of together, usually the track at one station. It
+is a name to group things by, and it states no facts of its own. Moving a thing from one
+place to another changes how it is found and nothing about how the railroad works.
+
+A place is therefore not an interlocking, whose limits follow from the signals. One place can
+hold two interlockings, as Luchessa does, or none. A track between two places belongs to one
+of them, as the designer chooses.
 
 **Open: place, station and location.** A line lists the station `Corporal`, and `places`
 has the place `Corporal`. Nothing in the file says that they are the same, and the Data
@@ -215,23 +310,27 @@ file has no field for either. Luchessa needs two of each.
 from each absolute mast to the next one (5.5). Where a track is signaled for one direction
 only, no mast faces the other way, and the search runs on to the next interlocking.
 
-### 2.4 How a field is named
-
-A field with a dot in its name is an attribute of the catalog, under its catalog name:
-`switch.authorization`, `signal.time`. Its meaning, type and default are the catalog's
-([Objects](DataModelObjects.md)), and the tables below repeat them for convenience. Only
-attributes of class `NV config` are in the file. Operating state, such as where the
-points lie, never is.
-
-A field without a dot belongs to this form. It is a relationship (`common`, `masts`,
-`signal`) or a plain fact of the record (`direction`, `milepost`).
-
-The words of a closed list are written as the tables show them: `left` and `right` in
-lower case, the catalog's words in capitals.
-
 ## 3. Reference by Kind
 
-### 3.0 How to read the tables
+Each kind has one job in the description, and the sections below begin with it: what the
+thing is for, and what follows when it is stated. The table after it gives the exact fields.
+
+| Layer | Kind | What it states | Section |
+| :--- | :--- | :--- | :--- |
+| Line | `line` | The stations in order, and what holds between them. | 3.1 to 3.4 |
+| Track | `track` | One piece of track. | 3.5 |
+| | `switch` | Where one track becomes two, and who may move the points. | 3.6 |
+| | `derail` | Protection against a car that rolls out. | 3.7 |
+| | `crossing` | Two tracks that cross and do not connect. | 3.8 |
+| | `bumper` | An end of track. | 3.10 |
+| All three | `irj` | An insulated joint, where the layers meet. | 3.9 |
+| Detection | `block` | What the dispatcher sees occupied or vacant. | 3.11 |
+| Signals | `signal` | What one signal lever works. | 3.12 |
+| | `mast` | A signal mast, and the way that it governs. | 3.13 |
+
+### 3.0 Notation
+
+**Columns of the tables**
 
 | Column | What it says |
 | :--- | :--- |
@@ -240,12 +339,11 @@ lower case, the catalog's words in capitals.
 | Need | **Required**: its absence is an error of form. **Expected**: its absence is a finding, because the design is not finished. **Optional**: its absence means the default. |
 | Default | What an absent optional field means. "None" means that the fact is not stated, and a program does not invent one. |
 
-A list says whether its order matters. An **ordered** list is kept as it is. An
-**unordered** list is a set: a reader ignores its order, and the writer sorts it (6.1).
+**Types**
 
 | Type | What it is | Example |
 | :--- | :--- | :--- |
-| name | A string that names a thing (2.2). | `"830"` |
+| name | A string that names a thing. | `"830"` |
 | text | A string that people read and no program does. | `"Westbound Main"` |
 | milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
 | side | `"left"`, toward decreasing mileposts, or `"right"`, toward increasing mileposts. | `"left"` |
@@ -254,24 +352,37 @@ A list says whether its order matters. An **ordered** list is kept as it is. An
 | reference to ... | Section 4.1. | `"832T"`, `{"irj": "J3"}` |
 | connection | What an end of track meets (4.2). | `{"switch": "829", "end": "common"}` |
 
-| Kind | What it states | Section |
-| :--- | :--- | :--- |
-| `line` | A line, its stations, its bands and its annotations. | 3.1 to 3.4 |
-| `track` | One piece of track. | 3.5 |
-| `switch` | A switch. | 3.6 |
-| `derail` | A derail. | 3.7 |
-| `crossing` | Two tracks that cross at grade. | 3.8 |
-| `irj` | An insulated joint. | 3.9 |
-| `bumper` | An end of track. | 3.10 |
-| `block` | What the dispatcher sees occupied or vacant. | 3.11 |
-| `signal` | What one signal lever works. | 3.12 |
-| `mast` | A signal mast. | 3.13 |
+**Lists.** An **ordered** list is kept as it is. An **unordered** list is a set: a reader
+ignores its order, and the writer sorts it (6.1).
 
-`line` is in `layout`. The others are in a place.
+**Fields with a dot** are attributes of the catalog, under their catalog names:
+`switch.authorization`, `signal.time`. Their meaning, type and default are the catalog's
+([Objects](DataModelObjects.md)), and the tables repeat them for convenience. Only
+attributes of class `NV config` are in the file. Operating state, such as where the
+points lie, never is. A field without a dot belongs to this form.
+
+**Closed lists of words** are written as the tables show them: `left` and `right` in lower
+case, the catalog's words in capitals.
+
+**Names.** A name is a string with at least one character, and any character is allowed.
+Names are compared exactly, so `J1` and `j1` are two names. Two kinds at one place can use
+the same name: Corporal has a track `832T` and a block `832T`. A pattern such as
+`${signal}${direction}${heads}` is a design tool's help for suggesting a name. The file
+holds the finished name and never the pattern, and a suggestion never replaces a name that
+the designer gave. A program that renames a thing changes its key and every reference to it
+in one step.
+
+**Open: unique names.** In the file a name has to be unique only within its place and
+kind. The [Data Model](DataModel.md) (4.2) asks that a name be unique on the whole
+layout. Until this is settled, a reader accepts the same name at two places, and refers
+to a thing by place, kind and name.
 
 ### 3.1 `line`
 
-A line of railroad: the spine on which its stations have their order and their mileposts.
+A line gives the layout its order. Stating one tells a program what comes after what, which
+way is left and which is right, and what holds from one station to the next. A view can draw
+the railroad from it as a timetable does, before any track exists. Every piece of track on
+the line then gets its main-track name, its method of operation and its speed from here.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -297,6 +408,9 @@ A line of railroad: the spine on which its stations have their order and their m
 
 ### 3.2 A station of a line
 
+A station is a point on the line that other things can refer to. Its milepost is stated here
+and nowhere else, so bands that end at the station move with it.
+
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
 | `milepost` | milepost | Optional | None | Where the station is on this line. |
@@ -312,7 +426,9 @@ milepost has no known position on its line, and the loader reports a finding.
 
 ### 3.3 A band
 
-A value that holds from one point of a line to another, as a track chart draws it. It is
+A band says what holds over a stretch, so that no piece of track in the stretch has to. A
+`mains` band makes the track in its lanes main track and names it. A `method` band says how
+trains are given authority there, and by which office. A `speed` band sets the limit. It is
 [`Object:BAND`](DataModelObjects.md#19-objectband).
 
 | Field | Type | Need | Default | Meaning |
@@ -374,8 +490,10 @@ in `office` as written and does not look for the thing it names.
 
 ### 3.4 An annotation
 
-A named thing along a line that a view draws and no logic reads: a tunnel, a river, a
-highway. It is [`Object:ANNOTATION`](DataModelObjects.md#21-objectannotation).
+An annotation helps a person recognize where they are: a tunnel, a river, a highway. A view
+draws it beside the line. No logic reads it, so it can be added or removed with no effect on
+how the railroad works. It is
+[`Object:ANNOTATION`](DataModelObjects.md#21-objectannotation).
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -395,9 +513,11 @@ without the other.
 
 ### 3.5 `track`
 
-One piece of track with two ends and no branch. It runs from one switch, derail,
-crossing, bumper or insulated joint to the next. A siding that insulated joints cut in
-three is three records.
+A piece of track is what trains run on and stand on between other things. Stating one gives
+a train somewhere to go from whatever stands at each of its ends, and gives a block
+something to cover. It has two ends and no branch. It runs from one switch, derail,
+crossing, bumper or insulated joint to the next. A siding that insulated joints cut in three
+is three records.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -440,7 +560,10 @@ only on the prototype. No kind states that. A `bumper` would say that the track 
 
 ### 3.6 `switch`
 
-A railroad switch, out to the rail joints at its three ends. It is
+A switch gives a train a choice of two ways, and its record answers two separate questions.
+What is joined to its three ends lets a program follow each way. Who may ask for the points to
+move, and whether a motor moves them, lets the safety logic decide which demands to accept.
+The switch reaches out to the rail joints at its three ends. It is
 [`Object:SWITCH`](DataModelObjects.md#2-objectswitch).
 
 | Field | Type | Need | Default | Meaning |
@@ -487,8 +610,10 @@ prevails where they disagree. It is a question for views only, and no logic depe
 
 ### 3.7 `derail`
 
-A device that puts a car off the rails before it can foul another track. At `NORMAL` it
-derails, and at `REVERSE` a car passes between `common` and `reverse`. It is
+A derail protects one track from a car that rolls out of another: it puts the car off the
+rails first. Stating one makes a route past it depend on its position, as it does for a
+switch, and stating that it follows a switch makes the two move on one demand. At `NORMAL`
+it derails, and at `REVERSE` a car passes between `common` and `reverse`. It is
 [`Object:DERAIL`](DataModelObjects.md#3-objectderail).
 
 | Field | Type | Need | Default | Meaning |
@@ -514,8 +639,9 @@ this is settled, a reader uses the authorization of the switch that is followed.
 
 ### 3.8 `crossing`
 
-The place where one track crosses another on the level: a diamond on a drawing. The two
-tracks do not connect. It is
+A crossing lets two tracks share a piece of ground with no way from one to the other: a
+diamond on a drawing. Stating one tells a program to go straight through it on each track, and
+that a train on either track occupies both. It is
 [`Object:CROSSING`](DataModelObjects.md#20-objectcrossing).
 
 | Field | Type | Need | Default | Meaning |
@@ -538,8 +664,9 @@ covers both of its tracks.
 
 ### 3.9 `irj`
 
-An insulated joint: where one track section ends and the next begins. It states what
-stands at it.
+An insulated joint is where the layers meet (1.2). Stating one ends a track section and begins
+the next, so a program can tell on which side a train is. It also gives a signal mast a place
+to stand. The joint therefore states what is on each side of it and which masts stand at it.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -567,7 +694,9 @@ hysteresis), are not.
 
 ### 3.10 `bumper`
 
-An end of track: the track stops here.
+A bumper says that the track stops here by intention. Without one, the open end of a piece of
+track is a finding, because a program cannot tell the end of a spur from track that nobody has
+drawn yet.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -580,9 +709,12 @@ An end of track: the track stops here.
 
 ### 3.11 `block`
 
-The track that the dispatcher sees occupied or vacant as one piece. It is
-[`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit). Three words are kept
-apart here:
+A block makes detected track report to somebody. Stating one gives the dispatcher a lamp to
+see and the safety logic a fact to test: the track is occupied, or it is vacant. The block
+stays one thing to both of them however many detectors it takes. It is
+[`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit).
+
+Three words are kept apart, because the track, the detector and the report are three things:
 
 | Word | What it is | In the file |
 | :--- | :--- | :--- |
@@ -635,7 +767,9 @@ one name.
 
 ### 3.12 `signal`
 
-What one signal lever works: left, stop or right, for the masts of one place. It is
+A signal is how the dispatcher lets trains through a place: one lever with left, stop and
+right. Stating one gives the masts that name it a common demand, so that only one direction
+can be asked for at a time. It is
 [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal).
 
 | Field | Type | Need | Default | Meaning |
@@ -661,7 +795,9 @@ absolute one.
 
 ### 3.13 `mast`
 
-A signal mast. What it can show is its appliance's matter
+A mast speaks to the engineer of a train. Stating one gives the safety logic a point where a
+route begins and where the route before it ends. The mast says which way it governs, and which
+signal works it, if any. What it can show is its appliance's matter
 ([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)).
 
 | Field | Type | Need | Default | Meaning |
@@ -693,10 +829,16 @@ interlocking (5.5).
 
 ## 4. References and Connections
 
+The layers of section 1 hold together because records name each other. A joint names the
+switch beside it, a mast names its signal, a block names the track that it covers. A program
+that follows these references gets from the text the one thing that the text cannot show: the
+railroad as a whole, with every way through it.
+
 ### 4.1 The forms of a reference
 
-A reference names another record. The field says which kind it expects, and the reference
-says only what the field does not.
+Most things refer to something near them, of a kind that the field already implies. So the
+common reference is a bare name, and a longer form is used only where a name is not enough.
+The field says which kind it expects, and the reference says only what the field does not.
 
 | The thing is | Written | Example |
 | :--- | :--- | :--- |
@@ -734,7 +876,8 @@ number.
 
 ### 4.2 What may join what
 
-A **connection** is a reference to what meets an end of track.
+A **connection** is a reference to what meets an end of track. A train moves along
+connections, so they have to describe track that can be built.
 
 | At | It may be |
 | :--- | :--- |
@@ -750,8 +893,9 @@ a third end names is a finding.
 
 ### 4.3 Records that must agree
 
-Where two things meet directly, each with a record that states its own ends, both state the
-connection:
+A switch can be read alone, and so can the joint beside it: each shows everything that it
+meets. So where two things meet directly, each with a record that states its own ends, both
+state the connection:
 
 | These meet | The connection is in |
 | :--- | :--- |
@@ -774,7 +918,9 @@ connected.
 
 ### 4.4 Limits
 
-A limit is one point of a line. It has exactly one of three keys:
+A limit says where a band begins or ends, or where an annotation is. It names the most lasting
+thing that marks the spot, so that a corrected number moves as few limits as possible. It has
+exactly one of three keys:
 
 | Key | Value | Used where |
 | :--- | :--- | :--- |
@@ -793,6 +939,11 @@ from one figure to another. The file has no record for one. Until it has, a prog
 the count along a line as unbroken.
 
 ## 5. Reading a File
+
+A loader stands between the text and every program that uses the design. They rely on it for
+three things: a model with every reference followed and every default filled in, a list of
+everything that is missing or mistaken, and a firm answer when the text cannot be trusted at
+all. A designer relies on it to open a half-finished design and to say what is left to do.
 
 ### 5.1 The passes
 
@@ -820,13 +971,14 @@ has to see both, so this is worth a test before a library is chosen.
 
 ### 5.2 Errors of form
 
-The file is not valid, and it is not loaded.
+An error of form means that a program would have to guess what the text says. A guess about a
+railroad's signals is not safe, so the file is not valid, and it is not loaded.
 
 | Error | Example |
 | :--- | :--- |
 | The text is not JSON, or the whole is not an object. | A missing comma. |
 | A key is written twice in one object. | Two records `J3` in one `irj`. |
-| `codeline` is missing, or is not a version. | |
+| `version` is missing, or is not a version. | |
 | A required field is missing. | A band with no `to`. |
 | A value has the wrong type. | `"milepost": "83.0"` |
 | A word is not in its closed list. | `"direction": "west"` |
@@ -841,7 +993,9 @@ loader reports the error.
 
 ### 5.3 Findings
 
-The file is valid, the model is made, and the simulation runs with what there is.
+A finding tells the designer what to do next. The text is clear, and the design that it states
+is incomplete or contradicts itself. The file is valid, the model is made, and the simulation
+runs with what there is.
 
 | Finding | Example |
 | :--- | :--- |
@@ -873,7 +1027,8 @@ that the loader does not know. The loader goes on.
 
 ### 5.5 What a loader works out
 
-None of these is stated in the file, and a program that needs one derives it:
+This is where the layers are combined (1.2). None of these is stated in the file, and a
+program that needs one derives it:
 
 | Derived | From |
 | :--- | :--- |
@@ -895,17 +1050,21 @@ two pieces of it are in the same one where they touch. At Corporal the search co
 
 ## 6. Writing a File
 
+A writer has two duties to the people who share a design. A saved file says what the designer
+decided and nothing else, and two saves of the same design are the same text. Then a
+difference between two versions is always a difference between two designs.
+
 ### 6.1 The order of the file
 
-The same model always gives the same text, byte for byte. A difference between two
-versions in a version control system then shows what the designer changed.
+The same model always gives the same text, byte for byte. Each record has a line of its own, so
+a version control system shows a moved signal as the few lines of the things that it touched.
 
 | What | Rule |
 | :--- | :--- |
 | Characters | UTF-8, with a newline after each line and after the last. A character outside ASCII is written as itself and not as an escape. |
 | Indentation | One space for each level. |
 | Spacing in a line | One space after each colon and each comma, and none inside brackets. |
-| Parts | `codeline`, `layout`, `places`, `derived`. |
+| Parts | `version`, `layout`, `places`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of a line | In the order of the table in 3.1. |
 | The fields of a record | In the order of its table. The keys of a reference: `at`, then the kind, then `track`, then `end`. |
@@ -920,17 +1079,20 @@ versions in a version control system then shows what the designer changed.
 
 ### 6.2 What is written and what is left out
 
-A writer writes what the designer stated. A value that the designer stated is written even
-where it equals the default, and a value that came from a default is not. The model
-therefore has to remember which it is.
+A reader of the file should be able to tell a decision from a default. So a writer writes
+what the designer stated. A value that the designer stated is written even where it equals
+the default, and a value that came from a default is not. The model therefore has to
+remember which it is.
 
 Not written to the stated part: a default, a derived value, operating state, and the name
 of a thing inside its own record.
 
 ### 6.3 Versions
 
-The version is two whole numbers with a point between them, and each is compared as a
-number: `0.10` is newer than `0.9`.
+The form will grow, and a design has to outlive the program that made it. The version lets a
+program tell what it can read in full and what it must not overwrite. It is two whole
+numbers with a point between them, and each is compared as a number: `0.10` is newer than
+`0.9`.
 
 | The file's version is | The program |
 | :--- | :--- |
@@ -949,8 +1111,9 @@ Until there is such a file, the form is changed in place, together with every fi
 
 ### 6.4 The derived part
 
-A program that saves a design derives first, and writes what it found. The part is for
-people and for scripts that have no derivation of their own.
+The derived part answers the questions that people and small scripts ask most, which are what
+the routes are and what is wrong, without a program that can work them out. A program that
+saves a design derives first, and writes what it found.
 
 | Field | Type | Meaning |
 | :--- | :--- | :--- |
@@ -987,8 +1150,8 @@ has to be saved again before its derived part is used.
 ## 7. CP Corporal, from Track to File
 
 CP Corporal is where two main tracks from Christopher become the single track to
-Watsonville. This section builds its [file](examples/corporal.design.json) one step at a
-time. The file is valid after every step. The mileposts and the speed in it are
+Watsonville. This section builds its [file](examples/corporal.design.json) layer by layer, as
+a designer would. The file is valid after every step. The mileposts and the speed in it are
 illustrative.
 
 ![CP Corporal, with the names that the file uses](datamodel/corporal-file.svg)
@@ -1000,7 +1163,7 @@ layout file:
 
 ```json
 {
- "codeline": "0.1",
+ "version": "0.1",
  "layout": {
   "line": {
    "Coast": {

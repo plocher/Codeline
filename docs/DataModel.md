@@ -433,7 +433,7 @@ So a signal mast stands at an insulated joint, and that joint lists it. The sign
 not say where its masts are. Where a block limit sign is installed is not stated yet.
 
 **A place is a name that things belong to**, such as Corporal. Everything at a place
-nests under it, and a name is read within its place ([Layout File](FileForm.md#2-anatomy) 2). A place is not an
+nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place is not an
 interlocking: the limits of an interlocking are derived from the masts of its absolute
 signals, and one place can hold more than one set of limits, as Luchessa does. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
@@ -986,7 +986,7 @@ covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 have no f
 
 | Part of the file | It holds |
 | :--- | :--- |
-| `codeline` | The version of the form. |
+| `version` | The version of the form, so that a program knows how to read the rest. |
 | `layout` | What belongs to no place: the lines, each with its stations, its bands and its annotations. |
 | `places` | Everything else, by place, then kind, then name. |
 | `derived` | What was worked out from the rest when the file was saved. |

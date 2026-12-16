@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" font-family="Helvetica, Arial, sans-serif">
 <title>The layout file, and what reads and writes it</title>
-<desc>The file has a stated part, which is codeline, layout and places, and a derived part. The loader reads only the stated part into the model in memory. Views, the simulation and the generators use the model. When the design is saved, the writer writes the stated part, and the derivation works out the derived part from the model. Nothing is loaded from the derived part.</desc>
+<desc>The file has a stated part, which is version, layout and places, and a derived part. The loader reads only the stated part into the model in memory. Views, the simulation and the generators use the model. When the design is saved, the writer writes the stated part, and the derivation works out the derived part from the model. Nothing is loaded from the derived part.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="680" height="320" fill="#FFFFFF"/>
 
@@ -9,7 +9,7 @@
 <rect x="44" y="56" width="162" height="128" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
 <text x="125" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#2C2C2A">Stated</text>
 <g font-size="12" fill="#5F5E5A" text-anchor="middle">
-<text x="125" y="104">codeline: the version</text>
+<text x="125" y="104">version: of the form</text>
 <text x="125" y="130">layout: the lines</text>
 <text x="125" y="156">places: the track</text>
 <text x="125" y="172">and the signals</text>

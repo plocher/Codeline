@@ -285,7 +285,7 @@ This is the one list of open items that are not yet GitHub issues. An item stays
 13. **The layout file's form.** [The Layout File](FileForm.md) marks each of these **Open** where it occurs, with the problem and what a program does until it is settled. In the order in which they are to be settled:
     1. Gangs: only a derail can say that it moves with a switch, and whose authorization a follower has ([3.6](FileForm.md#36-switch), [3.7](FileForm.md#37-derail)).
     2. The lane of a track that states none ([3.5](FileForm.md#35-track)).
-    3. Whether a name is unique on the layout, or within its place and kind ([2.2](FileForm.md#22-place-kind-name)).
+    3. Whether a name is unique on the layout, or within its place and kind ([3.0](FileForm.md#30-notation)).
     4. The layout's own facts: railroad, era, rulebook, direction words, the naming pattern, the default time of a signal ([2.1](FileForm.md#21-the-four-parts)).
     5. Location, station and place: one thing or three ([2.3](FileForm.md#23-what-a-place-is)).
     6. The name and the operator of an interlocking ([2.3](FileForm.md#23-what-a-place-is)).
