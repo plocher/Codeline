@@ -136,6 +136,12 @@ other and the two cannot disagree:
 - **What is added on the panel is in the design at once, and unfinished on the track plan.** A new switch lever
   gives a switch that is joined to nothing, a signal lever gives a signal with no masts, and findings say so.
   A call lever gives a whole maintainer call, at the location of its place until the designer moves it.
+- **A new switch lands close to where it belongs.** The interlocking that the lever is added to gives the place,
+  and so the line. The number gives the milepost, by the railroad's practice: switch `829` is at 82.9. Studio
+  proposes that milepost where it is near the place, and writes it on the switch once the designer accepts it.
+  Yard switch `3` at Watsonville gives nothing near 99.1, so it starts at the location of the place. The view then
+  draws the switch at that point along the line, beside the main track that is there. It is still joined to
+  nothing: being near a track is not being in it, and the designer drops it in.
 - **Taking it away in one view takes it away in the other.** A switch is the exception, since the rails can stay
   when the dispatcher's lever goes. Studio asks whether the switch goes or becomes one that a crew works.
 
