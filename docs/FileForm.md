@@ -491,6 +491,11 @@ in. No other piece repeats it:
 "820T": {"main": "MT2"}
 ```
 
+**An insulated joint never changes the name of a main track.** A joint that cuts `819T` in two leaves
+both pieces `MT1`, and so is every other piece along that track. The file writes the name once, and
+a program gives it to all of them. A design tool that cuts or removes the piece that holds the name
+keeps it on one that remains.
+
 A crossover joins two main tracks `reverse` to `reverse`, so neither name passes over it. The track
 between its switches is main track with no name.
 
