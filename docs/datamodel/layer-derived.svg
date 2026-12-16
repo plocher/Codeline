@@ -14,5 +14,5 @@
 <path d="M210 28 H360 M210 28 V72 M210 114 H360 M360 92 V114" fill="none" stroke="#534AB7" stroke-dasharray="4 4"/>
 <text x="285" y="20" text-anchor="middle" font-size="12" fill="#3C3489">interlocking limits</text>
 <g fill="none" stroke="#534AB7" stroke-width="2"><path d="M214 176 H245 L301 136 H356" marker-start="url(#arrow)" marker-end="url(#arrow)"/><path d="M214 191 H356" marker-start="url(#arrow)" marker-end="url(#arrow)"/></g>
-<g font-size="12" fill="#3C3489"><text x="372" y="140">spur: one route each way</text><text x="372" y="195">main track: one route each way</text><text x="198" y="188" text-anchor="end">routes</text></g>
+<g font-size="12" fill="#3C3489"><text x="198" y="188" text-anchor="end">routes</text></g>
 </svg>
