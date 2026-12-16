@@ -350,9 +350,10 @@ it. Where one side has none, main track ends, as at each track of a staging yard
 the switches that lead there. Where both sides have one, main track goes on under the other.
 
 **A main track's name is on the track.** One piece states it, and the name runs along `normal` to
-the limits of its band. A single main track is `MT` and states nothing. How a railroad numbers its
-main tracks is a property of the layout. Only Studio and the importers read that property, and they
-write the names.
+the limits of its band. A single main track is `MT` and states nothing. On
+`Double` it states the direction that the track is dedicated to as well. How a railroad numbers its
+main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
+importers read them, and they write the name and the direction.
 
 Everything that is not main track has one rule, and needs no statement: no authority
 is needed, and a train moves prepared to stop.

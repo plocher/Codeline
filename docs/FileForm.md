@@ -284,7 +284,7 @@ The line is the only kind of thing in `layout` today.
 
 **Open: the layout's own facts.** The Data Model gives a subdivision its railroad, era,
 rulebook and direction words, and what holds on its track where nothing else is stated.
-The layout has a pattern by which it makes names, a way of numbering its main tracks (3.1), and a
+The layout has a pattern by which it makes names, a way of numbering its main tracks and a side that trains keep to (3.1), and a
 default for the time element of its signals. All of these would belong in `layout`, and the file has no field for any of
 them. Until it has, a program asks the person, or uses a setting of its own and says so.
 
@@ -487,8 +487,8 @@ switch. It stops at the `reverse` end of a switch and at the limits of the `main
 in. No other piece repeats it:
 
 ```json
-"819T": {"main": "MT1"},
-"820T": {"main": "MT2"}
+"819T": {"main": "MT1", "direction": "left"},
+"820T": {"main": "MT2", "direction": "right"}
 ```
 
 **An insulated joint never changes the name of a main track.** A joint that cuts `819T` in two leaves
@@ -502,9 +502,14 @@ between its switches is main track with no name.
 Where a band says `MT`, nothing is written, and the name is `MT`. Where it says `2MT` or `Double`, a
 stretch without two names is a finding.
 
+**On `Double`, the same piece states the direction** that the track is dedicated to, in `direction`,
+and it holds as far as the name does. On `MT` and `2MT` trains run both ways, and a direction there
+is a finding. So is a track of `Double` with none, or two tracks with the same one.
+
 How a railroad numbers its main tracks, such as 1, 2, 3 from the top down, is a property of the
-layout (2.1). Studio and the importers read it, and write the names on the tracks. A designer can
-write any other name there. Every other program reads `main` and knows nothing of the numbering.
+layout (2.1), and so is whether trains keep to the right or to the left. Studio and the importers
+read both, and write the name and the direction on the track. A designer can write any others there.
+Every other program reads `main` and `direction`, and knows nothing of the properties.
 
 ### 3.2 A station of a line
 
@@ -574,10 +579,6 @@ of them speaks for the track within a station:
 ]
 ```
 
-**Open: the direction of each track of `Double`.** The band says that each track is dedicated to
-one direction, and nothing says which track has which. Until this is settled, a program treats the
-direction of each as unknown.
-
 **Open: the words for a method.** `"CTC"` is the only one fixed. [Background](Background.md)
 5.2 lists the methods. Until the words are fixed, a reader keeps an unknown word as it is
 and reports it as a warning.
@@ -629,6 +630,7 @@ is three records.
 | `milepost` | milepost | Optional | None | The milepost of its end with the lesser one. |
 | `track circuits` | list of names, unordered | Optional | One, named by the block (3.11) | The detectors of its section. `[]` is dark track: it has none. |
 | `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
+| `direction` | `left` or `right` | Expected beside `main` on `Double` | Trains run both ways | The direction that the main track is dedicated to (3.1). |
 | `track.lane` | lane | Optional | It follows from the track, below | The level at which a diagram draws the piece: negative above lane 0, positive below it. |
 
 **A track does not say what it connects to.** The thing at each of its ends names it
@@ -1187,6 +1189,7 @@ runs with what there is.
 | Two blocks claim one section, or a block claims dark track. | |
 | A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 3.1 |
 | A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 3.1 |
+| A track of `Double` states no direction, or both state the same one. A direction is stated where trains run both ways. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | A stated lane disagrees with the switches, or two ways along the track give one piece two lanes. | 3.5 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
@@ -1220,7 +1223,7 @@ program that needs one derives it:
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | The lane of a piece of track | The lane of the track that it is joined to, and the hand of each switch (3.5). |
 | Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
-| The name of a main track | The piece that states it, followed along `normal` to the limits of its band (3.1). |
+| The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the limits of its band (3.1). |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
 | The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
