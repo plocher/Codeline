@@ -183,7 +183,7 @@ thin, and neither is a special case.
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
 | Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation, and whether its main track is signaled or dark. |
-| Line | Its origin, its locations in order, each with its milepost on that line, its bands and its annotations. |
+| Line | One unbroken count of mileposts: its locations in order, each with its milepost on that line; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at the switch at Carnadero. The switch and its signals are the

@@ -333,11 +333,26 @@ Any program can read both. Studio and the importers write what follows from a pr
 themselves, so a program does not have to work it out again, and a change to a preference changes
 nothing that is already in the design.
 
-**Not built: more than one railroad's facts on a layout.** A layout can model two railroads, a
-branch whose timetable has other direction words, or a line that runs through several divisions. The
-line would then state what differs, as a field where it holds for the whole line, or as a band (3.3)
-where it changes along the way. Neither exists until a layout needs it, and adding them changes no
-file that does without.
+**A line states what differs from the layout.** A layout can run through several divisions, each with
+its own count of mileposts, or have a branch whose timetable has other direction words. Each such
+stretch is a line (3.1), and a line can state any of these facts and any preference for itself. What it
+does not state is the layout's:
+
+```json
+"layout": {
+ "name": "Three Divisions",
+ "rulebook": "GCOR",
+ "preferences": {"mast names": "${signal}${direction}${heads}"},
+ "line": {
+  "Division A": {"station": {"X": {"milepost": 4.1}, "Y": {"milepost": 9.7}}},
+  "Division B": {
+   "region": "Division B",
+   "preferences": {"mast names": "B.${signal}${direction}${heads}"},
+   "station": {"Y": {"milepost": 112.0}, "Z": {"milepost": 118.3}}
+  }
+ }
+}
+```
 
 ### 2.2 Place, kind, name
 
@@ -481,6 +496,8 @@ main track starts.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
+| `railroad`, `region`, `era`, `rulebook`, `directions` | as in the layout (2.1) | Optional | The layout's | What differs on this line. |
+| `preferences` | object, as in the layout (2.1) | Optional | The layout's, one by one | The preferences that differ on this line. |
 | `station` | object: name to station (3.2) | Optional | No stations | The bare timetable of the line. |
 | `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest is found from it, below. A line is at no place, so the reference always states `at`. |
 | `mains` | list of bands (3.3), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
@@ -1141,9 +1158,13 @@ exactly one of three keys:
 {"end": "left"}
 ```
 
-**Open: where the mileposts step.** A railroad marks an equation where its count steps
-from one figure to another. The file has no record for one. Until it has, a program takes
-the count along a line as unbroken.
+**A line has one unbroken count of mileposts.** Where a railroad's count jumps to another figure, one
+line ends and another begins, and the two meet at a station that each lists with its own milepost. The
+point where a count is zero is never stated, so it need not be on the layout.
+
+**Open: a count that turns around.** Left is toward lower mileposts. Where the count rises to the
+right on one line and to the left on the next, left changes sides where they meet. Until this is
+settled, the mileposts of every line rise to the right.
 
 ## 5. Reading a File
 
