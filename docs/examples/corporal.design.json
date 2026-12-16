@@ -1,0 +1,76 @@
+{
+ "codeline": "0.1",
+ "layout": {
+  "line": {
+   "Coast": {
+    "station": {
+     "Corporal": {"milepost": 83.0},
+     "Watsonville": {"milepost": 99.1}
+    },
+    "mains": [
+     {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT", "lanes": [{"lane": 0, "name": "MT"}]}
+    ],
+    "method": [
+     {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
+    ],
+    "speed": [
+     {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": 40}
+    ]
+   }
+  }
+ },
+ "places": {
+  "Corporal": {
+   "block": {
+    "827T1": {"sections": [{"switch": "827"}]},
+    "829T1": {"sections": [{"switch": "829"}]},
+    "832T": {}
+   },
+   "bumper": {
+    "B1": {"track": "Beet Loader"}
+   },
+   "derail": {
+    "827D": {"common": "Beet Loader", "reverse": {"irj": "J4"}, "follows": "827"}
+   },
+   "irj": {
+    "J1": {"right": {"switch": "827", "end": "normal"}, "masts": ["828EA"]},
+    "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"]},
+    "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]},
+    "J4": {"left": {"derail": "827D", "end": "reverse"}, "right": {"switch": "827", "end": "reverse"}, "masts": ["828WA"]},
+    "J5": {"left": {"switch": "827", "end": "common"}, "right": {"switch": "829", "end": "normal"}}
+   },
+   "mast": {
+    "828EA": {"signal": "828", "direction": "right", "heads": ["A"]},
+    "828WA": {"signal": "828", "direction": "left", "heads": ["A"]},
+    "830EAB": {"signal": "830", "direction": "right", "heads": ["A", "B"]},
+    "830WAB": {"signal": "830", "direction": "left", "heads": ["A", "B"]}
+   },
+   "signal": {
+    "828": {"signal.time": 2000},
+    "830": {"signal.time": 2000}
+   },
+   "switch": {
+    "827": {"common": {"irj": "J5"}, "normal": {"irj": "J1"}, "reverse": {"irj": "J4"}, "switch.authorization": "LOCKED"},
+    "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}}
+   },
+   "track": {
+    "Beet Loader": {"track circuits": [], "track.lane": 2}
+   }
+  }
+ },
+ "derived": {
+  "of": "sha256:7c16e74c5ea6c507",
+  "places": {
+   "Corporal": {
+    "route": {
+     "830W": {"mast": "830WAB", "direction": "left", "sections": [{"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}, {"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}], "approach": "832T"}
+    },
+    "findings": [
+     "irj J1: nothing on its left",
+     "irj J2: nothing on its left",
+     "track 832T: named by 1 ends, wants 2"
+    ]
+   }
+  }
+ }
+}
