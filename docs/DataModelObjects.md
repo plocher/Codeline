@@ -4385,12 +4385,12 @@ state.
 
 | Type | Values or fields |
 | :--- | :--- |
-| `Limit` | One of: `station`, a station of the same line. `milepost`, a number. `end`, `left` or `right`: an end of the line's track where no station stands. |
+| `Location` | A point on a line. One of: `station`, a station of the line. A thing of the track: a switch, a derail, a crossing, an insulated joint or a mast. `milepost`, a number. `end`, `left` or `right`: an end of the line's track where no station stands. |
 | `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each dedicated to one direction. The signals against it can be left out, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `from`, `to` | `Limit` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
+| `from`, `to` | `Location` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains`, the word of a method, or a speed `uint16` *(mph)*, by the kind of band | None | The value. |
 | `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
 
@@ -4517,8 +4517,8 @@ state.
 | :--- | :--- | :--- |
 | Its kind | `string` | An open word: `tunnel`, `river`. |
 | Its name | `string` | What the view writes. Nothing is read out of it (4.2). |
-| `at` | `Limit` ([`Object:BAND`](#19-objectband)) | Its position, where it is one point. |
-| `from`, `to` | `Limit` | Its position, where it is an extent. |
+| `at` | `Location` ([`Object:BAND`](#19-objectband)) | Its position, where it is one point. |
+| `from`, `to` | `Location` | Its position, where it is an extent. |
 
 ### BEHAVIOR
 
@@ -5027,7 +5027,7 @@ stop.
 | `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it, with an office's lock lever; a `LOCKED` or `DUAL` switch with no such lever is a mistake in the design. `CREW`: a crew, and the dispatcher has no part. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
-| `Location` | A reference to a location of the layout ([Data Model](DataModel.md) 3.3). |
+| `Location` | A point on a line ([`Object:BAND`](#19-objectband)). |
 | `Indication` (`CLEAR` \| `MEDIUM_CLEAR` \| `APPROACH` \| `RESTRICTING` \| `STOP`) | A word of the rulebook for what a signal shows, ranked by the `permissiveness` reference table. |
 | `Hand` (`LH` \| `RH` \| `EQ` \| `LHC` \| `RHC`) | The side to which the diverging track leaves, standing at the point of switch and looking toward the frog. `LH`: left. `RH`: right. `EQ`: both tracks diverge equally. `LHC`, `RHC`: left or right, where the main track is itself on a curve. |
 

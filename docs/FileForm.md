@@ -167,8 +167,8 @@ for the whole stretch, as a railroad's track chart says it. The cost: a program 
 out which band covers a piece.
 
 **A band ends at a station, and not at a milepost.** The milepost is stated at the station
-alone, so a correction disturbs nothing else. A milepost can still be a limit where no station
-stands.
+alone, so a correction disturbs nothing else. A band can also end at a thing, such as the joint where
+CTC ends, or at a milepost where nothing marks the spot.
 
 **Things are grouped by place, and do not each state their place.** This is shorter, and a
 person sees the whole of Corporal together. The cost: a thing belongs to exactly one place,
@@ -382,7 +382,7 @@ there is no place to ask for, and a line is found by its kind and its name: `lin
 ### 2.3 What a place is
 
 A **place** gathers what a designer thinks of together, usually the track at one station. It
-is a name to group things by, and it states no facts of its own. Moving a thing from one
+is a name to group things by, and it states no facts about how the railroad works. Moving a thing from one
 place to another changes how it is found and nothing about how the railroad works.
 
 A place is therefore not an interlocking, whose limits follow from the signals. One place can
@@ -393,10 +393,29 @@ An industry can be a place of its own, and so can a collection of track that is 
 anything yet. It needs only a name that no other place has, and a made-up one such as `Group 1` will
 do until it has a better one. The names within it are its own (3.0).
 
-**Open: place, station and location.** A line lists the station `Corporal`, and `places`
-has the place `Corporal`. Nothing in the file says that they are the same, and the Data
-Model has a third word, location. Until this is settled, a program takes a station and a
-place with the same name as one.
+**A place can be at a location.** Three words are kept apart:
+
+| Word | What it is | Examples |
+| :--- | :--- | :--- |
+| Location | A point on a line (4.4). | Switch 829, a mast, the joint where CTC ends, milepost 86.4. |
+| Station | An item of the timetable and of the dispatcher, at a location (3.2). | Corporal, at milepost 83.0. |
+| Place | A collection of things, which may be at a location. | Corporal, the Beet Loader, `Group 1`. |
+
+A place states its location beside its kinds:
+
+```json
+"Beet Loader": {
+ "location": {"line": "Coast", "milepost": 83.2},
+ "track": {"Loader 1": {}, "Loader 2": {}}
+}
+```
+
+| Field | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `location` | location, with `line` | Optional | The station with the same name as the place, where exactly one line has one | Where the place is. |
+
+A place with no location and no station of its name is nowhere yet. The location tells a program which
+line the place is on, and so whose rulebook, direction words and preferences hold there (2.1).
 
 **Open: the interlocking.** No kind stands for an interlocking. Its limits are derived
 (5.5). It also has a name, and a statement of whether a dispatcher or a tower operator
@@ -444,7 +463,7 @@ thing is for, and what follows when it is stated. The table after it gives the e
 | text | A string that people read and no program does. | `"Westbound Main"` |
 | milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
 | side | `"left"` or `"right"`. Along a line, left is toward decreasing mileposts, unless the line says otherwise (3.1). At a joint or a crossing it is one of the two sides of that thing, below. | `"left"` |
-| limit | One point of a line (4.4). | `{"station": "Corporal"}` |
+| location | One point of a line (4.4). | `{"station": "Corporal"}` |
 | reference to ... | Section 4.1. | `"832T"`, `{"irj": "J3"}` |
 | connection | What an end of track meets (4.2). | `{"switch": "829", "end": "common"}` |
 
@@ -616,8 +635,8 @@ trains are given authority there, and by which office. A `speed` band sets the l
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `from` | limit | Required | | Where the band begins: the limit with the lesser milepost. |
-| `to` | limit | Required | | Where it ends. |
+| `from` | location | Required | | Where the band begins: the end with the lesser milepost. |
+| `to` | location | Required | | Where it ends. |
 | `is` | by the list, below | Expected | | The value. |
 | `office` | name | Expected in `method` | | The office that grants the authority. In `method` only. |
 
@@ -629,7 +648,7 @@ trains are given authority there, and by which office. A `speed` band sets the l
 
 `office` in another list than `method` is an error of form.
 
-Both limits are required because a band with one limit has no extent, and nothing
+Both are required because a band with one end has no extent, and nothing
 sensible can be assumed for the other.
 
 A band whose `from` lies after its `to` is a finding. Two bands of one list may meet at a
@@ -637,12 +656,12 @@ point. They may not share a stretch, and that is a finding too.
 
 Three rules follow from what a band is:
 
-- **A band is silent inside the station at its limit.** A band from Lick to Luchessa and
+- **A band that ends at a station is silent inside it.** A band from Lick to Luchessa and
   another from Luchessa on say nothing about the track within Luchessa. Where the number
   of main tracks changes, the bands meet at a station whose switches make the change.
 - **Bands of one kind do not cut bands of another.** A speed limit can change in the
   middle of a stretch of CTC.
-- **On a line that is a loop**, one station at both limits means the whole loop.
+- **On a line that is a loop**, one station at both ends means the whole loop.
 
 The three bands of `mains` in this drawing meet at A and at B, where the switches are, and none
 of them speaks for the track within a station:
@@ -683,8 +702,8 @@ how the railroad works. It is
 | :--- | :--- | :--- | :--- | :--- |
 | `kind` | text | Expected | | An open word, such as `"tunnel"`. A view draws the kinds it knows, and a plain label for any other. |
 | `name` | text | Expected | | What the view writes. |
-| `at` | limit | Expected, or `from` and `to` | | Its position, where it is one point. |
-| `from`, `to` | limit | Expected, or `at` | | Its position, where it has an extent. |
+| `at` | location | Expected, or `from` and `to` | | Its position, where it is one point. |
+| `from`, `to` | location | Expected, or `at` | | Its position, where it has an extent. |
 
 `at` together with `from` or `to` is an error of form, and so is one of `from` and `to`
 without the other.
@@ -724,9 +743,9 @@ is three records.
 the hands of the switches ([Data Model](DataModel.md#the-lane-of-a-track) 3.4).
 
 **Open: where a piece lies on its line.** The method and the speed of a piece of main track are
-those of the band of its stretch, so a program has to know the line and the stretch. A track
-names neither, and its milepost is optional. Until this is settled, a program can tell only for
-a piece that states a milepost on a layout with one line, and treats any other as unknown.
+those of the band of its stretch, so a program has to know the line and the stretch. The
+place of a piece gives the line (2.3). The stretch follows only where the piece states a milepost,
+which is optional. Until this is settled, a program treats any other piece as unknown.
 
 **Open: signaled or dark.** This table states dark track on each piece. The Data Model
 also lets a subdivision say that its main track is signaled or dark, and leaves open
@@ -894,9 +913,9 @@ Where a staging track begins, CTC is on one side and nothing is on the other, so
 "J21": {"left": "Branch 1", "right": "Branch 2", "method": {"left": "CTC", "right": "DTC"}}
 ```
 
-The joint is exact where a `method` band is not. A band says that CTC holds from one station to
-another, and it is silent inside the station at its limit. The joint says where within that
-station it ends, on each track. A joint that contradicts the bands beside it is a finding.
+The joint is exact on each track. A `method` band that ends at a station is silent inside it, and a
+band that ends at the joint speaks for one track. Where a station has several tracks, only the joints
+say where CTC ends on each. A joint that contradicts the bands beside it is a finding.
 
 A joint never connects to another joint: there is always a track between two.
 
@@ -1148,23 +1167,31 @@ mistake in the design and not in the text. A loader does not repair it: it canno
 which of the two is right. Until the designer corrects it, the two ends are treated as not
 connected.
 
-### 4.4 Limits
+### 4.4 Locations
 
-A limit says where a band begins or ends, or where an annotation is. It names the most lasting
-thing that marks the spot, so that a corrected number moves as few limits as possible. It has
-exactly one of three keys:
+A **location** is a point on a line. It says where a band begins or ends, where an annotation is and
+where a place is. A location is named by what marks the spot, the most lasting thing first, so that a
+corrected number has to be corrected once:
 
-| Key | Value | Used where |
+| Written with | It is at | Used where |
 | :--- | :--- | :--- |
-| `station` | The name of a station of the same line | The usual case. The milepost stays with the station, so a correction of it moves the limit too. |
-| `milepost` | A milepost on the same line | Nothing marks the spot. |
-| `end` | A side | The line's track stops and no station stands there, as at the edge of the benchwork. |
+| `station` | A station of the line | The usual case. The milepost stays with the station. |
+| `at` and a kind: `switch`, `derail`, `crossing`, `irj` or `mast` | That thing | Something changes just there, as CTC does at the joint where its sign stands. `at` is always written, because a line is at no place. |
+| `milepost` | That milepost on the line | Nothing marks the spot. |
+| `end` | The line's last track on that side | The line stops and no station is there, as at the edge of the benchwork. |
 
 ```json
 {"station": "Corporal"}
+{"at": "Corporal", "switch": "829"}
 {"milepost": 78.3}
 {"end": "left"}
 ```
+
+In a line, a location is on that line. Anywhere else it also states which one:
+`{"line": "Coast", "station": "Corporal"}`.
+
+The milepost of a thing is the one that its record states, and a mast has that of its joint. A thing
+with none is still a location, but a program cannot order it along the line, and that is a finding.
 
 **A line has one unbroken count of mileposts.** Where a railroad's count jumps to another figure, one
 line ends and another begins, and the two meet at a station that each lists with its own milepost. The
@@ -1218,7 +1245,7 @@ railroad's signals is not safe, so the file is not valid, and it is not loaded.
 | A required field is missing. | A band with no `to`. |
 | A value has the wrong type. | `"milepost": "83.0"` |
 | A word is not in its closed list. | `"direction": "west"` |
-| A reference or a limit has a form that the tables do not allow. | `{"switch": "829"}` as a connection, with no `end`. |
+| A reference or a location has a form that the tables do not allow. | `{"switch": "829"}` as a connection, with no `end`. |
 | A kind or a field is not known to the version that the file states. | `"swich"`, `"switch.authorisation"` |
 
 **Open: an unknown field.** The last row is not settled for a file of a version that the
@@ -1308,7 +1335,7 @@ a version control system shows a moved signal as the few lines of the things tha
 | Parts | `version`, `layout`, `places`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout and of a line | In the order of the tables in 2.1 and 3.1, each on a line of its own. |
-| The fields of a record | In the order of its table. The keys of a reference: `at`, then the kind, then `track`, then `end`. |
+| The fields of a record | In the order of its table. A place writes its `location` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands or annotations | By where each begins along the line: first the end with the lower mileposts, then by milepost, then the other end, then a station with no milepost. Equal ones by their text. |

@@ -81,7 +81,9 @@ gives the tests for both.
 | Line | The main line of a subdivision or of a branch: its locations in order, its bands and its annotations. | Not written. |
 | Band | A value from one point of a line to another: the main tracks, the method of operation or the speed limit of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#19-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#21-objectannotation) |
-| Location | A named place on a timetable, with its milepost distance from the beginning of its subdivision or branch. | Not written. |
+| Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
+| Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
+| Place | A named collection of objects, which may be at a location ([Layout File](FileForm.md#23-what-a-place-is) 2.3). | Not written. |
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint (IRJ) | A boundary between two track sections. It states what is installed at it: its masts, its detector, its milepost (3.4). | Not written. |
@@ -183,7 +185,7 @@ thin, and neither is a special case.
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
 | Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation, and whether its main track is signaled or dark. |
-| Line | One unbroken count of mileposts: its locations in order, each with its milepost on that line; its bands and its annotations. |
+| Line | One unbroken count of mileposts: its stations in order, each with its milepost on that line; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at the switch at Carnadero. The switch and its signals are the
@@ -207,7 +209,7 @@ of the methods of operation that name it. It can be a part of a subdivision, or 
 several.
 
 **A line is the designer's statement.** A track is a line because the designer says so,
-and gives it locations of its own in order from an origin. Nothing in its shape makes
+and gives it stations of its own in order from an origin. Nothing in its shape makes
 a track a line or a spur. A timetable follows from a line: its stations, from the
 origin in increasing milepost order to the other end.
 
@@ -231,8 +233,8 @@ tenths. There is one rule for every place:
   milepost 83.2 of the Coast Line, measured from San Francisco by way of San Jose, and
   at milepost 0.0 of the Hollister Branch. A division point has two in the same way.
 
-A **position** is a line and a place along it: at a location, or between two locations
-in their order, with a distance where one is known.
+A **location** is a line and a point along it: at a station, at a switch, a joint or a mast, or between
+two of them in their order, with a distance where one is known.
 
 **An equation is where the count steps.** Two ways between the same two places can
 differ in length: a siding and the main track beside it, or two main tracks. The
@@ -243,8 +245,8 @@ that it leaves with.
 Distances are critical items of an engineering track plan. A design can state none,
 some or all of them.
 
-**The list of a line's locations is its bare timetable.** It is the simplest view of a
-layout, and a design can hold nothing else. A location on two lines is listed under
+**The list of a line's stations is its bare timetable.** It is the simplest view of a
+layout, and a design can hold nothing else. A station on two lines is listed under
 each, with its milepost on each.
 
 **What holds along a line is stated in bands.** A band is a value from one point of the
@@ -254,11 +256,12 @@ limit (owner, 2026-12-15). Each kind has its own bands, so a change of speed doe
 cut a method of operation in two
 ([`Object:BAND`](DataModelObjects.md#19-objectband)).
 
-A band states both of its limits. A limit is one of three things:
+A band states both of its limits. Each is a location, written as one of these:
 
 | A limit | Where it is used |
 | :--- | :--- |
 | A station on the line | The usual case. The milepost is written once, on the station, so a correction of it disturbs no band. |
+| A switch, a joint or another thing of the track | The value changes just there. |
 | A milepost | Nothing marks the spot. |
 | An end of the line's track | The track stops and no station stands there, as at the edge of the benchwork. |
 
