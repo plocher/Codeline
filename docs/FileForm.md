@@ -105,7 +105,7 @@ left to the main track or to the spur, and from each of those back to the left.
 
 | Derived | From |
 | :--- | :--- |
-| Which track is main track. A view of the main line alone needs no more. | A starting point, who may ask for each switch, and the signs where CTC ends. |
+| Which track is main track. A view of the main line alone needs no more. | A starting point, who may ask for each switch, and the signs where a method of operation ends. |
 | The limits of each interlocking. | The signal masts, and the track between them. |
 | The routes from each mast, with the switches and the blocks that each one needs. | The track, the blocks and the masts. |
 | Findings: what is missing from the design, and what contradicts. | All of it. |
@@ -450,10 +450,11 @@ main track starts.
 }
 ```
 
-**Main track is found, and no piece of track states it.** Main track is the track on which the
-dispatcher directs trains, so it goes on both ways through a switch that the dispatcher works.
-A crew takes the other kind of switch to leave the main track, and there it goes on along
-`normal` only. A program starts at the piece that `main track` names and follows the track in every
+**Main track is found, and no piece of track states it.** Main track is the track that trains
+occupy by authority, under any method of operation: CTC, DTC, track warrants, or timetable and
+train order. Where the dispatcher works a switch, trains are directed both ways through it and
+both are main track. A crew takes the other kind of switch to leave the main track, and there it
+goes on along `normal` only. A program starts at the piece that `main track` names and follows the track in every
 direction:
 
 ![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
@@ -464,7 +465,8 @@ direction:
 | A switch whose `switch.authorization` is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's counts (3.6). |
 | A switch whose `switch.authorization` is `LOCKED` or `CREW` | Between `common` and `normal`. |
 | A crossing | Straight across, on the same track. |
-| An insulated joint where CTC ends (3.9) | No further. A yard or staging begins there, even where the dispatcher works the switches that lead to it. |
+| An insulated joint that states a method on one side only (3.9) | No further. A yard or staging begins there, even where the dispatcher works the switches that lead to it. |
+| An insulated joint that states a method on each side | To the other side, under the other method. |
 | A bumper | No further. |
 
 Three things follow:
@@ -478,10 +480,6 @@ Three things follow:
   or a crossover is missing. It is a finding.
 
 Lanes have no part in this. A main track is drawn wherever there is room for it.
-
-**Open: another method beyond CTC.** CTC can end where DTC or track warrants begin, as on a branch,
-and main track then goes on under the other method. An insulated joint states only that CTC ends.
-Until it can state what begins, a program stops there.
 
 **Open: the names of the main tracks.** A railroad names them: MT1 and MT2, or Westbound Main and
 Eastbound Main. The file does not say which is which. Until it does, a program writes `MT` where
@@ -800,17 +798,25 @@ to stand. The joint therefore states what is on each side of it and which masts 
 | `right` | connection | Expected | | What meets its side toward increasing mileposts. |
 | `milepost` | milepost | Optional | None | Its milepost. |
 | `masts` | list of references to masts, unordered | Optional | None stand there | The masts that stand at the joint. |
-| `ctc` | side | Optional | CTC neither begins nor ends here | The side on which CTC lies. A BEGIN CTC and END CTC sign stands at the joint. |
+| `method` | object: `left`, `right` or both, each the word for a method of operation (3.3) | Optional | The method does not change here | The method on each side of the joint. A side that is left out has none: no authority is needed there. |
 | `track circuits` | list of names, unordered | Optional | None | Optical detectors at the joint. Open, below. |
 
-The signs are exact where a `method` band is not. A band says that CTC holds from one station to
-another, and it is silent inside the station at its limit. The signs say at which joint within
-that station it ends, on each track. Main track ends there too (3.1). At a staging yard every
-staging track has one:
+**Only a joint where the method changes states `method`**, and an ordinary joint does not. The
+railroad marks such a joint with signs, and they follow from the field. An engineer sees the sign
+on the right-hand side of the track, as with a mast, so one joint has two: an engineer who enters
+CTC sees BEGIN CTC, and one who leaves it there sees END CTC.
+
+Where a staging track begins, CTC is on one side and nothing is on the other, so main track ends
+(3.1). Where a branch goes over to another method, both sides have one, and main track goes on:
 
 ```json
-"J20": {"left": {"switch": "3", "end": "normal"}, "right": "Staging 1", "ctc": "left"}
+"J20": {"left": {"switch": "3", "end": "normal"}, "right": "Staging 1", "method": {"left": "CTC"}},
+"J21": {"left": "Branch 1", "right": "Branch 2", "method": {"left": "CTC", "right": "DTC"}}
 ```
+
+The joint is exact where a `method` band is not. A band says that CTC holds from one station to
+another, and it is silent inside the station at its limit. The joint says where within that
+station it ends, on each track. A joint that contradicts the bands beside it is a finding.
 
 A joint never connects to another joint: there is always a track between two.
 
@@ -1157,7 +1163,7 @@ runs with what there is.
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | A stated lane disagrees with the switches, or two ways along the track give one piece two lanes. | 3.5 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
-| Facts contradict each other. | `DISPATCHER` with `MANUAL`. |
+| Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
 
 The [Data Model](DataModel.md) decides what is a sound design, and it will add to this
 list. A new finding never makes a valid file invalid.
@@ -1186,7 +1192,7 @@ program that needs one derives it:
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | The lane of a piece of track | The lane of the track that it is joined to, and the hand of each switch (3.5). |
-| Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where CTC ends (3.1). |
+| Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
 | The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
