@@ -1,32 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 560" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 600" font-family="Helvetica, Arial, sans-serif">
 <title>The layers of a layout, and what follows from them</title>
-<desc>Four layers are drawn one above the other, in line with each other. The line has a station, and bands on each side of it for the main track, the method and the speed. The track has a switch at the station, with a spur that ends at a bumper. Detection has a block on the left, a block over the switch, and a block on the right that a joint cuts in two sections. Signals has a mast at each of the three joints around the switch. The joints run through the track, detection and signal layers as dashed lines. Below them is what follows: the limits of the interlocking, between the three masts, and a route through it. Smart Appliances are the edge of the description.</desc>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect width="680" height="560" fill="#FFFFFF"/>
-
-<g fill="#F1EFE8">
-<rect x="10" y="10" width="660" height="104" rx="4"/>
-<rect x="10" y="122" width="660" height="104" rx="4"/>
-<rect x="10" y="234" width="660" height="82" rx="4"/>
-<rect x="10" y="324" width="660" height="82" rx="4"/>
+<desc>At the top is the line, with a station, and bands on each side of it for the main track, the method and the speed. Below it is one piece of track work, drawn three times, and each drawing adds to the one before. First the rails: a switch at the station, and a spur that ends at a bumper. Then detection: insulated joints cut the rails, detected track is drawn thick and solid, and the spur, which is dark, is drawn hollow. Then signals: a mast stands at each of the three joints around the switch, on the right-hand side of the track as the engineer of an approaching train sees it. At the bottom is what follows: the limits of the interlocking, between the three masts, and a route through it. Smart Appliances are the edge of the description.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<g id="detected">
+<g stroke="#2C2C2A" stroke-width="6" fill="none"><path d="M160 60 H650"/><path d="M328 60 L384 20 H420"/></g>
+<path d="M420 20 H500" stroke="#2C2C2A" stroke-width="7"/><path d="M421 20 H499" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M500 11 V29" stroke="#2C2C2A" stroke-width="2"/>
+<g stroke="#F1EFE8" stroke-width="8"><path d="M300 50 V70"/><path d="M420 50 V70"/><path d="M540 50 V70"/><path d="M420 10 V30"/></g>
+<g stroke="#993C1D" stroke-width="2.5"><path d="M300 50 V70"/><path d="M420 50 V70"/><path d="M540 50 V70"/><path d="M420 10 V30"/></g>
 </g>
-<rect x="10" y="422" width="660" height="82" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-dasharray="4 4"/>
+</defs>
+<rect width="680" height="600" fill="#FFFFFF"/>
+
+<rect x="10" y="10" width="660" height="104" rx="4" fill="#F1EFE8"/>
+<rect x="10" y="122" width="660" height="322" rx="4" fill="#F1EFE8"/>
+<rect x="10" y="460" width="660" height="82" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-dasharray="4 4"/>
 
 <g font-size="14" font-weight="bold" fill="#2C2C2A">
-<text x="22" y="36">Line</text><text x="22" y="148">Track</text><text x="22" y="260">Detection</text><text x="22" y="350">Signals</text>
-<text x="22" y="448" fill="#3C3489">Derived</text>
+<text x="22" y="36">Line</text><text x="22" y="148">Track</text><text x="22" y="252">+ Detection</text><text x="22" y="356">+ Signals</text>
+<text x="22" y="486" fill="#3C3489">Derived</text>
 </g>
 <g font-size="12" fill="#5F5E5A">
 <text x="22" y="54">Where are we, and</text><text x="22" y="69">what holds here?</text>
 <text x="22" y="166">What is joined</text><text x="22" y="181">to what?</text>
-<text x="22" y="278">Where is a train?</text>
-<text x="22" y="368">May a train go?</text>
-<text x="22" y="466" fill="#534AB7">What follows</text><text x="22" y="481" fill="#534AB7">from the rest</text>
-</g>
-
-<!-- insulated joints, through three layers -->
-<g stroke="#993C1D" stroke-dasharray="3 3" fill="none">
-<line x1="300" y1="186" x2="300" y2="490"/><line x1="420" y1="206" x2="420" y2="490"/><line x1="540" y1="206" x2="540" y2="300"/>
+<text x="22" y="270">Where is a train?</text>
+<text x="22" y="374">May a train go?</text>
+<text x="22" y="504" fill="#534AB7">What follows</text><text x="22" y="519" fill="#534AB7">from the rest</text>
 </g>
 
 <!-- line -->
@@ -45,41 +45,37 @@
 </g>
 <text x="360" y="54" text-anchor="middle" font-size="12" fill="#5F5E5A">bands</text>
 
-<!-- track -->
-<g stroke="#2C2C2A" stroke-width="2" fill="none">
-<line x1="160" y1="196" x2="650" y2="196"/>
-<path d="M330 196 L390 156 L500 156"/><line x1="500" y1="149" x2="500" y2="163"/>
-</g>
-<g stroke="#993C1D" stroke-width="2"><line x1="300" y1="188" x2="300" y2="204"/><line x1="420" y1="188" x2="420" y2="204"/><line x1="420" y1="148" x2="420" y2="164"/><line x1="540" y1="188" x2="540" y2="204"/></g>
-<g font-size="12" fill="#2C2C2A" text-anchor="middle">
-<text x="352" y="215">switch</text><text x="462" y="148">spur</text><text x="527" y="160">bumper</text>
-</g>
-<text x="540" y="181" text-anchor="middle" font-size="12" fill="#993C1D">insulated joint</text>
-
-<!-- detection -->
-<rect x="465" y="256" width="144" height="16" fill="#F1EFE8"/>
-<g fill="#FFFFFF" stroke="#2C2C2A">
-<rect x="160" y="278" width="136" height="16"/><rect x="304" y="278" width="112" height="16"/><rect x="424" y="278" width="113" height="16"/><rect x="543" y="278" width="107" height="16"/>
+<!-- the rails -->
+<g stroke="#2C2C2A" stroke-width="1.5" fill="none">
+<path d="M160 196 H650"/><path d="M328 196 L384 156 H500"/><path d="M500 147 V165"/>
 </g>
 <g font-size="12" fill="#2C2C2A" text-anchor="middle">
-<text x="228" y="268">block</text><text x="360" y="268">block</text><text x="537" y="268">one block, two sections</text>
+<text x="346" y="214">switch</text><text x="460" y="148">spur</text><text x="532" y="160">bumper</text>
 </g>
 
-<!-- signals -->
-<line x1="160" y1="388" x2="650" y2="388" stroke="#B4B2A9" stroke-width="1.5"/>
-<path d="M330 388 L390 352 L500 352" fill="none" stroke="#B4B2A9" stroke-width="1.5"/>
-<g fill="#FAECE7" stroke="#993C1D">
-<circle cx="300" cy="372" r="6"/><circle cx="420" cy="372" r="6"/><circle cx="420" cy="338" r="6"/>
+<!-- detection: the same track, redrawn -->
+<use href="#detected" y="240"/>
+<g font-size="12" fill="#2C2C2A" text-anchor="middle">
+<text x="230" y="290">block</text><text x="346" y="326">block</text><text x="535" y="326">one block, two sections</text>
+<text x="460" y="250">dark</text>
 </g>
-<g font-size="12" fill="#2C2C2A"><text x="290" y="376" text-anchor="end">mast</text><text x="432" y="376">mast</text><text x="432" y="342">mast</text></g>
+<text x="540" y="284" text-anchor="middle" font-size="12" fill="#993C1D">insulated joint</text>
+
+<!-- signals: the same track again -->
+<use href="#detected" y="344"/>
+<g stroke="#993C1D" stroke-width="1.5"><path d="M300 414 V422"/><path d="M420 394 V391"/><path d="M420 354 V346"/></g>
+<g fill="#FAECE7" stroke="#993C1D" stroke-width="1.5">
+<circle cx="300" cy="428" r="6"/><circle cx="420" cy="386" r="6"/><circle cx="420" cy="340" r="6"/>
+</g>
+<g font-size="12" fill="#2C2C2A"><text x="290" y="432" text-anchor="end">mast</text><text x="432" y="390">mast</text><text x="432" y="344">mast</text></g>
 
 <!-- derived -->
-<rect x="300" y="434" width="120" height="30" rx="4" fill="#FFFFFF" stroke="#534AB7"/>
-<text x="360" y="453" text-anchor="middle" font-size="12" fill="#3C3489">interlocking limits</text>
-<line x1="300" y1="482" x2="416" y2="482" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="434" y="486" font-size="12" fill="#3C3489">route, from one mast to the next</text>
-<text x="434" y="453" font-size="12" fill="#3C3489">which track is main track; findings</text>
+<rect x="300" y="472" width="120" height="30" rx="4" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="360" y="491" text-anchor="middle" font-size="12" fill="#3C3489">interlocking limits</text>
+<line x1="300" y1="522" x2="416" y2="522" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="434" y="526" font-size="12" fill="#3C3489">route, from one mast to the next</text>
+<text x="434" y="491" font-size="12" fill="#3C3489">which track is main track; findings</text>
 
-<line x1="10" y1="520" x2="670" y2="520" stroke="#5F5E5A" stroke-width="1.5"/>
-<text x="340" y="542" text-anchor="middle" font-size="12" fill="#2C2C2A">Below this line: Smart Appliances, offices, field units and wiring. The description does not reach them.</text>
+<line x1="10" y1="558" x2="670" y2="558" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="340" y="580" text-anchor="middle" font-size="12" fill="#2C2C2A">Below this line: Smart Appliances, offices, field units and wiring. The description does not reach them.</text>
 </svg>

@@ -51,8 +51,9 @@ That lets each of its users do something that a set of separate drawings does no
 
 ### 1.2 How a layout is described
 
-A railroad is described in layers. Each layer answers one question. It rests on the layer
-before it, and can be drawn before the next one exists.
+A railroad is described in layers. Each layer answers one question, and can be drawn before
+the next one exists. The first is the line. The others are one drawing of the track, which
+gains detail: the rails come first, then detection and signals are added to them.
 
 ![The layers of a layout, and what follows from them](datamodel/architecture.svg)
 
@@ -70,12 +71,15 @@ piece of track does not say that it is main track, or how fast a train may go on
 
 **Detection: where is a train?** **Insulated joints** cut the rails into sections, and a
 detector watches each section. A **block** is one section or several that the dispatcher sees
-as one. Detection is laid over the track and does not change it. It asks the track how far a
-section runs, so the designer names one thing in the block and not everything in it.
+as one. Detection is a property of the track and not another thing beside it, so a drawing
+shows it in how the track itself is drawn: here, detected track is thick and solid, and dark
+track, which has no detector, is hollow. Detection asks the track how far a section runs, so
+the designer names one thing in the block and not everything in it.
 
 **Signals: may a train go?** A **mast** stands at an insulated joint and governs the track
-beyond it. A **signal** is what the dispatcher works with one lever, and it can have several
-masts. Signals ask the track for the ways beyond the mast, and they ask detection whether
+beyond it. It is drawn on the right-hand side of the track, as the engineer of an approaching
+train sees it, so a drawing shows which way each mast governs. A **signal** is what the
+dispatcher works with one lever, and it can have several masts. Signals ask the track for the ways beyond the mast, and they ask detection whether
 the blocks on that way are vacant.
 
 **The insulated joint holds the layers together.** It ends a piece of track, it bounds a
@@ -1155,6 +1159,9 @@ a designer would. The file is valid after every step. The mileposts and the spee
 illustrative.
 
 ![CP Corporal, with the names that the file uses](datamodel/corporal-file.svg)
+
+The thick track is detected, and the hollow track is dark. The thin track at the left is not in
+the file yet.
 
 ### 7.1 The line
 
