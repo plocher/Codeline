@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 162" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 228" font-family="Helvetica, Arial, sans-serif">
 <title>What follows from the layers</title>
-<desc>The same track, with its detection and signals. A dashed frame around the switch, from mast to mast, is the limits of the interlocking. An arrow below the main track shows a route from the mast on the left through the interlocking.</desc>
-<rect width="680" height="162" rx="4" fill="#F1EFE8"/>
+<desc>The same track, with its detection and signals. A dashed frame around the switch, from mast to mast, is the limits of the interlocking. Four arrows below show the routes through it: from the mast on the left to the main track and to the spur, and back from the main track and from the spur.</desc>
+<rect width="680" height="228" rx="4" fill="#F1EFE8"/>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect x="210" y="28" width="150" height="86" fill="#EEEDFE"/>
 <g stroke="#2C2C2A" stroke-width="6" fill="none"><path d="M30 82 H650"/><path d="M245 82 L301 42 H360"/></g>
@@ -13,6 +13,13 @@
 <g fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"><circle cx="210" cy="106" r="6"/><circle cx="360" cy="64" r="6"/><circle cx="360" cy="20" r="6"/></g>
 <path d="M210 28 H360 M210 28 V72 M210 114 H360 M360 92 V114" fill="none" stroke="#534AB7" stroke-dasharray="4 4"/>
 <text x="285" y="20" text-anchor="middle" font-size="12" fill="#3C3489">interlocking limits</text>
-<path d="M210 134 H356" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="285" y="152" text-anchor="middle" font-size="12" fill="#3C3489">route</text>
+<path d="M210 136 H356" fill="none" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M210 166 H245 L264 152 H356" fill="none" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M360 186 H214" fill="none" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M360 202 H264 L245 216 H214" fill="none" stroke="#534AB7" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="372" y="140" text-anchor="start" font-size="12" fill="#3C3489">main track</text>
+<text x="372" y="156" text-anchor="start" font-size="12" fill="#3C3489">spur</text>
+<text x="372" y="190" text-anchor="start" font-size="12" fill="#3C3489">main track</text>
+<text x="372" y="206" text-anchor="start" font-size="12" fill="#3C3489">spur</text>
+<text x="198" y="180" text-anchor="end" font-size="12" fill="#3C3489">routes</text>
 </svg>

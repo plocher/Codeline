@@ -94,9 +94,11 @@ section, and masts stand at it. The three layers therefore meet at the same poin
 layer has to measure where another one is.
 
 **What follows from them** is not described, because it can be worked out. The masts give
-the limits of the interlocking, and a route runs from a mast over the track that it governs:
+the limits of the interlocking. A route runs from a mast over the track that it governs, with
+one route for each way through the switches. One switch between three masts has four: from the
+left to the main track or to the spur, and from each of those back to the left.
 
-![Derived: the limits of the interlocking, and a route through it](datamodel/layer-derived.svg)
+![Derived: the limits of the interlocking, and the four routes through it](datamodel/layer-derived.svg)
 
 | Derived | From |
 | :--- | :--- |
@@ -564,7 +566,7 @@ is three records.
 | :--- | :--- | :--- | :--- | :--- |
 | `milepost` | milepost | Optional | None | The milepost of its end with the lesser one. |
 | `track circuits` | list of names, unordered | Optional | One, named by the block (3.11) | The detectors of its section. `[]` is dark track: it has none. |
-| `track.lane` | lane | Optional | Open | Where a diagram draws the piece, beside the others: negative above lane 0, positive below it. |
+| `track.lane` | lane | Optional | It follows from the track, below | The level at which a diagram draws the piece: negative above lane 0, positive below it. |
 
 **A track does not say what it connects to.** The thing at each of its ends names it
 (4.2). A track that fewer than two ends name is unfinished, and that is a finding.
@@ -572,13 +574,38 @@ is three records.
 ```json
 "track": {
  "832T": {},
- "Beet Loader": {"track circuits": [], "track.lane": -1}
+ "Beet Loader": {"track circuits": []}
 }
 ```
 
-**Open: the default lane.** CP Corporal is written as if an absent lane were 0: `832T`
-states none, and it is the main track in lane 0. Until this is settled, a program reads an
-absent lane as 0.
+**A lane follows from the track, and the designer rarely states one.** Track stays in its lane
+until a switch changes it. The diverging leg of a switch leads to the next lane, up or down,
+and the track beyond stays in that lane until another switch changes it:
+
+![The lanes of a siding and a spur follow from the hands of the switches](datamodel/lanes.svg)
+
+To work the lanes out, a program starts at a piece whose lane is known and follows the track in
+every direction:
+
+| It passes | The lane |
+| :--- | :--- |
+| An insulated joint, a derail, or a switch from `common` to `normal` | Stays. |
+| A switch from `common` to `reverse` | Changes by one: to the side that `switch.hand` gives for a train that meets the points first. For one that moves to the right, `LH` is up and `RH` is down. For one that moves to the left, it is the other way around. `LHC` and `RHC` count as `LH` and `RH`. |
+| A switch from `reverse` to `common` | Changes back. |
+
+It starts at the pieces that state a lane. Where none of the track that is joined together
+states one, it starts at the piece with the least milepost, or the first by name, in lane 0.
+So a layout with one main track states no lane at all.
+
+A designer who draws the diverging leg up or down has said the same thing as the hand, and a
+design tool writes the hand. A switch with no hand, or with `EQ`, does not say which way its leg
+goes, and the piece beyond it then states its own lane. Where a stated lane disagrees with the
+switches, a diagram uses the stated one, and it is a finding.
+
+**Open: track that changes lane with no switch.** On a crowded plan a track may have to move up
+or down to make room. The second track of a crossing does it too. The file has no way to say
+where. It must not decide what is main track: a main track that moves over is still the main
+track. Until this is settled, a program changes lanes only at switches.
 
 **Open: where a piece lies on its line.** A piece is main track by its lane and the band of
 its stretch, so a program has to know the line and the stretch. A track names neither, and
@@ -618,7 +645,7 @@ The switch reaches out to the rail joints at its three ends. It is
 | `switch.authorization` | `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` | Optional | `CREW`, or the leader's where it follows a switch | Who may ask for the points to move. |
 | `switch.operation` | `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` | Optional | `MANUAL` | How the points move. Every word but `MANUAL` means that there is a motor. |
 | `switch.retries` | whole number, 0 to 255 | Optional | 3 | How often a command is repeated to points that do not arrive. |
-| `switch.hand` | `LH`, `RH`, `EQ`, `LHC` or `RHC` | Optional | None | The side to which the diverging track leaves. |
+| `switch.hand` | `LH`, `RH`, `EQ`, `LHC` or `RHC` | Optional | None | The side to which the diverging track leaves, as seen from the points. It gives the lane of that track (3.5). |
 | `switch.frog` | number | Optional | None | The frog number. |
 | `switch.speed.normal`, `switch.speed.reverse` | whole number, mph | Optional | None | The speed limit of each path. |
 | `switch.ceiling.normal`, `switch.ceiling.reverse` | `CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING` or `STOP` | Optional | None | The most that a signal may show for a route over that path. |
@@ -634,7 +661,7 @@ The catalog's `switch.name` and `switch.location` are not fields. They are the n
 the place in the path.
 
 ```json
-"829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"}
+"829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH"}
 ```
 
 **Switches that move together are a gang.** One lever works both ends of a crossover, or a
@@ -658,8 +685,8 @@ Here one lever works a crossover between two main tracks:
 
 ```json
 "switch": {
- "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"},
- "3A": {"common": "MT2 east", "normal": "MT2 west", "reverse": {"switch": "3", "end": "reverse"}, "follows": "3", "switch.operation": "POWER"}
+ "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH"},
+ "3A": {"common": "MT2 east", "normal": "MT2 west", "reverse": {"switch": "3", "end": "reverse"}, "follows": "3", "switch.operation": "POWER", "switch.hand": "RH"}
 }
 ```
 
@@ -670,10 +697,6 @@ by themselves.
 **Open: the speed of the normal path.** The catalog has a speed for each path. The Data
 Model (3.4) gives a switch only the speed of its diverging path, since the straight path
 has the speed of its track.
-
-**Open: hand and lane.** The hand of a switch and the lanes of the tracks at its ends can
-each decide whether a diagram draws the diverging track above or below. Nothing says which
-prevails where they disagree. It is a question for views only, and no logic depends on it.
 
 ### 3.7 `derail`
 
@@ -1083,6 +1106,7 @@ runs with what there is.
 | Two blocks claim one section, or a block claims dark track. | |
 | A lane of a `mains` band has no name. | |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
+| A stated lane disagrees with the switches, or two ways along the track give one piece two lanes. | 3.5 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. |
 
@@ -1112,6 +1136,7 @@ program that needs one derives it:
 | Whether a joint divides a block or ends it | The same block on both sides divides it. A block on each side ends one and begins the other. |
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
+| The lane of a piece of track | The lane of the track that it is joined to, and the hand of each switch (3.5). |
 | Whether a piece is main track, and its name | Its lane and the `mains` band of its stretch. |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
 | The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
@@ -1285,7 +1310,7 @@ joint meet directly, and each names the other:
 
 ```json
 "switch": {
- "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER"}
+ "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH"}
 },
 "irj": {
  "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}}
@@ -1303,7 +1328,7 @@ them:
 
 ```json
 "switch": {
- "827": {"common": {"irj": "J1"}, "normal": {"irj": "J5"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER"}
+ "827": {"common": {"irj": "J1"}, "normal": {"irj": "J5"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH"}
 },
 "derail": {
  "827D": {"common": {"irj": "J4"}, "reverse": {"switch": "827", "end": "reverse"}, "follows": "827", "switch.operation": "POWER"}
@@ -1311,10 +1336,10 @@ them:
 ```
 
 Beyond joint `J4` is the track itself. It ends at a bumper, it has no detector, and a
-diagram draws it one lane above the main track:
+diagram draws it one lane above the main track, because switch 827 is left-hand:
 
 ```json
-"track": {"Beet Loader": {"track circuits": [], "track.lane": -1}},
+"track": {"Beet Loader": {"track circuits": []}},
 "bumper": {"B1": {"track": "Beet Loader"}}
 ```
 

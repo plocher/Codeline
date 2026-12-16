@@ -561,11 +561,17 @@ prototype's track charts, and they are not built.
 
 #### The lane of a track
 
-A **lane** is the one fact that is stated for the views. It is a signed number: negative
-above lane 0, positive below it. The numbers are arbitrary, and no lane has a meaning of
-its own. A line may have many lanes on one side and none on the other. Which lanes are
-main track is said by the bands (3.3). Everything else that a view draws is a rule over
-the data model (4.3).
+A **lane** is the level at which a diagram draws a track. It is a signed number: negative
+above lane 0, positive below it. At this point it seems correct that a lane comes from the
+geometry of the track: a track stays in its lane until a switch changes it, and the diverging
+leg of a switch leads to the next lane up or down, on the side that the hand of the switch
+gives ([Layout File](FileForm.md#35-track) 3.5). A track states a lane only where the switches
+do not give one.
+
+The numbers are arbitrary, and no lane has a meaning of its own. A line may have many lanes on
+one side and none on the other. Which lanes are main track is said by the bands (3.3).
+Everything else that a view draws is a rule over the data model (4.3). How a track changes lane
+with no switch, to make room on a crowded plan, is not settled.
 
 #### The orientation of a switch on a drawing
 
@@ -581,8 +587,8 @@ to one train is an operating term. It depends on the direction of that train, an
 is not an attribute.
 
 A diagram draws a diverging track above or below the through track from the hand, the
-point and which end of the line the diagram puts on the left. What a diagram does where
-the hand and the lanes disagree is not settled.
+point and which end of the line the diagram puts on the left. Where a track states a lane that
+disagrees, the diagram uses the stated lane, and it is a finding.
 
 ### 3.5 Level 3: the office and the field
 
