@@ -122,6 +122,31 @@ proposes is Studio's design, and it is not stated here. What the data model requ
 is that each of those steps can also be taken alone, and that the design is valid
 after each ([Data Model](DataModel.md) 4.3).
 
+**Track is edited by what it joins.** A track plan is drawn from the connections
+([Data Model](DataModel.md#the-lane-of-a-track) 3.4), so an edit changes connections, and the view
+lays the plan out again. At this point these rules seem correct:
+
+- **Only the designer joins two things.** A track that touches or crosses another on the screen is
+  not joined to it. A switch lands with its leg open, and the view gives the open leg a lane, so
+  the track beyond it moves out of the way. The leg can be drawn on as a spur, or its end can be put
+  on another track, which makes a second switch there. Dropping a crossover joins both
+  tracks at once, because that is what a crossover is.
+- **The plan stays still during a gesture**, and is laid out again when the designer lets go.
+- **Cut, move, copy and paste work on any selection.** Where the selection was joined to the rest,
+  both sides are left open, and the designer joins it again, there or somewhere else. Track that is
+  joined to nothing is a valid design, with findings that list its open ends.
+
+| Operation | What changes in the data model |
+| :--- | :--- |
+| Move a complex along the line, past another switch | The order in which the switches are joined. |
+| Move it to the other side of the main track | The hand of the switch that leads to it. |
+| Move it to another station | Its place. |
+| Copy it | New records. Each needs a name that its place does not have yet. |
+| Any of these | Its mileposts, which were true only where it stood. Studio asks for new ones. |
+
+A move that would change none of these changes only the picture. The data model does not hold it.
+Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.
+
 **A design means what it says.** The data model takes the stated objects and
 relationships as they are and simulates them. Three masts in a row are a stretch of
 automatic block signals, whether or not the designer meant to put a switch among them.
