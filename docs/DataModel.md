@@ -266,10 +266,9 @@ neither. Where the number of main tracks changes, the bands meet at a station wh
 switches make the change. On a line that runs in a loop, a band may name one station at
 both limits, and it then covers the whole loop.
 
-**Main tracks are defined here.** A designer lays them over the line as bands. Each band
-says which kind of main track holds there, which lanes are main track, and the name of
-each: MT where there is one, MT1 and MT2 where there are two. A **lane** is a number
-that orders tracks side by side on a diagram (3.4).
+**How the main tracks are used is stated here.** A designer lays it over the line as bands. Each
+band says which kind of main track holds there. Which track is main track follows from the
+switches, below.
 
 | Kind | The main tracks of the stretch |
 | :--- | :--- |
@@ -291,7 +290,7 @@ traffic in both directions.
 Two tracks side by side can also be one main track and a siding. The difference is how
 the railroad runs traffic on them: a main track for each direction, two main tracks
 that the dispatcher works with crossovers between them, or one main track beside a
-track used for storage or to pass a station. Only the designer can say which.
+track used for storage. The designer says which by who may ask for the switches at the ends.
 
 **Authority is stated here.** A method of operation is on a stretch of a line, and it
 governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
@@ -337,15 +336,18 @@ the dispatcher, and otherwise the tower, as before CTC. Which band covers an
 interlocking that stands at the limit of two is not settled, since a band says nothing
 about the track inside the station at its limit.
 
-**Track is main track where a band says so.** A piece of track does not state that it is
-main track. It is main track where a band names its lane, and it takes its name from the
-band. The same lane number elsewhere on the line means nothing: outside the band, a yard
-track may lie in lane 1. A design tool can make the bands from the answer to one
-question, and ask for the method of operation in the same one.
+**Main track follows from the switches.** At this point it seems correct that main track is the
+track on which the dispatcher directs trains. The line names one piece of it. From there it goes
+on through every switch: to all three ends where the dispatcher may ask for the points
+(`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may (`LOCKED`,
+`CREW`). So a crossover that the dispatcher works is main track, and so are both legs of a
+passing siding. Double track that ends at a switch that a crew throws is a mistake in the
+design. How a track is drawn has no part in it
+([Layout File](FileForm.md#31-line) 3.1). Where main track ends, at staging or a yard, is not
+settled, and neither is how the main tracks get their names.
 
 Everything that is not main track has one rule, and needs no statement: no authority
-is needed, and a train moves prepared to stop. One case is stated: a siding whose
-switches and signals the dispatcher works is under the method of its stretch.
+is needed, and a train moves prepared to stop.
 
 An industry can have arrangements of its own, such as a locked gate that its owner
 opens. They are not in the data model.
@@ -569,7 +571,7 @@ gives ([Layout File](FileForm.md#35-track) 3.5). A track states a lane only wher
 do not give one.
 
 The numbers are arbitrary, and no lane has a meaning of its own. A line may have many lanes on
-one side and none on the other. Which lanes are main track is said by the bands (3.3).
+one side and none on the other. Main track does not depend on it (3.3).
 Everything else that a view draws is a rule over the data model (4.3). How a track changes lane
 with no switch, to make room on a crowded plan, is not settled.
 

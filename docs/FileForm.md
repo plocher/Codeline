@@ -59,15 +59,18 @@ gains detail: the rails come first, then detection and signals are added to them
 stations in order, as a timetable lists them. Some facts hold for miles, such as how many
 main tracks there are, by what method trains are given authority, and how fast they may go.
 Each is laid along the line as a **band**, from one station to another. The line asks nothing
-of the other layers. A timetable alone is a layout.
+of the other layers. A timetable alone is a layout. Drawn with its main tracks it is the
+simplest diagram of the railroad, and the rows after it look closely at one station.
 
-![The line: a station, with bands on each side of it](datamodel/layer-line.svg)
+![The line: two stations, with bands between them and double track from one to the other](datamodel/layer-line.svg)
 
 **The track: what is joined to what?** At each **place** along the line are the rails
 themselves: pieces of track, switches, derails, crossings and ends of track, each joined end
 to end to the next. This layer tells a program every way that a train can go. It asks one
 thing of the line, which is what the bands say about the stretch that a piece lies in. So a
-piece of track does not say that it is main track, or how fast a train may go on it.
+piece of track does not say how fast a train may go on it. Nor does it say that it is main
+track, because that follows from the switches: main track goes on wherever the dispatcher
+directs trains.
 
 ![The track: the rails at the station, with a switch and a spur](datamodel/layer-track.svg)
 
@@ -102,7 +105,7 @@ left to the main track or to the spur, and from each of those back to the left.
 
 | Derived | From |
 | :--- | :--- |
-| Which track is main track, and its name. A view of the main line alone needs no more. | The bands, and the lanes of the track. |
+| Which track is main track. A view of the main line alone needs no more. | A starting point, and who may ask for each switch. |
 | The limits of each interlocking. | The signal masts, and the track between them. |
 | The routes from each mast, with the switches and the blocks that each one needs. | The track, the blocks and the masts. |
 | Findings: what is missing from the design, and what contradicts. | All of it. |
@@ -396,7 +399,7 @@ decreasing mileposts:
 | A thin line | Track, where its detection is not the subject. |
 | A thick, solid line | Detected track. |
 | A hollow line | Dark track. |
-| A dashed line | Track that the point being made does not cover. |
+| A green line | Main track, where that is the subject. |
 | A short bar across the track | An insulated joint. |
 | A circle on a stem | A signal mast, on the right-hand side of the track as the engineer of an approaching train sees it. |
 | A circle on the track | A switch that the text names. |
@@ -420,12 +423,14 @@ to a thing by place, kind and name.
 A line gives the layout its order. Stating one tells a program what comes after what, which
 way is left and which is right, and what holds from one station to the next. A view can draw
 the railroad from it as a timetable does, before any track exists. Every piece of track on
-the line then gets its main-track name, its method of operation and its speed from here.
+the line then gets its method of operation and its speed from here, and the line says where its
+main track starts.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
 | `station` | object: name to station (3.2) | Optional | No stations | The bare timetable of the line. |
-| `mains` | list of bands (3.3), unordered | Optional | No main track stated | Which lanes are main track, and where. |
+| `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest is found from it, below. A line is at no place, so the reference always states `at`. |
+| `mains` | list of bands (3.3), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
 | `method` | list of bands, unordered | Optional | Nothing stated | The method of operation, and where. |
 | `speed` | list of bands, unordered | Optional | Nothing stated | The speed limit, and where. |
 | `annotations` | list of annotations (3.4), unordered | Optional | None | What a view draws along the line. |
@@ -437,12 +442,50 @@ the line then gets its main-track name, its method of operation and its speed fr
    "Corporal": {"milepost": 83.0},
    "Watsonville": {"milepost": 99.1}
   },
+  "main track": {"at": "Corporal", "track": "832T"},
   "mains": [
-   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT", "lanes": [{"lane": 0, "name": "MT"}]}
+   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
   ]
  }
 }
 ```
+
+**Main track is found, and no piece of track states it.** Main track is the track on which the
+dispatcher directs trains, so it goes on both ways through a switch that the dispatcher works.
+A crew takes the other kind of switch to leave the main track, and there it goes on along
+`normal` only. A program starts at the piece that `main track` names and follows the track in every
+direction:
+
+![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
+
+| It comes to | Main track goes on |
+| :--- | :--- |
+| An insulated joint, or a derail | To the other side. |
+| A switch whose `switch.authorization` is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's counts (3.6). |
+| A switch whose `switch.authorization` is `LOCKED` or `CREW` | Between `common` and `normal`. |
+| A crossing | Straight across, on the same track. |
+| A bumper | No further. |
+
+Three things follow:
+
+- **A crossover that the dispatcher works is main track**, and so is the track between its
+  switches.
+- **A passing siding that the dispatcher works is main track, on both legs.** One train takes one
+  leg and one takes the other, and neither leaves the main track.
+- **Double track cannot end at a switch that a crew throws.** Where main track comes to the
+  `reverse` end of a `LOCKED` or `CREW` switch, the track is a spur that is joined at its far end,
+  or a crossover is missing. It is a finding.
+
+Lanes have no part in this. A main track is drawn wherever there is room for it.
+
+**Open: where main track ends.** The switches of a staging yard can all be worked by the
+dispatcher, and the track beyond them is then found to be main track as far as the bumpers.
+Nothing in the file states the point where staging or a yard begins. Until it does, a program
+goes on to the bumpers.
+
+**Open: the names of the main tracks.** A railroad names them: MT1 and MT2, or Westbound Main and
+Eastbound Main. The file does not say which is which. Until it does, a program writes `MT` where
+there is one, and `MT1` and `MT2` from the top of the drawing where there are two.
 
 ### 3.2 A station of a line
 
@@ -465,7 +508,7 @@ milepost has no known position on its line, and the loader reports a finding.
 ### 3.3 A band
 
 A band says what holds over a stretch, so that no piece of track in the stretch has to. A
-`mains` band makes the track in its lanes main track and names it. A `method` band says how
+`mains` band says how many main tracks there are and how trains use them. A `method` band says how
 trains are given authority there, and by which office. A `speed` band sets the limit. It is
 [`Object:BAND`](DataModelObjects.md#19-objectband).
 
@@ -474,17 +517,15 @@ trains are given authority there, and by which office. A `speed` band sets the l
 | `from` | limit | Required | | Where the band begins: the limit with the lesser milepost. |
 | `to` | limit | Required | | Where it ends. |
 | `is` | by the list, below | Expected | | The value. |
-| `lanes` | list of `{"lane": lane, "name": text}`, unordered | Expected in `mains` | | The lanes that are main track there, and the railroad's name for each. In `mains` only. A lane with no name is a finding. |
 | `office` | name | Expected in `method` | | The office that grants the authority. In `method` only. |
 
 | In the list | `is` |
 | :--- | :--- |
-| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none, so `lanes` is left out, and stating it is a finding. |
+| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none. |
 | `method` | The word for a method of operation: `"CTC"`. |
 | `speed` | A whole number of miles per hour: `40`. |
 
-`lanes` in another list than `mains`, or `office` in another than `method`, is an error of
-form. So is an entry of `lanes` with no `lane`.
+`office` in another list than `method` is an error of form.
 
 Both limits are required because a band with one limit has no extent, and nothing
 sensible can be assumed for the other.
@@ -492,11 +533,8 @@ sensible can be assumed for the other.
 A band whose `from` lies after its `to` is a finding. Two bands of one list may meet at a
 point. They may not share a stretch, and that is a finding too.
 
-Four rules follow from what a band is:
+Three rules follow from what a band is:
 
-- **A piece of track does not say that it is main track.** It is main track where a
-  `mains` band names its lane, and it takes its name from that band. The same lane number
-  outside the band means nothing.
 - **A band is silent inside the station at its limit.** A band from Lick to Luchessa and
   another from Luchessa on say nothing about the track within Luchessa. Where the number
   of main tracks changes, the bands meet at a station whose switches make the change.
@@ -504,15 +542,16 @@ Four rules follow from what a band is:
   middle of a stretch of CTC.
 - **On a line that is a loop**, one station at both limits means the whole loop.
 
-Two bands that meet at station B, where one main track becomes two. Neither speaks for the
-track within B, which is dashed:
+The three bands of `mains` in this drawing meet at A and at B, where the switches are, and none
+of them speaks for the track within a station:
 
-![Two mains bands meet at station B, and each names its lanes](datamodel/band-lanes.svg)
+![Bands meet at stations A and B, with double track between them](datamodel/layer-line.svg)
 
 ```json
 "mains": [
- {"from": {"station": "A"}, "to": {"station": "B"}, "is": "MT", "lanes": [{"lane": 0, "name": "MT"}]},
- {"from": {"station": "B"}, "to": {"station": "C"}, "is": "Double", "lanes": [{"lane": 0, "name": "Westbound Main"}, {"lane": 1, "name": "Eastbound Main"}]}
+ {"from": {"end": "left"}, "to": {"station": "A"}, "is": "MT"},
+ {"from": {"station": "A"}, "to": {"station": "B"}, "is": "Double"},
+ {"from": {"station": "B"}, "to": {"end": "right"}, "is": "MT"}
 ]
 ```
 
@@ -604,13 +643,12 @@ switches, a diagram uses the stated one, and it is a finding.
 
 **Open: track that changes lane with no switch.** On a crowded plan a track may have to move up
 or down to make room. The second track of a crossing does it too. The file has no way to say
-where. It must not decide what is main track: a main track that moves over is still the main
-track. Until this is settled, a program changes lanes only at switches.
+where. Until this is settled, a program changes lanes only at switches.
 
-**Open: where a piece lies on its line.** A piece is main track by its lane and the band of
-its stretch, so a program has to know the line and the stretch. A track names neither, and
-its milepost is optional. Until this is settled, a program can tell only for a piece that
-states a milepost on a layout with one line, and treats any other as unknown.
+**Open: where a piece lies on its line.** The method and the speed of a piece of main track are
+those of the band of its stretch, so a program has to know the line and the stretch. A track
+names neither, and its milepost is optional. Until this is settled, a program can tell only for
+a piece that states a milepost on a layout with one line, and treats any other as unknown.
 
 **Open: signaled or dark.** This table states dark track on each piece. The Data Model
 also lets a subdivision say that its main track is signaled or dark, and leaves open
@@ -959,6 +997,7 @@ match.
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
+| `main track` of a line | None. `at` and the kind are always written. |
 | `sections` | None. The kind is always written. |
 
 To resolve a reference `r` that is found at the place `here`:
@@ -1104,7 +1143,7 @@ runs with what there is.
 | A mast states no signal and stands where no permissive mast can. | 3.13 |
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
-| A lane of a `mains` band has no name. | |
+| A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | A stated lane disagrees with the switches, or two ways along the track give one piece two lanes. | 3.5 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
@@ -1137,7 +1176,7 @@ program that needs one derives it:
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | The lane of a piece of track | The lane of the track that it is joined to, and the hand of each switch (3.5). |
-| Whether a piece is main track, and its name | Its lane and the `mains` band of its stretch. |
+| Whether a piece is main track | The piece that the line names, and who may ask for each switch on the way from it (3.1). |
 | Absolute or permissive | What the mast states and where it stands (3.13). |
 | The limits of an interlocking | Its absolute masts, as below. One place can have more than one set of limits. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
@@ -1172,7 +1211,6 @@ a version control system shows a moved signal as the few lines of the things tha
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands or annotations | By where each begins along the line: `{"end": "left"}` first, then by milepost, then `{"end": "right"}`, then a station with no milepost. Equal ones by their text. |
-| `lanes` | By lane number. |
 | An ordered list | As the model has it. |
 | A whole number | With no decimal point: `40`. |
 | A milepost | With one decimal: `83.0`. |
@@ -1281,12 +1319,12 @@ layout file:
 }
 ```
 
-Three bands then say what holds from one station to the other: one main track called `MT`,
+Three bands then say what holds from one station to the other: one main track,
 CTC worked from the office `Dispatcher`, and 40 miles per hour.
 
 ```json
 "mains": [
- {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT", "lanes": [{"lane": 0, "name": "MT"}]}
+ {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
 ],
 "method": [
  {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
@@ -1317,7 +1355,15 @@ joint meet directly, and each names the other:
 }
 ```
 
-Track `832T` begins at `J3`. The joint names it, and its own record is empty: `"832T": {}`.
+Track `832T` begins at `J3`. The joint names it, and its own record is empty: `"832T": {}`. It
+is main track, and the line says so once, so that the rest can be found from it:
+
+```json
+"main track": {"at": "Corporal", "track": "832T"}
+```
+
+The dispatcher works switch 829, so both tracks from Christopher are main track. Only a crew
+throws 827, so main track goes on along its `normal` leg and the beet loader is a spur.
 
 ### 7.3 The beet loader
 

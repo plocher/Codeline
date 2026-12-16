@@ -4362,7 +4362,7 @@ seems correct that three things are stated so (owner, 2026-12-15):
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
-| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | The lanes that are main track, each with its name. |
+| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority. |
 | `speed` | The speed limit. | Nothing. |
 
@@ -4374,12 +4374,9 @@ milepost, or an end of the line's track. A limit at a station has no number of i
 so a correction of the station's milepost disturbs no band. A band says nothing about
 the track inside the station at its limit.
 
-**A piece of track is main track where a band names its lane.** The piece does not state
-it. It takes its name from the band, and level 1 shows it.
-
-The railroad's word for a main track is in the band as written text. How a railroad
-names its main tracks is its own scheme, and only a design tool reads that scheme, to
-suggest a name.
+**A band does not say which track is main track.** That follows from the switches
+([the layout file](FileForm.md#31-line)). How a railroad's names for its main tracks are stated is
+not settled.
 
 A band is a named type and not an object: it has no commands, no events and no operating
 state.
@@ -4390,13 +4387,11 @@ state.
 | :--- | :--- |
 | `Limit` | One of: `station`, a station of the same line. `milepost`, a number. `end`, `left` or `right`: an end of the line's track where no station stands. |
 | `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each dedicated to one direction. The signals against it can be left out, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
-| `MainLane` | `lane`, a lane number. `name`, the main track's name. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `from`, `to` | `Limit` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains`, the word of a method, or a speed `uint16` *(mph)*, by the kind of band | None | The value. |
-| `lanes` | list of `MainLane` | None | Of `mains` only. The lanes that are main track. A lane with no name is a finding. |
 | `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
 
 ### BEHAVIOR
@@ -4406,24 +4401,11 @@ Feature: The bands of a line
 
   Background:
     Given a line with the stations A, B and C in order
-    And a mains band MT from A to B with lane 0 named MT
-
-  Scenario: Track in a lane that the band names is main track
-    Given a piece of track in lane 0 between A and B
-    Then the piece is the main track MT
-
-  Scenario: The same lane outside the band means nothing
-    Given a piece of track in lane 0 between B and C
-    Then the piece is not main track
+    And a mains band MT from A to B
 
   Scenario: Correcting a station's milepost disturbs no band
     When the milepost of B is changed
     Then the band still ends at B
-
-  Scenario: A main track with no name is a finding
-    Given a mains band MT from B to C with lane 0 and no name
-    Then the design is valid
-    And a finding says that lane 0 has no name
 
   Scenario: A band with one limit is an error of form
     Given a speed band from A with no other limit
@@ -4441,7 +4423,7 @@ The features enter the gate when the type is built.
 
 | Bands | From | To | The value |
 | :--- | :--- | :--- | :--- |
-| `mains` | Corporal | Watsonville | `MT`, lane 0, named `MT` |
+| `mains` | Corporal | Watsonville | `MT` |
 | `method` | Corporal | Watsonville | `CTC`, granted by the office `Dispatcher` |
 | `speed` | Corporal | Watsonville | 40 |
 
