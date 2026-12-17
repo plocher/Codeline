@@ -57,7 +57,7 @@ gains detail: the rails come first, then detection and signals are added to them
 
 **The line: where are we, and what holds here?** A line is the spine of the layout: its
 stations in order, as a timetable lists them. Some facts hold for miles, such as how many
-main tracks there are, by what method trains are given authority, and how fast they may go.
+main tracks there are and by what method trains are given authority.
 Each is laid along the line as a **band**, from one station to another. The line asks nothing
 of the other layers. A timetable alone is a layout. Drawn with its main tracks it is the
 simplest diagram of the railroad, and the rows after it look closely at one station.
@@ -67,10 +67,9 @@ simplest diagram of the railroad, and the rows after it look closely at one stat
 **The track: what is joined to what?** At each **place** along the line are the rails
 themselves: pieces of track, switches, derails, crossings and ends of track, each joined end
 to end to the next. This layer tells a program every way that a train can go. It asks one
-thing of the line, which is what the bands say about the stretch that a piece lies in. So a
-piece of track does not say how fast a train may go on it. Nor does it say that it is main
-track, because that follows from the switches: main track goes on wherever the dispatcher
-directs trains.
+thing of the line, which is the class of its main track, so an ordinary piece of track does not
+say how fast a train may go on it. Nor does it say that it is main track, because that follows
+from the switches: main track goes on wherever the dispatcher directs trains.
 
 ![The track: the rails at the station, with a switch and a spur](datamodel/layer-track.svg)
 
@@ -163,9 +162,10 @@ table of its kind, which gives the defaults. There is one such table for each ki
 line or file sets a default for what is inside it, so a record means the same wherever it
 stands.
 
-**What holds along a line is a band, and not a fact of each piece of track.** It is said once
-for the whole stretch, as a railroad's track chart says it. The cost: a program has to work
-out which band covers a piece.
+**What holds along a line is a fact of the line, and not of each piece of track.** The class of its main
+track is said once. What changes along the way is a band, said once for the whole stretch, as a
+railroad's track chart says it. The cost: a program that wants to know what holds at a piece has to go
+from the piece to its line.
 
 **A band ends at a station, and not at a milepost.** The milepost is stated at the station
 alone, so a correction disturbs nothing else. A band can also end at a thing, such as the joint where
@@ -532,8 +532,8 @@ it means (4.1).
 A line gives the layout its order. Stating one tells a program what comes after what, which
 way is left and which is right, and what holds from one station to the next. A view can draw
 the railroad from it as a timetable does, before any track exists. Every piece of track on
-the line then gets its method of operation and its speed from here, and the line says where its
-main track starts.
+the line then gets its method of operation from here, and main track its class. The line also says
+where its main track starts.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -542,9 +542,9 @@ main track starts.
 | `mileposts rise to` | side | Optional | `"right"` | The side toward which the mileposts of this line increase. |
 | `station` | object: name to station (3.2) | Optional | No stations | The bare timetable of the line. |
 | `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest is found from it, below. A line is at no place, so the reference always states `at`. |
+| `track class` | whole number, 1 to 9 | Optional | `3` | The class of its main track, which sets how fast trains may go on it (3.5). A branch is mostly `2`. |
 | `mains` | list of bands (3.3), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
 | `method` | list of bands, unordered | Optional | Nothing stated | The method of operation, and where. |
-| `speed` | list of bands, unordered | Optional | Nothing stated | The speed limit, and where. |
 | `annotations` | list of annotations (3.4), unordered | Optional | None | What a view draws along the line. |
 
 ```json
@@ -595,8 +595,9 @@ Where a diagram draws the track has no part in this.
 
 **A main track has its name on the track itself.** One piece states it, in `main` (3.5), and the
 name runs from there in both directions: through joints and derails, and along `normal` at each
-switch. It stops at the `reverse` end of a switch and at the limits of the `mains` band that it lies
-in. No other piece repeats it:
+switch. It stops at the `reverse` end of a switch, and at the first switch that it meets in a place where
+its `mains` band ends. Where the band ends at a joint or another thing of the track, it stops there. No other piece
+repeats it:
 
 ```json
 "819T": {"main": "MT1", "direction": "left"},
@@ -645,7 +646,7 @@ milepost has no known position on its line, and the loader reports a finding.
 
 A band says what holds over a stretch, so that no piece of track in the stretch has to. A
 `mains` band says how many main tracks there are and how trains use them. A `method` band says how
-trains are given authority there, and by which office. A `speed` band sets the limit. It is
+trains are given authority there, and by which office. It is
 [`Object:BAND`](DataModelObjects.md#18-objectband).
 
 | Field | Type | Need | Default | Meaning |
@@ -659,7 +660,6 @@ trains are given authority there, and by which office. A `speed` band sets the l
 | :--- | :--- |
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none. |
 | `method` | The word for a method of operation: `"CTC"`. |
-| `speed` | A whole number of miles per hour: `40`. |
 
 `office` in another list than `method` is an error of form.
 
@@ -674,7 +674,7 @@ Three rules follow from what a band is:
 - **A band that ends at a station is silent inside it.** A band from Lick to Luchessa and
   another from Luchessa on say nothing about the track within Luchessa. Where the number
   of main tracks changes, the bands meet at a station whose switches make the change.
-- **Bands of one kind do not cut bands of another.** A speed limit can change in the
+- **Bands of one kind do not cut bands of another.** One main track can become two in the
   middle of a stretch of CTC.
 - **On a line that is a loop**, one station at both ends means the whole loop.
 
@@ -717,8 +717,7 @@ No band covers the track between A and B, and none is needed. A train gets its a
 signal that lets it out of A or of B, and those signals are in the file
 ([Data Model](DataModel.md#territories) 3.5).
 
-**Open: a band for one of several tracks.** Where two main tracks differ in speed or in
-method, a band has to say which one it is for. It has no field for that. Until it has, a
+**Open: a band for one of several tracks.** Where two main tracks differ in method, a band has to say which one it is for. It has no field for that. Until it has, a
 band holds for every main track of its stretch.
 
 **An office has no record yet**, since offices belong to level 3. A reader keeps the name
@@ -759,6 +758,7 @@ is three records.
 | :--- | :--- | :--- | :--- | :--- |
 | `milepost` | milepost | Optional | None | The milepost of its end with the lesser one. |
 | `track circuits` | list of names, unordered | Optional | One, named by the block (3.11) | The detectors of its section. `[]` is dark track: it has none. |
+| `track class` | whole number, 1 to 9 | Optional | On main track the line's (3.1), and on any other `1` | The class of this piece, where it differs. |
 | `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
 | `direction` | `left` or `right` | Expected beside `main` on `Double` | Trains run both ways | The direction that the main track is dedicated to (3.1). |
 
@@ -775,18 +775,23 @@ is three records.
 **A track does not say where a diagram draws it.** A view works that out from the connections and
 the hands of the switches ([Data Model](DataModel.md#the-lane-of-a-track) 3.4).
 
-**Open: where a piece lies on its line.** The method and the speed of a piece of main track are
-those of the band of its stretch, so a program has to know the line and the stretch. The
-place of a piece gives the line (2.3). The stretch follows only where the piece states a milepost,
-which is optional. Until this is settled, a program treats any other piece as unknown.
-
 **Only the track says that it is dark.** A designer can choose dark for a whole line, as for a branch under DTC.
 That choice is the preference `new track` (2.1), and Studio then writes `"track circuits": []` on each piece that is
 placed there. A program that asks whether a piece is dark reads the piece and not the preference.
 
-**A piece of track states no speed.** A route gets its limit from the switches that it passes: a siding that is slower
+**A track has a class, and not a speed limit.** The class stands for how well the track is built and kept, and a table
+gives the fastest that freight and passenger trains may go on it ([Data Model](DataModel.md#speed) 3.4). Most layouts
+never write one on a piece of track: main track has the class of its line, which is the line that its place is on
+(2.3), and spurs and yard tracks are class 1. A piece states a class only where it differs, such as a worn stretch of
+the main track:
+
+```json
+"832T": {"track class": 2}
+```
+
+**The signals do not read the class.** A route gets its limit from the switches that it passes: a siding that is slower
 than the main track has slower switches, and their speed or ceiling (3.6) holds the mast to an indication that fits.
-What the signals do not say, the railroad's rulebook tells the crew.
+What the signals do not say, the class and the railroad's rulebook tell the crew.
 
 **Open: a track of several pieces.** Nothing says that three pieces are together one
 siding with one name.
@@ -1382,7 +1387,8 @@ program that needs one derives it:
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
 | Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
-| The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the limits of its band (3.1). |
+| The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the first switch of a place where its band ends (3.1). |
+| The class of a piece of track | Its own, or else its line's where it is main track, or else 1 (3.5). |
 | An automatic block | The permissive masts, and the track between two ends (3.13). |
 | The limits of an interlocking | The controlled masts of its place, as below. |
 | The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
@@ -1497,8 +1503,7 @@ has to be saved again before its derived part is used.
 
 CP Corporal is where two main tracks from Christopher become the single track to
 Watsonville. This section builds its [file](examples/corporal.design.json) layer by layer, as
-a designer would. The file is valid after every step. The mileposts and the speed in it are
-illustrative.
+a designer would. The file is valid after every step. The mileposts in it are illustrative.
 
 ![CP Corporal, with the names that the file uses](datamodel/corporal-file.svg)
 
@@ -1526,8 +1531,9 @@ layout file:
 }
 ```
 
-Three bands then say what holds from one station to the other: one main track,
-CTC worked from the office `Dispatcher`, and 40 miles per hour.
+Two bands then say what holds from one station to the other: one main track, and
+CTC worked from the office `Dispatcher`. The line states no class, so its main track is class 3: 40 miles
+per hour for freight trains and 60 for passenger trains.
 
 ```json
 "mains": [
@@ -1535,9 +1541,6 @@ CTC worked from the office `Dispatcher`, and 40 miles per hour.
 ],
 "method": [
  {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
-],
-"speed": [
- {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": 40}
 ]
 ```
 

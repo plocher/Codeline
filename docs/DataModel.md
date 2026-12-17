@@ -79,7 +79,7 @@ gives the tests for both.
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
 | Line | The main line of a subdivision or of a branch: its locations in order, its bands and its annotations. | Not written. |
-| Band | A value from one point of a line to another: the main tracks, the method of operation or the speed limit of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
+| Band | A value from one point of a line to another: the main tracks or the method of operation of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
 | Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
@@ -145,7 +145,7 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
-| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks, methods of operation, speed limits. |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. |
 | 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
@@ -184,7 +184,7 @@ thin, and neither is a special case.
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
 | Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation. |
-| Line | One unbroken count of mileposts: its stations in order, each with its milepost on that line; its bands and its annotations. |
+| Line | One unbroken count of mileposts: its stations in order, each with its milepost on that line; the class of its main track; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at the switch at Carnadero. The switch and its signals are the
@@ -250,9 +250,8 @@ each, with its milepost on each.
 
 **What holds along a line is stated in bands.** A band is a value from one point of the
 line to another, as a railroad's track chart states it. At this point it seems correct
-that three things are bands: the main tracks, the method of operation and the speed
-limit (owner, 2026-12-15). Each kind has its own bands, so a change of speed does not
-cut a method of operation in two
+that two things are bands: the main tracks and the method of operation. Each kind has its own
+bands, so a change from one main track to two does not cut a method of operation in two
 ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
 A band states both of its limits. Each is a location, written as one of these:
@@ -359,7 +358,7 @@ it. Where one side has none, main track ends, as at each track of a staging yard
 the switches that lead there. Where both sides have one, main track goes on under the other.
 
 **A main track's name is on the track.** One piece states it, and the name runs along `normal` to
-the limits of its band. A single main track is `MT` and states nothing. On
+the first switch of a place where its band ends. A single main track is `MT` and states nothing. On
 `Double` it states the direction that the track is dedicated to as well. How a railroad numbers its
 main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
 importers read them, and they write the name and the direction.
@@ -568,15 +567,29 @@ operation needs no detection, or the design is wrong.
 
 #### Speed
 
-The speed limit of a main track is a band on the line (3.3). It is a fact of the track:
-the curve, the weight of the rail, the roadbed and its maintenance.
+At this point it seems correct that track states its **class**, and not a speed limit. The class says
+how well the track is built and kept, and the Federal Railroad Administration's table (49 CFR 213.9 and
+213.307) gives the fastest that a train may go on it, in miles per hour:
+
+| Class | Freight | Passenger | Where it is usual on a layout |
+| :--- | :--- | :--- | :--- |
+| 1 | 10 | 15 | Yards, spurs and every other track that is not main track. |
+| 2 | 25 | 30 | The main track of a branch. |
+| 3 | 40 | 60 | The main track of a main line. |
+| 4 | 60 | 80 | A busy main line of a large railroad. |
+| 5 | 80 | 90 | A fast main line. |
+| 6, 7, 8, 9 | 110, 125, 160, 220 | The same | High-speed lines. |
+
+A line states the class of its main track, and it is 3 where nothing is stated. Any other track is class 1. A
+piece of track states a class only where it differs. The class is a limit and no target: the rulebook, a
+switch or a signal can ask for less.
 
 A switch may state its **frog number**, and a speed for each of its paths, mostly for the diverging one. They are related. A high-speed switch is long, and a sharp slow one fits
 in an alley. Both are optional, and nothing is derived from either for the other: where
 one is absent, there is none.
 
-A siding or a spur states no speed. The switches that lead to it are what limits a train, and through them the
-limit reaches the routes and what their masts show. The rest is in the railroad's rulebook.
+The class does not reach the signals. The switches that a route passes are what limits it, and through them the
+limit reaches what the masts show. The rest is in the railroad's rulebook.
 
 Rail, curve and grade along the line are facts of a fourth domain, the civil one of the
 prototype's track charts, and they are not built.

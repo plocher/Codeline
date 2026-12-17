@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="680" height="142" viewBox="0 0 680 142" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="121" viewBox="0 0 680 121" font-family="Helvetica, Arial, sans-serif">
 <title>The line</title>
-<desc>A line with stations A and B. One main track comes to A, double track runs from A to B, and one main track goes on from B. For each of the three stretches, bands state the kind of main track, CTC, and a speed limit. The bands are silent at the stations.</desc>
-<rect width="680" height="142" rx="4" fill="#F1EFE8"/>
+<desc>A line with stations A and B. One main track comes to A, double track runs from A to B, and one main track goes on from B. For each of the three stretches, bands state the kind of main track, and CTC. The bands are silent at the stations.</desc>
+<rect width="680" height="121" rx="4" fill="#F1EFE8"/>
 <rect x="30" y="14" width="140" height="17" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="100.0" y="27" text-anchor="middle" font-size="12" fill="#085041">one main track</text>
 <rect x="250" y="14" width="180" height="17" fill="#E1F5EE" stroke="#0F6E56"/>
@@ -14,15 +14,9 @@
 <text x="340.0" y="48" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
 <rect x="510" y="35" width="140" height="17" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="580.0" y="48" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
-<rect x="30" y="56" width="140" height="17" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="100.0" y="69" text-anchor="middle" font-size="12" fill="#085041">40 mph</text>
-<rect x="250" y="56" width="180" height="17" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="340.0" y="69" text-anchor="middle" font-size="12" fill="#085041">60 mph</text>
-<rect x="510" y="56" width="140" height="17" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="580.0" y="69" text-anchor="middle" font-size="12" fill="#085041">40 mph</text>
-<text x="210" y="48" text-anchor="middle" font-size="12" fill="#5F5E5A">bands</text>
-<text x="210" y="84" text-anchor="middle" font-size="12" fill="#2C2C2A">A</text>
-<text x="470" y="84" text-anchor="middle" font-size="12" fill="#2C2C2A">B</text>
-<g stroke="#0F6E56" stroke-width="3" fill="none"><path d="M30 100 H650"/><path d="M196 100 L222 126 H458 L484 100"/></g>
-<circle cx="210" cy="100" r="5" fill="#2C2C2A"/><circle cx="470" cy="100" r="5" fill="#2C2C2A"/>
+<text x="210" y="38" text-anchor="middle" font-size="12" fill="#5F5E5A">bands</text>
+<text x="210" y="63" text-anchor="middle" font-size="12" fill="#2C2C2A">A</text>
+<text x="470" y="63" text-anchor="middle" font-size="12" fill="#2C2C2A">B</text>
+<g stroke="#0F6E56" stroke-width="3" fill="none"><path d="M30 79 H650"/><path d="M196 79 L222 105 H458 L484 79"/></g>
+<circle cx="210" cy="79" r="5" fill="#2C2C2A"/><circle cx="470" cy="79" r="5" fill="#2C2C2A"/>
 </svg>

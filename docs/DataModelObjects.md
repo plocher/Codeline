@@ -4279,13 +4279,12 @@ are not written here.
 
 `band`: one value on a stretch of a line, as a railroad's track chart draws it: a bar
 beside the line, from here to there ([Data Model](DataModel.md) 3.3). At this point it
-seems correct that three things are stated so (owner, 2026-12-15):
+seems correct that two things are stated so:
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
 | `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority. |
-| `speed` | The speed limit. | Nothing. |
 
 A band holds for every main track of its stretch, or for one of them where the tracks
 differ. How a band names that one track is not stated yet.
@@ -4312,7 +4311,7 @@ state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `from`, `to` | `Location` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
-| `is` | `Mains`, the word of a method, or a speed `uint16` *(mph)*, by the kind of band | None | The value. |
+| `is` | `Mains` or the word of a method, by the kind of band | None | The value. |
 | `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
 
 ### BEHAVIOR
@@ -4329,7 +4328,7 @@ Feature: The bands of a line
     Then the band still ends at B
 
   Scenario: A band with one limit is an error of form
-    Given a speed band from A with no other limit
+    Given a method band from A with no other limit
     Then the file is not valid
 
   Scenario: On a loop, one station is both limits
@@ -4346,10 +4345,8 @@ The features enter the gate when the type is built.
 | :--- | :--- | :--- | :--- |
 | `mains` | Corporal | Watsonville | `MT` |
 | `method` | Corporal | Watsonville | `CTC`, granted by the office `Dispatcher` |
-| `speed` | Corporal | Watsonville | 40 |
 
-[The file](examples/corporal.design.json) states them. Its mileposts and its speed are
-illustrative.
+[The file](examples/corporal.design.json) states them. Its mileposts are illustrative.
 
 ## 19. `Object:CROSSING`
 *Two tracks that cross at grade and do not connect.*

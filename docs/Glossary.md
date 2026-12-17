@@ -56,6 +56,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Subdivision | A route of a railroad with its own timetable and mileposts, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
+| Track class | How well a track is built and kept, as a number from 1 to 9. A table gives the fastest that freight and passenger trains may go on each ([Data Model](DataModel.md#speed) 3.4). |
 | Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |
 | Yard, yard limits | See [Background](Background.md) 5.2. |
 | Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |

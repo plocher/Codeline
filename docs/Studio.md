@@ -101,8 +101,9 @@ stands after each of them. Stage D adds nothing to it.
 
 **A new design is a railroad that runs with no dispatcher.** The designer starts with
 a subdivision and its choices: the railroad, the era and the rulebook, and with them its
-method of operation (timetable and train order, for example) and whether new track
-is signaled or dark. A layout of two railroads, or with a branch, has a subdivision
+method of operation (timetable and train order, for example), whether new track
+is signaled or dark, and the class of its main track. Studio offers class 3, or class 2 for a branch
+([Data Model](DataModel.md#speed) 3.4). A layout of two railroads, or with a branch, has a subdivision
 for each. The table is for a subdivision that is signaled:
 
 | The designer | What it means |

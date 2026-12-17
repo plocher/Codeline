@@ -20,9 +20,6 @@
     ],
     "method": [
      {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
-    ],
-    "speed": [
-     {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": 40}
     ]
    }
   }
@@ -68,7 +65,7 @@
   }
  },
  "derived": {
-  "of": "sha256:2bba55a44d619f5d",
+  "of": "sha256:b5380bddbc59f92a",
   "places": {
    "Corporal": {
     "route": {
