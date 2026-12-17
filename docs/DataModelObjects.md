@@ -3755,6 +3755,10 @@ The example of each control shows the lamps step by step
 ([Code Line Interface](codeline/README.CodeLine.md)). On the prototype it is a pair of
 line wires and the coding units at each end. It decides nothing, and its one equation says when the office is lost.
 
+**Each office has a code line of its own.** A layout with several offices has several
+code lines (owner, 2026-12-17), and each interlocking is on that of its office. Code
+lines that share an MQTT broker have different topics.
+
 A code line has an encoding, and the encoding says what a station is: an interlocking
 on the AAR encoding, a house on a US&S 506 encoding. One office is the source of a
 station's controls.
@@ -3970,13 +3974,14 @@ objects. It does four things for what it holds:
 | :--- | :--- |
 | The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
 | The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6): over MQTT, or in memory where the appliance is local to it or proxied by it. It gives H and D to another field unit over MQTT or over wires ([`Object:INTERLOCKING`](#9-objectinterlocking), "What carries a report"). |
-| The code line | It is one end of the code line for each of its stations. The connection is its processor's ([`Object:PROCESSOR`](#21-objectprocessor)), so when that is lost, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
+| The code line | It is one end of the code line for each of its stations. The connection is its processor's ([`Object:PROCESSOR`](#21-objectprocessor)), so when that is lost, one announcement on each code line names all its stations there ([`Object:CODE_LINE`](#14-objectcode_line)). |
 | The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office` and `interlocking.report_delay`. |
 
 **A field unit and an interlocking are different things.** An interlocking is never
 split between field units. Where one field unit holds several, each is provisioned
-and taken out of service by itself. Released to the crews is the whole layout's, and
-every interlocking has it together ([`Object:INTERLOCKING`](#9-objectinterlocking)).
+and taken out of service by itself. When an office is lost, the interlockings that it
+works are released to the crews together, where the layout chooses that
+([`Object:INTERLOCKING`](#9-objectinterlocking)). Those of another office go on as before.
 
 **Not defined:** the local logic beyond that of a Smart Appliance
 ([Data Model](DataModel.md) 3.5).
@@ -4532,9 +4537,9 @@ and no logic reads where it runs.
 **The processor owns its I/O.** The I2C expanders and the pins belong to it, and the
 appliances on them are its bank on local I/O ([Data Model](DataModel.md) 3.6).
 
-**The processor holds the connection to the code line.** When that connection is lost,
-every end that runs on the processor is lost with it, and one announcement names them
-all ([`Object:CODE_LINE`](#14-objectcode_line)).
+**The processor holds the connection to each code line.** When that connection is lost,
+every end that runs on the processor is lost with it, and one announcement on each code
+line names them all ([`Object:CODE_LINE`](#14-objectcode_line)).
 
 A processor is a named type and not an object: it has no commands, no events and no
 state of its own.
@@ -4704,6 +4709,11 @@ Feature: A transport
     Given a processor with one MQTT transport
     And a code line and a remote I/O encoding on it, with different topics
     Then each receives only the messages of its own topic
+
+  Scenario: Two offices share a broker
+    Given two code lines on one broker, with different topics
+    When one office goes offline
+    Then the interlockings of the other office read their office as ONLINE
 
   Scenario: The code line and the appliances are on different brokers
     Given a processor with two MQTT transports
