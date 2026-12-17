@@ -1215,28 +1215,28 @@ their number.
 "830": {"signal.time": 2000}
 ```
 
-**The switches of a signal follow from its masts**, and nobody states them. They are the switches in the
-first section beyond each mast: from its joint, in its direction, out to the next insulated joints. At
-Corporal switch 827 is signal 828's and 829 is 830's. At Luchessa the masts of signal 784 lead into the
-sections of 783, 795 and 799, so all three are its own.
+**A signal governs the switches of its routes.** Each of its masts has a route for each way that the switches beyond
+it can lie, and a route runs from the mast to the next signal mast
+([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). It can pass many switches and many insulated joints on the
+way. At Luchessa the routes of signal 784 take in switches 783, 795 and 799. At Watsonville those of signal 840 take in the
+whole ladder.
 
-![Signal 828 governs the section of switch 827, and signal 830 the section of switch 829](datamodel/signal-governs.svg)
+**Where the routes of two signals run over one switch, one of the two still governs it.** At this point it seems
+correct that it is the signal whose mast is nearest to the switch, counted in insulated joints, and that a gang counts
+as one switch. At Corporal signal 828 governs 827, and signal 830 governs 829:
 
-**A route needs every signal whose switches it runs over**, each at the direction of the train:
+![Signal 828 governs switch 827, and signal 830 governs switch 829](datamodel/signal-governs.svg)
+
+A route that runs over a switch of another signal needs that signal too, at the direction of the train:
 
 | The train at Corporal | Runs over | Needs at `LEFT` |
 | :--- | :--- | :--- |
 | From the single track to main track 1 | 829, then 827 | 830 and 828 |
 | From the beet loader to main track 1 | 827 | 828. Signal 830 can be at stop, or at right for another train. |
 
-The first row is how the prototype deals with a mast that there is no room for. Signal 828 would have a
-westward mast between 829 and 827, and the two switches are too close together. So the route of `830WAB`
-takes on everything that the missing mast would have protected: signal 828, switch 827 and its lock, and
-its track circuit ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). Nobody has to state that a
-mast is missing. The route runs on until it meets one.
-
-A switch with no mast at its section, such as one in the middle of a crossover or a ladder, belongs to no
-signal. A route over it still needs it in position, and needs no further signal for it.
+In the first row, signal 828 would have a westward mast between 829 and 827, but there is no room for one. So the
+route of `830WAB` runs on, and takes on what that mast would have protected: signal 828, switch 827 with its lock, and
+its track circuit.
 
 **An automatic mast has no signal record.** A signal is a lever that gives permission, and a mast that is `ABSOLUTE`
 or `PERMISSIVE` (3.13) needs none: it gives no authority, and shows by itself how safe the route ahead is. The
@@ -1519,7 +1519,7 @@ runs with what there is.
 | Two bands that name two offices cover or end at one station. | 3.3 |
 | No signal governs one of the tracks of a crossing. | 3.8 |
 | The masts of two places cover the same track, or a track leads into an interlocking with no `CONTROLLED` mast of its place on it. | 5.5 |
-| A switch stands in the first section beyond the masts of two signals. | 3.12 |
+| A switch is on the routes of two signals, and neither has the nearer mast. | 3.12 |
 | The mileposts of a line's stations do not rise along its list, or two of them have one name. | 3.2 |
 | Two bands of one list share a stretch of the same main track, or a band runs backward. | 3.3 |
 | A DTC block begins or ends at a station, reaches outside its band, or shares a stretch with another. | 3.3 |
@@ -1556,6 +1556,7 @@ This is where the layers are combined (1.2). The derivation works these out, and
 | The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the first switch of a place where its band ends (5.6). |
 | The class of a piece of track | Its own, or else its line's where it is main track, or else 1 (3.5). |
 | An automatic block | The permissive masts, and the track between two ends (3.13). |
+| The switches that a signal governs | The routes of its masts, and the nearest mast where two signals share a switch (3.12). |
 | The limits of an interlocking | The controlled masts of its place, as below. |
 | The routes of a mast | The connections, the switches, the class of the track, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
 

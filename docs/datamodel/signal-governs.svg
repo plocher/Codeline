@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="236" viewBox="0 0 680 236" font-family="Helvetica, Arial, sans-serif">
 <title>What each signal governs at Corporal</title>
-<desc>Signal 828, in green, has the masts 828EA and 828WA, and the first section beyond each holds switch 827. Signal 830, in purple, has the masts 830EAB and 830WAB, and the first section beyond each holds switch 829. A train from the single track to main track 1 runs over 829 and 827 and needs both signals. A train from the beet loader runs over 827 only and needs 828.</desc>
+<desc>Signal 828, in green, has the masts 828EA and 828WA, and the switch nearest to them is 827. Signal 830, in purple, has the masts 830EAB and 830WAB, and the switch nearest to them is 829. A train from the single track to main track 1 runs over 829 and 827 and needs both signals. A train from the beet loader runs over 827 only and needs 828.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
 <rect width="680" height="236" rx="4" fill="#F1EFE8"/>
 <rect x="84" y="44" width="276" height="96" rx="6" fill="#D6EFE6"/>
