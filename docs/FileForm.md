@@ -25,31 +25,27 @@ reads or writes the file, or a JSON schema that checks it.
 
 ## 1. The Design and Its File
 
-### 1.1 The problem that the file solves
+### 1.1 What the file is for
 
-A model railroad that runs as the prototype did is one design with many faces. The builder
-sees track to lay. The dispatcher sees a track diagram with levers. The safety logic sees
-switches, blocks and signals, and the person with the soldering iron sees wires. When each
-of these has a drawing, a table or a program of its own, the same facts are in all of them.
-A signal is moved on one, the others are not corrected, and after a while nobody can say
-which is right.
+The builder of a model railroad sees track to lay. The dispatcher sees a track diagram with levers.
+The safety logic sees switches, blocks and signals, and the person with the soldering iron sees wires.
+All of them work from one design.
 
-**The layout file gives the design one home.** It describes the railroad once, and
-everything else is made from that description, as a program is made from its source code. A
-change starts in the file, and every track plan, simulation, wiring list and program that is
-made from it changes with it.
+**The layout file records that design once.** The track plans, the simulation, the wiring lists and
+the programs of the layout are made from it. A change is made in the file, and they all follow.
 
-That lets each of its users do something that a set of separate drawings does not:
-
-| Who | Can | Because the file |
-| :--- | :--- | :--- |
-| The designer | Start with a list of stations, draw one place at a time over years, and simulate what there is so far. | Accepts an unfinished design, and a program can say what is still missing. |
-| The designer | Correct a fact in one place and have it right everywhere. | States each fact once. |
-| Someone with a layout drawn in another program | Bring it in, and go on from there. | Holds what is known, and leaves out what is not. |
-| A view, a simulation, a generator | Answer its own questions: what a train can reach, which signal protects a switch, what the dispatcher sees. | States how things are joined, so that the rest can be worked out and nobody has to enter it. |
-| Two people who work on one design | See exactly what the other one changed. | Is always written in the same order. |
+| Who | Uses the file to |
+| :--- | :--- |
+| The designer | Start with a list of stations, draw one place at a time over years, and simulate what there is so far. |
+| Someone with a layout drawn in another program | Bring it in, and go on from there. |
+| A view, a simulation, a generator | Look up what a train can reach, which signal protects a switch, and what the dispatcher sees. |
+| Two people who work on one design | See exactly what the other one changed. |
 
 ### 1.2 How a layout is described
+
+The file is a functional schematic of the railroad, and not a track plan to scale that fits the space.
+It captures the appliances and their relationships, their names and the behavior that is wanted from them.
+These are the same whether the empire is simulated on a computer or built in plywood, plaster and paint.
 
 A railroad is described in layers. Each layer answers one question, and can be drawn before
 the next one exists. The first is the line. The others are one drawing of the track, which
@@ -88,6 +84,9 @@ approaching train sees it, so a drawing shows which way each mast governs. A **s
 what the dispatcher works with one lever, and it can have several masts. Signals ask the
 track for the ways beyond the mast, and they ask detection whether the blocks on that way
 are vacant.
+
+A place can also have a **maintainer call**, a lamp at a telephone bungalow. It is on the track plan, and the
+dispatcher works it, as with the switches and the signals.
 
 ![Signals added: a mast at each joint around the switch](datamodel/layer-signals.svg)
 
@@ -133,15 +132,13 @@ Section 3.3 shows how its lines are written.
 
 **The description ends at the appliance.** It says that switch 829 is moved by a motor and
 that the dispatcher may ask for it. It does not say which wire reaches the motor. A
-[Smart Appliance](SmartAppliances.md) carries out what the switch asks for, and the
-office, the code line, the field units and the wiring are further layers that join on at
-that point. They are levels 3 and 4 of the [Data Model](DataModel.md) (3.2). Studio records all of it in
-this one file. So far the form has the railroad itself, which is levels 1 and 2, and from the levels above it
-the maintainer call (3.14). The rest has no form yet, and will be added to this one.
+[Smart Appliance](SmartAppliances.md) carries out what the switch asks for. The office, the code line,
+the field units and the wiring will be added to this same file, and have no form yet
+([Roadmap](Roadmap.md) 6, item 16).
 
 ### 1.3 What changes when something is edited
 
-The layers are kept apart so that an edit stays small:
+Each fact is recorded in one place, and everything else refers to it. So one edit is enough:
 
 | The designer | Changes in the description | What follows with no further edit |
 | :--- | :--- | :--- |
@@ -152,102 +149,21 @@ The layers are kept apart so that an edit stays small:
 | Draws the next place. | The new place, and what lies beyond the joint at its edge. | The routes run on into it, and the findings about the open joint go. |
 | Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Nothing about the track changes. |
 
-### 1.4 The choices, and what they cost
+### 1.4 How things are related
 
-Other forms could hold the same design. These choices give the file its shape, and most rules
-later in this document follow from one of them.
-
-#### What belongs in the file
-
-**The file is a schematic of the railroad, and not a picture of it.** It states what the parts
-are, how they are joined and how they work. The test for a fact is whether it would still be true
-of the railroad if nobody drew it. The hand of a switch, a milepost and the river that the line
-crosses all pass. The level at which a siding is drawn does not, and neither does a bend that makes
-room on a crowded page, or the space between two stations.
-
-So a view draws the whole plan from the schematic, by rules of its own, and the same file always
-gives the same picture. The cost: nobody can move a track on a drawing to make it look better. If a
-plan looks wrong, either a fact in the file is wrong or the rules of the view need to be improved,
-and better rules improve every plan.
-
-#### Where a fact is stated
-
-**One file, and not a file for each place or each kind.** A design is saved, compared and
-shared as one thing, and no part of it can be lost or be out of step. The cost: a large
-layout is a large file. The order of the file is therefore fixed, so that a small edit is
-still a small difference.
-
-**A fact is stated once, and an absent fact has its default.** Two copies can disagree, and
-then a program has to guess. So the file holds only what somebody decided, and an ordinary
-thing has a very short record. The cost: a record cannot be fully understood without the
-table of its kind, which gives the defaults. There is one such table for each kind. No place,
-line or file sets a default for what is inside it, so a record means the same wherever it
-stands.
-
-**What holds along a line is a fact of the line, and not of each piece of track.** The class of its main
-track is said once. What changes along the way is a band, said once for the whole stretch, as a
-railroad's track chart says it. The cost: a program that wants to know what holds at a piece has to go
-from the piece to its line.
-
-**A band ends at a station, and not at a milepost.** The milepost is stated at the station
-alone, so a correction disturbs nothing else. A band can also end at a thing, such as the joint where
-CTC ends, or at a milepost where nothing marks the spot.
-
-**Things are grouped by place, and do not each state their place.** This is shorter, and a
-person sees the whole of Corporal together. The cost: a thing belongs to exactly one place,
-and the designer has to choose one for the track between two.
-
-#### How things are related
-
-Four choices say which record names which. This is the place where the single track begins at Corporal, and below it the
-records of the same six things. An arrow goes from the record that states a fact to the thing that it names:
+This is the place where the single track begins at Corporal, and below it the records of the same six things.
+An arrow goes from the record that states a fact to the thing that it names:
 
 ![Switch 829 and joint J3 name each other, and every other fact is stated on one side](datamodel/relations.svg)
 
-**The ends of things state what they join, and there are no separate records for
-relationships.** A graph is often stored as a list of things and a list of the links between
-them. On a track plan the symbols already show what is joined, and the file does as the plan
-does, with one record less for every joint. The cost: a reader has to follow the references to
-get the graph. A separate record suits a thing whose connections are not part of it, such as a
-field unit and its ports.
-
-**The thing that does not move states what is installed on it.** Rails stay where they are,
-and signals are added, moved and taken away. So the joint lists its masts, and a mast does not
-say where it stands. The cost: to find where a mast stands, a program looks through the
-joints.
-
-**Where a switch meets an insulated joint, both state it.** This is the one fact that is
-stated twice. Each of the two can then be read alone, as a person reads them. The cost: they
-can disagree, so a loader checks them.
-
-**A name is a label, and what it suggests is stated in fields.** To a railroader `830WAB` says
-signal 830, westward, heads A and B, and another railroad does it differently. A program that
-took names apart would work for one railroad. So the signal, the direction and the heads are
-each stated, and a reference is a structure and never a path to be split. The cost: more text,
-which a design tool can mostly write for the designer.
-
-The railroad's naming is still worth a great deal at the moment when a design is entered. A
-design tool or an importer that knows the practice can work out that 3, 3A, 3B and 3C are the
-four switches of a complete crossover, and that `827D` is the derail of 827. It fills in the
-fields, and the designer can correct them. From then on the fields are the fact, and every
-other program reads them and not the name.
-
-#### What the designer has to say
-
-**The designer places blocks, and not detectors.** In the usual case a block is one piece of
-track with one detector, and a name is all that it takes. The cost: track with no detector,
-which railroaders call dark, has to say so.
-
-**An unfinished design is a valid file.** A design takes years, and it has to be saved, opened
-and simulated on every day of them. A file can hold a timetable and nothing else, or one
-switch that is joined to nothing. The cost: every program that uses a design has to cope with
-missing parts. To help it, a loader tells an **error of form**, where the text cannot be read
-as a design, from a **finding**, where the design is incomplete or mistaken.
-
-**What is derived is saved in the file, and never read back.** A person or a script can look
-up a route without a program that derives routes. The cost: after an edit by hand, the derived
-part can be out of date. It carries a fingerprint of what it was made from, so that anyone can
-tell.
+| Relationship | Stated by |
+| :--- | :--- |
+| What a switch, a derail, a crossing, a bumper or a joint connects to | That thing, at each of its ends. A track does not say what it meets. |
+| A switch that meets an insulated joint | Both of them. |
+| Which masts stand at a joint | The joint. |
+| Which signal works a mast | The mast. |
+| Which track a block covers | The block. |
+| Which switch leads a gang | Each follower. |
 
 ### 1.5 What this document assumes
 
@@ -260,34 +176,33 @@ written.
 read `tools/spcoast.layout.json`, which has another form
 (`schema/layout-model/v0.0.1.json`).
 
-What has no form yet, such as the office and the wiring, is listed in the
-[Roadmap](Roadmap.md) 6, item 16.
-
 ## 2. From the Design to the File
 
 ### 2.1 The four parts
 
-The file divides the description where section 1 divides it. What runs the length of the
-railroad is in one part, what stands at a place is in another, and what was worked out is
-kept away from both, so that nobody takes it for a decision of the designer.
+The file has what the designer decided, and beside it what follows from that.
 
 | Part | What it is for |
 | :--- | :--- |
 | `version` | Tells a program which edition of this form the file follows, before it reads the rest. It is not the version of the design. |
 | `layout` | Says which railroad this is, and holds the line layer. What is stated here holds for long stretches, and the track at every place along them can rely on it. |
 | `places` | Holds the track, detection and signal layers, one place at a time, as the designer draws them. |
-| `derived` | Gives the routes and the findings to a reader that cannot work them out. |
+| `derived` | Holds everything that was worked out from the other parts, ready to use. |
 
-The first three are the **stated part**: every value in it is there because a designer, or an
-importer on the designer's behalf, put it there.
+The first three are the **stated part**, and they are the model. A designer, or an importer on the designer's
+behalf, put every value there. Two sorts of program use the file:
 
-![The layout file, and what reads and writes it](datamodel/file.svg)
+| | An editor | A reader |
+| :--- | :--- | :--- |
+| For example | Studio, an importer | A view, the simulation, a generator, the safety logic |
+| Loads | The stated part | The derived part |
+| Then | Changes the model | Uses what it loaded, and changes nothing |
+| Saves | The stated part, and a derived part that is worked out anew | Nothing |
 
-A program that uses a design never works on the text. A loader reads the stated part and
-builds a model in memory, with every reference followed and every default filled in. Views,
-the simulation and the generators work on that model. A save goes the other way, and writes
-the derived part anew. No arrow leads from the derived part to the model, because no loader
-reads it.
+![The layout file: an editor loads and saves the model, and a reader loads what was derived](datamodel/file.svg)
+
+So the rules of the railroad are worked out in one program, the derivation, and a reader needs none of them. The
+derived part says which stated part it was made from, and a reader refuses one that is out of date (6.4).
 
 The file is one JSON object with these four keys. Here is a piece of CP Corporal, cut short:
 
@@ -319,7 +234,7 @@ to put in it:
 | `version` | string: `"0.1"` (6.3) | An error of form, because a reader cannot know how to read the rest. |
 | `layout` | object, below | The design does not say what railroad it is, and has no lines yet. |
 | `places` | object | The design has no track yet. |
-| `derived` | object | No program that derives has saved the file. Nothing is lost. |
+| `derived` | object | Nothing has been derived yet. An editor can open the file, and a reader cannot use it. |
 
 **`layout` says which railroad this is.** These facts are true of the whole layout, and they are the
 ones that the Railroad symbol of a drawing carries:
@@ -355,8 +270,8 @@ more of them:
 | In `preferences` | Type | Default | What it guides |
 | :--- | :--- | :--- | :--- |
 | `mast names` | text | None | The name of a new mast. |
-| `main track numbers` | `"top down"` or `"bottom up"` | `"top down"` | The names of the main tracks (3.1). |
-| `trains keep to` | side | `"right"` | The direction of each track of `Double` (3.1). |
+| `main track numbers` | `"top down"` or `"bottom up"` | `"top down"` | The names of the main tracks (5.6). |
+| `trains keep to` | side | `"right"` | The direction of each track of `Double` (5.6). |
 | `new track` | `"detected"` or `"dark"` | `"detected"` | Whether track that the designer places has track circuits (3.5). |
 
 Any program can read both. Studio and the importers write what follows from a preference on the things
@@ -490,9 +405,9 @@ thing is for, and what follows when it is stated. The table after it gives the e
 | | `bumper` | An end of track. | 3.10 |
 | All three | `irj` | An insulated joint, where the layers meet. | 3.9 |
 | Detection | `block` | What the dispatcher sees occupied or vacant. | 3.11 |
-| Signals | `signal` | What one signal lever works. | 3.12 |
+| Signals and calls | `signal` | What one signal lever works. | 3.12 |
 | | `mast` | A signal mast, and the way that it governs. | 3.13 |
-| Calling the maintainer | `maintainer call` | A call lamp at a telephone bungalow. | 3.14 |
+| | `maintainer call` | A call lamp at a telephone bungalow. | 3.14 |
 
 ### 3.0 Notation
 
@@ -560,17 +475,130 @@ holds the finished name and never the pattern, and a suggestion never replaces a
 the designer gave. A program that renames a thing changes its key and every reference to it
 in one step.
 
+No program takes a name apart. `830WAB` says signal 830, westward, heads A and B to a railroader, and the record
+states each of the three in a field. A design tool or an importer that knows the practice can fill in the fields from
+the name, and the designer can correct them.
+
 A name is unique within its place and kind ([Data Model](DataModel.md) 4.2). Corporal and
 Sargent can each have a switch `1`, and a reference from one place to the other says which place
 it means (4.1).
 
 ### 3.1 `line`
 
-A line gives the layout its order. Stating one tells a program what comes after what, which
-way is left and which is right, and what holds from one station to the next. A view can draw
-the railroad from it as a timetable does, before any track exists. Every piece of track on
-the line then gets its method of operation from here, and main track its class. The line also says
-where its main track starts.
+A line is a timetable's view of the railroad: its stations in order, and what holds between them. It is the first
+thing that a designer states, before there is any track.
+
+<table>
+<tr><th>In the file</th><th>What it says</th></tr>
+<tr><td>
+
+```json
+"Coast": {
+```
+
+</td><td>
+
+A line has a name.
+
+</td></tr>
+<tr><td>
+
+```json
+ "stations": [
+  {"name": "Christopher",
+   "milepost": 81.5},
+  {"name": "Corporal",
+   "milepost": 83.0},
+  {"name": "Watsonville",
+   "milepost": 99.1}
+ ],
+```
+
+</td><td>
+
+Its stations, in order (3.2). A list of stations is already a layout.
+
+</td></tr>
+<tr><td>
+
+```json
+ "main track":
+  {"at": "Corporal",
+   "track": "832T"},
+```
+
+</td><td>
+
+Any one piece of its main track. The rest of the main track is found from there (5.6).
+
+</td></tr>
+<tr><td>
+
+```json
+ "track class": 3,
+```
+
+</td><td>
+
+How well the main track is built and kept, which sets how fast trains may go on it (3.5). This line could leave it out, because 3 is the default. A branch is mostly 2.
+
+</td></tr>
+<tr><td>
+
+```json
+ "mains": [
+  {"from": {"station": "Christopher"},
+   "to": {"station": "Corporal"},
+   "is": "Double"},
+  {"from": {"station": "Corporal"},
+   "to": {"station": "Watsonville"},
+   "is": "MT"}
+ ],
+```
+
+</td><td>
+
+Two **bands** (3.3). There are two main tracks as far as Corporal, each with its own direction, and one main track from there on.
+
+</td></tr>
+<tr><td>
+
+```json
+ "method": [
+  {"from": {"station": "Corporal"},
+   "to": {"station": "Watsonville"},
+   "is": "CTC",
+   "office": "Dispatcher"}
+ ],
+```
+
+</td><td>
+
+Another band. The dispatcher runs the trains on the single track by CTC.
+
+</td></tr>
+<tr><td>
+
+```json
+ "annotations": [
+  {"kind": "river",
+   "name": "Pajaro River",
+   "at": {"milepost": 86.4}}
+ ]
+}
+```
+
+</td><td>
+
+What helps a person to see where they are (3.4).
+
+</td></tr>
+</table>
+
+The mileposts are illustrative, and the records are broken over several lines to fit beside the text.
+
+<details>
+<summary><b>All the fields of a line</b></summary>
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -584,85 +612,7 @@ where its main track starts.
 | `method` | list of bands, unordered | Optional | Nothing stated | The method of operation, and where. |
 | `annotations` | list of annotations (3.4), unordered | Optional | None | What a view draws along the line. |
 
-```json
-"line": {
- "Coast": {
-  "stations": [
-   {"name": "Corporal", "milepost": 83.0},
-   {"name": "Watsonville", "milepost": 99.1}
-  ],
-  "main track": {"at": "Corporal", "track": "832T"},
-  "mains": [
-   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
-  ]
- }
-}
-```
-
-**Main track is found, and no piece of track has to say that it is main track.** Main track is the track that trains
-occupy by authority, under any method of operation: CTC, DTC, track warrants, or timetable and
-train order. Where the dispatcher works a switch, trains are directed both ways through it and
-both are main track. A crew takes the other kind of switch to leave the main track, and there it
-goes on along `normal` only. A program starts at the piece that `main track` names and follows
-the track in every direction:
-
-![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
-
-| It comes to | Main track goes on |
-| :--- | :--- |
-| A derail, or any other insulated joint | To the other side. |
-| A switch whose `switch.authorization` is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's counts (3.6). |
-| A switch whose `switch.authorization` is `LOCKED` or `CREW` | Between `common` and `normal`. |
-| A crossing | Straight across, on the same track. |
-| An insulated joint that states a method on one side only (3.9) | No further. A yard or staging begins there, even where the dispatcher works the switches that lead to it. |
-| An insulated joint that states a method on each side | To the other side, under the other method. |
-| A bumper | No further. |
-
-Three things follow:
-
-- **A crossover that the dispatcher works is main track**, and so is the track between its
-  switches.
-- **A passing siding that the dispatcher works is main track, on both legs.** One train takes one
-  leg and one takes the other, and neither leaves the main track.
-- **Double track cannot end at a switch that a crew throws.** Where main track comes to the
-  `reverse` end of a `LOCKED` or `CREW` switch, the track is a spur that is joined at its far end,
-  or a crossover is missing. It is a finding.
-
-Where a diagram draws the track has no part in this.
-
-**A main track has its name on the track itself.** One piece states it, in `main` (3.5), and the
-name runs from there in both directions: through joints and derails, and along `normal` at each
-switch. It stops at the `reverse` end of a switch, and at the first switch that it meets in a place where
-its `mains` band ends. Where the band ends at a joint or another thing of the track, it stops there. No other piece
-repeats it:
-
-```json
-"819T": {"main": "MT1", "direction": "left"},
-"820T": {"main": "MT2", "direction": "right"}
-```
-
-![The names MT1 and MT2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
-
-**An insulated joint never changes the name of a main track.** A joint that cuts `819T` in two leaves
-both pieces `MT1`, and so is every other piece along that track. The file writes the name once, and
-a program gives it to all of them. A design tool that cuts or removes the piece that holds the name
-keeps it on one that remains.
-
-A crossover joins two main tracks `reverse` to `reverse`, so neither name passes over it. The track
-between its switches is main track with no name.
-
-Where a band says `MT`, nothing is written, and the name is `MT`. Where it says `2MT` or `Double`, a
-stretch without two names is a finding.
-
-**On `Double`, the same piece states the current of traffic** of the track, in `direction`,
-and it holds as far as the name does. Trains can run against it, with the dispatcher's special permission, and
-without automatic signals to protect them. `MT` and `2MT` have no current of traffic, and a direction there
-is a finding. So is a track of `Double` with none, or two tracks with the same one.
-
-How a railroad numbers its main tracks, such as 1, 2, 3 from the top down, is a property of the
-layout (2.1), and so is whether trains keep to the right or to the left. Studio and the importers
-read both, and write the name and the direction on the track. A designer can write any others there.
-Every other program reads `main` and `direction`, and knows nothing of the properties.
+</details>
 
 ### 3.2 A station of a line
 
@@ -706,7 +656,7 @@ trains are given authority there, and by which office. It is
 | `is` | by the list, below | Expected | | The value. |
 | `office` | name | Expected in `method`, except for `"Yard Limits"` | | The office that grants the authority. In `method` only. |
 | `DTC blocks` | list of DTC blocks, below, unordered | Expected where the method is `"DTC"` | | The blocks that the dispatcher grants. In `method` only. |
-| `main` | name | Optional | Every main track of the stretch | The one main track that the band is for, by its name (3.1). In `method` only. |
+| `main` | name | Optional | Every main track of the stretch | The one main track that the band is for, by its name (5.6). In `method` only. |
 
 | In the list | `is` |
 | :--- | :--- |
@@ -751,7 +701,7 @@ of them speaks for the track within a station:
 | `DTC` | Named blocks, a sign at the limits of each, and a radio. | The blocks are listed in the band, below. The radio is the crew's, and the file does not state it. |
 | `TWC` | Locations that the dispatcher and the crew both know, for a warrant to run between, and a radio. | Every station, milepost, switch, sign and other named thing on the line. Nothing more is stated. |
 | `CTC` | An office, a code line, field units, and interlockings with signals. | The interlockings and signals are here, and the office by its name. The rest has no form yet. |
-| `Current of Traffic` | Two main tracks, each with a direction, and automatic signals. | `Double`, the directions on the track (3.1) and the masts. |
+| `Current of Traffic` | Two main tracks, each with a direction, and automatic signals. | `Double`, the directions on the track (5.6) and the masts. |
 | `Yard Limits` | Nothing. No authority is needed, and so no office. | The band alone. |
 
 A reader keeps a word that it does not know, and reports it as a warning.
@@ -920,8 +870,8 @@ a switch, a crossing or a bumper at each end. The siding in three records is one
 | `track class` | whole number, 1 to 9 | Optional | On main track the line's (3.1), and on any other `1` | The class of this piece, where it differs. |
 | `name` | text | Optional | None | What people call the segment that the piece is in, below. |
 | `length` | whole number, scale feet | Optional | Not known | The length of the segment that the piece is in, below. |
-| `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
-| `direction` | `left` or `right` | Expected beside `main` on `Double` | No current of traffic | The current of traffic of the main track (3.1). |
+| `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (5.6). |
+| `direction` | `left` or `right` | Expected beside `main` on `Double` | No current of traffic | The current of traffic of the main track (5.6). |
 
 **A track does not say what it connects to.** The thing at each of its ends names it
 (4.2). A track that fewer than two ends name is unfinished, and that is a finding.
@@ -966,7 +916,7 @@ nothing about which pieces belong together:
 
 A switch ends the name because it ends the segment. Where a spur leaves the middle of a siding, the siding is two
 segments, and each can state the name. Two names in one segment are a finding. Main track keeps its name in `main`,
-which runs on through the switches (3.1).
+which runs on through the switches (5.6).
 
 **A segment can have a length**, and any one of its pieces states it, as with the name. It matters most for sidings and
 industry tracks, where the question is how many cars fit. Can a train of 20 cars meet one of 30 here, if the siding is
@@ -1050,7 +1000,7 @@ Here one lever works a crossover between two main tracks:
 ```
 
 The names suggest the gang, and a design tool or an importer can fill in `follows` from them
-(1.4). A loader goes by the field alone: without it, 3 and 3A are two switches that each move
+(3.0). A loader goes by the field alone: without it, 3 and 3A are two switches that each move
 by themselves.
 
 **Each path can state a speed**, and one that states none sets no limit of its own. The normal path seldom needs one,
@@ -1132,7 +1082,7 @@ on the right-hand side of the track, as with a mast, so one joint has two: an en
 CTC sees BEGIN CTC, and one who leaves it there sees END CTC.
 
 Where a staging track begins, CTC is on one side and nothing is on the other, so main track ends
-(3.1). Where a branch goes over to another method, both sides have one, and main track goes on:
+(5.6). Where a branch goes over to another method, both sides have one, and main track goes on:
 
 ```json
 "J20": {"left": {"switch": "3", "end": "normal"}, "right": "Staging 1", "method": {"left": "CTC"}},
@@ -1497,10 +1447,8 @@ both.
 
 ## 5. Reading a File
 
-A loader stands between the text and every program that uses the design. They rely on it for
-three things: a model with every reference followed and every default filled in, a list of
-everything that is missing or mistaken, and a firm answer when the text cannot be trusted at
-all. A designer relies on it to open a half-finished design and to say what is left to do.
+This section is for a program that loads the model: an editor, an importer, or the derivation. The part of it that
+reads the text is called the loader here. A reader of the derived part needs only 6.4.
 
 ### 5.1 The passes
 
@@ -1564,9 +1512,9 @@ runs with what there is.
 | A mast states no kind, or a signal or a grade plate that does not agree with its kind. | 3.13 |
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
-| A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 3.1 |
-| A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 3.1 |
-| A track of `Double` states no direction, or both state the same one. A direction is stated on `MT` or `2MT`. | 3.1 |
+| A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 5.6 |
+| A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 5.6 |
+| A track of `Double` states no direction, or both state the same one. A direction is stated on `MT` or `2MT`. | 5.6 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | Two bands that name two offices cover or end at one station. | 3.3 |
 | No signal governs one of the tracks of a crossing. | 3.8 |
@@ -1593,8 +1541,7 @@ that the loader does not know. The loader goes on.
 
 ### 5.5 What a loader works out
 
-This is where the layers are combined (1.2). None of these is stated in the file, and a
-program that needs one derives it:
+This is where the layers are combined (1.2). The derivation works these out, and writes them to the derived part (6.4):
 
 | Derived | From |
 | :--- | :--- |
@@ -1605,8 +1552,8 @@ program that needs one derives it:
 | Whether a joint divides a block or ends it | The same block on both sides divides it. A block on each side ends one and begins the other. |
 | The names of the track circuits | The block's name and the number of its sections. |
 | The members of a gang | The leader, and every switch and derail that follows it (3.6). |
-| Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (3.1). |
-| The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the first switch of a place where its band ends (3.1). |
+| Whether a piece is main track | The piece that the line names, who may ask for each switch on the way from it, and the joints where a method of operation ends (5.6). |
+| The name of a main track, and its direction on `Double` | The piece that states them, followed along `normal` to the first switch of a place where its band ends (5.6). |
 | The class of a piece of track | Its own, or else its line's where it is main track, or else 1 (3.5). |
 | An automatic block | The permissive masts, and the track between two ends (3.13). |
 | The limits of an interlocking | The controlled masts of its place, as below. |
@@ -1619,6 +1566,67 @@ faces, or where the track ends. The track that was covered is the interlocking. 
 pieces that do not touch, as at Watsonville, where switch 837 and the two ladders are apart. Track that the
 masts of two places both cover is a finding. At Corporal the search covers switches
 827 and 829 and derail `827D`, and it stops at `J1`, `J2`, `J3` and `J4`.
+
+### 5.6 Main track
+
+Main track is the track that trains occupy by authority, under any method of operation: CTC, DTC,
+track warrants, or timetable and train order. Where the dispatcher works a switch, trains are directed both ways through it and
+both are main track. A crew takes the other kind of switch to leave the main track, and there it
+goes on along `normal` only. A program starts at the piece that `main track` names and follows
+the track in every direction:
+
+![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
+
+| It comes to | Main track goes on |
+| :--- | :--- |
+| A derail, or any other insulated joint | To the other side. |
+| A switch whose `switch.authorization` is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's counts (3.6). |
+| A switch whose `switch.authorization` is `LOCKED` or `CREW` | Between `common` and `normal`. |
+| A crossing | Straight across, on the same track. |
+| An insulated joint that states a method on one side only (3.9) | No further. A yard or staging begins there, even where the dispatcher works the switches that lead to it. |
+| An insulated joint that states a method on each side | To the other side, under the other method. |
+| A bumper | No further. |
+
+Three things follow:
+
+- **A crossover that the dispatcher works is main track**, and so is the track between its
+  switches.
+- **A passing siding that the dispatcher works is main track, on both legs.** One train takes one
+  leg and one takes the other, and neither leaves the main track.
+- **Double track cannot end at a switch that a crew throws.** Where main track comes to the
+  `reverse` end of a `LOCKED` or `CREW` switch, the track is a spur that is joined at its far end,
+  or a crossover is missing. It is a finding.
+
+**A main track has its name on the track itself.** One piece states it, in `main` (3.5), and the
+name runs from there in both directions: through joints and derails, and along `normal` at each
+switch. It stops at the `reverse` end of a switch, and at the first switch that it meets in a place where
+its `mains` band ends. Where the band ends at a joint or another thing of the track, it stops there. No other piece
+repeats it:
+
+```json
+"819T": {"main": "MT1", "direction": "left"},
+"820T": {"main": "MT2", "direction": "right"}
+```
+
+![The names MT1 and MT2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
+
+A design tool that cuts or removes the piece that holds the name keeps it on one that remains.
+
+A crossover joins two main tracks `reverse` to `reverse`, so neither name passes over it. The track
+between its switches is main track with no name.
+
+Where a band says `MT`, nothing is written, and the name is `MT`. Where it says `2MT` or `Double`, a
+stretch without two names is a finding.
+
+**On `Double`, the same piece states the current of traffic** of the track, in `direction`,
+and it holds as far as the name does. Trains can run against it, with the dispatcher's special permission, and
+without automatic signals to protect them. `MT` and `2MT` have no current of traffic, and a direction there
+is a finding. So is a track of `Double` with none, or two tracks with the same one.
+
+How a railroad numbers its main tracks, such as 1, 2, 3 from the top down, is a property of the
+layout (2.1), and so is whether trains keep to the right or to the left. Studio and the importers
+read both, and write the name and the direction on the track. A designer can write any others there.
+Every other program reads `main` and `direction`, and knows nothing of the properties.
 
 ## 6. Writing a File
 
@@ -1682,9 +1690,18 @@ Until there is such a file, the form is changed in place, together with every fi
 
 ### 6.4 The derived part
 
-The derived part answers the questions that people and small scripts ask most, which are what
-the routes are and what is wrong, without a program that can work them out. A program that
-saves a design derives first, and writes what it found.
+The derived part is what every reader loads: the views, the simulation, the generators and the safety logic. An
+editor never loads it. It derives anew each time that it saves.
+
+**It is complete**, so a reader never has to look in the stated part. It holds each thing of the design with
+its defaults filled in and its references followed, and with it everything in the table of 5.5: the sections, the gangs,
+the main track, the limits of each interlocking, the routes, and the findings.
+
+**A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
+they differ, someone changed the file by other means. The reader refuses the file and says that it has to be
+derived again.
+
+**Not fixed yet.** Only the routes and the findings have a form so far, and how a route gets its name is open:
 
 | Field | Type | Meaning |
 | :--- | :--- | :--- |
@@ -1703,9 +1720,6 @@ A route as it is written:
 | `sections` | list, ordered | For each signal on the way: `signal`, `switches` (each with the position that the route needs) and `blocks`. A gang is written as its leader. |
 | `approach` | name | The block in rear of its mast. |
 
-**A loader never reads this part**, and a schema should accept anything in it. Its form can
-therefore change without harm to any file. How a derived route gets its name is not fixed.
-
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
 1. Take the file's object without `derived`, with each unordered list sorted as 6.1 says.
@@ -1714,9 +1728,6 @@ therefore change without harm to any file. How a derived route gets its name is 
    UTF-8.
 3. Take the SHA-256 of those bytes.
 4. Write `sha256:` and the first 16 hexadecimal digits, in lower case.
-
-A mismatch is not an error. It means that someone changed the file by other means, and it
-has to be saved again before its derived part is used.
 
 ## 7. CP Corporal, from Track to File
 

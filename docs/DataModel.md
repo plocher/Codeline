@@ -356,7 +356,7 @@ of it. From there it goes on through every switch: to all three ends where the d
 for the points (`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may
 (`LOCKED`, `CREW`). So a crossover that the dispatcher works is main track, and so are both legs
 of a passing siding. Double track that ends at a switch that a crew throws is a mistake in the
-design. How a track is drawn has no part in it ([Layout File](FileForm.md#31-line) 3.1).
+design. How a track is drawn has no part in it ([Layout File](FileForm.md#56-main-track) 5.6).
 
 **Main track ends where no method of operation goes on.** An insulated joint where the method
 changes states the method on each side, and the railroad's signs (BEGIN CTC, END CTC) follow from
@@ -607,7 +607,7 @@ prototype's track charts, and they are not built.
 #### The lane of a track
 
 A track plan is drawn from the schematic, and nothing in the data model says where on the page a
-track goes ([Layout File](FileForm.md#14-the-choices-and-what-they-cost) 1.4). The view works it
+track goes ([Layout File](FileForm.md#35-track) 3.5). The view works it
 out, with the same result each time.
 
 It uses **lanes**: horizontal levels, with a leg at 45 degrees where a switch leads from one to
@@ -1072,8 +1072,8 @@ views.
 **One JSON file records a design.** [The Layout File](FileForm.md) defines its form: every
 kind with its fields, how one record refers to another, and how a program reads and writes
 the file. [CP Corporal](examples/corporal.design.json) is the worked example. The form
-covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 go into the same file. Of them only
-the maintainer call has a form yet.
+covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 go into the same file, and have no
+form yet.
 
 | Part of the file | It holds |
 | :--- | :--- |
@@ -1085,7 +1085,8 @@ the maintainer call has a form yet.
 The form keeps these promises to the data model:
 
 - **Each fact has one source** (R4). The file holds what the designer stated. What is
-  absent has the default that the catalog states. No loader reads the derived part.
+  absent has the default that the catalog states. An editor loads the stated part, and a reader such as a view or the
+  simulation loads the derived part ([Layout File](FileForm.md#21-the-four-parts) 2.1).
 - **The attributes in the file are those of class `NV config`** (4.1), under their catalog
   names. Operating state is never written.
 - **A design is a valid file at every stage** (R3). Only a mistake of form makes a file

@@ -4297,7 +4297,7 @@ the track inside the station at its limit. A DTC block has no limit at a station
 limit sign stands at each of its limits, at a specific location.
 
 **A band does not say which track is main track.** That follows from the switches
-([the layout file](FileForm.md#31-line)). The name of a main track, and its direction on `Double`,
+([the layout file](FileForm.md#56-main-track)). The name of a main track, and its direction on `Double`,
 are on the track, and not on the band.
 
 A band is a named type and not an object: it has no commands, no events and no operating
