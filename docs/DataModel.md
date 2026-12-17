@@ -424,8 +424,8 @@ each. The data model has three uses of a path:
 
 **A track is a named path.** The segments of one track, with the switches between them,
 form one run without a branch. A name whose segments do not is a finding. A main track
-gets its segments from the switches, and its name from one segment that states it (3.3). A segment of any other track
-states the track that it belongs to.
+gets its segments from the switches, and its name from one segment that states it (3.3). Any other segment can
+state a name of its own, and two segments of one siding can state the same one.
 
 A track other than a main track is tied at its switches. A siding is tied at both
 ends. A spur is tied at one end, and its other end is the end of track. Such a track

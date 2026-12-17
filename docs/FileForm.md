@@ -754,11 +754,16 @@ something to cover. It has two ends and no branch. It runs from one switch, dera
 crossing, bumper or insulated joint to the next. A siding that insulated joints cut in three
 is three records.
 
+**The pieces between one switch and the next are one segment**, and the file does not have to say so. Track has no
+branch between its switches, so a program follows the pieces from joint to joint, past any derail, until it comes to
+a switch, a crossing or a bumper at each end. The siding in three records is one segment by its shape alone.
+
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
 | `milepost` | milepost | Optional | None | The milepost of its end with the lesser one. |
 | `track circuits` | list of names, unordered | Optional | One, named by the block (3.11) | The detectors of its section. `[]` is dark track: it has none. |
 | `track class` | whole number, 1 to 9 | Optional | On main track the line's (3.1), and on any other `1` | The class of this piece, where it differs. |
+| `name` | text | Optional | None | What people call the segment that the piece is in, below. |
 | `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
 | `direction` | `left` or `right` | Expected beside `main` on `Double` | Trains run both ways | The direction that the main track is dedicated to (3.1). |
 
@@ -795,8 +800,17 @@ and the class of each piece. A route into a class 1 spur can so be held to a slo
 the signals do not say, the railroad's rulebook tells the crew. Which word a speed or a class gives is not settled
 ([#37](https://github.com/plocher/Codeline/issues/37)), and until it is, neither gives one.
 
-**Open: a track of several pieces.** Nothing says that three pieces are together one
-siding with one name.
+**A segment can have a name**, such as that of a siding or a yard track. Any one of its pieces states it, and it holds
+for the whole segment. It is a label for people, which a view and a timetable show, and no logic reads it. It says
+nothing about which pieces belong together:
+
+```json
+"814T": {"name": "Aromas Siding"}
+```
+
+A switch ends the name because it ends the segment. Where a spur leaves the middle of a siding, the siding is two
+segments, and each can state the name. Two names in one segment are a finding. Main track keeps its name in `main`,
+which runs on through the switches (3.1).
 
 ### 3.6 `switch`
 
@@ -1360,6 +1374,7 @@ runs with what there is.
 | The two records of a connection disagree. | 4.3 |
 | A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
+| The pieces of one segment state two names. | 3.5 |
 | A mast states no kind, or a signal or a grade plate that does not agree with its kind. | 3.13 |
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
@@ -1396,6 +1411,7 @@ program that needs one derives it:
 | Derived | From |
 | :--- | :--- |
 | The connections of a track | The two ends that name it (4.2). |
+| A segment, and its name | The pieces between two switches, crossings or bumpers, followed through joints and derails (3.5). |
 | A section | The thing that a block names, followed out to the insulated joints (3.11). |
 | Whether a joint divides a block or ends it | The same block on both sides divides it. A block on each side ends one and begins the other. |
 | The names of the track circuits | The block's name and the number of its sections. |
