@@ -277,7 +277,7 @@ switches, below.
 | :--- | :--- |
 | `MT` | One, used in both directions. |
 | `2MT` | Two, each signaled in both directions. |
-| `Double` | Two, each dedicated to one direction. The signals against it can be left out, and a move against it needs the dispatcher's special permission. |
+| `Double` | Two, each with a current of traffic: its normal direction. Trains can run against it. Automatic signals protect only the current, so a move against it needs the dispatcher's special permission. An interlocking has a home signal for both. |
 | `Staging` | None. |
 
 Level 1 shows the pieces of track that are main track, and level 2 shows every piece.
@@ -365,7 +365,7 @@ the switches that lead there. Where both sides have one, main track goes on unde
 
 **A main track's name is on the track.** One piece states it, and the name runs along `normal` to
 the first switch of a place where its band ends. A single main track is `MT` and states nothing. On
-`Double` it states the direction that the track is dedicated to as well. How a railroad numbers its
+`Double` it states the track's current of traffic as well. How a railroad numbers its
 main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
 importers read them, and they write the name and the direction.
 
@@ -505,8 +505,8 @@ sections can be one three-mile block. The object of the catalog is the block
 An authority block (below) is another thing, and is always called by its full name.
 
 Each section has one track circuit until the designer says otherwise. An **optical
-detector** is one more. In an OS section it belongs to that section, and at an insulated joint to the
-block on each side. A current detector does not see every car. The optical detector holds the
+detector** is one more track circuit, named like any other. In an OS section it belongs to that section, and at an
+insulated joint to the block on each side. A current detector does not see every car. The optical detector holds the
 block behind a train occupied until the last car has passed the joint.
 
 An insulated joint is a rail joint that is insulated. It is at a joint of the track

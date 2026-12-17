@@ -437,9 +437,12 @@ A control point has no name of its own in the file: the number of its signal tel
 and East, or North and South, belong to the telephone bungalows at the two ends of an interlocking, where a
 maintainer answers a call. Each is a record with a name and a location (3.14).
 
-**Open: the limits on track signaled one way.** The limits are found by following the track
-from each controlled mast to the next one (5.5). Where a track is signaled for one direction
-only, no mast faces the other way, and the search runs on to the next interlocking.
+**Every track into an interlocking has a home signal**, a `CONTROLLED` mast that a train meets before the first switch.
+Trains can run in both directions on any track, and that includes double track, where a movement against the current
+of traffic needs the dispatcher's special permission because no automatic signal protects it. The interlocking still
+has a mast for it. So the masts give the limits on every side (5.5), and a track with none is a finding. At Corporal,
+`828EA` and `830EAB` stand on the two main tracks from Christopher, and one of them faces trains that come against the
+current.
 
 ## 3. Reference by Kind
 
@@ -616,8 +619,9 @@ between its switches is main track with no name.
 Where a band says `MT`, nothing is written, and the name is `MT`. Where it says `2MT` or `Double`, a
 stretch without two names is a finding.
 
-**On `Double`, the same piece states the direction** that the track is dedicated to, in `direction`,
-and it holds as far as the name does. On `MT` and `2MT` trains run both ways, and a direction there
+**On `Double`, the same piece states the current of traffic** of the track, in `direction`,
+and it holds as far as the name does. Trains can run against it, with the dispatcher's special permission, and
+without automatic signals to protect them. `MT` and `2MT` have no current of traffic, and a direction there
 is a finding. So is a track of `Double` with none, or two tracks with the same one.
 
 How a railroad numbers its main tracks, such as 1, 2, 3 from the top down, is a property of the
@@ -661,7 +665,7 @@ trains are given authority there, and by which office. It is
 
 | In the list | `is` |
 | :--- | :--- |
-| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none. |
+| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
 `office`, `DTC blocks` or `main` in another list than `method` is an error of form.
@@ -820,7 +824,7 @@ a switch, a crossing or a bumper at each end. The siding in three records is one
 | `name` | text | Optional | None | What people call the segment that the piece is in, below. |
 | `length` | whole number, scale feet | Optional | Not known | The length of the segment that the piece is in, below. |
 | `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
-| `direction` | `left` or `right` | Expected beside `main` on `Double` | Trains run both ways | The direction that the main track is dedicated to (3.1). |
+| `direction` | `left` or `right` | Expected beside `main` on `Double` | No current of traffic | The current of traffic of the main track (3.1). |
 
 **A track does not say what it connects to.** The thing at each of its ends names it
 (4.2). A track that fewer than two ends name is unfinished, and that is a finding.
@@ -1019,7 +1023,7 @@ to stand. The joint therefore states what is on each side of it and which masts 
 | `milepost` | milepost | Optional | None | Its milepost. |
 | `masts` | list of references to masts, unordered | Optional | None stand there | The masts that stand at the joint. |
 | `method` | object: `left`, `right` or both, each the word for a method of operation (3.3) | Optional | The method does not change here | The method on each side of the joint. A side that is left out has none: no authority is needed there. |
-| `track circuits` | list of names, unordered | Optional | None | The optical detectors at the joint, below. |
+| `track circuits` | list of names, unordered | Optional | None | The track circuits at the joint itself, below. |
 
 **Only a joint where the method changes states `method`**, and an ordinary joint does not. The
 railroad marks such a joint with signs, and they follow from the field. An engineer sees the sign
@@ -1047,15 +1051,15 @@ records (3.11).
 "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]}
 ```
 
-**An optical detector at a joint counts in the block on each side of it**, and holds the block behind a train until the
-last car has passed. The joint lists it by name:
+**A detector at a joint is a track circuit like any other**, and it is named like any other. It counts in the block on each
+side of the joint, and holds the block behind a train until the last car has passed:
 
 ```json
-"J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}, "track circuits": ["J5 OD"]}
+"J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}, "track circuits": ["0829T"]}
 ```
 
-One inside a section, such as an OS section, is one more name in the list of that section (3.11). How long a detector
-holds is a setting of its appliance, with the wiring, and is not stated here.
+Whether a track circuit is an optical detector or one that senses current is a matter of its appliance, with the wiring,
+and nothing in this file says it. So is how long it holds.
 
 ### 3.10 `bumper`
 
@@ -1124,8 +1128,8 @@ Where each side has a block of its own, the joint is the boundary between them:
 A `track circuits` list on a track, a switch or a derail speaks for the whole section, and
 it is the complete set: it adds nothing to the default. It is enough to state it on one
 record of the section, and two records that state different lists are a finding. A section
-with an empty list is dark, and no block claims it. So an OS section that has an optical detector as well as its own
-track circuit states both: `"track circuits": ["829T1", "829 OD"]` on switch 829.
+with an empty list is dark, and no block claims it. So an OS section with two detectors states both:
+`"track circuits": ["01829T", "02829T"]` on switch 829.
 
 A section that no block claims still has its one track circuit, unless it is dark. It is
 detected track that reports to nobody, and that is a finding.
@@ -1454,11 +1458,11 @@ runs with what there is.
 | Two blocks claim one section, or a block claims dark track. | |
 | A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 3.1 |
 | A `2MT` or `Double` band has other than two names on its tracks, or two names meet on one track. | 3.1 |
-| A track of `Double` states no direction, or both state the same one. A direction is stated where trains run both ways. | 3.1 |
+| A track of `Double` states no direction, or both state the same one. A direction is stated on `MT` or `2MT`. | 3.1 |
 | A switch or a derail follows itself or a follower, or states an authorization of its own while it follows. | 3.6 |
 | Two bands that name two offices cover or end at one station. | 3.3 |
 | No signal governs one of the tracks of a crossing. | 3.8 |
-| The masts of two places cover the same track. | 5.5 |
+| The masts of two places cover the same track, or a track leads into an interlocking with no `CONTROLLED` mast of its place on it. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
 | Two bands of one list share a stretch of the same main track, or a band runs backward. | 3.3 |
 | A DTC block begins or ends at a station, reaches outside its band, or shares a stretch with another. | 3.3 |
