@@ -717,8 +717,8 @@ No band covers the track between A and B, and none is needed. A train gets its a
 signal that lets it out of A or of B, and those signals are in the file
 ([Data Model](DataModel.md#territories) 3.5).
 
-**Open: a band for one of several tracks.** Where two main tracks differ in method, a band has to say which one it is for. It has no field for that. Until it has, a
-band holds for every main track of its stretch.
+**Open: a band for one of several tracks.** Where two main tracks differ in method, a band has to say
+which one it is for. It has no field for that. Until it has, a band holds for every main track of its stretch.
 
 **An office has no record yet**, since offices belong to level 3. A reader keeps the name
 in `office` as written and does not look for the thing it names.
@@ -789,9 +789,11 @@ the main track:
 "832T": {"track class": 2}
 ```
 
-**The signals do not read the class.** A route gets its limit from the switches that it passes: a siding that is slower
-than the main track has slower switches, and their speed or ceiling (3.6) holds the mast to an indication that fits.
-What the signals do not say, the class and the railroad's rulebook tell the crew.
+**The class is information, and no lock depends on it.** Its one effect on the signals is through the routes. What a
+route may show at most is worked out from the track that it runs over: the ceiling or the speed of each switch (3.6),
+and the class of each piece. A route into a class 1 spur can so be held to a slow indication with nothing drawn. What
+the signals do not say, the railroad's rulebook tells the crew. Which word a speed or a class gives is not settled
+([#37](https://github.com/plocher/Codeline/issues/37)), and until it is, neither gives one.
 
 **Open: a track of several pieces.** Nothing says that three pieces are together one
 siding with one name.
@@ -1104,6 +1106,7 @@ signal works it, if any. What it can show is its appliance's matter
 | `signal` | reference to a signal | Expected where `CONTROLLED` | | The signal that works it. |
 | `direction` | side | Expected | | The way that a train moves past it. The mast governs the track on that side of its joint. |
 | `heads` | list of names, ordered from top to bottom | Expected | | Its heads. |
+| `grade plate` | `true` or `false` | Optional, where `PERMISSIVE` | `false` | Whether it carries the "G" plate, below. |
 
 The insulated joint where the mast stands lists it (3.9). A mast that no joint lists is a
 finding, and so is a mast that two joints list.
@@ -1127,8 +1130,16 @@ its route.
 An automatic block follows from its masts: permissive masts between two ends make one
 ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)).
 
-**Open: a grade plate.** A permissive mast can also carry a "G" plate, which lets a train pass it at stop without
-stopping first. It has no field.
+**A grade plate spares a heavy train a stop on a hill**, where it might not get started again. A train may pass such a
+mast at stop without stopping first, at restricted speed. The mast is otherwise permissive like any other: it works by
+itself, has its number plate and makes automatic blocks. Only the crew reads the plate, and a view draws it. On a mast
+of another kind it is a finding.
+
+```json
+"mast": {
+ "8301": {"kind": "PERMISSIVE", "direction": "left", "heads": ["A"], "grade plate": true}
+}
+```
 
 ### 3.14 `maintainer call`
 
@@ -1346,7 +1357,7 @@ runs with what there is.
 | The two records of a connection disagree. | 4.3 |
 | A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
-| A mast states no kind, or a signal that does not agree with its kind. | 3.13 |
+| A mast states no kind, or a signal or a grade plate that does not agree with its kind. | 3.13 |
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
 | A line has track and names no piece of its main track, or main track comes to the `reverse` end of a `LOCKED` or `CREW` switch. | 3.1 |
@@ -1391,7 +1402,7 @@ program that needs one derives it:
 | The class of a piece of track | Its own, or else its line's where it is main track, or else 1 (3.5). |
 | An automatic block | The permissive masts, and the track between two ends (3.13). |
 | The limits of an interlocking | The controlled masts of its place, as below. |
-| The routes of a mast | The connections, the switches, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
+| The routes of a mast | The connections, the switches, the class of the track, the blocks and the masts ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
 
 **To find the limits of an interlocking**, start at each `CONTROLLED` mast of the place and follow the
 track from its joint in the mast's direction. Take every path that a train could take

@@ -3121,7 +3121,7 @@ the less permissive of the two: what its terms give at this tick, and its ceilin
 | :--- | :--- |
 | A word for each switch the route passes, in the position it passes it | `switch.ceiling.normal` or `switch.ceiling.reverse`, as drawn. |
 | A word for the method of operation of the track it passes | The reference table of methods: yard limits give `RESTRICTING`, CTC gives nothing. |
-| A word from a heuristic of the generator | What the generator knows of the track, such as the speed of a switch's diverging path. The table of heuristics is not filled ([#37](https://github.com/plocher/Codeline/issues/37)). |
+| A word from a heuristic of the generator | What the generator knows of the track, such as the speed of a switch's diverging path, or the class of a piece of track ([Data Model](DataModel.md#speed) 3.4). The table of heuristics is not filled ([#37](https://github.com/plocher/Codeline/issues/37)). |
 
 The ceiling is the least permissive contribution, by the `permissiveness` reference
 table, and `CLEAR` where there is none. The words of the ceiling carry the speed

@@ -588,8 +588,9 @@ A switch may state its **frog number**, and a speed for each of its paths, mostl
 in an alley. Both are optional, and nothing is derived from either for the other: where
 one is absent, there is none.
 
-The class does not reach the signals. The switches that a route passes are what limits it, and through them the
-limit reaches what the masts show. The rest is in the railroad's rulebook.
+The class and the speeds are information, and no lock depends on them. They reach the signals in one way: the
+most that a route may show, its ceiling, is worked out from the switches that it passes and the class of its track
+([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). The rest is in the railroad's rulebook.
 
 Rail, curve and grade along the line are facts of a fourth domain, the civil one of the
 prototype's track charts, and they are not built.
