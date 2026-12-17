@@ -216,6 +216,8 @@ A switch is the whole assembly, out to the rail joints at its three ends. It inc
 the fouling point at each end, and the track that connects its parts to those rail
 joints. A rail joint at an end can be insulated or not.
 
+![The three ends of a switch, and a left-hand and a right-hand switch](datamodel/switch-ends.svg)
+
 A switch has three ends and two paths:
 
 | End | Path | A train can take it when the points are at |
@@ -613,9 +615,11 @@ joined to `normal`:
 Traffic through a derail always goes from `common` to `reverse` or from `reverse` to
 `common`.
 
+![A derail at NORMAL puts the car off the rails, and at REVERSE it lets the car pass](datamodel/derail.svg)
+
 **A derail is independent, or it follows a switch.** At this point it seems correct that
 a derail is an object of a kind of its own and states the switch that it follows (owner,
-2026-12-15). How the file states it is in [the layout file](FileForm.md#37-derail):
+2026-12-15):
 
 | `follows` | The derail |
 | :--- | :--- |
@@ -948,8 +952,7 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 **Where the lamp stands.** A maintainer call has its lamp at a bungalow with a telephone, where the
 maintainer answers. The ends of a siding can be a mile or more apart, so an interlocking can have a
 bungalow at each end, and they are named for them: Christopher West and Christopher East. Each has a call of
-its own, with a name, which is that of its bungalow, and a location on the line
-([the layout file](FileForm.md#314-maintainer-call)). The number of bungalows says nothing about
+its own, with a name, which is that of its bungalow, and a location on the line. The number of bungalows says nothing about
 the number of signals: a place with one signal can have two, and a place with two signals can have one.
 
 ### COMPOSED CLUSTERS
@@ -1030,6 +1033,16 @@ the columns need not exist at all. An interlocking is the word for all the stati
 that are managed as a unit. Signals control the movement of trains, so each signal of an
 interlocking is one control point, with the switches that it governs, and no switch or track
 circuit has to name one ([plocher/Codeline#15](https://github.com/plocher/Codeline/issues/15)).
+
+**The limits of an interlocking follow from its home signals.** Start at each of its controlled masts and follow the
+track in the mast's direction, by every path that a train could take through a switch. Stop at a joint where another
+controlled or absolute mast stands, whichever way it faces, or where the track ends. The track that was covered is the
+interlocking. It can be in several pieces that do not touch, as at Watsonville, where switch 837 and the two ladders are
+apart. At Corporal it covers switches 827 and 829 and derail `827D`.
+
+**Every track into an interlocking has a home signal**, which a train meets before the first switch. Trains can run in
+both directions on any track, and that includes double track ([Data Model](DataModel.md) 3.3). At Corporal, `828EA` and
+`830EAB` stand on the two main tracks from Christopher, and one of them faces trains that come against the current.
 
 **An interlocking is worked by a dispatcher or by a tower operator**, and it states
 which in `interlocking.operator`:
@@ -1363,7 +1376,7 @@ is the move from the main track onto the beet loader track through switch 827.
 move together on one demand: the two ends of a crossover, a switch and its derail. One
 of them is the leader only because its name stands for the whole set, on a lever and
 on the code line. Each of the others states that it follows the leader, whether it is a switch
-or a derail ([the layout file](FileForm.md#36-switch)), and `switch.authorization` is the
+or a derail, and `switch.authorization` is the
 leader's for all of them. The leader has no other standing. Wherever this logic speaks of a switch, a
 gang is every one of its members together:
 
@@ -2468,6 +2481,17 @@ not.
 | Absolute signal, or home signal | The dispatcher, with a signal lever. | One for each way the switches ahead can lie. | Authority. |
 | Automatic block signal | Nobody. It is automatic. | One. There are no switches in it. | Safety information only. The authority comes from the method of operation in force. |
 
+**A mast is one of three kinds**, and the designer says which. Nothing infers it from the name or from where the mast
+stands:
+
+| Kind | What it is | A train that meets it at stop |
+| :--- | :--- | :--- |
+| `CONTROLLED` | A mast of an absolute signal. A dispatcher or a tower operator works it, and it belongs to an interlocking. | Stays until it clears. |
+| `ABSOLUTE` | It works by itself and has no number plate, as at the head block of an APB stretch. | Stays until it clears. |
+| `PERMISSIVE` | It works by itself, and a number plate is fixed to it. It can also carry a grade plate, "G". | Stops, and then may go on at restricted speed. With the grade plate it need not stop first. |
+
+![A controlled mast at each limit of an interlocking, permissive masts with plates, and absolute masts at a siding](datamodel/mast-kinds.svg)
+
 **An automatic block signal is the simple case of the same thing.** Its routes hold no
 switches, so each mast has one route, and the equation of that route is a function of
 the H and D that the signal gets from the block in front of it. H is home, the state of
@@ -3079,9 +3103,9 @@ The words, as this catalog uses them:
 | A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
 | The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). Where another place gives that H, the route has a wait: `H` of the route is slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
 
-A signal governs the switches on the routes of its masts. Where a switch is on the routes of two signals, the one with the
-nearer mast governs it ([the layout file](FileForm.md#312-signal)). The first section of a route is that of the mast's own signal. A route has a further section for
-each signal whose switches it runs over before it meets the next mast:
+The first section of a route is that of the mast's own signal. A route has a further section for
+each signal whose switches it runs over before it meets the next mast. That is each signal with a mast whose insulated
+joint leads into a track circuit that the route crosses:
 
 | Where one section meets the next | The route |
 | :--- | :--- |
@@ -3394,6 +3418,11 @@ sections and a tail:
 Signal 828 can be left at `LEFT`. It is turned only for a move to or from the beet
 loader, and in ordinary work the dispatcher turns signal 830 alone. Both signals
 indicate when `830WAB` clears (`830WGK`, `828WGK`), because the route needs both.
+
+A train from the beet loader to main track 1 runs over 827 alone, so its route has one section and needs 828 only. Signal
+830 can be at stop, or at right for another train.
+
+![The masts of signal 828 lead into the section of switch 827, and those of signal 830 into the section of switch 829](datamodel/signal-governs.svg)
 
 What `830WAB` shows, with both signals at `LEFT`, both switches proven and both track
 circuits vacant:
@@ -4044,7 +4073,7 @@ in use there.
 
 **Permissive masts make it.** An insulated joint with the same block on both sides makes
 two cut sections of that block. A mast is permissive because the designer placed it as one, with a number plate, and
-the file states it ([the layout file](FileForm.md#313-mast)). An insulated joint with a block on each side is a block
+the design states it ([`Object:SIGNAL`](#11-objectsignal)). An insulated joint with a block on each side is a block
 boundary, and where permissive masts stand at it the track becomes an automatic block of
 two. Which of the two a joint is follows from the block records
 ([Data Model](DataModel.md) 3.4).
@@ -4297,7 +4326,7 @@ the track inside the station at its limit. A DTC block has no limit at a station
 limit sign stands at each of its limits, at a specific location.
 
 **A band does not say which track is main track.** That follows from the switches
-([the layout file](FileForm.md#56-main-track)). The name of a main track, and its direction on `Double`,
+([Data Model](DataModel.md) 3.3). The name of a main track, and its direction on `Double`,
 are on the track, and not on the band.
 
 A band is a named type and not an object: it has no commands, no events and no operating
@@ -4371,9 +4400,9 @@ It has two tracks, in a stated order, and each has two ends:
 | `left` and `right` of track 1 | From one to the other. |
 | `left` and `right` of track 2 | From one to the other. |
 
-`left` and `right` are the two ends of that track, and left is by its own line where it has one
-([the layout file](FileForm.md#30-notation)). A reference to an end states the track, 1 or 2, and the end. How
-the file writes it is in [the layout file](FileForm.md#38-crossing).
+`left` and `right` are the two ends of that track, and left is by its own line where it has one.
+
+![Crossing X1, with the two ends of each of its tracks](datamodel/crossing.svg)
 
 **The two tracks are independent and they conflict.** A train on one can never pass to
 the other, and the two cannot be used at once. Where two switches conflict, their
@@ -4438,8 +4467,7 @@ track, belongs to the kind.
 
 **An annotation connects to nothing, and no logic reads it.** What a field unit works is
 not an annotation. A grade crossing with flashers and gates, or a movable bridge, is an
-object with appliances, and neither has an entry until a layout has one. How the file
-writes an annotation is in [the layout file](FileForm.md#34-an-annotation).
+object with appliances, and neither has an entry until a layout has one.
 
 An annotation is a named type and not an object: it has no commands, no events and no
 state.

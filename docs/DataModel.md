@@ -83,7 +83,7 @@ gives the tests for both.
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
 | Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
-| Place | A named collection of objects, which may be at a location ([Layout File](FileForm.md#23-what-a-place-is) 2.3). | Not written. |
+| Place | A named collection of objects, which may be at a location (3.4). | Not written. |
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint (IRJ) | A boundary between two track sections. It states what is installed at it: its masts, its detector, its milepost (3.4). | Not written. |
@@ -163,6 +163,32 @@ in levels 1 and 2 requires a signal, a control point, a field unit or an office.
 
 All the trackage of a layout is in the data model, including a track that no
 dispatcher controls.
+
+**The first two levels are drawn in layers.** Each layer answers one question, and can be drawn before the next one
+exists. The drawings show one station.
+
+*The line: where are we, and what holds here?* Its stations are in order, and a bar shows what holds for miles:
+
+![The line: two stations, with bands between them and double track from one to the other](datamodel/layer-line.svg)
+
+*The track: what is joined to what?*
+
+![The track: the rails at the station, with a switch and a spur](datamodel/layer-track.svg)
+
+*Detection: where is a train?* Insulated joints cut the rails into sections. Detected track is drawn thick and solid,
+and dark track, which has no detector, is hollow:
+
+![Detection added: solid track is detected, hollow track is dark](datamodel/layer-detection.svg)
+
+*Signals: may a train go?* A mast stands at an insulated joint and governs the track beyond it. It is drawn on the
+right-hand side of the track, as the engineer of an approaching train sees it:
+
+![Signals added: a mast at each joint around the switch](datamodel/layer-signals.svg)
+
+The insulated joint holds the layers together: it ends a piece of track, it bounds a section, and masts stand at it.
+From all of them the limits of the interlocking and its routes are worked out:
+
+![Derived: the limits of the interlocking, and the four routes through it](datamodel/layer-derived.svg)
 
 ### 3.3 Level 1: the main line schematic
 
@@ -269,6 +295,8 @@ neither. Where the number of main tracks changes, the bands meet at a station wh
 switches make the change. On a line that runs in a loop, a band may name one station at
 both limits, and it then covers the whole loop.
 
+Two bands of one kind may meet at a point. They share a stretch only where each is for a different main track.
+
 **How the main tracks are used is stated here.** A designer lays it over the line as bands. Each
 band says which kind of main track holds there. Which track is main track follows from the
 switches, below.
@@ -323,8 +351,14 @@ place on the timetable. A subdivision's own method names an office in the same w
 **A stretch of DTC is one band, with its blocks inside it.** One dispatcher has the whole stretch, and gives crews
 authority for the named blocks in it. Each block begins and ends at a specific location, a milepost or a thing of the
 track and not a station, and a block limit sign stands there. The other methods need other things: timetable and train
-order its scheduled trains, track warrants any locations that both sides can identify, and CTC its interlockings, signals and offices
-([Layout File](FileForm.md#33-a-band) 3.3).
+order its scheduled trains, track warrants any locations that both sides can identify, and CTC its interlockings, signals and offices.
+
+![One DTC band with two blocks, and a sign where each of them begins](datamodel/dtc.svg)
+
+The designer chooses the limits of the blocks with care, because they decide what the dispatcher can do: where trains
+can meet, whether a train of the usual length fits in a block or a siding, and whether a crew can work an industry
+without holding more of the line than it needs. Under track warrants the same choice is made for each warrant. Under
+DTC it is made once, in the design.
 
 Three things follow:
 
@@ -356,12 +390,28 @@ of it. From there it goes on through every switch: to all three ends where the d
 for the points (`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may
 (`LOCKED`, `CREW`). So a crossover that the dispatcher works is main track, and so are both legs
 of a passing siding. Double track that ends at a switch that a crew throws is a mistake in the
-design. How a track is drawn has no part in it ([Layout File](FileForm.md#56-main-track) 5.6).
+design. How a track is drawn has no part in it.
+
+![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
+
+| It comes to | Main track goes on |
+| :--- | :--- |
+| A derail, or an insulated joint where the method does not change | To the other side. |
+| A switch that is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's authorization counts. |
+| A switch that is `LOCKED` or `CREW` | Between `common` and `normal`. |
+| A crossing | Straight across, on the same track. |
+| An insulated joint where the method changes | Below. |
+| An end of track | No further. |
 
 **Main track ends where no method of operation goes on.** An insulated joint where the method
 changes states the method on each side, and the railroad's signs (BEGIN CTC, END CTC) follow from
 it. Where one side has none, main track ends, as at each track of a staging yard, whoever works
 the switches that lead there. Where both sides have one, main track goes on under the other.
+
+![The two signs at J21, one for each way that a train can pass it](datamodel/joint-signs.svg)
+
+A band that ends at a station is silent inside it, and a joint is exact on each track. Where a station has several
+tracks, only the joints say where CTC ends on each.
 
 **A main track's name is on the track.** One piece states it, and the name runs along `normal` to
 the first switch of a place where its band ends. A single main track is `MT` and states nothing. On
@@ -369,11 +419,36 @@ the first switch of a place where its band ends. A single main track is `MT` and
 main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
 importers read them, and they write the name and the direction.
 
+![The names MT1 and MT2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
+
+The name passes through joints and derails, and stops at the `reverse` end of a switch. Where the band ends at a joint
+or another thing of the track, the name stops there. A crossover joins two main tracks `reverse` to `reverse`, so
+neither name passes over it, and the track between its switches is main track with no name.
+
 Everything that is not main track has one rule, and needs no statement: no authority
 is needed, and a train moves prepared to stop.
 
 An industry can have arrangements of its own, such as a locked gate that its owner
 opens. They are not in the data model.
+
+**A whole railroad at level 1.** Here are two lines: the Coast Line from Lick to Watsonville, and the branch to
+Hollister, which leaves it just before Luchessa. The mileposts and the car counts are illustrative:
+
+![Two lines, with seven stations, double track, two sidings, and a branch under DTC](datamodel/railroad.svg)
+
+A timetable says the same as a table. Both are views of one design:
+
+| Line | Milepost | Station | Siding holds | To the next station | By |
+| :--- | ---: | :--- | ---: | :--- | :--- |
+| Coast | 51.6 | Lick | | One main track | CTC |
+| | 77.8 | Gilroy | 20 cars | One main track | CTC |
+| | 78.4 | Luchessa | | Double track | Current of traffic |
+| | 81.5 | Christopher | | Double track | Current of traffic |
+| | 83.0 | Corporal | | One main track | CTC |
+| | 83.5 | Sargent | 24 cars | One main track | CTC |
+| | 99.1 | Watsonville | | | |
+| Hollister | 0.0 | Carnadero | | One main track | DTC |
+| | 10.0 | Hollister | | | |
 
 ### 3.4 Level 2: the track work
 
@@ -407,11 +482,15 @@ stands clear of the switch fouls neither path.
 objects: from the rail joint at the end of one switch to the rail joint at the end of
 the next, to a crossing, or to the end of track. Nothing but the shape of the track
 ends a segment. A segment that insulated joints cut is written in the file as several
-pieces in a row, one between each two joints ([Layout File](FileForm.md#35-track) 3.5; my reading, which keeps shape and
+pieces in a row, one between each two joints ([Layout File](FileForm.md#37-track) 3.7; my reading, which keeps shape and
 detection apart). "Segment" is a term of this project.
+
+![A siding of three pieces between two switches is one segment](datamodel/segment.svg)
 
 **A crossover is not an object.** It is two switches joined `reverse` to `reverse`, and
 a gang where one lever works both.
+
+![Switches 3 and 3A, joined reverse to reverse, are one gang](datamodel/gang-crossover.svg)
 
 **An end of track** is one of two things: the track stops, or it leaves the layout. A
 track that leaves the layout goes on only on the prototype, and its end says where it leads. Nothing else
@@ -459,10 +538,16 @@ So a signal mast stands at an insulated joint, and that joint lists it. The sign
 not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
 **A place is a name that things belong to**, such as Corporal. Everything at a place
-nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place
+nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2.2). A place
 has at most one interlocking, which has its name, and whose limits are derived from the masts of its
 absolute signals. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
+
+A place may be at a location, and mostly that is the station of the same name. An industry can be a place of its own,
+and so can track that is not joined to anything yet. Track between two places belongs to the one that the designer
+chooses, and the choice changes nothing about how the railroad works. Here a station and two places are drawn apart:
+
+![The line with a station and a milepost, and the two places that are there](datamodel/place.svg)
 
 A joint, a switch and a piece of track can each state a milepost (3.3), and two
 things may state the same one. A view orders equal ones by name, so a drawing comes out
@@ -470,8 +555,9 @@ the same every time. A switch has one milepost for the whole assembly: the few f
 between its points, its frog and its rail joints do not show in tenths of a mile. The
 milepost of a segment is that of its end with the least. The **length** of a segment is
 a separate fact: how long it is as built, from one end to the other, in scale feet. It is read as a number of
-standard cars of the era, 40 feet long or 50, on sidings and industry tracks above all
-([Layout File](FileForm.md#35-track) 3.5).
+standard cars of the era, 40 feet long or 50, rounded down, on sidings and industry tracks above all. It answers the
+dispatcher's question: can a train of 20 cars meet one of 30 here, if the siding is clear? It can where the siding holds
+the shorter one. Mileposts cannot give the length, because a layout is shorter than the miles that it stands for.
 
 The mileposts stated along one segment agree with the order of their things, or it is
 a finding. An equation is the one place where the count may step.
@@ -552,6 +638,10 @@ of the two follows from the block records, and the joint does not state it:
 Putting a joint into a block, and taking one out, is one operation each for a design
 tool.
 
+![A joint that cuts block 832T into two sections](datamodel/block-cut.svg)
+
+![A joint where block 832T ends and block 834T begins](datamodel/block-boundary.svg)
+
 So an automatic block exists only where permissive masts part two or more blocks between
 two ends. It follows from the masts, and nobody places it. Space on a layout is dear, and
 many layouts have none.
@@ -607,7 +697,7 @@ prototype's track charts, and they are not built.
 #### The lane of a track
 
 A track plan is drawn from the schematic, and nothing in the data model says where on the page a
-track goes ([Layout File](FileForm.md#35-track) 3.5). The view works it
+track goes. The view works it
 out, with the same result each time.
 
 It uses **lanes**: horizontal levels, with a leg at 45 degrees where a switch leads from one to
@@ -864,6 +954,8 @@ same track against it. The authority ends at the home signal of the next interlo
 is at `STOP` or at `LEFT`, a train can be given authority to leave Hollister for Luchessa. It stops at mast `784WD` if
 784 is at `STOP`, and waits there until the dispatcher of the Coast Line codes 784 to `LEFT`.
 
+![Two interlockings worked by two offices, with automatic blocks between them](datamodel/two-offices.svg)
+
 Neither office works a switch or a signal of the other. They coordinate in two ways:
 
 - By voice: telephone, telegraph or radio. This is not in the data model.
@@ -1064,6 +1156,26 @@ same as if each had been taken alone ([Studio](Studio.md) 6).
 
 Each view is defined by a rule that the data model can evaluate. [Studio](Studio.md) 5 defines the
 views.
+
+**What a design of levels 1 and 2 is checked for.** Each of these is a finding, and the design simulates with it. The
+list grows as the data model does:
+
+| Subject | A finding |
+| :--- | :--- |
+| A line | It has track, and names no piece of its main track. Its mileposts do not rise along its stations, or two stations have one name. |
+| Bands | One runs backward. Two of one kind share a stretch of the same main track. Two that name two offices cover or end at one station. |
+| A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
+| Main track | It comes to the `reverse` end of a `LOCKED` or `CREW` switch. |
+| Names of main tracks | A `2MT` or `Double` stretch has other than two. Two names meet on one track. |
+| Current of traffic | A track of `Double` states none, or both state the same one. A track of `MT` or `2MT` states one. |
+| A segment | Its pieces state two names or two lengths. |
+| A gang | A member follows itself or a follower, or states an authorization of its own. |
+| A switch | It is `DISPATCHER` or `DUAL`, and `MANUAL`. |
+| A section | It has a track circuit and no block claims it. Two blocks claim it, or a block claims dark track. |
+| An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
+| A crossing | No signal governs one of its tracks. |
+| A mast | Its signal or its grade plate does not agree with its kind. |
+| An insulated joint | The method that it states contradicts the band beside it. |
 
 ### 4.4 The form in the filesystem
 
