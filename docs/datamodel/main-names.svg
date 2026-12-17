@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="178" viewBox="0 0 680 178" font-family="Helvetica, Arial, sans-serif">
+<title>How far the name of a main track runs</title>
+<desc>Two main tracks run from station A to station B under a band that says Double. One piece of the upper track states the name MT1 and the direction left, and one piece of the lower track states MT2 and right. Each name runs through the insulated joints as far as the switches at A and at B. The crossover between the tracks has no name.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="178" rx="4" fill="#F1EFE8"/>
+<rect x="30" y="12" width="70" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="65.0" y="25" text-anchor="middle" font-size="12" fill="#085041">MT</text>
+<rect x="120" y="12" width="440" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="340.0" y="25" text-anchor="middle" font-size="12" fill="#085041">Double</text>
+<rect x="580" y="12" width="70" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="615.0" y="25" text-anchor="middle" font-size="12" fill="#085041">MT</text>
+<text x="110" y="24" text-anchor="middle" font-size="12" fill="#2C2C2A">A</text>
+<text x="570" y="24" text-anchor="middle" font-size="12" fill="#2C2C2A">B</text>
+<path d="M30 74 H104" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<path d="M576 74 H650" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<path d="M116 74 H564" fill="none" stroke="#534AB7" stroke-width="4"/>
+<path d="M110 74 L156 120 H524 L570 74" fill="none" stroke="#993C1D" stroke-width="4"/>
+<path d="M330 74 L376 120" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<circle cx="110" cy="74" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="570" cy="74" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="330" cy="74" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="376" cy="120" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M200 65 V83" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M290 65 V83" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M470 65 V83" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M200 111 V129" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M300 111 V129" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M440 111 V129" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<text x="245" y="62" text-anchor="middle" font-size="12" fill="#3C3489" font-weight="bold">states MT1, left</text>
+<text x="400" y="62" text-anchor="middle" font-size="12" fill="#3C3489">MT1</text>
+<text x="515" y="62" text-anchor="middle" font-size="12" fill="#3C3489">MT1</text>
+<text x="156" y="62" text-anchor="middle" font-size="12" fill="#3C3489">MT1</text>
+<text x="490" y="144" text-anchor="middle" font-size="12" fill="#993C1D" font-weight="bold">states MT2, right</text>
+<text x="250" y="144" text-anchor="middle" font-size="12" fill="#993C1D">MT2</text>
+<text x="180" y="144" text-anchor="middle" font-size="12" fill="#993C1D">MT2</text>
+<text x="372" y="94" text-anchor="start" font-size="12" fill="#0F6E56">no name</text>
+<text x="340" y="168" text-anchor="middle" font-size="12" fill="#5F5E5A">Purple: MT1. Red: MT2. Green: main track that takes no name from them.</text>
+</svg>

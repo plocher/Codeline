@@ -109,6 +109,28 @@ left to the main track or to the spur, and from each of those back to the left.
 | The routes from each mast, with the switches and the blocks that each one needs. | The track, the blocks and the masts. |
 | Findings: what is missing from the design, and what contradicts. | All of it. |
 
+**A whole railroad is described in the same way.** Here are two lines: the Coast Line from Lick to Watsonville, and the
+branch to Hollister, which leaves it just before Luchessa. Its mileposts and car counts are illustrative:
+
+![Two lines, with seven stations, double track, two sidings, and a branch under DTC](datamodel/railroad.svg)
+
+A timetable says the same as a table of stations. Neither is drawn or typed by hand, because both come from the one
+description, and a correction of a milepost changes both:
+
+| Line | Milepost | Station | Siding holds | To the next station | By |
+| :--- | ---: | :--- | ---: | :--- | :--- |
+| Coast | 51.6 | Lick | | One main track | CTC |
+| | 77.8 | Gilroy | 20 cars | One main track | CTC |
+| | 78.4 | Luchessa | | Double track | Current of traffic |
+| | 81.5 | Christopher | | Double track | Current of traffic |
+| | 83.0 | Corporal | | One main track | CTC |
+| | 83.5 | Sargent | 24 cars | One main track | CTC |
+| | 99.1 | Watsonville | | | |
+| Hollister | 0.0 | Carnadero | | One main track | DTC |
+| | 10.0 | Hollister | | | |
+
+Section 3.3 shows how its lines are written.
+
 **The description ends at the appliance.** It says that switch 829 is moved by a motor and
 that the dispatcher may ask for it. It does not say which wire reaches the motor. A
 [Smart Appliance](SmartAppliances.md) carries out what the switch asks for, and the
@@ -176,6 +198,11 @@ person sees the whole of Corporal together. The cost: a thing belongs to exactly
 and the designer has to choose one for the track between two.
 
 #### How things are related
+
+Four choices say which record names which. This is the place where the single track begins at Corporal, and below it the
+records of the same six things. An arrow goes from the record that states a fact to the thing that it names:
+
+![Switch 829 and joint J3 name each other, and every other fact is stated on one side](datamodel/relations.svg)
 
 **The ends of things state what they join, and there are no separate records for
 relationships.** A graph is often stored as a list of things and a list of the links between
@@ -401,6 +428,10 @@ do until it has a better one. The names within it are its own (3.0).
 | Station | An item of the timetable and of the dispatcher, at a location (3.2). | Corporal, at milepost 83.0. |
 | Place | A collection of things, which may be at a location. | Corporal, the Beet Loader, `Group 1`. |
 
+Here the station and the two places are drawn apart. Each place is at a location on the line:
+
+![The line with a station and a milepost, and the two places that are there](datamodel/place.svg)
+
 A place states its location beside its kinds:
 
 ```json
@@ -517,6 +548,8 @@ decreasing mileposts:
 | A short bar across the track | An insulated joint. |
 | A circle on a stem | A signal mast, on the right-hand side of the track as the engineer of an approaching train sees it. |
 | A circle on the track | A switch that the text names. |
+| A triangle on the track | A derail, filled where it puts a car off. |
+| A small box on a stem | A sign. |
 | A bar above the line | A band. |
 
 **Names.** A name is a string with at least one character, and any character is allowed.
@@ -607,6 +640,8 @@ repeats it:
 "819T": {"main": "MT1", "direction": "left"},
 "820T": {"main": "MT2", "direction": "right"}
 ```
+
+![The names MT1 and MT2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
 
 **An insulated joint never changes the name of a main track.** A joint that cuts `819T` in two leaves
 both pieces `MT1`, and so is every other piece along that track. The file writes the name once, and
@@ -739,6 +774,8 @@ crew authority for one or more of the named blocks in it. So the band states the
 | `from` | location | Required | | Where it begins: the end with the lesser milepost. |
 | `to` | location | Optional | Where the next block begins, or else where the band ends | Where it ends. |
 
+![One DTC band with two blocks, and a sign where each of them begins](datamodel/dtc.svg)
+
 **The designer chooses the limits with care**, because they decide what the dispatcher can do: where trains can meet,
 whether a train of the usual length fits in a block or a siding, and whether a crew can work an industry without
 holding more of the line than it needs. Under track warrants the same choice is made for each warrant, at any location
@@ -769,6 +806,8 @@ signals of the two interlockings at its ends:
 ]
 ```
 
+![Two interlockings worked by two offices, with automatic blocks between them](datamodel/two-offices.svg)
+
 Here North works the interlocking at A and South the one at B. Two bands that name two offices and cover or end at
 one station are a finding.
 
@@ -790,6 +829,52 @@ Where the method ends at a different spot on each track, the joints say so (3.9)
 
 **An office has no record yet**, since offices belong to level 3. A reader keeps the name
 in `office` as written and does not look for the thing it names.
+
+**The railroad of 1.2, in full**, has these two lines. Nothing in them needs any track to exist:
+
+```json
+"line": {
+ "Coast": {
+  "stations": [
+   {"name": "Lick", "milepost": 51.6},
+   {"name": "Gilroy", "milepost": 77.8},
+   {"name": "Luchessa", "milepost": 78.4},
+   {"name": "Christopher", "milepost": 81.5},
+   {"name": "Corporal", "milepost": 83.0},
+   {"name": "Sargent", "milepost": 83.5},
+   {"name": "Watsonville", "milepost": 99.1}
+  ],
+  "mains": [
+   {"from": {"station": "Lick"}, "to": {"station": "Luchessa"}, "is": "MT"},
+   {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Double"},
+   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
+  ],
+  "method": [
+   {"from": {"station": "Lick"}, "to": {"station": "Luchessa"}, "is": "CTC", "office": "Dispatcher"},
+   {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic", "office": "Dispatcher"},
+   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
+  ]
+ },
+ "Hollister": {
+  "stations": [
+   {"name": "Carnadero", "milepost": 0.0},
+   {"name": "Hollister", "milepost": 10.0}
+  ],
+  "track class": 2,
+  "mains": [
+   {"from": {"station": "Carnadero"}, "to": {"station": "Hollister"}, "is": "MT"}
+  ],
+  "method": [
+   {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
+    {"name": "Carnadero", "from": {"milepost": 0.4}},
+    {"name": "Hollister", "from": {"milepost": 7.0}}
+   ]}
+  ]
+ }
+}
+```
+
+The sidings are track, so their lengths are on the track at Gilroy and at Sargent (3.5).
 
 ### 3.4 An annotation
 
@@ -824,7 +909,9 @@ is three records.
 
 **The pieces between one switch and the next are one segment**, and the file does not have to say so. Track has no
 branch between its switches, so a program follows the pieces from joint to joint, past any derail, until it comes to
-a switch, a crossing or a bumper at each end. The siding in three records is one segment by its shape alone.
+a switch, a crossing or a bumper at each end. The siding in three records is one segment by its shape alone:
+
+![A siding of three pieces between two switches is one segment](datamodel/segment.svg)
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -920,6 +1007,8 @@ The switch reaches out to the rail joints at its three ends. It is
 | `switch.speed.normal`, `switch.speed.reverse` | whole number, mph | Optional | None | The speed limit of each path. |
 | `switch.ceiling.normal`, `switch.ceiling.reverse` | `CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING` or `STOP` | Optional | None | The most that a signal may show for a route over that path. |
 
+![The three ends of a switch, and a left-hand and a right-hand switch](datamodel/switch-ends.svg)
+
 The two defaults together describe a switch that a person throws by hand. A switch that
 the dispatcher works has to say both that the dispatcher may ask for it and that it has a
 motor. `DISPATCHER` or `DUAL` with `MANUAL` is a finding.
@@ -982,6 +1071,8 @@ it derails, and at `REVERSE` a car passes between `common` and `reverse`. It is
 | `reverse` | connection | Expected | | What meets the other. |
 | `follows` | reference to a switch | Optional | It is independent | The leader of its gang (3.6). |
 | Every field of a `switch` from `milepost` on | | | | As for a switch. |
+
+![A derail at NORMAL puts the car off the rails, and at REVERSE it lets the car pass](datamodel/derail.svg)
 
 There is no `normal` field, and one is an error of form: at `NORMAL` the path leads off the
 rails, and nothing can be joined there.
@@ -1047,6 +1138,8 @@ Where a staging track begins, CTC is on one side and nothing is on the other, so
 "J20": {"left": {"switch": "3", "end": "normal"}, "right": "Staging 1", "method": {"left": "CTC"}},
 "J21": {"left": "Branch 1", "right": "Branch 2", "method": {"left": "CTC", "right": "DTC"}}
 ```
+
+![The two signs at J21, one for each way that a train can pass it](datamodel/joint-signs.svg)
 
 The joint is exact on each track. A `method` band that ends at a station is silent inside it, and a
 band that ends at the joint speaks for one track. Where a station has several tracks, only the joints
@@ -1177,6 +1270,8 @@ first section beyond each mast: from its joint, in its direction, out to the nex
 Corporal switch 827 is signal 828's and 829 is 830's. At Luchessa the masts of signal 784 lead into the
 sections of 783, 795 and 799, so all three are its own.
 
+![Signal 828 governs the section of switch 827, and signal 830 the section of switch 829](datamodel/signal-governs.svg)
+
 **A route needs every signal whose switches it runs over**, each at the direction of the train:
 
 | The train at Corporal | Runs over | Needs at `LEFT` |
@@ -1224,6 +1319,8 @@ places one kind of mast or another.
 | `CONTROLLED` | A dispatcher or a tower operator works it. It belongs to an interlocking. | A train stays until it clears. | Expected |
 | `ABSOLUTE` | It works by itself and has no number plate, as at the head block of an APB stretch. | A train stays until it clears. | Not used |
 | `PERMISSIVE` | It works by itself, and a number plate is fixed to it. | A train stops, and then may go on at restricted speed. | Not used |
+
+![A controlled mast at each limit of an interlocking, permissive masts with plates, and absolute masts at a siding](datamodel/mast-kinds.svg)
 
 A `CONTROLLED` mast with no signal is a finding, and so is either of the others with one, or with a powered switch on
 its route.
@@ -1349,7 +1446,7 @@ state the connection:
 | Two ends of switches, derails or crossings | Both records. |
 | Anything and a track | The record that is not the track. |
 
-Switch 829 and joint `J3` show the pair:
+Switch 829 and joint `J3` show the pair, as in the drawing of 1.4:
 
 ```json
 "switch": {"829": {"common": {"irj": "J3"}}},
@@ -1381,6 +1478,8 @@ corrected number has to be corrected once:
 {"milepost": 78.3}
 {"end": "left"}
 ```
+
+![A line with its ends, a station, a switch and a milepost](datamodel/locations.svg)
 
 In a line, a location is on that line. Anywhere else it also states which one:
 `{"line": "Coast", "station": "Corporal"}`.
