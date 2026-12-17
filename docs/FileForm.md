@@ -304,6 +304,7 @@ ones that the Railroad symbol of a drawing carries:
 | `region` | text | Optional | Not known | The part of it that the layout follows. |
 | `era` | text | Optional | Not known | The year or years: `"1992"`, `"1960+"`. |
 | `rulebook` | name | Optional | Not known | The rulebook, which gives the aspects of the signals. |
+| `car length` | whole number, scale feet | Optional | `50` | The standard car that this era counts in: `40` for steam and midcentury, `50` for modern. |
 | `directions` | object: `left` and `right`, each text | Optional | Left and right | The timetable's words for the two directions. |
 | `preferences` | object, below | Optional | The default of each | How Studio and the importers fill in what the designer leaves to them. |
 | `line` | object: name to line (3.1) | Optional | No lines yet | The lines of the layout. |
@@ -537,7 +538,7 @@ where its main track starts.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `railroad`, `region`, `era`, `rulebook`, `directions` | as in the layout (2.1) | Optional | The layout's | What differs on this line. |
+| `railroad`, `region`, `era`, `rulebook`, `car length`, `directions` | as in the layout (2.1) | Optional | The layout's | What differs on this line. |
 | `preferences` | object, as in the layout (2.1) | Optional | The layout's, one by one | The preferences that differ on this line. |
 | `mileposts rise to` | side | Optional | `"right"` | The side toward which the mileposts of this line increase. |
 | `station` | object: name to station (3.2) | Optional | No stations | The bare timetable of the line. |
@@ -760,8 +761,8 @@ No band covers the track between A and B, and none is needed. A train gets its a
 signal that lets it out of A or of B, and those signals are in the file
 ([Data Model](DataModel.md#territories) 3.5).
 
-**Open: a band for one of several tracks.** Where two main tracks differ in method, a band has to say
-which one it is for. It has no field for that. Until it has, a band holds for every main track of its stretch.
+**A band holds for every main track of its stretch**, whether there is one or several. Where the method ends at a
+different spot on each track, the joints say so (3.9).
 
 **An office has no record yet**, since offices belong to level 3. A reader keeps the name
 in `office` as written and does not look for the thing it names.
@@ -807,6 +808,7 @@ a switch, a crossing or a bumper at each end. The siding in three records is one
 | `track circuits` | list of names, unordered | Optional | One, named by the block (3.11) | The detectors of its section. `[]` is dark track: it has none. |
 | `track class` | whole number, 1 to 9 | Optional | On main track the line's (3.1), and on any other `1` | The class of this piece, where it differs. |
 | `name` | text | Optional | None | What people call the segment that the piece is in, below. |
+| `length` | whole number, scale feet | Optional | Not known | The length of the segment that the piece is in, below. |
 | `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch (3.1). |
 | `direction` | `left` or `right` | Expected beside `main` on `Double` | Trains run both ways | The direction that the main track is dedicated to (3.1). |
 
@@ -854,6 +856,21 @@ nothing about which pieces belong together:
 A switch ends the name because it ends the segment. Where a spur leaves the middle of a siding, the siding is two
 segments, and each can state the name. Two names in one segment are a finding. Main track keeps its name in `main`,
 which runs on through the switches (3.1).
+
+**A segment can have a length**, and any one of its pieces states it, as with the name. It matters most for sidings and
+industry tracks, where the question is how many cars fit. Can a train of 20 cars meet one of 30 here, if the siding is
+clear? It can where the siding holds the shorter one. The length is of the track that is built, from switch to switch,
+in feet at the scale of the layout:
+
+```json
+"814T": {"name": "Aromas Siding", "length": 1200}
+```
+
+A railroad counts in cars of a standard length for its era, so people read and enter cars, and a program works them
+out from the feet and the layout's `car length` (2.1), rounded down. This siding holds 24 cars of 50 feet, engines
+included. A timetable shows that number, and so does the model board's thin-line diagram of the railroad. A
+change of era changes the number of cars and not the track. Mileposts cannot give the length, because a
+layout is shorter than the miles that it stands for. No lock or signal reads it.
 
 ### 3.6 `switch`
 
@@ -1415,7 +1432,7 @@ runs with what there is.
 | The two records of a connection disagree. | 4.3 |
 | A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
-| The pieces of one segment state two names. | 3.5 |
+| The pieces of one segment state two names or two lengths. | 3.5 |
 | A mast states no kind, or a signal or a grade plate that does not agree with its kind. | 3.13 |
 | A section has a track circuit, and no block claims it. | A new track with no block. |
 | Two blocks claim one section, or a block claims dark track. | |
@@ -1453,7 +1470,8 @@ program that needs one derives it:
 | Derived | From |
 | :--- | :--- |
 | The connections of a track | The two ends that name it (4.2). |
-| A segment, and its name | The pieces between two switches, crossings or bumpers, followed through joints and derails (3.5). |
+| A segment, its name and its length | The pieces between two switches, crossings or bumpers, followed through joints and derails (3.5). |
+| How many cars a segment holds | Its length, and the `car length` of its line (3.5). |
 | A section | The thing that a block names, followed out to the insulated joints (3.11). |
 | Whether a joint divides a block or ends it | The same block on both sides divides it. A block on each side ends one and begins the other. |
 | The names of the track circuits | The block's name and the number of its sections. |

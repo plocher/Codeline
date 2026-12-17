@@ -307,7 +307,7 @@ only a preference for what a design tool gives to new track. So the Coast
 Line can be CTC while the Hollister Branch is DTC.
 
 **A method of operation is a band on the line.** The designer states it from one limit to
-another, for one main track where the tracks differ, and it holds in place of the
+another, for every main track between them, and it holds in place of the
 subdivision's own. The track that it governs follows from its limits. Tagging track,
 marking a boundary, giving two mileposts and drawing a box are ways for a design tool to
 take the same statement. A band does not say
@@ -469,7 +469,9 @@ things may state the same one. A view orders equal ones by name, so a drawing co
 the same every time. A switch has one milepost for the whole assembly: the few feet
 between its points, its frog and its rail joints do not show in tenths of a mile. The
 milepost of a segment is that of its end with the least. The **length** of a segment is
-a separate fact: how long it is, from one end to the other.
+a separate fact: how long it is as built, from one end to the other, in scale feet. It is read as a number of
+standard cars of the era, 40 feet long or 50, on sidings and industry tracks above all
+([Layout File](FileForm.md#35-track) 3.5).
 
 The mileposts stated along one segment agree with the order of their things, or it is
 a finding. An equation is the one place where the count may step.
