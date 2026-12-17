@@ -136,6 +136,10 @@ in the repository.
   Do not keep a second list here or in another doc.
 - **Discussion is prose, one topic at a time.** Give reasons. Mark your own
   interpretations as yours and ask for confirmation.
+- **Docs state what is.** They are authoritative: define the thing, its values and its
+  rules. Leave out defensiveness (what a document does not cover, answers to imagined
+  criticism) and rationalization (arguments for why a choice is reasonable). Use a negative
+  only where it is the rule itself, such as an error case.
 - **Docs are part of the change.** A change of behaviour updates the doc that
   describes it, in the same commit.
 
