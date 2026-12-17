@@ -78,7 +78,7 @@ gives the tests for both.
 | :--- | :--- | :--- |
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
-| Line | The main line of a subdivision or of a branch: its locations in order, its bands and its annotations. | Not written. |
+| Line | A line of a subdivision: its locations in order, its equations, its bands and its annotations. | Not written. |
 | Band | A value from one point of a line to another: the main tracks or the method of operation of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
@@ -212,7 +212,7 @@ thin, and neither is a special case.
 | Object | It holds |
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
-| Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation. |
+| Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its preferences, its method of operation and its lines. |
 | Line | Its stations in order, each with its milepost on that line; its equations; the class of its main track; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
@@ -1192,7 +1192,7 @@ list grows as the data model does:
 | An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
 | A crossing | No signal governs one of its tracks. |
 | A mast | Its signal or its grade plate does not agree with its kind. |
-| An insulated joint | The method that it states contradicts the band beside it. |
+| An insulated joint | The method that it states contradicts the method beside it. |
 
 ### 4.4 The form in the filesystem
 

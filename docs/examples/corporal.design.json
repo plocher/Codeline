@@ -8,19 +8,21 @@
   "rulebook": "GCOR",
   "directions": {"left": "West", "right": "East"},
   "preferences": {"mast names": "${signal}${direction}${heads}"},
-  "line": {
+  "subdivision": {
    "Coast": {
-    "stations": [
-     {"name": "Corporal", "milepost": 83.0},
-     {"name": "Watsonville", "milepost": 99.1}
-    ],
-    "main track": {"at": "Corporal", "track": "832T"},
-    "mains": [
-     {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
-    ],
-    "method": [
-     {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
-    ]
+    "method": {"is": "CTC", "office": "Dispatcher"},
+    "line": {
+     "Coast": {
+      "stations": [
+       {"name": "Corporal", "milepost": 83.0},
+       {"name": "Watsonville", "milepost": 99.1}
+      ],
+      "main track": {"at": "Corporal", "track": "832T"},
+      "mains": [
+       {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
+      ]
+     }
+    }
    }
   }
  },
@@ -65,7 +67,7 @@
   }
  },
  "derived": {
-  "of": "sha256:ca251d74cd8f0f95",
+  "of": "sha256:5cdd1055e44e6938",
   "places": {
    "Corporal": {
     "route": {

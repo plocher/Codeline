@@ -65,7 +65,7 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | Part | What it holds | If it is absent |
 | :--- | :--- | :--- |
 | `version` | The edition of this form that the file follows: `"0.1"` (6.3). | An error of form. |
-| `layout` | Which railroad this is, and its lines (3.1 to 3.5). | The design has no lines yet. |
+| `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5). | The design has no lines yet. |
 | `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.16). | The design has no track yet. |
 | `derived` | What was worked out from the other parts (6.4). | Nothing has been derived yet. An editor can open the file, and a reader has no routes to work with. |
 
@@ -90,8 +90,8 @@ three, and they are the thing's whole identity:
 "places": {"Corporal": {"switch": {"829": { }}}}
 ```
 
-What they lead to is the thing's **record**. In `layout` there is no place, and a line is found by its kind and its
-name.
+What they lead to is the thing's **record**. In `layout`, a subdivision and a line are found by kind and name. The name of
+a line is unique in the layout, and a reference to a line is its name alone.
 
 ### 2.3 An example: CP Corporal
 
@@ -150,26 +150,41 @@ How Studio suggests a name for a new mast. The file holds the finished names.
 <tr><td>
 
 ```json
-  "line": {
+  "subdivision": {
    "Coast": {
-    "stations": [
-     {"name": "Corporal",
-      "milepost": 83.0},
-     {"name": "Watsonville",
-      "milepost": 99.1}
-    ],
+    "method": {"is": "CTC",
+     "office": "Dispatcher"},
 ```
 
 </td><td>
 
-**The line** (3.2) and its stations, in order. With no more than this, the file is already a valid design. The mileposts are illustrative.
+**A subdivision** (3.1). It is CTC, worked from the office `Dispatcher`, on every stretch where no band states another method.
 
 </td></tr>
 <tr><td>
 
 ```json
-    "main track":
-     {"at": "Corporal", "track": "832T"},
+    "line": {
+     "Coast": {
+      "stations": [
+       {"name": "Corporal",
+        "milepost": 83.0},
+       {"name": "Watsonville",
+        "milepost": 99.1}
+      ],
+```
+
+</td><td>
+
+**Its line** (3.2) and the stations, in order. With no more than this, the file is already a valid design. The mileposts are illustrative.
+
+</td></tr>
+<tr><td>
+
+```json
+      "main track":
+       {"at": "Corporal",
+        "track": "832T"},
 ```
 
 </td><td>
@@ -180,17 +195,15 @@ One piece of its main track. The rest follows from the switches.
 <tr><td>
 
 ```json
-    "mains": [
-     {"from": {"station": "Corporal"},
-      "to": {"station": "Watsonville"},
-      "is": "MT"}
-    ],
-    "method": [
-     {"from": {"station": "Corporal"},
-      "to": {"station": "Watsonville"},
-      "is": "CTC",
-      "office": "Dispatcher"}
-    ]
+      "mains": [
+       {"from":
+         {"station": "Corporal"},
+        "to":
+         {"station": "Watsonville"},
+        "is": "MT"}
+      ]
+     }
+    }
    }
   }
  },
@@ -198,7 +211,7 @@ One piece of its main track. The rest follows from the switches.
 
 </td><td>
 
-**Two bands** (3.4), each from one station to the other: one main track, and CTC worked from the office `Dispatcher`. No `track class` is stated, so the main track is class 3.
+**A band** (3.4) from one station to the other: one main track. Its class is the default, 3.
 
 </td></tr>
 <tr><td>
@@ -419,7 +432,7 @@ The end of the beet loader's track (3.12).
 
 ```json
  "derived": {
-  "of": "sha256:ca251d74cd8f0f95",
+  "of": "sha256:5cdd1055e44e6938",
   "places": {
    "Corporal": {
     "route": {
@@ -468,6 +481,7 @@ What is not finished. These go when Christopher and the track toward Watsonville
 
 | Kind | What a record states | Section |
 | :--- | :--- | :--- |
+| `subdivision` | What differs from the layout, its method of operation, and its lines | 3.1 |
 | `line` | The stations in order, and what holds between them | 3.2 to 3.5 |
 | `track` | One piece of track | 3.7 |
 | `switch` | What its three ends meet, and who may move the points | 3.8 |
@@ -522,7 +536,7 @@ the line's ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
 ([Data Model](DataModel.md#42-an-object-owns-its-facts-and-its-logic) 4.2). A program that renames a thing changes its key
 and every reference to it in one step.
 
-### 3.1 `layout`
+### 3.1 `layout` and `subdivision`
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
@@ -534,7 +548,7 @@ and every reference to it in one step.
 | `car length` | whole number, scale feet | Optional | `50` | The standard car that this era counts in: `40` for steam and midcentury, `50` for modern. |
 | `directions` | object: `left` and `right`, each text | Optional | Left and right | The timetable's words for the two directions. |
 | `preferences` | object, below | Optional | The default of each | How Studio and the importers fill in what the designer leaves to them. |
-| `line` | object: name to line (3.2) | Optional | No lines yet | The lines of the layout. |
+| `subdivision` | object: name to subdivision, below | Optional | None yet | The subdivisions of the layout. |
 
 A fact says what the railroad is. A preference says how this designer likes things to be filled in. Studio and the
 importers write what follows from a preference on the things themselves, and every other program reads the things:
@@ -546,20 +560,33 @@ importers write what follows from a preference on the things themselves, and eve
 | `trains keep to` | side | `"right"` | The direction of each track of `Double`. |
 | `new track` | `"detected"` or `"dark"` | `"detected"` | Whether track that the designer places has track circuits (3.7). |
 
-**A line can state any of these for itself**, except `name` and `line`. What it does not state is the layout's. Here the
-second line has its own region and its own names for masts:
+**A subdivision** is a route with a timetable of its own ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
+It states what differs from the layout, and what holds on all its lines:
+
+| Field of a subdivision | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `railroad`, `region`, `era`, `rulebook`, `car length`, `directions` | as in the layout | Optional | The layout's, one by one | What differs in this subdivision. |
+| `preferences` | object, as in the layout | Optional | The layout's, one by one | The preferences that differ in this subdivision. |
+| `method` | object: `is` and `office`, as in a band (3.4) | Expected | | The method of operation where no band of a line states one. |
+| `line` | object: name to line (3.2) | Optional | None yet | Its lines. |
+
+Here the second subdivision has its own region, its own names for masts and its own method:
 
 ```json
 "layout": {
- "name": "Three Divisions",
+ "name": "Two Divisions",
  "rulebook": "GCOR",
  "preferences": {"mast names": "${signal}${direction}${heads}"},
- "line": {
-  "Division A": {"stations": [{"name": "X", "milepost": 4.1}, {"name": "Y", "milepost": 9.7}]},
+ "subdivision": {
+  "Division A": {
+   "method": {"is": "CTC", "office": "Dispatcher A"},
+   "line": {"A": {"stations": [{"name": "X", "milepost": 4.1}, {"name": "Y", "milepost": 9.7}]}}
+  },
   "Division B": {
    "region": "Division B",
    "preferences": {"mast names": "B.${signal}${direction}${heads}"},
-   "stations": [{"name": "Y", "milepost": 112.0}, {"name": "Z", "milepost": 118.3}]
+   "method": {"is": "TWC", "office": "Dispatcher B"},
+   "line": {"B": {"stations": [{"name": "Y", "milepost": 112.0}, {"name": "Z", "milepost": 118.3}]}}
   }
  }
 }
@@ -571,15 +598,13 @@ second line has its own region and its own names for masts:
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `railroad`, `region`, `era`, `rulebook`, `car length`, `directions` | as in the layout (3.1) | Optional | The layout's | What differs on this line. |
-| `preferences` | object, as in the layout (3.1) | Optional | The layout's, one by one | The preferences that differ on this line. |
 | `mileposts rise to` | side | Optional | `"right"` | The side toward which the mileposts of this line increase. |
 | `stations` | list of stations (3.3), ordered as the mileposts rise | Optional | No stations | The bare timetable of the line. |
 | `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the reference always states `at`. |
 | `track class` | whole number, 1 to 9 | Optional | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
 | `equations` | list of equations, ordered along the line | Optional | None | Where the milepost count steps. |
 | `mains` | list of bands (3.4), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
-| `method` | list of bands, unordered | Optional | Nothing stated | The method of operation, and where. |
+| `method` | list of bands, unordered | Optional | The subdivision's method (3.1) | The method of operation, and where. |
 | `annotations` | list of annotations (3.5), unordered | Optional | None | What a view draws along the line. |
 
 **An equation** joins two counts of mileposts on one line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic)
@@ -658,49 +683,58 @@ know, and reports a warning. `office` is a name that the office level will resol
 The limits of a DTC block are locations between the stations. A block without `to` ends where the next one begins.
 
 **The lines of a larger railroad.** These are the two lines that [Data Model](DataModel.md#33-level-1-the-main-line-schematic)
-3.3 draws as a diagram and as a timetable:
+3.3 draws as a diagram and as a timetable. The Coast Line is CTC, and one band states where it is not. The branch is DTC,
+and its band lists the blocks:
 
 <details>
 <summary><b>The Coast Line and the Hollister Branch</b></summary>
 
 ```json
-"line": {
+"subdivision": {
  "Coast": {
-  "stations": [
-   {"name": "Lick", "milepost": 51.6},
-   {"name": "Gilroy", "milepost": 77.8},
-   {"name": "Luchessa", "milepost": 78.4},
-   {"name": "Christopher", "milepost": 81.5},
-   {"name": "Corporal", "milepost": 83.0},
-   {"name": "Sargent", "milepost": 83.5},
-   {"name": "Watsonville", "milepost": 99.1}
-  ],
-  "mains": [
-   {"from": {"station": "Lick"}, "to": {"station": "Luchessa"}, "is": "MT"},
-   {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Double"},
-   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
-  ],
-  "method": [
-   {"from": {"station": "Lick"}, "to": {"station": "Luchessa"}, "is": "CTC", "office": "Dispatcher"},
-   {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic", "office": "Dispatcher"},
-   {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "CTC", "office": "Dispatcher"}
-  ]
+  "method": {"is": "CTC", "office": "Dispatcher"},
+  "line": {
+    "Coast": {
+     "stations": [
+      {"name": "Lick", "milepost": 51.6},
+      {"name": "Gilroy", "milepost": 77.8},
+      {"name": "Luchessa", "milepost": 78.4},
+      {"name": "Christopher", "milepost": 81.5},
+      {"name": "Corporal", "milepost": 83.0},
+      {"name": "Sargent", "milepost": 83.5},
+      {"name": "Watsonville", "milepost": 99.1}
+     ],
+     "mains": [
+      {"from": {"station": "Lick"}, "to": {"station": "Luchessa"}, "is": "MT"},
+      {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Double"},
+      {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
+     ],
+     "method": [
+      {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic", "office": "Dispatcher"}
+     ]
+    }
+  }
  },
  "Hollister": {
-  "stations": [
-   {"name": "Carnadero", "milepost": 0.0},
-   {"name": "Hollister", "milepost": 10.0}
-  ],
-  "track class": 2,
-  "mains": [
-   {"from": {"station": "Carnadero"}, "to": {"station": "Hollister"}, "is": "MT"}
-  ],
-  "method": [
-   {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
-    {"name": "Carnadero", "from": {"milepost": 0.4}},
-    {"name": "Hollister", "from": {"milepost": 7.0}}
-   ]}
-  ]
+  "method": {"is": "DTC", "office": "Branch"},
+  "line": {
+    "Hollister": {
+     "stations": [
+      {"name": "Carnadero", "milepost": 0.0},
+      {"name": "Hollister", "milepost": 10.0}
+     ],
+     "track class": 2,
+     "mains": [
+      {"from": {"station": "Carnadero"}, "to": {"station": "Hollister"}, "is": "MT"}
+     ],
+     "method": [
+      {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
+       {"name": "Carnadero", "from": {"milepost": 0.4}},
+       {"name": "Hollister", "from": {"milepost": 7.0}}
+      ]}
+     ]
+    }
+  }
  }
 }
 ```
@@ -732,7 +766,7 @@ A place is a name that things belong to ([Data Model](DataModel.md#34-level-2-th
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `location` | location, with `line` | Optional | The station with the same name, where exactly one line has one | Where the place is. Its line gives the rulebook, the direction words and the preferences that hold there. |
+| `location` | location, with `line` | Optional | The station with the same name, where exactly one line has one | Where the place is. The subdivision of its line gives the rulebook, the direction words and the preferences that hold there. |
 | `operator` | `DISPATCHER` or `TOWER` | Optional | `DISPATCHER` where the method is CTC, `TOWER` elsewhere | Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 
 ```json
@@ -1140,7 +1174,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Spacing in a line | One space after each colon and each comma, and none inside brackets. |
 | Parts | `version`, `layout`, `places`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
-| The fields of the layout and of a line | In the order of the tables in 3.1 and 3.2, each on a line of its own. |
+| The fields of the layout and of a line | In the order of the tables in 3.1 and 3.2, each on a line of its own. The same holds for a subdivision. |
 | The fields of a record | In the order of its table. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, an equation, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |

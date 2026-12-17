@@ -10,7 +10,7 @@
 <text x="125" y="78" text-anchor="middle" font-size="12" font-weight="bold" fill="#2C2C2A">Stated</text>
 <g font-size="12" fill="#5F5E5A" text-anchor="middle">
 <text x="125" y="104">version: of the form</text>
-<text x="125" y="130">layout: the lines</text>
+<text x="125" y="130">layout: subdivisions, lines</text>
 <text x="125" y="156">places: the track</text>
 <text x="125" y="172">and the signals</text>
 </g>
