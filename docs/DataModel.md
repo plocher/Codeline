@@ -320,9 +320,9 @@ Yard track and industry track have nobody. So two dispatchers on one CTC railroa
 two methods of operation with the same method, and the place where they meet is a
 place on the timetable. A subdivision's own method names an office in the same way.
 
-**A DTC block is one band, with its name.** The next block along the line is another band with the same method
-and office. Each begins and ends at a specific location, a milepost or a thing of the track and not a station, and
-a block limit sign stands there. The other methods need other things: timetable and train
+**A stretch of DTC is one band, with its blocks inside it.** One dispatcher has the whole stretch, and gives crews
+authority for the named blocks in it. Each block begins and ends at a specific location, a milepost or a thing of the
+track and not a station, and a block limit sign stands there. The other methods need other things: timetable and train
 order its scheduled trains, track warrants named locations, and CTC its interlockings, signals and offices
 ([Layout File](FileForm.md#33-a-band) 3.3).
 

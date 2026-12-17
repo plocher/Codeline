@@ -4284,7 +4284,7 @@ seems correct that two things are stated so:
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
 | `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
-| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority, and for DTC the name of the block. |
+| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority, and for DTC the blocks that it is granted in. |
 
 A band holds for every main track of its stretch, or for one of them where the tracks
 differ. How a band names that one track is not stated yet.
@@ -4307,6 +4307,7 @@ state.
 | Type | Values or fields |
 | :--- | :--- |
 | `Location` | A point on a line. One of: `station`, a station of the line. A thing of the track: a switch, a derail, a crossing, an insulated joint or a mast. `milepost`, a number. `end`, `left` or `right`: an end of the line's track where no station stands. |
+| `DtcBlock` | `name`. `from` and `to`, each a `Location` that is not a station. With no `to`, it ends where the next one begins, or where the band ends. |
 | `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each dedicated to one direction. The signals against it can be left out, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
 
 | Field | Type | Default | Behavior |
@@ -4314,7 +4315,7 @@ state.
 | `from`, `to` | `Location` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the kind of band | None | The value. |
 | `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
-| `name` | `string` | None | Of `method` only, where it is DTC. The name of the DTC block. |
+| `DTC blocks` | A list of `DtcBlock` | None | Of `method` only, where it is DTC. The blocks that the dispatcher grants to crews. |
 
 ### BEHAVIOR
 

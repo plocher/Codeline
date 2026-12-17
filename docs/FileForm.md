@@ -655,14 +655,14 @@ trains are given authority there, and by which office. It is
 | `to` | location | Required | | Where it ends. |
 | `is` | by the list, below | Expected | | The value. |
 | `office` | name | Expected in `method`, except for `"Yard Limits"` | | The office that grants the authority. In `method` only. |
-| `name` | text | Expected where the method is `"DTC"` | | The name of the DTC block, by which the dispatcher grants it. In `method` only. |
+| `DTC blocks` | list of DTC blocks, below, unordered | Expected where the method is `"DTC"` | | The blocks that the dispatcher grants. In `method` only. |
 
 | In the list | `is` |
 | :--- | :--- |
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
-`office` or `name` in another list than `method` is an error of form.
+`office` or `DTC blocks` in another list than `method` is an error of form.
 
 Both are required because a band with one end has no extent, and nothing
 sensible can be assumed for the other.
@@ -697,7 +697,7 @@ of them speaks for the track within a station:
 | Method | What it needs | Where the file has it |
 | :--- | :--- | :--- |
 | `TT&TO` | A timetable of the scheduled trains with their running times, and a rulebook that says which train waits. | The stations and the rulebook are here. The trains have no form yet. |
-| `DTC` | Named blocks, a sign at the limits of each, and a radio. | Each block is one band, below. The radio is the crew's, and the file does not state it. |
+| `DTC` | Named blocks, a sign at the limits of each, and a radio. | The blocks are listed in the band, below. The radio is the crew's, and the file does not state it. |
 | `TWC` | Named locations, for a warrant to run between, and a radio. | The stations of the line. |
 | `CTC` | An office, a code line, field units, and interlockings with signals. | The interlockings and signals are here, and the office by its name. The rest has no form yet. |
 | `Current of Traffic` | Two main tracks, each with a direction, and automatic signals. | `Double`, the directions on the track (3.1) and the masts. |
@@ -705,23 +705,33 @@ of them speaks for the track within a station:
 
 A reader keeps a word that it does not know, and reports it as a warning.
 
-**A DTC block is one band of `method`, with its name.** The next block is the next band:
+**A stretch of DTC is one band, and its blocks are inside it.** One dispatcher has the whole stretch, and gives each
+crew authority for one or more of the named blocks in it. So the band states the office once, and lists the blocks:
 
 ```json
 "method": [
- {"from": {"milepost": 0.4}, "to": {"milepost": 7.0}, "is": "DTC", "name": "Carnadero", "office": "Branch"},
- {"from": {"milepost": 7.0}, "to": {"end": "right"}, "is": "DTC", "name": "Hollister", "office": "Branch"}
+ {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
+  {"name": "Carnadero", "from": {"milepost": 0.4}},
+  {"name": "Hollister", "from": {"milepost": 7.0}}
+ ]}
 ]
 ```
 
-**A DTC block begins and ends at a specific location, and a block limit sign stands there.** The crew has to see
-exactly where its authority ends. So each limit is a milepost, or a thing of the track such as a switch or a joint. A
-station is too wide, because a band is silent inside it, and a DTC block that ends at one is a finding. The limit is
-the statement of the sign, and nothing else states it: here one stands at milepost 0.4, where DTC begins, and one at
-7.0, where the two blocks meet. The end of the line's track needs none. A milepost serves on dark track, which has no
-insulated joint to name.
+| Field of a DTC block | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | text | Expected | | The name by which the dispatcher grants it. |
+| `from` | location | Required | | Where it begins: the end with the lesser milepost. |
+| `to` | location | Optional | Where the next block begins, or else where the band ends | Where it ends. |
 
-Two blocks that meet state the same limit. A design tool that moves the sign changes both.
+**A block limit sign stands at each limit of a DTC block.** The crew has to see exactly where its authority ends, so a
+limit is a specific location: a milepost, or a thing of the track such as a switch or a joint. A station is too wide,
+and a block that begins or ends at one is a finding. Here one sign stands at milepost 0.4 and one at 7.0. The limit is
+the statement of the sign, and nothing else states it. The end of the line's track needs no sign. A milepost serves on
+dark track, which has no insulated joint to name.
+
+A block mostly states where it begins and no more, so each sign is written once, and moving it is one change. The last
+block states `to` where the band ends at a station. A block that reaches outside its band is a finding, and so are two
+that share a stretch.
 
 **The office of an interlocking** is the one that a `method` band names, where the band covers the station of the
 interlocking or ends at it, on the line of its place (2.3). So where a branch leaves, the office of the line that it
@@ -1413,7 +1423,7 @@ runs with what there is.
 | The masts of two places cover the same track. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
-| A DTC block begins or ends at a station, and not at a specific location. | 3.3 |
+| A DTC block begins or ends at a station, reaches outside its band, or shares a stretch with another. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
 
 The [Data Model](DataModel.md) decides what is a sound design, and it will add to this
@@ -1480,7 +1490,7 @@ a version control system shows a moved signal as the few lines of the things tha
 | The fields of a record | In the order of its table. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
-| An unordered list of bands or annotations | By where each begins along the line: first the end with the lower mileposts, then by milepost, then the other end, then a station with no milepost. Equal ones by their text. |
+| An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then by milepost, then the other end, then a station with no milepost. Equal ones by their text. |
 | An ordered list | As the model has it. |
 | A whole number | With no decimal point: `40`. |
 | A milepost | With one decimal: `83.0`. |
