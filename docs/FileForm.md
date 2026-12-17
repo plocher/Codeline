@@ -187,7 +187,7 @@ The file has what the designer decided, and beside it what follows from that.
 | `version` | Tells a program which edition of this form the file follows, before it reads the rest. It is not the version of the design. |
 | `layout` | Says which railroad this is, and holds the line layer. What is stated here holds for long stretches, and the track at every place along them can rely on it. |
 | `places` | Holds the track, detection and signal layers, one place at a time, as the designer draws them. |
-| `derived` | Holds everything that was worked out from the other parts, ready to use. |
+| `derived` | Holds what was worked out from the other parts, and nothing that they already say. |
 
 The first three are the **stated part**, and they are the model. A designer, or an importer on the designer's
 behalf, put every value there. Two sorts of program use the file:
@@ -195,11 +195,11 @@ behalf, put every value there. Two sorts of program use the file:
 | | An editor | A reader |
 | :--- | :--- | :--- |
 | For example | Studio, an importer | A view, the simulation, a generator, the safety logic |
-| Loads | The stated part | The derived part |
+| Loads | The stated part | Both parts |
 | Then | Changes the model | Uses what it loaded, and changes nothing |
 | Saves | The stated part, and a derived part that is worked out anew | Nothing |
 
-![The layout file: an editor loads and saves the model, and a reader loads what was derived](datamodel/file.svg)
+![The layout file: an editor loads and saves the model, and a reader loads the model and what was derived](datamodel/file.svg)
 
 So the rules of the railroad are worked out in one program, the derivation, and a reader needs none of them. The
 derived part says which stated part it was made from, and a reader refuses one that is out of date (6.4).
@@ -234,7 +234,7 @@ to put in it:
 | `version` | string: `"0.1"` (6.3) | An error of form, because a reader cannot know how to read the rest. |
 | `layout` | object, below | The design does not say what railroad it is, and has no lines yet. |
 | `places` | object | The design has no track yet. |
-| `derived` | object | Nothing has been derived yet. An editor can open the file, and a reader cannot use it. |
+| `derived` | object | Nothing has been derived yet. An editor can open the file, and a reader has no routes to work with. |
 
 **`layout` says which railroad this is.** These facts are true of the whole layout, and they are the
 ones that the Railroad symbol of a drawing carries:
@@ -1447,8 +1447,8 @@ both.
 
 ## 5. Reading a File
 
-This section is for a program that loads the model: an editor, an importer, or the derivation. The part of it that
-reads the text is called the loader here. A reader of the derived part needs only 6.4.
+Every program loads the stated part in the same way, and the part of it that does so is called the loader here. An
+editor then derives (pass 4). A reader does not, and takes the derived part from the file instead (6.4).
 
 ### 5.1 The passes
 
@@ -1691,12 +1691,12 @@ Until there is such a file, the form is changed in place, together with every fi
 
 ### 6.4 The derived part
 
-The derived part is what every reader loads: the views, the simulation, the generators and the safety logic. An
-editor never loads it. It derives anew each time that it saves.
+The derived part holds what was worked out, and nothing that the stated part already says. It has everything in the
+table of 5.5: the sections, the members of each gang, the main track, the limits of each interlocking, the routes, and
+the findings. It names a switch or a mast, and the record of that thing is in `places`.
 
-**It is complete**, so a reader never has to look in the stated part. It holds each thing of the design with
-its defaults filled in and its references followed, and with it everything in the table of 5.5: the sections, the gangs,
-the main track, the limits of each interlocking, the routes, and the findings.
+A reader loads both parts. It takes the facts of the design from the stated part and the conclusions from here, so it
+works out nothing about the railroad itself. An editor does not load this part. It derives anew each time that it saves.
 
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
 they differ, someone changed the file by other means. The reader refuses the file and says that it has to be

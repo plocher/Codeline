@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="294" viewBox="0 0 680 294" font-family="Helvetica, Arial, sans-serif">
 <title>The layout file, with an editor and the readers</title>
-<desc>The file has a stated part, which is version, layout and places, and a derived part. An editor loads the stated part as the model, changes it, and saves it. When it saves, the derivation works out the derived part from the model, and that is saved too. Views, the simulation, the generators and the safety logic load the derived part and save nothing.</desc>
+<desc>The file has a stated part, which is version, layout and places, and a derived part. An editor loads the stated part as the model, changes it, and saves it. When it saves, the derivation works out the derived part from the model, and that is saved too. Views, the simulation, the generators and the safety logic load both parts and save nothing.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="680" height="294" fill="#FFFFFF"/>
 
@@ -16,7 +16,7 @@
 </g>
 <rect x="44" y="206" width="162" height="58" rx="4" fill="#FFFFFF" stroke="#5F5E5A" stroke-dasharray="4 4"/>
 <text x="125" y="228" text-anchor="middle" font-size="12" font-weight="bold" fill="#2C2C2A">Derived</text>
-<text x="125" y="248" text-anchor="middle" font-size="12" fill="#5F5E5A">ready to use</text>
+<text x="125" y="248" text-anchor="middle" font-size="12" fill="#5F5E5A">what follows from it</text>
 
 <text x="500" y="30" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">An editor: Studio, an importer</text>
 <rect x="360" y="56" width="280" height="128" rx="4" fill="#FFFFFF" stroke="#534AB7"/>
@@ -35,12 +35,12 @@
 <line x1="370" y1="146" x2="210" y2="146" marker-end="url(#arrow)"/>
 <line x1="488" y1="120" x2="522" y2="120" marker-end="url(#arrow)"/>
 <polyline points="576,168 576,204 300,204 300,222 210,222" marker-end="url(#arrow)"/>
-<line x1="210" y1="250" x2="356" y2="250" marker-end="url(#arrow)"/>
+<line x1="224" y1="256" x2="356" y2="256" marker-end="url(#arrow)"/>
 </g>
 <g font-size="12" fill="#2C2C2A" text-anchor="middle">
 <text x="285" y="90">load</text>
 <text x="285" y="138">save</text>
 <text x="330" y="198">save</text>
-<text x="284" y="268">load, read only</text>
+<text x="290" y="274">load both</text>
 </g>
 </svg>

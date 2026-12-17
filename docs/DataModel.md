@@ -1085,8 +1085,8 @@ form yet.
 The form keeps these promises to the data model:
 
 - **Each fact has one source** (R4). The file holds what the designer stated. What is
-  absent has the default that the catalog states. An editor loads the stated part, and a reader such as a view or the
-  simulation loads the derived part ([Layout File](FileForm.md#21-the-four-parts) 2.1).
+  absent has the default that the catalog states. An editor loads the stated part. A reader such as a view or the
+  simulation loads that and the derived part ([Layout File](FileForm.md#21-the-four-parts) 2.1).
 - **The attributes in the file are those of class `NV config`** (4.1), under their catalog
   names. Operating state is never written.
 - **A design is a valid file at every stage** (R3). Only a mistake of form makes a file
