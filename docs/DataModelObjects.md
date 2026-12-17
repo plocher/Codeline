@@ -38,6 +38,7 @@
 - [20. `Object:ANNOTATION`](#20-objectannotation)
 - [21. `Object:PROCESSOR`](#21-objectprocessor)
 - [22. `Object:HOUSE`](#22-objecthouse)
+- [23. `Object:TRANSPORT`](#23-objecttransport)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -60,10 +61,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Twenty-one objects are written: the switch, the derail, five controls of a panel or a
+Twenty-two objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor and the house make twenty-one. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house and the transport make twenty-two. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -4538,9 +4539,10 @@ all ([`Object:CODE_LINE`](#14-objectcode_line)).
 A processor is a named type and not an object: it has no commands, no events and no
 state of its own.
 
-**Not defined:** the transports that a processor reaches, such as an MQTT broker
-([plocher/Codeline#54](https://github.com/plocher/Codeline/issues/54)), and the alert
-for a processor that is lost ([Roadmap](Roadmap.md) 6, item 11).
+**The processor owns its transports**: its connections to a broker, a serial line or line
+wires ([`Object:TRANSPORT`](#23-objecttransport)).
+
+**Not defined:** the alert for a processor that is lost ([Roadmap](Roadmap.md) 6, item 11).
 
 ### TYPES
 
@@ -4550,6 +4552,7 @@ for a processor that is lost ([Roadmap](Roadmap.md) 6, item 11).
 | `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
 | What it runs | A relationship | Its offices and its field units. |
 | Its I/O chips | A relationship | Each with its type and its address, such as an `MCP23017` at `0x20`. |
+| Its transports | A relationship | None or more ([`Object:TRANSPORT`](#23-objecttransport)). |
 
 ### BEHAVIOR
 
@@ -4639,6 +4642,89 @@ The features enter the gate when the type is built.
 | :--- | :--- | :--- |
 | `North` | 81.3 | `1` |
 | `South` | 81.6 | `2` |
+
+## 23. `Object:TRANSPORT`
+*A processor's connection to a network, a serial line or a pair of wires, and the encodings that ride on it.*
+
+### ROLE
+
+`transport`: the mechanism that carries messages to and from a processor. It is at level
+4 ([Data Model](DataModel.md) 3.6). At this point it seems correct that a transport
+belongs to its processor (owner, 2026-12-17).
+
+**A transport moves messages, and an encoding says what they contain.** There are two
+kinds of encoding:
+
+| Encoding | What it carries | Stated by |
+| :--- | :--- | :--- |
+| Of a code line | Controls and indications | The code line ([`Object:CODE_LINE`](#14-objectcode_line)) |
+| Of remote I/O | The appliances that the processor reaches on that transport | The transport |
+
+**One transport can carry several encodings.** A code line and the appliances of an
+interlocking can share one MQTT broker. Encodings that share a transport have different
+topics.
+
+**A processor can have several transports.** Where the code line and the appliances are
+on different brokers, the processor has a transport for each.
+
+**A code line rides on the transport of its office's processor.** The processor of each
+field unit on that code line reaches the transport through it, and states nothing of its
+own for it. A processor has a transport of its own where it uses remote I/O.
+
+**An encoding rides on its own kind of transport:**
+
+| Kind of transport | Its settings | Code line encodings | Remote I/O encodings |
+| :--- | :--- | :--- | :--- |
+| `MQTT` | The broker's address | `AAR` | Smart Appliance ([MQTT Binding](bindings/MQTT.md)), `JMRI` |
+| `TIMECODE` | None | `USS506`, `BITS` | None |
+| `CMRI` | The serial port and its baud rate | None | `CMRI` |
+
+**The nodes of a C/MRI line belong to its transport**, each under its address on the
+line.
+
+A transport is a named type and not an object: it has no commands, no events and no
+state.
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `transport.name` | `string` | A label, unique within its processor. Nothing is read out of it (4.2). |
+| `transport.kind` | `MQTT` \| `TIMECODE` \| `CMRI` | The mechanism. |
+| Its settings | By kind, as above | Where it connects. |
+| Its code lines | A relationship | The code lines that ride on it. |
+| Its remote I/O | A list | Each with its encoding and, on `MQTT`, its topic. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A transport
+
+  Scenario: A code line and the appliances share a broker
+    Given a processor with one MQTT transport
+    And a code line and a remote I/O encoding on it, with different topics
+    Then each receives only the messages of its own topic
+
+  Scenario: The code line and the appliances are on different brokers
+    Given a processor with two MQTT transports
+    And a code line on the first and a remote I/O encoding on the second
+    When the second broker is lost
+    Then the code line still carries its packets
+
+  Scenario: An encoding on the wrong kind of transport is a finding
+    Given a code line with the encoding AAR
+    When it is put on a TIMECODE transport
+    Then a finding says that AAR rides on MQTT
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The transport of the office that works CP Corporal
+
+The processor `SouthCTC` has one transport, `MQTT`, to the broker at `192.168.1.21:1883`.
+It carries the code line, whose encoding is `AAR` and whose topic is
+`/layout/SPCoast/codeline`. The processor `Corporal` reaches the same broker through the
+code line.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
@@ -4934,6 +5020,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `code_line.encoding` | `string`, NV config, `VITAL` | `"AAR"` | How terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
+| `code_line.topic` | `string`, NV config, `VITAL` | `""` | On MQTT, the root of its topics, such as `/layout/SPCoast/codeline`: the `{channel}` of [Code Line over MQTT](bindings/CodeLineMQTT.md). |
 | `code_line.office_status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the office, as last announced. |
 | `code_line.office_note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
 | `code_line.office_hold_ms` | `duration_ms`, NV config, `RW` | `30000` | How long the office may be `DOWN` before it is taken as lost. |

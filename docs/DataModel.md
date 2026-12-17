@@ -107,6 +107,7 @@ gives the tests for both.
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Processor | The computer that offices and field units run on, with its I/O. | [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) |
 | House | The bungalow at a control point, with its location on the line. | [`Object:HOUSE`](DataModelObjects.md#22-objecthouse) |
+| Transport | A processor's connection to a broker, a serial line or line wires, and the encodings that ride on it. | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
@@ -989,6 +990,11 @@ owns the I/O that is wired to it. One processor can run several of them, up to a
 and every field unit of the layout. The processor states what it runs, so a field unit
 moves to another board with no change at level 3
 ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)).
+
+**A processor owns its transports.** A transport is its connection to an MQTT broker, a
+C/MRI serial line or the line wires of a relay code line. It can carry a code line and
+remote I/O together, each with its own encoding, and a processor can have several
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)).
 
 **There are three kinds of Smart Appliance.** A logic uses all three through the same
 API.
