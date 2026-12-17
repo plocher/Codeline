@@ -657,19 +657,20 @@ trains are given authority there, and by which office. It is
 | `is` | by the list, below | Expected | | The value. |
 | `office` | name | Expected in `method`, except for `"Yard Limits"` | | The office that grants the authority. In `method` only. |
 | `DTC blocks` | list of DTC blocks, below, unordered | Expected where the method is `"DTC"` | | The blocks that the dispatcher grants. In `method` only. |
+| `main` | name | Optional | Every main track of the stretch | The one main track that the band is for, by its name (3.1). In `method` only. |
 
 | In the list | `is` |
 | :--- | :--- |
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
-`office` or `DTC blocks` in another list than `method` is an error of form.
+`office`, `DTC blocks` or `main` in another list than `method` is an error of form.
 
 Both are required because a band with one end has no extent, and nothing
 sensible can be assumed for the other.
 
 A band whose `from` lies after its `to` is a finding. Two bands of one list may meet at a
-point. They may not share a stretch, and that is a finding too.
+point. They may not share a stretch, unless each is for a different main track, and that is a finding too.
 
 Three rules follow from what a band is:
 
@@ -761,8 +762,17 @@ No band covers the track between A and B, and none is needed. A train gets its a
 signal that lets it out of A or of B, and those signals are in the file
 ([Data Model](DataModel.md#territories) 3.5).
 
-**A band holds for every main track of its stretch**, whether there is one or several. Where the method ends at a
-different spot on each track, the joints say so (3.9).
+**A band holds for every main track of its stretch**, because side by side they usually have the same method. Where
+they differ, each track has a `method` band of its own, which names it in `main`:
+
+```json
+"method": [
+ {"from": {"station": "A"}, "to": {"station": "B"}, "is": "CTC", "office": "North", "main": "MT1"},
+ {"from": {"station": "A"}, "to": {"station": "B"}, "is": "Current of Traffic", "office": "North", "main": "MT2"}
+]
+```
+
+Where the method ends at a different spot on each track, the joints say so (3.9).
 
 **An office has no record yet**, since offices belong to level 3. A reader keeps the name
 in `office` as written and does not look for the thing it names.
@@ -1444,7 +1454,7 @@ runs with what there is.
 | No signal governs one of the tracks of a crossing. | 3.8 |
 | The masts of two places cover the same track. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
-| Two bands of one list share a stretch, or a band runs backward. | 3.3 |
+| Two bands of one list share a stretch of the same main track, or a band runs backward. | 3.3 |
 | A DTC block begins or ends at a station, reaches outside its band, or shares a stretch with another. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
 

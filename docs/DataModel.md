@@ -307,7 +307,7 @@ only a preference for what a design tool gives to new track. So the Coast
 Line can be CTC while the Hollister Branch is DTC.
 
 **A method of operation is a band on the line.** The designer states it from one limit to
-another, for every main track between them, and it holds in place of the
+another, for every main track between them or for one that it names, and it holds in place of the
 subdivision's own. The track that it governs follows from its limits. Tagging track,
 marking a boundary, giving two mileposts and drawing a box are ways for a design tool to
 take the same statement. A band does not say

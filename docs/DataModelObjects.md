@@ -4286,7 +4286,8 @@ seems correct that two things are stated so:
 | `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority, and for DTC the blocks that it is granted in. |
 
-A band holds for every main track of its stretch, whether there is one or several.
+A band holds for every main track of its stretch. A `method` band can name one main track instead, where
+tracks side by side differ, which is unusual.
 
 **A band has two limits, and both are stated.** A limit is a station of the line, a
 milepost, or an end of the line's track. A limit at a station has no number of its own,
@@ -4315,6 +4316,7 @@ state.
 | `is` | `Mains` or the word of a method, by the kind of band | None | The value. |
 | `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method` only, where it is DTC. The blocks that the dispatcher grants to crews. |
+| `main` | The name of a main track | Every main track of the stretch | Of `method` only. The one main track that the band is for. |
 
 ### BEHAVIOR
 
