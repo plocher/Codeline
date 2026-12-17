@@ -408,7 +408,8 @@ detection apart). "Segment" is a term of this project.
 a gang where one lever works both.
 
 **An end of track** is one of two things: the track stops, or it leaves the layout. A
-track that leaves the layout continues on the prototype, to staging or to nothing.
+track that leaves the layout goes on only on the prototype, and its end says where it leads. Nothing else
+differs: no train can pass either one.
 
 #### Paths and tracks
 

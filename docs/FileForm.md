@@ -798,9 +798,6 @@ the signals do not say, the railroad's rulebook tells the crew. Which word a spe
 **Open: a track of several pieces.** Nothing says that three pieces are together one
 siding with one name.
 
-**Open: track that leaves the layout.** A track can end where the layout does and go on
-only on the prototype. No kind states that. A `bumper` would say that the track stops.
-
 ### 3.6 `switch`
 
 A switch gives a train a choice of two ways, and its record answers two separate questions.
@@ -983,10 +980,16 @@ drawn yet.
 | :--- | :--- | :--- | :--- | :--- |
 | `track` | reference to a track | Expected | | The track that it ends. |
 | `milepost` | milepost | Optional | None | Its milepost. |
+| `leads to` | text | Optional | None: the track stops on the prototype too | Where the track goes on the prototype, if the layout ends first. |
 
 ```json
-"B1": {"track": "Beet Loader"}
+"B1": {"track": "Beet Loader"},
+"B2": {"track": "771T", "leads to": "Lick"}
 ```
+
+**Track that leaves the layout ends at a bumper that says where it leads.** The rails stop there, so to a train and to
+the safety logic it is a bumper like any other, and a route ends at it. A view draws an arrow with the text in place
+of the bumper. The text names nothing in the file, and no program looks for a place of that name.
 
 ### 3.11 `block`
 
