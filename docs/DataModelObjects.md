@@ -4673,8 +4673,15 @@ topics.
 on different brokers, the processor has a transport for each.
 
 **A code line rides on the transport of its office's processor.** The processor of each
-field unit on that code line reaches the transport through it, and states nothing of its
-own for it. A processor has a transport of its own where it uses remote I/O.
+field unit on that code line connects to the same transport, with the settings that the
+office's processor states. A processor has a transport of its own where it uses remote I/O.
+
+**Each office chooses its own.** One office of a layout can work its stations over
+`MQTT`, and another over `TIMECODE` (owner, 2026-12-17).
+
+**The transports that a processor needs code for are derived**: its own, and that of each
+code line that an office or a field unit on it is an end of. A field unit that moves to
+another office's code line can need a different one.
 
 **An encoding rides on its own kind of transport:**
 
@@ -4720,6 +4727,12 @@ Feature: A transport
     And a code line on the first and a remote I/O encoding on the second
     When the second broker is lost
     Then the code line still carries its packets
+
+  Scenario: Two offices use different transports
+    Given an office whose code line rides on MQTT
+    And another office whose code line rides on TIMECODE
+    Then the processor of each field unit of the first needs the code for MQTT
+    And the processor of each field unit of the second needs the code for TIMECODE
 
   Scenario: An encoding on the wrong kind of transport is a finding
     Given a code line with the encoding AAR
