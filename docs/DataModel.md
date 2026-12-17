@@ -106,6 +106,7 @@ gives the tests for both.
 | Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Processor | The computer that offices and field units run on, with its I/O. | [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) |
+| House | The bungalow at a control point, with its location on the line. | [`Object:HOUSE`](DataModelObjects.md#22-objecthouse) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
@@ -147,7 +148,7 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
 | 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. |
-| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks, houses. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring, and the processors that the logic runs on. | Processors, and the implementation model, below the Smart Appliance contract. |
 

@@ -481,7 +481,8 @@ What is not finished. These go when Christopher and the track toward Watsonville
 | `block` | What the dispatcher sees occupied or vacant | 3.13 |
 | `signal` | The time of one signal | 3.14 |
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
-| `maintainer call` | Where a call lamp stands | 3.16 |
+| `maintainer call` | The house where a call lamp stands | 3.16 |
+| `house` | Where a bungalow stands | 3.17 |
 
 ### 3.0 Notation
 
@@ -900,20 +901,33 @@ list.
 
 ### 3.16 `maintainer call`
 
-A call lamp at a telephone bungalow ([`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call)).
+A call lamp at a house ([`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call)).
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
-| `location` | location, with `line` (4.4) | Optional | The location of its place (3.6) | Where the bungalow stands. |
+| `house` | reference to a house | Expected | | Where the lamp stands. |
 
-Its name is that of its bungalow. One record stands for the whole call: the lamp at the bungalow, and the lever and lamp
-on the panel of the office.
+One record stands for the whole call: the lamp at the house, and the lever and lamp on the panel of the office.
+
+### 3.17 `house`
+
+The bungalow at a control point ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)).
+
+| Field | Type | Need | Default | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| `location` | location, with `line` (4.4) | Optional | The location of its place (3.6) | Where it stands. |
+
+Christopher has two houses, with a call at each:
 
 ```json
 "Christopher": {
+ "house": {
+  "North": {"location": {"line": "Coast", "milepost": 81.3}},
+  "South": {"location": {"line": "Coast", "milepost": 81.6}}
+ },
  "maintainer call": {
-  "East": {"location": {"line": "Coast", "milepost": 81.9}},
-  "West": {"location": {"line": "Coast", "milepost": 80.8}}
+  "1": {"house": "North"},
+  "2": {"house": "South"}
  }
 }
 ```
@@ -953,6 +967,7 @@ match.
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
+| `house` of a maintainer call | `house` |
 | `main track` of a line | None. `at` and the kind are always written. |
 | `sections` | None. The kind is always written. |
 
@@ -1011,7 +1026,7 @@ connected.
 ### 4.4 Locations
 
 A **location** is a point on a line. It says where a band begins or ends, where an annotation is and
-where a place is. A location is named by what marks the spot, the most lasting thing first, so that a
+where a place or a house is. A location is named by what marks the spot, the most lasting thing first, so that a
 corrected number has to be corrected once:
 
 | Written with | It is at | Used where |

@@ -37,6 +37,7 @@
 - [19. `Object:CROSSING`](#19-objectcrossing)
 - [20. `Object:ANNOTATION`](#20-objectannotation)
 - [21. `Object:PROCESSOR`](#21-objectprocessor)
+- [22. `Object:HOUSE`](#22-objecthouse)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -59,10 +60,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Twenty objects are written: the switch, the derail, five controls of a panel or a
+Twenty-one objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor is the twentieth. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor and the house make twenty-one. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -950,11 +951,9 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 | SPST, behind the lever | `call_lever` | Input | Closed while the call is asked for. |
 | Lamp | `call_lamp` | Output | The call lamp. |
 
-**Where the lamp stands.** A maintainer call has its lamp at a bungalow with a telephone, where the
-maintainer answers. The ends of a siding can be a mile or more apart, so an interlocking can have a
-bungalow at each end, and they are named for them: Christopher West and Christopher East. Each has a call of
-its own, with a name, which is that of its bungalow, and a location on the line. The number of bungalows says nothing about
-the number of signals: a place with one signal can have two, and a place with two signals can have one.
+**Where the lamp stands.** The lamp is at a house, where the maintainer answers by telephone. The
+call names that house and has no location of its own ([`Object:HOUSE`](#22-objecthouse)). An
+interlocking with a house at each end can have a call at each.
 
 ### COMPOSED CLUSTERS
 
@@ -4579,6 +4578,69 @@ The features enter the gate when the type is built.
 | `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. Its chips are three `MCP23017`, at `0x20`, `0x21` and `0x22`. |
 | `SouthCTC` | `cpNode-Xiao` | The office `SouthCTC`, which works CP Corporal. |
 
+## 22. `Object:HOUSE`
+*The bungalow at a control point.*
+
+### ROLE
+
+`house`: the bungalow beside the track where a maintainer works, with a telephone and
+the prototype's relays. It is at level 2 ([Data Model](DataModel.md) 3.2): it belongs to
+a place and has a location on the line. At this point it seems correct that it is an
+object of its own (owner, 2026-12-17), because a house can stand where no maintainer
+call does, as at Gilroy Caltrain and Watsonville.
+
+**A maintainer call names the house where its lamp stands**, and takes its location from
+it ([`Object:MAINTAINER_CALL`](#7-objectmaintainer_call)).
+
+**An interlocking can have more than one house.** The ends of a siding can be a mile or
+more apart, so Christopher has one at each end. The number of houses says nothing about
+the number of signals: a place with one signal can have two, and a place with two
+signals can have one.
+
+**A house can be a station of the code line.** The encoding says what a station is. On a
+US&S 506 encoding it is one house, and on the AAR encoding the whole interlocking
+([Code Line Interface](codeline/README.CodeLine.md) 7.1).
+
+**A house is neither a field unit nor a processor.** On the prototype the safety logic
+is in the house. On a layout one field unit holds the whole of Christopher, with both
+its houses, and its processor can be anywhere.
+
+A house is a named type and not an object: it has no commands, no events and no state.
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `house.name` | `string` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| Its location | `Location` ([`Object:BAND`](#18-objectband)) | Where it stands on the line. Where it is not stated, it is that of its place. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A house
+
+  Background:
+    Given the place Christopher with the houses North and South
+
+  Scenario: A maintainer call is at its house
+    Given a maintainer call that names the house South
+    When the house South is moved to milepost 81.7
+    Then the maintainer call is at milepost 81.7
+
+  Scenario: A house needs no maintainer call
+    Given no maintainer call names the house North
+    Then the house North is still shown, and nothing is reported
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The houses of Christopher
+
+| House | Milepost | Maintainer call |
+| :--- | :--- | :--- |
+| `North` | 81.3 | `1` |
+| `South` | 81.6 | `2` |
+
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
 
@@ -4766,7 +4828,7 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `maintainer_call.name` | `string`, NV config, `RW` | `""` | The name of the bungalow where the lamp stands, such as `West`. A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, such as `1`, unique within its place and kind. Nothing is read out of it (4.2). Its house is a relationship ([`Object:HOUSE`](#22-objecthouse)). |
 | `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
 | `maintainer_call.call_lamp` | `OnOff`, volatile, `RW` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`, or directly. |
 

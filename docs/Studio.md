@@ -139,11 +139,12 @@ other and the two cannot disagree:
 | A switch that the dispatcher works (`DISPATCHER`, `DUAL`) | The switch | A switch lever and its lamps |
 | A switch with a lock (`LOCKED`, `DUAL`) | The same switch, with its lock | A lock lever and its lamps |
 | A signal | Its masts | A signal lever and its lamps |
-| A maintainer call | The call lamp at its bungalow | A call lever and its lamp |
+| A maintainer call | The call lamp at its house | A call lever and its lamp |
 
 - **What is added on the panel is in the design at once, and unfinished on the track plan.** A new switch lever
   gives a switch that is joined to nothing, a signal lever gives a signal with no masts, and findings say so.
-  A call lever gives a whole maintainer call, at the location of its place until the designer moves it.
+  A call lever gives a whole maintainer call, at a house of the place that has none. Where there is no such
+  house it gives one too, at the location of the place until the designer moves it.
 - **A new switch lands close to where it belongs.** The interlocking that the lever is added to gives the place,
   and so the line. The number gives the milepost, by the railroad's practice: switch `829` is at 82.9. Studio
   proposes that milepost where it is near the place, and writes it on the switch once the designer accepts it.
