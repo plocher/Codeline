@@ -75,7 +75,8 @@ one place in command and control ([Background](Background.md) 5.4).
 | Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
-| Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
+| Host | A computer that runs the design tool or a simulation, or that runs offices and field units as their processor. |
+| Processor | The computer that offices and field units run on: a microcontroller board, or a host ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |

@@ -36,6 +36,7 @@
 - [18. `Object:BAND`](#18-objectband)
 - [19. `Object:CROSSING`](#19-objectcrossing)
 - [20. `Object:ANNOTATION`](#20-objectannotation)
+- [21. `Object:PROCESSOR`](#21-objectprocessor)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -58,10 +59,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Nineteen objects are written: the switch, the derail, five controls of a panel or a
+Twenty objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor is the twentieth. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -3832,7 +3833,7 @@ office announces under its own name, as a station does. There are four announcem
 | :--- | :--- |
 | `ONLINE` *name* *health* | The end is working. The health is optional: a few words on how well. |
 | `OFFLINE` *name* *reason* | The end is present and deliberately not working, and why. |
-| `DOWN` *name* *name* ... | The ends are not heard from. One field unit that holds several stations goes down with one announcement that names them all, so no end needs a channel of its own. |
+| `DOWN` *name* *name* ... | The ends are not heard from. A processor that runs several ends goes down with one announcement that names them all, so no end needs a channel of its own. |
 | `CENSUS` | A question to everyone: who is there? |
 
 **An announcement is not kept by the line.** An end that starts knows nobody: every
@@ -3957,9 +3958,10 @@ and still lights its lamps from the indication packet.
 
 ### ROLE
 
-`field_unit`: one processor beside the track, the bungalow of the prototype
+`field_unit`: the logic that the prototype kept in relays beside the track
 ([Data Model](DataModel.md) 3.5). It holds one or more interlockings, each whole, and
-the local logic of the place.
+the local logic of the place. It runs on a processor, which may run others
+([`Object:PROCESSOR`](#21-objectprocessor)).
 
 A field unit is a named type and not an object: it has no commands, no events and no
 state of its own. Everything that a tool watches is in its interlockings and in their
@@ -3969,7 +3971,7 @@ objects. It does four things for what it holds:
 | :--- | :--- |
 | The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
 | The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6): over MQTT, or in memory where the appliance is local to it or proxied by it. It gives H and D to another field unit over MQTT or over wires ([`Object:INTERLOCKING`](#9-objectinterlocking), "What carries a report"). |
-| The code line | It is one end of the code line for each of its stations. It has one connection, so when it goes down, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
+| The code line | It is one end of the code line for each of its stations. The connection is its processor's ([`Object:PROCESSOR`](#21-objectprocessor)), so when that is lost, one announcement names all its stations ([`Object:CODE_LINE`](#14-objectcode_line)). |
 | The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office` and `interlocking.report_delay`. |
 
 **A field unit and an interlocking are different things.** An interlocking is never
@@ -4507,6 +4509,75 @@ The features enter the gate when the type is built.
 ### EXAMPLE
 
 None is stated for the line through CP Corporal.
+
+## 21. `Object:PROCESSOR`
+*The computer that offices and field units run on.*
+
+### ROLE
+
+`processor`: a microcontroller board under the layout, or a host computer. It is the
+implementation of level 4 ([Data Model](DataModel.md) 3.6). An office and a field unit
+are logic, and a processor is what runs that logic. At this point it seems correct that
+they are separate objects (owner, 2026-12-17), because they change for different
+reasons: a field unit changes with the railroad, and a processor with the electronics.
+
+**A processor runs any number of offices and field units, and each of those runs on one
+processor.** At one extreme every field unit has a board of its own beside its track. At
+the other, one host computer runs the office and every field unit
+([Codeline](Codeline.md) 5).
+
+**The processor states what it runs.** An office and a field unit do not name their
+processor. Moving a field unit to another board therefore changes nothing at level 3,
+and no logic reads where it runs.
+
+**The processor owns its I/O.** The I2C expanders and the pins belong to it, and the
+appliances on them are its bank on local I/O ([Data Model](DataModel.md) 3.6).
+
+**The processor holds the connection to the code line.** When that connection is lost,
+every end that runs on the processor is lost with it, and one announcement names them
+all ([`Object:CODE_LINE`](#14-objectcode_line)).
+
+A processor is a named type and not an object: it has no commands, no events and no
+state of its own.
+
+**Not defined:** the transports that a processor reaches, such as an MQTT broker
+([plocher/Codeline#54](https://github.com/plocher/Codeline/issues/54)), and the alert
+for a processor that is lost ([Roadmap](Roadmap.md) 6, item 11).
+
+### TYPES
+
+| Field | Type | Behavior |
+| :--- | :--- | :--- |
+| `processor.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
+| What it runs | A relationship | Its offices and its field units. |
+| Its I/O chips | A relationship | Each with its type and its address, such as an `MCP23017` at `0x20`. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A processor
+
+  Scenario: One announcement takes down every end it runs
+    Given a binding that detects the loss of an end
+    And a processor that runs the field units of Corporal and of Sargent
+    When the processor is cut off
+    Then the announcement is "DOWN Corporal Sargent"
+
+  Scenario: A field unit works the same on another processor
+    Given the field unit of Corporal runs on one processor
+    When it is moved to another processor
+    Then its controls, its indications and its lockings are as they were
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The processors of CP Corporal and its office
+
+| Processor | Board | It runs |
+| :--- | :--- | :--- |
+| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. Its chips are three `MCP23017`, at `0x20`, `0x21` and `0x22`. |
+| `SouthCTC` | `cpNode-Xiao` | The office `SouthCTC`, which works CP Corporal. |
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
