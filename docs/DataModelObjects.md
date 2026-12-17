@@ -2481,8 +2481,7 @@ not.
 | Absolute signal, or home signal | The dispatcher, with a signal lever. | One for each way the switches ahead can lie. | Authority. |
 | Automatic block signal | Nobody. It is automatic. | One. There are no switches in it. | Safety information only. The authority comes from the method of operation in force. |
 
-**A mast is one of three kinds**, and the designer says which. Nothing infers it from the name or from where the mast
-stands:
+**A mast is one of three kinds**, and the designer states which:
 
 | Kind | What it is | A train that meets it at stop |
 | :--- | :--- | :--- |

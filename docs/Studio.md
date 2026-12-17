@@ -189,12 +189,12 @@ Each fact is recorded in one place and everything else refers to it, so one edit
 | Cuts a block with an insulated joint. | The track becomes two pieces with the joint between them, and the block names both. | A second detector. The dispatcher still sees one block. |
 | Ends a block at that joint instead. | Each piece gets a block of its own. | Two blocks to see, and a point where automatic signals can stand. |
 | Draws the next place. | The new place, and what lies beyond the joint at its edge. | The routes run on into it, and the findings about the open joint go. |
-| Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Nothing about the track changes. |
+| Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Its levers and lamps at the office. |
 
 **Studio cleans up after such an edit before it writes the file.** A copied or moved thing can carry
 a milepost that is no longer true, a name that its new place already has, or a reference to
 something that stayed behind. Studio can work out the right value, remove it or ask the designer.
-An open end is not one of these: it is unfinished work, and Studio writes it as it is. Where an edit takes away the piece
+Studio writes an open end as it is: unfinished work. Where an edit takes away the piece
 of track that states the name of a main track or a siding, Studio moves the name to a piece that remains.
 
 A move that changes nothing in the table changes only the picture. The data model does not hold it.

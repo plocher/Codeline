@@ -212,7 +212,7 @@ thin, and neither is a special case.
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
 | Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its method of operation. |
-| Line | One unbroken count of mileposts: its stations in order, each with its milepost on that line; the class of its main track; its bands and its annotations. |
+| Line | Its stations in order, each with its milepost on that line; its equations; the class of its main track; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at the switch at Carnadero. The switch and its signals are the
@@ -263,11 +263,13 @@ tenths. There is one rule for every place:
 A **location** is a line and a point along it: at a station, at a switch, a joint or a mast, or between
 two of them in their order, with a distance where one is known.
 
-**An equation is where the count steps.** Two ways between the same two places can
-differ in length: a siding and the main track beside it, or two main tracks. The
-railroad notes the difference and marks a point of equation. An equation is at a place
-on a line and states two distances: the one that the count arrives with, and the one
-that it leaves with.
+**An equation is where the count steps.** A new tunnel takes 20 miles out of a line. The railroad keeps the mileposts
+beyond it and notes the difference at one point: milepost 79.0 equals milepost 99.0. The line, its subdivision and its
+timetable continue through that point. An equation states the two mileposts of the point, one by the count on each side.
+The distance between two places is the difference of their mileposts, less the steps between them.
+
+Two ways between the same two places can also differ in length: a siding and the main track beside it, or two main
+tracks. There the main track's distance prevails, as above.
 
 Distances are critical items of an engineering track plan. A design can state none,
 some or all of them.
@@ -392,7 +394,7 @@ of it. From there it goes on through every switch: to all three ends where the d
 for the points (`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may
 (`LOCKED`, `CREW`). So a crossover that the dispatcher works is main track, and so are both legs
 of a passing siding. Double track that ends at a switch that a crew throws is a mistake in the
-design. How a track is drawn has no part in it.
+design. The connections decide it.
 
 ![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
 
@@ -547,7 +549,7 @@ this paragraph and 4.4, "place" has its ordinary meaning in this document.
 
 A place may be at a location, and mostly that is the station of the same name. An industry can be a place of its own,
 and so can track that is not joined to anything yet. Track between two places belongs to the one that the designer
-chooses, and the choice changes nothing about how the railroad works. Here a station and two places are drawn apart:
+chooses. Here a station and two places are drawn apart:
 
 ![The line with a station and a milepost, and the two places that are there](datamodel/place.svg)
 
@@ -561,8 +563,8 @@ standard cars of the era, 40 feet long or 50, rounded down, on sidings and indus
 dispatcher's question: can a train of 20 cars meet one of 30 here, if the siding is clear? It can where the siding holds
 the shorter one. Mileposts cannot give the length, because a layout is shorter than the miles that it stands for.
 
-The mileposts stated along one segment agree with the order of their things, or it is
-a finding. An equation is the one place where the count may step.
+The mileposts stated along one segment agree with the order of their things, except across an equation. Otherwise it is
+a finding.
 
 #### Three divisions of the track
 
@@ -1171,7 +1173,7 @@ list grows as the data model does:
 
 | Subject | A finding |
 | :--- | :--- |
-| A line | It has track, and names no piece of its main track. Its mileposts do not rise along its stations, or two stations have one name. |
+| A line | It has track, and names no piece of its main track. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
 | Bands | One runs backward. Two of one kind share a stretch of the same main track. Two that name two offices cover or end at one station. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | It comes to the `reverse` end of a `LOCKED` or `CREW` switch. |
