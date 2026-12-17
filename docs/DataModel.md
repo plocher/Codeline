@@ -321,7 +321,8 @@ two methods of operation with the same method, and the place where they meet is 
 place on the timetable. A subdivision's own method names an office in the same way.
 
 **A DTC block is one band, with its name.** The next block along the line is another band with the same method
-and office. A block limit sign stands where the two meet. The other methods need other things: timetable and train
+and office. Each begins and ends at a specific location, a milepost or a thing of the track and not a station, and
+a block limit sign stands there. The other methods need other things: timetable and train
 order its scheduled trains, track warrants named locations, and CTC its interlockings, signals and offices
 ([Layout File](FileForm.md#33-a-band) 3.3).
 
@@ -455,7 +456,7 @@ where it is (owner, 2026-12-15).
 | A switch, or a piece of track | Its detector, its milepost. |
 
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
-not say where its masts are. A block limit sign is stated by nothing, because it follows from the DTC blocks (3.3).
+not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
 **A place is a name that things belong to**, such as Corporal. Everything at a place
 nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place
@@ -521,7 +522,7 @@ of authority, and its limits depend on the method of operation:
 | :--- | :--- |
 | CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
 | Current of traffic | The track between two block signals, in the designated direction. Often it is also one block. |
-| DTC | A named block between named locations. The dispatcher grants it by name. |
+| DTC | A named block between two block limit signs. The dispatcher grants it by name. |
 | TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
 
 **Automatic block signals are not a method of operation.** They are laid over one:

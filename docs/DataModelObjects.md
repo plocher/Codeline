@@ -4292,7 +4292,8 @@ differ. How a band names that one track is not stated yet.
 **A band has two limits, and both are stated.** A limit is a station of the line, a
 milepost, or an end of the line's track. A limit at a station has no number of its own,
 so a correction of the station's milepost disturbs no band. A band says nothing about
-the track inside the station at its limit.
+the track inside the station at its limit. A DTC block has no limit at a station: a block
+limit sign stands at each of its limits, at a specific location.
 
 **A band does not say which track is main track.** That follows from the switches
 ([the layout file](FileForm.md#31-line)). The name of a main track, and its direction on `Double`,

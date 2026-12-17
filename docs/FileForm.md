@@ -709,14 +709,19 @@ A reader keeps a word that it does not know, and reports it as a warning.
 
 ```json
 "method": [
- {"from": {"station": "Carnadero"}, "to": {"milepost": 7.0}, "is": "DTC", "name": "Carnadero", "office": "Branch"},
- {"from": {"milepost": 7.0}, "to": {"station": "Hollister"}, "is": "DTC", "name": "Hollister", "office": "Branch"}
+ {"from": {"milepost": 0.4}, "to": {"milepost": 7.0}, "is": "DTC", "name": "Carnadero", "office": "Branch"},
+ {"from": {"milepost": 7.0}, "to": {"end": "right"}, "is": "DTC", "name": "Hollister", "office": "Branch"}
 ]
 ```
 
-**The signs follow from the bands.** A block limit sign stands where two DTC blocks meet, and nothing else states it.
-A limit can be a milepost, so dark track needs no insulated joint for it. A station is a limit only where the station
-is one spot, because a band is silent inside a station that has track of its own.
+**A DTC block begins and ends at a specific location, and a block limit sign stands there.** The crew has to see
+exactly where its authority ends. So each limit is a milepost, or a thing of the track such as a switch or a joint. A
+station is too wide, because a band is silent inside it, and a DTC block that ends at one is a finding. The limit is
+the statement of the sign, and nothing else states it: here one stands at milepost 0.4, where DTC begins, and one at
+7.0, where the two blocks meet. The end of the line's track needs none. A milepost serves on dark track, which has no
+insulated joint to name.
+
+Two blocks that meet state the same limit. A design tool that moves the sign changes both.
 
 **The office of an interlocking** is the one that a `method` band names, where the band covers the station of the
 interlocking or ends at it, on the line of its place (2.3). So where a branch leaves, the office of the line that it
@@ -1408,6 +1413,7 @@ runs with what there is.
 | The masts of two places cover the same track. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
 | Two bands of one list share a stretch, or a band runs backward. | 3.3 |
+| A DTC block begins or ends at a station, and not at a specific location. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
 
 The [Data Model](DataModel.md) decides what is a sound design, and it will add to this
