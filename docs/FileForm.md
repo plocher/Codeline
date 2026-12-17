@@ -233,8 +233,8 @@ written.
 read `tools/spcoast.layout.json`, which has another form
 (`schema/layout-model/v0.0.1.json`).
 
-A point that the form does not settle is marked **Open** where it occurs, with what a
-program can rely on until it is settled.
+What has no form yet, such as the office and the wiring, is listed in the
+[Roadmap](Roadmap.md) 6, item 16.
 
 ## 2. From the Design to the File
 
@@ -1443,11 +1443,10 @@ railroad's signals is not safe, so the file is not valid, and it is not loaded.
 | A reference or a location has a form that the tables do not allow. | `{"switch": "829"}` as a connection, with no `end`. |
 | A kind or a field is not known to the version that the file states. | `"swich"`, `"switch.authorisation"` |
 
-**Open: an unknown field.** The last row is not settled for a file of a version that the
-loader knows. The reason for an error is safety: a misspelled `switch.authorization` would
-otherwise be dropped without a word, and the switch would take the default. In a file of a
-newer version an unknown field is expected, and is kept (6.3). Until this is settled, a
-loader reports the error.
+**An unknown field is an error, and not a warning**, in a file of a version that the loader knows. Suppose that a
+person writes `switch.authorisation` by hand. A loader that passed over it would give the switch the default, `CREW`,
+and a switch of the dispatcher would belong to crews without a word to anybody. The error names the line and the field,
+so it is quickly mended. In a file of a newer version an unknown field is expected, and is kept (6.3).
 
 ### 5.3 Findings
 
