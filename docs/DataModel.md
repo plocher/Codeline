@@ -323,7 +323,7 @@ place on the timetable. A subdivision's own method names an office in the same w
 **A stretch of DTC is one band, with its blocks inside it.** One dispatcher has the whole stretch, and gives crews
 authority for the named blocks in it. Each block begins and ends at a specific location, a milepost or a thing of the
 track and not a station, and a block limit sign stands there. The other methods need other things: timetable and train
-order its scheduled trains, track warrants named locations, and CTC its interlockings, signals and offices
+order its scheduled trains, track warrants any locations that both sides can identify, and CTC its interlockings, signals and offices
 ([Layout File](FileForm.md#33-a-band) 3.3).
 
 Three things follow:
@@ -523,7 +523,7 @@ of authority, and its limits depend on the method of operation:
 | CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
 | Current of traffic | The track between two block signals, in the designated direction. Often it is also one block. |
 | DTC | A named block between two block limit signs. The dispatcher grants it by name. |
-| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
+| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. A warrant can name any location that the dispatcher and the crew can both identify: a station, a milepost, a switch, a sign. |
 
 **Automatic block signals are not a method of operation.** They are laid over one:
 over CTC between two control points, over current of traffic, or over DTC or TWC

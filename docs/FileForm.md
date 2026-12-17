@@ -698,7 +698,7 @@ of them speaks for the track within a station:
 | :--- | :--- | :--- |
 | `TT&TO` | A timetable of the scheduled trains with their running times, and a rulebook that says which train waits. | The stations and the rulebook are here. The trains have no form yet. |
 | `DTC` | Named blocks, a sign at the limits of each, and a radio. | The blocks are listed in the band, below. The radio is the crew's, and the file does not state it. |
-| `TWC` | Named locations, for a warrant to run between, and a radio. | The stations of the line. |
+| `TWC` | Locations that the dispatcher and the crew both know, for a warrant to run between, and a radio. | Every station, milepost, switch, sign and other named thing on the line. Nothing more is stated. |
 | `CTC` | An office, a code line, field units, and interlockings with signals. | The interlockings and signals are here, and the office by its name. The rest has no form yet. |
 | `Current of Traffic` | Two main tracks, each with a direction, and automatic signals. | `Double`, the directions on the track (3.1) and the masts. |
 | `Yard Limits` | Nothing. No authority is needed, and so no office. | The band alone. |
@@ -722,6 +722,11 @@ crew authority for one or more of the named blocks in it. So the band states the
 | `name` | text | Expected | | The name by which the dispatcher grants it. |
 | `from` | location | Required | | Where it begins: the end with the lesser milepost. |
 | `to` | location | Optional | Where the next block begins, or else where the band ends | Where it ends. |
+
+**The designer chooses the limits with care**, because they decide what the dispatcher can do: where trains can meet,
+whether a train of the usual length fits in a block or a siding, and whether a crew can work an industry without
+holding more of the line than it needs. Under track warrants the same choice is made for each warrant, at any location
+that both sides can identify. Under DTC it is made once, in the design.
 
 **A block limit sign stands at each limit of a DTC block.** The crew has to see exactly where its authority ends, so a
 limit is a specific location: a milepost, or a thing of the track such as a switch or a joint. A station is too wide,
