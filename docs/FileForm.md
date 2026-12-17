@@ -654,14 +654,15 @@ trains are given authority there, and by which office. It is
 | `from` | location | Required | | Where the band begins: the end with the lesser milepost. |
 | `to` | location | Required | | Where it ends. |
 | `is` | by the list, below | Expected | | The value. |
-| `office` | name | Expected in `method` | | The office that grants the authority. In `method` only. |
+| `office` | name | Expected in `method`, except for `"Yard Limits"` | | The office that grants the authority. In `method` only. |
+| `name` | text | Expected where the method is `"DTC"` | | The name of the DTC block, by which the dispatcher grants it. In `method` only. |
 
 | In the list | `is` |
 | :--- | :--- |
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each dedicated to one direction. `"Staging"`: none. |
-| `method` | The word for a method of operation: `"CTC"`. |
+| `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
-`office` in another list than `method` is an error of form.
+`office` or `name` in another list than `method` is an error of form.
 
 Both are required because a band with one end has no extent, and nothing
 sensible can be assumed for the other.
@@ -691,9 +692,31 @@ of them speaks for the track within a station:
 ]
 ```
 
-**Open: the words for a method.** `"CTC"` is the only one fixed. [Background](Background.md)
-5.2 lists the methods. Until the words are fixed, a reader keeps an unknown word as it is
-and reports it as a warning.
+**Each method of operation needs other things**, and the method says what they are:
+
+| Method | What it needs | Where the file has it |
+| :--- | :--- | :--- |
+| `TT&TO` | A timetable of the scheduled trains with their running times, and a rulebook that says which train waits. | The stations and the rulebook are here. The trains have no form yet. |
+| `DTC` | Named blocks, a sign at the limits of each, and a radio. | Each block is one band, below. The radio is the crew's, and the file does not state it. |
+| `TWC` | Named locations, for a warrant to run between, and a radio. | The stations of the line. |
+| `CTC` | An office, a code line, field units, and interlockings with signals. | The interlockings and signals are here, and the office by its name. The rest has no form yet. |
+| `Current of Traffic` | Two main tracks, each with a direction, and automatic signals. | `Double`, the directions on the track (3.1) and the masts. |
+| `Yard Limits` | Nothing. No authority is needed, and so no office. | The band alone. |
+
+A reader keeps a word that it does not know, and reports it as a warning.
+
+**A DTC block is one band of `method`, with its name.** The next block is the next band:
+
+```json
+"method": [
+ {"from": {"station": "Carnadero"}, "to": {"milepost": 7.0}, "is": "DTC", "name": "Carnadero", "office": "Branch"},
+ {"from": {"milepost": 7.0}, "to": {"station": "Hollister"}, "is": "DTC", "name": "Hollister", "office": "Branch"}
+]
+```
+
+**The signs follow from the bands.** A block limit sign stands where two DTC blocks meet, and nothing else states it.
+A limit can be a milepost, so dark track needs no insulated joint for it. A station is a limit only where the station
+is one spot, because a band is silent inside a station that has track of its own.
 
 **The office of an interlocking** is the one that a `method` band names, where the band covers the station of the
 interlocking or ends at it, on the line of its place (2.3). So where a branch leaves, the office of the line that it
@@ -981,8 +1004,6 @@ records (3.11).
 holds the block behind a train until the last car has passed. That it is stated at the
 joint is settled. How its name is written, and the time for which it holds (its
 hysteresis), are not.
-
-**Open: a block limit sign.** Where one is installed has no field.
 
 ### 3.10 `bumper`
 

@@ -320,6 +320,11 @@ Yard track and industry track have nobody. So two dispatchers on one CTC railroa
 two methods of operation with the same method, and the place where they meet is a
 place on the timetable. A subdivision's own method names an office in the same way.
 
+**A DTC block is one band, with its name.** The next block along the line is another band with the same method
+and office. A block limit sign stands where the two meet. The other methods need other things: timetable and train
+order its scheduled trains, track warrants named locations, and CTC its interlockings, signals and offices
+([Layout File](FileForm.md#33-a-band) 3.3).
+
 Three things follow:
 
 - The levers and lamps of an office follow from the interlockings in its territory. A switch, a
@@ -450,7 +455,7 @@ where it is (owner, 2026-12-15).
 | A switch, or a piece of track | Its detector, its milepost. |
 
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
-not say where its masts are. Where a block limit sign is installed is not stated yet.
+not say where its masts are. A block limit sign is stated by nothing, because it follows from the DTC blocks (3.3).
 
 **A place is a name that things belong to**, such as Corporal. Everything at a place
 nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2). A place

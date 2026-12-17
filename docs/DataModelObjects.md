@@ -4284,7 +4284,7 @@ seems correct that two things are stated so:
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
 | `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
-| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority. |
+| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority, and for DTC the name of the block. |
 
 A band holds for every main track of its stretch, or for one of them where the tracks
 differ. How a band names that one track is not stated yet.
@@ -4313,6 +4313,7 @@ state.
 | `from`, `to` | `Location` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the kind of band | None | The value. |
 | `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
+| `name` | `string` | None | Of `method` only, where it is DTC. The name of the DTC block. |
 
 ### BEHAVIOR
 
