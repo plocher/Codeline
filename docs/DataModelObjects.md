@@ -3756,12 +3756,15 @@ The example of each control shows the lamps step by step
 line wires and the coding units at each end. It decides nothing, and its one equation says when the office is lost.
 
 **Each office has a code line of its own.** A layout with several offices has several
-code lines (owner, 2026-12-17), and each interlocking is on that of its office. Code
-lines that share an MQTT broker have different topics.
+code lines (owner, 2026-12-17), and each interlocking is on that of its office.
 
-A code line has an encoding, and the encoding says what a station is: an interlocking
-on the AAR encoding, a house on a US&S 506 encoding. One office is the source of a
-station's controls.
+**A code line states no carrier.** It is its office, its stations and what passes between
+them. An encoding on a transport binds it to a carrier, the processor of its office
+states that binding, and every field unit on another processor uses the same one
+([`Object:TRANSPORT`](#23-objecttransport)).
+
+The encoding says what a station is: an interlocking under `AAR`, `BITS` and `DIRECT`, a
+house under `USS506`. One office is the source of a station's controls.
 
 A code line carries three things for each station:
 
@@ -3946,7 +3949,7 @@ The features enter the gate when the object is built.
 
 ### EXAMPLE: The code line of CP Corporal
 
-One office works the station `Corporal` on a code line with the AAR encoding, so the
+One office works the station `Corporal` on a code line bound by the `AAR` encoding, so the
 station is the interlocking. Its control packet begins `829NWS (829RWS) ...` and its
 indication packet `829NWK (829RWK) ...`.
 
@@ -4515,37 +4518,50 @@ The features enter the gate when the type is built.
 None is stated for the line through CP Corporal.
 
 ## 21. `Object:PROCESSOR`
-*The computer that offices and field units run on.*
+*The computer that offices and field units run on, and that appliances are wired to.*
 
 ### ROLE
 
-`processor`: a microcontroller board under the layout, or a host computer. It is the
-implementation of level 4 ([Data Model](DataModel.md) 3.6). An office and a field unit
-are logic, and a processor is what runs that logic. At this point it seems correct that
-they are separate objects (owner, 2026-12-17), because they change for different
-reasons: a field unit changes with the railroad, and a processor with the electronics.
+`processor`: one running program on a microcontroller board under the layout or on a
+host computer. It is the implementation of level 4 ([Data Model](DataModel.md) 3.6). An
+office and a field unit are logic, and a processor is what runs that logic. At this point
+it seems correct that they are separate objects (owner, 2026-12-17): a field unit changes
+with the railroad, and a processor with the electronics.
 
 **A processor runs any number of offices and field units, and each of those runs on one
 processor.** At one extreme every field unit has a board of its own beside its track. At
 the other, one host computer runs the office and every field unit
 ([Codeline](Codeline.md) 5).
 
-**The processor states what it runs.** An office and a field unit do not name their
-processor. Moving a field unit to another board therefore changes nothing at level 3,
-and no logic reads where it runs.
+**The processor states what it runs.** An office and a field unit carry no name of a
+processor. A field unit moves to another board with no change at level 3.
 
-**The processor owns its I/O.** The I2C expanders and the pins belong to it, and the
-appliances on them are its bank on local I/O ([Data Model](DataModel.md) 3.6).
+**The processor owns its I/O.** The I2C expanders and the pins belong to it, and so do
+the nodes of a C/MRI line that it polls.
+
+**The processor implements appliances.** Each appliance is implemented by one processor.
+That processor states the appliance: the switch, the mast head or the track circuit that
+it works, its wiring, and its settings, such as the hold time of a detector. The wiring
+names bits of the processor's own I/O: a pin of a chip (`0x21/B5`) or a bit of a C/MRI
+node. A processor that runs no office and no field unit and implements one appliance is a
+Smart Appliance on a board of its own.
+
+**An appliance with no wiring is not built.** A run gives it a simulated driver. A run can
+also give a simulated driver to an appliance that is built: simulation is a property of a
+run, and the layout states the hardware only.
+
+**The processor owns its transports and states its bindings**
+([`Object:TRANSPORT`](#23-objecttransport)). Every processor has the `LOCAL` transport.
+Its other transports are its connections to a broker, a serial line or line wires.
 
 **The processor holds the connection to each code line.** When that connection is lost,
 every end that runs on the processor is lost with it, and one announcement on each code
 line names them all ([`Object:CODE_LINE`](#14-objectcode_line)).
 
-A processor is a named type and not an object: it has no commands, no events and no
-state of its own.
+**The language of its program follows from its board** and from what is generated for it.
+Two programs on one computer are two processors.
 
-**The processor owns its transports**: its connections to a broker, a serial line or line
-wires ([`Object:TRANSPORT`](#23-objecttransport)).
+A processor is a named type: it has no commands, no events and no state of its own.
 
 **Not defined:** the alert for a processor that is lost ([Roadmap](Roadmap.md) 6, item 11).
 
@@ -4557,7 +4573,8 @@ wires ([`Object:TRANSPORT`](#23-objecttransport)).
 | `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
 | What it runs | A relationship | Its offices and its field units. |
 | Its I/O chips | A relationship | Each with its type and its address, such as an `MCP23017` at `0x20`. |
-| Its transports | A relationship | None or more ([`Object:TRANSPORT`](#23-objecttransport)). |
+| Its transports | A relationship | `LOCAL`, and none or more others ([`Object:TRANSPORT`](#23-objecttransport)). |
+| Its appliances | A list | Each with the thing it works, its encoder kind where it has one ([Building Appliances](BuildingAppliances.md) 2), its wiring and its settings. |
 
 ### BEHAVIOR
 
@@ -4574,16 +4591,25 @@ Feature: A processor
     Given the field unit of Corporal runs on one processor
     When it is moved to another processor
     Then its controls, its indications and its lockings are as they were
+
+  Scenario: An appliance that is stated twice is a finding
+    Given two processors that each state an appliance for switch 829
+    Then a finding names switch 829 and both processors
+
+  Scenario: An appliance with no wiring runs on a simulated driver
+    Given a processor that states an appliance for switch 829 with no wiring
+    When the layout is run
+    Then switch 829 is worked by a simulated driver
 ```
 
 The features enter the gate when the type is built.
 
 ### EXAMPLE: The processors of CP Corporal and its office
 
-| Processor | Board | It runs |
-| :--- | :--- | :--- |
-| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. Its chips are three `MCP23017`, at `0x20`, `0x21` and `0x22`. |
-| `SouthCTC` | `cpNode-Xiao` | The office `SouthCTC`, which works CP Corporal. |
+| Processor | Board | It runs | It implements |
+| :--- | :--- | :--- | :--- |
+| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every appliance of CP Corporal, on three `MCP23017` at `0x20`, `0x21` and `0x22`. Switch 829: motor `0x21/B5`, normal `0x21/B6`, reverse `0x21/B7`. |
+| `SouthCTC` | `cpNode-Xiao` | The office that works CP Corporal. | None. |
 
 ## 22. `Object:HOUSE`
 *The bungalow at a control point.*
@@ -4649,105 +4675,164 @@ The features enter the gate when the type is built.
 | `South` | 81.6 | `2` |
 
 ## 23. `Object:TRANSPORT`
-*A processor's connection to a network, a serial line or a pair of wires, and the encodings that ride on it.*
+*What carries messages to and from a processor, and the encodings that bind an interface to it.*
 
 ### ROLE
 
-`transport`: the mechanism that carries messages to and from a processor. It is at level
-4 ([Data Model](DataModel.md) 3.6). At this point it seems correct that a transport
-belongs to its processor (owner, 2026-12-17).
+`transport`: a mechanism that carries messages. It is at level 4
+([Data Model](DataModel.md) 3.6). At this point it seems correct that a transport belongs
+to its processor (owner, 2026-12-17).
 
-**A transport moves messages, and an encoding says what they contain.** There are two
-kinds of encoding:
+**An encoding exists only inside a transport.** A transport is the mechanism, and an
+encoding says what a message on it contains. An encoding that is stated outside a
+transport is an error.
 
-| Encoding | What it carries | Stated by |
+**An encoding binds one interface to its transport.** The data model has two interfaces
+that cross between programs, and each is defined with no carrier in it:
+
+| Interface | What it is | Defined in |
 | :--- | :--- | :--- |
-| Of a code line | Controls and indications | The code line ([`Object:CODE_LINE`](#14-objectcode_line)) |
-| Of remote I/O | The appliances that the processor reaches on that transport | The transport |
+| The code line | The control packet and the indication packet of each station, and the announcements. | [`Object:CODE_LINE`](#14-objectcode_line), [Code Line Interface](codeline/README.CodeLine.md) |
+| The appliance API | The attributes, events and commands of a Smart Appliance. | [Smart Appliances](SmartAppliances.md) |
 
-**One transport can carry several encodings.** A code line and the appliances of an
-interlocking can share one MQTT broker. Encodings that share a transport have different
-topics.
+A binding is an encoding on a transport: a serializer that puts one of those interfaces
+onto that carrier. The same control packet of Corporal is `0110010010` under `BITS`, one
+bit for each term in an order that both ends are built with, and
+`827NWS (827RWS) 829NWS (829RWS) ...` under `AAR`.
 
-**A processor can have several transports.** Where the code line and the appliances are
-on different brokers, the processor has a transport for each.
+**Each kind of transport has its encodings:**
 
-**A code line rides on the transport of its office's processor.** The processor of each
-field unit on that code line connects to the same transport, with the settings that the
-office's processor states. A processor has a transport of its own where it uses remote I/O.
+| Kind of transport | What it is | Its settings | Binds the code line | Binds the appliance API | Other |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `LOCAL` | A call inside one program. | None | `DIRECT` | `DIRECT` | |
+| `MQTT` | A connection to a broker. | The broker's address | `AAR` ([Code Line over MQTT](bindings/CodeLineMQTT.md)), `BITS` | `Smart Appliance` ([MQTT Binding](bindings/MQTT.md)), `JMRI` | |
+| `TIMECODE` | The line wires of a relay code line. | None | `USS506`, `BITS` | | |
+| `CMRI` | A C/MRI serial line. | The serial port and its baud rate | | | `CMRI`: the input and output bits of its nodes |
+
+An encoding on `MQTT` states the root of its topics. The topics of a station or of an
+appliance are formed under that root from its name.
+
+**`LOCAL` is the transport inside one program, and every processor has it.** Its reach is
+its own processor. Its one encoding is `DIRECT`: the values of the interface are handed
+over as they are, with no bytes and no topic. In a C++ program `DIRECT` is the
+[C++ binding](bindings/Cpp.md). `LOCAL` has no settings.
+
+**A processor states its bindings, and the selection is derived.** No office, field unit
+or appliance states a transport. The derivation selects by one rule and writes each
+selection into the derived part of the layout file, where a generator reads it:
+
+| Connection | Selected binding |
+| :--- | :--- |
+| Two ends on the same processor | `DIRECT` on `LOCAL`. |
+| A field unit and its office on different processors | The code line binding that the office's processor states. |
+| A field unit and an appliance that another processor implements | An appliance binding that the implementing processor states. |
+| An appliance, for monitoring and maintenance | Every appliance binding that its processor states, beside the above. |
+
+**A code line has one binding for every field unit that is on another processor than its
+office.** The processor of an office states one code line binding beside `DIRECT`. The
+processor of each of those field units connects to the same transport with the same
+settings.
+
+**The code that a processor needs is derived**: that of its own bindings, and that of each
+binding selected for an end or a consumer on it.
+
+**One transport can carry several encodings, and a processor can have several
+transports.** A code line and the appliances of an interlocking can share one MQTT broker
+under different topic roots, or use two brokers.
 
 **Each office chooses its own.** One office of a layout can work its stations over
 `MQTT`, and another over `TIMECODE` (owner, 2026-12-17).
 
-**The transports that a processor needs code for are derived**: its own, and that of each
-code line that an office or a field unit on it is an end of. A field unit that moves to
-another office's code line can need a different one.
-
-**An encoding rides on its own kind of transport:**
-
-| Kind of transport | Its settings | Code line encodings | Remote I/O encodings |
-| :--- | :--- | :--- | :--- |
-| `MQTT` | The broker's address | `AAR` | Smart Appliance ([MQTT Binding](bindings/MQTT.md)), `JMRI` |
-| `TIMECODE` | None | `USS506`, `BITS` | None |
-| `CMRI` | The serial port and its baud rate | None | `CMRI` |
-
 **The nodes of a C/MRI line belong to its transport**, each under its address on the
-line.
+line. The appliances on their bits are implemented by the processor that owns the
+transport ([`Object:PROCESSOR`](#21-objectprocessor)).
 
-A transport is a named type and not an object: it has no commands, no events and no
-state.
+A transport is a named type: it has no commands, no events and no state.
+
+**At this point it seems correct** that the code line and the appliance API are treated
+alike, and that `LOCAL` is a transport as the others are (owner, 2026-12-17).
 
 ### TYPES
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `transport.name` | `string` | A label, unique within its processor. Nothing is read out of it (4.2). |
-| `transport.kind` | `MQTT` \| `TIMECODE` \| `CMRI` | The mechanism. |
+| `transport.kind` | `LOCAL` \| `MQTT` \| `TIMECODE` \| `CMRI` | The mechanism. |
 | Its settings | By kind, as above | Where it connects. |
-| Its code lines | A relationship | The code lines that ride on it. |
-| Its remote I/O | A list | Each with its encoding and, on `MQTT`, its topic. |
+| Its encodings | A list | Each with its name and, on `MQTT`, the root of its topics. |
+| Its nodes | A list, on `CMRI` | Each with its address and its type. |
 
 ### BEHAVIOR
 
 ```gherkin
 Feature: A transport
 
+  Scenario: A field unit on its office's processor is bound directly
+    Given a processor that runs the office and the field unit of Sargent
+    Then the binding selected for Sargent's end of the code line is DIRECT on LOCAL
+
+  Scenario: A field unit on another processor uses the office's code line binding
+    Given the office's processor states AAR on an MQTT transport
+    And the field unit of Corporal runs on another processor
+    Then the binding selected for Corporal's end of the code line is AAR on that transport
+    And the processor of Corporal needs the code for MQTT and for AAR
+
+  Scenario: A field unit elsewhere and no code line binding is a finding
+    Given the office's processor states no code line binding beside DIRECT
+    And the field unit of Corporal runs on another processor
+    Then a finding says that the office cannot reach Corporal
+
+  Scenario: Two code line bindings on one office's processor are a finding
+    Given the office's processor states AAR on MQTT and USS506 on TIMECODE
+    Then a finding names both bindings
+
+  Scenario: An appliance is used directly and is also exposed
+    Given the processor of Corporal implements switch 829
+    And it states Smart Appliance on an MQTT transport
+    Then the binding selected for the field unit of Corporal to reach switch 829 is DIRECT on LOCAL
+    And switch 829 is exposed through Smart Appliance on that transport
+
+  Scenario: An appliance on another processor is reached through that processor's binding
+    Given another processor implements derail 827D and states Smart Appliance on MQTT
+    Then the binding selected for the field unit of Corporal to reach 827D is Smart Appliance on that transport
+
+  Scenario: An appliance on another processor with no binding is a finding
+    Given another processor implements derail 827D and states no appliance binding beside DIRECT
+    Then a finding says that the field unit of Corporal cannot reach 827D
+
   Scenario: A code line and the appliances share a broker
     Given a processor with one MQTT transport
-    And a code line and a remote I/O encoding on it, with different topics
-    Then each receives only the messages of its own topic
-
-  Scenario: Two offices share a broker
-    Given two code lines on one broker, with different topics
-    When one office goes offline
-    Then the interlockings of the other office read their office as ONLINE
-
-  Scenario: The code line and the appliances are on different brokers
-    Given a processor with two MQTT transports
-    And a code line on the first and a remote I/O encoding on the second
-    When the second broker is lost
-    Then the code line still carries its packets
+    And the encodings AAR and Smart Appliance on it, with different topic roots
+    Then each receives only the messages under its own root
 
   Scenario: Two offices use different transports
-    Given an office whose code line rides on MQTT
-    And another office whose code line rides on TIMECODE
+    Given an office whose processor states AAR on MQTT
+    And another office whose processor states USS506 on TIMECODE
     Then the processor of each field unit of the first needs the code for MQTT
     And the processor of each field unit of the second needs the code for TIMECODE
 
   Scenario: An encoding on the wrong kind of transport is a finding
-    Given a code line with the encoding AAR
-    When it is put on a TIMECODE transport
+    Given a TIMECODE transport
+    When the encoding AAR is stated on it
     Then a finding says that AAR rides on MQTT
 ```
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: The transport of the office that works CP Corporal
+### EXAMPLE: The transports of CP Corporal and its office
 
-The processor `SouthCTC` has one transport, `MQTT`, to the broker at `192.168.1.21:1883`.
-It carries the code line, whose encoding is `AAR` and whose topic is
-`/layout/SPCoast/codeline`. The processor `Corporal` reaches the same broker through the
-code line.
+The processor `SouthCTC` runs the office. Beside `LOCAL` it has one transport, `MQTT`, to
+the broker at `192.168.1.21:1883`, with the encoding `AAR` under the root
+`/layout/SPCoast/codeline`. The processor `Corporal` runs the field unit and implements
+its appliances. The derivation selects:
+
+| Connection | Binding |
+| :--- | :--- |
+| The code line, between the office and the field unit of Corporal | `AAR` on `MQTT` of `SouthCTC` |
+| The field unit of Corporal and switch 829 | `DIRECT` on `LOCAL` of `Corporal` |
+
+So the program of `Corporal` holds the code for MQTT and for `AAR`, and reaches the same
+broker.
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*
@@ -5021,7 +5106,7 @@ levers at each press, and what was last sent is kept only to be looked at.
 ---
 
 ## `Cluster:CODE_LINE`
-*The encoding of a code line, and the status of its ends.*
+*The status of the ends of a code line.*
 
 ### TYPES
 
@@ -5042,8 +5127,7 @@ None.
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
-| `code_line.encoding` | `string`, NV config, `VITAL` | `"AAR"` | How terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
-| `code_line.topic` | `string`, NV config, `VITAL` | `""` | On MQTT, the root of its topics, such as `/layout/SPCoast/codeline`: the `{channel}` of [Code Line over MQTT](bindings/CodeLineMQTT.md). |
+| `code_line.encoding` | `string`, derived, `RO` | `"AAR"` | The encoding of the binding that the office's processor states ([`Object:TRANSPORT`](#23-objecttransport)): how terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
 | `code_line.office_status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the office, as last announced. |
 | `code_line.office_note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
 | `code_line.office_hold_ms` | `duration_ms`, NV config, `RW` | `30000` | How long the office may be `DOWN` before it is taken as lost. |

@@ -107,7 +107,7 @@ gives the tests for both.
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Processor | The computer that offices and field units run on, with its I/O. | [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) |
 | House | The bungalow at a control point, with its location on the line. | [`Object:HOUSE`](DataModelObjects.md#22-objecthouse) |
-| Transport | A processor's connection to a broker, a serial line or line wires, and the encodings that ride on it. | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
+| Transport | What carries messages to and from a processor, and the encodings that bind the code line and the appliance API to it. | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
@@ -991,9 +991,14 @@ and every field unit of the layout. The processor states what it runs, so a fiel
 moves to another board with no change at level 3
 ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)).
 
-**A processor owns its transports.** A transport is its connection to an MQTT broker, a
-C/MRI serial line or the line wires of a relay code line. It can carry a code line and
-remote I/O together, each with its own encoding, and a processor can have several
+**A processor implements appliances and states their wiring.** Each appliance is
+implemented by one processor, on that processor's own I/O.
+
+**A processor owns its transports and states its bindings.** A transport is a mechanism:
+a call inside the program (`LOCAL`), an MQTT broker, a C/MRI serial line or the line wires
+of a relay code line. An encoding exists only inside a transport, and it binds the code
+line or the appliance API to that carrier. The binding that each connection uses is
+derived from what the processors state
 ([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)).
 
 **There are three kinds of Smart Appliance.** A logic uses all three through the same
@@ -1022,9 +1027,10 @@ maintainer the root cause once, for a remote node and for a local expander alike
 appliances cannot. How that alert is made, and what still
 runs, is not defined ([Roadmap](Roadmap.md) 6).
 
-**A generated Smart Appliance that is local to the logic that uses it is used
-locally.** The logic calls its API directly. The call does not pass through encoding,
-a broker and decoding, and so it has none of their delay.
+**An appliance on the processor of the logic that uses it is used through `DIRECT` on
+`LOCAL`.** The call has no encoding, no broker and no decoding, and so none of their
+delay. The appliance is also exposed through each appliance binding that its processor
+states, for monitoring and maintenance.
 
 ## 4. The Form of an Object
 
