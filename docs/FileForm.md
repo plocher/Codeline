@@ -1019,7 +1019,7 @@ to stand. The joint therefore states what is on each side of it and which masts 
 | `milepost` | milepost | Optional | None | Its milepost. |
 | `masts` | list of references to masts, unordered | Optional | None stand there | The masts that stand at the joint. |
 | `method` | object: `left`, `right` or both, each the word for a method of operation (3.3) | Optional | The method does not change here | The method on each side of the joint. A side that is left out has none: no authority is needed there. |
-| `track circuits` | list of names, unordered | Optional | None | Optical detectors at the joint. Open, below. |
+| `track circuits` | list of names, unordered | Optional | None | The optical detectors at the joint, below. |
 
 **Only a joint where the method changes states `method`**, and an ordinary joint does not. The
 railroad marks such a joint with signs, and they follow from the field. An engineer sees the sign
@@ -1047,10 +1047,15 @@ records (3.11).
 "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]}
 ```
 
-**Open: an optical detector.** One at a joint counts in the block on each side of it, and
-holds the block behind a train until the last car has passed. That it is stated at the
-joint is settled. How its name is written, and the time for which it holds (its
-hysteresis), are not.
+**An optical detector at a joint counts in the block on each side of it**, and holds the block behind a train until the
+last car has passed. The joint lists it by name:
+
+```json
+"J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}, "track circuits": ["J5 OD"]}
+```
+
+One inside a section, such as an OS section, is one more name in the list of that section (3.11). How long a detector
+holds is a setting of its appliance, with the wiring, and is not stated here.
 
 ### 3.10 `bumper`
 
@@ -1119,7 +1124,8 @@ Where each side has a block of its own, the joint is the boundary between them:
 A `track circuits` list on a track, a switch or a derail speaks for the whole section, and
 it is the complete set: it adds nothing to the default. It is enough to state it on one
 record of the section, and two records that state different lists are a finding. A section
-with an empty list is dark, and no block claims it.
+with an empty list is dark, and no block claims it. So an OS section that has an optical detector as well as its own
+track circuit states both: `"track circuits": ["829T1", "829 OD"]` on switch 829.
 
 A section that no block claims still has its one track circuit, unless it is dark. It is
 detected track that reports to nobody, and that is a finding.

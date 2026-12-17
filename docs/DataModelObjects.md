@@ -2288,8 +2288,9 @@ delay, `interlocking.report_delay`
 - **A shunt is not delayed.** `unshunt()` takes effect at once, because the shunt is
   the interlocking's own and no report is behind it
   (owner, 2026-12-14; at this point it seems correct).
-- **Open: the hysteresis field of the detector's symbol has no path to the appliance
-  yet.** It belongs to the file form of the layout.
+- **The hold time of a detector is a setting of its appliance**
+  ([`Cluster:HOLDOFF`](clusters/README.Clusters.md#clusterholdoff)). It is stated with the wiring, which has
+  no file form yet ([Roadmap](Roadmap.md) 6).
 
 ```gherkin
 Feature: A track circuit about which nothing is known

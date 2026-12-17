@@ -505,8 +505,8 @@ sections can be one three-mile block. The object of the catalog is the block
 An authority block (below) is another thing, and is always called by its full name.
 
 Each section has one track circuit until the designer says otherwise. An **optical
-detector** at an insulated joint is one more, and it belongs to the block on each side
-of the joint. A current detector does not see every car. The optical detector holds the
+detector** is one more. In an OS section it belongs to that section, and at an insulated joint to the
+block on each side. A current detector does not see every car. The optical detector holds the
 block behind a train occupied until the last car has passed the joint.
 
 An insulated joint is a rail joint that is insulated. It is at a joint of the track
