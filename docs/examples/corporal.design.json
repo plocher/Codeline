@@ -10,10 +10,10 @@
   "preferences": {"mast names": "${signal}${direction}${heads}"},
   "line": {
    "Coast": {
-    "station": {
-     "Corporal": {"milepost": 83.0},
-     "Watsonville": {"milepost": 99.1}
-    },
+    "stations": [
+     {"name": "Corporal", "milepost": 83.0},
+     {"name": "Watsonville", "milepost": 99.1}
+    ],
     "main track": {"at": "Corporal", "track": "832T"},
     "mains": [
      {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
@@ -65,7 +65,7 @@
   }
  },
  "derived": {
-  "of": "sha256:b5380bddbc59f92a",
+  "of": "sha256:ca251d74cd8f0f95",
   "places": {
    "Corporal": {
     "route": {

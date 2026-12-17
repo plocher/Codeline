@@ -347,11 +347,11 @@ does not state is the layout's:
  "rulebook": "GCOR",
  "preferences": {"mast names": "${signal}${direction}${heads}"},
  "line": {
-  "Division A": {"station": {"X": {"milepost": 4.1}, "Y": {"milepost": 9.7}}},
+  "Division A": {"stations": [{"name": "X", "milepost": 4.1}, {"name": "Y", "milepost": 9.7}]},
   "Division B": {
    "region": "Division B",
    "preferences": {"mast names": "B.${signal}${direction}${heads}"},
-   "station": {"Y": {"milepost": 112.0}, "Z": {"milepost": 118.3}}
+   "stations": [{"name": "Y", "milepost": 112.0}, {"name": "Z", "milepost": 118.3}]
   }
  }
 }
@@ -544,7 +544,7 @@ where its main track starts.
 | `railroad`, `region`, `era`, `rulebook`, `car length`, `directions` | as in the layout (2.1) | Optional | The layout's | What differs on this line. |
 | `preferences` | object, as in the layout (2.1) | Optional | The layout's, one by one | The preferences that differ on this line. |
 | `mileposts rise to` | side | Optional | `"right"` | The side toward which the mileposts of this line increase. |
-| `station` | object: name to station (3.2) | Optional | No stations | The bare timetable of the line. |
+| `stations` | list of stations (3.2), ordered as the mileposts rise | Optional | No stations | The bare timetable of the line. |
 | `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest is found from it, below. A line is at no place, so the reference always states `at`. |
 | `track class` | whole number, 1 to 9 | Optional | `3` | The class of its main track, which sets how fast trains may go on it (3.5). A branch is mostly `2`. |
 | `mains` | list of bands (3.3), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
@@ -554,10 +554,10 @@ where its main track starts.
 ```json
 "line": {
  "Coast": {
-  "station": {
-   "Corporal": {"milepost": 83.0},
-   "Watsonville": {"milepost": 99.1}
-  },
+  "stations": [
+   {"name": "Corporal", "milepost": 83.0},
+   {"name": "Watsonville", "milepost": 99.1}
+  ],
   "main track": {"at": "Corporal", "track": "832T"},
   "mains": [
    {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
@@ -636,16 +636,26 @@ and nowhere else, so bands that end at the station move with it.
 
 | Field | Type | Need | Default | Meaning |
 | :--- | :--- | :--- | :--- | :--- |
+| `name` | name | Required | | What the timetable calls it. |
 | `milepost` | milepost | Optional | None | Where the station is on this line. |
 
+```json
+"stations": [
+ {"name": "Gilroy"},
+ {"name": "Corporal", "milepost": 83.0},
+ {"name": "Watsonville", "milepost": 99.1}
+]
+```
+
+**The order of the list is the order of the stations**, as it is in a timetable or on a diagram of the line. The first
+one is at the end where the mileposts are least. So a designer can draw a whole railroad before anything is measured,
+and a program knows at any time what comes after what.
+
+A milepost says how far, and not in what order. The mileposts that are stated rise along the list, and one that does not
+is a finding: mostly it is a typing error, and the station stays where the list has it. Two stations of one line with
+one name are a finding too.
+
 A station on two lines is listed under each, with its milepost on each.
-
-A line's stations are in order of milepost. The order of the keys in the file means
-nothing, and the writer sorts them by name as it sorts every key.
-
-**Open: stations without mileposts.** A design may state no distances, and the order of
-such stations cannot then be read from the file. Until this is settled, a station with no
-milepost has no known position on its line, and the loader reports a finding.
 
 ### 3.3 A band
 
@@ -1464,6 +1474,7 @@ runs with what there is.
 | No signal governs one of the tracks of a crossing. | 3.8 |
 | The masts of two places cover the same track, or a track leads into an interlocking with no `CONTROLLED` mast of its place on it. | 5.5 |
 | A switch stands in the first section beyond the masts of two signals. | 3.12 |
+| The mileposts of a line's stations do not rise along its list, or two of them have one name. | 3.2 |
 | Two bands of one list share a stretch of the same main track, or a band runs backward. | 3.3 |
 | A DTC block begins or ends at a station, reaches outside its band, or shares a stretch with another. | 3.3 |
 | Facts contradict each other. | `DISPATCHER` with `MANUAL`. A joint that states DTC on a side where the band says CTC. |
@@ -1533,7 +1544,7 @@ a version control system shows a moved signal as the few lines of the things tha
 | The fields of a record | In the order of its table. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
-| An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then by milepost, then the other end, then a station with no milepost. Equal ones by their text. |
+| An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
 | An ordered list | As the model has it. |
 | A whole number | With no decimal point: `40`. |
 | A milepost | With one decimal: `83.0`. |
@@ -1631,10 +1642,10 @@ layout file:
  "layout": {
   "line": {
    "Coast": {
-    "station": {
-     "Corporal": {"milepost": 83.0},
-     "Watsonville": {"milepost": 99.1}
-    }
+    "stations": [
+     {"name": "Corporal", "milepost": 83.0},
+     {"name": "Watsonville", "milepost": 99.1}
+    ]
    }
   }
  }
