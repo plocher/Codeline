@@ -95,387 +95,14 @@ a line is unique in the layout, and a reference to a line is its name alone.
 
 ### 2.3 An example: CP Corporal
 
-This is the whole of [the example file](examples/corporal.design.json), in its order. The file has each record on one
-line (6.1), and here they are broken to fit beside the text. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the
-[Walkthrough](Walkthrough.md) say how the place works.
+[The example file](examples/corporal.design.json) holds one place of SPCoast, CP Corporal. Section 3 shows its records
+beside their definitions. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the [Walkthrough](Walkthrough.md) say
+how the place works.
 
 ![CP Corporal, with the names that the file uses](datamodel/corporal-file.svg)
 
-The thick track is detected, and the hollow track is dark. The thin track at the left is the next place to draw.
-
-<table>
-<tr><th>In the file</th><th>What it says</th></tr>
-<tr><td>
-
-```json
-{
- "version": "0.1",
-```
-
-</td><td>
-
-The version of this form (6.3).
-
-</td></tr>
-<tr><td>
-
-```json
- "layout": {
-  "name": "SPCoast",
-  "railroad": "Southern Pacific",
-  "region": "Coast Line",
-  "era": "1992",
-  "rulebook": "GCOR",
-  "directions":
-   {"left": "West", "right": "East"},
-```
-
-</td><td>
-
-**Which railroad this is** (3.1). Left is West in its timetable.
-
-</td></tr>
-<tr><td>
-
-```json
-  "preferences": {"mast names":
-   "${signal}${direction}${heads}"},
-```
-
-</td><td>
-
-How Studio suggests a name for a new mast. The file holds the finished names.
-
-</td></tr>
-<tr><td>
-
-```json
-  "subdivision": {
-   "Coast": {
-    "method": {"is": "CTC",
-     "office": "Dispatcher"},
-```
-
-</td><td>
-
-**A subdivision** (3.1). It is CTC, worked from the office `Dispatcher`, on every stretch where no band states another method.
-
-</td></tr>
-<tr><td>
-
-```json
-    "line": {
-     "Coast": {
-      "stations": [
-       {"name": "Corporal",
-        "milepost": 83.0},
-       {"name": "Watsonville",
-        "milepost": 99.1}
-      ],
-```
-
-</td><td>
-
-**Its line** (3.2) and the stations, in order. With no more than this, the file is already a valid design. The mileposts are illustrative.
-
-</td></tr>
-<tr><td>
-
-```json
-      "main track":
-       {"at": "Corporal",
-        "track": "832T"},
-```
-
-</td><td>
-
-One piece of its main track. The rest follows from the switches.
-
-</td></tr>
-<tr><td>
-
-```json
-      "mains": [
-       {"from":
-         {"station": "Corporal"},
-        "to":
-         {"station": "Watsonville"},
-        "is": "MT"}
-      ]
-     }
-    }
-   }
-  }
- },
-```
-
-</td><td>
-
-**A band** (3.4) from one station to the other: one main track. Its class is the default, 3.
-
-</td></tr>
-<tr><td>
-
-```json
- "places": {
-  "Corporal": {
-```
-
-</td><td>
-
-**A place** (3.6). Everything below is at Corporal, by kind and then by name.
-
-</td></tr>
-<tr><td>
-
-```json
-   "block": {
-    "827T1":
-     {"sections": [{"switch": "827"}]},
-    "829T1":
-     {"sections": [{"switch": "829"}]},
-    "832T": {}
-   },
-```
-
-</td><td>
-
-**Three blocks** (3.13). Each names one thing, and its section runs out from there to the insulated joints. `832T` takes the default: it covers the track of its own name.
-
-</td></tr>
-<tr><td>
-
-```json
-   "bumper": {
-    "B1": {"track": "Beet Loader"}
-   },
-```
-
-</td><td>
-
-The end of the beet loader's track (3.12).
-
-</td></tr>
-<tr><td>
-
-```json
-   "derail": {
-    "827D":
-     {"common": {"irj": "J4"},
-      "reverse":
-       {"switch": "827", "end": "reverse"},
-      "follows": "827",
-      "switch.operation": "POWER"}
-   },
-```
-
-</td><td>
-
-**A derail** (3.9) that moves with switch 827. The two meet end to end, so each names the other.
-
-</td></tr>
-<tr><td>
-
-```json
-   "irj": {
-    "J1":
-     {"right":
-       {"switch": "827", "end": "common"},
-      "masts": ["828EA"]},
-    "J2":
-     {"right":
-       {"switch": "829", "end": "reverse"},
-      "masts": ["830EAB"]},
-```
-
-</td><td>
-
-**Insulated joints** (3.11), with what is on each side and the masts that stand there. The two main tracks toward Christopher are not drawn yet, so `J1` and `J2` have no `left`. Each gives a finding, and the file is valid.
-
-</td></tr>
-<tr><td>
-
-```json
-    "J3":
-     {"left":
-       {"switch": "829", "end": "common"},
-      "right": "832T",
-      "masts": ["830WAB"]},
-```
-
-</td><td>
-
-`J3` is where the single track begins. A string alone names a track.
-
-</td></tr>
-<tr><td>
-
-```json
-    "J4":
-     {"left":
-       {"derail": "827D", "end": "common"},
-      "right": "Beet Loader",
-      "masts": ["828WA"]},
-    "J5":
-     {"left":
-       {"switch": "827", "end": "normal"},
-      "right":
-       {"switch": "829", "end": "normal"}}
-   },
-```
-
-</td><td>
-
-`J5` lies between the two switches, so a train on one does not hold the other. No mast stands there.
-
-</td></tr>
-<tr><td>
-
-```json
-   "mast": {
-    "828EA":
-     {"kind": "CONTROLLED",
-      "signal": "828",
-      "direction": "right",
-      "heads": ["A"]},
-    "828WA":
-     {"kind": "CONTROLLED",
-      "signal": "828",
-      "direction": "left",
-      "heads": ["A"]},
-    "830EAB":
-     {"kind": "CONTROLLED",
-      "signal": "830",
-      "direction": "right",
-      "heads": ["A", "B"]},
-    "830WAB":
-     {"kind": "CONTROLLED",
-      "signal": "830",
-      "direction": "left",
-      "heads": ["A", "B"]}
-   },
-```
-
-</td><td>
-
-**Four masts** (3.15). A railroader reads signal 830, westward, heads A and B in the name `830WAB`. A program reads the same three facts in the fields.
-
-</td></tr>
-<tr><td>
-
-```json
-   "signal": {
-    "828": {"signal.time": 2000},
-    "830": {"signal.time": 2000}
-   },
-```
-
-</td><td>
-
-**Two signals** (3.14). Each mast says which one works it.
-
-</td></tr>
-<tr><td>
-
-```json
-   "switch": {
-    "827":
-     {"common": {"irj": "J1"},
-      "normal": {"irj": "J5"},
-      "reverse":
-       {"derail": "827D", "end": "reverse"},
-      "switch.authorization": "LOCKED",
-      "switch.operation": "POWER",
-      "switch.hand": "LH"},
-```
-
-</td><td>
-
-**Switch 827** (3.8). A crew works it once the dispatcher releases the lock, and it has a motor.
-
-</td></tr>
-<tr><td>
-
-```json
-    "829":
-     {"common": {"irj": "J3"},
-      "normal": {"irj": "J5"},
-      "reverse": {"irj": "J2"},
-      "switch.authorization": "DISPATCHER",
-      "switch.operation": "SPRING",
-      "switch.hand": "LH"}
-   },
-```
-
-</td><td>
-
-**Switch 829**, where the two main tracks join. The dispatcher asks for it, and it springs back to normal.
-
-</td></tr>
-<tr><td>
-
-```json
-   "track": {
-    "832T": {},
-    "Beet Loader": {"track circuits": []}
-   }
-  }
- },
-```
-
-</td><td>
-
-**Two pieces of track** (3.7). The joints and the bumper say what they connect to. The beet loader has no detector, so it is dark.
-
-</td></tr>
-<tr><td>
-
-```json
- "derived": {
-  "of": "sha256:5cdd1055e44e6938",
-  "places": {
-   "Corporal": {
-    "route": {
-     "830W":
-      {"mast": "830WAB",
-       "direction": "left",
-       "sections": [
-        {"signal": "830",
-         "switches": {"829": "NORMAL"},
-         "blocks": ["829T1"]},
-        {"signal": "828",
-         "switches": {"827": "NORMAL"},
-         "blocks": ["827T1"]}
-       ],
-       "approach": "832T"}
-    },
-```
-
-</td><td>
-
-**What was worked out** (6.4). This is the route from `830WAB` to main track 1. The other routes are left out of the example.
-
-</td></tr>
-<tr><td>
-
-```json
-    "findings": [
-     "irj J1: nothing on its left",
-     "irj J2: nothing on its left",
-     "track 832T: named by 1 ends, wants 2"
-    ]
-   }
-  }
- }
-}
-```
-
-</td><td>
-
-What is not finished. These go when Christopher and the track toward Watsonville are drawn.
-
-</td></tr>
-</table>
+The thick track is detected, and the hollow track is dark. The main tracks toward Christopher are the next place to draw,
+so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is valid.
 
 ## 3. The Fields
 
@@ -497,14 +124,16 @@ What is not finished. These go when Christopher and the track toward Watsonville
 
 ### 3.0 Notation
 
-**Columns of the tables**
+Each kind has a table: JSON on the left, and the definition of its fields on the right. The JSON is CP Corporal's where
+Corporal has the thing, and the file writes each record on one line (6.1). A definition gives, in this order:
 
-| Column | What it says |
+| Part | What it says |
 | :--- | :--- |
 | Field | The key, exactly as written. Case and spaces count. |
 | Type | The JSON type, or one of the types below. |
 | Need | **Required**: its absence is an error of form. **Expected**: its absence is a finding: the design is unfinished. **Optional**: its absence means the default. |
 | Default | What an absent optional field means. "None" means that the fact is unknown. |
+| Meaning | What the field states. |
 
 **Types**
 
@@ -525,7 +154,7 @@ ignores its order, and the writer sorts it (6.1).
 ([Objects](DataModelObjects.md)). The file holds attributes of class `NV config`. A field without a dot belongs to this
 form.
 
-**Closed lists of words** are written as the tables show them: `left` and `right` in lower case, the catalog's words in
+**Closed lists of words** are written as the definitions show them: `left` and `right` in lower case, the catalog's words in
 capitals.
 
 **Left and right** at a joint or a crossing name the sides of that thing. Where its track belongs to a line, they are
@@ -538,37 +167,199 @@ and every reference to it in one step.
 
 ### 3.1 `layout` and `subdivision`
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `name` | name | Expected | | The layout's name. |
-| `railroad` | text | Optional | Not known | The prototype railroad. |
-| `region` | text | Optional | Not known | The part of it that the layout follows. |
-| `era` | text | Optional | Not known | The year or years: `"1992"`, `"1960+"`. |
-| `rulebook` | name | Optional | Not known | The rulebook, which gives the aspects of the signals. |
-| `car length` | whole number, scale feet | Optional | `50` | The standard car that this era counts in: `40` for steam and midcentury, `50` for modern. |
-| `directions` | object: `left` and `right`, each text | Optional | Left and right | The timetable's words for the two directions. |
-| `preferences` | object, below | Optional | The default of each | How Studio and the importers fill in what the designer leaves to them. |
-| `subdivision` | object: name to subdivision, below | Optional | None yet | The subdivisions of the layout. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"name": "SPCoast",
+```
+
+</td><td>
+
+**`name`** · name · Expected<br>
+The layout's name.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"railroad": "Southern Pacific",
+"region": "Coast Line",
+"era": "1992",
+```
+
+</td><td>
+
+**`railroad`** · text · Optional · Default: not known<br>
+The prototype railroad.
+
+**`region`** · text · Optional · Default: not known<br>
+The part of it that the layout follows.
+
+**`era`** · text · Optional · Default: not known<br>
+The year or years: `"1992"`, `"1960+"`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"rulebook": "GCOR",
+```
+
+</td><td>
+
+**`rulebook`** · name · Optional · Default: not known<br>
+The rulebook, which gives the aspects of the signals.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"directions":
+ {"left": "West", "right": "East"},
+```
+
+</td><td>
+
+**`directions`** · object: `left` and `right`, each text · Optional · Default: left and right<br>
+The timetable's words for the two directions.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"car length": 50,
+```
+
+</td><td>
+
+**`car length`** · whole number, scale feet · Optional · Default: `50`<br>
+The standard car that this era counts in: `40` for steam and midcentury, `50` for modern.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"preferences": { },
+"subdivision": { }
+```
+
+</td><td>
+
+**`preferences`** · object, below · Optional · Default: the default of each<br>
+How Studio and the importers fill in what the designer leaves to them.
+
+**`subdivision`** · object: name to subdivision, below · Optional · Default: none yet<br>
+The subdivisions of the layout.
+
+</td></tr>
+</table>
 
 A fact says what the railroad is. A preference says how this designer likes things to be filled in. Studio and the
 importers write what follows from a preference on the things themselves, and every other program reads the things:
 
-| In `preferences` | Type | Default | What it guides |
-| :--- | :--- | :--- | :--- |
-| `mast names` | text | None | The name of a new mast. |
-| `main track numbers` | `"top down"` or `"bottom up"` | `"top down"` | The names of the main tracks. |
-| `trains keep to` | side | `"right"` | The direction of each track of `Double`. |
-| `new track` | `"detected"` or `"dark"` | `"detected"` | Whether track that the designer places has track circuits (3.7). |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"preferences": {
+ "mast names":
+  "${signal}${direction}${heads}"
+}
+```
+
+</td><td>
+
+**`mast names`** · text · Optional · Default: none<br>
+The name of a new mast.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"main track numbers": "top down",
+"trains keep to": "right",
+"new track": "dark"
+```
+
+</td><td>
+
+**`main track numbers`** · `"top down"` or `"bottom up"` · Optional · Default: `"top down"`<br>
+The names of the main tracks.
+
+**`trains keep to`** · side · Optional · Default: `"right"`<br>
+The direction of each track of `Double`.
+
+**`new track`** · `"detected"` or `"dark"` · Optional · Default: `"detected"`<br>
+Whether track that the designer places has track circuits (3.7).
+
+</td></tr>
+</table>
 
 **A subdivision** is a route with a timetable of its own ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
 It states what differs from the layout, and what holds on all its lines:
 
-| Field of a subdivision | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `railroad`, `region`, `era`, `rulebook`, `car length`, `directions` | as in the layout | Optional | The layout's, one by one | What differs in this subdivision. |
-| `preferences` | object, as in the layout | Optional | The layout's, one by one | The preferences that differ in this subdivision. |
-| `method` | object: `is` and `office`, as in a band (3.4) | Expected | | The method of operation where no band of a line states one. |
-| `line` | object: name to line (3.2) | Optional | None yet | Its lines. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"Coast": {
+ "method": {"is": "CTC",
+  "office": "Dispatcher"},
+```
+
+</td><td>
+
+**`method`** · object: `is` and `office`, as in a band (3.4) · Expected<br>
+The method of operation where no band of a line states one.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "line": { }
+}
+```
+
+</td><td>
+
+**`line`** · object: name to line (3.2) · Optional · Default: none yet<br>
+Its lines.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"region": "Division B",
+"directions":
+ {"left": "South", "right": "North"},
+```
+
+</td><td>
+
+**`railroad`**, **`region`**, **`era`**, **`rulebook`**, **`car length`**, **`directions`** · as in the layout · Optional · Default: the layout's, one by one<br>
+What differs in this subdivision.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"preferences": {"new track": "dark"}
+```
+
+</td><td>
+
+**`preferences`** · object, as in the layout · Optional · Default: the layout's, one by one<br>
+The preferences that differ in this subdivision.
+
+</td></tr>
+</table>
 
 Here the second subdivision has its own region, its own names for masts and its own method:
 
@@ -596,36 +387,144 @@ Here the second subdivision has its own region, its own names for masts and its 
 
 [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3 says what a line is, and how its main track is found.
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `mileposts rise to` | side | Optional | `"right"` | The side toward which the mileposts of this line increase. |
-| `stations` | list of stations (3.3), ordered as the mileposts rise | Optional | No stations | The bare timetable of the line. |
-| `main track` | reference to a track | Expected, once the line has track | | One piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the reference always states `at`. |
-| `track class` | whole number, 1 to 9 | Optional | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
-| `equations` | list of equations, ordered along the line | Optional | None | Where the milepost count steps. |
-| `mains` | list of bands (3.4), unordered | Optional | Nothing stated | How many main tracks there are, how they are used, and where. |
-| `method` | list of bands, unordered | Optional | The subdivision's method (3.1) | The method of operation, and where. |
-| `annotations` | list of annotations (3.5), unordered | Optional | None | What a view draws along the line. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"stations": [
+ {"name": "Corporal",
+  "milepost": 83.0},
+ {"name": "Watsonville",
+  "milepost": 99.1}
+],
+```
+
+</td><td>
+
+**`stations`** · list of stations (3.3), ordered as the mileposts rise · Optional · Default: no stations<br>
+The bare timetable of the line.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"main track":
+ {"at": "Corporal", "track": "832T"},
+```
+
+</td><td>
+
+**`main track`** · reference to a track · Expected, once the line has track<br>
+One piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the reference always states `at`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"mains": [
+ {"from": {"station": "Corporal"},
+  "to": {"station": "Watsonville"},
+  "is": "MT"}
+]
+```
+
+</td><td>
+
+**`mains`** · list of bands (3.4), unordered · Optional · Default: nothing stated<br>
+How many main tracks there are, how they are used, and where.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"mileposts rise to": "left",
+```
+
+</td><td>
+
+**`mileposts rise to`** · side · Optional · Default: `"right"`<br>
+The side toward which the mileposts of this line increase.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"track class": 4,
+```
+
+</td><td>
+
+**`track class`** · whole number, 1 to 9 · Optional · Default: `3`<br>
+The class of its main track ([Data Model](DataModel.md#speed) 3.4).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"equations": [ ],
+"method": [ ],
+"annotations": [ ]
+```
+
+</td><td>
+
+**`equations`** · list of equations, ordered along the line · Optional · Default: none<br>
+Where the milepost count steps.
+
+**`method`** · list of bands, unordered · Optional · Default: the subdivision's method (3.1)<br>
+The method of operation, and where.
+
+**`annotations`** · list of annotations (3.5), unordered · Optional · Default: none<br>
+What a view draws along the line.
+
+</td></tr>
+</table>
 
 **An equation** joins two counts of mileposts on one line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic)
 3.3). The line continues through it, with its stations and its bands. Here a tunnel has taken 20 miles out of the line
 beyond Gilroy, and the mileposts after it are the old ones:
 
-| Field of an equation | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `after` | name of a station | Required | | The last station before it, in the order of the line's stations. |
-| `left` | milepost | Required | | The milepost of the point by the count on its left. |
-| `right` | milepost | Required | | The milepost of the same point by the count on its right. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-```json
+```js
 "stations": [
  {"name": "Gilroy", "milepost": 77.8},
  {"name": "Sargent", "milepost": 103.5}
 ],
+```
+
+</td><td>
+
+The stations on each side, each with its own milepost.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
 "equations": [
- {"after": "Gilroy", "left": 79.0, "right": 99.0}
+ {"after": "Gilroy",
+  "left": 79.0,
+  "right": 99.0}
 ]
 ```
+
+</td><td>
+
+**`after`** · name of a station · Required<br>
+The last station before it, in the order of the line's stations.
+
+**`left`** · milepost · Required<br>
+The milepost of the point by the count on its left.
+
+**`right`** · milepost · Required<br>
+The milepost of the same point by the count on its right.
+
+</td></tr>
+</table>
 
 Gilroy and Sargent are 5.7 miles apart: 1.2 to the equation, and 4.5 beyond it.
 
@@ -634,10 +533,27 @@ Two lines can count in opposite directions. The one whose mileposts rise to the 
 
 ### 3.3 A station
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `name` | name | Required | | What the timetable calls it. |
-| `milepost` | milepost | Optional | None | Where the station is on this line. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"stations": [
+ {"name": "Corporal",
+  "milepost": 83.0}
+]
+```
+
+</td><td>
+
+**`name`** · name · Required<br>
+What the timetable calls it.
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Where the station is on this line.
+
+</td></tr>
+</table>
 
 **The order of the list is the order of the stations.** The first one is at the end where the mileposts are least, and the mileposts rise along the list, except across an equation. A station on two lines is listed under each, with its milepost on
 each.
@@ -646,14 +562,60 @@ each.
 
 A band is what holds from one point of a line to another ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `from` | location | Required | | Where the band begins: the end with the lesser milepost. |
-| `to` | location | Required | | Where it ends. |
-| `is` | by the list, below | Expected | | The value. |
-| `office` | name | Expected in `method`, except for `"Yard Limits"` | | The office that grants the authority. In `method` only. |
-| `DTC blocks` | list of DTC blocks, below, unordered | Expected where the method is `"DTC"` | | The blocks that the dispatcher grants. In `method` only. |
-| `main` | name | Optional | Every main track of the stretch | The one main track that the band is for, by its name. In `method` only. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"mains": [
+ {"from": {"station": "Corporal"},
+  "to": {"station": "Watsonville"},
+  "is": "MT"}
+],
+```
+
+</td><td>
+
+**`from`** · location · Required<br>
+Where the band begins: the end with the lesser milepost.
+
+**`to`** · location · Required<br>
+Where it ends.
+
+**`is`** · by the list, below · Expected<br>
+The value.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"method": [
+ {"from": {"station": "Luchessa"},
+  "to": {"station": "Corporal"},
+  "is": "Current of Traffic",
+  "office": "Dispatcher",
+```
+
+</td><td>
+
+**`office`** · name · Expected in `method`, except for `"Yard Limits"`<br>
+The office that grants the authority. In `method` only.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "main": "MT1"}
+]
+```
+
+</td><td>
+
+**`main`** · name · Optional · Default: every main track of the stretch<br>
+The one main track that the band is for, by its name. In `method` only.
+
+</td></tr>
+</table>
 
 | In the list | `is` |
 | :--- | :--- |
@@ -665,20 +627,49 @@ know, and reports a warning. `office` is a name that the office level will resol
 
 **A stretch of DTC is one band, and lists its blocks:**
 
-```json
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
 "method": [
- {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
-  {"name": "Carnadero", "from": {"milepost": 0.4}},
-  {"name": "Hollister", "from": {"milepost": 7.0}}
- ]}
+ {"from": {"station": "Carnadero"},
+  "to": {"end": "right"},
+  "is": "DTC", "office": "Branch",
+```
+
+</td><td>
+
+**`DTC blocks`** · list of DTC blocks, unordered · Expected where the method is `"DTC"`<br>
+The blocks that the dispatcher grants. In `method` only.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "DTC blocks": [
+   {"name": "Carnadero",
+    "from": {"milepost": 0.4}},
+   {"name": "Hollister",
+    "from": {"milepost": 7.0},
+    "to": {"milepost": 9.8}}
+  ]}
 ]
 ```
 
-| Field of a DTC block | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `name` | text | Expected | | The name by which the dispatcher grants it. |
-| `from` | location | Required | | Where it begins: the end with the lesser milepost. |
-| `to` | location | Optional | Where the next block begins, or else where the band ends | Where it ends. |
+</td><td>
+
+**`name`** · text · Expected<br>
+The name by which the dispatcher grants it.
+
+**`from`** · location · Required<br>
+Where it begins: the end with the lesser milepost.
+
+**`to`** · location · Optional · Default: where the next block begins, or else where the band ends<br>
+Where it ends.
+
+</td></tr>
+</table>
 
 The limits of a DTC block are locations between the stations. A block without `to` ends where the next one begins.
 
@@ -745,36 +736,93 @@ and its band lists the blocks:
 
 A thing along the line that a view draws and no logic reads ([`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `kind` | text | Expected | | An open word, such as `"tunnel"`. A view draws the kinds it knows, and a plain label for any other. |
-| `name` | text | Expected | | What the view writes. |
-| `at` | location | Expected, or `from` and `to` | | Its position, where it is one point. |
-| `from`, `to` | location | Expected, or `at` | | Its position, where it has an extent. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-`at` together with `from` or `to` is an error of form, and so is one of `from` and `to` without the other.
-
-```json
+```js
 "annotations": [
- {"kind": "river", "name": "Pajaro River", "at": {"milepost": 86.4}}
+ {"kind": "river",
+  "name": "Pajaro River",
+  "at": {"milepost": 86.4}},
+```
+
+</td><td>
+
+**`kind`** · text · Expected<br>
+An open word, such as `"tunnel"`. A view draws the kinds it knows, and a plain label for any other.
+
+**`name`** · text · Expected<br>
+What the view writes.
+
+**`at`** · location · Expected, or `from` and `to`<br>
+Its position, where it is one point.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ {"kind": "tunnel", "name": "Tunnel 1",
+  "from": {"milepost": 88.0},
+  "to": {"milepost": 88.3}}
 ]
 ```
+
+</td><td>
+
+**`from`**, **`to`** · location · Expected, or `at`<br>
+Its position, where it has an extent.
+
+</td></tr>
+</table>
+
+`at` together with `from` or `to` is an error of form, and so is one of `from` and `to` without the other.
 
 ### 3.6 A place
 
 A place is a name that things belong to ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). It holds one object for each kind, and beside them these fields:
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `location` | location, with `line` | Optional | The station with the same name, where exactly one line has one | Where the place is. The subdivision of its line gives the rulebook, the direction words and the preferences that hold there. |
-| `operator` | `DISPATCHER` or `TOWER` | Optional | `DISPATCHER` where the method is CTC, `TOWER` elsewhere | Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-```json
+```js
 "Beet Loader": {
- "location": {"line": "Coast", "milepost": 83.2},
+ "location":
+  {"line": "Coast", "milepost": 83.2},
+```
+
+</td><td>
+
+**`location`** · location, with `line` · Optional · Default: the station with the same name, where exactly one line has one<br>
+Where the place is. The subdivision of its line gives the rulebook, the direction words and the preferences that hold there.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "operator": "TOWER",
+```
+
+</td><td>
+
+**`operator`** · `DISPATCHER` or `TOWER` · Optional · Default: `DISPATCHER` where the method is CTC, `TOWER` elsewhere<br>
+Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
  "track": {"Loader 1": {}, "Loader 2": {}}
 }
 ```
+
+</td><td>
+
+Each kind, with its things by name (3.7 to 3.17).
+
+</td></tr>
+</table>
 
 A place with a controlled mast has an interlocking, with the name of the place.
 
@@ -783,45 +831,222 @@ A place with a controlled mast has an interlocking, with the name of the place.
 One piece of track, from one switch, derail, crossing, bumper or insulated joint to the next ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). A siding that
 insulated joints cut in three is three records.
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `milepost` | milepost | Optional | None | The milepost of its end with the lesser one. |
-| `track circuits` | list of names, unordered | Optional | One, named by the block (3.13) | The detectors of its section. `[]` is dark track: it has none. |
-| `track class` | whole number, 1 to 9 | Optional | On main track the line's (3.2), and on any other `1` | The class of this piece, where it differs. |
-| `name` | text | Optional | None | What people call the segment that the piece is in. |
-| `length` | whole number, scale feet | Optional | Not known | The length of the segment that the piece is in. |
-| `main` | name | Optional | None | The name of the main track that the piece is part of. One piece states it for the whole stretch. |
-| `direction` | `left` or `right` | Expected beside `main` on `Double` | No current of traffic | The current of traffic of the main track. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"832T": {},
+```
+
+</td><td>
+
+Every field at its default.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"Beet Loader": {"track circuits": []}
+```
+
+</td><td>
+
+**`track circuits`** · list of names, unordered · Optional · Default: one, named by the block (3.13)<br>
+The detectors of its section. `[]` is dark track: it has none.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"814T": {"name": "Aromas Siding",
+ "length": 1200,
+```
+
+</td><td>
+
+**`name`** · text · Optional · Default: none<br>
+What people call the segment that the piece is in.
+
+**`length`** · whole number, scale feet · Optional · Default: not known<br>
+The length of the segment that the piece is in.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "milepost": 85.2, "track class": 2},
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+The milepost of its end with the lesser one.
+
+**`track class`** · whole number, 1 to 9 · Optional · Default: on main track the line's (3.2), and on any other `1`<br>
+The class of this piece, where it differs.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"819T": {"main": "MT1",
+ "direction": "left"}
+```
+
+</td><td>
+
+**`main`** · name · Optional · Default: none<br>
+The name of the main track that the piece is part of. One piece states it for the whole stretch.
+
+**`direction`** · `left` or `right` · Expected beside `main` on `Double` · Default: no current of traffic<br>
+The current of traffic of the main track.
+
+</td></tr>
+</table>
 
 **The thing at each end of a track names the track** (4.2).
 
 **`name` and `length` are those of the whole segment**, and any one of its pieces states them. `main` and `direction` are
-those of the main track, and one piece states them for the whole stretch:
-
-```json
-"814T": {"name": "Aromas Siding", "length": 1200},
-"819T": {"main": "MT1", "direction": "left"}
-```
+those of the main track, and one piece states them for the whole stretch.
 
 ### 3.8 `switch`
 
 A railroad track switch ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `common` | connection | Expected | | What meets the end that both paths share. |
-| `normal` | connection | Expected | | What meets the end that a train takes at `NORMAL`. |
-| `reverse` | connection | Expected | | What meets the end that a train takes at `REVERSE`. |
-| `follows` | reference to a switch | Optional | It moves on a demand of its own | The leader of its gang: the switch whose demand it shares. |
-| `milepost` | milepost | Optional | None | One for the whole switch. |
-| `track circuits` | list of names, unordered | Optional | One, named by the block | The detectors of its section. |
-| `switch.authorization` | `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` | Optional | `CREW`, or the leader's where it follows a switch | Who may ask for the points to move. |
-| `switch.operation` | `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` | Optional | `MANUAL` | How the points move. Every word but `MANUAL` means that there is a motor. |
-| `switch.retries` | whole number, 0 to 255 | Optional | 3 | How often a command is repeated to points that do not arrive. |
-| `switch.hand` | `LH`, `RH`, `EQ`, `LHC` or `RHC` | Optional | None | The side to which the diverging track leaves, as seen from the points. |
-| `switch.frog` | number | Optional | None | The frog number. |
-| `switch.speed.normal`, `switch.speed.reverse` | whole number, mph | Optional | None | The speed limit of each path. |
-| `switch.ceiling.normal`, `switch.ceiling.reverse` | `CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING` or `STOP` | Optional | None | The most that a signal may show for a route over that path. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"829": {
+ "common": {"irj": "J3"},
+ "normal": {"irj": "J5"},
+ "reverse": {"irj": "J2"},
+```
+
+</td><td>
+
+**`common`** · connection · Expected<br>
+What meets the end that both paths share.
+
+**`normal`** · connection · Expected<br>
+What meets the end that a train takes at `NORMAL`.
+
+**`reverse`** · connection · Expected<br>
+What meets the end that a train takes at `REVERSE`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.authorization": "DISPATCHER",
+```
+
+</td><td>
+
+**`switch.authorization`** · `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` · Optional · Default: `CREW`, or the leader's where it follows a switch<br>
+Who may ask for the points to move.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.operation": "SPRING",
+```
+
+</td><td>
+
+**`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Optional · Default: `MANUAL`<br>
+How the points move. Every word but `MANUAL` means that there is a motor.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.hand": "LH"
+}
+```
+
+</td><td>
+
+**`switch.hand`** · `LH`, `RH`, `EQ`, `LHC` or `RHC` · Optional · Default: none<br>
+The side to which the diverging track leaves, as seen from the points.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"follows": "827",
+```
+
+</td><td>
+
+**`follows`** · reference to a switch · Optional · Default: it moves on a demand of its own<br>
+The leader of its gang: the switch whose demand it shares.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"milepost": 83.0,
+"track circuits": ["01829T", "02829T"],
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+One for the whole switch.
+
+**`track circuits`** · list of names, unordered · Optional · Default: one, named by the block<br>
+The detectors of its section.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"switch.retries": 3,
+"switch.frog": 8,
+```
+
+</td><td>
+
+**`switch.retries`** · whole number, 0 to 255 · Optional · Default: 3<br>
+How often a command is repeated to points that do not arrive.
+
+**`switch.frog`** · number · Optional · Default: none<br>
+The frog number.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"switch.speed.normal": 60,
+"switch.speed.reverse": 25,
+```
+
+</td><td>
+
+**`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none<br>
+The speed limit of each path.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"switch.ceiling.normal": "CLEAR",
+"switch.ceiling.reverse": "MEDIUM_CLEAR"
+```
+
+</td><td>
+
+**`switch.ceiling.normal`**, **`switch.ceiling.reverse`** · `CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING` or `STOP` · Optional · Default: none<br>
+The most that a signal may show for a route over that path.
+
+</td></tr>
+</table>
 
 `switch.name` and `switch.location` of the catalog are the name and the place in the path.
 
@@ -830,8 +1055,10 @@ stated by its leader. Here is a crossover with one lever:
 
 ```json
 "switch": {
- "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH"},
- "3A": {"common": "MT2 east", "normal": "MT2 west", "reverse": {"switch": "3", "end": "reverse"}, "follows": "3", "switch.operation": "POWER", "switch.hand": "RH"}
+ "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"},
+  "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH"},
+ "3A": {"common": "MT2 east", "normal": "MT2 west", "reverse": {"switch": "3", "end": "reverse"},
+  "follows": "3", "switch.operation": "POWER", "switch.hand": "RH"}
 }
 ```
 
@@ -839,12 +1066,59 @@ stated by its leader. Here is a crossover with one lever:
 
 A derail ([`Object:DERAIL`](DataModelObjects.md#3-objectderail)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `common` | connection | Expected | | What meets one end. |
-| `reverse` | connection | Expected | | What meets the other. |
-| `follows` | reference to a switch | Optional | It is independent | The leader of its gang (3.8). |
-| Every field of a `switch` from `milepost` on | | | | As for a switch. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"827D": {
+ "common": {"irj": "J4"},
+```
+
+</td><td>
+
+**`common`** · connection · Expected<br>
+What meets one end.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "reverse":
+  {"switch": "827", "end": "reverse"},
+```
+
+</td><td>
+
+**`reverse`** · connection · Expected<br>
+What meets the other.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "follows": "827",
+```
+
+</td><td>
+
+**`follows`** · reference to a switch · Optional · Default: it is independent<br>
+The leader of its gang (3.8).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.operation": "POWER"
+}
+```
+
+</td><td>
+
+Every field of a `switch` from `milepost` on<br>As for a switch (3.8).
+
+</td></tr>
+</table>
 
 A derail has two ends, `common` and `reverse`. `normal` is an error of form.
 
@@ -852,60 +1126,185 @@ A derail has two ends, `common` and `reverse`. `normal` is an error of form.
 
 Two tracks that cross and do not connect ([`Object:CROSSING`](DataModelObjects.md#19-objectcrossing)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `tracks` | list of two `{"left": connection, "right": connection}`, ordered | Expected | | The two tracks through it. The first is track 1 and the second is track 2. |
-| `milepost` | milepost | Optional | None | Its milepost. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-```json
-"X1": {"tracks": [{"left": "MT1", "right": "MT2"}, {"left": "Branch 1", "right": "Branch 2"}]}
+```js
+"X1": {
+ "tracks": [
+  {"left": "MT1", "right": "MT2"},
+  {"left": "Branch 1", "right": "Branch 2"}
+ ],
 ```
+
+</td><td>
+
+**`tracks`** · list of two `{"left": connection, "right": connection}`, ordered · Expected<br>
+The two tracks through it. The first is track 1 and the second is track 2.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "milepost": 91.7
+}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+</td></tr>
+</table>
 
 ### 3.11 `irj`
 
 An insulated joint ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `left` | connection | Expected | | What meets its left side (3.0). |
-| `right` | connection | Expected | | What meets its right side. |
-| `milepost` | milepost | Optional | None | Its milepost. |
-| `masts` | list of references to masts, unordered | Optional | None stand there | The masts that stand at the joint. |
-| `method` | object: `left`, `right` or both, each the word for a method of operation (3.4) | Optional | The method does not change here | The method on each side of the joint. A side that is left out has none: no authority is needed there. |
-| `track circuits` | list of names, unordered | Optional | None | The track circuits at the joint itself. They count in the block on each side. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"J3": {
+ "left":
+  {"switch": "829", "end": "common"},
+ "right": "832T",
+```
+
+</td><td>
+
+**`left`** · connection · Expected<br>
+What meets its left side (3.0).
+
+**`right`** · connection · Expected<br>
+What meets its right side.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "masts": ["830WAB"]
+}
+```
+
+</td><td>
+
+**`masts`** · list of references to masts, unordered · Optional · Default: none stand there<br>
+The masts that stand at the joint.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"J20": {"left": "812T",
+ "right": "Staging 1",
+ "method": {"left": "CTC"}},
+"J21": {"left": "Branch 1",
+ "right": "Branch 2",
+ "method": {"left": "CTC", "right": "DTC"}},
+```
+
+</td><td>
+
+**`method`** · object: `left`, `right` or both, each the word for a method of operation (3.4) · Optional · Default: the method does not change here<br>
+The method on each side of the joint. A side that is left out has none: no authority is needed there.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"J22": {"left": "814T", "right": "815T",
+ "milepost": 84.6,
+ "track circuits": ["J22T"]}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+**`track circuits`** · list of names, unordered · Optional · Default: none<br>
+The track circuits at the joint itself. They count in the block on each side.
+
+</td></tr>
+</table>
 
 Two joints have a track between them. Whether a joint cuts a block or ends one follows from the block records.
 
 **Only a joint where the method of operation changes states `method`.** With one side, main track ends there. With both,
-it goes on under the other method:
-
-```json
-"J20": {"left": {"switch": "3", "end": "normal"}, "right": "Staging 1", "method": {"left": "CTC"}},
-"J21": {"left": "Branch 1", "right": "Branch 2", "method": {"left": "CTC", "right": "DTC"}}
-```
+it goes on under the other method.
 
 ### 3.12 `bumper`
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `track` | reference to a track | Expected | | The track that it ends. |
-| `milepost` | milepost | Optional | None | Its milepost. |
-| `leads to` | text | Optional | None: the track stops on the prototype too | Where the track goes on the prototype, if the layout ends first. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-```json
-"B1": {"track": "Beet Loader"},
-"B2": {"track": "771T", "leads to": "Lick"}
+```js
+"B1": {"track": "Beet Loader"}
 ```
 
-`leads to` is text for people to read.
+</td><td>
+
+**`track`** · reference to a track · Expected<br>
+The track that it ends.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"B2": {"track": "771T",
+ "milepost": 51.6,
+ "leads to": "Lick"}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+**`leads to`** · text · Optional · Default: none: the track stops on the prototype too<br>
+Where the track goes on the prototype, if the layout ends first.
+
+</td></tr>
+</table>
 
 ### 3.13 `block`
 
 What the dispatcher sees occupied or vacant ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `sections` | list of `{"track": name}`, `{"switch": name}`, `{"derail": name}` or `{"crossing": name}`, ordered along the track | Optional | `[{"track": <the block's own name>}]` | One thing in each section. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"827T1": {"sections": [{"switch": "827"}]},
+"829T1": {"sections": [{"switch": "829"}]},
+```
+
+</td><td>
+
+**`sections`** · list of `{"track": name}`, `{"switch": name}`, `{"derail": name}` or `{"crossing": name}`, ordered along the track · Optional · Default: `[{"track": <the block's own name>}]`<br>
+One thing in each section.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"832T": {}
+```
+
+</td><td>
+
+Every field at its default: it covers track `832T`.
+
+</td></tr>
+</table>
 
 **One thing is enough to find a section.** The section runs out from it, in every direction, to the nearest insulated
 joints or ends of track.
@@ -922,62 +1321,149 @@ both, `"track circuits": ["01829T", "02829T"]` on switch 829. A section with an 
 
 The masts that are asked for together ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `signal.time` | whole number, milliseconds | Expected | | The length of its time element. Studio suggests one. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"828": {"signal.time": 2000},
+"830": {"signal.time": 2000}
+```
+
+</td><td>
+
+**`signal.time`** · whole number, milliseconds · Expected<br>
+The length of its time element. Studio suggests one.
+
+</td></tr>
+</table>
 
 Each mast names its signal. **A signal that a person works has a record.** The automatic signal of an `ABSOLUTE` or a
 `PERMISSIVE` mast is made by the loader, one for each such mast and with its name.
 
 ### 3.15 `mast`
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `kind` | `CONTROLLED`, `ABSOLUTE` or `PERMISSIVE` | Expected | | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) says what each is. |
-| `signal` | reference to a signal | Expected where `CONTROLLED` | | The signal that works it. |
-| `direction` | side | Expected | | The way that a train moves past it. The mast governs the track on that side of its joint. |
-| `heads` | list of names, ordered from top to bottom | Expected | | Its heads. |
-| `grade plate` | `true` or `false` | Optional, where `PERMISSIVE` | `false` | Whether it carries the "G" plate. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"830WAB": {
+ "kind": "CONTROLLED",
+```
+
+</td><td>
+
+**`kind`** · `CONTROLLED`, `ABSOLUTE` or `PERMISSIVE` · Expected<br>
+[`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) says what each is.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "signal": "830",
+```
+
+</td><td>
+
+**`signal`** · reference to a signal · Expected where `CONTROLLED`<br>
+The signal that works it.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "direction": "left",
+```
+
+</td><td>
+
+**`direction`** · side · Expected<br>
+The way that a train moves past it. The mast governs the track on that side of its joint.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "heads": ["A", "B"]
+}
+```
+
+</td><td>
+
+**`heads`** · list of names, ordered from top to bottom · Expected<br>
+Its heads.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"8301": {"kind": "PERMISSIVE",
+ "direction": "left", "heads": ["A"],
+ "grade plate": true}
+```
+
+</td><td>
+
+**`grade plate`** · `true` or `false` · Optional, where `PERMISSIVE` · Default: `false`<br>
+Whether it carries the "G" plate.
+
+</td></tr>
+</table>
 
 The joint where the mast stands lists it (3.11). A mast that no joint lists is a finding, and so is one that two joints
 list.
-
-```json
-"8301": {"kind": "PERMISSIVE", "direction": "left", "heads": ["A"], "grade plate": true}
-```
 
 ### 3.16 `maintainer call`
 
 A call lamp at a house ([`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `house` | reference to a house | Expected | | Where the lamp stands. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-One record stands for the whole call: the lamp at the house, and the lever and lamp on the panel of the office.
+```js
+"maintainer call": {
+ "1": {"house": "North"},
+ "2": {"house": "South"}
+}
+```
+
+</td><td>
+
+**`house`** · reference to a house · Expected<br>
+Where the lamp stands.
+
+</td></tr>
+</table>
+
+The example is Christopher, with a house at each end. One record stands for the whole call: the lamp at the house, and the lever and lamp on the panel of the office.
 
 ### 3.17 `house`
 
 The bungalow at a control point ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)).
 
-| Field | Type | Need | Default | Meaning |
-| :--- | :--- | :--- | :--- | :--- |
-| `location` | location, with `line` (4.4) | Optional | The location of its place (3.6) | Where it stands. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-Christopher has two houses, with a call at each:
-
-```json
-"Christopher": {
- "house": {
-  "North": {"location": {"line": "Coast", "milepost": 81.3}},
-  "South": {"location": {"line": "Coast", "milepost": 81.6}}
- },
- "maintainer call": {
-  "1": {"house": "North"},
-  "2": {"house": "South"}
- }
+```js
+"house": {
+ "North": {"location":
+  {"line": "Coast", "milepost": 81.3}},
+ "South": {"location":
+  {"line": "Coast", "milepost": 81.6}}
 }
 ```
+
+</td><td>
+
+**`location`** · location, with `line` (4.4) · Optional · Default: the location of its place (3.6)<br>
+Where it stands.
+
+</td></tr>
+</table>
 
 ## 4. References and Connections
 
@@ -1174,8 +1660,8 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Spacing in a line | One space after each colon and each comma, and none inside brackets. |
 | Parts | `version`, `layout`, `places`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
-| The fields of the layout and of a line | In the order of the tables in 3.1 and 3.2, each on a line of its own. The same holds for a subdivision. |
-| The fields of a record | In the order of its table. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
+| The fields of the layout, a subdivision and a line | In the order below, each on a line of its own. |
+| The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, an equation, a band, an annotation, a route, a finding | On one line each, whatever its length. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
@@ -1183,6 +1669,27 @@ The same model always gives the same text, byte for byte. Each record has a line
 | A whole number | With no decimal point: `40`. |
 | A milepost | With one decimal: `83.0`. |
 | A frog number | With as few decimals as it needs: `8`, `8.5`. |
+
+The order of the fields:
+
+| Of | Order |
+| :--- | :--- |
+| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `subdivision` |
+| `preferences` | `mast names`, `main track numbers`, `trains keep to`, `new track` |
+| A subdivision | `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `method`, `line` |
+| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `annotations` |
+| An equation | `after`, `left`, `right` |
+| A station | `name`, `milepost` |
+| A band | `from`, `to`, `is`, `office`, `DTC blocks`, `main` |
+| A DTC block | `name`, `from`, `to` |
+| An annotation | `kind`, `name`, `at`, `from`, `to` |
+| `track` | `milepost`, `track circuits`, `track class`, `name`, `length`, `main`, `direction` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `crossing` | `tracks`, `milepost` |
+| `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
+| `bumper` | `track`, `milepost`, `leads to` |
+| `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
 
 ### 6.2 What is written and what is left out
 
@@ -1230,22 +1737,111 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 **The form so far** covers the routes and the findings. How a route gets its name is open:
 
-| Field | Type | Meaning |
-| :--- | :--- | :--- |
-| `of` | string | The fingerprint of the stated part that it was made from. |
-| `findings` | list of text | What the derivation reported for the lines. Left out where there is nothing. |
-| `places` | object: place to the two fields below | |
-| `route` | object: name to route | The routes of that place ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). |
-| `findings` | list of text | What the derivation reported for that place. |
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
 
-A route as it is written:
+```js
+"derived": {
+ "of": "sha256:5cdd1055e44e6938",
+```
 
-| Field | Type | Meaning |
-| :--- | :--- | :--- |
-| `mast` | name | Where it begins. |
-| `direction` | side | Which way it goes. |
-| `sections` | list, ordered | For each signal on the way: `signal`, `switches` (each with the position that the route needs) and `blocks`. A gang is written as its leader. |
-| `approach` | name | The block in rear of its mast. |
+</td><td>
+
+**`of`** · string<br>
+The fingerprint of the stated part that it was made from.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "places": {
+  "Corporal": {
+   "route": {
+```
+
+</td><td>
+
+**`places`** · object: place to its `route` and its `findings`
+
+**`route`** · object: name to route<br>
+The routes of that place ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+    "830W": {
+     "mast": "830WAB",
+     "direction": "left",
+```
+
+</td><td>
+
+**`mast`** · name<br>
+Where the route begins.
+
+**`direction`** · side<br>
+Which way it goes.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+     "sections": [
+      {"signal": "830",
+       "switches": {"829": "NORMAL"},
+       "blocks": ["829T1"]},
+      {"signal": "828",
+       "switches": {"827": "NORMAL"},
+       "blocks": ["827T1"]}
+     ],
+```
+
+</td><td>
+
+**`sections`** · list, ordered<br>
+For each signal on the way: `signal`, `switches` (each with the position that the route needs) and `blocks`. A gang is written as its leader.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+     "approach": "832T"}
+   },
+```
+
+</td><td>
+
+**`approach`** · name<br>
+The block in rear of its mast.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+   "findings": [
+    "irj J1: nothing on its left",
+    "irj J2: nothing on its left",
+    "track 832T: named by 1 ends, wants 2"
+   ]
+  }
+ }
+}
+```
+
+</td><td>
+
+**`findings`** of a place · list of text<br>
+What the derivation reported for that place.
+
+**`findings`** beside `places` · list of text<br>
+What it reported for the lines. Left out where there is nothing.
+
+</td></tr>
+</table>
+
+The example holds one of Corporal's routes, from `830WAB` to main track 1.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
