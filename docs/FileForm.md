@@ -1699,7 +1699,8 @@ Its connections.
 </td></tr>
 </table>
 
-Each office and each field unit runs on one processor. One that no processor runs, or that two run, is a finding.
+A processor runs any number of offices and field units, and each of those runs on one processor. One that two
+processors run is a finding. One that no processor runs is a finding too: it is not built, and a run hosts it.
 
 The key of a C/MRI node is open.
 
