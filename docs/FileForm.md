@@ -1618,7 +1618,8 @@ wiring (3.22).
 
 **`type`** of a chip · name · Required<br>
 The type gives the chip its pins, each one channel, and what each can be: a digital input, a digital output, an analog input, a PWM output,
-a servo output. An `MCP23017` has `A1` to `A8` and `B1` to `B8`, each a digital input or a digital output. The terminal
+a servo output. A pin has the name that the chip's data sheet gives it: an `MCP23017` has `A0` to `A7` and `B0` to `B7`, each a digital input or a
+digital output. The importer turns a drawing's own pin numbers into the chip's. The terminal
 wired to a pin says which it is (3.22).
 
 **`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
@@ -1789,9 +1790,9 @@ The thing that the appliance carries. `at` and the kind are always written. A tr
 
 ```js
  "wiring": {
-  "M": "0x21/B5",
-  "N": "0x21/B6",
-  "R": "0x21/B7"}}
+  "M": "0x21/B4",
+  "N": "0x21/B5",
+  "R": "0x21/B6"}}
 ```
 
 </td><td>
@@ -1811,12 +1812,12 @@ hardware.
  "heads": {
   "A": {
    "wiring": {
-    "S0": "0x20/A5",
-    "S1": "0x20/A6"}},
+    "S0": "0x20/A4",
+    "S1": "0x20/A5"}},
   "B": {
    "wiring": {
-    "S0": "0x20/A7",
-    "S1": "0x20/A8"}}}}
+    "S0": "0x20/A6",
+    "S1": "0x20/A7"}}}}
 ```
 
 </td><td>
@@ -1832,7 +1833,7 @@ with another encoder than the rest states its own `mast.encoder` beside its `wir
 {"works":
   {"at": "Corporal",
    "track circuit": "832T"},
- "wiring": {"OCC": "0x22/A2"},
+ "wiring": {"OCC": "0x22/A1"},
  "holdoff.dropout_ms": 1500}
 ```
 
@@ -1884,7 +1885,7 @@ Other fields, with example values:
 
 ```js
 "turnout.encoder": "servo",
-"R": {"bit": "0x21/B7",
+"R": {"bit": "0x21/B6",
  "sense": "HIGH"}
 ```
 
@@ -2300,7 +2301,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:1848b0cdb9615a81",
+ "of": "sha256:62df8eeb6541b05b",
 ```
 
 </td><td>
@@ -2430,11 +2431,11 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
     "transport": "LOCAL",
     "encoding": "DIRECT"}},
    "wiring": {
-    "M": {"bit": "0x21/B5",
+    "M": {"bit": "0x21/B4",
      "sense": "HIGH"},
-    "N": {"bit": "0x21/B6",
+    "N": {"bit": "0x21/B5",
      "sense": "LOW"},
-    "R": {"bit": "0x21/B7",
+    "R": {"bit": "0x21/B6",
      "sense": "LOW"}}},
   {"works": {"at": "Corporal",
     "track circuit": "832T"},
