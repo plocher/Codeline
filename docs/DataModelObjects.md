@@ -4574,6 +4574,11 @@ to, and its settings. An appliance is made of every element that serves its obje
 turnout of a motor and a changeover contact has two feedback bits, and a turnout of a
 servo alone has none. A terminal that two elements give to one object is a finding.
 
+**Each switch of a gang has its own elements.** Switch 827 and its derail `827D` take one
+demand, and each has a motor on a channel of its own: the motor of 827 on `0x20/9` and the
+motor of `827D` on `0x20/10`. The gang is a fact of the switches
+([`Object:SWITCH`](#2-objectswitch)); the wiring states two motors.
+
 **A device is elements that come together: the logical electrical footprint of one thing
 on the layout.** A switch with an OS section is a motor, a changeover contact and a
 sensor, with the terminals `M`, `N`, `R` and `OCC`. The device type is an entry of the
@@ -4678,7 +4683,7 @@ it seems correct).
 **A physical office has an element for each lever, button and lamp of its machine.**
 An office's controls and lamps are at level 3 ([`Object:OFFICE`](#13-objectoffice)), and
 every office has them. A machine that is built adds, on the office's processor, an element
-for each one: it serves the control or the lamp, and states wiring and settings as a
+for each one: it serves the control or the lamp, and states wiring and settings as an
 element of the plant does. An office on a screen simulates them. A
 machine that is built is also shown on a screen, as Studio shows it while it is edited
 (owner, 2026-12-17).
