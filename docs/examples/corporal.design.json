@@ -82,16 +82,16 @@
     {"type": "cpNode-IOX", "chips": {"0x22": {"type": "MCP23017"}}}
    ],
    "devices": [
-    {"type": "switch drive", "serves": {"at": "Corporal", "derail": "827D"}, "wiring": {"M": "0x22/4", "N": "0x22/5", "R": "0x22/6"}},
-    {"type": "mast", "serves": {"at": "Corporal", "mast": "828EA"}, "elements": [{"kind": "head", "head": "A", "type": "3MUX2A", "wiring": {"S0": "0x20/0", "S1": "0x20/1"}}]},
-    {"type": "mast", "serves": {"at": "Corporal", "mast": "828WA"}, "elements": [{"kind": "head", "head": "A", "type": "3MUX2A", "wiring": {"S0": "0x20/2", "S1": "0x20/3"}}]},
-    {"type": "mast", "serves": {"at": "Corporal", "mast": "830EAB"}, "elements": [{"kind": "head", "head": "A", "type": "3MUX2A", "wiring": {"S0": "0x20/4", "S1": "0x20/5"}}, {"kind": "head", "head": "B", "type": "3MUX2A", "wiring": {"S0": "0x20/6", "S1": "0x20/7"}}]},
-    {"type": "mast", "serves": {"at": "Corporal", "mast": "830WAB"}, "elements": [{"kind": "head", "head": "A", "type": "3MUX2A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}, {"kind": "head", "head": "B", "type": "3MUX2A", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]},
-    {"type": "switch drive with detector", "serves": [{"at": "Corporal", "switch": "827"}, {"at": "Corporal", "track circuit": "827T1"}], "wiring": {"M": "0x21/8", "N": "0x21/9", "OCC": "0x21/11", "R": "0x21/10"}},
-    {"type": "switch drive with detector", "serves": [{"at": "Corporal", "switch": "829"}, {"at": "Corporal", "track circuit": "829T1"}], "wiring": {"M": "0x21/12", "N": "0x21/13", "OCC": "0x21/15", "R": "0x21/14"}}
+    {"type": "SWITCH", "serves": {"at": "Corporal", "derail": "827D"}, "wiring": {"M": "0x22/4", "N": "0x22/5", "R": "0x22/6"}},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "828EA"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/0", "S1": "0x20/1"}}]},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "828WA"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/2", "S1": "0x20/3"}}]},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "830EAB"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/4", "S1": "0x20/5"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/6", "S1": "0x20/7"}}]},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "830WAB"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]},
+    {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "827"}, {"at": "Corporal", "track circuit": "827T1"}], "wiring": {"M": "0x21/8", "N": "0x21/9", "OCC": "0x21/11", "R": "0x21/10"}},
+    {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "829"}, {"at": "Corporal", "track circuit": "829T1"}], "wiring": {"M": "0x21/12", "N": "0x21/13", "OCC": "0x21/15", "R": "0x21/14"}}
    ],
    "elements": [
-    {"kind": "sensor", "serves": {"at": "Corporal", "track circuit": "832T"}, "wiring": {"OCC": "0x22/1"}, "holdoff.dropout_ms": 1500}
+    {"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "832T"}, "wiring": {"OCC": "0x22/1"}, "holdoff.dropout_ms": 1500}
    ]
   },
   "SouthCTC": {
@@ -102,20 +102,20 @@
     "MQTT": {"kind": "MQTT", "broker": "192.168.1.21:1883", "encodings": {"AAR": {"topic": "/layout/SPCoast/codeline"}}}
    },
    "devices": [
-    {"type": "lock lever", "serves": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x1A/0", "WLQK": "0x1A/1", "WLS": "0x1A/6"}},
-    {"type": "signal lever", "serves": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "wiring": {"HS": "0x1A/10", "NGK": "0x1A/13", "NGS": "0x1A/9", "SGK": "0x1A/14", "SGS": "0x1A/11", "STOP": "0x1A/15"}},
-    {"type": "signal lever", "serves": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "wiring": {"HS": "0x1B/10", "NGK": "0x1B/13", "NGS": "0x1B/9", "SGK": "0x1B/14", "SGS": "0x1B/11", "STOP": "0x1B/15"}},
-    {"type": "switch lever", "serves": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "wiring": {"NWK": "0x1B/0", "NWS": "0x1B/7", "RWK": "0x1B/1", "RWS": "0x1B/6"}}
+    {"type": "LOCK_LEVER", "serves": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x1A/0", "WLQK": "0x1A/1", "WLS": "0x1A/6"}},
+    {"type": "SIGNAL_LEVER", "serves": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "wiring": {"HS": "0x1A/10", "NGK": "0x1A/13", "NGS": "0x1A/9", "SGK": "0x1A/14", "SGS": "0x1A/11", "STOP": "0x1A/15"}},
+    {"type": "SIGNAL_LEVER", "serves": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "wiring": {"HS": "0x1B/10", "NGK": "0x1B/13", "NGS": "0x1B/9", "SGK": "0x1B/14", "SGS": "0x1B/11", "STOP": "0x1B/15"}},
+    {"type": "SWITCH_LEVER", "serves": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "wiring": {"NWK": "0x1B/0", "NWS": "0x1B/7", "RWK": "0x1B/1", "RWS": "0x1B/6"}}
    ],
    "elements": [
-    {"kind": "contact", "serves": {"office": "Dispatcher", "code": "Corporal"}, "wiring": {"CODE": "0x1B/12"}},
-    {"kind": "lamp", "serves": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "wiring": {"LAMP": "0x1A/3"}},
-    {"kind": "lamp", "serves": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "wiring": {"LAMP": "0x1A/4"}}
+    {"type": "CONTACT", "serves": {"office": "Dispatcher", "code": "Corporal"}, "wiring": {"CODE": "0x1B/12"}},
+    {"type": "LAMP", "serves": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "wiring": {"LAMP": "0x1A/3"}},
+    {"type": "LAMP", "serves": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "wiring": {"LAMP": "0x1A/4"}}
    ]
   }
  },
  "derived": {
-  "of": "sha256:aafa1895014f4c35",
+  "of": "sha256:f5143cc26dea4383",
   "places": {
    "Corporal": {
     "route": {
