@@ -4553,44 +4553,45 @@ processor. A field unit moves to another board with no change at level 3.
 the nodes of a C/MRI line that it polls.
 
 **The processor implements appliances.** Each appliance is implemented by one processor.
-That processor states the devices that the appliance is made of, and the boards that
-those devices are wired to. A processor that runs no office and no field unit and
+That processor states the products that the appliance is made of, and the boards that
+those products are wired to. A processor that runs no office and no field unit and
 implements one appliance is a Smart Appliance on a board of its own.
 
-**A device is a thing on the layout that has terminals.** A switch machine on its driver
-board is a device, and so are a servo, an optical detector and a signal mast. A device
+**A product is a thing on the layout that has terminals.** It is a sensor, an actuator, or
+both in one piece: a switch machine on its driver board is a product, and so are a servo,
+an optical detector and a signal mast. A product
 states its type, what it serves, the channel that each of its terminals is wired to, and
 its settings. A terminal is wired through a connector and a cable or by hand, and the
-record is the same. A device has a note, free text of the designer's, for the connector,
+record is the same. A product has a note, free text of the designer's, for the connector,
 the cable and anything else about how it is built. Nothing reads the note.
 
-**The device type is an entry of the catalog, and it is the device's symbol.** The entry
+**The product type is an entry of the catalog, and it is the product's symbol.** The entry
 states the terminals, what each one needs of its channel, the sense of each, and what the
 driver does with them: a motor on one held bit, a servo that moves between two positions,
 a head that lights one of three lamps from two bits. Two feedback contacts or none, one
 motor bit or two, follow from the type.
 
-| Device type | Its terminals | It serves |
+| Product type | Its terminals | It serves |
 | :--- | :--- | :--- |
 | A switch machine on a driver board with a current detector | `M`, `N`, `R`, `OCC` | A switch and its OS section |
 | A servo | `S` | A switch |
 | An optical detector | `OCC` | A track circuit |
 | A mast | Those of its heads | A mast |
 
-**A device serves one railroad object or more, and an appliance is made of every device
+**A product serves one railroad object or more, and an appliance is made of every product
 that serves its object.** The driver board serves switch 829 and track circuit `829T1`:
 the turnout has `M`, `N` and `R`, and the detector has `OCC`. A servo and a hand-wired
-detector are two devices that serve one object each. A terminal that two devices give to
+detector are two products that serve one object each. A terminal that two products give to
 one object is a finding. That a switch lies in an OS section is stated by the block
-([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)); a device that serves a switch and a
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)); a product that serves a switch and a
 track circuit that the block does not join is a finding.
 
-**A mast is one device with its heads as parts.** Each head has a head type: `3MUX2A`
+**A mast is one product with its heads as parts.** Each head has a head type: `3MUX2A`
 (`S0`, `S1`), `RYG` (`R`, `Y`, `G`), `RGB` (`R`, `G`, `B`), `SERVO` (`ARM`), `PIXEL_RGB`
 (`CHAIN`). The head type names the driver that turns what the head shows into what its
 terminals do. The heads of one mast can differ in type.
 
-**A setting of a device becomes a stored attribute of its appliance.** The mix for yellow
+**A setting of a product becomes a stored attribute of its appliance.** The mix for yellow
 on an `RGB` head, the position of a semaphore arm and the hold time of a detector are
 settings. The appliance's core and driver work from the attribute, and the attribute can
 be read as well as written. When a layout is loaded, each setting is compared with the
@@ -4641,15 +4642,15 @@ applies to a digital input, to a digital output, and to a PWM output that drives
 input and a pixel have no sense, and a `sense` stated for one is a finding.
 
 **A setting of level 4 has a default at each level above it, and the nearest one holds.**
-A setting of a device, such as `holdoff.dropout_ms`, the mix for yellow on an `RGB` head
+A setting of a product, such as `holdoff.dropout_ms`, the mix for yellow on an `RGB` head
 or the position of a semaphore arm, has four levels:
 
 | Where it is stated | Example |
 | :--- | :--- |
-| The device's record | The detector of `829T1` holds for 500 ms. |
+| The product's record | The detector of `829T1` holds for 500 ms. |
 | The processor | Every detector on this processor holds for 2000 ms. |
 | The layout | Every detector on the layout holds for 2000 ms. |
-| The catalog | The device type: a detector holds for 1500 ms. |
+| The catalog | The product type: a detector holds for 1500 ms. |
 
 `sense` has five levels:
 
@@ -4659,21 +4660,21 @@ or the position of a semaphore arm, has four levels:
 | The board | Every bit of the expander at `0x21` is asserted high. |
 | The processor | Every bit on this processor is asserted low. |
 | The layout | Every bit on the layout is asserted low. |
-| The catalog | The device type states the sense of each of its terminals: `M` of the driver board is asserted high. Any other bit is asserted low. |
+| The catalog | The product type states the sense of each of its terminals: `M` of the driver board is asserted high. Any other bit is asserted low. |
 
 The derivation writes the value that holds for each bit and each setting into the derived
 part of the layout file, and a generator reads it there (owner, 2026-12-17; at this point
 it seems correct).
 
-**A physical office has a device for each lever, button and lamp of its machine.**
+**A physical office has a product for each lever, button and lamp of its machine.**
 An office's controls are its office devices at level 3
 ([`Object:OFFICE`](#13-objectoffice)), and every office has them. A machine that is built
-adds, on the office's processor, a device for each one: it serves the office device, and
-states wiring and settings as a device of the plant does. An office on a screen simulates them. A
+adds, on the office's processor, a product for each one: it serves the office device, and
+states wiring and settings as a product of the plant does. An office on a screen simulates them. A
 machine that is built is also shown on a screen, as Studio shows it while it is edited
 (owner, 2026-12-17).
 
-**An appliance with no device is not built.** A run gives it a simulated driver. A run can
+**An appliance with no product is not built.** A run gives it a simulated driver. A run can
 also give a simulated driver to an appliance that is built: simulation is a property of a
 run, and the layout states the hardware only.
 
@@ -4702,7 +4703,7 @@ A processor is a named type: it has no commands, no events and no state of its o
 | Its boards | A relationship | Each with its type and where it is: a `cpNode-IOX` at `0x20`, a pixel chain at `D2`. |
 | Its defaults | A list of settings | The defaults for everything on the processor. Each board has a default `sense`. |
 | Its transports | A relationship | `LOCAL`, and none or more others ([`Object:TRANSPORT`](#23-objecttransport)). |
-| Its devices | A list | Each with its type, what it serves, its wiring and its settings. A mast states a type and a wiring for each head. |
+| Its products | A list | Each with its type, what it serves, its wiring and its settings. A mast states a type and a wiring for each head. |
 
 ### BEHAVIOR
 
@@ -4721,7 +4722,7 @@ Feature: A processor
     Then its controls, its indications and its lockings are as they were
 
   Scenario: An appliance that is stated twice is a finding
-    Given two processors that each state a device that serves switch 829
+    Given two processors that each state a product that serves switch 829
     Then a finding names switch 829 and both processors
 
   Scenario: The nearest default holds
@@ -4737,12 +4738,12 @@ Feature: A processor
     Then a finding names the terminal and the board
 
   Scenario: One driver board makes two appliances
-    Given a device of the driver board type that serves switch 829 and track circuit 829T1
+    Given a product of the driver board type that serves switch 829 and track circuit 829T1
     Then the turnout of switch 829 has the terminals M, N and R
     And the detector of 829T1 has the terminal OCC
 
   Scenario: A servo with no contacts has no feedback bits
-    Given a device of the servo type that serves switch 829
+    Given a product of the servo type that serves switch 829
     Then turnout.feedback_bits of switch 829 is 0
 
   Scenario: A servo on a board that measures current reports a stall
@@ -4755,8 +4756,8 @@ Feature: A processor
     When head B of mast 836WAB is wired to D2/2 and a lamp to D2/0
     Then no finding is made
 
-  Scenario: An appliance with no device runs on a simulated driver
-    Given no processor states a device that serves switch 829
+  Scenario: An appliance with no product runs on a simulated driver
+    Given no processor states a product that serves switch 829
     When the layout is run
     Then switch 829 is worked by a simulated driver
 ```
@@ -4767,7 +4768,7 @@ The features enter the gate when the type is built.
 
 | Processor | Board | It runs | It implements |
 | :--- | :--- | :--- | :--- |
-| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every device of CP Corporal, on three `cpNode-IOX` boards at `0x20`, `0x21` and `0x22`. The driver board of switch 829 and `829T1`: `M` `0x21/12`, `N` `0x21/13`, `R` `0x21/14`, and `OCC`. |
+| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every product of CP Corporal, on three `cpNode-IOX` boards at `0x20`, `0x21` and `0x22`. The driver board of switch 829 and `829T1`: `M` `0x21/12`, `N` `0x21/13`, `R` `0x21/14`, and `OCC`. |
 | `SouthCTC` | `cpNode-Xiao` | The office that works CP Corporal. | None. |
 
 ## 22. `Object:HOUSE`
