@@ -4571,22 +4571,38 @@ mast is one appliance, with the wiring of each of its heads inside it.
 at which the bit is asserted. It is below the appliance. The appliance and everything
 above it state NORMAL, REVERSE, occupied and an aspect, and no level.
 
-**A chip states what its channels are.** A chip has a type, such as `MCP23017` or
-`PCA9685`. A `PCA9685` also states its kind, `SERVO` or `PWM`: all sixteen channels of
-one chip share a frequency. A terminal that needs a servo channel and is bound to a `PWM`
-chip is a finding.
+**A chip states what its channels can be.** A chip has a type, such as `MCP23017` or
+`PCA9685`, and the type gives what each channel can be: a digital input, a digital
+output, an analog input, a PWM output, a servo output. A pin of the processor's board is
+a channel in the same way. A `PCA9685` also states its kind, `SERVO` or `PWM`: all sixteen
+channels of one chip share a frequency.
+
+**The terminal says what its channel is.** Each terminal of an encoder kind is an input or
+an output of one of those forms. A channel that can be several is set up as the terminal
+bound to it needs, by the driver. The designer binds terminals to channels in any order.
+A terminal bound to a channel that cannot be what it needs is a finding: an input on a
+`PCA9685`, a servo on a `PWM` chip. Two terminals on one channel are a finding.
 
 **A setting of level 4 has a default at each level above it, and the nearest one holds.**
-That is true of `sense` and of the settings of an appliance, such as
-`holdoff.dropout_ms` and `turnout.motor_control`:
+A setting of an appliance, such as `holdoff.dropout_ms` or `turnout.motor_control`, has
+four levels. A chip knows bits and no appliance:
 
 | Where it is stated | Example |
 | :--- | :--- |
-| The record itself: one terminal, or one appliance | The `R` contact of switch 829 is asserted low. |
-| The chip | Every bit of the expander at `0x21` is asserted high. |
+| The appliance's record | The detector of `829T1` holds for 500 ms. |
 | The processor | Every detector on this board holds for 2000 ms. |
 | The layout | Every detector on the layout holds for 2000 ms. |
-| The catalog | A detector holds for 1500 ms. The row of an encoder kind states the sense of each of its terminals: `M` of a switch machine is asserted high. Any other bit is asserted low. |
+| The catalog | A detector holds for 1500 ms. |
+
+`sense` is a setting of a bit, and it has five levels:
+
+| Where it is stated | Example |
+| :--- | :--- |
+| The terminal | The `R` contact of switch 829 is asserted low. |
+| The chip | Every bit of the expander at `0x21` is asserted high. |
+| The processor | Every bit on this board is asserted low. |
+| The layout | Every bit on the layout is asserted low. |
+| The catalog | The row of an encoder kind states the sense of each of its terminals: `M` of a switch machine is asserted high. Any other bit is asserted low. |
 
 The derivation writes the value that holds for each bit and each setting into the derived
 part of the layout file, and a generator reads it there (owner, 2026-12-17; at this point
@@ -4627,7 +4643,7 @@ A processor is a named type: it has no commands, no events and no state of its o
 | `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
 | What it runs | A relationship | Its offices and its field units. |
 | Its I/O chips | A relationship | Each with its address, its type and, for a `PCA9685`, its kind: an `MCP23017` at `0x20`. |
-| Its defaults | A list of settings | The defaults for everything on the processor. Each chip has the same. |
+| Its defaults | A list of settings | The defaults for everything on the processor. Each chip has a default `sense`. |
 | Its transports | A relationship | `LOCAL`, and none or more others ([`Object:TRANSPORT`](#23-objecttransport)). |
 | Its appliances | A list | Each with the thing it works, its encoder kind where it has one ([Building Appliances](BuildingAppliances.md) 2), its wiring and its settings. A mast states those for each head. |
 
