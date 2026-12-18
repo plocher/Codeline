@@ -71,7 +71,7 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.17). | The design has no track yet. |
 | `offices` | Each office, by name (3.18). | The design has no office yet. |
 | `field units` | Each field unit, by name, with its interlockings (3.19). | The design has no field unit yet. |
-| `processors` | Each processor, by name, with what it runs, its chips, its transports and its appliances (3.20 to 3.23). | Nothing is built yet. |
+| `processors` | Each processor, by name, with what it runs, its boards, its transports and its devices (3.20 to 3.23). | Nothing is built yet. |
 | `derived` | What was worked out from the other parts (6.4). | Nothing has been derived yet. An editor can open the file, and a reader has no routes to work with. |
 
 Every part but `derived` is the **stated part**, and together they are the model. A designer, or an importer on the designer's
@@ -128,9 +128,9 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `house` | Where a bungalow stands | 3.17 |
 | `office` | Its name, and the lamps that the designer places | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
-| `processor` | Its board, what it runs and its chips | 3.20 |
+| `processor` | Its board, what it runs and its boards | 3.20 |
 | A transport | Its kind, where it connects and its encodings | 3.21 |
-| An appliance | The thing it works, its wiring and its settings | 3.22 |
+| A device | Its type, what it serves, its wiring and its settings | 3.22 |
 | `defaults` | The settings that hold below it | 3.23 |
 
 ### 3.0 Notation
@@ -1536,8 +1536,8 @@ sections (3.13).
 | A track lamp | OS section, and signaled track between two interlockings |
 | A traffic lamp | Direction of the signaled track between two interlockings |
 
-The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An appliance names
-such a device by what it controls or shows (4.1). `offices` states a device that these rules do not give.
+The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. A device of a machine
+that is built (3.22) names the office's device that it serves by what that controls or shows (4.1). `offices` states a device that these rules do not give.
 
 ### 3.19 `field unit`
 
@@ -1594,38 +1594,33 @@ The kind of board or computer.
 </td><td>
 
 **`runs`** · list of `{"office": name}` or `{"field unit": name}`, unordered · Optional · Default: none<br>
-The offices and the field units that run on it. A processor that runs none and has one appliance is a Smart Appliance on a
+The offices and the field units that run on it. A processor that runs none and implements one appliance is a Smart Appliance on a
 board of its own.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-  "chips": {
-   "0x20": {"type": "MCP23017"},
-   "0x21": {"type": "MCP23017"},
-   "0x22": {"type": "MCP23017"}
+  "boards": {
+   "0x20": {"type": "cpNode-IOX"},
+   "0x21": {"type": "cpNode-IOX"},
+   "0x22": {"type": "cpNode-IOX"}
   },
-  "defaults":
-   {"mast.encoder": "3MUX2A"},
 ```
 
 </td><td>
 
-**`chips`** · object: address to chip · Optional · Default: none<br>
-Its I/O chips. The address is the chip's own on the I2C bus of the processor, in hexadecimal, and it names the chip in a
-wiring (3.22).
+**`boards`** · object: place to board · Optional · Default: none<br>
+Its I/O boards. The key is where the board is on the processor: an address on its I2C bus, in hexadecimal (`0x21`), or a
+pin of the processor's own board (`D2`). The key names the board in a wiring (3.22).
 
-**`type`** of a chip · name · Required<br>
-The type gives how many channels the chip has, and what each can be: a digital input, a digital output, an analog input,
-a PWM output, a servo output. A channel is a number from 0: an `MCP23017` has 0 to 15, each a digital input or a digital
-output. The terminal wired to a channel says which it is (3.22).
+**`type`** of a board · name of a catalog entry · Required<br>
+The type gives the channels of the board, what each can be, and what the board brings: a digital input, a digital output,
+an analog input, a PWM output, a servo output, a pixel. A channel is a number from 0: a `cpNode-IOX` has 0 to 15, each a
+digital input or a digital output. The terminal wired to a channel says which it is (3.22).
 
-The symbol of the chip in a drawing states the number of each pin, and the importer writes that number. A pin of a
+The symbol of the board in a drawing states the number of each pin, and the importer writes that number. A pin of a
 symbol that states no number is a finding.
-
-**`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
-The settings that hold for everything on the processor. Every head at Corporal is built with the encoder `3MUX2A`.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1633,31 +1628,39 @@ The settings that hold for everything on the processor. Every head at Corporal i
 Other fields, with example values:
 
 ```js
-"0x27": {"type": "PCA9685",
- "kind": "PWM",
- "defaults": {"sense": "HIGH"}}
+"boards": {
+ "0x1A": {"type": "MAX7313",
+  "defaults": {"sense": "HIGH"}},
+ "0x40": {"type": "IOX-Servo"},
+ "D2": {"type": "pixel chain"}
+},
+"defaults":
+ {"holdoff.dropout_ms": 2000}
 ```
 
 </td><td>
 
-**`kind`** of a chip · `SERVO` or `PWM` · Required on a `PCA9685`<br>
-What its sixteen channels are. The kind holds for the chip as a whole: the channels share one frequency.
+**`defaults`** of a board · object with `sense` (3.23) · Optional · Default: the processor's<br>
+The sense of every bit of the board that has one (3.23).
 
-**`defaults`** of a chip · object with `sense` (3.23) · Optional · Default: the processor's<br>
-The sense of every bit of the chip that has one (3.23).
+**A pixel chain** is a board at the pin that feeds it. Each pixel is a channel, and the chain is as long as the highest
+channel that a terminal is wired to. A pixel below that with no terminal stays dark. `pixel chain` is this document's name for the type.
+
+**`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
+The settings that hold for everything on the processor.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-  "appliances": [ ]
+  "devices": [ ]
  },
 ```
 
 </td><td>
 
-**`appliances`** · list of appliances (3.22), unordered · Optional · Default: none<br>
-The appliances that it implements.
+**`devices`** · list of devices (3.22), unordered · Optional · Default: none<br>
+The devices that are wired to it. They make up the appliances that it implements.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1680,6 +1683,8 @@ Its connections.
 </table>
 
 Each office and each field unit runs on one processor. One that no processor runs, or that two run, is a finding.
+
+The key of a C/MRI node is open.
 
 ### 3.21 A transport
 
@@ -1766,26 +1771,45 @@ and a file that states it writes `"LOCAL": {"kind": "LOCAL", "encodings": {"DIRE
 An encoding of another kind of transport is a finding, and so are two code line encodings beside `DIRECT` on the
 processor of one office.
 
-### 3.22 An appliance
+<a id="322-an-appliance"></a>
 
-One Smart Appliance, as its processor builds it: the thing that it works, how that is carried on pins, and its settings
-([Building Appliances](BuildingAppliances.md) 2). The thing is a thing of the plant, or a lever, a button or a lamp of an
-office that is built as a machine. The records are Corporal's, each on one line in the file.
+### 3.22 A device
+
+A thing on the layout that has terminals, as its processor states it: its type, what it serves, the channel of each
+terminal, and its settings ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). A switch machine on its
+driver board is a device, and so are a detector, a mast, and a lever, a button or a lamp of an office that is built as a
+machine. The records are Corporal's, each on one line in the file.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
 <tr valign="top"><td>
 
 ```js
-{"works":
-  {"at": "Corporal", "switch": "829"},
+{"type": "switch driver",
 ```
 
 </td><td>
 
-**`works`** · reference to a switch, a derail, a track circuit, a mast or a device of an office (4.1) · Required<br>
-The thing that the appliance carries. `at` and the kind are always written. A track circuit is named as
-3.13 names it, and the reference resolves against the names that the derivation gives.
+**`type`** · name of a catalog entry · Required<br>
+What the device is. The type gives its terminals, what each needs of its channel, the sense of each, which of the
+served objects each is for, and what the driver does with them.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "serves": [
+  {"at": "Corporal", "switch": "829"},
+  {"at": "Corporal",
+   "track circuit": "829T1"}],
+```
+
+</td><td>
+
+**`serves`** · list of references to a switch, a derail, a track circuit, a mast or a device of an office (4.1), unordered · Required<br>
+The objects that the device serves, one or more. `at` and the kind are always written. A track circuit is named as 3.13
+names it, and the reference resolves against the names that the derivation gives. The driver board of switch 829 also
+reads the detector of its OS section.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1794,29 +1818,33 @@ The thing that the appliance carries. `at` and the kind are always written. A tr
  "wiring": {
   "M": "0x21/12",
   "N": "0x21/13",
+  "OCC": "0x21/15",
   "R": "0x21/14"}}
 ```
 
 </td><td>
 
-**`wiring`** · object: terminal to bit, or to `{"bit": bit, "sense": sense}` · Optional · Default: none<br>
-Where each terminal of its encoder is connected. A bit of a chip is written `chip/channel`: a key of `chips` of the same processor, and
-a channel number of that chip's type. A pin of the processor's own board is written bare, as the board prints it: `"D3"`. The terminal is an input or an output of one form, by its encoder kind, and the pin is set up
-as that. The order of the terminals on the pins is the designer's. An appliance with no `wiring` is stated and has no
-hardware.
+**`wiring`** · object: terminal to channel, or to `{"bit": channel, "sense": sense}` · Optional · Default: none<br>
+Where each terminal of the device is wired. A channel of a board is written `board/channel`: a key of `boards` of the
+same processor, and a channel number of that board's type. A pin of the processor's own board is written bare, as the
+board prints it: `"D3"`. The terminal is an input or an output of one form, by the device type, and the channel is set
+up as that. The order of the terminals on the channels is the designer's.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-{"works":
-  {"at": "Corporal", "mast": "830EAB"},
+{"type": "mast",
+ "serves": [
+  {"at": "Corporal", "mast": "830EAB"}],
  "heads": {
   "A": {
+   "type": "3MUX2A",
    "wiring": {
     "S0": "0x20/4",
     "S1": "0x20/5"}},
   "B": {
+   "type": "3MUX2A",
    "wiring": {
     "S0": "0x20/6",
     "S1": "0x20/7"}}}}
@@ -1824,17 +1852,21 @@ hardware.
 
 </td><td>
 
-**`heads`** · object: head to its `wiring` · On a mast, in place of `wiring` · Optional · Default: none<br>
-How each head is built. A key is one of the mast's `heads` (3.15). One record works the whole mast. A head that is built
-with another encoder than the rest states its own `mast.encoder` beside its `wiring`.
+**`heads`** · object: head to its `type` and its `wiring` · On a mast, in place of `wiring` · Optional · Default: none<br>
+The heads of the mast, as parts of the one device. A key is one of the mast's `heads` (3.15).
+
+**`type`** of a head · `3MUX2A`, `RYG`, `RGB`, `SERVO` or `PIXEL_RGB` · Required<br>
+How the head is built. The head type gives its terminals, and the table from what the head shows to what they do. The
+heads of one mast can differ in type.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-{"works":
+{"type": "detector",
+ "serves": [
   {"at": "Corporal",
-   "track circuit": "832T"},
+   "track circuit": "832T"}],
  "wiring": {"OCC": "0x22/1"},
  "holdoff.dropout_ms": 1500}
 ```
@@ -1842,17 +1874,18 @@ with another encoder than the rest states its own `mast.encoder` beside its `wir
 </td><td>
 
 **Fields with a dot** · Optional · Default: the processor's (3.23)<br>
-The settings of the appliance: attributes of class `NV config` of its clusters, under their catalog names
-([Cluster Reference](clusters/README.Clusters.md)).
+The settings of the device: attributes of class `NV config` of the clusters of the appliances that it makes up, under
+their catalog names ([Cluster Reference](clusters/README.Clusters.md)). A head states its own beside its `wiring`.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-{"works":
+{"type": "switch lever",
+ "serves": [
   {"office": "Dispatcher",
    "at": "Corporal",
-   "switch control": "829"},
+   "switch control": "829"}],
  "wiring": {
   "NWK": "0x1B/0",
   "NWS": "0x1B/7",
@@ -1862,17 +1895,18 @@ The settings of the appliance: attributes of class `NV config` of its clusters, 
 
 </td><td>
 
-**`works`**, for a device of an office · `office`, and the device (4.1)<br>
-A lever, a button or a lamp of the office's machine. The record is on the processor that runs the office. An office with
-no such records is worked on a screen.
+**`serves`**, for a device of an office's machine · `office`, and the office's device (4.1)<br>
+A lever, a button or a lamp of the machine. The record is on the processor that runs the office. An office with no such
+records is worked on a screen.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-{"works":
+{"type": "button",
+ "serves": [
   {"office": "Dispatcher",
-   "code": "Corporal"},
+   "code": "Corporal"}],
  "wiring": {"CODE": "0x1B/12"}}
 ```
 
@@ -1886,43 +1920,67 @@ The CODE button of a station is named by its station.
 Other fields, with example values:
 
 ```js
-"turnout.encoder": "servo",
 "R": {"bit": "0x21/14",
- "sense": "HIGH"}
+ "sense": "HIGH"},
+"CHAIN": "D2/2"
 ```
 
 </td><td>
 
-**`turnout.encoder`**, **`mast.encoder`** · name · Optional · Default: the processor's (3.23), and at last the plain kind of the thing<br>
-The kind of encoder: how the appliance is built. It gives the terminals that `wiring` may name
-([Building Appliances](BuildingAppliances.md) 2). The plain kind of a switch or a derail has `M`, `N` and `R`, and that of
-a track circuit has `OCC`.
-
-**`sense`** of a terminal · `LOW` or `HIGH` · Optional · Default: the chip's (3.23)<br>
+**`sense`** of a terminal · `LOW` or `HIGH` · Optional · Default: the board's (3.23)<br>
 The level at which this bit is asserted (3.23). A terminal that states one is written as an object, and any other as the
-bit alone.
+channel alone.
+
+A head of type `PIXEL_RGB` is wired to one pixel of a chain.
 
 </td></tr>
 </table>
 
-**Each thing is worked by one appliance on the whole layout.** Two records with the same `works`, on one processor or on
-two, are a finding that names the thing and both processors.
+**The device types** of the example. The catalog holds the entries; the names here are this document's.
 
-**Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, a channel
-that the chip lacks, and a head that the mast lacks.
+| Type | Its terminals | It serves |
+| :--- | :--- | :--- |
+| `switch driver` | `M`, `N`, `R`, `OCC` | A switch or a derail, and the track circuit of its OS section |
+| `switch machine` | `M`, `N`, `R` | A switch or a derail |
+| `detector` | `OCC` | A track circuit |
+| `mast` | Those of its heads | A mast |
+| `switch lever` | `NWK`, `NWS`, `RWK`, `RWS` | A switch control |
+| `signal lever` | `HS`, `NGK`, `NGS`, `SGK`, `SGS`, `STOP` | A signal control |
+| `lock lever` | `WLK`, `WLQK`, `WLS` | A lock control |
+| `lamp` | `LAMP` | A track lamp |
+| `button` | `CODE` | A CODE button |
 
-**A pin serves its terminal.** A terminal on a pin that cannot be what the terminal needs is a finding: an input on a
-`PCA9685`, a servo on a `PWM` chip.
+| Head type | Its terminals |
+| :--- | :--- |
+| `3MUX2A` | `S0`, `S1` |
+| `RYG` | `R`, `Y`, `G` |
+| `RGB` | `R`, `G`, `B` |
+| `SERVO` | `ARM` |
+| `PIXEL_RGB` | `CHAIN` |
 
-**One field unit reads every section of a block.** A block whose track circuits are worked by appliances of two field
+**An appliance is made of every device that serves its object** (6.4). A servo and a detector that is wired by hand are
+two devices, and each serves one object. A terminal that two devices give to one object is a finding. Devices on two
+processors that serve one object are a finding that names the object and both processors. An object that no device
+serves is not built.
+
+**The block joins a switch and its track circuit.** A device that serves a switch and a track circuit serves an OS
+section that the block record states (3.13). Where that record has no section with the switch, the device is a finding.
+
+**Each channel is wired once.** A channel that two terminals name is a finding. So is a terminal that the device type
+lacks, a channel that the board lacks, and a head that the mast lacks.
+
+**A channel serves its terminal.** A terminal on a channel that cannot be what the terminal needs is a finding: an input
+on a PWM board, a servo on a lamp board.
+
+**One field unit reads every section of a block.** A block whose track circuits are served by devices of two field
 units is a finding ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
 
-The spelling of a bit of a C/MRI node is open.
+The spelling of a channel of a C/MRI node is open.
 
 ### 3.23 `defaults`
 
 A `defaults` object holds settings of level 4 for everything below the record that states it
-([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). The layout and a processor can each have one. A chip has one that holds `sense` alone.
+([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). The layout and a processor can each have one. A board has one that holds `sense` alone.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1930,13 +1988,13 @@ A `defaults` object holds settings of level 4 for everything below the record th
 
 ```js
 "defaults":
- {"mast.encoder": "3MUX2A"}
+ {"holdoff.dropout_ms": 2000}
 ```
 
 </td><td>
 
 **Fields with a dot** · Optional · Default: the next level's<br>
-A setting of an appliance, as in 3.22, its encoder kind among them. It holds for each appliance that has the attribute.
+A setting of a device, as in 3.22. It holds for each device whose appliance has the attribute.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1944,8 +2002,7 @@ A setting of an appliance, as in 3.22, its encoder kind among them. It holds for
 Other fields, with example values:
 
 ```js
-"sense": "HIGH",
-"holdoff.dropout_ms": 2000
+"sense": "HIGH"
 ```
 
 </td><td>
@@ -1957,26 +2014,26 @@ drives a lamp: `LOW` for a lamp wired common anode, `HIGH` for common cathode.
 </td></tr>
 </table>
 
-**The nearest statement holds.** For a setting of an appliance, the first of these that states it:
+**The nearest statement holds.** For a setting of a device, the first of these that states it:
 
 | Level | Stated in |
 | :--- | :--- |
-| 1. The record | The setting on the appliance, or on a head |
+| 1. The record | The setting on the device, or on a head |
 | 2. The processor | `defaults` of the processor |
 | 3. The layout | `defaults` of the layout |
-| 4. The catalog | The default of the setting's cluster ([Cluster Reference](clusters/README.Clusters.md)) |
+| 4. The catalog | The default of the device type, and then of the setting's cluster ([Cluster Reference](clusters/README.Clusters.md)) |
 
 For the sense of a bit:
 
 | Level | Stated in |
 | :--- | :--- |
 | 1. The terminal | `sense` of the terminal |
-| 2. The chip | `defaults` of the chip of the bit |
+| 2. The board | `defaults` of the board of the channel |
 | 3. The processor | `defaults` of the processor |
 | 4. The layout | `defaults` of the layout |
-| 5. The catalog | The row of the encoder kind states the sense of each of its terminals: `M` of a switch machine and `S0` and `S1` of `3MUX2A` are `HIGH`. Any other bit is `LOW`. |
+| 5. The catalog | The device type states the sense of each of its terminals: `M` of a switch driver and `S0` and `S1` of `3MUX2A` are `HIGH`. Any other bit is `LOW`. |
 
-A servo output and an analog input have no sense. A terminal of either that states `sense` is a finding, and a default
+A servo output, an analog input and a pixel have no sense. A terminal of either that states `sense` is a finding, and a default
 passes it by.
 
 
@@ -2018,7 +2075,7 @@ The string is the whole name, and it matches exactly.
 | `office` of a method | `office` |
 | `interlockings` | A place. The string is its name. |
 | `runs` | None. The kind is always written. |
-| `works` | None. `at` and the kind are always written. |
+| `serves` | None. `at` and the kind are always written. |
 | `main track` of a line | None. `at` and the kind are always written. |
 | `sections` | None. The kind is always written. |
 
@@ -2174,13 +2231,15 @@ those about the railroad.
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
-| Two appliances work one thing. | Switch 829 on two processors. |
-| An appliance works a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
+| Devices on two processors serve one object. | Switch 829 on two processors. |
+| Two devices give one terminal to one object. | `OCC` of `829T1` from a driver board and from a detector. |
+| A device serves a switch and a track circuit that the block does not join. | Switch 829 and `827T1`. |
+| A device serves a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
 | The sections of one block are wired to two field units. | 3.22 |
-| A bit is wired twice, or a wiring names a terminal, a chip or a channel that does not exist. | 3.22 |
-| A terminal is on a pin that cannot serve it. | A servo on a `PWM` chip. |
-| A pin of a chip's symbol states no number. | 3.20 |
-| A servo output or an analog input states `sense`. | 3.23 |
+| A channel is wired twice, or a wiring names a terminal, a board or a channel that does not exist. | 3.22 |
+| A terminal is on a channel that cannot serve it. | A servo on a lamp board. |
+| A pin of a board's symbol states no number. | 3.20 |
+| A servo output, an analog input or a pixel states `sense`. | 3.23 |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
 finding.
@@ -2194,7 +2253,7 @@ A warning is about the file: a newer version, or a word for a method that the lo
 A saved file states what the designer decided. Two saves of the same design are the same text.
 
 **A file records a consistent model.** One edit can change several records: cutting block `832T` renames its track circuit
-to `01832T` and `02832T`, and the appliance that works `832T` takes one of the new names. The model in memory passes
+to `01832T` and `02832T`, and the device that serves `832T` takes one of the new names. The model in memory passes
 through the steps between, and a program saves when the edit is complete.
 
 ### 6.1 The order of the file
@@ -2210,8 +2269,8 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
 | The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
-| A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, an appliance | On one line each, whatever its length. |
-| The appliances of a processor, and those of the derived part | By `works`: those of the plant first, then those of each office by its name. Within each, the place, then the kind, then the name, each by character code, and a CODE button under its station. |
+| A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a device, an appliance of the derived part | On one line each, whatever its length. |
+| The devices of a processor, and the appliances of the derived part | By the first of `serves`, and by `works`: those of the plant first, then those of each office by its name. Within each, the place, then the kind, then the name, each by character code. A CODE button has its station for its place. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
 | An ordered list | As the model has it. |
@@ -2239,15 +2298,16 @@ The order of the fields:
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost`, `leads to` |
 | `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
-| A processor | `board`, `runs`, `chips`, `defaults`, `transports`, `appliances` |
-| A chip | `type`, `kind`, `defaults` |
+| A processor | `board`, `runs`, `boards`, `defaults`, `transports`, `devices` |
+| A board | `type`, `defaults` |
 | A head | `wiring`, then its settings |
 | `defaults` | `sense`, then the settings by character code |
 | A terminal | `bit`, `sense` |
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
-| An appliance | `works`, `wiring`, `heads`, then its settings by character code. The heads and the terminals by character code. |
-| An appliance of the derived part | `works`, `used by`, `exposed`, `wiring`, `heads`, `settings` |
-| `works` | `office`, `at`, the kind |
+| A device | `type`, `serves`, `wiring`, `heads`, then its settings by character code. The heads and the terminals by character code. |
+| A head | `type`, `wiring`, then its settings by character code |
+| An appliance of the derived part | `works`, `devices`, `used by`, `exposed`, `wiring`, `heads`, `settings` |
+| A reference of `serves` or `works` | `office`, `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
 ### 6.2 What is written and what is left out
@@ -2304,7 +2364,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:ac678c40af241709",
+ "of": "sha256:4a15eeacaee7d513",
 ```
 
 </td><td>
@@ -2429,6 +2489,7 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
  "appliances": [
   {"works":
     {"at": "Corporal", "switch": "829"},
+   "devices": ["switch driver"],
    "used by": {"Corporal": {
     "processor": "Corporal",
     "transport": "LOCAL",
@@ -2442,6 +2503,7 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
      "sense": "LOW"}}},
   {"works": {"at": "Corporal",
     "track circuit": "832T"},
+   "devices": ["detector"],
    "used by": { },
    "wiring": { },
    "settings":
@@ -2452,10 +2514,13 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
 
 </td><td>
 
-**`appliances`** · list, one for each appliance of `processors`
+**`appliances`** · list, one for each object that a device serves
 
 **`works`** · reference<br>
-The appliance, by the thing that it works.
+The appliance, by the object that it works: the one that its devices serve.
+
+**`devices`** · list of device types<br>
+The types of the devices that make it up.
 
 **`used by`** · object: field unit or office to binding<br>
 The binding through which each field unit that needs the appliance reaches it, or the office whose device it is.
@@ -2464,10 +2529,12 @@ The binding through which each field unit that needs the appliance reaches it, o
 Every appliance binding that its processor states: where a tool watches and maintains it.
 
 **`wiring`** · object: terminal to `{"bit", "sense"}`<br>
-Each bit with the sense that holds for it (3.23). A servo output and an analog input are written with `bit` alone. A mast has `heads`, each with its `mast.encoder` and its `wiring`.
+The terminals that the appliance has from its devices, each with its channel and the sense that holds for it (3.23). A
+servo output, an analog input and a pixel are written with `bit` alone. A mast has `heads`, each with its `type` and its
+`wiring`.
 
 **`settings`** · object: setting to value · Left out where there is none<br>
-Each setting that the record or a `defaults` states, with the value that holds. Any other setting has the catalog's.
+Each setting of the appliance that a device or a `defaults` states, with the value that holds. Any other setting has the catalog's.
 
 </td></tr>
 </table>
