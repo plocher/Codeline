@@ -2830,6 +2830,17 @@ indication has many aspects: Conrail's chart of 1988 shows Clear on a position l
 colour lights of one, two and three heads, and on a dwarf. The table is not built
 ([#62](https://github.com/plocher/Codeline/issues/62)).
 
+**A form belongs to a family.** A family is one kind of signal hardware, with the forms
+that its rulebook groups it into: colour lights of one, two and three heads; position
+lights, high and pedestal; colour position lights, high and dwarf. A railroad has the
+families that it was built up with over time, and each stretch has the family of the
+company and the years that signaled it. The family of a mast is stated where it stops
+being the same for everything below, for the layout, for a subdivision or for the one
+mast, and the nearest statement holds. The form of a mast is what its family and its
+heads give, unless the mast states one: two heads of the colour light family are the form
+of two heads. A small lamp beside the main display is a marker and no head, and a mast
+that has one states a form that says so.
+
 **The design states the heads of a mast, and the form follows.** The routes from a mast
 give the indications that it is required to show. A form qualifies when it has the heads
 that the design states and an aspect for each of those indications. The era leaves out

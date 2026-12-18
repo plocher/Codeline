@@ -1425,6 +1425,18 @@ Its heads.
 Whether it carries the "G" plate.
 
 </td></tr>
+<tr valign="top"><td>
+
+```js
+"form": "2 heads with lunar"
+```
+
+</td><td>
+
+**`form`** · name of a form of the mast's family ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)) · Optional · Default: what the family and the number of `heads` give<br>
+What kind of mast its heads make. A mast states it where its heads do not say it: a marker lamp beside them, a dwarf.
+
+</td></tr>
 </table>
 
 The joint where the mast stands lists it (3.11). A mast that no joint lists is a finding, and so is one that two joints
@@ -2356,7 +2368,7 @@ The order of the fields:
 | `crossing` | `tracks`, `milepost` |
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost`, `leads to` |
-| `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
+| `mast` | `kind`, `signal`, `direction`, `heads`, `form`, `grade plate` |
 | A processor | `board`, `runs`, `boards`, `chips`, `defaults`, `transports`, `devices`, `elements` |
 | A board | `type`, `chips` |
 | A chip | `type`, `defaults` |
