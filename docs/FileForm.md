@@ -229,6 +229,11 @@ The year or years: `"1992"`, `"1960+"`.
 The rulebook, which gives the aspects of the signals. A layout states it where it follows another than its railroad
 did.
 
+**`mast family`** · name · Optional · Default: the family that the railroad's entries give up to the era (3.24), where they give one<br>
+The family of the layout's masts ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)): `"mast family": "COLOR_LIGHT"`.
+A layout states it where its railroad has had more than one by the era. A layout whose railroad has had several and
+that states none is a finding, and so is a family that the railroad has not had by the era.
+
 </td></tr>
 <tr valign="top"><td>
 
@@ -363,7 +368,7 @@ Its lines.
 
 </td><td>
 
-**`railroad`**, **`region`**, **`era`**, **`rulebook`**, **`car length`**, **`directions`** · as in the layout · Optional · Default: the layout's, one by one<br>
+**`railroad`**, **`region`**, **`era`**, **`rulebook`**, **`mast family`**, **`car length`**, **`directions`** · as in the layout · Optional · Default: the layout's, one by one<br>
 What differs in this subdivision.
 
 </td></tr>
@@ -1441,6 +1446,9 @@ Whether it carries the "G" plate.
 **`form`** · name of a form of the mast's family ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)) · Optional · Default: what the family and the number of `heads` give<br>
 What kind of mast its heads make. A mast states it where its heads do not say it: a marker lamp beside them, a dwarf.
 
+**`mast family`** · name · Optional · Default: the subdivision's, and then the layout's (3.1)<br>
+The family of this mast, where it differs: `"mast family": "POSITION_LIGHT"` on the one mast that was never replaced.
+
 </td></tr>
 </table>
 
@@ -2232,8 +2240,9 @@ from the mast require. The indications of a rulebook are those of its table.
 **The aspects are for the mast.** The mast appliance turns an indication into the aspect, and a view draws it. The safety
 logic reads the indications alone.
 
-The two sections are in the layout file for now. Nothing reads them yet: the mast appliance has its table in
-`schema/rulebooks`. Where the railroads and the rulebooks that Studio draws on are kept is open
+The two sections are in the layout file for now, and any reader of the stated part can use them: a generator of
+appliances, a simulation, Studio. No program does yet. The SPCoast that was imported from KiCad and the mast appliance
+were both made with what these sections state as a given, and the appliance has its table in `schema/rulebooks`. Where the railroads and the rulebooks that Studio draws on are kept is open
 ([#62](https://github.com/plocher/Codeline/issues/62)).
 
 ## 4. References and Connections
@@ -2430,6 +2439,7 @@ those about the railroad.
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
+| A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated. | 3.1 |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Elements on two processors serve one object. | Switch 829 on two processors. |
 | Two elements give one terminal to one object. | `OCC` of `829T1` from the device of switch 829 and from a sensor that stands alone. |
@@ -2484,9 +2494,9 @@ The order of the fields:
 
 | Of | Order |
 | :--- | :--- |
-| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
+| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
 | `preferences` | `mast names`, `main track numbers`, `trains keep to`, `new track` |
-| A subdivision | `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `method`, `line` |
+| A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `line` |
 | A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A station | `name`, `milepost` |
@@ -2499,7 +2509,7 @@ The order of the fields:
 | `crossing` | `tracks`, `milepost` |
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost`, `leads to` |
-| `mast` | `kind`, `signal`, `direction`, `heads`, `form`, `grade plate` |
+| `mast` | `kind`, `signal`, `direction`, `heads`, `mast family`, `form`, `grade plate` |
 | An entry of a railroad | `from`, `rulebook`, `mast family` |
 | A rulebook | `from`, `masts`. The families and the forms by character code, and the indications of a form as the rulebook lists them. |
 | A processor | `board`, `runs`, `boards`, `chips`, `defaults`, `transports`, `devices`, `elements` |

@@ -2836,7 +2836,9 @@ lights, high and pedestal; colour position lights, high and dwarf. A railroad ha
 families that it was built up with over time, and each stretch has the family of the
 company and the years that signaled it. The family of a mast is stated where it stops
 being the same for everything below, for the layout, for a subdivision or for the one
-mast, and the nearest statement holds. The form of a mast is what its family and its
+mast, and the nearest statement holds. Where none is stated it is the family that the
+railroad of the layout chose. A railroad that has had several by the era of the layout
+leaves the choice among them to the layout ([File Form](FileForm.md) 3.1, 3.24). The form of a mast is what its family and its
 heads give, unless the mast states one: two heads of the colour light family are the form
 of two heads. A small lamp beside the main display is a marker and no head, and a mast
 that has one states a form that says so.
