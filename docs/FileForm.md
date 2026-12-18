@@ -2400,7 +2400,7 @@ The order of the fields:
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
 | A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
 | An element | `kind`, `head`, `serves`, `type`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
-| An appliance of the derived part | `works`, `elements`, `used by`, `exposed` |
+| An appliance of the derived part | `works`, `used by`, `exposed` |
 | A reference of `serves` or `works` | `office`, `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
@@ -2582,14 +2582,12 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
  "appliances": [
   {"works":
     {"at": "Corporal", "switch": "829"},
-   "elements": ["contact", "motor"],
    "used by": {"Corporal": {
     "processor": "Corporal",
     "transport": "LOCAL",
     "encoding": "DIRECT"}}},
   {"works": {"at": "Corporal",
     "track circuit": "832T"},
-   "elements": ["sensor"],
    "used by": { }}
  ]
 }
@@ -2602,16 +2600,13 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
 **`works`** · reference<br>
 The appliance, by the object that it works: the one that its elements serve.
 
-**`elements`** · list of kinds<br>
-The kind of each element that makes it up.
-
 **`used by`** · object: field unit or office to binding<br>
 The binding through which each field unit that needs the appliance reaches it, or the office whose control or lamp it serves.
 
 **`exposed`** · list of bindings · Left out where there is none<br>
 Every appliance binding that its processor states: where a tool watches and maintains it.
 
-The terminals, the sense of each bit and the value of each setting are in the stated part alone. A reader finds the value
+The elements, their terminals, the sense of each bit and the value of each setting are in the stated part alone. A reader finds the value
 that holds by the rule of 3.22 and the levels of 3.23.
 
 </td></tr>

@@ -132,23 +132,23 @@
    "Corporal": {"code lines": {"Dispatcher": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
   },
   "appliances": [
-   {"works": {"at": "Corporal", "derail": "827D"}, "elements": ["contact", "motor"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "828EA"}, "elements": ["head"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "828WA"}, "elements": ["head"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830EAB"}, "elements": ["head", "head"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830WAB"}, "elements": ["head", "head"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "switch": "827"}, "elements": ["contact", "motor"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "switch": "829"}, "elements": ["contact", "motor"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "track circuit": "827T1"}, "elements": ["sensor"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "track circuit": "829T1"}, "elements": ["sensor"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "track circuit": "832T"}, "elements": ["sensor"], "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "code": "Corporal"}, "elements": ["contact"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "elements": ["contact", "lamp", "lamp"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "elements": ["contact", "contact", "lamp", "lamp", "lamp"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "elements": ["contact", "contact", "lamp", "lamp", "lamp"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "elements": ["contact", "lamp", "lamp"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "elements": ["lamp"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "elements": ["lamp"], "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}}
+   {"works": {"at": "Corporal", "derail": "827D"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "828EA"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "828WA"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "830EAB"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "830WAB"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "switch": "827"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "switch": "829"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "track circuit": "827T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "track circuit": "829T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "track circuit": "832T"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "code": "Corporal"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}}
   ]
  }
 }
