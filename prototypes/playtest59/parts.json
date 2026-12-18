@@ -1,0 +1,33 @@
+{
+ "$comment": "docs/Parts.md sections 3 and 4, transcribed by hand for the playtest of issue 59. Only what Parts states is here. A key that Parts gives no value for is absent, and playtest.py records what it had to supply.",
+ "elements": {
+  "MOTOR": {
+   "serves": ["switch", "derail"],
+   "terminals": {"M": {"direction": "OUT", "value": "BIT", "sense": "HIGH"}},
+   "settings": {"turnout.motor_control": "CONSTANT"}
+  },
+  "POINT_CONTACTS": {
+   "serves": ["switch", "derail"],
+   "terminals": {"N": {"direction": "IN", "value": "BIT"}, "R": {"direction": "IN", "value": "BIT"}},
+   "settings": {}
+  },
+  "SENSOR": {
+   "serves": ["track circuit"],
+   "terminals": {"OCC": {"direction": "IN", "value": "BIT"}},
+   "settings": {"holdoff.dropout_ms": null}
+  },
+  "HEAD_3MUX2A": {
+   "serves": ["head"],
+   "terminals": {"S0": {"direction": "OUT", "value": "BIT"}, "S1": {"direction": "OUT", "value": "BIT"}},
+   "settings": {}
+  }
+ },
+ "devices": {
+  "SWITCH": {"elements": ["MOTOR", "POINT_CONTACTS"]},
+  "SWITCH_OS": {
+   "elements": ["MOTOR", "POINT_CONTACTS", "SENSOR"],
+   "takes": {"switch": ["MOTOR", "POINT_CONTACTS"], "track circuit": ["SENSOR"]}
+  },
+  "MAST": {"elements": "stated where placed"}
+ }
+}
