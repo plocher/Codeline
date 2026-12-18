@@ -1711,7 +1711,7 @@ One Smart Appliance, as its processor builds it: the thing that it works, how th
 
 **`works`** · reference to a switch, a derail, a track circuit, or a mast with `head` (4.1) · Required<br>
 The thing of the railroad that the appliance carries. `at` and the kind are always written. A track circuit is named as
-3.13 names it.
+3.13 names it, and the reference resolves against the names that the derivation gives.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1798,7 +1798,7 @@ what differs:
 | A crossing, at one of its ends | With `track`, 1 or 2, and `end`, `"left"` or `"right"` | `{"crossing": "X1", "track": 2, "end": "left"}` |
 | At another place | Any of the object forms, with `at` | `{"at": "Christopher", "track": "MT1"}` |
 | A head of a mast | With `head` | `{"at": "Corporal", "mast": "830EAB", "head": "A"}` |
-| A track circuit | The kind `track circuit`, and its name as 3.13 gives it | `{"at": "Corporal", "track circuit": "829T1"}` |
+| A track circuit | The kind `track circuit`, and its derived name (3.13) | `{"at": "Corporal", "track circuit": "829T1"}` |
 | An office or a field unit | An object with one key, the kind | `{"field unit": "Corporal"}` |
 
 At another place the kind is always written, even where it is the expected one. A string
@@ -1913,7 +1913,7 @@ A loader works in five passes. Each one needs what the pass before it made.
 | 1. Parse | Reads the text as JSON, and keeps the line number of each value. | Errors of form |
 | 2. Check the form | Reads the version (6.3). Checks each record against its table, and fills in the defaults. | Errors of form, warnings |
 | 3. Resolve | Follows each reference to its record, and joins the two records of each connection into one. | Findings |
-| 4. Derive | Works out what follows from the records (6.4). | Findings |
+| 4. Derive | Works out what follows from the records (6.4), and resolves each reference to a track circuit against the names that it gave. | Findings |
 | 5. Report | Gives the model, with every problem that was met. | |
 
 **A loader does not stop at the first problem.** It finishes the pass and reports everything that
@@ -1963,6 +1963,7 @@ those about the railroad.
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Two appliances work one thing. | Switch 829 on two processors. |
+| An appliance works a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
 | A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
@@ -1975,6 +1976,10 @@ A warning is about the file: a newer version, or a word for a method that the lo
 ## 6. Writing a File
 
 A saved file states what the designer decided. Two saves of the same design are the same text.
+
+**A file records a consistent model.** One edit can change several records: cutting block `832T` renames its track circuit
+to `01832T` and `02832T`, and the appliance that works `832T` takes one of the new names. The model in memory passes
+through the steps between, and a program saves when the edit is complete.
 
 ### 6.1 The order of the file
 
