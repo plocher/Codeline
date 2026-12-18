@@ -4555,7 +4555,7 @@ the nodes of a C/MRI line that it polls.
 **The processor implements appliances.** Each appliance is implemented by one processor.
 That processor states the appliance: the switch, the mast head or the track circuit that
 it works, its wiring, and its settings, such as the hold time of a detector. The wiring
-names bits of the processor's own I/O: a pin of a chip (`0x21/B5`) or a bit of a C/MRI
+names bits of the processor's own I/O: a channel of a chip (`0x21/12`), a pin of the board (`D3`) or a bit of a C/MRI
 node. A processor that runs no office and no field unit and implements one appliance is a
 Smart Appliance on a board of its own.
 
@@ -4574,12 +4574,21 @@ a digital input, to a digital output, and to a PWM output that drives a lamp: `L
 a lamp wired common anode, `HIGH` for common cathode. A servo output and an analog input
 have no sense, and a `sense` stated for one is a finding.
 
-**A channel is one pin of a chip or of the board.** An `MCP23017` has sixteen channels,
-`A0` to `A7` and `B0` to `B7` as its data sheet names them, and a `PCA9685` has sixteen. A chip has a type, such as
-`MCP23017` or `PCA9685`, and the type gives what each of its channels can be: a digital
-input, a digital output, an analog input, a PWM output, a servo output. A pin of the
-processor's board is a channel in the same way. A `PCA9685` also states its kind,
-`SERVO` or `PWM`, for the chip as a whole: its sixteen channels share one frequency.
+**A channel is one pin of a chip or of the board.** A chip has a type, such as `MCP23017`
+or `PCA9685`, and the type gives how many channels it has and what each can be: a digital
+input, a digital output, an analog input, a PWM output, a servo output. A `PCA9685` also
+states its kind, `SERVO` or `PWM`, for the chip as a whole: its sixteen channels share
+one frequency.
+
+**A channel of a chip is a number from 0.** A 16-bit expander has the channels 0 to 15,
+the bits of its two bytes on the bus, whatever its data sheet calls them. The symbol of
+the chip states the number of each pin beside the pin's name, and the importer writes the
+number. A symbol that states no number for a pin is a finding. The name (`B5`, `P13`) is
+a label for a reader, and nothing is computed from it.
+
+**A channel of the board is the pin's name as the board prints it,** such as `D3`. Board
+pins are sparse, reserved and remappable, so the name is the whole of what is stated, and
+the board type gives what the pin can be.
 
 **The terminal says what its channel is.** Each terminal of an encoder kind is an input or
 an output of one of those forms. A channel that can be several is set up as the terminal
@@ -4695,7 +4704,7 @@ The features enter the gate when the type is built.
 
 | Processor | Board | It runs | It implements |
 | :--- | :--- | :--- | :--- |
-| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every appliance of CP Corporal, on three `MCP23017` at `0x20`, `0x21` and `0x22`. Switch 829: motor `0x21/B5`, normal `0x21/B6`, reverse `0x21/B7`. |
+| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every appliance of CP Corporal, on three `MCP23017` at `0x20`, `0x21` and `0x22`. Switch 829: motor `0x21/12`, normal `0x21/13`, reverse `0x21/14`. |
 | `SouthCTC` | `cpNode-Xiao` | The office that works CP Corporal. | None. |
 
 ## 22. `Object:HOUSE`
