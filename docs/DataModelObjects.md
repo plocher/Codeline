@@ -2813,15 +2813,35 @@ are judged on their own.
 
 | Step | What happens | Decided by |
 | :--- | :--- | :--- |
-| 1 | The candidates: the indications that this mast can show. | The railroad, the era, the rulebook and the heads of the mast. It is a table. |
+| 1 | The candidates: the indications that this mast can show. | The form of the mast. It is a table of the rulebook. |
 | 2 | For each route from the mast, its equation gives the least permissive indication that every condition along the route allows. | The route's equation and the state of the railroad at this tick. |
 | 3 | Across the routes of the mast, the most permissive result is taken. A route that is not lined resolves to `STOP`. | The same. |
-| 4 | The result is mapped to the aspect that each head of the mast shows. | The rulebook and the heads. |
+| 4 | The result is sent to the mast, which shows it as an aspect. | The mast appliance, by the rulebook's table and its own form. |
 | 5 | The mast reports what it was commanded. | The mast appliance. |
 
-The candidates differ widely. A railroad with speed signaling has many indications, a
-western road with route signaling has fewer, and a lower-quadrant semaphore can show
-only clear and stop.
+The candidates differ widely. A railroad with speed signaling has many indications, and a
+western road with route signaling has fewer. A mast of one lower-quadrant semaphore shows
+`STOP` and `CLEAR`, and a mast of two shows `APPROACH` as well.
+
+**The table lists whole masts.** An entry is the form of a mast: a searchlight of one
+head, a colour light of three, a position light with its lower arm, a dwarf. For each
+indication of the rulebook the entry gives the aspect of that form, or none. One
+indication has many aspects: Conrail's chart of 1988 shows Clear on a position light, on
+colour lights of one, two and three heads, and on a dwarf. The table is not built
+([#62](https://github.com/plocher/Codeline/issues/62)).
+
+**The design states the heads of a mast, and the form follows.** The routes from a mast
+give the indications that it is required to show. A form qualifies when it has the heads
+that the design states and an aspect for each of those indications. The era leaves out
+the forms that were made later, and the railroad and the rulebook narrow the rest. An
+editor offers the forms that remain, and a simulation shows a default among them. A mast
+that no form satisfies is a finding. The builder of a mast chooses its form, inside the
+appliance.
+
+**Mapping an indication to an aspect is the mast appliance's own.** The field unit sends
+the indication of step 3 and reads the report of step 5. Nothing above the appliance
+states an aspect, a colour or the position of an arm
+([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)).
 
 **In the usual case one mast of the signal shows something other than `STOP`**, for
 one route, as the switches lie. What it shows depends on the railroad at that moment
@@ -4592,8 +4612,8 @@ section).
 
 **A mast is a device whose elements are its heads.** A head element says how one head is
 driven: by two bits through a decoder (`S0`, `S1`), by three lamp outputs (`R`, `Y`, `G`
-or `R`, `G`, `B`), by a pixel (`CHAIN`) or by a servo (`ARM`). What the head can show is
-its model, a fact of the mast ([`Object:SIGNAL`](#11-objectsignal)). The heads of one
+or `R`, `G`, `B`), by a pixel (`CHAIN`) or by a servo (`ARM`). The form of the mast
+and its aspects are the mast appliance's own ([`Object:SIGNAL`](#11-objectsignal)). The heads of one
 mast can differ in how they are driven.
 
 **The elements, the devices, the chips and the boards are parts.** [Parts](Parts.md)

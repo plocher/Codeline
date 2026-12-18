@@ -97,8 +97,10 @@ The elements:
 | `HEAD_PIXEL` | `CHAIN` (`OUT` `COLOUR`) | A head of a mast | The mix for each colour |
 | `HEAD_ARM` | `ARM` (`OUT` `POSITION`) | A head of a mast | The position for each aspect |
 
-A head element says how a head is driven. What a head can show is its model, a fact of
-the mast ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)).
+A head element says how a head is driven, inside the mast appliance. The form of a mast
+and the aspects that it shows are those of
+[`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) and
+[`Cluster:MAST`](clusters/README.Clusters.md#clustermast).
 
 An appliance is made of every element that serves its object, and its driver follows
 from those elements: a turnout of a `MOTOR` and `POINT_CONTACTS` has two feedback bits,

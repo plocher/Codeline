@@ -1925,8 +1925,8 @@ stated.
 The head that the element is: one of the `heads` of the mast that it serves (3.15).
 
 **`type`** of a head · a head element: `HEAD_3MUX2A`, `HEAD_RYG`, `HEAD_RGB`, `HEAD_PIXEL` or `HEAD_ARM`<br>
-How the head is driven. What the head can show is its model, a fact of the mast in `places` (3.15). The heads of one
-mast can differ in element.
+How the head is driven, inside the mast appliance ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). The heads
+of one mast can differ in element.
 
 </td></tr>
 <tr valign="top"><td>
