@@ -108,14 +108,14 @@
     {"type": "SWITCH_LEVER", "serves": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "wiring": {"NWK": "0x1B/0", "NWS": "0x1B/7", "RWK": "0x1B/1", "RWS": "0x1B/6"}}
    ],
    "elements": [
-    {"type": "CONTACT", "serves": {"office": "Dispatcher", "code": "Corporal"}, "wiring": {"CODE": "0x1B/12"}},
+    {"type": "CONTACT", "serves": {"office": "Dispatcher", "code": "Corporal"}, "wiring": {"CONTACT": "0x1B/12"}},
     {"type": "LAMP", "serves": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "wiring": {"LAMP": "0x1A/3"}},
     {"type": "LAMP", "serves": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "wiring": {"LAMP": "0x1A/4"}}
    ]
   }
  },
  "derived": {
-  "of": "sha256:f5143cc26dea4383",
+  "of": "sha256:cb8eb1e96b0b3119",
   "places": {
    "Corporal": {
     "route": {

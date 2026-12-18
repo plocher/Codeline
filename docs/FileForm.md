@@ -1957,7 +1957,7 @@ An office with no such records is worked on a screen.
  "serves":
   {"office": "Dispatcher",
    "code": "Corporal"},
- "wiring": {"CODE": "0x1B/12"}}
+ "wiring": {"CONTACT": "0x1B/12"}}
 ```
 
 </td><td>
@@ -2422,7 +2422,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:f5143cc26dea4383",
+ "of": "sha256:cb8eb1e96b0b3119",
 ```
 
 </td><td>
