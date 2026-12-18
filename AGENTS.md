@@ -106,9 +106,14 @@ in the repository.
   feature states functional behaviour and the public, committed API that exposes it,
   never an implementation detail. A change of behaviour is shown by a scenario or a
   feature; `tests/` holds only unit tests.
-- **Work on `main`.** Commit each semantic step, unasked, once `make check` passes.
-  The commit body is conversational: what changed in meaning, why, the point the
-  owner raised, and what is still open. **Push only when asked.**
+- **Work on the checked-out branch.** The data model and everything built on it is on
+  `claude/appliance-model-33ad9c`, pull request 35, which the repository folder has
+  checked out (owner, 2026-12-14 and 2026-12-17). It replaces `main` when it works.
+  `main` keeps working meanwhile and takes only fixes that do not depend on the new
+  shape. Commit each semantic step, unasked, once `make check` passes; a commit that
+  changes only documents needs no gate. The commit body is conversational: what changed
+  in meaning, why, the point the owner raised, and what is still open. **Push only when
+  asked.**
 - **Do not use `git add -A` blindly.** Untracked files of the owner's may be in the
   tree (for example under `docs/research/`).
 - **Codeline holds all new code.** The `FieldUnit*` and KiCad repositories are
