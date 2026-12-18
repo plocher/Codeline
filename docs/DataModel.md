@@ -63,7 +63,7 @@ gives the tests for both.
 | What it is, its relationships, the form of an object, its requirements and tests | This document. |
 | Each object | [Objects](DataModelObjects.md). |
 | Flows: how a demand becomes a command, a changed attribute and an event, and what happens when a step fails | Not written. |
-| The form in the filesystem, for levels 1 and 2 | [The Layout File](FileForm.md), with [CP Corporal](examples/corporal.design.json) as the worked example. Section 4.4 is its summary. |
+| The form in the filesystem | [The Layout File](FileForm.md), with [CP Corporal](examples/corporal.design.json) as the worked example. Section 4.4 is its summary. |
 
 | About the data model | Where it is |
 | :--- | :--- |
@@ -1207,8 +1207,9 @@ list grows as the data model does:
 **One JSON file records a design.** [The Layout File](FileForm.md) defines its form: every
 kind with its fields, how one record refers to another, and how a program reads and writes
 the file. [CP Corporal](examples/corporal.design.json) is the worked example. The form
-covers levels 1 and 2 and stops at the Smart Appliance. Levels 3 and 4 go into the same file, and have no
-form yet.
+covers the four levels: the offices, the field units and the processors are parts of the
+same file. The office's panel and the crew's controls have no form yet
+([Roadmap](Roadmap.md) 6).
 
 | Part of the file | It holds |
 | :--- | :--- |
