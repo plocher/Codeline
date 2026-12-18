@@ -1619,8 +1619,12 @@ wiring (3.22).
 **`type`** of a chip · name · Required<br>
 The type gives the chip its pins, each one channel, and what each can be: a digital input, a digital output, an analog input, a PWM output,
 a servo output. A pin has the name that the chip's data sheet gives it: an `MCP23017` has `A0` to `A7` and `B0` to `B7`, each a digital input or a
-digital output. The importer turns a drawing's own pin numbers into the chip's. The terminal
-wired to a pin says which it is (3.22).
+digital output. The terminal wired to a pin says which it is (3.22).
+
+The importer writes a pin of a drawing under the chip's name for it. A drawing symbol whose pin names are the chip's is
+written as it is. A symbol that names its pins otherwise has a table in the importer, from each pin of the symbol to the
+channel of the chip: the `MCP23017` symbol of SPCoast has `A1` to `A8` and `B1` to `B8` for `A0` to `A7` and `B0` to `B7`.
+A pin name that is neither a channel of the chip nor in the table of its symbol is a finding.
 
 **`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
 The settings that hold for everything on the processor. Every head at Corporal is built with the encoder `3MUX2A`.
