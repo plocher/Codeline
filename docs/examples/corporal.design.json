@@ -142,13 +142,13 @@
    {"works": {"at": "Corporal", "track circuit": "827T1"}, "id": "Corporal:827T1", "built on": "Corporal"},
    {"works": {"at": "Corporal", "track circuit": "829T1"}, "id": "Corporal:829T1", "built on": "Corporal"},
    {"works": {"at": "Corporal", "track circuit": "832T"}, "id": "Corporal:832T", "built on": "Corporal"},
-   {"works": {"office": "Dispatcher", "code": "Corporal"}, "id": "Corporal:code", "built on": "SouthCTC"},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "id": "Corporal:lock:827", "built on": "SouthCTC"},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "id": "Corporal:signal:828", "built on": "SouthCTC"},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "id": "Corporal:signal:830", "built on": "SouthCTC"},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "id": "Corporal:switch:829", "built on": "SouthCTC"},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "id": "Corporal:827T1", "built on": "SouthCTC"},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "id": "Corporal:829T1", "built on": "SouthCTC"}
+   {"works": {"office": "Dispatcher", "code": "Corporal"}, "id": "Dispatcher:Corporal:code", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "id": "Dispatcher:Corporal:lock-control:827", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "id": "Dispatcher:Corporal:signal-control:828", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "id": "Dispatcher:Corporal:signal-control:830", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "id": "Dispatcher:Corporal:switch-control:829", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "id": "Dispatcher:Corporal:track-lamp:827T1", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "id": "Dispatcher:Corporal:track-lamp:829T1", "built on": "SouthCTC"}
   ]
  }
 }
