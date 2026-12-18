@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="262" viewBox="0 0 680 262" font-family="Helvetica, Arial, sans-serif">
+<title>A railroad of two lines</title>
+<desc>The Coast line from Lick to Watsonville, with seven stations and their mileposts. Bands give the main tracks and the method of operation of each stretch. Gilroy and Sargent have sidings that hold 20 and 24 cars. Double track runs from Luchessa to Corporal, with a crossover at Christopher. The Hollister line leaves just before Luchessa. It is DTC, with two blocks and a block limit sign where each begins.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="262" rx="4" fill="#F1EFE8"/>
+<rect x="53" y="12" width="209" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="157.5" y="25" text-anchor="middle" font-size="12" fill="#085041">MT</text>
+<rect x="53" y="33" width="209" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="157.5" y="46" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
+<rect x="278" y="12" width="174" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="365.0" y="25" text-anchor="middle" font-size="12" fill="#085041">Double</text>
+<rect x="278" y="33" width="174" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="365.0" y="46" text-anchor="middle" font-size="12" fill="#085041">Current of Traffic</text>
+<rect x="468" y="12" width="160" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="548.0" y="25" text-anchor="middle" font-size="12" fill="#085041">MT</text>
+<rect x="468" y="33" width="160" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="548.0" y="46" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
+<path d="M45 116 H636" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<path d="M286 116 L302 136 H428 L444 116" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<path d="M345 116 L361 136" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<path d="M385 136 L401 116" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<circle cx="45" cy="116" r="5" fill="#2C2C2A"/>
+<text x="45" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Lick</text>
+<text x="45" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">51.6</text>
+<circle cx="150" cy="116" r="5" fill="#2C2C2A"/>
+<text x="150" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Gilroy</text>
+<text x="150" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">77.8</text>
+<circle cx="270" cy="116" r="5" fill="#2C2C2A"/>
+<text x="270" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Luchessa</text>
+<text x="270" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">78.4</text>
+<circle cx="365" cy="116" r="5" fill="#2C2C2A"/>
+<text x="365" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Christopher</text>
+<text x="365" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">81.5</text>
+<circle cx="460" cy="116" r="5" fill="#2C2C2A"/>
+<text x="460" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Corporal</text>
+<text x="460" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">83.0</text>
+<circle cx="550" cy="116" r="5" fill="#2C2C2A"/>
+<text x="550" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Sargent</text>
+<text x="550" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">83.5</text>
+<circle cx="636" cy="116" r="5" fill="#2C2C2A"/>
+<text x="640" y="78" text-anchor="middle" font-size="12" fill="#2C2C2A">Watsonville</text>
+<text x="636" y="94" text-anchor="middle" font-size="12" fill="#5F5E5A">99.1</text>
+<path d="M102 116 L118 136 H182 L198 116" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<text x="150" y="152" text-anchor="middle" font-size="12" fill="#5F5E5A">20 cars</text>
+<path d="M502 116 L518 136 H582 L598 116" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<text x="550" y="152" text-anchor="middle" font-size="12" fill="#5F5E5A">24 cars</text>
+<path d="M222 116 L326 220 H636" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<text x="250" y="180" text-anchor="end" font-size="12" fill="#2C2C2A">Carnadero, 0.0</text>
+<text x="250" y="196" text-anchor="end" font-size="12" fill="#5F5E5A">the Hollister line begins</text>
+<rect x="340" y="160" width="296" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="488.0" y="173" text-anchor="middle" font-size="12" fill="#085041">DTC</text>
+<rect x="340" y="181" width="130" height="17" rx="0" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="405.0" y="194" text-anchor="middle" font-size="12" fill="#3C3489">block Carnadero</text>
+<rect x="474" y="181" width="162" height="17" rx="0" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="555.0" y="194" text-anchor="middle" font-size="12" fill="#3C3489">block Hollister</text>
+<path d="M340 222 V232" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<rect x="335" y="232" width="10" height="8" rx="0" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="340" y="254" text-anchor="middle" font-size="12" fill="#5F5E5A">0.4</text>
+<path d="M472 222 V232" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<rect x="467" y="232" width="10" height="8" rx="0" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="472" y="254" text-anchor="middle" font-size="12" fill="#5F5E5A">7.0</text>
+<circle cx="636" cy="220" r="5" fill="#2C2C2A"/>
+<text x="636" y="246" text-anchor="end" font-size="12" fill="#2C2C2A">Hollister</text>
+</svg>

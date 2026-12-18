@@ -1,0 +1,2590 @@
+[![Codeline](images/codeline-logo.svg)](../README.md)
+[Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
+↳ [Data Model](DataModel.md) · [Objects](DataModelObjects.md) · **▸ Layout File** · [Glossary](Glossary.md)
+---
+
+# The Layout File
+
+The [Data Model](DataModel.md) defines the Layout Data Model. This document defines its JSON representation: the parts of
+the file, the fields of each record, how one record refers to another, and how a program reads and writes the file.
+
+The model rests on these documents:
+
+| For | Read |
+| :--- | :--- |
+| The objects and their relationships: lines, bands, main track, segments, blocks, places | [Data Model](DataModel.md) 3 |
+| What each object does, and its attributes, such as `switch.authorization` | [Objects](DataModelObjects.md) |
+| The prototype's terms | [Background](Background.md) 5 and the [Glossary](Glossary.md) |
+| How a design is edited, and the views of it | [Studio](Studio.md) 5 and 6 |
+
+<details>
+<summary>Contents</summary>
+
+- [1. What the File Holds](#1-what-the-file-holds)
+- [2. The File](#2-the-file)
+- [3. The Fields](#3-the-fields)
+- [4. References and Connections](#4-references-and-connections)
+- [5. Reading a File](#5-reading-a-file)
+- [6. Writing a File](#6-writing-a-file)
+
+</details>
+
+## 1. What the File Holds
+
+The Layout Data Model is a functional schematic of the railroad. It captures the appliances and their relationships, their names and the behavior that is wanted from them. These are the
+same whether the empire is simulated on a computer or built in plywood, plaster and paint.
+
+Each fact is recorded in one place, and used everywhere else by reference. This is the place where the single track
+begins at Corporal, and below it the records of the same six things. An arrow goes from the record that states a fact to
+the thing that it names:
+
+![Switch 829 and joint J3 name each other, and every other fact is stated on one side](datamodel/relations.svg)
+
+| Relationship | Stated by |
+| :--- | :--- |
+| What a switch, a derail, a crossing, a bumper or a joint connects to | That thing, at each of its ends. |
+| A switch, derail or crossing that meets a joint, or another of the three | Both of them (4.3). |
+| Which masts stand at a joint | The joint. |
+| Which signal works a mast | The mast. |
+| Which track a block covers | The block. |
+| Which switch leads a gang | Each follower. |
+
+The file covers the four levels of the [Data Model](DataModel.md#32-the-graph-has-four-levels) (3.2): the line, the
+track work, the offices and field units that work it, and the processors that run those, with their transports and the
+wiring of their appliances.
+
+**Status: design.** The programs of this repository use the earlier form, `schema/layout-model/v0.0.1.json`, in
+`tools/spcoast.layout.json`.
+
+## 2. The File
+
+<a id="21-the-four-parts"></a>
+
+### 2.1 The parts
+
+The file is one JSON object. It has what the designer decided, and beside it what follows from that:
+
+| Part | What it holds | If it is absent |
+| :--- | :--- | :--- |
+| `version` | The edition of this form that the file follows: `"0.1"` (6.3). | An error of form. |
+| `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5). | The design has no lines yet. |
+| `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.17). | The design has no track yet. |
+| `offices` | Each office, by name (3.18). | The design has no office yet. |
+| `field units` | Each field unit, by name, with its interlockings (3.19). | The design has no field unit yet. |
+| `processors` | Each processor, by name, with what it runs, its chips, its transports and its elements (3.20 to 3.23). | Nothing is built yet. |
+| `derived` | What was worked out from the other parts (6.4). | Nothing has been derived yet. An editor can open the file, and a reader has no routes to work with. |
+
+Every part but `derived` is the **stated part**, and together they are the model. A designer, or an importer on the designer's
+behalf, put every value there. Two sorts of program use the file:
+
+| | An editor | A reader |
+| :--- | :--- | :--- |
+| For example | Studio, an importer | A view, the simulation, a generator, the safety logic |
+| Loads | The stated part | Both parts |
+| Then | Changes the model | Uses what it loaded, and changes nothing |
+| Saves | The stated part, and a derived part that is worked out anew | Nothing |
+
+![The layout file: an editor loads and saves the model, and a reader loads the model and what was derived](datamodel/file.svg)
+
+### 2.2 Place, kind, name
+
+A thing is found by where it is, what it is and which one: at Corporal, the switch, 829. The file is arranged by the same
+three, and they are the thing's whole identity:
+
+```json
+"places": {"Corporal": {"switch": {"829": { }}}}
+```
+
+What they lead to is the thing's **record**. In `layout`, a subdivision and a line are found by kind and name. The name of
+a line is unique in the layout, and a reference to a line is its name alone.
+
+### 2.3 An example: CP Corporal
+
+[The example file](examples/corporal.design.json) holds one place of SPCoast, CP Corporal. Section 3 shows its records
+beside their definitions. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the [Walkthrough](Walkthrough.md) say
+how the place works.
+
+![CP Corporal, with the names that the file uses](datamodel/corporal-file.svg)
+
+The thick track is detected, and the hollow track is dark. The main tracks toward Christopher are the next place to draw,
+so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is valid.
+
+## 3. The Fields
+
+| Kind | What a record states | Section |
+| :--- | :--- | :--- |
+| `subdivision` | What differs from the layout, its method of operation, and its lines | 3.1 |
+| `line` | The stations in order, and what holds between them | 3.2 to 3.5 |
+| `track` | One piece of track | 3.7 |
+| `switch` | What its three ends meet, and who may move the points | 3.8 |
+| `derail` | What its two ends meet, and the switch that it follows | 3.9 |
+| `crossing` | What the four ends of its two tracks meet | 3.10 |
+| `irj` | An insulated joint: what is on each side, and the masts there | 3.11 |
+| `bumper` | An end of track | 3.12 |
+| `block` | What the dispatcher sees occupied or vacant | 3.13 |
+| `signal` | The time of one signal | 3.14 |
+| `mast` | Its kind, its signal, its direction and its heads | 3.15 |
+| `maintainer call` | The house where a call lamp stands | 3.16 |
+| `house` | Where a bungalow stands | 3.17 |
+| `office` | Its name, and the lamps that the designer places | 3.18 |
+| `field unit` | Its interlockings | 3.19 |
+| `processor` | Its board, what it runs, its chips and its boards | 3.20 |
+| A transport | Its kind, where it connects and its encodings | 3.21 |
+| An element | Its kind, the object it serves, its wiring and its settings | 3.22 |
+| A device | Its type and its elements | 3.22 |
+| `defaults` | The settings that hold below it | 3.23 |
+
+### 3.0 Notation
+
+Each kind has a table: JSON on the left, and the definition of its fields on the right. The JSON is CP Corporal's where
+Corporal has the thing, and the file writes each record on one line (6.1). A definition gives, in this order:
+
+| Part | What it says |
+| :--- | :--- |
+| Field | The key, exactly as written. Case and spaces count. |
+| Type | The JSON type, or one of the types below. |
+| Need | **Required**: its absence is an error of form. **Expected**: its absence is a finding: the design is unfinished. **Optional**: its absence means the default. |
+| Default | What an absent optional field means. "None" means that the fact is unknown. |
+| Meaning | What the field states. |
+
+**Types**
+
+| Type | What it is | Example |
+| :--- | :--- | :--- |
+| name | A string that names a thing. | `"830"` |
+| text | A string for people to read. | `"Westbound Main"` |
+| milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
+| side | `"left"` or `"right"`. Along a line, left is toward decreasing mileposts, unless the line says otherwise (3.2). At a joint or a crossing it is one of the two sides of that thing, below. | `"left"` |
+| location | One point of a line (4.4). | `{"station": "Corporal"}` |
+| reference to ... | Section 4.1. | `"832T"`, `{"irj": "J3"}` |
+| connection | What an end of track meets (4.2). | `{"switch": "829", "end": "common"}` |
+
+**Lists.** An **ordered** list is kept as it is. An **unordered** list is a set: a reader
+ignores its order, and the writer sorts it (6.1).
+
+**Fields with a dot** are attributes of the catalog, under their catalog names. Their meaning, type and default are the catalog's
+([Objects](DataModelObjects.md)). The file holds attributes of class `NV config`. A field without a dot belongs to this
+form.
+
+**Closed lists of words** are written as the definitions show them: `left` and `right` in lower case, the catalog's words in
+capitals.
+
+**Left and right** at a joint or a crossing name the sides of that thing. Where its track belongs to a line, they are
+the line's ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
+
+**Names.** A name is a string with at least one character, and any character is allowed. Names are compared exactly, so
+`J1` and `j1` are two names. A name is unique within its place and kind, and a program treats it as a whole
+([Data Model](DataModel.md#42-an-object-owns-its-facts-and-its-logic) 4.2). A program that renames a thing changes its key
+and every reference to it in one step.
+
+### 3.1 `layout` and `subdivision`
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"name": "SPCoast",
+```
+
+</td><td>
+
+**`name`** · name · Expected<br>
+The layout's name.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"railroad": "Southern Pacific",
+"region": "Coast Line",
+"era": "1992",
+```
+
+</td><td>
+
+**`railroad`** · text · Optional · Default: not known<br>
+The prototype railroad.
+
+**`region`** · text · Optional · Default: not known<br>
+The part of it that the layout follows.
+
+**`era`** · text · Optional · Default: not known<br>
+The year or years: `"1992"`, `"1960+"`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"rulebook": "GCOR",
+```
+
+</td><td>
+
+**`rulebook`** · name · Optional · Default: not known<br>
+The rulebook, which gives the aspects of the signals.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"directions":
+ {"left": "West", "right": "East"},
+```
+
+</td><td>
+
+**`directions`** · object: `left` and `right`, each text · Optional · Default: left and right<br>
+The timetable's words for the two directions.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"car length": 50,
+```
+
+</td><td>
+
+**`car length`** · whole number, scale feet · Optional · Default: `50`<br>
+The standard car that this era counts in: `40` for steam and midcentury, `50` for modern.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"preferences": { },
+"subdivision": { }
+```
+
+</td><td>
+
+**`preferences`** · object, below · Optional · Default: the default of each<br>
+How Studio and the importers fill in what the designer leaves to them.
+
+**`subdivision`** · object: name to subdivision, below · Optional · Default: none yet<br>
+The subdivisions of the layout.
+
+**`defaults`** · object of settings (3.23) · Optional · Default: the catalog's, one by one<br>
+The settings that hold for every processor of the layout. It is written between `preferences` and `subdivision`.
+
+</td></tr>
+</table>
+
+A fact says what the railroad is. A preference says how this designer likes things to be filled in. Studio and the
+importers write what follows from a preference on the things themselves, and every other program reads the things:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"preferences": {
+ "mast names":
+  "${signal}${direction}${heads}"
+}
+```
+
+</td><td>
+
+**`mast names`** · text · Optional · Default: none<br>
+The name of a new mast.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"main track numbers": "top down",
+"trains keep to": "right",
+"new track": "dark"
+```
+
+</td><td>
+
+**`main track numbers`** · `"top down"` or `"bottom up"` · Optional · Default: `"top down"`<br>
+The names of the main tracks.
+
+**`trains keep to`** · side · Optional · Default: `"right"`<br>
+The direction of each track of `Double`.
+
+**`new track`** · `"detected"` or `"dark"` · Optional · Default: `"detected"`<br>
+Whether track that the designer places has track circuits (3.7).
+
+</td></tr>
+</table>
+
+**A subdivision** is a route with a timetable of its own ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
+It states what differs from the layout, and what holds on all its lines:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"Coast": {
+ "method": {"is": "CTC",
+  "office": "Dispatcher"},
+```
+
+</td><td>
+
+**`method`** · object: `is` and `office`, as in a band (3.4) · Expected<br>
+The method of operation where no band of a line states one.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "line": { }
+}
+```
+
+</td><td>
+
+**`line`** · object: name to line (3.2) · Optional · Default: none yet<br>
+Its lines.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"region": "Division B",
+"directions":
+ {"left": "South", "right": "North"},
+```
+
+</td><td>
+
+**`railroad`**, **`region`**, **`era`**, **`rulebook`**, **`car length`**, **`directions`** · as in the layout · Optional · Default: the layout's, one by one<br>
+What differs in this subdivision.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"preferences": {"new track": "dark"}
+```
+
+</td><td>
+
+**`preferences`** · object, as in the layout · Optional · Default: the layout's, one by one<br>
+The preferences that differ in this subdivision.
+
+</td></tr>
+</table>
+
+Here the second subdivision has its own region, its own names for masts and its own method:
+
+```json
+"layout": {
+ "name": "Two Divisions",
+ "rulebook": "GCOR",
+ "preferences": {"mast names": "${signal}${direction}${heads}"},
+ "subdivision": {
+  "Division A": {
+   "method": {"is": "CTC", "office": "Dispatcher A"},
+   "line": {"A": {"stations": [{"name": "X", "milepost": 4.1}, {"name": "Y", "milepost": 9.7}]}}
+  },
+  "Division B": {
+   "region": "Division B",
+   "preferences": {"mast names": "B.${signal}${direction}${heads}"},
+   "method": {"is": "TWC", "office": "Dispatcher B"},
+   "line": {"B": {"stations": [{"name": "Y", "milepost": 112.0}, {"name": "Z", "milepost": 118.3}]}}
+  }
+ }
+}
+```
+
+### 3.2 `line`
+
+[Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3 says what a line is, and how its main track is found.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"stations": [
+ {"name": "Corporal",
+  "milepost": 83.0},
+ {"name": "Watsonville",
+  "milepost": 99.1}
+],
+```
+
+</td><td>
+
+**`stations`** · list of stations (3.3), ordered as the mileposts rise · Optional · Default: no stations<br>
+The bare timetable of the line.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"main track":
+ {"at": "Corporal", "track": "832T"},
+```
+
+</td><td>
+
+**`main track`** · reference to a track · Expected, once the line has track<br>
+One piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the reference always states `at`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"mains": [
+ {"from": {"station": "Corporal"},
+  "to": {"station": "Watsonville"},
+  "is": "MT"}
+]
+```
+
+</td><td>
+
+**`mains`** · list of bands (3.4), unordered · Optional · Default: nothing stated<br>
+How many main tracks there are, how they are used, and where.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"mileposts rise to": "left",
+```
+
+</td><td>
+
+**`mileposts rise to`** · side · Optional · Default: `"right"`<br>
+The side toward which the mileposts of this line increase.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"track class": 4,
+```
+
+</td><td>
+
+**`track class`** · whole number, 1 to 9 · Optional · Default: `3`<br>
+The class of its main track ([Data Model](DataModel.md#speed) 3.4).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"equations": [ ],
+"method": [ ],
+"annotations": [ ]
+```
+
+</td><td>
+
+**`equations`** · list of equations, ordered along the line · Optional · Default: none<br>
+Where the milepost count steps.
+
+**`method`** · list of bands, unordered · Optional · Default: the subdivision's method (3.1)<br>
+The method of operation, and where.
+
+**`annotations`** · list of annotations (3.5), unordered · Optional · Default: none<br>
+What a view draws along the line.
+
+</td></tr>
+</table>
+
+**An equation** joins two counts of mileposts on one line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic)
+3.3). The line continues through it, with its stations and its bands. Here a tunnel has taken 20 miles out of the line
+beyond Gilroy, and the mileposts after it are the old ones:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"stations": [
+ {"name": "Gilroy", "milepost": 77.8},
+ {"name": "Sargent", "milepost": 103.5}
+],
+```
+
+</td><td>
+
+The stations on each side, each with its own milepost.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"equations": [
+ {"after": "Gilroy",
+  "left": 79.0,
+  "right": 99.0}
+]
+```
+
+</td><td>
+
+**`after`** · name of a station · Required<br>
+The last station before it, in the order of the line's stations.
+
+**`left`** · milepost · Required<br>
+The milepost of the point by the count on its left.
+
+**`right`** · milepost · Required<br>
+The milepost of the same point by the count on its right.
+
+</td></tr>
+</table>
+
+Gilroy and Sargent are 5.7 miles apart: 1.2 to the equation, and 4.5 beyond it.
+
+Two lines can count in opposite directions. The one whose mileposts rise to the left states
+`"mileposts rise to": "left"`, and left is the same way on both.
+
+### 3.3 A station
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"stations": [
+ {"name": "Corporal",
+  "milepost": 83.0}
+]
+```
+
+</td><td>
+
+**`name`** · name · Required<br>
+What the timetable calls it.
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Where the station is on this line.
+
+</td></tr>
+</table>
+
+**The order of the list is the order of the stations.** The first one is at the end where the mileposts are least, and the mileposts rise along the list, except across an equation. A station on two lines is listed under each, with its milepost on
+each.
+
+### 3.4 A band
+
+A band is what holds from one point of a line to another ([`Object:BAND`](DataModelObjects.md#18-objectband)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"mains": [
+ {"from": {"station": "Corporal"},
+  "to": {"station": "Watsonville"},
+  "is": "MT"}
+],
+```
+
+</td><td>
+
+**`from`** · location · Required<br>
+Where the band begins: the end with the lesser milepost.
+
+**`to`** · location · Required<br>
+Where it ends.
+
+**`is`** · by the list, below · Expected<br>
+The value.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"method": [
+ {"from": {"station": "Luchessa"},
+  "to": {"station": "Corporal"},
+  "is": "Current of Traffic",
+  "office": "Dispatcher",
+```
+
+</td><td>
+
+**`office`** · name · Expected in `method`, except for `"Yard Limits"`<br>
+The office that grants the authority. In `method` only.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "main": "MT1"}
+]
+```
+
+</td><td>
+
+**`main`** · name · Optional · Default: every main track of the stretch<br>
+The one main track that the band is for, by its name. In `method` only.
+
+</td></tr>
+</table>
+
+| In the list | `is` |
+| :--- | :--- |
+| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
+| `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
+
+`office`, `DTC blocks` or `main` in another list than `method` is an error of form. A reader keeps a method that it does not
+know, and reports a warning. `office` is a name that the office level will resolve.
+
+**A stretch of DTC is one band, and lists its blocks:**
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"method": [
+ {"from": {"station": "Carnadero"},
+  "to": {"end": "right"},
+  "is": "DTC", "office": "Branch",
+```
+
+</td><td>
+
+**`DTC blocks`** · list of DTC blocks, unordered · Expected where the method is `"DTC"`<br>
+The blocks that the dispatcher grants. In `method` only.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "DTC blocks": [
+   {"name": "Carnadero",
+    "from": {"milepost": 0.4}},
+   {"name": "Hollister",
+    "from": {"milepost": 7.0},
+    "to": {"milepost": 9.8}}
+  ]}
+]
+```
+
+</td><td>
+
+**`name`** · text · Expected<br>
+The name by which the dispatcher grants it.
+
+**`from`** · location · Required<br>
+Where it begins: the end with the lesser milepost.
+
+**`to`** · location · Optional · Default: where the next block begins, or else where the band ends<br>
+Where it ends.
+
+</td></tr>
+</table>
+
+The limits of a DTC block are locations between the stations. A block without `to` ends where the next one begins.
+
+**The lines of a larger railroad.** These are the two lines that [Data Model](DataModel.md#33-level-1-the-main-line-schematic)
+3.3 draws as a diagram and as a timetable. The Coast Line is CTC, and one band states where it is not. The branch is DTC,
+and its band lists the blocks:
+
+<details>
+<summary><b>The Coast Line and the Hollister Branch</b></summary>
+
+```json
+"subdivision": {
+ "Coast": {
+  "method": {"is": "CTC", "office": "Dispatcher"},
+  "line": {
+    "Coast": {
+     "stations": [
+      {"name": "Lick", "milepost": 51.6},
+      {"name": "Gilroy", "milepost": 77.8},
+      {"name": "Luchessa", "milepost": 78.4},
+      {"name": "Christopher", "milepost": 81.5},
+      {"name": "Corporal", "milepost": 83.0},
+      {"name": "Sargent", "milepost": 83.5},
+      {"name": "Watsonville", "milepost": 99.1}
+     ],
+     "mains": [
+      {"from": {"station": "Lick"}, "to": {"station": "Luchessa"}, "is": "MT"},
+      {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Double"},
+      {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
+     ],
+     "method": [
+      {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic", "office": "Dispatcher"}
+     ]
+    }
+  }
+ },
+ "Hollister": {
+  "method": {"is": "DTC", "office": "Branch"},
+  "line": {
+    "Hollister": {
+     "stations": [
+      {"name": "Carnadero", "milepost": 0.0},
+      {"name": "Hollister", "milepost": 10.0}
+     ],
+     "track class": 2,
+     "mains": [
+      {"from": {"station": "Carnadero"}, "to": {"station": "Hollister"}, "is": "MT"}
+     ],
+     "method": [
+      {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
+       {"name": "Carnadero", "from": {"milepost": 0.4}},
+       {"name": "Hollister", "from": {"milepost": 7.0}}
+      ]}
+     ]
+    }
+  }
+ }
+}
+```
+
+</details>
+
+### 3.5 An annotation
+
+A thing along the line that a view draws and no logic reads ([`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"annotations": [
+ {"kind": "river",
+  "name": "Pajaro River",
+  "at": {"milepost": 86.4}},
+```
+
+</td><td>
+
+**`kind`** · text · Expected<br>
+An open word, such as `"tunnel"`. A view draws the kinds it knows, and a plain label for any other.
+
+**`name`** · text · Expected<br>
+What the view writes.
+
+**`at`** · location · Expected, or `from` and `to`<br>
+Its position, where it is one point.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ {"kind": "tunnel", "name": "Tunnel 1",
+  "from": {"milepost": 88.0},
+  "to": {"milepost": 88.3}}
+]
+```
+
+</td><td>
+
+**`from`**, **`to`** · location · Expected, or `at`<br>
+Its position, where it has an extent.
+
+</td></tr>
+</table>
+
+`at` together with `from` or `to` is an error of form, and so is one of `from` and `to` without the other.
+
+### 3.6 A place
+
+A place is a name that things belong to ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). It holds one object for each kind, and beside them these fields:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"Beet Loader": {
+ "location":
+  {"line": "Coast", "milepost": 83.2},
+```
+
+</td><td>
+
+**`location`** · location, with `line` · Optional · Default: the station with the same name, where exactly one line has one<br>
+Where the place is. The subdivision of its line gives the rulebook, the direction words and the preferences that hold there.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "operator": "TOWER",
+```
+
+</td><td>
+
+**`operator`** · `DISPATCHER` or `TOWER` · Optional · Default: `DISPATCHER` where the method is CTC, `TOWER` elsewhere<br>
+Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "track": {"Loader 1": {}, "Loader 2": {}}
+}
+```
+
+</td><td>
+
+Each kind, with its things by name (3.7 to 3.17).
+
+</td></tr>
+</table>
+
+A place with a controlled mast has an interlocking, with the name of the place.
+
+### 3.7 `track`
+
+One piece of track, from one switch, derail, crossing, bumper or insulated joint to the next ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). A siding that
+insulated joints cut in three is three records.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"832T": {},
+```
+
+</td><td>
+
+Every field at its default.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"Beet Loader": {"track circuits": []}
+```
+
+</td><td>
+
+**`track circuits`** · list of names, unordered · Optional · Default: one, named by the block (3.13)<br>
+The detectors of its section. `[]` is dark track: it has none.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"814T": {"name": "Aromas Siding",
+ "length": 1200,
+```
+
+</td><td>
+
+**`name`** · text · Optional · Default: none<br>
+What people call the segment that the piece is in.
+
+**`length`** · whole number, scale feet · Optional · Default: not known<br>
+The length of the segment that the piece is in.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "milepost": 85.2, "track class": 2},
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+The milepost of its end with the lesser one.
+
+**`track class`** · whole number, 1 to 9 · Optional · Default: on main track the line's (3.2), and on any other `1`<br>
+The class of this piece, where it differs.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"819T": {"main": "MT1",
+ "direction": "left"}
+```
+
+</td><td>
+
+**`main`** · name · Optional · Default: none<br>
+The name of the main track that the piece is part of. One piece states it for the whole stretch.
+
+**`direction`** · `left` or `right` · Expected beside `main` on `Double` · Default: no current of traffic<br>
+The current of traffic of the main track.
+
+</td></tr>
+</table>
+
+**The thing at each end of a track names the track** (4.2).
+
+**`name` and `length` are those of the whole segment**, and any one of its pieces states them. `main` and `direction` are
+those of the main track, and one piece states them for the whole stretch.
+
+### 3.8 `switch`
+
+A railroad track switch ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"829": {
+ "common": {"irj": "J3"},
+ "normal": {"irj": "J5"},
+ "reverse": {"irj": "J2"},
+```
+
+</td><td>
+
+**`common`** · connection · Expected<br>
+What meets the end that both paths share.
+
+**`normal`** · connection · Expected<br>
+What meets the end that a train takes at `NORMAL`.
+
+**`reverse`** · connection · Expected<br>
+What meets the end that a train takes at `REVERSE`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.authorization": "DISPATCHER",
+```
+
+</td><td>
+
+**`switch.authorization`** · `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` · Optional · Default: `CREW`, or the leader's where it follows a switch<br>
+Who may ask for the points to move.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.operation": "SPRING",
+```
+
+</td><td>
+
+**`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Optional · Default: `MANUAL`<br>
+How the points move. Every word but `MANUAL` means that there is a motor.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.hand": "LH"
+}
+```
+
+</td><td>
+
+**`switch.hand`** · `LH`, `RH`, `EQ`, `LHC` or `RHC` · Optional · Default: none<br>
+The side to which the diverging track leaves, as seen from the points.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"follows": "827",
+```
+
+</td><td>
+
+**`follows`** · reference to a switch · Optional · Default: it moves on a demand of its own<br>
+The leader of its gang: the switch whose demand it shares.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"milepost": 83.0,
+"track circuits": ["01829T", "02829T"],
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+One for the whole switch.
+
+**`track circuits`** · list of names, unordered · Optional · Default: one, named by the block<br>
+The detectors of its section.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"switch.retries": 3,
+"switch.frog": 8,
+```
+
+</td><td>
+
+**`switch.retries`** · whole number, 0 to 255 · Optional · Default: 3<br>
+How often a command is repeated to points that do not arrive.
+
+**`switch.frog`** · number · Optional · Default: none<br>
+The frog number.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"switch.speed.normal": 60,
+"switch.speed.reverse": 25,
+```
+
+</td><td>
+
+**`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none<br>
+The speed limit of each path.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"switch.ceiling.normal": "CLEAR",
+"switch.ceiling.reverse": "MEDIUM_CLEAR"
+```
+
+</td><td>
+
+**`switch.ceiling.normal`**, **`switch.ceiling.reverse`** · `CLEAR`, `MEDIUM_CLEAR`, `APPROACH`, `RESTRICTING` or `STOP` · Optional · Default: none<br>
+The most that a signal may show for a route over that path.
+
+</td></tr>
+</table>
+
+`switch.name` and `switch.location` of the catalog are the name and the place in the path.
+
+**A switch that follows another states its own machine**, in `switch.operation`. The `switch.authorization` of the gang is
+stated by its leader. Here is a crossover with one lever:
+
+```json
+"switch": {
+ "3": {"common": "MT1 west", "normal": "MT1 east", "reverse": {"switch": "3A", "end": "reverse"},
+  "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH"},
+ "3A": {"common": "MT2 east", "normal": "MT2 west", "reverse": {"switch": "3", "end": "reverse"},
+  "follows": "3", "switch.operation": "POWER", "switch.hand": "RH"}
+}
+```
+
+### 3.9 `derail`
+
+A derail ([`Object:DERAIL`](DataModelObjects.md#3-objectderail)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"827D": {
+ "common": {"irj": "J4"},
+```
+
+</td><td>
+
+**`common`** · connection · Expected<br>
+What meets one end.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "reverse":
+  {"switch": "827", "end": "reverse"},
+```
+
+</td><td>
+
+**`reverse`** · connection · Expected<br>
+What meets the other.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "follows": "827",
+```
+
+</td><td>
+
+**`follows`** · reference to a switch · Optional · Default: it is independent<br>
+The leader of its gang (3.8).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "switch.operation": "POWER"
+}
+```
+
+</td><td>
+
+Every field of a `switch` from `milepost` on<br>As for a switch (3.8).
+
+</td></tr>
+</table>
+
+A derail has two ends, `common` and `reverse`. `normal` is an error of form.
+
+### 3.10 `crossing`
+
+Two tracks that cross and do not connect ([`Object:CROSSING`](DataModelObjects.md#19-objectcrossing)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"X1": {
+ "tracks": [
+  {"left": "MT1", "right": "MT2"},
+  {"left": "Branch 1", "right": "Branch 2"}
+ ],
+```
+
+</td><td>
+
+**`tracks`** · list of two `{"left": connection, "right": connection}`, ordered · Expected<br>
+The two tracks through it. The first is track 1 and the second is track 2.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "milepost": 91.7
+}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+</td></tr>
+</table>
+
+### 3.11 `irj`
+
+An insulated joint ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"J3": {
+ "left":
+  {"switch": "829", "end": "common"},
+ "right": "832T",
+```
+
+</td><td>
+
+**`left`** · connection · Expected<br>
+What meets its left side (3.0).
+
+**`right`** · connection · Expected<br>
+What meets its right side.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "masts": ["830WAB"]
+}
+```
+
+</td><td>
+
+**`masts`** · list of references to masts, unordered · Optional · Default: none stand there<br>
+The masts that stand at the joint.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"J20": {"left": "812T",
+ "right": "Staging 1",
+ "method": {"left": "CTC"}},
+"J21": {"left": "Branch 1",
+ "right": "Branch 2",
+ "method": {"left": "CTC", "right": "DTC"}},
+```
+
+</td><td>
+
+**`method`** · object: `left`, `right` or both, each the word for a method of operation (3.4) · Optional · Default: the method does not change here<br>
+The method on each side of the joint. A side that is left out has none: no authority is needed there.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"J22": {"left": "814T", "right": "815T",
+ "milepost": 84.6,
+ "track circuits": ["J22T"]}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+**`track circuits`** · list of names, unordered · Optional · Default: none<br>
+The track circuits at the joint itself. They count in the block on each side.
+
+</td></tr>
+</table>
+
+Two joints have a track between them. Whether a joint cuts a block or ends one follows from the block records.
+
+**Only a joint where the method of operation changes states `method`.** With one side, main track ends there. With both,
+it goes on under the other method.
+
+### 3.12 `bumper`
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"B1": {"track": "Beet Loader"}
+```
+
+</td><td>
+
+**`track`** · reference to a track · Expected<br>
+The track that it ends.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"B2": {"track": "771T",
+ "milepost": 51.6,
+ "leads to": "Lick"}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+**`leads to`** · text · Optional · Default: none: the track stops on the prototype too<br>
+Where the track goes on the prototype, if the layout ends first.
+
+</td></tr>
+</table>
+
+### 3.13 `block`
+
+What the dispatcher sees occupied or vacant ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"827T1": {"sections": [{"switch": "827"}]},
+"829T1": {"sections": [{"switch": "829"}]},
+```
+
+</td><td>
+
+**`sections`** · list of `{"track": name}`, `{"switch": name}`, `{"derail": name}` or `{"crossing": name}`, ordered along the track · Optional · Default: `[{"track": <the block's own name>}]`<br>
+One thing in each section.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"832T": {}
+```
+
+</td><td>
+
+Every field at its default: it covers track `832T`.
+
+</td></tr>
+</table>
+
+**One thing is enough to find a section.** The section runs out from it, in every direction, to the nearest insulated
+joints or ends of track.
+
+**Each section has one track circuit**, unless a record in it says otherwise. A block of one section gives it the block's
+name. A block that is cut gives its track circuits two digits and its name, in the order of `sections`: `01832T` and
+`02832T`.
+
+**A `track circuits` list on a track, a switch or a derail speaks for the whole section**, and it is the complete set. One
+record of the section states it, and two that state different lists are a finding. An OS section with two detectors states
+both, `"track circuits": ["01829T", "02829T"]` on switch 829. A section with an empty list is dark, and no block claims it.
+
+### 3.14 `signal`
+
+The masts that are asked for together ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"828": {"signal.time": 2000},
+"830": {"signal.time": 2000}
+```
+
+</td><td>
+
+**`signal.time`** · whole number, milliseconds · Expected<br>
+The length of its time element. Studio suggests one.
+
+</td></tr>
+</table>
+
+Each mast names its signal. **A signal that a person works has a record.** The automatic signal of an `ABSOLUTE` or a
+`PERMISSIVE` mast is made by the loader, one for each such mast and with its name.
+
+### 3.15 `mast`
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"830WAB": {
+ "kind": "CONTROLLED",
+```
+
+</td><td>
+
+**`kind`** · `CONTROLLED`, `ABSOLUTE` or `PERMISSIVE` · Expected<br>
+[`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) says what each is.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "signal": "830",
+```
+
+</td><td>
+
+**`signal`** · reference to a signal · Expected where `CONTROLLED`<br>
+The signal that works it.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "direction": "left",
+```
+
+</td><td>
+
+**`direction`** · side · Expected<br>
+The way that a train moves past it. The mast governs the track on that side of its joint.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "heads": ["A", "B"]
+}
+```
+
+</td><td>
+
+**`heads`** · list of names, ordered from top to bottom · Expected<br>
+Its heads.
+
+</td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"8301": {"kind": "PERMISSIVE",
+ "direction": "left", "heads": ["A"],
+ "grade plate": true}
+```
+
+</td><td>
+
+**`grade plate`** · `true` or `false` · Optional, where `PERMISSIVE` · Default: `false`<br>
+Whether it carries the "G" plate.
+
+</td></tr>
+</table>
+
+The joint where the mast stands lists it (3.11). A mast that no joint lists is a finding, and so is one that two joints
+list.
+
+### 3.16 `maintainer call`
+
+A call lamp at a house ([`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"maintainer call": {
+ "1": {"house": "North"},
+ "2": {"house": "South"}
+}
+```
+
+</td><td>
+
+**`house`** · reference to a house · Expected<br>
+Where the lamp stands.
+
+</td></tr>
+</table>
+
+The example is Christopher, with a house at each end. One record stands for the whole call: the lamp at the house, and the lever and lamp on the panel of the office.
+
+### 3.17 `house`
+
+The bungalow at a control point ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"house": {
+ "North": {"location":
+  {"line": "Coast", "milepost": 81.3}},
+ "South": {"location":
+  {"line": "Coast", "milepost": 81.6}}
+}
+```
+
+</td><td>
+
+**`location`** · location, with `line` (4.4) · Optional · Default: the location of its place (3.6)<br>
+Where it stands.
+
+</td></tr>
+</table>
+
+### 3.18 `office`
+
+A CTC machine or a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). `offices` holds each office under its
+name, and that name is the one that a `method` states (3.4).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"offices": {
+ "Dispatcher": {}
+}
+```
+
+</td><td>
+
+An office is its name. Its stations are the interlockings of the places where a `method` names it, and its code line
+follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"lamp": {
+ "Yard 1": {"shows":
+  {"at": "Watsonville",
+   "track circuit": "841T"}}
+}
+```
+
+</td><td>
+
+**`lamp`** · object: name to lamp · Optional · Default: none<br>
+The track lamps that the designer places ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
+
+**`shows`** · reference to a track circuit or a block, with `at` · Expected<br>
+What the lamp shows. A lamp over several pieces of track at one field unit shows the block that has them as its
+sections (3.13).
+
+</td></tr>
+</table>
+
+**The controls and the lamps of an office follow from the interlockings that it works**, and the file states none of them:
+
+| Control or lamp | One for each |
+| :--- | :--- |
+| A switch control | Switch that the dispatcher works |
+| A signal control | Signal |
+| A lock control | Locked switch |
+| A maintainer call | `maintainer call` (3.16) |
+| A CODE button | Station |
+| A track lamp | OS section, and signaled track between two interlockings |
+| A traffic lamp | Direction of the signaled track between two interlockings |
+
+The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An element of a machine
+that is built (3.22) names the control or the lamp that it serves by what that controls or shows (4.1). `offices` states a lamp that these rules do not give.
+
+### 3.19 `field unit`
+
+The holder of the safety logic of one or more interlockings
+([`Object:FIELD_UNIT`](DataModelObjects.md#15-objectfield_unit)). `field units` holds each under its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"field units": {
+ "Corporal": {"interlockings": ["Corporal"]}
+}
+```
+
+</td><td>
+
+**`interlockings`** · list of names of places, unordered · Expected<br>
+The interlockings that it holds. An interlocking has the name of its place (3.6).
+
+</td></tr>
+</table>
+
+Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding.
+
+### 3.20 `processor`
+
+One running program on a board or a computer ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)).
+`processors` holds each under its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"processors": {
+ "Corporal": {
+  "board": "cpNode-Xiao",
+```
+
+</td><td>
+
+**`board`** · name of a processor board ([Parts](Parts.md#7-a-processor-board)) · Expected<br>
+The board or the computer that it runs on.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "runs": [{"field unit": "Corporal"}],
+```
+
+</td><td>
+
+**`runs`** · list of `{"office": name}` or `{"field unit": name}`, unordered · Optional · Default: none<br>
+The offices and the field units that run on it. A processor that runs none and implements one appliance is a Smart Appliance on a
+board of its own.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "boards": [
+   {"type": "cpNode-IOX", "chips":
+    {"0x20": {"type": "MCP23017"}}},
+   {"type": "cpNode-IOX", "chips":
+    {"0x21": {"type": "MCP23017"}}},
+   {"type": "cpNode-IOX", "chips":
+    {"0x22": {"type": "MCP23017"}}}
+  ],
+```
+
+</td><td>
+
+**`boards`** · list of boards, unordered · Optional · Default: none<br>
+Its I/O boards. A board is chips that come together, and the record states its type and its chips.
+
+**`type`** of a board · name of a board ([Parts](Parts.md#6-a-board)) · Required<br>
+The board gives its chips and what it brings. A board whose `chips` differ from those of its type is a finding.
+
+**`chips`** · object: address to chip · Optional · Default: none<br>
+The chips, each under its address on the I2C bus of the processor, in hexadecimal. The address names the chip in a
+wiring (3.22). A board states its chips, and the processor states under its own `chips` each chip that stands alone.
+
+**`type`** of a chip · name of a chip ([Parts](Parts.md#5-a-chip)) · Required<br>
+The chip gives its channels and what each can be. A channel is a number from 0, and the terminal wired to it says
+which it is (3.22).
+
+The symbol of the chip in a drawing states the number of each pin, and the importer writes that number. A pin of a
+symbol that states no number is a finding.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"boards": [
+ {"type": "cpNode-IOX-Servo", "chips": {
+  "0x40": {"type": "PCA9685"},
+  "0x41": {"type": "INA219"}}}
+],
+"chips": {
+ "0x1A": {"type": "MAX7313",
+  "defaults": {"sense": "HIGH"}},
+ "D2": {"type": "PIXEL_CHAIN"}
+},
+"defaults":
+ {"holdoff.dropout_ms": 2000}
+```
+
+</td><td>
+
+**`defaults`** of a chip · object with `sense` (3.23) · Optional · Default: the processor's<br>
+The sense of every bit of the chip that has one (3.23).
+
+**A `PIXEL_CHAIN`** is channels at the pin that feeds it, and the pin is its key. Each pixel is a channel, and the chain
+is as long as the highest channel that a terminal is wired to. A pixel below that with no terminal stays dark.
+
+**`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
+The settings that hold for everything on the processor.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "devices": [ ],
+  "elements": [ ]
+ },
+```
+
+</td><td>
+
+**`elements`** · list of elements (3.22), unordered · Optional · Default: none<br>
+The elements that stand alone. The elements of the processor make up the appliances that it implements.
+
+**`devices`** · list of devices (3.22), unordered · Optional · Default: none<br>
+The elements that come together as devices.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "SouthCTC": {
+  "board": "cpNode-Xiao",
+  "runs": [{"office": "Dispatcher"}],
+  "transports": { }
+ }
+}
+```
+
+</td><td>
+
+**`transports`** · object: name to transport (3.21) · Optional · Default: `LOCAL` alone<br>
+Its connections.
+
+</td></tr>
+</table>
+
+Each office and each field unit runs on one processor. One that no processor runs, or that two run, is a finding.
+
+The key of a C/MRI node is open.
+
+### 3.21 A transport
+
+What carries messages to and from a processor, and the encodings on it
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). A transport is found by its processor and its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"transports": {
+ "MQTT": {
+  "kind": "MQTT",
+```
+
+</td><td>
+
+**`kind`** · `LOCAL`, `MQTT`, `TIMECODE` or `CMRI` · Required<br>
+The mechanism.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "broker": "192.168.1.21:1883",
+```
+
+</td><td>
+
+**`broker`** · text · Expected on `MQTT`<br>
+The address of the broker, as host and port.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "encodings": {
+   "AAR": {"topic":
+    "/layout/SPCoast/codeline"}
+  }
+ }
+}
+```
+
+</td><td>
+
+**`encodings`** · object: name to encoding · Expected<br>
+What a message on this transport contains. The name is one of the encodings of the transport's kind
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)): `AAR`, `BITS`, `Smart Appliance` or `JMRI` on `MQTT`,
+`USS506` or `BITS` on `TIMECODE`, `CMRI` on `CMRI`, `DIRECT` on `LOCAL`.
+
+**`topic`** of an encoding · text · Expected on `MQTT`<br>
+The root of its topics.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"port": "/dev/ttyUSB0",
+"baud": 19200,
+"nodes": {"17": "SMINI"}
+```
+
+</td><td>
+
+**`port`** · text · Expected on `CMRI`<br>
+The serial port.
+
+**`baud`** · whole number · Expected on `CMRI`<br>
+Its speed.
+
+**`nodes`** · object: address to type · Expected on `CMRI`<br>
+The nodes on the line.
+
+</td></tr>
+</table>
+
+**Every processor has the transport `LOCAL`, with the encoding `DIRECT`.** A processor with no `transports` has that one,
+and a file that states it writes `"LOCAL": {"kind": "LOCAL", "encodings": {"DIRECT": {}}}`.
+
+An encoding of another kind of transport is a finding, and so are two code line encodings beside `DIRECT` on the
+processor of one office.
+
+<a id="322-an-appliance"></a>
+<a id="322-a-device"></a>
+
+### 3.22 An element and a device
+
+An element is one working part with its terminals, and it serves one railroad object. A device is elements that come
+together: the electrical footprint of one thing on the layout. [Parts](Parts.md) defines each element and each device,
+and [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) states the rules that the placed ones obey. The sensors
+and actuators behind the terminals are products, and a `note` names them. The records are Corporal's, each device and
+each element that stands alone on one line in the file.
+
+**An element takes from its device what it does not state itself.** The type of a device gives its elements and their
+terminals. The device states `serves`, `wiring` and settings for all of them, and an element listed under it states
+what differs. A writer uses the shortest form that says it.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+{"type": "SENSOR",
+```
+
+</td><td>
+
+**`type`** of an element · name of an element ([Parts](Parts.md#3-an-element)) · Required<br>
+What the element is. The element gives its terminals, what each needs of its channel, the sense of each, and its
+settings.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "serves":
+  {"at": "Corporal",
+   "track circuit": "832T"},
+```
+
+</td><td>
+
+**`serves`** of an element · reference to a switch, a derail, a track circuit, a mast, or a control or a lamp of an office (4.1) · Required on an element that stands alone · Default: its device's<br>
+The one object that the element serves. `at` and the kind are always written. A track circuit is named as 3.13 names it,
+and the reference resolves against the names that the derivation gives.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "wiring": {"OCC": "0x22/1"},
+```
+
+</td><td>
+
+**`wiring`** · object: terminal to channel, or to `{"bit": channel, "sense": sense}` · Optional · Default: none<br>
+Where each terminal is wired. A terminal has the name that the appliance of the served object gives it. A channel of a
+chip is written `chip/channel`: the address of a chip of the same processor, and a channel number of that chip's type. A
+pin of the processor's own board is written bare, as the board prints it: `"D3"`. The terminal is an input or an output
+of one form, by its element, and the channel is set up as that. The order of the terminals on the channels
+is the designer's.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "holdoff.dropout_ms": 1500}
+```
+
+</td><td>
+
+**Fields with a dot** · Optional · Default: its device's, then the processor's (3.23)<br>
+The settings of the element: attributes of class `NV config` of the clusters of its appliance, under their catalog names
+([Cluster Reference](clusters/README.Clusters.md)). The value that holds becomes a stored attribute of the appliance
+when the layout is loaded ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+{"type": "SWITCH_OS",
+ "serves": [
+  {"at": "Corporal", "switch": "829"},
+  {"at": "Corporal",
+   "track circuit": "829T1"}],
+ "wiring": {
+  "M": "0x21/12",
+  "N": "0x21/13",
+  "OCC": "0x21/15",
+  "R": "0x21/14"}}
+```
+
+</td><td>
+
+**`type`** of a device · name of a device ([Parts](Parts.md#4-a-device)) · Optional · Default: none<br>
+What the device is. The device gives its elements, and a terminal has one name in the whole device. A device with no type lists its `elements` in full.
+
+**`serves`** of a device · a reference, or a list of references to objects of different kinds · Optional · Default: none<br>
+What its elements serve. Where it states several objects, the device says which element takes which kind: the `MOTOR` and
+the `POINT_CONTACTS` of a `SWITCH_OS` take the switch, and the `SENSOR` the track circuit.
+
+**`wiring`** of a device · as that of an element<br>
+The terminals of all its elements.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+{"type": "MAST",
+ "serves":
+  {"at": "Corporal", "mast": "830EAB"},
+ "elements": [
+  {"type": "HEAD_3MUX2A",
+   "head": "A",
+   "wiring": {
+    "S0": "0x20/4",
+    "S1": "0x20/5"}},
+  {"type": "HEAD_3MUX2A",
+   "head": "B",
+   "wiring": {
+    "S0": "0x20/6",
+    "S1": "0x20/7"}}]}
+```
+
+</td><td>
+
+**`elements`** of a device · list of elements, unordered · Optional · Default: those of its type<br>
+The elements that state something of their own, each with what differs from its device: a `serves` of its own, a
+setting, a `wiring`. An element of a typed device is the one of the device that has its `type`, and among several of one
+type the one whose terminals its `wiring` names.
+
+A `MAST` is a device whose elements are its heads. Its head elements are chosen where it is placed, so the heads are
+stated.
+
+**`head`** · name · Required on a head<br>
+The head that the element is: one of the `heads` of the mast that it serves (3.15).
+
+**`type`** of a head · a head element: `HEAD_3MUX2A`, `HEAD_RYG`, `HEAD_RGB`, `HEAD_PIXEL` or `HEAD_ARM`<br>
+How the head is driven. What the head can show is its model, a fact of the mast in `places` (3.15). The heads of one
+mast can differ in element.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+{"type": "SWITCH_LEVER",
+ "serves":
+  {"office": "Dispatcher",
+   "at": "Corporal",
+   "switch control": "829"},
+ "wiring": {
+  "NWK": "0x1B/0",
+  "NWS": "0x1B/7",
+  "RWK": "0x1B/1",
+  "RWS": "0x1B/6"}}
+```
+
+</td><td>
+
+**`serves`**, in an office's machine · `office`, and the control or the lamp (4.1)<br>
+A lever is a device: its contacts and its lamps serve one control. The record is on the processor that runs the office.
+An office with no such records is worked on a screen.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+{"type": "CONTACT",
+ "serves":
+  {"office": "Dispatcher",
+   "code": "Corporal"},
+ "wiring": {"CONTACT": "0x1B/12"}}
+```
+
+</td><td>
+
+The CODE button of a station is a contact that stands alone, and it is named by its station.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+{"elements": [
+  {"type": "MOTOR",
+   "serves":
+    {"at": "Christopher", "switch": "815"},
+   "wiring": {"M": "0x23/0"}},
+  {"type": "MOTOR",
+   "serves":
+    {"at": "Christopher", "switch": "815A"},
+   "wiring": {"M": "0x23/0"}}]}
+```
+
+</td><td>
+
+A device with no type states each of its elements, here two `MOTOR` elements, each with the switch that it serves. The motors of
+the switches of one gang can share a channel.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+"R": {"bit": "0x21/14",
+ "sense": "HIGH"},
+"CHAIN": "D2/2",
+"note": "Tortoise on a Turtle board, J4"
+```
+
+</td><td>
+
+**`sense`** of a terminal · `LOW` or `HIGH` · Optional · Default: the chip's (3.23)<br>
+The level at which this bit is asserted (3.23). A terminal that states one is written as an object, and any other as the
+channel alone.
+
+A `HEAD_PIXEL` is wired to one pixel of a chain.
+
+**`note`** of an element or a device · text · Optional · Default: none<br>
+The designer's words on the products, the connector, the cable and how the thing is built. Nothing reads it.
+
+</td></tr>
+</table>
+
+**An appliance is made of every element that serves its object** (6.4). A turnout of a `MOTOR` and `POINT_CONTACTS`
+has two feedback bits, and a turnout of a `SERVO` alone has none. A terminal that two elements give to one object is a
+finding. Elements on two processors that serve one object are a finding that names the object and both processors. An
+object that no element serves is not built.
+
+**The block joins a switch and its track circuit.** A device whose `MOTOR` serves a switch and whose `SENSOR` serves a
+track circuit holds an OS section that the block record states (3.13). Where that record has no section with the
+switch, the device is a finding.
+
+**Each channel is wired once.** A channel that two terminals name is a finding, except the `MOTOR` elements of the switches of
+one gang, which take the same demand. So is a terminal that the element or the device lacks, a channel that the
+chip lacks, and a head that the mast lacks.
+
+**A motor is wired.** A `MOTOR` that states no channel is a finding: nothing drives it.
+
+**A channel serves its terminal.** A terminal on a channel that cannot be what the terminal needs is a finding: an input
+on a `PCA9685`, a servo on a chip that is set up for lamps.
+
+**One field unit reads every section of a block.** A block whose track circuits are served by elements of two field
+units is a finding ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
+
+The spelling of a channel of a C/MRI node is open.
+
+### 3.23 `defaults`
+
+A `defaults` object holds settings of level 4 for everything below the record that states it
+([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). The layout and a processor can each have one. A chip has one that holds `sense` alone.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"defaults":
+ {"holdoff.dropout_ms": 2000}
+```
+
+</td><td>
+
+**Fields with a dot** · Optional · Default: the next level's<br>
+A setting of an element, as in 3.22. It holds for each element whose appliance has the attribute.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"sense": "HIGH"
+```
+
+</td><td>
+
+**`sense`** · `LOW` or `HIGH` · Optional · Default: the next level's<br>
+The level at which a bit is asserted. It applies to a digital input, to a digital output, and to a PWM output that
+drives a lamp: `LOW` for a lamp wired common anode, `HIGH` for common cathode.
+
+</td></tr>
+</table>
+
+**The nearest statement holds.** For a setting of an element, the first of these that states it:
+
+| Level | Stated in |
+| :--- | :--- |
+| 1. The record | The setting on the element, and then on its device |
+| 2. The processor | `defaults` of the processor |
+| 3. The layout | `defaults` of the layout |
+| 4. The catalog | The default that the element states ([Parts](Parts.md#3-an-element)), and then that of the setting's cluster ([Cluster Reference](clusters/README.Clusters.md)) |
+
+For the sense of a bit:
+
+| Level | Stated in |
+| :--- | :--- |
+| 1. The terminal | `sense` of the terminal |
+| 2. The chip | `defaults` of the chip of the channel |
+| 3. The processor | `defaults` of the processor |
+| 4. The layout | `defaults` of the layout |
+| 5. The catalog | The element states the sense of each of its terminals ([Parts](Parts.md#3-an-element)): `M` of a `MOTOR` is `HIGH`. Any other bit is `LOW`. |
+
+A servo output, an analog input and a pixel have no sense. A terminal of either that states `sense` is a finding, and a default
+passes it by.
+
+
+## 4. References and Connections
+
+Records name each other: a joint names the switch beside it, a mast its signal, a block the track that it covers.
+Together the references make the railroad's graph.
+
+### 4.1 The forms of a reference
+
+A field expects one kind of thing, at the same place. A reference to that is a bare name, and any other reference states
+what differs:
+
+| The thing is | Written | Example |
+| :--- | :--- | :--- |
+| Of the expected kind, at the same place | A string: its name | `"830"` |
+| Of another kind, at the same place | An object with one key, the kind | `{"irj": "J3"}` |
+| A switch or a derail, at one of its ends | With `end`: `"common"`, `"normal"` or `"reverse"` | `{"switch": "829", "end": "common"}` |
+| A crossing, at one of its ends | With `track`, 1 or 2, and `end`, `"left"` or `"right"` | `{"crossing": "X1", "track": 2, "end": "left"}` |
+| At another place | Any of the object forms, with `at` | `{"at": "Christopher", "track": "MT1"}` |
+| A track circuit | The kind `track circuit`, and its derived name (3.13) | `{"at": "Corporal", "track circuit": "829T1"}` |
+| An office or a field unit | An object with one key, the kind | `{"field unit": "Corporal"}` |
+| A control or a lamp of an office | `office`, then the control or the lamp as below | `{"office": "Dispatcher", "at": "Corporal", "switch control": "829"}` |
+
+At another place the kind is always written, even where it is the expected one. A string
+is always at the same place. A reader accepts `{"track": "832T"}` where `"832T"` would do,
+and the writer writes the string.
+
+The string is the whole name, and it matches exactly.
+
+| Field | Expected kind, written as a string |
+| :--- | :--- |
+| A connection: `common`, `normal`, `reverse`, `left`, `right` | `track` |
+| `track` of a bumper | `track` |
+| `masts` | `mast` |
+| `signal` | `signal` |
+| `follows` | `switch` |
+| `house` of a maintainer call | `house` |
+| `office` of a method | `office` |
+| `interlockings` | A place. The string is its name. |
+| `runs` | None. The kind is always written. |
+| `serves` | None. `at` and the kind are always written. |
+| `main track` of a line | None. `at` and the kind are always written. |
+| `sections` | None. The kind is always written. |
+
+A control or a lamp of an office is named by what it controls or shows. `at` is the place of that thing:
+
+| Kind | Its name is that of | Object |
+| :--- | :--- | :--- |
+| `switch control` | The switch | [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) |
+| `signal control` | The signal | [`Object:SIGNAL_CONTROL`](DataModelObjects.md#5-objectsignal_control) |
+| `lock control` | The switch | [`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control) |
+| `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
+| `track lamp` | The track circuit or the block | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
+| `lamp` | Itself: a lamp that the office states (3.18), with no `at` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+
+To resolve a reference `r` that is found at the place `here`:
+
+```
+if r is a string:   place = here,                     kind = the field's expected kind,  name = r
+if r is an object:  place = r.at, or here if absent,  kind = the key that names a kind,  name = its value
+```
+
+In the reference to a crossing the key that names a kind is `crossing`, and `track` is a
+number.
+
+### 4.2 What may join what
+
+A **connection** is a reference to what meets an end of track. Trains move along connections.
+
+| At | It may be |
+| :--- | :--- |
+| An end of a switch, a derail or a crossing | A track, an insulated joint, or an end of another switch, derail or crossing. |
+| A side of an insulated joint | A track, or an end of a switch, derail or crossing. |
+| `track` of a bumper | A track. |
+
+Anything else is an error of form: a joint at the side of a joint, a bumper at the end of a
+switch, a switch without its `end`, a track with one, the `normal` end of a derail.
+
+Every end meets at most one thing, and a track is named by exactly two ends. A track that
+a third end names is a finding.
+
+### 4.3 Records that must agree
+
+Each thing with ends states everything that it meets. Where two such things meet directly, both state the connection:
+
+| These meet | The connection is in |
+| :--- | :--- |
+| A switch, derail or crossing and an insulated joint | Both records. |
+| Two ends of switches, derails or crossings | Both records. |
+| Anything and a track | The record that is not the track. |
+
+Switch 829 and joint `J3` show the pair, as in the drawing of section 1:
+
+```json
+"switch": {"829": {"common": {"irj": "J3"}}},
+"irj":    {"J3":  {"left": {"switch": "829", "end": "common"}}}
+```
+
+In memory this is one connection. The two records disagree when one names the other and is
+not named back, and when they name different ends. Either is a finding, and the two
+ends are treated as open until the designer corrects it.
+
+### 4.4 Locations
+
+A **location** is a point on a line. It says where a band begins or ends, where an annotation is and
+where a place or a house is. A location is named by what marks the spot. Use the first of these that applies:
+
+| Written with | It is at | Used where |
+| :--- | :--- | :--- |
+| `station` | A station of the line | The usual case. The milepost stays with the station. |
+| `at` and a kind: `switch`, `derail`, `crossing`, `irj` or `mast` | That thing | Something changes just there, as CTC does at the joint where its sign stands. `at` is always written. |
+| `milepost` | That milepost on the line | The spot has only a number. |
+| `end` | The line's last track on that side | The line stops and no station is there, as at the edge of the benchwork. |
+
+```json
+{"station": "Corporal"}
+{"at": "Corporal", "switch": "829"}
+{"milepost": 78.3}
+{"end": "left"}
+```
+
+![A line with its ends, a station, a switch and a milepost](datamodel/locations.svg)
+
+In a line, a location is on that line. Anywhere else it also states which one:
+`{"line": "Coast", "station": "Corporal"}`.
+
+The milepost of a thing is the one that its record states, and a mast has that of its joint. A location of a thing with
+no milepost is a finding: its order along the line is unknown.
+
+A `milepost` location names one point of the line. Beside an equation a number can fall on both sides of it or on neither,
+and either is a finding. A station or a thing then names the spot.
+
+## 5. Reading a File
+
+Every program loads the stated part in the same way, and the part of it that does so is called the loader here. An
+editor then derives (pass 4). A reader takes the derived part from the file (6.4).
+
+### 5.1 The passes
+
+A loader works in five passes. Each one needs what the pass before it made.
+
+| Pass | It does | Problems it reports |
+| :--- | :--- | :--- |
+| 1. Parse | Reads the text as JSON, and keeps the line number of each value. | Errors of form |
+| 2. Check the form | Reads the version (6.3). Checks each record against its table, and fills in the defaults. | Errors of form, warnings |
+| 3. Resolve | Follows each reference to its record, and joins the two records of each connection into one. | Findings |
+| 4. Derive | Works out what follows from the records (6.4), and resolves each reference to a track circuit against the names that it gave. | Findings |
+| 5. Report | Gives the model, with every problem that was met. | |
+
+**A loader does not stop at the first problem.** It finishes the pass and reports everything that
+it met. Text that is not JSON ends pass 1 at the mistake. After an error of form, the loader stops at the end of pass 2 and
+makes no model. After a finding, it goes on.
+
+**Every problem says where it is**: the line in the file, and the path (`places`,
+`Corporal`, `irj`, `J4`, `left`).
+
+A loader detects a key that is written twice. Many JSON libraries keep the last one silently, so test the library for this.
+
+### 5.2 Errors of form
+
+An error of form is text with no certain meaning. The file is invalid, and the loader refuses it.
+
+| Error | Example |
+| :--- | :--- |
+| The text is not JSON, or the whole is not an object. | A missing comma. |
+| A key is written twice in one object. | Two records `J3` in one `irj`. |
+| `version` is missing, or is not a version. | |
+| A required field is missing. | A band with no `to`. |
+| A value has the wrong type. | `"milepost": "83.0"` |
+| A word is not in its closed list. | `"direction": "west"` |
+| A reference or a location has a form that the tables do not allow. | `{"switch": "829"}` as a connection, with no `end`. |
+| A kind or a field is not known to the version that the file states. | `"swich"`, `"switch.authorisation"` |
+
+**An unknown field is an error** in a file of a version that the loader knows. In a file of a newer version it is
+kept (6.3).
+
+### 5.3 Findings
+
+A finding tells the designer what to do next. The text is clear, and the design that it states is incomplete or
+contradicts itself. The file is valid, the model is made, and the simulation runs with what there is.
+
+These findings are about the records. [Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3 lists
+those about the railroad.
+
+| Finding | Example |
+| :--- | :--- |
+| An expected field is missing. | A joint with nothing on its left. |
+| A reference names a thing that does not exist, of any kind. | A mast whose signal has no record. |
+| The two records of a connection disagree. | 4.3 |
+| A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
+| A mast is listed by no joint, or by two. | |
+| Two records of one section state different `track circuits`. | 3.13 |
+| An interlocking is held by no field unit, or by two. | 3.19 |
+| An office or a field unit runs on no processor, or on two. | 3.20 |
+| An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
+| Elements on two processors serve one object. | Switch 829 on two processors. |
+| Two elements give one terminal to one object. | `OCC` of `829T1` from the device of switch 829 and from a sensor that stands alone. |
+| The `MOTOR` of a device serves a switch and its `SENSOR` a track circuit that the block does not join. | Switch 829 and `827T1`. |
+| The chips of a board differ from those of its type. | A `cpNode-IOX` with two chips. |
+| An element serves a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
+| The sections of one block are wired to two field units. | 3.22 |
+| A channel is wired twice, other than by the motors of one gang, or a wiring names a terminal, a chip or a channel that does not exist. | 3.22 |
+| A `MOTOR` states no channel. | 3.22 |
+| A terminal is on a channel that cannot serve it. | An input on a `PCA9685`. |
+| A pin of a chip's symbol states no number. | 3.20 |
+| A servo output, an analog input or a pixel states `sense`. | 3.23 |
+
+A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
+finding.
+
+### 5.4 Warnings
+
+A warning is about the file: a newer version, or a word for a method that the loader does not know. The loader goes on.
+
+## 6. Writing a File
+
+A saved file states what the designer decided. Two saves of the same design are the same text.
+
+**A file records a consistent model.** One edit can change several records: cutting block `832T` renames its track circuit
+to `01832T` and `02832T`, and the element that serves `832T` takes one of the new names. The model in memory passes
+through the steps between, and a program saves when the edit is complete.
+
+### 6.1 The order of the file
+
+The same model always gives the same text, byte for byte. Each record has a line of its own.
+
+| What | Rule |
+| :--- | :--- |
+| Characters | UTF-8, with a newline after each line and after the last. A character outside ASCII is written as itself. |
+| Indentation | One space for each level. |
+| Spacing in a line | One space after each colon and each comma, and none inside brackets. |
+| Parts | `version`, `layout`, `places`, `offices`, `field units`, `processors`, `derived`. |
+| Kinds, places and names | Sorted by character code. |
+| The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
+| The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
+| A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a board, a device, an element that stands alone, an appliance of the derived part | On one line each, whatever its length. |
+| The elements of a processor and of a device, the devices, and the appliances of the derived part | An element by `serves`, a device by the first of its `serves` or of its first element's, an appliance by `works`: those of the plant first, then those of each office by its name. Within each, the place, then the kind, then the name, each by character code, then `head`. A CODE button has its station for its place. Elements of one object by `type`, then by their first terminal. The boards by their first chip. |
+| An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
+| An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
+| An ordered list | As the model has it. |
+| A whole number | With no decimal point: `40`. |
+| A milepost | With one decimal: `83.0`. |
+| A frog number | With as few decimals as it needs: `8`, `8.5`. |
+
+The order of the fields:
+
+| Of | Order |
+| :--- | :--- |
+| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
+| `preferences` | `mast names`, `main track numbers`, `trains keep to`, `new track` |
+| A subdivision | `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `method`, `line` |
+| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `annotations` |
+| An equation | `after`, `left`, `right` |
+| A station | `name`, `milepost` |
+| A band | `from`, `to`, `is`, `office`, `DTC blocks`, `main` |
+| A DTC block | `name`, `from`, `to` |
+| An annotation | `kind`, `name`, `at`, `from`, `to` |
+| `track` | `milepost`, `track circuits`, `track class`, `name`, `length`, `main`, `direction` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `crossing` | `tracks`, `milepost` |
+| `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
+| `bumper` | `track`, `milepost`, `leads to` |
+| `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
+| A processor | `board`, `runs`, `boards`, `chips`, `defaults`, `transports`, `devices`, `elements` |
+| A board | `type`, `chips` |
+| A chip | `type`, `defaults` |
+| A head | `wiring`, then its settings |
+| `defaults` | `sense`, then the settings by character code |
+| A terminal | `bit`, `sense` |
+| A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
+| A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
+| An element | `type`, `head`, `serves`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
+| An appliance of the derived part | `works`, `used by`, `exposed` |
+| A reference of `serves` or `works` | `office`, `at`, the kind |
+| A binding | `processor`, `transport`, `encoding` |
+
+### 6.2 What is written and what is left out
+
+The stated part holds each value that the designer stated, even where it equals the default. The model remembers which
+values were stated. Defaults, derived values, operating state and a thing's own name are left out.
+
+### 6.3 Versions
+
+The version says what a program can read in full and what it can overwrite. It is two whole numbers with a point between them, and each is compared as a number: `0.10` is newer than
+`0.9`.
+
+| The file's version is | The program |
+| :--- | :--- |
+| The same as its own | Reads and writes it. |
+| Older | Reads it, with the same behavior as before, and writes it in its own version. |
+| Newer | Reads it, keeps the kinds and fields that it does not know, simulates and works with it, and does not save over that file. It says only which version it knows, and that the file is newer. |
+
+The form grows under three rules, from the first file outside this repository:
+
+- A field is only added, and its default gives the behavior of a file without it.
+- A meaning never changes.
+- A field that is renamed keeps its old name as an alias.
+
+Until then, the form is changed in place, together with every file.
+
+### 6.4 The derived part
+
+The derived part holds what was worked out from the stated part. It refers to things by name, and their records are in
+`places`. An editor derives it anew each time that it saves. A reader loads both parts. It holds:
+
+| Derived | The rule is in |
+| :--- | :--- |
+| Which track is main track, the name of each main track and its current of traffic | [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3 |
+| The segments, with their names and lengths, and how many cars each holds | [Data Model](DataModel.md#34-level-2-the-track-work) 3.4 |
+| The class of each piece of track | [Data Model](DataModel.md#speed) 3.4 |
+| The sections, the names of the track circuits, and whether a joint cuts a block or ends it | 3.13, and [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
+| The automatic blocks | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block) |
+| The members of each gang | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
+| The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
+| The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
+| The binding of each field unit's end of a code line, and of each appliance | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
+| The findings | 5.3 |
+
+**A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
+they differ, the reader refuses the file and says that it has to be derived again.
+
+**The form so far** covers the routes, the findings and the bindings. How a route gets its name is open:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"derived": {
+ "of": "sha256:cb8eb1e96b0b3119",
+```
+
+</td><td>
+
+**`of`** · string<br>
+The fingerprint of the stated part that it was made from.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "places": {
+  "Corporal": {
+   "route": {
+```
+
+</td><td>
+
+**`places`** · object: place to its `route` and its `findings`
+
+**`route`** · object: name to route<br>
+The routes of that place ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+    "830W": {
+     "mast": "830WAB",
+     "direction": "left",
+```
+
+</td><td>
+
+**`mast`** · name<br>
+Where the route begins.
+
+**`direction`** · side<br>
+Which way it goes.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+     "sections": [
+      {"signal": "830",
+       "switches": {"829": "NORMAL"},
+       "blocks": ["829T1"]},
+      {"signal": "828",
+       "switches": {"827": "NORMAL"},
+       "blocks": ["827T1"]}
+     ],
+```
+
+</td><td>
+
+**`sections`** · list, ordered<br>
+For each signal on the way: `signal`, `switches` (each with the position that the route needs) and `blocks`. A gang is written as its leader.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+     "approach": "832T"}
+   },
+```
+
+</td><td>
+
+**`approach`** · name<br>
+The block in rear of its mast.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+   "findings": [
+    "irj J1: nothing on its left",
+    "irj J2: nothing on its left",
+    "track 832T: named by 1 ends, wants 2"
+   ]
+  }
+ },
+```
+
+</td><td>
+
+**`findings`** of a place · list of text<br>
+What the derivation reported for that place.
+
+**`findings`** beside `places` · list of text<br>
+What it reported for the lines, the offices, the field units and the processors. Left out where there is nothing.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "field units": {
+  "Corporal": {"code lines": {
+   "Dispatcher": {
+    "processor": "SouthCTC",
+    "transport": "MQTT",
+    "encoding": "AAR"}}}
+ },
+```
+
+</td><td>
+
+**`field units`** · object: field unit to its `code lines`
+
+**`code lines`** · object: office to binding<br>
+For each office that works an interlocking of the field unit, the binding of the field unit's end of that office's code
+line.
+
+A **binding** is an encoding on a transport: `processor`, the `transport` of that processor, and the `encoding` on it.
+Here the processor of Corporal connects to the broker that `SouthCTC` states.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "appliances": [
+  {"works":
+    {"at": "Corporal", "switch": "829"},
+   "used by": {"Corporal": {
+    "processor": "Corporal",
+    "transport": "LOCAL",
+    "encoding": "DIRECT"}}},
+  {"works": {"at": "Corporal",
+    "track circuit": "832T"},
+   "used by": { }}
+ ]
+}
+```
+
+</td><td>
+
+**`appliances`** · list, one for each object that an element serves; a mast is one object
+
+**`works`** · reference<br>
+The appliance, by the object that it works: the one that its elements serve.
+
+**`used by`** · object: field unit or office to binding<br>
+The binding through which each field unit that needs the appliance reaches it, or the office whose control or lamp it serves.
+
+**`exposed`** · list of bindings · Left out where there is none<br>
+Every appliance binding that its processor states: where a tool watches and maintains it.
+
+The elements, their terminals, the sense of each bit and the value of each setting are in the stated part alone. A reader finds the value
+that holds by the rule of 3.22 and the levels of 3.23.
+
+</td></tr>
+</table>
+
+The example holds one of Corporal's routes, from `830WAB` to main track 1, and the bindings of its field unit and its
+seventeen appliances.
+
+**The fingerprint** tells whether the derived part still belongs to the stated part:
+
+1. Take the file's object without `derived`, with each unordered list sorted as 6.1 says.
+2. Write it as JSON with the keys of every object sorted by character code, no spaces and
+   no newlines, numbers as 6.1 writes them, and characters outside ASCII as themselves, in
+   UTF-8.
+3. Take the SHA-256 of those bytes.
+4. Write `sha256:` and the first 16 hexadecimal digits, in lower case.

@@ -70,6 +70,13 @@ defined here:
 | Field unit | The track that one field unit manages through its appliances. |
 | Everything | All of the data model. It is the basis for the layout's documentation. |
 
+**The panel of an office lays itself out.** The interlockings that the office works stand from left to right in
+the order of their locations on the line, and the columns of one interlocking in the order of its switches. At
+Corporal that gives 827 with signal 828, then 829 with signal 830. Nothing states a column, so a new
+interlocking takes its place between its neighbors and the others move over. A main line and its branch are never
+on one machine: each has an office of its own, with a panel of its own. A screen is free to show several panels
+together, and to arrange them as suits the person who works them.
+
 The set of views is open. Appliance views, wiring views and maintainer views are added
 in the same way, each by its rule.
 
@@ -94,8 +101,9 @@ stands after each of them. Stage D adds nothing to it.
 
 **A new design is a railroad that runs with no dispatcher.** The designer starts with
 a subdivision and its choices: the railroad, the era and the rulebook, and with them its
-method of operation (timetable and train order, for example) and whether its main
-track is signaled or dark. A layout of two railroads, or with a branch, has a subdivision
+method of operation (timetable and train order, for example), whether new track
+is signaled or dark, and the class of its main track. Studio offers class 3, or class 2 for a branch
+([Data Model](DataModel.md#speed) 3.4). A layout of two railroads, or with a branch, has a subdivision
 for each. The table is for a subdivision that is signaled:
 
 | The designer | What it means |
@@ -103,7 +111,7 @@ for each. The table is for a subdivision that is signaled:
 | Draws track and switches. | It is all main track, and all of it is signaled: each stretch is one block, detected, with a signal where a train enters it. |
 | Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two cut sections of the same block. With signal masts it makes two blocks, which are an automatic block, and Studio suggests names for it, its track circuits and its permissive masts. |
 | Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two mileposts or a tag on the track: they state the same thing. |
-| Answers "dark, or signaled?" | The answer holds for that track in place of the subdivision's. Dark track has no track circuits and no block signals. |
+| Answers "dark, or signaled?" | Studio marks each piece of that track. For a whole line the answer is also kept as a preference, and track that is placed later gets the same. Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track is not main track. |
 | Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
@@ -121,6 +129,76 @@ practice. A second switch joined to the first lets more be derived. How much Stu
 proposes is Studio's design, and it is not stated here. What the data model requires
 is that each of those steps can also be taken alone, and that the design is valid
 after each ([Data Model](DataModel.md) 4.3).
+
+**The track plan and the office panel show one design.** A designer can start from either. What the
+dispatcher works has one record in the design, and both views draw it, so adding it in one adds it in the
+other and the two cannot disagree:
+
+| The record | On the track plan | On the panel of the office |
+| :--- | :--- | :--- |
+| A switch that the dispatcher works (`DISPATCHER`, `DUAL`) | The switch | A switch lever and its lamps |
+| A switch with a lock (`LOCKED`, `DUAL`) | The same switch, with its lock | A lock lever and its lamps |
+| A signal | Its masts | A signal lever and its lamps |
+| A maintainer call | The call lamp at its house | A call lever and its lamp |
+
+- **What is added on the panel is in the design at once, and unfinished on the track plan.** A new switch lever
+  gives a switch that is joined to nothing, a signal lever gives a signal with no masts, and findings say so.
+  A call lever gives a whole maintainer call, at a house of the place that has none. Where there is no such
+  house it gives one too, at the location of the place until the designer moves it.
+- **A new switch lands close to where it belongs.** The interlocking that the lever is added to gives the place,
+  and so the line. The number gives the milepost, by the railroad's practice: switch `829` is at 82.9. Studio
+  proposes that milepost where it is near the place, and writes it on the switch once the designer accepts it.
+  Yard switch `3` at Watsonville gives nothing near 99.1, so it starts at the location of the place. The view then
+  draws the switch at that point along the line, beside the main track that is there. It is still joined to
+  nothing: being near a track is not being in it, and the designer drops it in.
+- **Taking it away in one view takes it away in the other.** For a switch, what Studio does
+  is Studio's design and is not decided here. One thing it cannot do: a powered switch on the main track does not
+  become an unlocked, hand-thrown one because its lever was removed.
+
+**Track is edited by what it joins.** A track plan is drawn from the connections
+([Data Model](DataModel.md#the-lane-of-a-track) 3.4), so an edit changes connections, and the view
+lays the plan out again. At this point these rules seem correct:
+
+- **Only the designer joins two things.** A track that touches or crosses another on the screen is
+  not joined to it. A switch lands with its leg open, and the view gives the open leg a lane, so
+  the track beyond it moves out of the way. The leg can be drawn on as a spur, or its end can be put
+  on another track, which makes a second switch there. Dropping a crossover joins both
+  tracks at once, because that is what a crossover is.
+- **The plan stays still during a gesture**, and is laid out again when the designer lets go.
+- **Cut, move, copy and paste work on any selection.** Where the selection was joined to the rest,
+  both sides are left open, and the designer joins it again, there or somewhere else. Track that is
+  joined to nothing is a valid design, with findings that list its open ends. A pasted collection
+  becomes a place of its own, with a made-up name. When it is joined to the rest, the designer keeps
+  it as a place or merges it into another.
+- **A copy is independent.** It is made of new records, and a later change to the original does not
+  reach it.
+
+| Operation | What changes in the data model |
+| :--- | :--- |
+| Move a complex along the line, past another switch | The order in which the switches are joined. |
+| Move it to the other side of the main track | The hand of the switch that leads to it. |
+| Move it to another station | Its place. |
+| Copy it | New records. |
+
+Each fact is recorded in one place and everything else refers to it, so one edit is enough:
+
+| The designer | Changes in the design | What follows with no further edit |
+| :--- | :--- | :--- |
+| Corrects the milepost of a station. | One number. | Every band that begins or ends at the station. |
+| Moves a mast to another joint. | The lists of the two joints. | The limits of the interlocking, and the routes. |
+| Cuts a block with an insulated joint. | The track becomes two pieces with the joint between them, and the block names both. | A second detector. The dispatcher still sees one block. |
+| Ends a block at that joint instead. | Each piece gets a block of its own. | Two blocks to see, and a point where automatic signals can stand. |
+| Draws the next place. | The new place, and what lies beyond the joint at its edge. | The routes run on into it, and the findings about the open joint go. |
+| Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Its levers and lamps at the office. |
+
+**Studio cleans up after such an edit before it writes the file.** A copied or moved thing can carry
+a milepost that is no longer true, a name that its new place already has, or a reference to
+something that stayed behind. Studio can work out the right value, remove it or ask the designer.
+Studio writes an open end as it is: unfinished work. Where an edit takes away the piece
+of track that states the name of a main track or a siding, Studio moves the name to a piece that remains.
+
+A move that changes nothing in the table changes only the picture. The data model does not hold it.
+Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.
 
 **A design means what it says.** The data model takes the stated objects and
 relationships as they are and simulates them. Three masts in a row are a stretch of

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="168" viewBox="0 0 680 168" font-family="Helvetica, Arial, sans-serif">
+<title>Two offices on one line</title>
+<desc>Office North works the interlocking at A and office South the one at B. The track between them has no band. Its automatic signals work by themselves. The home signal at the far side of each interlocking is the one that lets a train out toward the other.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="168" rx="4" fill="#F1EFE8"/>
+<rect x="20" y="12" width="130" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="85.0" y="25" text-anchor="middle" font-size="12" fill="#085041">CTC, office North</text>
+<rect x="530" y="12" width="130" height="17" rx="0" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="595.0" y="25" text-anchor="middle" font-size="12" fill="#3C3489">CTC, office South</text>
+<text x="340" y="25" text-anchor="middle" font-size="12" fill="#5F5E5A">no band: automatic blocks</text>
+<rect x="80" y="52" width="110" height="76" rx="4" fill="#FAECE7" stroke="#993C1D" stroke-dasharray="4 4"/>
+<rect x="490" y="52" width="110" height="76" rx="4" fill="#FAECE7" stroke="#993C1D" stroke-dasharray="4 4"/>
+<path d="M20 90 H660" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M135 90 L157 68 H178" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M545 90 L523 68 H502" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M178 60 V76" fill="none" stroke="#2C2C2A" stroke-width="2.5"/>
+<path d="M502 60 V76" fill="none" stroke="#2C2C2A" stroke-width="2.5"/>
+<circle cx="135" cy="90" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="545" cy="90" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="150" y="118" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">A</text>
+<text x="530" y="118" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">B</text>
+<path d="M80 81 V99" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M190 81 V99" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M340 81 V99" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M490 81 V99" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M600 81 V99" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M80 99 V110" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="80" cy="116" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<path d="M600 81 V70" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="600" cy="64" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<path d="M490 99 V110" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="490" cy="116" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<path d="M340 99 V110" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="340" cy="116" r="5" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M340 81 V70" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="340" cy="64" r="5" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M190 81 V70" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="190" cy="64" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="80" y="148" text-anchor="middle" font-size="12" fill="#0F6E56">lets a train out to B</text>
+<text x="600" y="148" text-anchor="middle" font-size="12" fill="#2C2C2A"></text>
+<text x="600" y="48" text-anchor="middle" font-size="12" fill="#0F6E56">lets a train out to A</text>
+<text x="340" y="148" text-anchor="middle" font-size="12" fill="#2C2C2A">permissive</text>
+</svg>

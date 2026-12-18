@@ -28,11 +28,11 @@ one place in command and control ([Background](Background.md) 5.4).
 | :--- | :--- |
 | Absolute signal | See [Background](Background.md) 5.3. |
 | Aspect | What a signal shows to a train: the colors or positions of its heads. |
-| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit. A single block between two interlockings is not one ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)). |
+| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit. A single block between two interlockings is not one ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
-| Block | One of two things ([Data Model](DataModel.md) 3.4). A **detection block** is one or more track sections that the logic treats as one piece. An **authority block** is the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
+| Block | One or more track sections that report as one ([Data Model](DataModel.md) 3.4). An **authority block** is another thing, the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
 | Branch | A secondary line that leaves a main route. In the data model it is stated as a subdivision is. |
-| Control point, interlocking, home signal | See [Background](Background.md) 5.3. An interlocking that states no control point is the control point itself ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
+| Control point, interlocking, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Crossover | Two switches and a short track that join two tracks side by side. |
 | Direction of traffic, directional stick | Two things are called direction. The direction authorized is the absolute signal that the dispatcher cleared, until it is released. The direction of traffic of automatic block signaling is what a train was seen to do: the directional stick `SR` of an automatic block signal, held while the train that passed it is in its block ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). |
 | Division | A railroad's territory of operation and management. The data model does not hold it; see Subdivision. |
@@ -44,7 +44,8 @@ one place in command and control ([Background](Background.md) 5.4).
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
 | Location, line, main line, main track | See [Background](Background.md) 5.1. |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). |
-| Maintainer call | A lamp at a field unit's location that the dispatcher lights to call the signal maintainer. |
+| House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |
+| Maintainer call | A lamp at a house that the dispatcher lights to call the signal maintainer. |
 | Method of operation | See [Background](Background.md) 5.2. |
 | OS section | The track circuit over the switch at a control point. The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
@@ -52,10 +53,11 @@ one place in command and control ([Background](Background.md) 5.4).
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
-| Station | One of two things. On the railroad, a place that the timetable names; the data model says location. On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
+| Station | One of two things. On the railroad, an item of the timetable and of the dispatcher, at a location ([Data Model](DataModel.md) 2). On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A route of a railroad with its own timetable and mileposts, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
 | Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
+| Track class | How well a track is built and kept, as a number from 1 to 9. A table gives the fastest that freight and passenger trains may go on each ([Data Model](DataModel.md#speed) 3.4). |
 | Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |
 | Yard, yard limits | See [Background](Background.md) 5.2. |
 | Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |
@@ -74,7 +76,8 @@ one place in command and control ([Background](Background.md) 5.4).
 | Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
-| Host | A computer that runs the design tool or a simulation, as opposed to the processor of a field unit. |
+| Host | A computer that runs the design tool or a simulation, or that runs offices and field units as their processor. |
+| Processor | The computer that offices and field units run on: a microcontroller board, or a host ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |

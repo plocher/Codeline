@@ -1,6 +1,6 @@
 [![Codeline](images/codeline-logo.svg)](../README.md)
 [Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
-↳ **▸ Data Model** · [Objects](DataModelObjects.md) · [Glossary](Glossary.md)
+↳ **▸ Data Model** · [Objects](DataModelObjects.md) · [Layout File](FileForm.md) · [Glossary](Glossary.md)
 ---
 
 # The Functional Data Model
@@ -21,6 +21,7 @@
   - [4.1 An object is an API with a behavioral contract](#41-an-object-is-an-api-with-a-behavioral-contract)
   - [4.2 An object owns its facts and its logic](#42-an-object-owns-its-facts-and-its-logic)
   - [4.3 What changes the data model, and what reads it](#43-what-changes-the-data-model-and-what-reads-it)
+  - [4.4 The form in the filesystem](#44-the-form-in-the-filesystem)
 - [5. Requirements](#5-requirements)
 - [6. Tests](#6-tests)
 
@@ -62,7 +63,7 @@ gives the tests for both.
 | What it is, its relationships, the form of an object, its requirements and tests | This document. |
 | Each object | [Objects](DataModelObjects.md). |
 | Flows: how a demand becomes a command, a changed attribute and an event, and what happens when a step fails | Not written. |
-| The form in the filesystem | Not written. It follows the data model. |
+| The form in the filesystem | [The Layout File](FileForm.md), with [CP Corporal](examples/corporal.design.json) as the worked example. Section 4.4 is its summary. |
 
 | About the data model | Where it is |
 | :--- | :--- |
@@ -75,32 +76,38 @@ gives the tests for both.
 
 | Object | What it is | Entry |
 | :--- | :--- | :--- |
-| Layout | The whole model railroad: its name and its subdivisions. | Not written. |
-| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: its railroad, era and rulebook, the direction words of its timetable, and what holds on its track where nothing else is stated. A branch is stated in the same way. | Not written. |
-| Line | The main line of a subdivision or of a branch: its locations in order, and the group of its main tracks. | Not written. |
-| Location | A named place on a timetable, with its milepost distance from the beginning of its subdivision or branch. | Not written. |
+| Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
+| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
+| Line | A line of a subdivision: its locations in order, its equations, its bands and its annotations. | Not written. |
+| Band | A value from one point of a line to another: the main tracks or the method of operation of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
+| Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
+| Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
+| Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
+| Place | A named collection of objects, which may be at a location (3.4). | Not written. |
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
-| Insulated joint | A boundary between two track sections, at a place on the track. | Not written. |
+| Insulated joint (IRJ) | A boundary between two track sections. It states what is installed at it: its masts, its detector, its milepost (3.4). | Not written. |
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
-| Crossing | Two tracks that cross at grade and do not connect. | Not written. |
+| Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
-| Method of operation | The way authority is granted on the track that it covers: its name, the method, the office that grants it, whether the track is signaled or dark, and that track. The subdivision states what holds where none covers the track. | Not written. |
+| Method of operation | The way authority is granted on a stretch of a line: the method, and the office that grants it. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
-| Derail | A device that puts a car off the rails before it can foul another track. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
+| Derail | A device that puts a car off the rails before it can foul another track. It is independent, or it follows a switch. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
 | Gang | Switches that move together on one demand. The leader's name stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
 | Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
-| Track circuit | A track section: the piece of track, between insulated joints, on which one track relay detects a train (`1T`). The one over a switch is its OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
-| Detection block | One or more track circuits that the logic treats as one piece. | [`Object:DETECTION_BLOCK`](DataModelObjects.md#15-objectdetection_block) |
+| Track circuit | A block: what the dispatcher sees occupied or vacant (`829T1`), read from every detector of its track. The one over a switch is its OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
-| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block) |
+| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block) |
 | Route | The signal-protected track from one signal mast to the next: its sections, each with a signal, its switches, locks and track circuits, and the H and D from what is in front. | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
-| Control point | A point on the railroad that is controlled with signal authority. An interlocking is one control point, or several that are managed as a unit. An interlocking that states no control point is the control point itself: nothing in it has to name one. On a US&S machine each control point is a station: one column, with its CODE button. | Not written. |
+| Control point | A point on the railroad that is controlled with signal authority. Each absolute signal is one, with the switches that it governs. An interlocking is one control point, or several that are managed as a unit. On a US&S machine each control point is a station: one column, with its CODE button. | Not written. |
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
-| Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#16-objectfield_unit) |
+| Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#15-objectfield_unit) |
 | Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| Processor | The computer that offices and field units run on, with its I/O. | [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) |
+| House | The bungalow at a control point, with its location on the line. | [`Object:HOUSE`](DataModelObjects.md#22-objecthouse) |
+| Transport | What carries messages to and from a processor, and the encodings that bind the code line and the appliance API to it. | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
 The list is the present one. A new kind of object is added by the tests of section 6.
@@ -125,8 +132,8 @@ kinds:
 | Kind | What it states | Examples |
 | :--- | :--- | :--- |
 | **Joins** | One end of a track object meets one end of another. The joints are the track graph (3.4). | A segment's end meets the `normal` end of a switch. |
-| **Is at** | An object stands at a place on the track graph, and faces a direction where that matters. | A signal mast, an insulated joint. |
-| **Covers** | An object takes in a connected part of the track graph, and so has a boundary. | A track section, a block, a method of operation, a territory. |
+| **Is at** | An object is installed at a thing of the track graph, and faces a direction where that matters. The thing that does not move states it (3.4). | A signal mast at an insulated joint. |
+| **Covers** | An object takes in a connected part of the track graph, or a stretch of a line, and so has a boundary. | A track section, a block, a band, a territory. |
 | **Works** | An object acts on another, or reports it. | A lever, a control, a field unit, a switch, its turnout appliance. |
 
 Most of what the data model computes comes from relationships: which signal masts bound an
@@ -141,10 +148,10 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
-| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, main tracks, methods of operation. |
-| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks. |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks, houses. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
-| 4. The implementation | The appliances, their proxies and their wiring. | The implementation model, below the Smart Appliance contract. |
+| 4. The implementation | The appliances, their proxies and their wiring, and the processors that the logic runs on. | Processors, and the implementation model, below the Smart Appliance contract. |
 
 A relationship between two levels is held once and followed from either end: given a
 line, its segments can be listed. What a level does not know of the level below is how
@@ -159,6 +166,32 @@ in levels 1 and 2 requires a signal, a control point, a field unit or an office.
 
 All the trackage of a layout is in the data model, including a track that no
 dispatcher controls.
+
+**The first two levels are drawn in layers.** Each layer answers one question, and can be drawn before the next one
+exists. The drawings show one station.
+
+*The line: where are we, and what holds here?* Its stations are in order, and a bar shows what holds for miles:
+
+![The line: two stations, with bands between them and double track from one to the other](datamodel/layer-line.svg)
+
+*The track: what is joined to what?*
+
+![The track: the rails at the station, with a switch and a spur](datamodel/layer-track.svg)
+
+*Detection: where is a train?* Insulated joints cut the rails into sections. Detected track is drawn thick and solid,
+and dark track, which has no detector, is hollow:
+
+![Detection added: solid track is detected, hollow track is dark](datamodel/layer-detection.svg)
+
+*Signals: may a train go?* A mast stands at an insulated joint and governs the track beyond it. It is drawn on the
+right-hand side of the track, as the engineer of an approaching train sees it:
+
+![Signals added: a mast at each joint around the switch](datamodel/layer-signals.svg)
+
+The insulated joint holds the layers together: it ends a piece of track, it bounds a section, and masts stand at it.
+From all of them the limits of the interlocking and its routes are worked out:
+
+![Derived: the limits of the interlocking, and the four routes through it](datamodel/layer-derived.svg)
 
 ### 3.3 Level 1: the main line schematic
 
@@ -178,9 +211,9 @@ thin, and neither is a special case.
 
 | Object | It holds |
 | :--- | :--- |
-| Layout | Its name and its subdivisions. |
-| Subdivision | Its railroad, its era and its rulebook; the direction words of its timetable (west and east, north and south); its method of operation, and whether its main track is signaled or dark. |
-| Line | Its origin, its locations in order, and the group of its main tracks. |
+| Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
+| Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its preferences, its method of operation and its lines. |
+| Line | Its stations in order, each with its milepost on that line; its equations; the class of its main track; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at the switch at Carnadero. The switch and its signals are the
@@ -190,7 +223,7 @@ its direction words, its office.
 
 **Two things can change where subdivisions meet.** The direction words: west and east
 on one, north and south on the other. And the dispatching: which office grants the
-authority, and by which method. Both are stated on each subdivision, so a train that
+authority, and by which method. Each subdivision has its own, so a train that
 passes the meeting place passes from one to the other.
 
 On the prototype crews often change where divisions meet. The data model does not
@@ -204,11 +237,13 @@ of the methods of operation that name it. It can be a part of a subdivision, or 
 several.
 
 **A line is the designer's statement.** A track is a line because the designer says so,
-and gives it locations of its own in order from an origin. Nothing in its shape makes
+and gives it stations of its own in order from an origin. Nothing in its shape makes
 a track a line or a spur. A timetable follows from a line: its stations, from the
 origin in increasing milepost order to the other end.
 
-**The direction of a line** is that of increasing timetable station order.
+**The direction of a line** is that of increasing timetable station order. Two lines can run opposite
+ways where they meet, and a wye or a balloon track turns a train around. So no direction holds for a
+whole layout: left and right belong to one line, or to one joint, and the logic follows the connections.
 
 **Lines meet at a location.** A line meets other things there: a branch, another
 subdivision, an interchange with another railroad, a crossing of another railroad.
@@ -226,22 +261,62 @@ tenths. There is one rule for every place:
   milepost 83.2 of the Coast Line, measured from San Francisco by way of San Jose, and
   at milepost 0.0 of the Hollister Branch. A division point has two in the same way.
 
-A **position** is a line and a place along it: at a location, or between two locations
-in their order, with a distance where one is known.
+A **location** is a line and a point along it: at a station, at a switch, a joint or a mast, or between
+two of them in their order, with a distance where one is known.
 
-**An equation is where the count steps.** Two ways between the same two places can
-differ in length: a siding and the main track beside it, or two main tracks. The
-railroad notes the difference and marks a point of equation. An equation is at a place
-on a line and states two distances: the one that the count arrives with, and the one
-that it leaves with.
+**An equation is where the count steps.** A new tunnel takes 20 miles out of a line. The railroad keeps the mileposts
+beyond it and notes the difference at one point: milepost 79.0 equals milepost 99.0. The line, its subdivision and its
+timetable continue through that point. An equation states the two mileposts of the point, one by the count on each side.
+The distance between two places is the difference of their mileposts, less the steps between them.
+
+Two ways between the same two places can also differ in length: a siding and the main track beside it, or two main
+tracks. There the main track's distance prevails, as above.
 
 Distances are critical items of an engineering track plan. A design can state none,
 some or all of them.
 
-**Main tracks are defined here.** A designer says which tracks are main tracks, and
-names each: MT where there is one, MT1 and MT2 where there are two. The line holds
-them as a group. The designation alone makes the group. Level 2 gives each main track
-its segments and joins it to everything else.
+**The list of a line's stations is its bare timetable.** It is the simplest view of a
+layout, and a design can hold nothing else. A station on two lines is listed under
+each, with its milepost on each.
+
+**What holds along a line is stated in bands.** A band is a value from one point of the
+line to another, as a railroad's track chart states it. At this point it seems correct
+that two things are bands: the main tracks and the method of operation. Each kind has its own
+bands, so a change from one main track to two does not cut a method of operation in two
+([`Object:BAND`](DataModelObjects.md#18-objectband)).
+
+A band states both of its limits. Each is a location, written as one of these:
+
+| A limit | Where it is used |
+| :--- | :--- |
+| A station on the line | The usual case. The milepost is written once, on the station, so a correction of it disturbs no band. |
+| A switch, a joint or another thing of the track | The value changes just there. |
+| A milepost | Nothing marks the spot. |
+| An end of the line's track | The track stops and no station stands there, as at the edge of the benchwork. |
+
+A band says nothing about the track inside the station at its limit. "Lick to Luchessa
+is `MT`, Luchessa to Corporal is `Double`" is complete, and the track inside Luchessa is
+neither. Where the number of main tracks changes, the bands meet at a station whose
+switches make the change. On a line that runs in a loop, a band may name one station at
+both limits, and it then covers the whole loop.
+
+Two bands of one kind may meet at a point. They share a stretch only where each is for a different main track.
+
+**How the main tracks are used is stated here.** A designer lays it over the line as bands. Each
+band says which kind of main track holds there. Which track is main track follows from the
+switches, below.
+
+| Kind | The main tracks of the stretch |
+| :--- | :--- |
+| `MT` | One, used in both directions. |
+| `2MT` | Two, each signaled in both directions. |
+| `Double` | Two, each with a current of traffic: its normal direction. Trains can run against it. Automatic signals protect only the current, so a move against it needs the dispatcher's special permission. An interlocking has a home signal for both. |
+| `Staging` | None. |
+
+Level 1 shows the pieces of track that are main track, and level 2 shows every piece.
+Inside a station where the bands change, level 1 draws the routes that run from the main
+tracks on one side to the main tracks on the other, and no others. They are derived from
+the joints.
 
 A stretch with more than one main track is one of two things, and the prototype has a
 term for each. **Double track** is two main tracks, each signaled for traffic in one
@@ -251,24 +326,25 @@ traffic in both directions.
 Two tracks side by side can also be one main track and a siding. The difference is how
 the railroad runs traffic on them: a main track for each direction, two main tracks
 that the dispatcher works with crossovers between them, or one main track beside a
-track used for storage or to pass a station. Only the designer can say which.
+track used for storage. The designer says which by who may ask for the switches at the ends.
 
 **Authority is stated here.** A method of operation is on a stretch of a line, and it
 governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
-from place to place along a line, and the group of main tracks does not depend on it.
+from place to place along a line, and the main tracks do not depend on it: each has bands
+of its own.
 
-**A subdivision states what holds where nothing else is stated.** It states two things,
-chosen at the start: its method of operation (timetable and train order, for example),
-and whether its main track is signaled or dark (3.4). Both can follow from its
-railroad and its era. A subdivision that states neither is signaled. So the Coast
+**A subdivision states what holds where nothing else is stated.** It states one
+thing, chosen at the start: its method of operation (timetable and train order, for example). That can follow
+from its railroad and its era. Whether its track is dark is stated by the track (3.4), and the subdivision has
+only a preference for what a design tool gives to new track. So the Coast
 Line can be CTC while the Hollister Branch is DTC.
 
-**A method of operation is one object, and it covers track.** The designer states it
-on a connected part of the track and names it. It holds the method, and whether the
-track it covers is signaled or dark (3.4), each in place of the subdivision's. It can cover as little as one track. The data model
-holds the track that it covers; its boundary and the mileposts that it runs between
-follow from that. Tagging track, marking a boundary, giving two mileposts and drawing
-a box are ways for a design tool to take the same statement.
+**A method of operation is a band on the line.** The designer states it from one limit to
+another, for every main track between them or for one that it names, and it holds in place of the
+subdivision's own. The track that it governs follows from its limits. Tagging track,
+marking a boundary, giving two mileposts and drawing a box are ways for a design tool to
+take the same statement. A band does not say
+whether its track is signaled or dark: the track itself does (3.4).
 
 **A method of operation names the office that grants its authority.** Each method has
 someone who grants: a dispatcher by signal under CTC, a dispatcher by voice under DTC
@@ -277,12 +353,30 @@ Yard track and industry track have nobody. So two dispatchers on one CTC railroa
 two methods of operation with the same method, and the place where they meet is a
 place on the timetable. A subdivision's own method names an office in the same way.
 
+**A stretch of DTC is one band, with its blocks inside it.** One dispatcher has the whole stretch, and gives crews
+authority for the named blocks in it. Each block begins and ends at a specific location, a milepost or a thing of the
+track and not a station, and a block limit sign stands there. The other methods need other things: timetable and train
+order its scheduled trains, track warrants any locations that both sides can identify, and CTC its interlockings, signals and offices.
+
+![One DTC band with two blocks, and a sign where each of them begins](datamodel/dtc.svg)
+
+The designer chooses the limits of the blocks with care, because they decide what the dispatcher can do: where trains
+can meet, whether a train of the usual length fits in a block or a siding, and whether a crew can work an industry
+without holding more of the line than it needs. Under track warrants the same choice is made for each warrant. Under
+DTC it is made once, in the design.
+
 Three things follow:
 
-- The levers and lamps of an office follow from the interlockings in its territory. A
+- The levers and lamps of an office follow from the interlockings in its territory. A switch, a
+  signal or a maintainer call has one record, and its lever is not a second one. A
   lever for something outside it is a finding.
-- An interlocking where two territories meet is worked by one of the two offices, as a
-  place where two subdivisions meet is worked by one subdivision.
+- **The switch where a branch leaves is worked by the office of the line that it leaves**, and by no other.
+  The office of the Coast Line works the switch at Carnadero. The Hollister Branch begins at that switch, at
+  milepost 0.0, and whoever works the branch does not control it. The two sides coordinate through the
+  signals: the track circuits and block signals of the branch give H and D to the interlocking, and it gives
+  H and D to them. A tower that stands like an island in CTC territory is joined to its neighbors in the same way.
+- **Every interlocking has one office.** Along a line, the territory of an office ends with the last interlocking
+  that it works, and the territory of the next one begins with another interlocking.
 - The territory says what an office works, and not what it sees. A lamp of the model
   board can show track that another office works: the approach from a neighbor, or
   the far end of an automatic block.
@@ -292,19 +386,74 @@ works it from the office of the method of operation that covers it. A tower oper
 works it at the place, from a tower: an office of its own, with no code line, whose
 panel, model board and CODE button are the same as any office's. The interlocking states which
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). Under CTC it is
-the dispatcher, and otherwise the tower, as before CTC.
+the dispatcher, and otherwise the tower, as before CTC. A band that ends at an
+interlocking covers it.
 
-**Track is main track until the designer says otherwise.** The designer says that a
-track is yard track or industry track, and it is then not main track. That is a fact
-about the track and not a method of operation, though a design tool can ask for both
-in one question.
+**Main track follows from the switches.** At this point it seems correct that main track is the
+track that trains occupy by authority, under any method of operation. The line names one piece
+of it. From there it goes on through every switch: to all three ends where the dispatcher may ask
+for the points (`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may
+(`LOCKED`, `CREW`). So a crossover that the dispatcher works is main track, and so are both legs
+of a passing siding. Double track that ends at a switch that a crew throws is a mistake in the
+design. The connections decide it.
+
+![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
+
+| It comes to | Main track goes on |
+| :--- | :--- |
+| A derail, or an insulated joint where the method does not change | To the other side. |
+| A switch that is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's authorization counts. |
+| A switch that is `LOCKED` or `CREW` | Between `common` and `normal`. |
+| A crossing | Straight across, on the same track. |
+| An insulated joint where the method changes | Below. |
+| An end of track | No further. |
+
+**Main track ends where no method of operation goes on.** An insulated joint where the method
+changes states the method on each side, and the railroad's signs (BEGIN CTC, END CTC) follow from
+it. Where one side has none, main track ends, as at each track of a staging yard, whoever works
+the switches that lead there. Where both sides have one, main track goes on under the other.
+
+![The two signs at J21, one for each way that a train can pass it](datamodel/joint-signs.svg)
+
+A band that ends at a station is silent inside it, and a joint is exact on each track. Where a station has several
+tracks, only the joints say where CTC ends on each.
+
+**A main track's name is on the track.** One piece states it, and the name runs along `normal` to
+the first switch of a place where its band ends. A single main track is `MT` and states nothing. On
+`Double` it states the track's current of traffic as well. How a railroad numbers its
+main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
+importers read them, and they write the name and the direction.
+
+![The names MT1 and MT2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
+
+The name passes through joints and derails, and stops at the `reverse` end of a switch. Where the band ends at a joint
+or another thing of the track, the name stops there. A crossover joins two main tracks `reverse` to `reverse`, so
+neither name passes over it, and the track between its switches is main track with no name.
 
 Everything that is not main track has one rule, and needs no statement: no authority
-is needed, and a train moves prepared to stop. One case is stated: a siding whose
-switches and signals the dispatcher works is under the method of its stretch.
+is needed, and a train moves prepared to stop.
 
 An industry can have arrangements of its own, such as a locked gate that its owner
 opens. They are not in the data model.
+
+**A whole railroad at level 1.** Here are two lines: the Coast Line from Lick to Watsonville, and the branch to
+Hollister, which leaves it just before Luchessa. The mileposts and the car counts are illustrative:
+
+![Two lines, with seven stations, double track, two sidings, and a branch under DTC](datamodel/railroad.svg)
+
+A timetable says the same as a table. Both are views of one design:
+
+| Line | Milepost | Station | Siding holds | To the next station | By |
+| :--- | ---: | :--- | ---: | :--- | :--- |
+| Coast | 51.6 | Lick | | One main track | CTC |
+| | 77.8 | Gilroy | 20 cars | One main track | CTC |
+| | 78.4 | Luchessa | | Double track | Current of traffic |
+| | 81.5 | Christopher | | Double track | Current of traffic |
+| | 83.0 | Corporal | | One main track | CTC |
+| | 83.5 | Sargent | 24 cars | One main track | CTC |
+| | 99.1 | Watsonville | | | |
+| Hollister | 0.0 | Carnadero | | One main track | DTC |
+| | 10.0 | Hollister | | | |
 
 ### 3.4 Level 2: the track work
 
@@ -337,13 +486,20 @@ stands clear of the switch fouls neither path.
 **A segment** is a continuous, unbranched stretch of track between two other track
 objects: from the rail joint at the end of one switch to the rail joint at the end of
 the next, to a crossing, or to the end of track. Nothing but the shape of the track
-ends a segment. "Segment" is a term of this project.
+ends a segment. A segment that insulated joints cut is written in the file as several
+pieces in a row, one between each two joints ([Layout File](FileForm.md#37-track) 3.7; my reading, which keeps shape and
+detection apart). "Segment" is a term of this project.
+
+![A siding of three pieces between two switches is one segment](datamodel/segment.svg)
 
 **A crossover is not an object.** It is two switches joined `reverse` to `reverse`, and
 a gang where one lever works both.
 
+![Switches 3 and 3A, joined reverse to reverse, are one gang](datamodel/gang-crossover.svg)
+
 **An end of track** is one of two things: the track stops, or it leaves the layout. A
-track that leaves the layout continues on the prototype, to staging or to nothing.
+track that leaves the layout goes on only on the prototype, and its end says where it leads. Nothing else
+differs: no train can pass either one.
 
 #### Paths and tracks
 
@@ -356,10 +512,10 @@ each. The data model has three uses of a path:
 | Reachable route | Computed | A point, and the end of what can be reached from it. |
 | Signal-protected route | Computed | A governing signal mast, and the next. |
 
-**A track is a named path.** A segment states the track that it belongs to. The
-segments of one track, with the switches between them, form one run without a branch.
-A name whose segments do not is a finding. A main track of level 1 gets its segments
-in this way.
+**A track is a named path.** The segments of one track, with the switches between them,
+form one run without a branch. A name whose segments do not is a finding. A main track
+gets its segments from the switches, and its name from one segment that states it (3.3). Any other segment can
+state a name of its own, and two segments of one siding can state the same one.
 
 A track other than a main track is tied at its switches. A siding is tied at both
 ends. A spur is tied at one end, and its other end is the end of track. Such a track
@@ -372,21 +528,44 @@ leaves the line. A spur, an industry track and a yard ladder have this direction
 crew that works such a track enters it from the main track, and each switch along it
 then faces that movement or trails it.
 
-#### A place
+#### Where a thing is installed
 
-A signal mast, an insulated joint and a block limit sign are placed on the track graph: each
-**is at** a place. A place is one of two things:
+**The thing that does not move states what is installed on it.** At this point it seems
+correct that the rails state what stands at them, and the installed thing does not say
+where it is (owner, 2026-12-15).
 
-- A segment and an order along it, among the other things placed on that segment.
-- A joint of the track graph.
+| It states | What |
+| :--- | :--- |
+| An insulated joint | Its masts, its detector, its milepost, and the method of operation on each side where it changes there. |
+| A switch, or a piece of track | Its detector, its milepost. |
 
-A place can state a distance (3.3). A switch has one distance for the whole assembly:
-the few feet between its points, its frog and its rail joints do not show in tenths of
-a mile. The distance of a segment is that of its end with the least distance. The
-**length** of a segment is a separate fact: how long it is, from one end to the other.
+So a signal mast stands at an insulated joint, and that joint lists it. The signal does
+not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
-The distances stated along one segment agree with the order of their places, or it is
-a finding. An equation is the one place where the count may step.
+**A place is a name that things belong to**, such as Corporal. Everything at a place
+nests under it, and a name is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2.2). A place
+has at most one interlocking, which has its name, and whose limits are derived from the masts of its
+absolute signals. Outside
+this paragraph and 4.4, "place" has its ordinary meaning in this document.
+
+A place may be at a location, and mostly that is the station of the same name. An industry can be a place of its own,
+and so can track that is not joined to anything yet. Track between two places belongs to the one that the designer
+chooses. Here a station and two places are drawn apart:
+
+![The line with a station and a milepost, and the two places that are there](datamodel/place.svg)
+
+A joint, a switch and a piece of track can each state a milepost (3.3), and two
+things may state the same one. A view orders equal ones by name, so a drawing comes out
+the same every time. A switch has one milepost for the whole assembly: the few feet
+between its points, its frog and its rail joints do not show in tenths of a mile. The
+milepost of a segment is that of its end with the least. The **length** of a segment is
+a separate fact: how long it is as built, from one end to the other, in scale feet. It is read as a number of
+standard cars of the era, 40 feet long or 50, rounded down, on sidings and industry tracks above all. It answers the
+dispatcher's question: can a train of 20 cars meet one of 30 here, if the siding is clear? It can where the siding holds
+the shorter one. Mileposts cannot give the length, because a layout is shorter than the miles that it stands for.
+
+The mileposts stated along one segment agree with the order of their things, except across an equation. Otherwise it is
+a finding.
 
 #### Three divisions of the track
 
@@ -396,17 +575,30 @@ has boundaries of its own.
 | Domain | Divides the track into | Boundaries | Says |
 | :--- | :--- | :--- | :--- |
 | Shape | Segments | Switches, crossings, ends of track | What is joined to what. |
-| Detection | Track sections (track circuits), grouped into detection blocks | Insulated joints | Which piece of track is occupied. |
+| Detection | Track sections, grouped into blocks | Insulated joints | Which piece of track is occupied. |
 | Authority | Authority blocks | By method of operation, below | Which track a train has been given. |
 
-A track section, a detection block and an authority block **cover** what lies between
+A track section, a block and an authority block **cover** what lies between
 their boundaries.
 
-**Detection has two levels.** A track section is the piece that one track relay
-detects. It is short, because the technology limits its length. A **detection block**
-is one or more track sections that the logic treats as one piece: three one-mile track
-sections can be one three-mile detection block. A dispatcher's diagram can light each
-track section by itself.
+**Detection has three words** (owner, 2026-12-15; at this point it seems correct):
+
+| Word | What it is |
+| :--- | :--- |
+| Track circuit | A detector. |
+| Section | The track between insulated joints, with a detector. |
+| Block | One section or more, which the dispatcher sees as one piece. It is occupied while any of its track circuits is, and it is reported as `XXXT`. |
+
+The designer places blocks. A block has one section until the designer cuts it: a track
+section can be short, because the technology limits its length, and three one-mile
+sections can be one three-mile block. The object of the catalog is the block
+([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
+An authority block (below) is another thing, and is always called by its full name.
+
+Each section has one track circuit until the designer says otherwise. An **optical
+detector** is one more track circuit, named like any other. In an OS section it belongs to that section, and at an
+insulated joint to the block on each side. A current detector does not see every car. The optical detector holds the
+block behind a train occupied until the last car has passed the joint.
 
 An insulated joint is a rail joint that is insulated. It is at a joint of the track
 graph or along a segment, and never within a switch. A track section therefore holds
@@ -422,34 +614,41 @@ of authority, and its limits depend on the method of operation:
 | Method of operation | An authority block is |
 | :--- | :--- |
 | CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
-| Current of traffic | The track between two block signals, in the designated direction. It is also a detection block. |
-| DTC | A named block between named locations. The dispatcher grants it by name. |
-| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. The design holds the places that a warrant can name. |
+| Current of traffic | The track between two block signals, in the designated direction. Often it is also one block. |
+| DTC | A named block between two block limit signs. The dispatcher grants it by name. |
+| TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. A warrant can name any location that the dispatcher and the crew can both identify: a station, a milepost, a switch, a sign. |
 
 **Automatic block signals are not a method of operation.** They are laid over one:
 over CTC between two control points, over current of traffic, or over DTC or TWC
 track. They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
-**Main track is signaled or dark as its subdivision states, and a method of operation
-says otherwise for the track that it covers.** A subdivision that states nothing is
-signaled: main track is detected, the signals at its ends read it, and a
+**Track is detected unless it says that it is dark**, and nothing else says it: not its subdivision, and not
+its method of operation. A design tool marks new track as the designer prefers for that line. A design that
+says nothing is signaled: main track is detected, the signals at its ends read it, and a
 layout runs on them with no dispatcher. An office, a code line and an interlocking
 that a dispatcher works are added to a railroad that already runs.
 
 **The track between two interlockings is one detected block until the designer
 divides it.** On a layout it is often short: one block, with an absolute mast at each
 end and no signal between them. It is the approach of both interlockings, and it is
-not automatic block signaling. An insulated joint in it means one of two things, and
-the designer says which:
+not automatic block signaling. An insulated joint in it cuts the block or ends it. Which
+of the two follows from the block records, and the joint does not state it:
 
 | The insulated joint | What it makes |
 | :--- | :--- |
-| By itself | Two cut sections of one block: two track circuits, read as one detection block. It is still one block. |
-| With signal masts at it | A block boundary. The masts are permissive, and the track is now two blocks: an automatic block ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#17-objectautomatic_block)). |
+| Has the same block on both sides | Two cut sections of one block: two track circuits, one report. |
+| Has a block on each side | A block boundary. Where permissive masts stand at it, the track is now an automatic block of two ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). |
 
-So an automatic block exists only where there are two or more blocks between two
-ends. It follows from the masts, and nobody places it. Space on a layout is dear, and
+Putting a joint into a block, and taking one out, is one operation each for a design
+tool.
+
+![A joint that cuts block 832T into two sections](datamodel/block-cut.svg)
+
+![A joint where block 832T ends and block 834T begins](datamodel/block-boundary.svg)
+
+So an automatic block exists only where permissive masts part two or more blocks between
+two ends. It follows from the masts, and nobody places it. Space on a layout is dear, and
 many layouts have none.
 
 **Detection follows the method of operation.** Track that is signaled is detected, and
@@ -461,18 +660,80 @@ track that is not detected is not signaled:
 | Main track with no detection | It cannot be CTC and cannot carry automatic block signals. Its method is DTC, TWC or timetable and train order. |
 | Track that is not main track: an industry track, a yard track, a spur | Validly undetected, whatever the main track beside it is. The beet loader tracks between Corporal and Sargent are so. |
 
+**Dark track is stated on the track.** A piece of track is detected until its record says
+that it has no track circuit. A track that has one, and that no block claims, is a
+finding.
+
 So a piece of track with no track circuit is never read as vacant. Either its method of
 operation needs no detection, or the design is wrong.
 
-"Block" alone is one of these two: a detection block or an authority block.
+"Block" alone is always the block of the track, and never an authority block.
 
 #### Speed
 
-Track has a speed limit of its own. It is a fact of the track: the curve of the
-diverging path of a switch, the weight of the rail, the roadbed and its maintenance. A
-switch has one for each of its two paths. A segment has one. A change of speed, of rail
-or of curve within a segment is a fact of a fourth domain, the civil one of the
-prototype's track charts, and it is not built.
+At this point it seems correct that track states its **class**, and not a speed limit. The class says
+how well the track is built and kept, and the Federal Railroad Administration's table (49 CFR 213.9 and
+213.307) gives the fastest that a train may go on it, in miles per hour:
+
+| Class | Freight | Passenger | Where it is usual on a layout |
+| :--- | :--- | :--- | :--- |
+| 1 | 10 | 15 | Yards, spurs and every other track that is not main track. |
+| 2 | 25 | 30 | The main track of a branch. |
+| 3 | 40 | 60 | The main track of a main line. |
+| 4 | 60 | 80 | A busy main line of a large railroad. |
+| 5 | 80 | 90 | A fast main line. |
+| 6, 7, 8, 9 | 110, 125, 160, 220 | The same | High-speed lines. |
+
+A line states the class of its main track, and it is 3 where nothing is stated. Any other track is class 1. A
+piece of track states a class only where it differs. The class is a limit and no target: the rulebook, a
+switch or a signal can ask for less.
+
+A switch may state its **frog number**, and a speed for each of its paths, mostly for the diverging one. They are related. A high-speed switch is long, and a sharp slow one fits
+in an alley. Both are optional, and nothing is derived from either for the other: where
+one is absent, there is none.
+
+The class and the speeds are information, and no lock depends on them. They reach the signals in one way: the
+most that a route may show, its ceiling, is worked out from the switches that it passes and the class of its track
+([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). The rest is in the railroad's rulebook.
+
+Rail, curve and grade along the line are facts of a fourth domain, the civil one of the
+prototype's track charts, and they are not built.
+
+#### The lane of a track
+
+A track plan is drawn from the schematic, and nothing in the data model says where on the page a
+track goes. The view works it
+out, with the same result each time.
+
+It uses **lanes**: horizontal levels, with a leg at 45 degrees where a switch leads from one to
+another. Lane 0 is in the middle, with negative lanes above it and positive lanes below. A lane
+belongs to the view and not to the track. At this point it seems correct that a track stays in its
+lane until a switch changes it, and that the diverging leg leads to the next lane, up or down:
+
+![The lanes of a siding and a spur follow from the hands of the switches](datamodel/lanes.svg)
+
+| Along the track, the view passes | The lane |
+| :--- | :--- |
+| An insulated joint, a derail, or a switch from `common` to `normal` | Stays. |
+| A switch from `common` to `reverse` | Changes by one, to the side that the hand gives for a train that meets the points first. For one that moves to the right, `LH` is up and `RH` is down. For one that moves to the left, it is the other way around. `LHC` and `RHC` count as `LH` and `RH`. |
+| A switch from `reverse` to `common` | Changes back. |
+
+The view starts in lane 0, at the piece of main track that the line names.
+
+**The view makes room by itself.** Where a leg leads into a lane that another track has there, the
+order of the tracks says which one moves. At this point two rules seem correct:
+
+- **A line is never drawn across another unless the design states a crossing there.** So a leg that
+  leaves between the two ends of another track's loop lies inside that loop, and the outer track
+  moves one lane further out. Add a spur to the main track under the Beet Loader, and the whole
+  loader moves up one lane.
+- **A leg that joins two different tracks takes no lane.** It is a crossover, and nothing moves. Join
+  the same new switch to a loader track, and the plan stays as it was.
+
+Where no order of the tracks avoids a line across another, the plan cannot be built as it is
+stated: a crossing is missing, or the hand of a switch is wrong. It is a finding.
+
+The rules are not complete ([Roadmap](Roadmap.md) 6).
 
 #### The orientation of a switch on a drawing
 
@@ -682,25 +943,35 @@ diagram are two views, one above the other and aligned along that axis. The over
 is level 1 and the track diagram is level 2. Each shows only what the dispatcher works
 through that machine.
 
-A branch is seldom on the same machine. It is under DTC or TWC, or under timetable and
+A branch is never on the same machine. It is under DTC or TWC, or under timetable and
 train order, or it has a CTC machine and a code line of its own. The same dispatcher
-can be responsible for both. A territory therefore belongs to an office, and a
+can be responsible for both, and a screen can show both. A territory therefore belongs to an office, and a
 dispatcher can have more than one.
 
-Two territories meet at a boundary, which is at a location and is marked by a signal mast.
-The people on each side are different, and a train is handed from one to the other
-there. Neither works a switch or a signal of the other. They coordinate in two ways:
+**Between two territories is track that neither office works.** It runs from the last interlocking of the one to
+the first interlocking of the other. It has automatic block signals that work by themselves, and the absolute home
+signals of the two interlockings stand at its ends. The people on each side are different, and a train is handed
+from one to the other there.
+
+**The authority on that track comes from the absolute signal that lets a train onto it.** One of the two dispatchers
+clears that signal, and its state reaches the other end as H. The other end then cannot clear a signal onto the
+same track against it. The authority ends at the home signal of the next interlocking. So while signal 784 at Luchessa
+is at `STOP` or at `LEFT`, a train can be given authority to leave Hollister for Luchessa. It stops at mast `784WD` if
+784 is at `STOP`, and waits there until the dispatcher of the Coast Line codes 784 to `LEFT`.
+
+![Two interlockings worked by two offices, with automatic blocks between them](datamodel/two-offices.svg)
+
+Neither office works a switch or a signal of the other. They coordinate in two ways:
 
 - By voice: telephone, telegraph or radio. This is not in the data model.
-- By signals. The interlockings on the two sides of the boundary are joined as any two
+- By signals. The two interlockings at the ends of that track are joined as any two
   interlockings along the track are, above.
 
 The safety logic on each side is in its own field units, and it does not depend on
 what the people arrange by voice.
 
 **A tower** is an office whose levers reach its field unit with no code line. It has a
-territory of its own, and its operator coordinates with a dispatcher at the boundary
-as above.
+territory of its own, and its operator coordinates with a dispatcher as above.
 
 The switch where a spur leaves a CTC main line is on both diagrams, because it is
 powered, locked or dual ([Background](Background.md) 5.3). A switch further along the
@@ -712,6 +983,23 @@ neither diagram.
 The implementation model is below the Smart Appliance contract
 ([Codeline](Codeline.md) 6). An appliance states the object of the data model that it
 carries.
+
+**Level 3 says what does the work, and level 4 says what it runs on.** An office and a
+field unit are logic. A processor is the board or the computer that runs them, and it
+owns the I/O that is wired to it. One processor can run several of them, up to an office
+and every field unit of the layout. The processor states what it runs, so a field unit
+moves to another board with no change at level 3
+([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)).
+
+**A processor implements appliances and states their wiring.** Each appliance is
+implemented by one processor, on that processor's own I/O.
+
+**A processor owns its transports and states its bindings.** A transport is a mechanism:
+a call inside the program (`LOCAL`), an MQTT broker, a C/MRI serial line or the line wires
+of a relay code line. An encoding exists only inside a transport, and it binds the code
+line or the appliance API to that carrier. The binding that each connection uses is
+derived from what the processors state
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)).
 
 **There are three kinds of Smart Appliance.** A logic uses all three through the same
 API.
@@ -739,9 +1027,10 @@ maintainer the root cause once, for a remote node and for a local expander alike
 appliances cannot. How that alert is made, and what still
 runs, is not defined ([Roadmap](Roadmap.md) 6).
 
-**A generated Smart Appliance that is local to the logic that uses it is used
-locally.** The logic calls its API directly. The call does not pass through encoding,
-a broker and decoding, and so it has none of their delay.
+**An appliance on the processor of the logic that uses it is used through `DIRECT` on
+`LOCAL`.** The call has no encoding, no broker and no decoding, and so none of their
+delay. The appliance is also exposed through each appliance binding that its processor
+states, for monitoring and maintenance.
 
 ## 4. The Form of an Object
 
@@ -820,7 +1109,15 @@ object.
 
 A change to one kind of object therefore stays inside that kind.
 
-A name is a label, and it is unique on the layout. Nothing is read out of a name.
+A name is a label. It has no defined structure, so no logic reads anything out of it.
+
+**A name is unique within its place and kind.** At this point that seems correct, because
+railroads use a name again: Corporal and Sargent each have a switch 1. The same name can stand for
+two kinds at one place too, as Corporal has a track 832T and a block 832T. So a thing is known by
+its place, its kind and its name together, and a list that covers the whole layout shows all three.
+A thing that is at no place, such as a line, an office or a field unit, has a name that is unique
+for its kind on the layout.
+
 Railroads name things in different ways: one calls a signal mast 124EAB, and another calls
 one M123.A. What such a name encodes (that the thing is a signal, its direction, its
 heads) is stated as attributes and relationships of the object. A name is required
@@ -829,8 +1126,10 @@ the documentation: a crew-only switch or a siding can have one.
 
 A railroad is free to keep a naming practice, such as 815 and 815A for two switches
 that move together. The data model states the fact itself: the two are members of a
-gang, which is a grouping relationship. An importer that meets such a practice in its
-source turns it into the relationship.
+gang, which is a grouping relationship. The design tool, or an importer, can use the practice
+as a heuristic: from 3, 3A, 3B and 3C it works out a gang of four, and from 827 and 827D a
+switch and its derail. It writes the relationship into the design, where the designer can
+correct it, and everything else reads the relationship.
 
 ### 4.3 What changes the data model, and what reads it
 
@@ -880,6 +1179,57 @@ same as if each had been taken alone ([Studio](Studio.md) 6).
 
 Each view is defined by a rule that the data model can evaluate. [Studio](Studio.md) 5 defines the
 views.
+
+**What a design of levels 1 and 2 is checked for.** Each of these is a finding, and the design simulates with it. The
+list grows as the data model does:
+
+| Subject | A finding |
+| :--- | :--- |
+| A line | It has track, and names no piece of its main track. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
+| Bands | One runs backward. Two of one kind share a stretch of the same main track. Two that name two offices cover or end at one station. |
+| A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
+| Main track | It comes to the `reverse` end of a `LOCKED` or `CREW` switch. |
+| Names of main tracks | A `2MT` or `Double` stretch has other than two. Two names meet on one track. |
+| Current of traffic | A track of `Double` states none, or both state the same one. A track of `MT` or `2MT` states one. |
+| A segment | Its pieces state two names or two lengths. |
+| A gang | A member follows itself or a follower, or states an authorization of its own. |
+| A switch | It is `DISPATCHER` or `DUAL`, and `MANUAL`. |
+| A section | It has a track circuit and no block claims it. Two blocks claim it, or a block claims dark track. |
+| An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
+| A crossing | No signal governs one of its tracks. |
+| A mast | Its signal or its grade plate does not agree with its kind. |
+| An insulated joint | The method that it states contradicts the method beside it. |
+
+### 4.4 The form in the filesystem
+
+*Serves R3, R4, R7.*
+
+**One JSON file records a design.** [The Layout File](FileForm.md) defines its form: every
+kind with its fields, how one record refers to another, and how a program reads and writes
+the file. [CP Corporal](examples/corporal.design.json) is the worked example. The form
+covers the four levels: the offices, the field units and the processors are parts of the
+same file. The office's panel and the crew's controls have no form yet
+([Roadmap](Roadmap.md) 6).
+
+| Part of the file | It holds |
+| :--- | :--- |
+| `version` | The version of the form, so that a program knows how to read the rest. |
+| `layout` | What belongs to no place: the lines, each with its stations, its bands and its annotations. |
+| `places` | Everything else, by place, then kind, then name. |
+| `derived` | What was worked out from the rest when the file was saved. |
+
+The form keeps these promises to the data model:
+
+- **Each fact has one source** (R4). The file holds what the designer stated. What is
+  absent has the default that the catalog states. An editor loads the stated part. A reader such as a view or the
+  simulation loads that and the derived part ([Layout File](FileForm.md#21-the-four-parts) 2.1).
+- **The attributes in the file are those of class `NV config`** (4.1), under their catalog
+  names. Operating state is never written.
+- **A design is a valid file at every stage** (R3). Only a mistake of form makes a file
+  invalid. A missing piece or a mistake of logic is a finding (4.3).
+- **What a name suggests is stated in fields** (4.2). A design tool or an importer can fill
+  them in from the railroad's naming. Every other program reads the fields and not the name.
+- **The thing that does not move states what is installed on it** (3.4).
 
 ## 5. Requirements
 

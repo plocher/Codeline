@@ -132,7 +132,7 @@ rule numbers below are GCOR's.
 | TT&TO, timetable and train order | "Rules for Movement by Train Orders", removed in the Second Edition (1989) | Procedural authority that combines the timetable's schedule with written orders from the dispatcher. |
 | CTC, centralized traffic control | 10.0 | Signal-based authority. Signals and switches that the dispatcher works govern movement directly. |
 | DTC, direct traffic control | 16.0 | Procedural authority. The track is divided into named blocks, and the dispatcher grants them by voice, block by block. |
-| TWC, track warrant control | 14.0 | Procedural authority. A written or electronic warrant grants movement between named mileposts or stations. |
+| TWC, track warrant control | 14.0 | Procedural authority. A written or electronic warrant grants movement between any two locations that the dispatcher and the crew can both identify, such as stations, mileposts or switches. |
 | Current of traffic | 9.14 | Signal-based authority on double track. Trains move in one designated direction on each track, under automatic block signals. |
 | Yard limits | 6.13 | A designated stretch of main track that trains and engines may occupy without authority from the dispatcher. They move at restricted speed, unless block signals govern them. |
 
