@@ -5,3 +5,6 @@ __pycache__/
 *.swo
 .venv/
 build/
+
+# The owner's copies of AREMA and AAR publications. They stay local.
+docs/AREMA/
