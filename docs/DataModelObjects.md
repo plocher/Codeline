@@ -4546,8 +4546,11 @@ names bits of the processor's own I/O: a pin of a chip (`0x21/B5`) or a bit of a
 node. A processor that runs no office and no field unit and implements one appliance is a
 Smart Appliance on a board of its own.
 
+**The encoder kind of an appliance is one of its settings.** It says how the appliance is
+built, as `turnout.motor_control` does, and it has defaults as every setting has (below).
+
 **A wiring record binds each terminal of an appliance to one bit.** The terminals are
-those of the appliance's encoder kind or driver ([Building Appliances](BuildingAppliances.md)
+those of the appliance's encoder kind ([Building Appliances](BuildingAppliances.md)
 2): `M`, `N` and `R` of a switch machine, `OCC` of a detector, `S0` and `S1` of a head. A
 mast is one appliance, with the wiring of each of its heads inside it.
 
@@ -4570,11 +4573,19 @@ That is true of `sense` and of the settings of an appliance, such as
 | The chip | Every bit of the expander at `0x21` is asserted high. |
 | The processor | Every detector on this board holds for 2000 ms. |
 | The layout | Every detector on the layout holds for 2000 ms. |
-| The catalog | A bit is asserted low. A detector holds for 1500 ms. |
+| The catalog | A detector holds for 1500 ms. The row of an encoder kind states the sense of each of its terminals: `M` of a switch machine is asserted high. Any other bit is asserted low. |
 
 The derivation writes the value that holds for each bit and each setting into the derived
 part of the layout file, and a generator reads it there (owner, 2026-12-17; at this point
 it seems correct).
+
+**A physical office has an appliance for each lever, button and lamp of its machine.**
+An office's controls are its devices at level 3 ([`Object:OFFICE`](#13-objectoffice)), and
+every office has them. A machine that is built adds, on the office's processor, an
+appliance for each one: it names the office device that it works, and states wiring and
+settings as an appliance of the plant does. An office on a screen simulates them. A
+machine that is built is also shown on a screen, as Studio shows it while it is edited
+(owner, 2026-12-17).
 
 **An appliance with no wiring is not built.** A run gives it a simulated driver. A run can
 also give a simulated driver to an appliance that is built: simulation is a property of a
