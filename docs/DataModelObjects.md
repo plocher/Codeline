@@ -4577,7 +4577,8 @@ servo alone has none. A terminal that two elements give to one object is a findi
 **Each switch of a gang has its own elements.** Switch 827 and its derail `827D` take one
 demand, and each has a motor on a channel of its own: the motor of 827 on `0x20/9` and the
 motor of `827D` on `0x20/10`. The gang is a fact of the switches
-([`Object:SWITCH`](#2-objectswitch)); the wiring states two motors.
+([`Object:SWITCH`](#2-objectswitch)); the wiring states two motors. The two motors can
+be wired to one channel, since they take the same demand.
 
 **A device is elements that come together: the logical electrical footprint of one thing
 on the layout.** A switch with an OS section is a motor, a changeover contact and a
@@ -4646,7 +4647,7 @@ output, an analog input, a PWM output, a servo output or a pixel. A channel that
 several is set up as the terminal wired to it needs, by the driver. The designer wires
 terminals to channels in any order. A terminal on a channel that cannot be what it needs
 is a finding: an input on a `PCA9685`, a servo on a chip set up for lamps. Two terminals on one
-channel are a finding.
+channel are a finding, except the motors of the switches of one gang.
 
 **The sense of a terminal is a setting of its wiring.** `sense` is `LOW` or `HIGH`: the
 level at which the bit is asserted. It is below the appliance. The appliance and
