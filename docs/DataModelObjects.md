@@ -4590,10 +4590,15 @@ switch and whose sensor serves a track circuit that the block does not join is a
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit) states that a switch lies in an OS
 section).
 
-**A mast is a device whose elements are its heads.** Each head has a head type: `3MUX2A`
-(`S0`, `S1`), `RYG` (`R`, `Y`, `G`), `RGB` (`R`, `G`, `B`), `SERVO` (`ARM`), `PIXEL_RGB`
-(`CHAIN`). The head type names the driver that turns what the head shows into what its
-terminals do. The heads of one mast can differ in type.
+**A mast is a device whose elements are its heads.** A head element says how one head is
+driven: by two bits through a decoder (`S0`, `S1`), by three lamp outputs (`R`, `Y`, `G`
+or `R`, `G`, `B`), by a pixel (`CHAIN`) or by a servo (`ARM`). What the head can show is
+its model, a fact of the mast ([`Object:SIGNAL`](#11-objectsignal)). The heads of one
+mast can differ in how they are driven.
+
+**The elements, the devices, the chips and the boards are parts.** [Parts](Parts.md)
+defines each one: its terminals or its channels, its settings and what it is made of. A
+part's definition is its symbol.
 
 **Sensors, actuators and products are outside the model.** A Tortoise on a Turtle driver
 board, a DCCOD detector and a gantry mast are products. A device or an element has a
@@ -4702,8 +4707,12 @@ Its other transports are its connections to a broker, a serial line or line wire
 every end that runs on the processor is lost with it, and one announcement on each code
 line names them all ([`Object:CODE_LINE`](#14-objectcode_line)).
 
-**The language of its program follows from its board** and from what is generated for it.
-Two programs on one computer are two processors.
+**The program of a processor is the sum of what is placed on it.** A field unit brings its
+vital logic, a transport its code, a board what the board brings, a chip its driver, and
+an element the core and the driver of its appliance ([Parts](Parts.md) 7). The
+processor's board states I/O and nothing else. The language of the program follows from
+the board and from what is generated for it. Two programs on one computer are two
+processors.
 
 A processor is a named type: it has no commands, no events and no state of its own.
 
