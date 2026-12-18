@@ -4569,13 +4569,17 @@ mast is one appliance, with the wiring of each of its heads inside it.
 
 **The sense of a bit is a setting of its binding.** `sense` is `LOW` or `HIGH`: the level
 at which the bit is asserted. It is below the appliance. The appliance and everything
-above it state NORMAL, REVERSE, occupied and an aspect, and no level.
+above it state NORMAL, REVERSE, occupied and an aspect, and no level. `sense` applies to
+a digital input, to a digital output, and to a PWM output that drives a lamp: `LOW` for
+a lamp wired common anode, `HIGH` for common cathode. A servo output and an analog input
+have no sense, and a `sense` stated for one is a finding.
 
-**A chip states what its channels can be.** A chip has a type, such as `MCP23017` or
-`PCA9685`, and the type gives what each channel can be: a digital input, a digital
-output, an analog input, a PWM output, a servo output. A pin of the processor's board is
-a channel in the same way. A `PCA9685` also states its kind, `SERVO` or `PWM`: all sixteen
-channels of one chip share a frequency.
+**A channel is one pin of a chip or of the board.** An `MCP23017` has sixteen channels,
+`A0` to `B7`, and a `PCA9685` has sixteen, `0` to `15`. A chip has a type, such as
+`MCP23017` or `PCA9685`, and the type gives what each of its channels can be: a digital
+input, a digital output, an analog input, a PWM output, a servo output. A pin of the
+processor's board is a channel in the same way. A `PCA9685` also states its kind,
+`SERVO` or `PWM`, for the chip as a whole: its sixteen channels share one frequency.
 
 **The terminal says what its channel is.** Each terminal of an encoder kind is an input or
 an output of one of those forms. A channel that can be several is set up as the terminal
