@@ -4578,7 +4578,8 @@ servo alone has none. A terminal that two elements give to one object is a findi
 demand, and each has a motor on a channel of its own: the motor of 827 on `0x20/9` and the
 motor of `827D` on `0x20/10`. The gang is a fact of the switches
 ([`Object:SWITCH`](#2-objectswitch)); the wiring states two motors. The two motors can
-be wired to one channel, since they take the same demand.
+be wired to one channel, since they take the same demand. A motor that states no channel
+is a finding: nothing drives it.
 
 **A device is elements that come together: the logical electrical footprint of one thing
 on the layout.** A switch with an OS section is a motor, a changeover contact and a
