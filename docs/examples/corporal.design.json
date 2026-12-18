@@ -138,6 +138,11 @@
     "route": {
      "830W": {"mast": "830WAB", "direction": "left", "sections": [{"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}, {"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}], "approach": "832T"}
     },
+    "track circuit": {
+     "827T1": {"block": "827T1", "covers": [{"derail": "827D"}, {"switch": "827"}]},
+     "829T1": {"block": "829T1", "covers": [{"switch": "829"}]},
+     "832T": {"block": "832T", "covers": [{"track": "832T"}]}
+    },
     "findings": [
      "irj J1: nothing on its left",
      "irj J2: nothing on its left",

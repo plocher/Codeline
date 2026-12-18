@@ -1856,7 +1856,7 @@ settings.
 
 **`serves`** of an element · reference to a switch, a derail, a track circuit, a mast, or a control or a lamp of an office (4.1) · Required on an element that stands alone · Default: its device's<br>
 The one object that the element serves. `at` and the kind are always written. A track circuit is named as 3.13 names it,
-and the reference resolves against the names that the derivation gives.
+and the reference resolves against the names that the derivation gives (6.4).
 
 </td></tr>
 <tr valign="top"><td>
@@ -2526,6 +2526,7 @@ The order of the fields:
 | A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
 | An element | `type`, `head`, `serves`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
 | An appliance of the derived part | `works`, `id`, `built on` |
+| A track circuit of the derived part | `block`, `section`, `covers` |
 | A reference of `serves` or `works` | `office`, `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
@@ -2574,7 +2575,7 @@ The derived part holds what was worked out from the stated part. It refers to th
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
 they differ, the reader refuses the file and says that it has to be derived again.
 
-**The form so far** covers the routes, the findings and the bindings. How a route gets its name is open:
+**The form so far** covers the routes, the track circuits, the findings and the bindings. How a route gets its name is open:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -2601,7 +2602,7 @@ The fingerprint of the stated part that it was made from.
 
 </td><td>
 
-**`places`** · object: place to its `route` and its `findings`
+**`places`** · object: place to its `route`, its `track circuit` and its `findings`
 
 **`route`** · object: name to route<br>
 The routes of that place ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
@@ -2654,6 +2655,38 @@ For each signal on the way: `signal`, `switches` (each with the position that th
 
 **`approach`** · name<br>
 The block in rear of its mast.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+   "track circuit": {
+    "827T1": {"block": "827T1",
+     "covers": [
+      {"derail": "827D"},
+      {"switch": "827"}]},
+    "829T1": {"block": "829T1",
+     "covers": [{"switch": "829"}]},
+    "832T": {"block": "832T",
+     "covers": [{"track": "832T"}]}
+   },
+```
+
+</td><td>
+
+**`track circuit`** · object: name to track circuit<br>
+The track circuits of that place, under the names that 3.13 gives them. A `serves` of an element resolves here (3.22).
+
+**`block`** · name<br>
+The block that it belongs to.
+
+**`section`** · whole number, from 1 · Left out in a block of one section<br>
+Which section of the block it is, in the order of the block's `sections`: `"01832T": {"block": "832T", "section": 1}`.
+
+**`covers`** · list of references, unordered<br>
+Everything in its section: each track, switch, derail and crossing from the thing that the block names out to the
+nearest insulated joints or ends of track. The track circuit that covers a switch is the switch's OS section, and a
+switch that none covers has none. Derail `827D` lies in `827T1`, since no joint stands between it and switch 827.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2742,7 +2775,7 @@ each bit and the value of each setting are in the stated part alone. A reader fi
 </td></tr>
 </table>
 
-The example holds one of Corporal's routes, from `830WAB` to main track 1, the binding of its field unit's end of the
+The example holds one of Corporal's routes, from `830WAB` to main track 1, its three track circuits, the binding of its field unit's end of the
 code line, and the seventeen appliances that its two processors implement.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
