@@ -4600,8 +4600,11 @@ attribute on the appliance:
 | :--- | :--- |
 | The catalog's default | The layout's value is written. |
 | The layout's value | Nothing. |
-| The value that was written last, and the layout's value has changed | The layout's value is written. |
-| Any other value | A maintainer set it. It is left as it is and reported, and the designer can take it into the layout. |
+| Any other value | A person set it. It is left as it is and reported. |
+
+A reported difference is settled by a person, one value at a time, in either direction:
+the layout's value is written to the appliance, or the appliance's value is taken into
+the layout.
 
 **A board is a collection of channels at a place on the processor.** The processor states
 each board by its type and where it is: a `cpNode-IOX` at the I2C address `0x21`, an
