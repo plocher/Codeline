@@ -4592,8 +4592,16 @@ terminals do. The heads of one mast can differ in type.
 
 **A setting of a device becomes a stored attribute of its appliance.** The mix for yellow
 on an `RGB` head, the position of a semaphore arm and the hold time of a detector are
-settings. The value that holds is generated into the appliance as the first value of the
-attribute, and the appliance's core and driver work from the attribute.
+settings. The appliance's core and driver work from the attribute, and the attribute can
+be read as well as written. When a layout is loaded, each setting is compared with the
+attribute on the appliance:
+
+| The appliance has | What is done |
+| :--- | :--- |
+| The catalog's default | The layout's value is written. |
+| The layout's value | Nothing. |
+| The value that was written last, and the layout's value has changed | The layout's value is written. |
+| Any other value | A maintainer set it. It is left as it is and reported, and the designer can take it into the layout. |
 
 **A board is a collection of channels at a place on the processor.** The processor states
 each board by its type and where it is: a `cpNode-IOX` at the I2C address `0x21`, an
