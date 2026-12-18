@@ -4561,7 +4561,8 @@ implements one appliance is a Smart Appliance on a board of its own.
 board is a device, and so are a servo, an optical detector and a signal mast. A device
 states its type, what it serves, the channel that each of its terminals is wired to, and
 its settings. A terminal is wired through a connector and a cable or by hand, and the
-record is the same.
+record is the same. A device has a note, free text of the designer's, for the connector,
+the cable and anything else about how it is built. Nothing reads the note.
 
 **The device type is an entry of the catalog, and it is the device's symbol.** The entry
 states the terminals, what each one needs of its channel, the sense of each, and what the
@@ -4586,8 +4587,13 @@ track circuit that the block does not join is a finding.
 
 **A mast is one device with its heads as parts.** Each head has a head type: `3MUX2A`
 (`S0`, `S1`), `RYG` (`R`, `Y`, `G`), `RGB` (`R`, `G`, `B`), `SERVO` (`ARM`), `PIXEL_RGB`
-(`CHAIN`). The head type's entry holds the table from what the head shows to what its
+(`CHAIN`). The head type names the driver that turns what the head shows into what its
 terminals do. The heads of one mast can differ in type.
+
+**A setting of a device becomes a stored attribute of its appliance.** The mix for yellow
+on an `RGB` head, the position of a semaphore arm and the hold time of a detector are
+settings. The value that holds is generated into the appliance as the first value of the
+attribute, and the appliance's core and driver work from the attribute.
 
 **A board is a collection of channels at a place on the processor.** The processor states
 each board by its type and where it is: a `cpNode-IOX` at the I2C address `0x21`, an
