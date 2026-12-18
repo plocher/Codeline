@@ -49,16 +49,18 @@ the thing that it names:
 | Which track a block covers | The block. |
 | Which switch leads a gang | Each follower. |
 
-The file covers levels 1 and 2 of the [Data Model](DataModel.md#32-the-graph-has-four-levels) (3.2): the line and the
-track work, up to the appliances. The office, the code line, the field units and the wiring will be added to it, and have
-no form yet ([Roadmap](Roadmap.md) 6, item 16).
+The file covers the four levels of the [Data Model](DataModel.md#32-the-graph-has-four-levels) (3.2): the line, the
+track work, the offices and field units that work it, and the processors that run those, with their transports and the
+wiring of their appliances.
 
 **Status: design.** The programs of this repository use the earlier form, `schema/layout-model/v0.0.1.json`, in
 `tools/spcoast.layout.json`.
 
 ## 2. The File
 
-### 2.1 The four parts
+<a id="21-the-four-parts"></a>
+
+### 2.1 The parts
 
 The file is one JSON object. It has what the designer decided, and beside it what follows from that:
 
@@ -66,10 +68,13 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | :--- | :--- | :--- |
 | `version` | The edition of this form that the file follows: `"0.1"` (6.3). | An error of form. |
 | `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5). | The design has no lines yet. |
-| `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.16). | The design has no track yet. |
+| `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.17). | The design has no track yet. |
+| `offices` | Each office, by name (3.18). | The design has no office yet. |
+| `field units` | Each field unit, by name, with its interlockings (3.19). | The design has no field unit yet. |
+| `processors` | Each processor, by name, with what it runs, its chips, its transports and its appliances (3.20 to 3.22). | Nothing is built yet. |
 | `derived` | What was worked out from the other parts (6.4). | Nothing has been derived yet. An editor can open the file, and a reader has no routes to work with. |
 
-The first three are the **stated part**, and they are the model. A designer, or an importer on the designer's
+Every part but `derived` is the **stated part**, and together they are the model. A designer, or an importer on the designer's
 behalf, put every value there. Two sorts of program use the file:
 
 | | An editor | A reader |
@@ -121,6 +126,11 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
 | `house` | Where a bungalow stands | 3.17 |
+| `office` | Its name | 3.18 |
+| `field unit` | Its interlockings | 3.19 |
+| `processor` | Its board, what it runs and its chips | 3.20 |
+| A transport | Its kind, where it connects and its encodings | 3.21 |
+| An appliance | The thing it works, its encoder, its wiring and its settings | 3.22 |
 
 ### 3.0 Notation
 
@@ -1465,6 +1475,311 @@ Where it stands.
 </td></tr>
 </table>
 
+### 3.18 `office`
+
+A CTC machine or a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). `offices` holds each office under its
+name, and that name is the one that a `method` states (3.4).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"offices": {
+ "Dispatcher": {}
+}
+```
+
+</td><td>
+
+An office is its name. Its stations are the interlockings of the places where a `method` names it, and its code line
+follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
+
+</td></tr>
+</table>
+
+### 3.19 `field unit`
+
+The holder of the safety logic of one or more interlockings
+([`Object:FIELD_UNIT`](DataModelObjects.md#15-objectfield_unit)). `field units` holds each under its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"field units": {
+ "Corporal": {"interlockings": ["Corporal"]}
+}
+```
+
+</td><td>
+
+**`interlockings`** · list of names of places, unordered · Expected<br>
+The interlockings that it holds. An interlocking has the name of its place (3.6).
+
+</td></tr>
+</table>
+
+Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding.
+
+### 3.20 `processor`
+
+One running program on a board or a computer ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)).
+`processors` holds each under its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"processors": {
+ "Corporal": {
+  "board": "cpNode-Xiao",
+```
+
+</td><td>
+
+**`board`** · name · Expected<br>
+The kind of board or computer.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "runs": [{"field unit": "Corporal"}],
+```
+
+</td><td>
+
+**`runs`** · list of `{"office": name}` or `{"field unit": name}`, unordered · Optional · Default: none<br>
+The offices and the field units that run on it. A processor that runs none and has one appliance is a Smart Appliance on a
+board of its own.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "chips": {
+   "0x20": "MCP23017",
+   "0x21": "MCP23017",
+   "0x22": "MCP23017"
+  },
+```
+
+</td><td>
+
+**`chips`** · object: address to type · Optional · Default: none<br>
+Its I/O chips. The address is the chip's own on the I2C bus of the processor, in hexadecimal, and it names the chip in a
+wiring (3.22). The type gives the chip its pins: an `MCP23017` has `A1` to `A8` and `B1` to `B8`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "appliances": [ ]
+ },
+```
+
+</td><td>
+
+**`appliances`** · list of appliances (3.22), unordered · Optional · Default: none<br>
+The appliances that it implements.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "SouthCTC": {
+  "board": "cpNode-Xiao",
+  "runs": [{"office": "Dispatcher"}],
+  "transports": { }
+ }
+}
+```
+
+</td><td>
+
+**`transports`** · object: name to transport (3.21) · Optional · Default: `LOCAL` alone<br>
+Its connections.
+
+</td></tr>
+</table>
+
+Each office and each field unit runs on one processor. One that no processor runs, or that two run, is a finding.
+
+### 3.21 A transport
+
+What carries messages to and from a processor, and the encodings on it
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). A transport is found by its processor and its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"transports": {
+ "MQTT": {
+  "kind": "MQTT",
+```
+
+</td><td>
+
+**`kind`** · `LOCAL`, `MQTT`, `TIMECODE` or `CMRI` · Required<br>
+The mechanism.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "broker": "192.168.1.21:1883",
+```
+
+</td><td>
+
+**`broker`** · text · Expected on `MQTT`<br>
+The address of the broker, as host and port.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "encodings": {
+   "AAR": {"topic":
+    "/layout/SPCoast/codeline"}
+  }
+ }
+}
+```
+
+</td><td>
+
+**`encodings`** · object: name to encoding · Expected<br>
+What a message on this transport contains. The name is one of the encodings of the transport's kind
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)): `AAR`, `BITS`, `Smart Appliance` or `JMRI` on `MQTT`,
+`USS506` or `BITS` on `TIMECODE`, `CMRI` on `CMRI`, `DIRECT` on `LOCAL`.
+
+**`topic`** of an encoding · text · Expected on `MQTT`<br>
+The root of its topics.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"port": "/dev/ttyUSB0",
+"baud": 19200,
+"nodes": {"17": "SMINI"}
+```
+
+</td><td>
+
+**`port`** · text · Expected on `CMRI`<br>
+The serial port.
+
+**`baud`** · whole number · Expected on `CMRI`<br>
+Its speed.
+
+**`nodes`** · object: address to type · Expected on `CMRI`<br>
+The nodes on the line.
+
+</td></tr>
+</table>
+
+**Every processor has the transport `LOCAL`, with the encoding `DIRECT`.** A processor with no `transports` has that one,
+and a file that states it writes `"LOCAL": {"kind": "LOCAL", "encodings": {"DIRECT": {}}}`.
+
+An encoding of another kind of transport is a finding, and so are two code line encodings beside `DIRECT` on the
+processor of one office.
+
+### 3.22 An appliance
+
+One Smart Appliance, as its processor builds it: the thing that it works, how that is carried on pins, and its settings
+([Building Appliances](BuildingAppliances.md) 2). The records are Corporal's, each on one line in the file.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+{"works":
+  {"at": "Corporal", "switch": "829"},
+```
+
+</td><td>
+
+**`works`** · reference to a switch, a derail, a track circuit, or a mast with `head` (4.1) · Required<br>
+The thing of the railroad that the appliance carries. `at` and the kind are always written. A track circuit is named as
+3.13 names it.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "wiring": {
+  "M": "0x21/B5",
+  "N": "0x21/B6",
+  "R": "0x21/B7"}}
+```
+
+</td><td>
+
+**`wiring`** · object: terminal to bit · Optional · Default: none<br>
+Where each terminal of its encoder is connected. A bit is written `chip/pin`: a key of `chips` of the same processor, and
+a pin of that chip's type. An appliance with no `wiring` is stated and has no hardware.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+{"works":
+  {"at": "Corporal", "mast": "830EAB",
+   "head": "A"},
+ "encoder": "3MUX2A",
+ "wiring": {
+  "S0": "0x20/A5",
+  "S1": "0x20/A6"}}
+```
+
+</td><td>
+
+**`head`** of `works` · name · Required with `mast`<br>
+One of the mast's `heads` (3.15). Each head has a record of its own.
+
+**`encoder`** · name · Optional · Default: the plain kind of the thing<br>
+The kind of encoder. It gives the terminals that `wiring` may name
+([Building Appliances](BuildingAppliances.md) 2). The plain kind of a switch or a derail has `M`, `N` and `R`, and that of
+a track circuit has `OCC`.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+{"works":
+  {"at": "Corporal",
+   "track circuit": "832T"},
+ "wiring": {"OCC": "0x22/A2"},
+ "holdoff.dropout_ms": 1500}
+```
+
+</td><td>
+
+**Fields with a dot** · Optional · Default: the catalog's<br>
+The settings of the appliance: attributes of class `NV config` of its clusters, under their catalog names
+([Cluster Reference](clusters/README.Clusters.md)).
+
+</td></tr>
+</table>
+
+**Each thing is worked by one appliance on the whole layout.** Two records with the same `works`, on one processor or on
+two, are a finding that names the thing and both processors.
+
+**Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, and a pin
+that the chip lacks.
+
+The spelling of a bit of a C/MRI node is open.
+
 ## 4. References and Connections
 
 Records name each other: a joint names the switch beside it, a mast its signal, a block the track that it covers.
@@ -1482,6 +1797,9 @@ what differs:
 | A switch or a derail, at one of its ends | With `end`: `"common"`, `"normal"` or `"reverse"` | `{"switch": "829", "end": "common"}` |
 | A crossing, at one of its ends | With `track`, 1 or 2, and `end`, `"left"` or `"right"` | `{"crossing": "X1", "track": 2, "end": "left"}` |
 | At another place | Any of the object forms, with `at` | `{"at": "Christopher", "track": "MT1"}` |
+| A head of a mast | With `head` | `{"at": "Corporal", "mast": "830EAB", "head": "A"}` |
+| A track circuit | The kind `track circuit`, and its name as 3.13 gives it | `{"at": "Corporal", "track circuit": "829T1"}` |
+| An office or a field unit | An object with one key, the kind | `{"field unit": "Corporal"}` |
 
 At another place the kind is always written, even where it is the expected one. A string
 is always at the same place. A reader accepts `{"track": "832T"}` where `"832T"` would do,
@@ -1497,6 +1815,10 @@ The string is the whole name, and it matches exactly.
 | `signal` | `signal` |
 | `follows` | `switch` |
 | `house` of a maintainer call | `house` |
+| `office` of a method | `office` |
+| `interlockings` | A place. The string is its name. |
+| `runs` | None. The kind is always written. |
+| `works` | None. `at` and the kind are always written. |
 | `main track` of a line | None. `at` and the kind are always written. |
 | `sections` | None. The kind is always written. |
 
@@ -1637,6 +1959,11 @@ those about the railroad.
 | A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
+| An interlocking is held by no field unit, or by two. | 3.19 |
+| An office or a field unit runs on no processor, or on two. | 3.20 |
+| An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
+| Two appliances work one thing. | Switch 829 on two processors. |
+| A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
 finding.
@@ -1658,11 +1985,12 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Characters | UTF-8, with a newline after each line and after the last. A character outside ASCII is written as itself. |
 | Indentation | One space for each level. |
 | Spacing in a line | One space after each colon and each comma, and none inside brackets. |
-| Parts | `version`, `layout`, `places`, `derived`. |
+| Parts | `version`, `layout`, `places`, `offices`, `field units`, `processors`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
-| The fields of the layout, a subdivision and a line | In the order below, each on a line of its own. |
+| The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
 | The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
-| A record, a station, an equation, a band, an annotation, a route, a finding | On one line each, whatever its length. |
+| A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, an appliance | On one line each, whatever its length. |
+| The appliances of a processor, and those of the derived part | By `works`: the place, then the kind, then the name, then the head, each by character code. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
 | An ordered list | As the model has it. |
@@ -1690,6 +2018,11 @@ The order of the fields:
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost`, `leads to` |
 | `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
+| A processor | `board`, `runs`, `chips`, `transports`, `appliances` |
+| A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
+| An appliance | `works`, `encoder`, `wiring`, then its settings by character code. The terminals of `wiring` by character code. |
+| `works` | `at`, the kind, `head` |
+| A binding | `processor`, `transport`, `encoding` |
 
 ### 6.2 What is written and what is left out
 
@@ -1730,12 +2063,13 @@ The derived part holds what was worked out from the stated part. It refers to th
 | The members of each gang | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
+| The binding of each field unit's end of a code line, and of each appliance | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | The findings | 5.3 |
 
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
 they differ, the reader refuses the file and says that it has to be derived again.
 
-**The form so far** covers the routes and the findings. How a route gets its name is open:
+**The form so far** covers the routes, the findings and the bindings. How a route gets its name is open:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1743,7 +2077,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:5cdd1055e44e6938",
+ "of": "sha256:f0f6e5d62da65e20",
 ```
 
 </td><td>
@@ -1826,8 +2160,7 @@ The block in rear of its mast.
     "track 832T: named by 1 ends, wants 2"
    ]
   }
- }
-}
+ },
 ```
 
 </td><td>
@@ -1836,12 +2169,65 @@ The block in rear of its mast.
 What the derivation reported for that place.
 
 **`findings`** beside `places` · list of text<br>
-What it reported for the lines. Left out where there is nothing.
+What it reported for the lines, the offices, the field units and the processors. Left out where there is nothing.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "field units": {
+  "Corporal": {"code lines": {
+   "Dispatcher": {
+    "processor": "SouthCTC",
+    "transport": "MQTT",
+    "encoding": "AAR"}}}
+ },
+```
+
+</td><td>
+
+**`field units`** · object: field unit to its `code lines`
+
+**`code lines`** · object: office to binding<br>
+For each office that works an interlocking of the field unit, the binding of the field unit's end of that office's code
+line.
+
+A **binding** is an encoding on a transport: `processor`, the `transport` of that processor, and the `encoding` on it.
+Here the processor of Corporal connects to the broker that `SouthCTC` states.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "appliances": [
+  {"works":
+    {"at": "Corporal", "switch": "829"},
+   "used by": {"Corporal": {
+    "processor": "Corporal",
+    "transport": "LOCAL",
+    "encoding": "DIRECT"}}}
+ ]
+}
+```
+
+</td><td>
+
+**`appliances`** · list, one for each appliance of `processors`
+
+**`works`** · reference<br>
+The appliance, by the thing that it works.
+
+**`used by`** · object: field unit to binding<br>
+The binding through which each field unit that needs the appliance reaches it.
+
+**`exposed`** · list of bindings · Left out where there is none<br>
+Every appliance binding that its processor states: where a tool watches and maintains it.
 
 </td></tr>
 </table>
 
-The example holds one of Corporal's routes, from `830WAB` to main track 1.
+The example holds one of Corporal's routes, from `830WAB` to main track 1, and the bindings of its field unit and its
+twelve appliances.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
