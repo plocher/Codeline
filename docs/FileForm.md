@@ -71,7 +71,7 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.17). | The design has no track yet. |
 | `offices` | Each office, by name (3.18). | The design has no office yet. |
 | `field units` | Each field unit, by name, with its interlockings (3.19). | The design has no field unit yet. |
-| `processors` | Each processor, by name, with what it runs, its chips, its transports and its appliances (3.20 to 3.22). | Nothing is built yet. |
+| `processors` | Each processor, by name, with what it runs, its chips, its transports and its appliances (3.20 to 3.23). | Nothing is built yet. |
 | `derived` | What was worked out from the other parts (6.4). | Nothing has been derived yet. An editor can open the file, and a reader has no routes to work with. |
 
 Every part but `derived` is the **stated part**, and together they are the model. A designer, or an importer on the designer's
@@ -131,6 +131,7 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `processor` | Its board, what it runs and its chips | 3.20 |
 | A transport | Its kind, where it connects and its encodings | 3.21 |
 | An appliance | The thing it works, its encoder, its wiring and its settings | 3.22 |
+| `defaults` | The settings that hold below it | 3.23 |
 
 ### 3.0 Notation
 
@@ -263,6 +264,9 @@ How Studio and the importers fill in what the designer leaves to them.
 
 **`subdivision`** · object: name to subdivision, below · Optional · Default: none yet<br>
 The subdivisions of the layout.
+
+**`defaults`** · object of settings (3.23) · Optional · Default: the catalog's, one by one<br>
+The settings that hold for every processor of the layout. It is written between `preferences` and `subdivision`.
 
 </td></tr>
 </table>
@@ -1561,17 +1565,45 @@ board of its own.
 
 ```js
   "chips": {
-   "0x20": "MCP23017",
-   "0x21": "MCP23017",
-   "0x22": "MCP23017"
+   "0x20": {"type": "MCP23017",
+    "defaults": {"sense": "HIGH"}},
+   "0x21": {"type": "MCP23017"},
+   "0x22": {"type": "MCP23017"}
   },
 ```
 
 </td><td>
 
-**`chips`** · object: address to type · Optional · Default: none<br>
+**`chips`** · object: address to chip · Optional · Default: none<br>
 Its I/O chips. The address is the chip's own on the I2C bus of the processor, in hexadecimal, and it names the chip in a
-wiring (3.22). The type gives the chip its pins: an `MCP23017` has `A1` to `A8` and `B1` to `B8`.
+wiring (3.22).
+
+**`type`** of a chip · name · Required<br>
+The type gives the chip its pins: an `MCP23017` has `A1` to `A8` and `B1` to `B8`.
+
+**`defaults`** of a chip · object of settings (3.23) · Optional · Default: the processor's, one by one<br>
+The settings that hold for every bit of the chip. At Corporal the sixteen bits of `0x20` carry the heads of the masts, and
+each is asserted high.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"0x27": {"type": "PCA9685",
+ "kind": "SERVO"},
+"defaults":
+ {"holdoff.dropout_ms": 2000}
+```
+
+</td><td>
+
+**`kind`** of a chip · `SERVO` or `PWM` · Required on a `PCA9685`<br>
+What its sixteen channels are. A terminal that needs a servo channel on a `PWM` chip is a finding.
+
+**`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
+The settings that hold for everything on the processor. It is written between `chips` and `transports`.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1718,16 +1750,21 @@ The thing of the railroad that the appliance carries. `at` and the kind are alwa
 
 ```js
  "wiring": {
-  "M": "0x21/B5",
+  "M": {"bit": "0x21/B5",
+   "sense": "HIGH"},
   "N": "0x21/B6",
   "R": "0x21/B7"}}
 ```
 
 </td><td>
 
-**`wiring`** · object: terminal to bit · Optional · Default: none<br>
+**`wiring`** · object: terminal to bit, or to `{"bit": bit, "sense": sense}` · Optional · Default: none<br>
 Where each terminal of its encoder is connected. A bit is written `chip/pin`: a key of `chips` of the same processor, and
 a pin of that chip's type. An appliance with no `wiring` is stated and has no hardware.
+
+**`sense`** of a terminal · `LOW` or `HIGH` · Optional · Default: the chip's (3.23)<br>
+The level at which this bit is asserted. A terminal that states one is written as an object, and any other as the bit
+alone. Here the motor of switch 829 is asserted high, and its two contacts low.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1769,7 +1806,7 @@ a track circuit has `OCC`.
 
 </td><td>
 
-**Fields with a dot** · Optional · Default: the catalog's<br>
+**Fields with a dot** · Optional · Default: the chip's (3.23)<br>
 The settings of the appliance: attributes of class `NV config` of its clusters, under their catalog names
 ([Cluster Reference](clusters/README.Clusters.md)).
 
@@ -1783,6 +1820,56 @@ two, are a finding that names the thing and both processors.
 that the chip lacks, and a head that the mast lacks.
 
 The spelling of a bit of a C/MRI node is open.
+
+### 3.23 `defaults`
+
+A `defaults` object holds settings of level 4 for everything below the record that states it
+([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). The layout, a processor and a chip can each have one.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"defaults": {"sense": "HIGH"}
+```
+
+</td><td>
+
+**`sense`** · `LOW` or `HIGH` · Optional · Default: the next level's<br>
+The level at which a bit is asserted.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"holdoff.dropout_ms": 2000,
+"turnout.motor_control": "CONSTANT"
+```
+
+</td><td>
+
+**Fields with a dot** · Optional · Default: the next level's<br>
+A setting of an appliance, as in 3.22. It holds for each appliance that has the attribute.
+
+</td></tr>
+</table>
+
+**The nearest statement holds.** For a bit and for a setting, the first of these that states it:
+
+| Level | Stated in |
+| :--- | :--- |
+| 1. The record | `sense` of the terminal; the setting on the appliance |
+| 2. The chip | `defaults` of the chip of the bit; for a setting, of the chips of the appliance's bits |
+| 3. The processor | `defaults` of the processor |
+| 4. The layout | `defaults` of the layout |
+| 5. The catalog | `sense` is `LOW`; each setting has the default of its cluster ([Cluster Reference](clusters/README.Clusters.md)) |
+
+An appliance whose bits are on two chips that state different defaults for one setting is a finding, and the processor's
+default holds.
+
 
 ## 4. References and Connections
 
@@ -1968,6 +2055,8 @@ those about the railroad.
 | Two appliances work one thing. | Switch 829 on two processors. |
 | An appliance works a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
 | A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
+| A terminal that needs a servo channel is on a `PWM` chip. | 3.20 |
+| The chips of one appliance state different defaults for one setting. | 3.23 |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
 finding.
@@ -2010,7 +2099,7 @@ The order of the fields:
 
 | Of | Order |
 | :--- | :--- |
-| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `subdivision` |
+| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
 | `preferences` | `mast names`, `main track numbers`, `trains keep to`, `new track` |
 | A subdivision | `railroad`, `region`, `era`, `rulebook`, `car length`, `directions`, `preferences`, `method`, `line` |
 | A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `annotations` |
@@ -2026,9 +2115,13 @@ The order of the fields:
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost`, `leads to` |
 | `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
-| A processor | `board`, `runs`, `chips`, `transports`, `appliances` |
+| A processor | `board`, `runs`, `chips`, `defaults`, `transports`, `appliances` |
+| A chip | `type`, `kind`, `defaults` |
+| `defaults` | `sense`, then the settings by character code |
+| A terminal | `bit`, `sense` |
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
 | An appliance | `works`, `encoder`, `wiring`, `heads`, then its settings by character code. The heads and the terminals by character code. |
+| An appliance of the derived part | `works`, `used by`, `exposed`, `wiring`, `heads`, `settings` |
 | `works` | `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
@@ -2072,6 +2165,7 @@ The derived part holds what was worked out from the stated part. It refers to th
 | The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
 | The binding of each field unit's end of a code line, and of each appliance | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
+| The sense of each bit, and the value of each setting | 3.23 |
 | The findings | 5.3 |
 
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
@@ -2085,7 +2179,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:fa4c8bb5805198ea",
+ "of": "sha256:13d14497e8209f67",
 ```
 
 </td><td>
@@ -2213,7 +2307,20 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
    "used by": {"Corporal": {
     "processor": "Corporal",
     "transport": "LOCAL",
-    "encoding": "DIRECT"}}}
+    "encoding": "DIRECT"}},
+   "wiring": {
+    "M": {"bit": "0x21/B5",
+     "sense": "HIGH"},
+    "N": {"bit": "0x21/B6",
+     "sense": "LOW"},
+    "R": {"bit": "0x21/B7",
+     "sense": "LOW"}}},
+  {"works": {"at": "Corporal",
+    "track circuit": "832T"},
+   "used by": { },
+   "wiring": { },
+   "settings":
+    {"holdoff.dropout_ms": 1500}}
  ]
 }
 ```
@@ -2230,6 +2337,12 @@ The binding through which each field unit that needs the appliance reaches it.
 
 **`exposed`** · list of bindings · Left out where there is none<br>
 Every appliance binding that its processor states: where a tool watches and maintains it.
+
+**`wiring`** · object: terminal to `{"bit", "sense"}`<br>
+Each bit with the sense that holds for it (3.23). A mast has `heads`, each with its `wiring`.
+
+**`settings`** · object: setting to value · Left out where there is none<br>
+Each setting that the record or a `defaults` states, with the value that holds. Any other setting has the catalog's.
 
 </td></tr>
 </table>
