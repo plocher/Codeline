@@ -4678,9 +4678,9 @@ or the position of a semaphore arm, has four levels:
 | The layout | Every bit on the layout is asserted low. |
 | The catalog | The element states the sense of each of its terminals: `M` of a motor is asserted high. Any other bit is asserted low. |
 
-The derivation writes the value that holds for each bit and each setting into the derived
-part of the layout file, and a generator reads it there (owner, 2026-12-17; at this point
-it seems correct).
+A reader of the layout file finds the value that holds by this rule. The file states
+each value once, at the level where the designer put it, and its derived part holds none
+of them (owner, 2026-12-17; at this point it seems correct).
 
 **A physical office has an element for each lever, button and lamp of its machine.**
 An office's controls and lamps are at level 3 ([`Object:OFFICE`](#13-objectoffice)), and
@@ -4745,8 +4745,8 @@ Feature: A processor
     Given the catalog's sense is LOW
     And the chip at 0x21 states the default sense HIGH
     And the R terminal of switch 829 on that chip states the sense LOW
-    Then the derived sense of M and N of switch 829 is HIGH
-    And the derived sense of R is LOW
+    Then the sense of M and N of switch 829 is HIGH
+    And the sense of R is LOW
 
   Scenario: A terminal on a channel that cannot serve it is a finding
     Given a chip whose channels are PWM outputs for lamps
