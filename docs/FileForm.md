@@ -126,7 +126,7 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
 | `house` | Where a bungalow stands | 3.17 |
-| `office` | Its name | 3.18 |
+| `office` | Its name, and the lamps that the designer places | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
 | `processor` | Its board, what it runs and its chips | 3.20 |
 | A transport | Its kind, where it connects and its encodings | 3.21 |
@@ -1500,7 +1500,42 @@ An office is its name. Its stations are the interlockings of the places where a 
 follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
 
 </td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+"lamp": {
+ "Yard 1": {"shows":
+  {"at": "Watsonville",
+   "track circuit": "841T"}}
+}
+```
+
+</td><td>
+
+**`lamp`** · object: name to lamp · Optional · Default: none<br>
+The track lamps that the designer places ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
+
+**`shows`** · reference to a track circuit or a block, with `at` · Expected<br>
+What the lamp shows.
+
+</td></tr>
 </table>
+
+**The devices of an office follow from the interlockings that it works**, and the file states none of them:
+
+| Device | One for each |
+| :--- | :--- |
+| A switch control | Switch that the dispatcher works |
+| A signal control | Signal |
+| A lock control | Locked switch |
+| A maintainer call | `maintainer call` (3.16) |
+| A CODE button | Station |
+| A track lamp | OS section, and track between two interlockings |
+
+The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An appliance names
+such a device by what it controls or shows (4.1). `offices` states a device that these rules do not give.
 
 ### 3.19 `field unit`
 
@@ -1972,6 +2007,7 @@ A device of an office is named by what it controls or shows. `at` is the place o
 | `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
 | `track lamp` | The track circuit or the block | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
+| `lamp` | Itself: a lamp that the office states (3.18), with no `at` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 
 To resolve a reference `r` that is found at the place `here`:
 
