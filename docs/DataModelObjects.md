@@ -4553,46 +4553,48 @@ processor. A field unit moves to another board with no change at level 3.
 the nodes of a C/MRI line that it polls.
 
 **The processor implements appliances.** Each appliance is implemented by one processor.
-That processor states the devices that the appliance is made of, and the boards that
-those devices are wired to. A processor that runs no office and no field unit and
+That processor states the elements that the appliance is made of, and the chips that
+those elements are wired to. A processor that runs no office and no field unit and
 implements one appliance is a Smart Appliance on a board of its own.
 
-**A device is what the processor is wired to: a set of terminals that serves a railroad
-object.** The sensors and actuators behind the terminals are products: a Tortoise on a
-Turtle driver board, a DCCOD detector, a gantry mast. The model states the device, and a
-product is named in the device's note. A device
-states its type, what it serves, the channel that each of its terminals is wired to, and
-its settings. A terminal is wired through a connector and a cable or by hand, and the
-record is the same. A device has a note, free text of the designer's, for the products, the
-connector, the cable and anything else about how it is built. Nothing reads the note.
+**An element is one working part with its terminals, and it serves one railroad object.**
+The elements are a small set, and each has a driver:
 
-**The device type is an entry of the catalog, and it is the device's symbol.** The entry
-states the terminals, what each one needs of its channel, the sense of each, and what the
-driver does with them: a motor on one held bit, a servo that moves between two positions,
-a head that lights one of three lamps from two bits. Two feedback contacts or none, one
-motor bit or two, follow from the type.
-
-| Device type | Its terminals | It serves |
+| Element | Its terminals | It serves |
 | :--- | :--- | :--- |
-| A switch drive with point contacts and a detector | `M`, `N`, `R`, `OCC` | A switch and its OS section |
-| A servo | `S` | A switch |
-| An optical detector | `OCC` | A track circuit |
-| A mast | Those of its heads | A mast |
+| A motor | `M`, or two for a machine with two coils | A switch or a derail |
+| A servo | `S` | A switch, a derail, or a semaphore arm of a mast |
+| A contact, single or changeover | One terminal, or `N` and `R` | A switch (its point contacts), a control |
+| A sensor | `OCC` | A track circuit |
+| A lamp | One terminal | A lamp of an office or of a fascia |
+| A head | Those of its head type | One head of a mast |
 
-**A device serves one railroad object or more, and an appliance is made of every device
-that serves its object.** One device serves switch 829 and track circuit `829T1`:
-the turnout has `M`, `N` and `R`, and the detector has `OCC`. A servo and a hand-wired
-detector are two devices that serve one object each. A terminal that two devices give to
-one object is a finding. That a switch lies in an OS section is stated by the block
-([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)); a device that serves a switch and a
-track circuit that the block does not join is a finding.
+An element states the object it serves, the channel that each of its terminals is wired
+to, and its settings. An appliance is made of every element that serves its object: a
+turnout of a motor and a changeover contact has two feedback bits, and a turnout of a
+servo alone has none. A terminal that two elements give to one object is a finding.
 
-**A mast is one device with its heads as parts.** Each head has a head type: `3MUX2A`
+**A device is elements that come together: the logical electrical footprint of one thing
+on the layout.** A switch with an OS section is a motor, a changeover contact and a
+sensor, with the terminals `M`, `N`, `R` and `OCC`. The device type is an entry of the
+catalog, a list of elements, and it is the device's symbol. A device is a convenience: an
+element can stand alone, as a sensor wired by hand does. A device whose motor serves a
+switch and whose sensor serves a track circuit that the block does not join is a finding
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit) states that a switch lies in an OS
+section).
+
+**A mast is a device whose elements are its heads.** Each head has a head type: `3MUX2A`
 (`S0`, `S1`), `RYG` (`R`, `Y`, `G`), `RGB` (`R`, `G`, `B`), `SERVO` (`ARM`), `PIXEL_RGB`
 (`CHAIN`). The head type names the driver that turns what the head shows into what its
 terminals do. The heads of one mast can differ in type.
 
-**A setting of a device becomes a stored attribute of its appliance.** The mix for yellow
+**Sensors, actuators and products are outside the model.** A Tortoise on a Turtle driver
+board, a DCCOD detector and a gantry mast are products. A device or an element has a
+note, free text of the designer's, for the products, the connector, the cable and
+anything else about how it is built. Nothing reads the note. A terminal is wired through
+a connector and a cable or by hand, and the record is the same.
+
+**A setting of an element becomes a stored attribute of its appliance.** The mix for yellow
 on an `RGB` head, the position of a semaphore arm and the hold time of a detector are
 settings. The appliance's core and driver work from the attribute, and the attribute can
 be read as well as written. When a layout is loaded, each setting is compared with the
@@ -4608,21 +4610,27 @@ A reported difference is settled by a person, one value at a time, in either dir
 the layout's value is written to the appliance, or the appliance's value is taken into
 the layout.
 
-**A board is a collection of channels at a place on the processor.** The processor states
-each board by its type and where it is: a `cpNode-IOX` at the I2C address `0x21`, an
-`IOX-Servo` at `0x40`, a pixel chain at the pin `D2`, a C/MRI node at its address. The
-board type is an entry of the catalog and the board's symbol. The entry states the
-channels, what each can be, and what the board brings: an `IOX-Servo` has sixteen servo
-channels and measures their current, so a servo on it reports a stall. A chip on a
-hand-built board is a board type of its own.
+**A chip is a collection of channels at an address.** The processor states each chip by
+its type and its address on the bus: an `MCP23017` at `0x21`, a `PCA9685` at `0x40`. The
+chip type gives the channels and what each can be. A pixel chain is a collection of
+channels at a pin (`D2`), and a C/MRI node is one at its address on the line.
 
-**A channel is one pin of a board, and it is a number from 0.** A 16-bit expander has the
+**A board is chips that come together.** A `cpNode-IOX` has one `MCP23017`. A
+`cpNode-IOX-Servo` has a `PCA9685` and an `INA219`, each at an address of its own. The
+board type is an entry of the catalog, a list of chips with what the board brings, and it
+is the board's symbol: a servo on a `cpNode-IOX-Servo` reports a stall, because the board
+measures the servo's current. The file states the board's type and the address of each of
+its chips. A board is a convenience: a chip can stand alone, as one on a hand-built board
+does.
+
+**A channel is one pin of a chip, and it is a number from 0.** A 16-bit expander has the
 channels 0 to 15, the bits of its two bytes on the bus. A pixel chain has one channel for
 each pixel, and its type gives no count: the chain is as long as the highest channel
 that a terminal is wired to, and a pixel below that with no terminal stays dark. A
-channel is written with its board: `0x21/12`, `D2/2`. The board's symbol
-states the number of each pin beside the pin's name. A symbol that states no number for a
-pin is a finding. The name (`B5`, `P13`) is the symbol's label for a reader.
+channel is written with the address of its chip, or the pin of its chain: `0x21/12`,
+`D2/2`. The chip's symbol states the number of each pin beside the pin's name. A symbol
+that states no number for a pin is a finding. The name (`B5`, `P13`) is the symbol's
+label for a reader.
 
 **A pin of the processor's own board is a channel by its printed name,** such as `D3`.
 Board pins are sparse, reserved and remappable, so the name is the whole of what is
@@ -4632,7 +4640,7 @@ stated, and the processor's board type gives what the pin can be.
 output, an analog input, a PWM output, a servo output or a pixel. A channel that can be
 several is set up as the terminal wired to it needs, by the driver. The designer wires
 terminals to channels in any order. A terminal on a channel that cannot be what it needs
-is a finding: an input on a PWM board, a servo on a lamp board. Two terminals on one
+is a finding: an input on a `PCA9685`, a servo on a chip set up for lamps. Two terminals on one
 channel are a finding.
 
 **The sense of a terminal is a setting of its wiring.** `sense` is `LOW` or `HIGH`: the
@@ -4643,39 +4651,39 @@ applies to a digital input, to a digital output, and to a PWM output that drives
 input and a pixel have no sense, and a `sense` stated for one is a finding.
 
 **A setting of level 4 has a default at each level above it, and the nearest one holds.**
-A setting of a device, such as `holdoff.dropout_ms`, the mix for yellow on an `RGB` head
+A setting of an element, such as `holdoff.dropout_ms`, the mix for yellow on an `RGB` head
 or the position of a semaphore arm, has four levels:
 
 | Where it is stated | Example |
 | :--- | :--- |
-| The device's record | The detector of `829T1` holds for 500 ms. |
+| The element's record | The sensor of `829T1` holds for 500 ms. |
 | The processor | Every detector on this processor holds for 2000 ms. |
 | The layout | Every detector on the layout holds for 2000 ms. |
-| The catalog | The device type: a detector holds for 1500 ms. |
+| The catalog | The element: a sensor holds for 1500 ms. |
 
 `sense` has five levels:
 
 | Where it is stated | Example |
 | :--- | :--- |
 | The terminal | The `R` contact of switch 829 is asserted low. |
-| The board | Every bit of the expander at `0x21` is asserted high. |
+| The chip | Every bit of the expander at `0x21` is asserted high. |
 | The processor | Every bit on this processor is asserted low. |
 | The layout | Every bit on the layout is asserted low. |
-| The catalog | The device type states the sense of each of its terminals: `M` of a switch drive is asserted high. Any other bit is asserted low. |
+| The catalog | The element states the sense of each of its terminals: `M` of a motor is asserted high. Any other bit is asserted low. |
 
 The derivation writes the value that holds for each bit and each setting into the derived
 part of the layout file, and a generator reads it there (owner, 2026-12-17; at this point
 it seems correct).
 
-**A physical office has a device for each lever, button and lamp of its machine.**
+**A physical office has an element for each lever, button and lamp of its machine.**
 An office's controls and lamps are at level 3 ([`Object:OFFICE`](#13-objectoffice)), and
-every office has them. A machine that is built adds, on the office's processor, a device
+every office has them. A machine that is built adds, on the office's processor, an element
 for each one: it serves the control or the lamp, and states wiring and settings as a
-device of the plant does. An office on a screen simulates them. A
+element of the plant does. An office on a screen simulates them. A
 machine that is built is also shown on a screen, as Studio shows it while it is edited
 (owner, 2026-12-17).
 
-**An appliance with no device is not built.** A run gives it a simulated driver. A run can
+**An appliance with no element is not built.** A run gives it a simulated driver. A run can
 also give a simulated driver to an appliance that is built: simulation is a property of a
 run, and the layout states the hardware only.
 
@@ -4701,10 +4709,10 @@ A processor is a named type: it has no commands, no events and no state of its o
 | `processor.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
 | What it runs | A relationship | Its offices and its field units. |
-| Its boards | A relationship | Each with its type and where it is: a `cpNode-IOX` at `0x20`, a pixel chain at `D2`. |
-| Its defaults | A list of settings | The defaults for everything on the processor. Each board has a default `sense`. |
+| Its chips | A relationship | Each with its type and where it is: an `MCP23017` at `0x20`, a pixel chain at `D2`. Chips that come as a board are stated under the board, with its type. |
+| Its defaults | A list of settings | The defaults for everything on the processor. Each chip has a default `sense`. |
 | Its transports | A relationship | `LOCAL`, and none or more others ([`Object:TRANSPORT`](#23-objecttransport)). |
-| Its devices | A list | Each with its type, what it serves, its wiring and its settings. A mast states a type and a wiring for each head. |
+| Its elements | A list | Each with its kind, the object it serves, its wiring and its settings. Elements that come as a device are stated under the device, with its type. |
 
 ### BEHAVIOR
 
@@ -4723,32 +4731,32 @@ Feature: A processor
     Then its controls, its indications and its lockings are as they were
 
   Scenario: An appliance that is stated twice is a finding
-    Given two processors that each state a device that serves switch 829
+    Given two processors that each state a motor that serves switch 829
     Then a finding names switch 829 and both processors
 
   Scenario: The nearest default holds
     Given the catalog's sense is LOW
-    And the board at 0x21 states the default sense HIGH
-    And the R terminal of switch 829 on that board states the sense LOW
+    And the chip at 0x21 states the default sense HIGH
+    And the R terminal of switch 829 on that chip states the sense LOW
     Then the derived sense of M and N of switch 829 is HIGH
     And the derived sense of R is LOW
 
   Scenario: A terminal on a channel that cannot serve it is a finding
-    Given a board whose channels are PWM outputs for lamps
+    Given a chip whose channels are PWM outputs for lamps
     When a terminal that needs a servo channel is wired to it
-    Then a finding names the terminal and the board
+    Then a finding names the terminal and the chip
 
   Scenario: One device makes two appliances
-    Given a device with the terminals M, N, R and OCC that serves switch 829 and track circuit 829T1
+    Given a device of a motor and a changeover contact that serve switch 829 and a sensor that serves 829T1
     Then the turnout of switch 829 has the terminals M, N and R
     And the detector of 829T1 has the terminal OCC
 
   Scenario: A servo with no contacts has no feedback bits
-    Given a device of the servo type that serves switch 829
+    Given a servo that serves switch 829 and no contact that does
     Then turnout.feedback_bits of switch 829 is 0
 
   Scenario: A servo on a board that measures current reports a stall
-    Given a servo wired to an IOX-Servo board
+    Given a servo wired to the PCA9685 of a cpNode-IOX-Servo board
     When the servo is jammed
     Then the turnout raises STALL
 
@@ -4757,8 +4765,8 @@ Feature: A processor
     When head B of mast 836WAB is wired to D2/2 and a lamp to D2/0
     Then no finding is made
 
-  Scenario: An appliance with no device runs on a simulated driver
-    Given no processor states a device that serves switch 829
+  Scenario: An appliance with no element runs on a simulated driver
+    Given no processor states an element that serves switch 829
     When the layout is run
     Then switch 829 is worked by a simulated driver
 ```
@@ -4769,7 +4777,7 @@ The features enter the gate when the type is built.
 
 | Processor | Board | It runs | It implements |
 | :--- | :--- | :--- | :--- |
-| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every device of CP Corporal, on three `cpNode-IOX` boards at `0x20`, `0x21` and `0x22`. The device of switch 829 and `829T1`: `M` `0x21/12`, `N` `0x21/13`, `R` `0x21/14`, and `OCC`. |
+| `Corporal` | `cpNode-Xiao` | The field unit of CP Corporal. | Every device of CP Corporal, on three `cpNode-IOX` boards with their chips at `0x20`, `0x21` and `0x22`. The device of switch 829 and `829T1`: `M` `0x21/12`, `N` `0x21/13`, `R` `0x21/14`, and `OCC`. |
 | `SouthCTC` | `cpNode-Xiao` | The office that works CP Corporal. | None. |
 
 ## 22. `Object:HOUSE`
