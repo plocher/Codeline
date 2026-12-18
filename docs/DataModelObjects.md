@@ -4695,9 +4695,11 @@ element of the plant does. An office on a screen simulates them. A
 machine that is built is also shown on a screen, as Studio shows it while it is edited
 (owner, 2026-12-17).
 
-**An appliance with no element is not built.** A run gives it a simulated driver. A run can
-also give a simulated driver to an appliance that is built: simulation is a property of a
-run, and the layout states the hardware only.
+**An appliance with no element is not built here.** The field unit finds it under its id,
+where a Smart Appliance that someone else made or a simulated one answers
+([`Object:TRANSPORT`](#23-objecttransport)). A run can also give a simulated driver to an
+appliance that is built: simulation is a property of a run, and the layout states the
+hardware only.
 
 **The processor owns its transports and states its bindings**
 ([`Object:TRANSPORT`](#23-objecttransport)). Every processor has the `LOCAL` transport.
@@ -4902,16 +4904,41 @@ its own processor. Its one encoding is `DIRECT`: the values of the interface are
 over as they are, with no bytes and no topic. In a C++ program `DIRECT` is the
 [C++ binding](bindings/Cpp.md). `LOCAL` has no settings.
 
-**A processor states its bindings, and the selection is derived.** No office, field unit
-or appliance states a transport. The derivation selects by one rule and writes each
-selection into the derived part of the layout file, where a generator reads it:
+**A processor states its bindings, and the selection follows.** No office, field unit
+or appliance states a transport. One rule selects:
 
 | Connection | Selected binding |
 | :--- | :--- |
 | Two ends on the same processor | `DIRECT` on `LOCAL`. |
 | A field unit and its office on different processors | The code line binding that the office's processor states. |
 | A field unit and an appliance that another processor implements | An appliance binding that the implementing processor states. |
-| An appliance, for monitoring and maintenance | Every appliance binding that its processor states, beside the above. |
+| A field unit and an appliance that no processor implements | The appliance binding that the field unit's own processor states. |
+
+**An appliance has an id, the same on every transport.** It is the name of the object that
+the appliance works, with its interlocking where the layout has more than one:
+`Corporal:830WAB` ([MQTT Binding](bindings/MQTT.md) 1). A binding places the id on its
+carrier, as `Smart Appliance` on `MQTT` forms the topics of the appliance from the root of
+the encoding, the role and the id.
+
+**An appliance that no processor implements is found under its id.** The field unit of
+Corporal needs a mast `830WAB` because its interlocking has one. Where no processor states
+elements for that mast, the field unit looks for `Corporal:830WAB` through the appliance
+binding of its own processor, and whatever answers there is the mast: a Smart Appliance
+that was bought and provisioned with that id, or a simulated one that a run starts. The
+layout file states nothing about which. Where the field unit's processor states no
+appliance binding, a run supplies the appliance inside the field unit's own program.
+
+**A processor mirrors the appliances that it implements onto each appliance binding that
+it states.** This is independent of how the field unit reaches them. A field unit uses the
+turnout of switch 829 through `DIRECT`, and a tool that audits or maintains the layout
+from elsewhere reads the same turnout under its id on `MQTT`. An appliance on a processor
+that states no appliance binding beside `DIRECT` can be watched by nothing outside that
+program.
+
+**The derived part of the layout file holds what this works out**: the binding of each
+field unit's end of a code line, and for each appliance its id and the processor that
+implements it ([File Form](FileForm.md) 6.4). The binding of an appliance follows from
+those and from the transports that the processors state.
 
 **A code line has one binding for every field unit that is on another processor than its
 office.** The processor of an office states one code line binding beside `DIRECT`. The
@@ -4971,11 +4998,21 @@ Feature: A transport
     Given the office's processor states AAR on MQTT and USS506 on TIMECODE
     Then a finding names both bindings
 
-  Scenario: An appliance is used directly and is also exposed
+  Scenario: An appliance is used directly and is also mirrored
     Given the processor of Corporal implements switch 829
     And it states Smart Appliance on an MQTT transport
     Then the binding selected for the field unit of Corporal to reach switch 829 is DIRECT on LOCAL
-    And switch 829 is exposed through Smart Appliance on that transport
+    And switch 829 answers as Corporal:829 through Smart Appliance on that transport
+
+  Scenario: An appliance that no processor implements is found under its id
+    Given no processor states an element that serves mast 830WAB
+    And the processor of Corporal states Smart Appliance on an MQTT transport
+    Then the field unit of Corporal reaches mast 830WAB as Corporal:830WAB through Smart Appliance on that transport
+
+  Scenario: A bought appliance and a simulated one are the same to the field unit
+    Given no processor states an element that serves mast 830WAB
+    When a simulated mast answers as Corporal:830WAB
+    Then the field unit of Corporal works it as it works a mast that was bought
 
   Scenario: An appliance on another processor is reached through that processor's binding
     Given another processor implements derail 827D and states Smart Appliance on MQTT
@@ -5015,6 +5052,11 @@ its appliances. The derivation selects:
 | :--- | :--- |
 | The code line, between the office and the field unit of Corporal | `AAR` on `MQTT` of `SouthCTC` |
 | The field unit of Corporal and switch 829 | `DIRECT` on `LOCAL` of `Corporal` |
+
+Every appliance of Corporal has elements on the processor `Corporal`, which states no
+appliance binding beside `DIRECT`: none is mirrored. With a `Smart Appliance` encoding on
+an `MQTT` transport of that processor, each would answer under its id, and a mast whose
+elements were taken out of the file would be found there.
 
 So the program of `Corporal` holds the code for MQTT and for `AAR`, and reaches the same
 broker.

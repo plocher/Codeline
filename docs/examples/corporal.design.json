@@ -132,23 +132,23 @@
    "Corporal": {"code lines": {"Dispatcher": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
   },
   "appliances": [
-   {"works": {"at": "Corporal", "derail": "827D"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "828EA"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "828WA"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830EAB"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830WAB"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "switch": "827"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "switch": "829"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "track circuit": "827T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "track circuit": "829T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "track circuit": "832T"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "code": "Corporal"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}}
+   {"works": {"at": "Corporal", "derail": "827D"}, "id": "Corporal:827D", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "mast": "828EA"}, "id": "Corporal:828EA", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "mast": "828WA"}, "id": "Corporal:828WA", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "mast": "830EAB"}, "id": "Corporal:830EAB", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "mast": "830WAB"}, "id": "Corporal:830WAB", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "switch": "827"}, "id": "Corporal:827", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "switch": "829"}, "id": "Corporal:829", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "track circuit": "827T1"}, "id": "Corporal:827T1", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "track circuit": "829T1"}, "id": "Corporal:829T1", "built on": "Corporal"},
+   {"works": {"at": "Corporal", "track circuit": "832T"}, "id": "Corporal:832T", "built on": "Corporal"},
+   {"works": {"office": "Dispatcher", "code": "Corporal"}, "id": "Corporal:code", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "id": "Corporal:lock:827", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "id": "Corporal:signal:828", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "id": "Corporal:signal:830", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "id": "Corporal:switch:829", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "id": "Corporal:827T1", "built on": "SouthCTC"},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "id": "Corporal:829T1", "built on": "SouthCTC"}
   ]
  }
 }

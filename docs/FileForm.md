@@ -2366,7 +2366,7 @@ The order of the fields:
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
 | A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
 | An element | `type`, `head`, `serves`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
-| An appliance of the derived part | `works`, `used by`, `exposed` |
+| An appliance of the derived part | `works`, `id`, `built on` |
 | A reference of `serves` or `works` | `office`, `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
@@ -2409,7 +2409,7 @@ The derived part holds what was worked out from the stated part. It refers to th
 | The members of each gang | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
-| The binding of each field unit's end of a code line, and of each appliance | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
+| The binding of each field unit's end of a code line, and the id of each appliance with the processor that implements it | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | The findings | 5.3 |
 
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
@@ -2548,38 +2548,43 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
  "appliances": [
   {"works":
     {"at": "Corporal", "switch": "829"},
-   "used by": {"Corporal": {
-    "processor": "Corporal",
-    "transport": "LOCAL",
-    "encoding": "DIRECT"}}},
+   "id": "Corporal:829",
+   "built on": "Corporal"},
   {"works": {"at": "Corporal",
     "track circuit": "832T"},
-   "used by": { }}
+   "id": "Corporal:832T",
+   "built on": "Corporal"}
  ]
 }
 ```
 
 </td><td>
 
-**`appliances`** · list, one for each object that an element serves; a mast is one object
+**`appliances`** · list, one for each appliance of the layout; a mast is one appliance
 
 **`works`** · reference<br>
-The appliance, by the object that it works: the one that its elements serve.
+The appliance, by the object that it works.
 
-**`used by`** · object: field unit or office to binding<br>
-The binding through which each field unit that needs the appliance reaches it, or the office whose control or lamp it serves.
+**`id`** · text<br>
+Its name on every transport: the interlocking and the name of the object
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). The topics of the appliance on `MQTT` are formed from
+the root of the encoding, the role and this id ([MQTT Binding](bindings/MQTT.md) 1).
 
-**`exposed`** · list of bindings · Left out where there is none<br>
-Every appliance binding that its processor states: where a tool watches and maintains it.
+**`built on`** · name of a processor · Left out where no processor implements it<br>
+The processor whose elements make the appliance. An appliance with no `built on` is found under its id: a Smart
+Appliance that was bought, or a simulated one, answers there. Take the `MAST` of `830WAB` out of the processor, and its
+entry is `{"works": {"at": "Corporal", "mast": "830WAB"}, "id": "Corporal:830WAB"}`.
 
-The elements, their terminals, the sense of each bit and the value of each setting are in the stated part alone. A reader finds the value
-that holds by the rule of 3.22 and the levels of 3.23.
+The binding through which a field unit reaches an appliance follows from `built on` and the transports of the
+processors ([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). The elements, their terminals, the sense of
+each bit and the value of each setting are in the stated part alone. A reader finds the value that holds by the rule of
+3.22 and the levels of 3.23.
 
 </td></tr>
 </table>
 
-The example holds one of Corporal's routes, from `830WAB` to main track 1, and the bindings of its field unit and its
-seventeen appliances.
+The example holds one of Corporal's routes, from `830WAB` to main track 1, the binding of its field unit's end of the
+code line, and the seventeen appliances that its two processors implement.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
