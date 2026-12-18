@@ -1617,7 +1617,7 @@ Its I/O chips. The address is the chip's own on the I2C bus of the processor, in
 wiring (3.22).
 
 **`type`** of a chip · name · Required<br>
-The type gives the chip its pins, and what each can be: a digital input, a digital output, an analog input, a PWM output,
+The type gives the chip its pins, each one channel, and what each can be: a digital input, a digital output, an analog input, a PWM output,
 a servo output. An `MCP23017` has `A1` to `A8` and `B1` to `B8`, each a digital input or a digital output. The terminal
 wired to a pin says which it is (3.22).
 
@@ -1631,17 +1631,17 @@ Other fields, with example values:
 
 ```js
 "0x27": {"type": "PCA9685",
- "kind": "SERVO",
+ "kind": "PWM",
  "defaults": {"sense": "HIGH"}}
 ```
 
 </td><td>
 
 **`kind`** of a chip · `SERVO` or `PWM` · Required on a `PCA9685`<br>
-What its sixteen channels are.
+What its sixteen channels are. The kind holds for the chip as a whole: the channels share one frequency.
 
 **`defaults`** of a chip · object with `sense` (3.23) · Optional · Default: the processor's<br>
-The sense of every bit of the chip.
+The sense of every bit of the chip that has one (3.23).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1798,7 +1798,7 @@ The thing that the appliance carries. `at` and the kind are always written. A tr
 
 **`wiring`** · object: terminal to bit, or to `{"bit": bit, "sense": sense}` · Optional · Default: none<br>
 Where each terminal of its encoder is connected. A bit is written `chip/pin`: a key of `chips` of the same processor, and
-a pin of that chip's type. The terminal is an input or an output of one form, by its encoder kind, and the pin is set up
+a pin of that chip's type. A pin of the processor's own board is written bare, as the board prints it: `"D3"`. The terminal is an input or an output of one form, by its encoder kind, and the pin is set up
 as that. The order of the terminals on the pins is the designer's. An appliance with no `wiring` is stated and has no
 hardware.
 
@@ -1896,8 +1896,8 @@ The kind of encoder: how the appliance is built. It gives the terminals that `wi
 a track circuit has `OCC`.
 
 **`sense`** of a terminal · `LOW` or `HIGH` · Optional · Default: the chip's (3.23)<br>
-The level at which this bit is asserted. A terminal that states one is written as an object, and any other as the bit
-alone.
+The level at which this bit is asserted (3.23). A terminal that states one is written as an object, and any other as the
+bit alone.
 
 </td></tr>
 </table>
@@ -1948,7 +1948,8 @@ Other fields, with example values:
 </td><td>
 
 **`sense`** · `LOW` or `HIGH` · Optional · Default: the next level's<br>
-The level at which a bit is asserted.
+The level at which a bit is asserted. It applies to a digital input, to a digital output, and to a PWM output that
+drives a lamp: `LOW` for a lamp wired common anode, `HIGH` for common cathode.
 
 </td></tr>
 </table>
@@ -1971,6 +1972,9 @@ For the sense of a bit:
 | 3. The processor | `defaults` of the processor |
 | 4. The layout | `defaults` of the layout |
 | 5. The catalog | The row of the encoder kind states the sense of each of its terminals: `M` of a switch machine and `S0` and `S1` of `3MUX2A` are `HIGH`. Any other bit is `LOW`. |
+
+A servo output and an analog input have no sense. A terminal of either that states `sense` is a finding, and a default
+passes it by.
 
 
 ## 4. References and Connections
@@ -2172,6 +2176,7 @@ those about the railroad.
 | The sections of one block are wired to two field units. | 3.22 |
 | A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
 | A terminal is on a pin that cannot serve it. | A servo on a `PWM` chip. |
+| A servo output or an analog input states `sense`. | 3.23 |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
 finding.
@@ -2455,7 +2460,7 @@ The binding through which each field unit that needs the appliance reaches it, o
 Every appliance binding that its processor states: where a tool watches and maintains it.
 
 **`wiring`** · object: terminal to `{"bit", "sense"}`<br>
-Each bit with the sense that holds for it (3.23). A mast has `heads`, each with its `mast.encoder` and its `wiring`.
+Each bit with the sense that holds for it (3.23). A servo output and an analog input are written with `bit` alone. A mast has `heads`, each with its `mast.encoder` and its `wiring`.
 
 **`settings`** · object: setting to value · Left out where there is none<br>
 Each setting that the record or a `defaults` states, with the value that holds. Any other setting has the catalog's.
