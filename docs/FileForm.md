@@ -2400,7 +2400,7 @@ The order of the fields:
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
 | A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
 | An element | `kind`, `head`, `serves`, `type`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
-| An appliance of the derived part | `works`, `elements`, `used by`, `exposed`, `wiring`, `heads`, `settings` |
+| An appliance of the derived part | `works`, `elements`, `used by`, `exposed` |
 | A reference of `serves` or `works` | `office`, `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
@@ -2444,7 +2444,6 @@ The derived part holds what was worked out from the stated part. It refers to th
 | The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
 | The binding of each field unit's end of a code line, and of each appliance | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
-| The sense of each bit, and the value of each setting | 3.23 |
 | The findings | 5.3 |
 
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
@@ -2587,21 +2586,11 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
    "used by": {"Corporal": {
     "processor": "Corporal",
     "transport": "LOCAL",
-    "encoding": "DIRECT"}},
-   "wiring": {
-    "M": {"bit": "0x21/12",
-     "sense": "HIGH"},
-    "N": {"bit": "0x21/13",
-     "sense": "LOW"},
-    "R": {"bit": "0x21/14",
-     "sense": "LOW"}}},
+    "encoding": "DIRECT"}}},
   {"works": {"at": "Corporal",
     "track circuit": "832T"},
    "elements": ["sensor"],
-   "used by": { },
-   "wiring": { },
-   "settings":
-    {"holdoff.dropout_ms": 1500}}
+   "used by": { }}
  ]
 }
 ```
@@ -2622,13 +2611,8 @@ The binding through which each field unit that needs the appliance reaches it, o
 **`exposed`** · list of bindings · Left out where there is none<br>
 Every appliance binding that its processor states: where a tool watches and maintains it.
 
-**`wiring`** · object: terminal to `{"bit", "sense"}`<br>
-The terminals that the appliance has from its elements, each with its channel and the sense that holds for it (3.23). A
-servo output, an analog input and a pixel are written with `bit` alone. A mast has `heads`, each with its `type` and its
-`wiring`.
-
-**`settings`** · object: setting to value · Left out where there is none<br>
-Each setting of the appliance that an element or a `defaults` states, with the value that holds. Any other setting has the catalog's.
+The terminals, the sense of each bit and the value of each setting are in the stated part alone. A reader finds the value
+that holds by the rule of 3.22 and the levels of 3.23.
 
 </td></tr>
 </table>
