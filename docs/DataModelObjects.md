@@ -4947,9 +4947,10 @@ or appliance states a transport. One rule selects:
 | A field unit and an appliance that another processor implements | An appliance binding that the implementing processor states. |
 | A field unit and an appliance that no processor implements | The appliance binding that the field unit's own processor states. |
 
-**An appliance has an id, the same on every transport.** It is the name of the object that
-the appliance works, with its interlocking where the layout has more than one:
-`Corporal:830WAB` ([MQTT Binding](bindings/MQTT.md) 1). A binding places the id on its
+**An appliance has an id, the same on every transport.** It follows from the place of the
+appliance, where it is used and what it works: `Corporal:830WAB` for a mast,
+`Corporal:office:lock-control:827` and `Corporal:field:lock-control:827` for the two lock
+controls of switch 827 ([MQTT Binding](bindings/MQTT.md) 1). A binding places the id on its
 carrier, as `Smart Appliance` on `MQTT` forms the topics of the appliance from the root of
 the encoding, the role and the id.
 
@@ -4968,10 +4969,10 @@ from elsewhere reads the same turnout under its id on `MQTT`. An appliance on a 
 that states no appliance binding beside `DIRECT` can be watched by nothing outside that
 program.
 
-**The derived part of the layout file holds what this works out**: the binding of each
-field unit's end of a code line, and for each appliance its id and the processor that
-implements it ([File Form](FileForm.md) 6.4). The binding of an appliance follows from
-those and from the transports that the processors state.
+**The derived part of the layout file holds the binding of each field unit's end of a
+code line** ([File Form](FileForm.md) 6.4). The binding of an appliance follows from its
+id, from the processor whose elements serve it and from the transports that the processors
+state. A reader works those out.
 
 **A code line has one binding for every field unit that is on another processor than its
 office.** The processor of an office states one code line binding beside `DIRECT`. The

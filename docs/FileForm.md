@@ -128,7 +128,7 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
 | `house` | Where a bungalow stands | 3.17 |
-| `office` | Its name, and the lamps that the designer places | 3.18 |
+| `office` | Its name | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
 | `processor` | Its board, what it runs, its chips and its boards | 3.20 |
 | `railroad` | The rulebook and the family of mast that it chose, from each year | 3.24 |
@@ -838,6 +838,46 @@ Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjec
 <tr valign="top"><td>
 
 ```js
+ "field": {
+  "lever": {"HBAK": {}},
+  "lamp": {
+   "HBA": {"shows": {"lever": "HBAK"}},
+   "01TK": {"shows":
+     {"track circuit": "01T"}}
+  }
+ },
+ "office": {
+  "lamp": {
+   "Yard 1": {"shows":
+     {"track circuit": "841T"}}
+  }
+ },
+```
+
+</td><td>
+
+**`field`**, **`office`** · object · Optional · Default: none<br>
+The levers and the lamps that the designer places, beside those that the rules give (3.18, 3.19). `field` holds those
+that are used at the field unit, on the fascia or on a local panel. `office` holds those that are used in the office
+that works the place.
+
+**`lever`** · object: name to lever · Optional<br>
+A contact that stands alone ([`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever)): a switch for a work light,
+the contact of a hot box detector.
+
+**`lamp`** · object: name to lamp · Optional<br>
+A lamp that stands alone ([`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp)).
+
+**`shows`** · reference to a track circuit, a block or a lever · Expected<br>
+The fact that the lamp shows. The lamp is lit while the track circuit or the block is occupied, or while the lever is
+closed. A lever that it names is one of the same section. A lamp over several pieces of track at one field unit shows
+the block that has them as its sections (3.13). A track lamp in the field repeats, for a crew that cannot see the
+train, the fact that the office's lamp shows.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
  "track": {"Loader 1": {}, "Loader 2": {}}
 }
 ```
@@ -1526,28 +1566,6 @@ An office is its name. Its stations are the interlockings of the places where a 
 follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
 
 </td></tr>
-<tr valign="top"><td>
-
-Other fields, with example values:
-
-```js
-"lamp": {
- "Yard 1": {"shows":
-  {"at": "Watsonville",
-   "track circuit": "841T"}}
-}
-```
-
-</td><td>
-
-**`lamp`** · object: name to lamp · Optional · Default: none<br>
-The track lamps that the designer places ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
-
-**`shows`** · reference to a track circuit or a block, with `at` · Expected<br>
-What the lamp shows. A lamp over several pieces of track at one field unit shows the block that has them as its
-sections (3.13).
-
-</td></tr>
 </table>
 
 **The controls and the lamps of an office follow from the interlockings that it works**, and the file states none of them:
@@ -1563,7 +1581,11 @@ sections (3.13).
 | A traffic lamp | Direction of the signaled track between two interlockings |
 
 The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An element of a machine
-that is built (3.22) names the control or the lamp that it serves by what that controls or shows (4.1). `offices` states a lamp that these rules do not give.
+that is built (3.22) names the control or the lamp that it serves by what that controls or shows (4.1). A place states a lamp or a lever that these rules do not give, in its `office` section (3.6).
+
+Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place.
+The track between two interlockings that two offices work has a lamp in each office, each at the place that sends the
+indication to that office.
 
 ### 3.19 `field unit`
 
@@ -1589,6 +1611,10 @@ The interlockings that it holds. An interlocking has the name of its place (3.6)
 </table>
 
 Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding.
+
+**The levers and the lamps of a field unit** are those that its places state in their `field` sections (3.6). The rule
+that gives a crew its switch controls and lock controls from the switches of the interlocking, as 3.18 gives an office
+its controls, is not written yet ([Codeline 58](https://github.com/plocher/Codeline/issues/58)).
 
 ### 3.20 `processor`
 
@@ -1959,8 +1985,7 @@ of one mast can differ in element.
 ```js
 {"type": "SWITCH_LEVER",
  "serves":
-  {"office": "Dispatcher",
-   "at": "Corporal",
+  {"at": "Corporal",
    "switch control": "829"},
  "wiring": {
   "NWK": "0x1B/0",
@@ -1971,18 +1996,17 @@ of one mast can differ in element.
 
 </td><td>
 
-**`serves`**, in an office's machine · `office`, and the control or the lamp (4.1)<br>
-A lever is a device: its contacts and its lamps serve one control. The record is on the processor that runs the office.
-An office with no such records is worked on a screen.
+**`serves`**, of a control or a lamp · the control or the lamp, with `at` and `in` (4.1)<br>
+A lever is a device: its contacts and its lamps serve one control. `in` says where the control is used, `"office"` or
+`"field"`. It is left out on a processor that runs only offices, where it is `"office"`, and on one that runs only
+field units, where it is `"field"`. An office with no such records is worked on a screen.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
 {"type": "CONTACT",
- "serves":
-  {"office": "Dispatcher",
-   "code": "Corporal"},
+ "serves": {"code": "Corporal"},
  "wiring": {"CONTACT": "0x1B/12"}}
 ```
 
@@ -2267,7 +2291,7 @@ what differs:
 | At another place | Any of the object forms, with `at` | `{"at": "Christopher", "track": "MT1"}` |
 | A track circuit | The kind `track circuit`, and its derived name (3.13) | `{"at": "Corporal", "track circuit": "829T1"}` |
 | An office or a field unit | An object with one key, the kind | `{"field unit": "Corporal"}` |
-| A control or a lamp of an office | `office`, then the control or the lamp as below | `{"office": "Dispatcher", "at": "Corporal", "switch control": "829"}` |
+| A control or a lamp | The control or the lamp as below, with `in`: `"office"` or `"field"` | `{"at": "Corporal", "switch control": "829", "in": "office"}` |
 
 At another place the kind is always written, even where it is the expected one. A string
 is always at the same place. A reader accepts `{"track": "832T"}` where `"832T"` would do,
@@ -2286,11 +2310,13 @@ The string is the whole name, and it matches exactly.
 | `office` of a method | `office` |
 | `interlockings` | A place. The string is its name. |
 | `runs` | None. The kind is always written. |
-| `serves` | None. `at` and the kind are always written. |
+| `serves` | None. `at` and the kind are always written. `in` is left out where the processor gives it (3.22). |
 | `main track` of a line | None. `at` and the kind are always written. |
 | `sections` | None. The kind is always written. |
 
-A control or a lamp of an office is named by what it controls or shows. `at` is the place of that thing:
+A control or a lamp is named by what it controls or shows. That is one thing, whether it is used in the office or in
+the field, and `in` says which of the two is meant. `at` is the place of that thing. For a lamp it is the place whose
+field unit gives the fact:
 
 | Kind | Its name is that of | Object |
 | :--- | :--- | :--- |
@@ -2300,7 +2326,10 @@ A control or a lamp of an office is named by what it controls or shows. `at` is 
 | `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
 | `track lamp` | The track circuit or the block | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
-| `lamp` | Itself: a lamp that the office states (3.18), with no `at` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| `lamp` | Itself: a lamp that the place states (3.6) | [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) |
+| `lever` | Itself: a lever that the place states (3.6) | [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) |
+
+A reference inside a `field` or an `office` section of a place (3.6) takes its `in` from the section.
 
 To resolve a reference `r` that is found at the place `here`:
 
@@ -2446,6 +2475,7 @@ those about the railroad.
 | The rulebook of a mast has no entry for the mast's family and form. | A Southern Pacific layout of 1998, under a `GCOR` that has no table. |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Elements on two processors serve one object. | Switch 829 on two processors. |
+| An element serves a control or a lamp with no `in`, on a processor that runs an office and a field unit. | Lock control 827 on a processor that runs both. |
 | Two elements give one terminal to one object. | `OCC` of `829T1` from the device of switch 829 and from a sensor that stands alone. |
 | The `MOTOR` of a device serves a switch and its `SENSOR` a track circuit that the block does not join. | Switch 829 and `827T1`. |
 | The chips of a board differ from those of its type. | A `cpNode-IOX` with two chips. |
@@ -2484,9 +2514,9 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Parts | `version`, `layout`, `railroads`, `rulebooks`, `places`, `offices`, `field units`, `processors`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
-| The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
-| A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a board, a device, an element that stands alone, an appliance of the derived part | On one line each, whatever its length. |
-| The elements of a processor and of a device, the devices, and the appliances of the derived part | An element by `serves`, a device by the first of its `serves` or of its first element's, an appliance by `works`: those of the plant first, then those of each office by its name. Within each, the place, then the kind, then the name, each by character code, then `head`. A CODE button has its station for its place. Elements of one object by `type`, then by their first terminal. The boards by their first chip. |
+| The fields of a record | In the order below. A place writes its `location`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`, then `in`. |
+| A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a board, a device, an element that stands alone | On one line each, whatever its length. |
+| The elements of a processor and of a device, and the devices | An element by `serves`, a device by the first of its `serves` or of its first element's: those of the plant first, then those of the office, then those of the field. Within each, the place, then the kind, then the name, each by character code, then `head`. A CODE button has its station for its place. Elements of one object by `type`, then by their first terminal. The boards by their first chip. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
 | An ordered list | As the model has it. |
@@ -2525,9 +2555,9 @@ The order of the fields:
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
 | A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
 | An element | `type`, `head`, `serves`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
-| An appliance of the derived part | `works`, `id`, `built on` |
 | A track circuit of the derived part | `block`, `section`, `covers` |
-| A reference of `serves` or `works` | `office`, `at`, the kind |
+| A reference of `serves` | `at`, the kind, `in` |
+| A `field` or an `office` section of a place | `lever`, `lamp` |
 | A binding | `processor`, `transport`, `encoding` |
 
 ### 6.2 What is written and what is left out
@@ -2557,7 +2587,10 @@ Until then, the form is changed in place, together with every file.
 ### 6.4 The derived part
 
 The derived part holds what was worked out from the stated part. It refers to things by name, and their records are in
-`places`. An editor derives it anew each time that it saves. A reader loads both parts. It holds:
+`places`. An editor derives it anew each time that it saves. A reader loads both parts.
+
+**It holds what takes following the track to work out.** A reader gets everything else by going through the stated part
+with the rules of this document. It holds:
 
 | Derived | The rule is in |
 | :--- | :--- |
@@ -2569,7 +2602,7 @@ The derived part holds what was worked out from the stated part. It refers to th
 | The members of each gang | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
-| The binding of each field unit's end of a code line, and the id of each appliance with the processor that implements it | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
+| The binding of each field unit's end of a code line | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | The findings | 5.3 |
 
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
@@ -2583,7 +2616,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:d570f63d99383798",
+ "of": "sha256:36e1f757db93f321",
 ```
 
 </td><td>
@@ -2734,49 +2767,22 @@ A **binding** is an encoding on a transport: `processor`, the `transport` of tha
 Here the processor of Corporal connects to the broker that `SouthCTC` states.
 
 </td></tr>
-<tr valign="top"><td>
-
-```js
- "appliances": [
-  {"works":
-    {"at": "Corporal", "switch": "829"},
-   "id": "Corporal:829",
-   "built on": "Corporal"},
-  {"works": {"at": "Corporal",
-    "track circuit": "832T"},
-   "id": "Corporal:832T",
-   "built on": "Corporal"}
- ]
-}
-```
-
-</td><td>
-
-**`appliances`** · list, one for each appliance of the layout; a mast is one appliance
-
-**`works`** · reference<br>
-The appliance, by the object that it works.
-
-**`id`** · text<br>
-Its name on every transport: the interlocking and the name of the object
-([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). The topics of the appliance on `MQTT` are formed from
-the root of the encoding, the role and this id ([MQTT Binding](bindings/MQTT.md) 1).
-
-**`built on`** · name of a processor · Left out where no processor implements it<br>
-The processor whose elements make the appliance. An appliance with no `built on` is found under its id: a Smart
-Appliance that was bought, or a simulated one, answers there. Take the `MAST` of `830WAB` out of the processor, and its
-entry is `{"works": {"at": "Corporal", "mast": "830WAB"}, "id": "Corporal:830WAB"}`.
-
-The binding through which a field unit reaches an appliance follows from `built on` and the transports of the
-processors ([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). The elements, their terminals, the sense of
-each bit and the value of each setting are in the stated part alone. A reader finds the value that holds by the rule of
-3.22 and the levels of 3.23.
-
-</td></tr>
 </table>
 
-The example holds one of Corporal's routes, from `830WAB` to main track 1, its three track circuits, the binding of its field unit's end of the
-code line, and the seventeen appliances that its two processors implement.
+**The appliances are worked out by a reader.** The plant has one for each switch, derail, track circuit and mast. The
+office and the field have the controls and the lamps of 3.18, 3.19 and 3.6. The id of each follows from its place,
+where it is used and its reference ([MQTT Binding](bindings/MQTT.md) 1). The processor that builds one is the
+processor with an element that serves it (3.22), and one that no element serves is found under its id
+([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)). The elements, their terminals, the sense of each bit
+and the value of each setting are in the stated part alone. A reader finds the value that holds by the rule of 3.22
+and the levels of 3.23.
+
+**The expander prints them.** It is a tool that reads a layout file and writes every appliance in full, one to a line:
+its place, where it is used, its reference, its id, its appliance and the processor that builds it. A reader that wants
+the list takes it from the expander. It is a prototype today, `prototypes/playtest59/expand.py`.
+
+The example holds one of Corporal's routes, from `830WAB` to main track 1, its three track circuits and the binding of its field unit's end of the
+code line. The expander gives seventeen appliances for it, all built on its two processors.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
