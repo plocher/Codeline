@@ -4575,7 +4575,7 @@ a lamp wired common anode, `HIGH` for common cathode. A servo output and an anal
 have no sense, and a `sense` stated for one is a finding.
 
 **A channel is one pin of a chip or of the board.** An `MCP23017` has sixteen channels,
-`A0` to `B7`, and a `PCA9685` has sixteen, `0` to `15`. A chip has a type, such as
+`A1` to `A8` and `B1` to `B8`, and a `PCA9685` has sixteen. A chip has a type, such as
 `MCP23017` or `PCA9685`, and the type gives what each of its channels can be: a digital
 input, a digital output, an analog input, a PWM output, a servo output. A pin of the
 processor's board is a channel in the same way. A `PCA9685` also states its kind,
