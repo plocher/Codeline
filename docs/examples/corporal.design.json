@@ -99,18 +99,18 @@
     "MQTT": {"kind": "MQTT", "broker": "192.168.1.21:1883", "encodings": {"AAR": {"topic": "/layout/SPCoast/codeline"}}}
    },
    "appliances": [
-    {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x1A/A1", "WLQK": "0x1A/A2", "WLS": "0x1A/A7"}},
-    {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "wiring": {"HS": "0x1A/B3", "NGK": "0x1A/B6", "NGS": "0x1A/B2", "SGK": "0x1A/B7", "SGS": "0x1A/B4", "STOP": "0x1A/B8"}},
-    {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "wiring": {"HS": "0x1B/B3", "NGK": "0x1B/B6", "NGS": "0x1B/B2", "SGK": "0x1B/B7", "SGS": "0x1B/B4", "STOP": "0x1B/B8"}},
-    {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "wiring": {"NWK": "0x1B/A1", "NWS": "0x1B/A8", "RWK": "0x1B/A2", "RWS": "0x1B/A7"}},
-    {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "wiring": {"LAMP": "0x1A/A4"}},
-    {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "wiring": {"LAMP": "0x1A/A5"}},
-    {"works": {"office": "Dispatcher", "code": "Corporal"}, "wiring": {"CODE": "0x1B/B5"}}
+    {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x1A/P0", "WLQK": "0x1A/P1", "WLS": "0x1A/P6"}},
+    {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "wiring": {"HS": "0x1A/P10", "NGK": "0x1A/P13", "NGS": "0x1A/P9", "SGK": "0x1A/P14", "SGS": "0x1A/P11", "STOP": "0x1A/P15"}},
+    {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "wiring": {"HS": "0x1B/P10", "NGK": "0x1B/P13", "NGS": "0x1B/P9", "SGK": "0x1B/P14", "SGS": "0x1B/P11", "STOP": "0x1B/P15"}},
+    {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "wiring": {"NWK": "0x1B/P0", "NWS": "0x1B/P7", "RWK": "0x1B/P1", "RWS": "0x1B/P6"}},
+    {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "wiring": {"LAMP": "0x1A/P3"}},
+    {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "wiring": {"LAMP": "0x1A/P4"}},
+    {"works": {"office": "Dispatcher", "code": "Corporal"}, "wiring": {"CODE": "0x1B/P12"}}
    ]
   }
  },
  "derived": {
-  "of": "sha256:62df8eeb6541b05b",
+  "of": "sha256:efc652fa6d4c2106",
   "places": {
    "Corporal": {
     "route": {
@@ -137,13 +137,13 @@
    {"works": {"at": "Corporal", "track circuit": "827T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"OCC": {"bit": "0x21/B3", "sense": "LOW"}}},
    {"works": {"at": "Corporal", "track circuit": "829T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"OCC": {"bit": "0x21/B7", "sense": "LOW"}}},
    {"works": {"at": "Corporal", "track circuit": "832T"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"OCC": {"bit": "0x22/A1", "sense": "LOW"}}, "settings": {"holdoff.dropout_ms": 1500}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"WLK": {"bit": "0x1A/A1", "sense": "LOW"}, "WLQK": {"bit": "0x1A/A2", "sense": "LOW"}, "WLS": {"bit": "0x1A/A7", "sense": "LOW"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"HS": {"bit": "0x1A/B3", "sense": "LOW"}, "NGK": {"bit": "0x1A/B6", "sense": "LOW"}, "NGS": {"bit": "0x1A/B2", "sense": "LOW"}, "SGK": {"bit": "0x1A/B7", "sense": "LOW"}, "SGS": {"bit": "0x1A/B4", "sense": "LOW"}, "STOP": {"bit": "0x1A/B8", "sense": "LOW"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"HS": {"bit": "0x1B/B3", "sense": "LOW"}, "NGK": {"bit": "0x1B/B6", "sense": "LOW"}, "NGS": {"bit": "0x1B/B2", "sense": "LOW"}, "SGK": {"bit": "0x1B/B7", "sense": "LOW"}, "SGS": {"bit": "0x1B/B4", "sense": "LOW"}, "STOP": {"bit": "0x1B/B8", "sense": "LOW"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"NWK": {"bit": "0x1B/A1", "sense": "LOW"}, "NWS": {"bit": "0x1B/A8", "sense": "LOW"}, "RWK": {"bit": "0x1B/A2", "sense": "LOW"}, "RWS": {"bit": "0x1B/A7", "sense": "LOW"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"LAMP": {"bit": "0x1A/A4", "sense": "LOW"}}},
-   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"LAMP": {"bit": "0x1A/A5", "sense": "LOW"}}},
-   {"works": {"office": "Dispatcher", "code": "Corporal"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"CODE": {"bit": "0x1B/B5", "sense": "LOW"}}}
+   {"works": {"office": "Dispatcher", "at": "Corporal", "lock control": "827"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"WLK": {"bit": "0x1A/P0", "sense": "LOW"}, "WLQK": {"bit": "0x1A/P1", "sense": "LOW"}, "WLS": {"bit": "0x1A/P6", "sense": "LOW"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "828"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"HS": {"bit": "0x1A/P10", "sense": "LOW"}, "NGK": {"bit": "0x1A/P13", "sense": "LOW"}, "NGS": {"bit": "0x1A/P9", "sense": "LOW"}, "SGK": {"bit": "0x1A/P14", "sense": "LOW"}, "SGS": {"bit": "0x1A/P11", "sense": "LOW"}, "STOP": {"bit": "0x1A/P15", "sense": "LOW"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "signal control": "830"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"HS": {"bit": "0x1B/P10", "sense": "LOW"}, "NGK": {"bit": "0x1B/P13", "sense": "LOW"}, "NGS": {"bit": "0x1B/P9", "sense": "LOW"}, "SGK": {"bit": "0x1B/P14", "sense": "LOW"}, "SGS": {"bit": "0x1B/P11", "sense": "LOW"}, "STOP": {"bit": "0x1B/P15", "sense": "LOW"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "switch control": "829"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"NWK": {"bit": "0x1B/P0", "sense": "LOW"}, "NWS": {"bit": "0x1B/P7", "sense": "LOW"}, "RWK": {"bit": "0x1B/P1", "sense": "LOW"}, "RWS": {"bit": "0x1B/P6", "sense": "LOW"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "827T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"LAMP": {"bit": "0x1A/P3", "sense": "LOW"}}},
+   {"works": {"office": "Dispatcher", "at": "Corporal", "track lamp": "829T1"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"LAMP": {"bit": "0x1A/P4", "sense": "LOW"}}},
+   {"works": {"office": "Dispatcher", "code": "Corporal"}, "used by": {"Dispatcher": {"processor": "SouthCTC", "transport": "LOCAL", "encoding": "DIRECT"}}, "wiring": {"CODE": {"bit": "0x1B/P12", "sense": "LOW"}}}
   ]
  }
 }

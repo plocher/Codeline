@@ -1623,7 +1623,8 @@ digital output. The terminal wired to a pin says which it is (3.22).
 
 The importer writes a pin of a drawing under the chip's name for it. A drawing symbol whose pin names are the chip's is
 written as it is. A symbol that names its pins otherwise has a table in the importer, from each pin of the symbol to the
-channel of the chip: the `MCP23017` symbol of SPCoast has `A1` to `A8` and `B1` to `B8` for `A0` to `A7` and `B0` to `B7`.
+channel of the chip: the `MCP23017` symbol of SPCoast has `A1` to `A8` and `B1` to `B8` for `A0` to `A7` and `B0` to `B7`,
+and its `MAX7313` symbol has `A1` to `A8` for `P0` to `P7` and `B1` to `B8` for `P8` to `P15`.
 A pin name that is neither a channel of the chip nor in the table of its symbol is a finding.
 
 **`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
@@ -1856,10 +1857,10 @@ The settings of the appliance: attributes of class `NV config` of its clusters, 
    "at": "Corporal",
    "switch control": "829"},
  "wiring": {
-  "NWK": "0x1B/A1",
-  "NWS": "0x1B/A8",
-  "RWK": "0x1B/A2",
-  "RWS": "0x1B/A7"}}
+  "NWK": "0x1B/P0",
+  "NWS": "0x1B/P7",
+  "RWK": "0x1B/P1",
+  "RWS": "0x1B/P6"}}
 ```
 
 </td><td>
@@ -1875,7 +1876,7 @@ no such records is worked on a screen.
 {"works":
   {"office": "Dispatcher",
    "code": "Corporal"},
- "wiring": {"CODE": "0x1B/B5"}}
+ "wiring": {"CODE": "0x1B/P12"}}
 ```
 
 </td><td>
@@ -2305,7 +2306,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:62df8eeb6541b05b",
+ "of": "sha256:efc652fa6d4c2106",
 ```
 
 </td><td>
