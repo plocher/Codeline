@@ -1617,15 +1617,12 @@ Its I/O chips. The address is the chip's own on the I2C bus of the processor, in
 wiring (3.22).
 
 **`type`** of a chip · name · Required<br>
-The type gives the chip its pins, each one channel, and what each can be: a digital input, a digital output, an analog input, a PWM output,
-a servo output. A pin has the name that the chip's data sheet gives it: an `MCP23017` has `A0` to `A7` and `B0` to `B7`, each a digital input or a
-digital output. The terminal wired to a pin says which it is (3.22).
+The type gives how many channels the chip has, and what each can be: a digital input, a digital output, an analog input,
+a PWM output, a servo output. A channel is a number from 0: an `MCP23017` has 0 to 15, each a digital input or a digital
+output. The terminal wired to a channel says which it is (3.22).
 
-The importer writes a pin of a drawing under the chip's name for it. A drawing symbol whose pin names are the chip's is
-written as it is. A symbol that names its pins otherwise has a table in the importer, from each pin of the symbol to the
-channel of the chip: the `MCP23017` symbol of SPCoast has `A1` to `A8` and `B1` to `B8` for `A0` to `A7` and `B0` to `B7`,
-and its `MAX7313` symbol has `A1` to `A8` for `P0` to `P7` and `B1` to `B8` for `P8` to `P15`.
-A pin name that is neither a channel of the chip nor in the table of its symbol is a finding.
+The symbol of the chip in a drawing states the number of each pin, and the importer writes that number. A pin of a
+symbol that states no number is a finding.
 
 **`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
 The settings that hold for everything on the processor. Every head at Corporal is built with the encoder `3MUX2A`.
@@ -1795,16 +1792,16 @@ The thing that the appliance carries. `at` and the kind are always written. A tr
 
 ```js
  "wiring": {
-  "M": "0x21/B4",
-  "N": "0x21/B5",
-  "R": "0x21/B6"}}
+  "M": "0x21/12",
+  "N": "0x21/13",
+  "R": "0x21/14"}}
 ```
 
 </td><td>
 
 **`wiring`** · object: terminal to bit, or to `{"bit": bit, "sense": sense}` · Optional · Default: none<br>
-Where each terminal of its encoder is connected. A bit is written `chip/pin`: a key of `chips` of the same processor, and
-a pin of that chip's type. A pin of the processor's own board is written bare, as the board prints it: `"D3"`. The terminal is an input or an output of one form, by its encoder kind, and the pin is set up
+Where each terminal of its encoder is connected. A bit of a chip is written `chip/channel`: a key of `chips` of the same processor, and
+a channel number of that chip's type. A pin of the processor's own board is written bare, as the board prints it: `"D3"`. The terminal is an input or an output of one form, by its encoder kind, and the pin is set up
 as that. The order of the terminals on the pins is the designer's. An appliance with no `wiring` is stated and has no
 hardware.
 
@@ -1817,12 +1814,12 @@ hardware.
  "heads": {
   "A": {
    "wiring": {
-    "S0": "0x20/A4",
-    "S1": "0x20/A5"}},
+    "S0": "0x20/4",
+    "S1": "0x20/5"}},
   "B": {
    "wiring": {
-    "S0": "0x20/A6",
-    "S1": "0x20/A7"}}}}
+    "S0": "0x20/6",
+    "S1": "0x20/7"}}}}
 ```
 
 </td><td>
@@ -1838,7 +1835,7 @@ with another encoder than the rest states its own `mast.encoder` beside its `wir
 {"works":
   {"at": "Corporal",
    "track circuit": "832T"},
- "wiring": {"OCC": "0x22/A1"},
+ "wiring": {"OCC": "0x22/1"},
  "holdoff.dropout_ms": 1500}
 ```
 
@@ -1857,10 +1854,10 @@ The settings of the appliance: attributes of class `NV config` of its clusters, 
    "at": "Corporal",
    "switch control": "829"},
  "wiring": {
-  "NWK": "0x1B/P0",
-  "NWS": "0x1B/P7",
-  "RWK": "0x1B/P1",
-  "RWS": "0x1B/P6"}}
+  "NWK": "0x1B/0",
+  "NWS": "0x1B/7",
+  "RWK": "0x1B/1",
+  "RWS": "0x1B/6"}}
 ```
 
 </td><td>
@@ -1876,7 +1873,7 @@ no such records is worked on a screen.
 {"works":
   {"office": "Dispatcher",
    "code": "Corporal"},
- "wiring": {"CODE": "0x1B/P12"}}
+ "wiring": {"CODE": "0x1B/12"}}
 ```
 
 </td><td>
@@ -1890,7 +1887,7 @@ Other fields, with example values:
 
 ```js
 "turnout.encoder": "servo",
-"R": {"bit": "0x21/B6",
+"R": {"bit": "0x21/14",
  "sense": "HIGH"}
 ```
 
@@ -1911,7 +1908,7 @@ bit alone.
 **Each thing is worked by one appliance on the whole layout.** Two records with the same `works`, on one processor or on
 two, are a finding that names the thing and both processors.
 
-**Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, a pin
+**Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, a channel
 that the chip lacks, and a head that the mast lacks.
 
 **A pin serves its terminal.** A terminal on a pin that cannot be what the terminal needs is a finding: an input on a
@@ -2180,8 +2177,9 @@ those about the railroad.
 | Two appliances work one thing. | Switch 829 on two processors. |
 | An appliance works a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
 | The sections of one block are wired to two field units. | 3.22 |
-| A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
+| A bit is wired twice, or a wiring names a terminal, a chip or a channel that does not exist. | 3.22 |
 | A terminal is on a pin that cannot serve it. | A servo on a `PWM` chip. |
+| A pin of a chip's symbol states no number. | 3.20 |
 | A servo output or an analog input states `sense`. | 3.23 |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
@@ -2306,7 +2304,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:efc652fa6d4c2106",
+ "of": "sha256:ac678c40af241709",
 ```
 
 </td><td>
@@ -2436,11 +2434,11 @@ Here the processor of Corporal connects to the broker that `SouthCTC` states.
     "transport": "LOCAL",
     "encoding": "DIRECT"}},
    "wiring": {
-    "M": {"bit": "0x21/B4",
+    "M": {"bit": "0x21/12",
      "sense": "HIGH"},
-    "N": {"bit": "0x21/B5",
+    "N": {"bit": "0x21/13",
      "sense": "LOW"},
-    "R": {"bit": "0x21/B6",
+    "R": {"bit": "0x21/14",
      "sense": "LOW"}}},
   {"works": {"at": "Corporal",
     "track circuit": "832T"},
