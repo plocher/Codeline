@@ -35,19 +35,33 @@ device or element names them.
 A terminal is one electrical connection of an element. A channel is one pin of a chip or
 of a processor board. A wiring joins one terminal to one channel.
 
-Each terminal states what it needs, and each channel states what it can be. The words
-are the same on both sides:
+**A terminal states a direction and a value.** A simulated element is made from these
+alone.
 
-| Word | What it is |
+| | Values |
 | :--- | :--- |
-| `DIGITAL_IN` | One bit read. |
-| `DIGITAL_OUT` | One bit driven. |
-| `ANALOG_IN` | A level read. |
-| `PWM_OUT` | A lamp driven at a brightness. |
-| `SERVO_OUT` | A servo driven to a position. |
-| `PIXEL` | One addressable pixel of a chain. |
+| Direction | `IN`: the processor reads it. `OUT`: the processor drives it. |
+| Value | `BIT`: asserted or not. `LEVEL`: from 0 to 100 percent. `POSITION`: where a servo stands. `COLOUR`: what a pixel shows. |
 
-A terminal on a channel that cannot be what the terminal needs is a finding.
+A lamp is `OUT` `LEVEL`: 0 percent is off and 100 percent is on.
+
+**A channel states the set of what it can do,** as the pin map of a board does:
+`DIGITAL_IN`, `DIGITAL_OUT`, `ANALOG_IN`, `ANALOG_OUT`, `PWM`, `SERVO`, `PIXEL`, and the
+part it can take in a bus (`I2C_SDA`, `I2C_SCL`, `SERIAL_TX`, `SERIAL_RX`). A pin that a
+bus uses carries no terminal.
+
+**A channel carries a terminal when it can do one of these:**
+
+| A terminal that is | Is carried by a channel that can do |
+| :--- | :--- |
+| `IN` `BIT` | `DIGITAL_IN` |
+| `OUT` `BIT` | `DIGITAL_OUT` |
+| `IN` `LEVEL` | `ANALOG_IN` |
+| `OUT` `LEVEL` | `PWM` or `ANALOG_OUT`; or `DIGITAL_OUT`, which gives 0 and 100 percent only |
+| `OUT` `POSITION` | `SERVO` |
+| `OUT` `COLOUR` | `PIXEL` |
+
+A terminal on a channel that cannot carry it is a finding.
 
 A channel of a chip has a number from 0 and a label. The number is its identity, and the
 label (`B5`, `P13`) is what the chip's symbol shows. A pin of a processor board has its
@@ -59,25 +73,25 @@ printed name (`D3`) and no number.
 | :--- | :--- |
 | Its name | `MOTOR` |
 | The kinds of object it serves | A switch, a derail |
-| Its terminals, each with what it needs and its sense | `M`: `DIGITAL_OUT`, asserted `HIGH` |
+| Its terminals, each with its direction, its value and its sense | `M`: `OUT` `BIT`, asserted `HIGH` |
 | Its settings, each with its default | `turnout.motor_control`: `CONSTANT` |
 
 The elements:
 
 | Element | Terminals | It serves | Settings |
 | :--- | :--- | :--- | :--- |
-| `MOTOR` | `M` (`DIGITAL_OUT`) | A switch, a derail | `turnout.motor_control` |
-| `COILS` | `MN`, `MR` (`DIGITAL_OUT`) | A switch, a derail | The pulse length |
-| `SERVO` | `S` (`SERVO_OUT`) | A switch, a derail | The positions for NORMAL and REVERSE |
-| `POINT_CONTACTS` | `N`, `R` (`DIGITAL_IN`) | A switch, a derail | None |
-| `CONTACT` | `CONTACT` (`DIGITAL_IN`) | A control of an office or of a crew, an alarm | None |
-| `SENSOR` | `OCC` (`DIGITAL_IN`) | A track circuit | `holdoff.dropout_ms` |
-| `LAMP` | `LAMP` (`DIGITAL_OUT` or `PWM_OUT`) | A lamp of an office or of a fascia, an indication of a control | The brightness |
-| `HEAD_3MUX2A` | `S0`, `S1` (`DIGITAL_OUT`) | A head of a mast | None |
-| `HEAD_RYG` | `R`, `Y`, `G` (`PWM_OUT`) | A head of a mast | The brightness |
-| `HEAD_RGB` | `R`, `G`, `B` (`PWM_OUT`) | A head of a mast | The mix for each colour |
-| `HEAD_PIXEL` | `CHAIN` (`PIXEL`) | A head of a mast | The mix for each colour |
-| `HEAD_ARM` | `ARM` (`SERVO_OUT`) | A head of a mast | The position for each aspect |
+| `MOTOR` | `M` (`OUT` `BIT`) | A switch, a derail | `turnout.motor_control` |
+| `COILS` | `MN`, `MR` (`OUT` `BIT`) | A switch, a derail | The pulse length |
+| `SERVO` | `S` (`OUT` `POSITION`) | A switch, a derail | The positions for NORMAL and REVERSE |
+| `POINT_CONTACTS` | `N`, `R` (`IN` `BIT`) | A switch, a derail | None |
+| `CONTACT` | `CONTACT` (`IN` `BIT`) | A control of an office or of a crew, an alarm | None |
+| `SENSOR` | `OCC` (`IN` `BIT`) | A track circuit | `holdoff.dropout_ms` |
+| `LAMP` | `LAMP` (`OUT` `LEVEL`) | A lamp of an office or of a fascia, an indication of a control | The brightness |
+| `HEAD_3MUX2A` | `S0`, `S1` (`OUT` `BIT`) | A head of a mast | None |
+| `HEAD_RYG` | `R`, `Y`, `G` (`OUT` `LEVEL`) | A head of a mast | The brightness |
+| `HEAD_RGB` | `R`, `G`, `B` (`OUT` `LEVEL`) | A head of a mast | The mix for each colour |
+| `HEAD_PIXEL` | `CHAIN` (`OUT` `COLOUR`) | A head of a mast | The mix for each colour |
+| `HEAD_ARM` | `ARM` (`OUT` `POSITION`) | A head of a mast | The position for each aspect |
 
 A head element says how a head is driven. What a head can show is its model, a fact of
 the mast ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)).
@@ -117,17 +131,17 @@ The devices:
 | :--- | :--- |
 | Its name | `MCP23017` |
 | How the processor reaches it | An I2C address |
-| Its channels: how many, and what each can be | 16; `DIGITAL_IN` or `DIGITAL_OUT` |
+| Its channels: how many, and what each can do | 16; `DIGITAL_IN`, `DIGITAL_OUT` |
 | The label of each channel | `A0` to `A7`, `B0` to `B7` |
 
 The chips:
 
-| Chip | Reached by | Channels | Each can be |
+| Chip | Reached by | Channels | Each can do |
 | :--- | :--- | :--- | :--- |
 | `MCP23017` | I2C address | 16 | `DIGITAL_IN`, `DIGITAL_OUT` |
 | `MAX7311` | I2C address | 16 | `DIGITAL_IN`, `DIGITAL_OUT` |
-| `MAX7313` | I2C address | 16 | `DIGITAL_IN`, `DIGITAL_OUT`, `PWM_OUT` |
-| `PCA9685` | I2C address | 16 | `PWM_OUT` or `SERVO_OUT`, one of them for the whole chip |
+| `MAX7313` | I2C address | 16 | `DIGITAL_IN`, `DIGITAL_OUT`, `PWM` |
+| `PCA9685` | I2C address | 16 | `PWM` or `SERVO`, one of them for the whole chip |
 | `INA219` | I2C address | None | It measures a current for its board. |
 | `PIXEL_CHAIN` | A pin of the processor board | As many as are wired | `PIXEL` |
 | `CMRI_NODE` | Its address on a C/MRI line | Its input bits and its output bits | `DIGITAL_IN`, `DIGITAL_OUT` |
@@ -158,7 +172,7 @@ The boards:
 | A processor board states | Example |
 | :--- | :--- |
 | Its name | `cpNode-Xiao` |
-| Its pins, each with its printed name and what it can be | `D3`: `DIGITAL_IN`, `DIGITAL_OUT`, `PIXEL` |
+| Its pins, each with its printed name and what it can do | `D3`: `DIGITAL_IN`, `DIGITAL_OUT`, `PWM`, `PIXEL` |
 | Its buses | I2C |
 | Its network | WiFi |
 
