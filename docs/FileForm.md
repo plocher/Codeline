@@ -1709,7 +1709,7 @@ One Smart Appliance, as its processor builds it: the thing that it works, how th
 
 </td><td>
 
-**`works`** · reference to a switch, a derail, a track circuit, or a mast with `head` (4.1) · Required<br>
+**`works`** · reference to a switch, a derail, a track circuit or a mast (4.1) · Required<br>
 The thing of the railroad that the appliance carries. `at` and the kind are always written. A track circuit is named as
 3.13 names it, and the reference resolves against the names that the derivation gives.
 
@@ -1734,18 +1734,22 @@ a pin of that chip's type. An appliance with no `wiring` is stated and has no ha
 
 ```js
 {"works":
-  {"at": "Corporal", "mast": "830EAB",
-   "head": "A"},
- "encoder": "3MUX2A",
- "wiring": {
-  "S0": "0x20/A5",
-  "S1": "0x20/A6"}}
+  {"at": "Corporal", "mast": "830EAB"},
+ "heads": {
+  "A": {"encoder": "3MUX2A",
+   "wiring": {
+    "S0": "0x20/A5",
+    "S1": "0x20/A6"}},
+  "B": {"encoder": "3MUX2A",
+   "wiring": {
+    "S0": "0x20/A7",
+    "S1": "0x20/A8"}}}}
 ```
 
 </td><td>
 
-**`head`** of `works` · name · Required with `mast`<br>
-One of the mast's `heads` (3.15). Each head has a record of its own.
+**`heads`** · object: head to its `encoder` and its `wiring` · On a mast, in place of `encoder` and `wiring` · Optional · Default: none<br>
+How each head is built. A key is one of the mast's `heads` (3.15). One record works the whole mast.
 
 **`encoder`** · name · Optional · Default: the plain kind of the thing<br>
 The kind of encoder. It gives the terminals that `wiring` may name
@@ -1775,8 +1779,8 @@ The settings of the appliance: attributes of class `NV config` of its clusters, 
 **Each thing is worked by one appliance on the whole layout.** Two records with the same `works`, on one processor or on
 two, are a finding that names the thing and both processors.
 
-**Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, and a pin
-that the chip lacks.
+**Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, a pin
+that the chip lacks, and a head that the mast lacks.
 
 The spelling of a bit of a C/MRI node is open.
 
@@ -1797,7 +1801,6 @@ what differs:
 | A switch or a derail, at one of its ends | With `end`: `"common"`, `"normal"` or `"reverse"` | `{"switch": "829", "end": "common"}` |
 | A crossing, at one of its ends | With `track`, 1 or 2, and `end`, `"left"` or `"right"` | `{"crossing": "X1", "track": 2, "end": "left"}` |
 | At another place | Any of the object forms, with `at` | `{"at": "Christopher", "track": "MT1"}` |
-| A head of a mast | With `head` | `{"at": "Corporal", "mast": "830EAB", "head": "A"}` |
 | A track circuit | The kind `track circuit`, and its derived name (3.13) | `{"at": "Corporal", "track circuit": "829T1"}` |
 | An office or a field unit | An object with one key, the kind | `{"field unit": "Corporal"}` |
 
@@ -1995,7 +1998,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
 | The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
 | A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, an appliance | On one line each, whatever its length. |
-| The appliances of a processor, and those of the derived part | By `works`: the place, then the kind, then the name, then the head, each by character code. |
+| The appliances of a processor, and those of the derived part | By `works`: the place, then the kind, then the name, each by character code. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
 | An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
 | An ordered list | As the model has it. |
@@ -2025,8 +2028,8 @@ The order of the fields:
 | `mast` | `kind`, `signal`, `direction`, `heads`, `grade plate` |
 | A processor | `board`, `runs`, `chips`, `transports`, `appliances` |
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
-| An appliance | `works`, `encoder`, `wiring`, then its settings by character code. The terminals of `wiring` by character code. |
-| `works` | `at`, the kind, `head` |
+| An appliance | `works`, `encoder`, `wiring`, `heads`, then its settings by character code. The heads and the terminals by character code. |
+| `works` | `at`, the kind |
 | A binding | `processor`, `transport`, `encoding` |
 
 ### 6.2 What is written and what is left out
@@ -2082,7 +2085,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:f0f6e5d62da65e20",
+ "of": "sha256:fa4c8bb5805198ea",
 ```
 
 </td><td>
@@ -2232,7 +2235,7 @@ Every appliance binding that its processor states: where a tool watches and main
 </table>
 
 The example holds one of Corporal's routes, from `830WAB` to main track 1, and the bindings of its field unit and its
-twelve appliances.
+ten appliances.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 

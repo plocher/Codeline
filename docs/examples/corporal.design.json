@@ -79,12 +79,10 @@
    "chips": {"0x20": "MCP23017", "0x21": "MCP23017", "0x22": "MCP23017"},
    "appliances": [
     {"works": {"at": "Corporal", "derail": "827D"}, "wiring": {"M": "0x22/A5", "N": "0x22/A6", "R": "0x22/A7"}},
-    {"works": {"at": "Corporal", "mast": "828EA", "head": "A"}, "encoder": "3MUX2A", "wiring": {"S0": "0x20/A1", "S1": "0x20/A2"}},
-    {"works": {"at": "Corporal", "mast": "828WA", "head": "A"}, "encoder": "3MUX2A", "wiring": {"S0": "0x20/A3", "S1": "0x20/A4"}},
-    {"works": {"at": "Corporal", "mast": "830EAB", "head": "A"}, "encoder": "3MUX2A", "wiring": {"S0": "0x20/A5", "S1": "0x20/A6"}},
-    {"works": {"at": "Corporal", "mast": "830EAB", "head": "B"}, "encoder": "3MUX2A", "wiring": {"S0": "0x20/A7", "S1": "0x20/A8"}},
-    {"works": {"at": "Corporal", "mast": "830WAB", "head": "A"}, "encoder": "3MUX2A", "wiring": {"S0": "0x20/B1", "S1": "0x20/B2"}},
-    {"works": {"at": "Corporal", "mast": "830WAB", "head": "B"}, "encoder": "3MUX2A", "wiring": {"S0": "0x20/B3", "S1": "0x20/B4"}},
+    {"works": {"at": "Corporal", "mast": "828EA"}, "heads": {"A": {"encoder": "3MUX2A", "wiring": {"S0": "0x20/A1", "S1": "0x20/A2"}}}},
+    {"works": {"at": "Corporal", "mast": "828WA"}, "heads": {"A": {"encoder": "3MUX2A", "wiring": {"S0": "0x20/A3", "S1": "0x20/A4"}}}},
+    {"works": {"at": "Corporal", "mast": "830EAB"}, "heads": {"A": {"encoder": "3MUX2A", "wiring": {"S0": "0x20/A5", "S1": "0x20/A6"}}, "B": {"encoder": "3MUX2A", "wiring": {"S0": "0x20/A7", "S1": "0x20/A8"}}}},
+    {"works": {"at": "Corporal", "mast": "830WAB"}, "heads": {"A": {"encoder": "3MUX2A", "wiring": {"S0": "0x20/B1", "S1": "0x20/B2"}}, "B": {"encoder": "3MUX2A", "wiring": {"S0": "0x20/B3", "S1": "0x20/B4"}}}},
     {"works": {"at": "Corporal", "switch": "827"}, "wiring": {"M": "0x21/B1", "N": "0x21/B2", "R": "0x21/B3"}},
     {"works": {"at": "Corporal", "switch": "829"}, "wiring": {"M": "0x21/B5", "N": "0x21/B6", "R": "0x21/B7"}},
     {"works": {"at": "Corporal", "track circuit": "827T1"}, "wiring": {"OCC": "0x21/B4"}},
@@ -101,7 +99,7 @@
   }
  },
  "derived": {
-  "of": "sha256:f0f6e5d62da65e20",
+  "of": "sha256:fa4c8bb5805198ea",
   "places": {
    "Corporal": {
     "route": {
@@ -119,12 +117,10 @@
   },
   "appliances": [
    {"works": {"at": "Corporal", "derail": "827D"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "828EA", "head": "A"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "828WA", "head": "A"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830EAB", "head": "A"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830EAB", "head": "B"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830WAB", "head": "A"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
-   {"works": {"at": "Corporal", "mast": "830WAB", "head": "B"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "828EA"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "828WA"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "830EAB"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
+   {"works": {"at": "Corporal", "mast": "830WAB"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
    {"works": {"at": "Corporal", "switch": "827"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
    {"works": {"at": "Corporal", "switch": "829"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
    {"works": {"at": "Corporal", "track circuit": "827T1"}, "used by": {"Corporal": {"processor": "Corporal", "transport": "LOCAL", "encoding": "DIRECT"}}},
