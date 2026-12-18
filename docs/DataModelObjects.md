@@ -2214,6 +2214,14 @@ its section holds a switch, the block names one track object in each section, an
 section runs out from there to the insulated joints. Whether a joint cuts a block or ends
 it follows from these records.
 
+**One field unit reads every section of a block.** The sections of a cut block are
+combined at that field unit, and the block is one track circuit to everything above it:
+one term of the logic and one indication. A block whose sections are wired to two field
+units is a finding. Track that two field units read is two blocks or more, one for each
+field unit at the least, and the office combines their indications
+([`Object:OFFICE`](#13-objectoffice)). A detector can be wired to two field units; each
+has it as a track circuit of its own, by its own name.
+
 **An optical detector at an insulated joint belongs to the block on each side.** It is
 one more detector of both blocks. A current detector does not see every car. The optical
 detector holds the block behind a train occupied until the last car has passed the joint.
@@ -3509,6 +3517,11 @@ circuit does not say whether the dispatcher sees it. The lamp says it: a track l
 
 A track circuit that no lamp shows has no indication. The interlocking reads it for
 its locking and its signals all the same.
+
+A lamp that shows several pieces of track at one field unit shows one block, cut into
+those sections, and the field unit sends one indication for it. The arrival lamp at
+Watsonville shows the staging ladder as the block `841T`, and the departure lamp shows
+`843T`.
 
 **The track between two interlockings is shown as one piece.** Where it is an
 automatic block, the block follows from the track, and the designer can name it
