@@ -2578,7 +2578,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:4125d13a2ddbf6b1",
+ "of": "sha256:d570f63d99383798",
 ```
 
 </td><td>
