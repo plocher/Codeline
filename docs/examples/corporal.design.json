@@ -48,7 +48,8 @@
    "block": {
     "827T1": {"sections": [{"switch": "827"}]},
     "829T1": {"sections": [{"switch": "829"}]},
-    "832T": {}
+    "832T": {},
+    "834T": {}
    },
    "bumper": {
     "B1": {"track": "Beet Loader"}
@@ -61,13 +62,16 @@
     "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"]},
     "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]},
     "J4": {"left": {"derail": "827D", "end": "common"}, "right": "Beet Loader", "masts": ["828WA"]},
-    "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}}
+    "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}},
+    "J6": {"left": "832T", "right": "834T", "masts": ["831WA", "832EA"]}
    },
    "mast": {
     "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": ["A"]},
     "828WA": {"kind": "CONTROLLED", "signal": "828", "direction": "left", "heads": ["A"]},
     "830EAB": {"kind": "CONTROLLED", "signal": "830", "direction": "right", "heads": ["A", "B"]},
-    "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": ["A", "B"]}
+    "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": ["A", "B"]},
+    "831WA": {"kind": "PERMISSIVE", "direction": "left", "heads": ["A"]},
+    "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": ["A"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -79,6 +83,7 @@
    },
    "track": {
     "832T": {},
+    "834T": {},
     "Beet Loader": {"track circuits": []}
    }
   }
@@ -105,7 +110,9 @@
     {"type": "MAST", "serves": {"at": "Corporal", "mast": "830EAB"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/4", "S1": "0x20/5"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/6", "S1": "0x20/7"}}]},
     {"type": "MAST", "serves": {"at": "Corporal", "mast": "830WAB"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]},
     {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "827"}, {"at": "Corporal", "track circuit": "827T1"}], "wiring": {"M": "0x21/8", "N": "0x21/9", "OCC": "0x21/11", "R": "0x21/10"}},
-    {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "829"}, {"at": "Corporal", "track circuit": "829T1"}], "wiring": {"M": "0x21/12", "N": "0x21/13", "OCC": "0x21/15", "R": "0x21/14"}}
+    {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "829"}, {"at": "Corporal", "track circuit": "829T1"}], "wiring": {"M": "0x21/12", "N": "0x21/13", "OCC": "0x21/15", "R": "0x21/14"}},
+    {"type": "LOCK_LEVER", "serves": {"at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x21/1", "WLQ": "0x21/3", "WLQK": "0x21/2"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Corporal", "switch control": "827"}, "wiring": {"NWK": "0x21/4", "NWS": "0x21/7", "RWK": "0x21/5", "RWS": "0x21/6"}}
    ],
    "elements": [
     {"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "832T"}, "wiring": {"OCC": "0x22/1"}, "holdoff.dropout_ms": 1500}
@@ -132,7 +139,7 @@
   }
  },
  "derived": {
-  "of": "sha256:36e1f757db93f321",
+  "of": "sha256:1087ec19f0394df6",
   "places": {
    "Corporal": {
     "route": {
@@ -141,12 +148,13 @@
     "track circuit": {
      "827T1": {"block": "827T1", "covers": [{"derail": "827D"}, {"switch": "827"}]},
      "829T1": {"block": "829T1", "covers": [{"switch": "829"}]},
-     "832T": {"block": "832T", "covers": [{"track": "832T"}]}
+     "832T": {"block": "832T", "covers": [{"track": "832T"}]},
+     "834T": {"block": "834T", "covers": [{"track": "834T"}]}
     },
     "findings": [
      "irj J1: nothing on its left",
      "irj J2: nothing on its left",
-     "track 832T: named by 1 ends, wants 2"
+     "track 834T: named by 1 ends, wants 2"
     ]
    }
   },

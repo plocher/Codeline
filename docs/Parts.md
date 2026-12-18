@@ -147,7 +147,7 @@ The devices:
 | `MAST` | One head element for each head, chosen where the mast is placed | A mast |
 | `SWITCH_LEVER` | `CONTACT`s `NWS`, `RWS`; `LAMP`s `NWK`, `RWK` | A switch control |
 | `SIGNAL_LEVER` | `CONTACT`s `NGS`, `SGS`, `HS`; `LAMP`s `NGK`, `SGK`, `STOP` | A signal control |
-| `LOCK_LEVER` | `CONTACT` `WLS`; `LAMP`s `WLK`, `WLQK` | A lock control |
+| `LOCK_LEVER` | `CONTACT` `WLS` in an office, `WLQ` in the field; `LAMP`s `WLK`, `WLQK` | A lock control |
 
 ## 5. A chip
 

@@ -53,10 +53,7 @@ def office_of(place):
     for sub in DESIGN["layout"].get("subdivision", {}).values():
         for line in sub.get("line", {}).values():
             if any(s["name"] == place for s in line.get("stations", [])):
-                took("Which office works a place. Read as: the `office` of the method of the subdivision "
-                     "whose line has a station of the place's name. A band that changes the method along "
-                     "the line (File Form 3.4) was not applied.")
-                return (line.get("method") or sub.get("method") or {}).get("office")
+                return sub.get("method", {}).get("office")  # File Form 3.18
     return None
 
 
@@ -75,16 +72,17 @@ def expand_place(place, record, derived):
     for name in circuits:
         out.append(("plant", {"track circuit": name}))
 
+    points = [(n, r) for kind in ("switch", "derail") for n, r in record.get(kind, {}).items()
+              if "follows" not in r]
+    locked = [n for n, r in record.get("switch", {}).items() if r.get("switch.authorization") == "LOCKED"]
+
     if office_of(place) and has_interlocking(record):
         out.append(("office", {"code": place}))
-        for name, sw in record.get("switch", {}).items():
-            auth = sw.get("switch.authorization")
-            if auth in ("DISPATCHER", "DUAL") and "follows" not in sw:
+        for name, sw in points:
+            if sw.get("switch.authorization") in ("DISPATCHER", "DUAL"):
                 out.append(("office", {"switch control": name}))
-            if auth == "LOCKED":
-                out.append(("office", {"lock control": name}))
-        took("'A switch that the dispatcher works' (File Form 3.18). Read as: a switch whose "
-             "authorization is DISPATCHER or DUAL and that follows no other. A derail was given none.")
+        for name in locked:
+            out.append(("office", {"lock control": name}))
         for name in record.get("signal", {}):
             out.append(("office", {"signal control": name}))
         for name in record.get("maintainer call", {}):
@@ -93,13 +91,17 @@ def expand_place(place, record, derived):
             if any(kind_of(c) == "switch" for c in tc["covers"]):
                 out.append(("office", {"track lamp": name}))
         took("The track lamp and the two traffic lamps of 'the signaled track between two "
-             "interlockings' (File Form 3.18). Nothing in the stated part or the derived part says "
-             "which track circuits lie between this interlocking and the next, so none was given. "
-             "At Corporal that leaves out the lamp of 832T.")
+             "interlockings' (File Form 3.18). They follow from the automatic blocks, which the "
+             "derived part lists (6.4) and has no form for yet, so none was given. At Corporal that "
+             "leaves out the lamp of 832T and 834T and the two traffic lamps.")
 
-    took("Which controls and lamps a field unit has for its crew. No rule is written (issue 58), so "
-         "the field has only what the place states. At Corporal that leaves out the crew's switch "
-         "control and lock control of 827, which Codeline.md describes.")
+    if has_interlocking(record):  # File Form 3.19
+        for name, sw in points:
+            auth, motor = sw.get("switch.authorization"), sw.get("switch.operation", "MANUAL") != "MANUAL"
+            if auth in ("LOCKED", "DUAL") or (auth == "CREW" and motor):
+                out.append(("field", {"switch control": name}))
+        for name in locked:
+            out.append(("field", {"lock control": name}))
 
     for where in ("office", "field"):
         for kind in ("lever", "lamp"):

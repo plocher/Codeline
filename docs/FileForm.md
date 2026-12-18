@@ -1572,7 +1572,7 @@ follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line))
 
 | Control or lamp | One for each |
 | :--- | :--- |
-| A switch control | Switch that the dispatcher works |
+| A switch control | Switch or derail that follows no other, with the authorization `DISPATCHER` or `DUAL` |
 | A signal control | Signal |
 | A lock control | Locked switch |
 | A maintainer call | `maintainer call` (3.16) |
@@ -1583,7 +1583,8 @@ follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line))
 The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An element of a machine
 that is built (3.22) names the control or the lamp that it serves by what that controls or shows (4.1). A place states a lamp or a lever that these rules do not give, in its `office` section (3.6).
 
-Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place.
+Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place:
+the office of the method of its subdivision (3.1). An office's territory ends where a subdivision does.
 The track between two interlockings that two offices work has a lamp in each office, each at the place that sends the
 indication to that office.
 
@@ -1612,9 +1613,18 @@ The interlockings that it holds. An interlocking has the name of its place (3.6)
 
 Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding.
 
-**The levers and the lamps of a field unit** are those that its places state in their `field` sections (3.6). The rule
-that gives a crew its switch controls and lock controls from the switches of the interlocking, as 3.18 gives an office
-its controls, is not written yet ([Codeline 58](https://github.com/plocher/Codeline/issues/58)).
+**The controls of a field unit follow from its interlockings**, as those of an office do (3.18). They are for a crew,
+on the fascia or on a local panel:
+
+| Control | One for each |
+| :--- | :--- |
+| A switch control | Switch or derail that follows no other and that a crew works: the authorization `LOCKED` or `DUAL`, or `CREW` with a motor |
+| A lock control | Locked switch |
+
+A crew asks for the release of a locked switch with its lock control, and moves the points with its switch control once
+the lock is open ([`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control)). Switch 827 of Corporal has a lock
+control in the office and, in the field, a lock control and a switch control. A place states the levers and the lamps
+that these rules do not give, in its `field` section (3.6).
 
 ### 3.20 `processor`
 
@@ -2465,7 +2475,7 @@ those about the railroad.
 | An expected field is missing. | A joint with nothing on its left. |
 | A reference names a thing that does not exist, of any kind. | A mast whose signal has no record. |
 | The two records of a connection disagree. | 4.3 |
-| A track is named by other than two ends. | `832T` at Corporal, until the next place is drawn. |
+| A track is named by other than two ends. | `834T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
 | An interlocking is held by no field unit, or by two. | 3.19 |
@@ -2616,7 +2626,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:36e1f757db93f321",
+ "of": "sha256:1087ec19f0394df6",
 ```
 
 </td><td>
@@ -2728,7 +2738,7 @@ switch that none covers has none. Derail `827D` lies in `827T1`, since no joint 
    "findings": [
     "irj J1: nothing on its left",
     "irj J2: nothing on its left",
-    "track 832T: named by 1 ends, wants 2"
+    "track 834T: named by 1 ends, wants 2"
    ]
   }
  },
@@ -2781,8 +2791,8 @@ and the levels of 3.23.
 its place, where it is used, its reference, its id, its appliance and the processor that builds it. A reader that wants
 the list takes it from the expander. It is a prototype today, `prototypes/playtest59/expand.py`.
 
-The example holds one of Corporal's routes, from `830WAB` to main track 1, its three track circuits and the binding of its field unit's end of the
-code line. The expander gives seventeen appliances for it, all built on its two processors.
+The example holds one of Corporal's routes, from `830WAB` to main track 1, its four track circuits and the binding of its field unit's end of the
+code line. The expander gives twenty-two appliances for it. Nineteen are built on its two processors, and the two automatic masts and the track circuit `834T` are found under their ids.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
