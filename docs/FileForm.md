@@ -68,6 +68,8 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | :--- | :--- | :--- |
 | `version` | The edition of this form that the file follows: `"0.1"` (6.3). | An error of form. |
 | `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5). | The design has no lines yet. |
+| `railroads` | What each prototype railroad chose, year by year (3.24). | No railroad gives the layout a rulebook or a family of mast. |
+| `rulebooks` | Each rulebook, with its table from indication to aspect (3.25). | No mast has a table. |
 | `places` | The track, the blocks and the signals, one place at a time (3.6 to 3.17). | The design has no track yet. |
 | `offices` | Each office, by name (3.18). | The design has no office yet. |
 | `field units` | Each field unit, by name, with its interlockings (3.19). | The design has no field unit yet. |
@@ -129,6 +131,8 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `office` | Its name, and the lamps that the designer places | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
 | `processor` | Its board, what it runs, its chips and its boards | 3.20 |
+| `railroad` | The rulebook and the family of mast that it chose, from each year | 3.24 |
+| `rulebook` | Its year, and for each form of mast the aspect of each indication | 3.25 |
 | A transport | Its kind, where it connects and its encodings | 3.21 |
 | An element | Its kind, the object it serves, its wiring and its settings | 3.22 |
 | A device | Its type and its elements | 3.22 |
@@ -216,13 +220,14 @@ The year or years: `"1992"`, `"1960+"`.
 <tr valign="top"><td>
 
 ```js
-"rulebook": "GCOR",
+"rulebook": "SP-1990",
 ```
 
 </td><td>
 
-**`rulebook`** · name · Optional · Default: not known<br>
-The rulebook, which gives the aspects of the signals.
+**`rulebook`** · name of a rulebook (3.25) · Optional · Default: that of the railroad in the era (3.24)<br>
+The rulebook, which gives the aspects of the signals. A layout states it where it follows another than its railroad
+did.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2105,6 +2110,131 @@ For the sense of a bit:
 A servo output, an analog input and a pixel have no sense. A terminal of either that states `sense` is a finding, and a default
 passes it by.
 
+### 3.24 `railroad`
+
+What a prototype railroad chose, and from when. `railroads` holds each under its name, the name that `railroad` of the
+layout or of a subdivision states (3.1).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"railroads": {
+ "Southern Pacific": [
+  {"from": 1990,
+   "rulebook": "SP-1990",
+   "mast family": "COLOR_LIGHT"}
+ ]
+}
+```
+
+</td><td>
+
+A railroad is a list of entries, ordered by `from`. Each is what the railroad chose from that year on.
+
+**`from`** · whole number, a year · Required<br>
+The year from which the entry holds.
+
+**`rulebook`** · name of a rulebook (3.25) · Expected<br>
+The rulebook that the railroad ran under.
+
+**`mast family`** · name · Expected<br>
+The family of mast that the railroad put up ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)): `COLOR_LIGHT`.
+
+</td></tr>
+<tr valign="top"><td>
+
+Other fields, with example values:
+
+```js
+{"from": 1996,
+ "rulebook": "GCOR",
+ "mast family": "COLOR_LIGHT"}
+```
+
+</td><td>
+
+A later entry. The Union Pacific bought the Southern Pacific in 1996, and the railroad ran under GCOR from then.
+
+</td></tr>
+</table>
+
+**The era selects.** The year is the first one that the `era` of the layout or of the subdivision states (3.1). The entry
+that holds is the last one whose `from` is that year or earlier, and it gives the rulebook: a Southern Pacific layout of
+1992 runs under `SP-1990`, and one of 1998 under `GCOR`.
+
+**A railroad keeps its old masts.** The families that a layout can have are those of every entry up to the one that
+holds. A layout of 1912 and one of 2012 on the same railroad see different lists.
+
+An era earlier than the first entry of the railroad is a finding, and so is a `railroad` that has no record.
+
+### 3.25 `rulebook`
+
+A rulebook and its table from indication to aspect ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). `rulebooks`
+holds each under its name.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"rulebooks": {
+ "SP-1990": {
+  "from": 1990,
+```
+
+</td><td>
+
+**`from`** · whole number, a year · Required<br>
+The year in which the rulebook took effect. A layout of an earlier era that names it is a finding.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "masts": {
+   "COLOR_LIGHT": {
+    "1 head": {
+     "STOP": ["RED"],
+     "APPROACH": ["YELLOW"],
+     "ADVANCE_APPROACH":
+      ["flashing YELLOW"],
+     "CLEAR": ["GREEN"]},
+    "2 heads": {
+     "STOP": ["RED", "RED"],
+     "APPROACH": ["YELLOW", "RED"],
+     "CLEAR": ["GREEN", "RED"],
+     "DIVERGING_CLEAR":
+      ["RED", "GREEN"]}
+   }
+  }
+ }
+}
+```
+
+</td><td>
+
+**`masts`** · object: family, then form, then indication, to an aspect · Expected<br>
+The table. Under each family of mast is each of its forms (3.15), and under each form is each indication that a mast of
+that form can show, with its aspect.
+
+**An aspect** · list of text, ordered from top to bottom<br>
+What each head of the mast shows, in the words of its family: a colour here, the position of an arm on a semaphore.
+
+</td></tr>
+</table>
+
+**The table says what a form can show.** A mast of a form shows the indications that the form has an entry for: one head
+of `SP-1990` has no `DIVERGING_CLEAR`. A form satisfies a mast when its entries hold every indication that the routes
+from the mast require. The indications of a rulebook are those of its table.
+
+**The aspects are for the mast.** The mast appliance turns an indication into the aspect, and a view draws it. The safety
+logic reads the indications alone.
+
+The two sections are in the layout file for now. Nothing reads them yet: the mast appliance has its table in
+`schema/rulebooks`. Where the railroads and the rulebooks that Studio draws on are kept is open
+([#62](https://github.com/plocher/Codeline/issues/62)).
 
 ## 4. References and Connections
 
@@ -2299,6 +2429,7 @@ those about the railroad.
 | Two records of one section state different `track circuits`. | 3.13 |
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
+| The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Elements on two processors serve one object. | Switch 829 on two processors. |
 | Two elements give one terminal to one object. | `OCC` of `829T1` from the device of switch 829 and from a sensor that stands alone. |
@@ -2336,7 +2467,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Characters | UTF-8, with a newline after each line and after the last. A character outside ASCII is written as itself. |
 | Indentation | One space for each level. |
 | Spacing in a line | One space after each colon and each comma, and none inside brackets. |
-| Parts | `version`, `layout`, `places`, `offices`, `field units`, `processors`, `derived`. |
+| Parts | `version`, `layout`, `railroads`, `rulebooks`, `places`, `offices`, `field units`, `processors`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
 | The fields of a record | In the order below. A place writes its `location` and its `operator` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`. |
@@ -2369,6 +2500,8 @@ The order of the fields:
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost`, `leads to` |
 | `mast` | `kind`, `signal`, `direction`, `heads`, `form`, `grade plate` |
+| An entry of a railroad | `from`, `rulebook`, `mast family` |
+| A rulebook | `from`, `masts`. The families and the forms by character code, and the indications of a form as the rulebook lists them. |
 | A processor | `board`, `runs`, `boards`, `chips`, `defaults`, `transports`, `devices`, `elements` |
 | A board | `type`, `chips` |
 | A chip | `type`, `defaults` |
@@ -2435,7 +2568,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:cb8eb1e96b0b3119",
+ "of": "sha256:4125d13a2ddbf6b1",
 ```
 
 </td><td>

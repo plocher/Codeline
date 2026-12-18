@@ -5,7 +5,6 @@
   "railroad": "Southern Pacific",
   "region": "Coast Line",
   "era": "1992",
-  "rulebook": "GCOR",
   "directions": {"left": "West", "right": "East"},
   "preferences": {"mast names": "${signal}${direction}${heads}"},
   "subdivision": {
@@ -22,6 +21,22 @@
        {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
       ]
      }
+    }
+   }
+  }
+ },
+ "railroads": {
+  "Southern Pacific": [
+   {"from": 1990, "rulebook": "SP-1990", "mast family": "COLOR_LIGHT"}
+  ]
+ },
+ "rulebooks": {
+  "SP-1990": {
+   "from": 1990,
+   "masts": {
+    "COLOR_LIGHT": {
+     "1 head": {"STOP": ["RED"], "APPROACH": ["YELLOW"], "ADVANCE_APPROACH": ["flashing YELLOW"], "CLEAR": ["GREEN"]},
+     "2 heads": {"STOP": ["RED", "RED"], "APPROACH": ["YELLOW", "RED"], "ADVANCE_APPROACH": ["flashing YELLOW", "RED"], "CLEAR": ["GREEN", "RED"], "DIVERGING_APPROACH": ["RED", "YELLOW"], "DIVERGING_CLEAR": ["RED", "GREEN"]}
     }
    }
   }
@@ -115,7 +130,7 @@
   }
  },
  "derived": {
-  "of": "sha256:cb8eb1e96b0b3119",
+  "of": "sha256:4125d13a2ddbf6b1",
   "places": {
    "Corporal": {
     "route": {

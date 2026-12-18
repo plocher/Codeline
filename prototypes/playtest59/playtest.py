@@ -167,7 +167,7 @@ class Mast:
         missing = [h for h in self.heads if h not in by_head]
         assert not missing, f"mast {name}: no element for head {missing}"
         self.elements = [by_head[h] for h in self.heads]
-        wanted = DESIGN["layout"]["rulebook"]
+        wanted = DESIGN["layout"].get("rulebook", "none")
         took(OTHER, f"Which table turns an indication into head colours. The layout states the rulebook "
              f"`{wanted}`; the catalog has a table for `SP-1990` alone, and no document joins the "
              f"layout's `rulebook` to `mast.rulebook`. The playtest used SP-1990.")
