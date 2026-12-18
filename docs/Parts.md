@@ -70,9 +70,9 @@ The elements:
 | `COILS` | `MN`, `MR` (`DIGITAL_OUT`) | A switch, a derail | The pulse length |
 | `SERVO` | `S` (`SERVO_OUT`) | A switch, a derail | The positions for NORMAL and REVERSE |
 | `POINT_CONTACTS` | `N`, `R` (`DIGITAL_IN`) | A switch, a derail | None |
-| `CONTACT` | One (`DIGITAL_IN`) | A control of an office or of a crew, an alarm | None |
+| `CONTACT` | `CONTACT` (`DIGITAL_IN`) | A control of an office or of a crew, an alarm | None |
 | `SENSOR` | `OCC` (`DIGITAL_IN`) | A track circuit | `holdoff.dropout_ms` |
-| `LAMP` | One (`DIGITAL_OUT` or `PWM_OUT`) | A lamp of an office or of a fascia | The brightness |
+| `LAMP` | `LAMP` (`DIGITAL_OUT` or `PWM_OUT`) | A lamp of an office or of a fascia, an indication of a control | The brightness |
 | `HEAD_3MUX2A` | `S0`, `S1` (`DIGITAL_OUT`) | A head of a mast | None |
 | `HEAD_RYG` | `R`, `Y`, `G` (`PWM_OUT`) | A head of a mast | The brightness |
 | `HEAD_RGB` | `R`, `G`, `B` (`PWM_OUT`) | A head of a mast | The mix for each colour |
@@ -91,11 +91,13 @@ and a turnout of a `SERVO` alone has none.
 | A device states | Example: `SWITCH_OS` |
 | :--- | :--- |
 | Its name | `SWITCH_OS` |
-| Its elements, each by a name within the device | `motor`: `MOTOR`; `points`: `POINT_CONTACTS`; `detector`: `SENSOR` |
-| Which elements serve which kind of object | A switch: `motor`, `points`. A track circuit: `detector`. |
+| Its elements, each with the names of its terminals in the device | A `MOTOR` (`M`), `POINT_CONTACTS` (`N`, `R`), a `SENSOR` (`OCC`) |
+| Which elements serve which kind of object | A switch: the `MOTOR` and the `POINT_CONTACTS`. A track circuit: the `SENSOR`. |
 
-The terminal names of a device's elements are unique within the device, so a placed
-device states its wiring by terminal name alone.
+A device names the terminals of its elements. An element keeps its own terminal names
+unless the device gives others: the `CONTACT` for the normal position of a switch lever
+has the terminal `NWS`. The terminal names are unique within the device, so a placed
+device states its wiring by terminal name alone, and a terminal name finds its element.
 
 The devices:
 
@@ -105,9 +107,9 @@ The devices:
 | `SWITCH_OS` | `MOTOR`, `POINT_CONTACTS`, `SENSOR` | A switch and its OS section |
 | `SWITCH_SENSED` | `POINT_CONTACTS` | A hand-thrown switch |
 | `MAST` | One head element for each head, chosen where the mast is placed | A mast |
-| `SWITCH_LEVER` | A `CONTACT` for each position, a `LAMP` for each indication | A switch control |
-| `SIGNAL_LEVER` | A `CONTACT` for each position, a `LAMP` for each indication | A signal control |
-| `LOCK_LEVER` | A `CONTACT` for each position, a `LAMP` for each indication | A lock control |
+| `SWITCH_LEVER` | `CONTACT`s `NWS`, `RWS`; `LAMP`s `NWK`, `RWK` | A switch control |
+| `SIGNAL_LEVER` | `CONTACT`s `NGS`, `SGS`, `HS`; `LAMP`s `NGK`, `SGK`, `STOP` | A signal control |
+| `LOCK_LEVER` | `CONTACT` `WLS`; `LAMP`s `WLK`, `WLQK` | A lock control |
 
 ## 5. A chip
 
@@ -141,7 +143,8 @@ terminal and a lamp terminal wired to it is a finding.
 | Its chips | A `PCA9685`, an `INA219` |
 | What it brings | A servo wired to it reports a stall. |
 
-A placed board states the address of each of its chips.
+A placed board states each of its chips as a chip that stands alone is stated, with its
+address. A placed board whose chips differ from its definition is a finding.
 
 The boards:
 
