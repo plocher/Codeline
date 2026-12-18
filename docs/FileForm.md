@@ -1518,7 +1518,8 @@ Other fields, with example values:
 The track lamps that the designer places ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
 
 **`shows`** · reference to a track circuit or a block, with `at` · Expected<br>
-What the lamp shows.
+What the lamp shows. A lamp over several pieces of track at one field unit shows the block that has them as its
+sections (3.13).
 
 </td></tr>
 </table>
@@ -1532,7 +1533,8 @@ What the lamp shows.
 | A lock control | Locked switch |
 | A maintainer call | `maintainer call` (3.16) |
 | A CODE button | Station |
-| A track lamp | OS section, and track between two interlockings |
+| A track lamp | OS section, and signaled track between two interlockings |
+| A traffic lamp | Direction of the signaled track between two interlockings |
 
 The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An appliance names
 such a device by what it controls or shows (4.1). `offices` states a device that these rules do not give.
@@ -1902,6 +1904,9 @@ two, are a finding that names the thing and both processors.
 **Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, a pin
 that the chip lacks, and a head that the mast lacks.
 
+**One field unit reads every section of a block.** A block whose track circuits are worked by appliances of two field
+units is a finding ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
+
 The spelling of a bit of a C/MRI node is open.
 
 ### 3.23 `defaults`
@@ -2151,6 +2156,7 @@ those about the railroad.
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Two appliances work one thing. | Switch 829 on two processors. |
 | An appliance works a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
+| The sections of one block are wired to two field units. | 3.22 |
 | A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
 | A terminal that needs a servo channel is on a `PWM` chip. | 3.20 |
 | The chips of one appliance state different defaults for one setting. | 3.23 |
