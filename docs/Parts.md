@@ -89,7 +89,7 @@ The elements:
 | `SERVO` | `S` (`OUT` `POSITION`) | A switch, a derail | The positions for NORMAL and REVERSE |
 | `POINT_CONTACTS` | `N`, `R` (`IN` `BIT`) | A switch, a derail | None |
 | `CONTACT` | `CONTACT` (`IN` `BIT`) | A control of an office or of a crew, an alarm | None |
-| `SENSOR` | `OCC` (`IN` `BIT`) | A track circuit | `holdoff.dropout_ms` |
+| `SENSOR` | `OCC` (`IN` `BIT`) | A track circuit | `holdoff.make_ms`, `holdoff.dropout_ms` |
 | `LAMP` | `LAMP` (`OUT` `LEVEL`) | A lamp of an office or of a fascia, an indication of a control | The brightness |
 | `HEAD_3MUX2A` | `S0`, `S1` (`OUT` `BIT`) | A head of a mast | None |
 | `HEAD_RYG` | `R`, `Y`, `G` (`OUT` `LEVEL`) | A head of a mast | The brightness |
@@ -97,14 +97,29 @@ The elements:
 | `HEAD_PIXEL` | `CHAIN` (`OUT` `COLOUR`) | A head of a mast | The mix for each colour |
 | `HEAD_ARM` | `ARM` (`OUT` `POSITION`) | A head of a mast | The position for each aspect |
 
+A setting is a stored attribute of a cluster of the element's appliance
+([Cluster Reference](clusters/README.Clusters.md)). Its default is the cluster's, unless
+the element states its own: `turnout.motor_control` is `CONSTANT` on a `MOTOR`.
+
 A head element says how a head is driven, inside the mast appliance. The form of a mast
 and the aspects that it shows are those of
 [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) and
 [`Cluster:MAST`](clusters/README.Clusters.md#clustermast).
 
+The object that an element serves says which appliance it is part of:
+
+| Object served | Appliance |
+| :--- | :--- |
+| A switch or a derail | `Appliance:TURNOUT` |
+| A track circuit | `Appliance:SENSOR` |
+| A mast | `Appliance:SIGNALMAST` |
+| A control, with its indications | `Appliance:CONTROL` |
+| A lamp | `Appliance:LAMP` |
+
 An appliance is made of every element that serves its object, and its driver follows
-from those elements: a turnout of a `MOTOR` and `POINT_CONTACTS` has two feedback bits,
-and a turnout of a `SERVO` alone has none.
+from those elements. The feedback bits of a turnout are the terminals of its
+`POINT_CONTACTS` that are wired: both, one, or none. A turnout of a `SERVO` alone has
+none.
 
 ## 4. A device
 
@@ -113,6 +128,9 @@ and a turnout of a `SERVO` alone has none.
 | Its name | `SWITCH_OS` |
 | Its elements, each with the names of its terminals in the device | A `MOTOR` (`M`), `POINT_CONTACTS` (`N`, `R`), a `SENSOR` (`OCC`) |
 | Which elements serve which kind of object | A switch: the `MOTOR` and the `POINT_CONTACTS`. A track circuit: the `SENSOR`. |
+
+A device that serves one object gives it to all its elements. A device that serves
+several says which elements take which kind.
 
 A device names the terminals of its elements. An element keeps its own terminal names
 unless the device gives others: the `CONTACT` for the normal position of a switch lever
