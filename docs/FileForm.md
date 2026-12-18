@@ -1925,8 +1925,7 @@ stated.
 The head that the element is: one of the `heads` of the mast that it serves (3.15).
 
 **`type`** of a head · a head element: `HEAD_3MUX2A`, `HEAD_RYG`, `HEAD_RGB`, `HEAD_PIXEL` or `HEAD_ARM`<br>
-How the head is driven. It is inside the mast appliance: the mast is asked for an indication and turns it into the
-aspect that its heads show. The mast in `places` states its heads and nothing of their style (3.15). The heads of one
+How the head is driven. What the head can show is its model, a fact of the mast in `places` (3.15). The heads of one
 mast can differ in element.
 
 </td></tr>

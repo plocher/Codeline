@@ -4592,16 +4592,9 @@ section).
 
 **A mast is a device whose elements are its heads.** A head element says how one head is
 driven: by two bits through a decoder (`S0`, `S1`), by three lamp outputs (`R`, `Y`, `G`
-or `R`, `G`, `B`), by a pixel (`CHAIN`) or by a servo (`ARM`). The heads of one mast can
-differ in how they are driven.
-
-**Above the appliance a mast is its heads, by number.** The field unit asks a mast for an
-indication. The appliance turns the indication into the aspect that its heads show, by
-its rulebook and by what its heads are, and a mast of one two-position semaphore, of two
-of them, and of a searchlight each do that differently: the first displays `STOP` and
-`CLEAR`, the second `APPROACH` as well. The style of a head is the appliance's own. The
-common styles are few and the masts as built are many, so the layout states none of it
-above the appliance (owner, 2026-12-18; at this point it seems correct).
+or `R`, `G`, `B`), by a pixel (`CHAIN`) or by a servo (`ARM`). What the head can show is
+its model, a fact of the mast ([`Object:SIGNAL`](#11-objectsignal)). The heads of one
+mast can differ in how they are driven.
 
 **The elements, the devices, the chips and the boards are parts.** [Parts](Parts.md)
 defines each one: its terminals or its channels, its settings and what it is made of. A
