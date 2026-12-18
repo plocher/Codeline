@@ -1617,7 +1617,9 @@ Its I/O chips. The address is the chip's own on the I2C bus of the processor, in
 wiring (3.22).
 
 **`type`** of a chip · name · Required<br>
-The type gives the chip its pins: an `MCP23017` has `A1` to `A8` and `B1` to `B8`.
+The type gives the chip its pins, and what each can be: a digital input, a digital output, an analog input, a PWM output,
+a servo output. An `MCP23017` has `A1` to `A8` and `B1` to `B8`, each a digital input or a digital output. The terminal
+wired to a pin says which it is (3.22).
 
 **`defaults`** of a processor · object of settings (3.23) · Optional · Default: the layout's, one by one<br>
 The settings that hold for everything on the processor. Every head at Corporal is built with the encoder `3MUX2A`.
@@ -1636,10 +1638,10 @@ Other fields, with example values:
 </td><td>
 
 **`kind`** of a chip · `SERVO` or `PWM` · Required on a `PCA9685`<br>
-What its sixteen channels are. A terminal that needs a servo channel on a `PWM` chip is a finding.
+What its sixteen channels are.
 
-**`defaults`** of a chip · object of settings (3.23) · Optional · Default: the processor's, one by one<br>
-The settings that hold for every bit of the chip.
+**`defaults`** of a chip · object with `sense` (3.23) · Optional · Default: the processor's<br>
+The sense of every bit of the chip.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1796,7 +1798,9 @@ The thing that the appliance carries. `at` and the kind are always written. A tr
 
 **`wiring`** · object: terminal to bit, or to `{"bit": bit, "sense": sense}` · Optional · Default: none<br>
 Where each terminal of its encoder is connected. A bit is written `chip/pin`: a key of `chips` of the same processor, and
-a pin of that chip's type. An appliance with no `wiring` is stated and has no hardware.
+a pin of that chip's type. The terminal is an input or an output of one form, by its encoder kind, and the pin is set up
+as that. The order of the terminals on the pins is the designer's. An appliance with no `wiring` is stated and has no
+hardware.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1834,7 +1838,7 @@ with another encoder than the rest states its own `mast.encoder` beside its `wir
 
 </td><td>
 
-**Fields with a dot** · Optional · Default: the chip's (3.23)<br>
+**Fields with a dot** · Optional · Default: the processor's (3.23)<br>
 The settings of the appliance: attributes of class `NV config` of its clusters, under their catalog names
 ([Cluster Reference](clusters/README.Clusters.md)).
 
@@ -1886,7 +1890,7 @@ Other fields, with example values:
 
 </td><td>
 
-**`turnout.encoder`**, **`mast.encoder`** · name · Optional · Default: the chip's (3.23), and at last the plain kind of the thing<br>
+**`turnout.encoder`**, **`mast.encoder`** · name · Optional · Default: the processor's (3.23), and at last the plain kind of the thing<br>
 The kind of encoder: how the appliance is built. It gives the terminals that `wiring` may name
 ([Building Appliances](BuildingAppliances.md) 2). The plain kind of a switch or a derail has `M`, `N` and `R`, and that of
 a track circuit has `OCC`.
@@ -1904,6 +1908,9 @@ two, are a finding that names the thing and both processors.
 **Each bit is wired once.** A bit that two terminals name is a finding. So is a terminal that the encoder lacks, a pin
 that the chip lacks, and a head that the mast lacks.
 
+**A pin serves its terminal.** A terminal on a pin that cannot be what the terminal needs is a finding: an input on a
+`PCA9685`, a servo on a `PWM` chip.
+
 **One field unit reads every section of a block.** A block whose track circuits are worked by appliances of two field
 units is a finding ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
 
@@ -1912,7 +1919,7 @@ The spelling of a bit of a C/MRI node is open.
 ### 3.23 `defaults`
 
 A `defaults` object holds settings of level 4 for everything below the record that states it
-([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). The layout, a processor and a chip can each have one.
+([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). The layout and a processor can each have one. A chip has one that holds `sense` alone.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1946,18 +1953,24 @@ The level at which a bit is asserted.
 </td></tr>
 </table>
 
-**The nearest statement holds.** For a bit and for a setting, the first of these that states it:
+**The nearest statement holds.** For a setting of an appliance, the first of these that states it:
 
 | Level | Stated in |
 | :--- | :--- |
-| 1. The record | `sense` of the terminal; the setting on the appliance, or on a head |
-| 2. The chip | `defaults` of the chip of the bit; for a setting, of the chips of the appliance's bits |
+| 1. The record | The setting on the appliance, or on a head |
+| 2. The processor | `defaults` of the processor |
+| 3. The layout | `defaults` of the layout |
+| 4. The catalog | The default of the setting's cluster ([Cluster Reference](clusters/README.Clusters.md)) |
+
+For the sense of a bit:
+
+| Level | Stated in |
+| :--- | :--- |
+| 1. The terminal | `sense` of the terminal |
+| 2. The chip | `defaults` of the chip of the bit |
 | 3. The processor | `defaults` of the processor |
 | 4. The layout | `defaults` of the layout |
-| 5. The catalog | Each setting has the default of its cluster ([Cluster Reference](clusters/README.Clusters.md)). The row of an encoder kind states the sense of each of its terminals: `M` of a switch machine and `S0` and `S1` of `3MUX2A` are `HIGH`. Any other bit is `LOW`. |
-
-An appliance whose bits are on two chips that state different defaults for one setting is a finding, and the processor's
-default holds.
+| 5. The catalog | The row of the encoder kind states the sense of each of its terminals: `M` of a switch machine and `S0` and `S1` of `3MUX2A` are `HIGH`. Any other bit is `LOW`. |
 
 
 ## 4. References and Connections
@@ -2158,8 +2171,7 @@ those about the railroad.
 | An appliance works a track circuit that the derivation does not give. | `832T` in a file edited by hand, after its block was cut. |
 | The sections of one block are wired to two field units. | 3.22 |
 | A bit is wired twice, or a wiring names a terminal, a chip or a pin that does not exist. | 3.22 |
-| A terminal that needs a servo channel is on a `PWM` chip. | 3.20 |
-| The chips of one appliance state different defaults for one setting. | 3.23 |
+| A terminal is on a pin that cannot serve it. | A servo on a `PWM` chip. |
 
 A finding is identified by its rule and its path, and its words are free. A disagreement between two records is one
 finding.
