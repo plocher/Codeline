@@ -4546,6 +4546,36 @@ names bits of the processor's own I/O: a pin of a chip (`0x21/B5`) or a bit of a
 node. A processor that runs no office and no field unit and implements one appliance is a
 Smart Appliance on a board of its own.
 
+**A wiring record binds each terminal of an appliance to one bit.** The terminals are
+those of the appliance's encoder kind or driver ([Building Appliances](BuildingAppliances.md)
+2): `M`, `N` and `R` of a switch machine, `OCC` of a detector, `S0` and `S1` of a head. A
+mast is one appliance, with the wiring of each of its heads inside it.
+
+**The sense of a bit is a setting of its binding.** `sense` is `LOW` or `HIGH`: the level
+at which the bit is asserted. It is below the appliance. The appliance and everything
+above it state NORMAL, REVERSE, occupied and an aspect, and no level.
+
+**A chip states what its channels are.** A chip has a type, such as `MCP23017` or
+`PCA9685`. A `PCA9685` also states its kind, `SERVO` or `PWM`: all sixteen channels of
+one chip share a frequency. A terminal that needs a servo channel and is bound to a `PWM`
+chip is a finding.
+
+**A setting of level 4 has a default at each level above it, and the nearest one holds.**
+That is true of `sense` and of the settings of an appliance, such as
+`holdoff.dropout_ms` and `turnout.motor_control`:
+
+| Where it is stated | Example |
+| :--- | :--- |
+| The record itself: one terminal, or one appliance | The `R` contact of switch 829 is asserted low. |
+| The chip | Every bit of the expander at `0x21` is asserted high. |
+| The processor | Every detector on this board holds for 2000 ms. |
+| The layout | Every detector on the layout holds for 2000 ms. |
+| The catalog | A bit is asserted low. A detector holds for 1500 ms. |
+
+The derivation writes the value that holds for each bit and each setting into the derived
+part of the layout file, and a generator reads it there (owner, 2026-12-17; at this point
+it seems correct).
+
 **An appliance with no wiring is not built.** A run gives it a simulated driver. A run can
 also give a simulated driver to an appliance that is built: simulation is a property of a
 run, and the layout states the hardware only.
@@ -4572,9 +4602,10 @@ A processor is a named type: it has no commands, no events and no state of its o
 | `processor.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
 | `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
 | What it runs | A relationship | Its offices and its field units. |
-| Its I/O chips | A relationship | Each with its type and its address, such as an `MCP23017` at `0x20`. |
+| Its I/O chips | A relationship | Each with its address, its type and, for a `PCA9685`, its kind: an `MCP23017` at `0x20`. |
+| Its defaults | A list of settings | The defaults for everything on the processor. Each chip has the same. |
 | Its transports | A relationship | `LOCAL`, and none or more others ([`Object:TRANSPORT`](#23-objecttransport)). |
-| Its appliances | A list | Each with the thing it works, its encoder kind where it has one ([Building Appliances](BuildingAppliances.md) 2), its wiring and its settings. |
+| Its appliances | A list | Each with the thing it works, its encoder kind where it has one ([Building Appliances](BuildingAppliances.md) 2), its wiring and its settings. A mast states those for each head. |
 
 ### BEHAVIOR
 
@@ -4595,6 +4626,18 @@ Feature: A processor
   Scenario: An appliance that is stated twice is a finding
     Given two processors that each state an appliance for switch 829
     Then a finding names switch 829 and both processors
+
+  Scenario: The nearest default holds
+    Given the catalog's sense is LOW
+    And the chip at 0x21 states the default sense HIGH
+    And the R terminal of switch 829 on that chip states the sense LOW
+    Then the derived sense of M and N of switch 829 is HIGH
+    And the derived sense of R is LOW
+
+  Scenario: A servo terminal on a PWM chip is a finding
+    Given a PCA9685 of the kind PWM
+    When a terminal that needs a servo channel is bound to it
+    Then a finding names the terminal and the chip
 
   Scenario: An appliance with no wiring runs on a simulated driver
     Given a processor that states an appliance for switch 829 with no wiring
