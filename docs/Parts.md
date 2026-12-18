@@ -63,6 +63,10 @@ bus uses carries no terminal.
 
 A terminal on a channel that cannot carry it is a finding.
 
+A level other than 0 or 100 percent that is asked of a `DIGITAL_OUT` channel is a
+finding: a lamp with a brightness of 40 percent, or the yellow of a `HEAD_RGB`, which is
+a mix. A `HEAD_RYG` at full brightness works on digital outputs.
+
 A channel of a chip has a number from 0 and a label. The number is its identity, and the
 label (`B5`, `P13`) is what the chip's symbol shows. A pin of a processor board has its
 printed name (`D3`) and no number.
