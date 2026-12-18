@@ -145,9 +145,6 @@
     ]
    }
   },
-  "findings": [
-   "rulebook GCOR: no masts"
-  ],
   "field units": {
    "Corporal": {"code lines": {"Dispatcher": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
   },

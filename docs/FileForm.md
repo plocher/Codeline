@@ -2223,7 +2223,7 @@ The year in which the rulebook took effect. A layout of an earlier era that name
 
 </td><td>
 
-**`masts`** · object: family, then form, then indication, to an aspect · Expected<br>
+**`masts`** · object: family, then form, then indication, to an aspect · Optional · Default: none<br>
 The table. Under each family of mast is each of its forms (3.15), and under each form is each indication that a mast of
 that form can show, with its aspect.
 
@@ -2236,6 +2236,9 @@ What each head of the mast shows, in the words of its family: a colour here, the
 **The table says what a form can show.** A mast of a form shows the indications that the form has an entry for: one head
 of `SP-1990` has no `DIVERGING_CLEAR`. A form satisfies a mast when its entries hold every indication that the routes
 from the mast require. The indications of a rulebook are those of its table.
+
+**A rulebook can be its year alone.** One that no mast of the layout uses needs no table. A mast whose rulebook has no
+entry for its family and its form is a finding that names the mast.
 
 **The aspects are for the mast.** The mast appliance turns an indication into the aspect, and a view draws it. The safety
 logic reads the indications alone.
@@ -2440,6 +2443,7 @@ those about the railroad.
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
 | A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated. | 3.1 |
+| The rulebook of a mast has no entry for the mast's family and form. | A Southern Pacific layout of 1998, under a `GCOR` that has no table. |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Elements on two processors serve one object. | Switch 829 on two processors. |
 | Two elements give one terminal to one object. | `OCC` of `829T1` from the device of switch 829 and from a sensor that stands alone. |
