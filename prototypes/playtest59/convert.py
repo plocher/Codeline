@@ -219,8 +219,9 @@ def convert_place(place):
                     took(READING, f"Switch {place}:{name} has the Style {style!r}, which the table does not have.")
                 else:
                     r["switch.authorization"], r["switch.operation"] = auth, oper
-                took(MISSING, "`switch.hand` (LH or RH). SPCoast states no hand; the drawing's glyph "
-                     "may show it by its mirroring.")
+                took(READING, "`switch.hand` (LH or RH). The owner: the switches have a rotation and a "
+                     "handedness. The file has `rotation` and `mirror` on a switch's glyph; how those two "
+                     "give the hand was not worked out, and no hand was written.")
                 out["switch"][name] = r
             if "IndicationCeiling" in g:
                 n, _, rv = g["IndicationCeiling"].partition("/")
@@ -262,7 +263,9 @@ def convert_place(place):
         else:
             took(NO_PLACE, f"An appliance of kind {kind!r} ({place}:{name}).")
 
-    took(MISSING, "`signal.time` of a controlled signal, which the trial form expects.")
+    took(MISSING, "`signal.time` of a controlled signal. The owner: there is no default; 10 seconds was assumed.")
+    for sig in out["signal"].values():
+        sig["signal.time"] = 10000
 
     for hname, h in rec["houses"].items():
         out["house"][hname] = {}
@@ -344,6 +347,8 @@ def bit(route):
     """`Corporal/0x21/B1` as `0x21/8`. SPCoast counts A1 to A8 and B1 to B8."""
     _, chip, pin = route.split("/")
     m = re.fullmatch(r"([AB])(\d)", pin)
+    if chip.startswith("D"):
+        return chip             # a pin of the processor itself
     if not m:
         took(NO_PLACE, f"A pin that is not A1 to B8 on a chip ({route}).")
         return f"{chip}/{pin}"
@@ -411,17 +416,32 @@ def field_processor(place):
             elements.append({"type": "CONTACT", "serves": {"at": place, "lever": name}, "wiring": wiring(b, chips)})
         else:
             took(NO_PLACE, f"A device of kind {kind!r} on a field unit's processor ({place}:{name}).")
-    took(MISSING, "The type of each chip and of each board. SPCoast's file has the address and the pin; "
-         "the converter wrote a cpNode-IOX with an MCP23017 for each address, and a cpNode-Xiao.")
     took(READING, "A terminal's sense. SPCoast states high or low on every binding. The converter wrote "
          "`sense` only on those that are high.")
-    p = {"board": "cpNode-Xiao", "runs": [{"field unit": place}],
-         "boards": [{"type": "cpNode-IOX", "chips": {c: {"type": "MCP23017"}}} for c in sorted(chips)]}
+    p = {"board": board_of(rec["relations"]["processor"]), "runs": [{"field unit": place}],
+         "chips": chips_of(rec["relations"]["processor"])}
     if devices:
         p["devices"] = devices
     if elements:
         p["elements"] = elements
     return p
+
+
+def board_of(pname):
+    return SRC["layout"]["processors"][pname]["given"]["Board"]
+
+
+def chips_of(pname):
+    out = {}
+    for addr, drv in sorted(SRC["layout"]["processors"][pname]["drivers"].items()):
+        g = drv["given"]
+        if g["IC"] == "GPIO":
+            took(NO_PLACE, f"A pin of the processor stated as a driver with a Kind ({addr}: {g.get('Kind')}).")
+            continue
+        if "Kind" in g:
+            took(NO_PLACE, f"The Kind of a chip ({g['IC']} as {g['Kind']}).")
+        out[addr] = {"type": g["IC"]}
+    return out
 
 
 LEVERS = {"switch": ("SWITCH_LEVER", "switch control"), "lock": ("LOCK_LEVER", "lock control"),
@@ -471,13 +491,17 @@ def office_processors():
                 elements.append({"type": "CONTACT", "serves": {"code": place}, "wiring": wiring(b, chips)})
             else:
                 took(NO_PLACE, f"A device of a machine: {g['Appliance']} of Style {style!r} ({name}).")
-        took(MISSING, "The type of each chip of a machine; the converter wrote MAX7313.")
-        p = {"board": "cpNode-Xiao", "runs": [{"office": oname}],
-             "chips": {c: {"type": "MAX7313"} for c in sorted(chips)}}
-        cl = next(iter(SRC["layout"]["codelines"].values()))
-        if cl["relations"]["processor"] == oname:
-            took(MISSING, "The broker of the MQTT transport.")
-            p["transports"] = {"MQTT": {"kind": "MQTT", "encodings": {cl["given"]["Kind"]: {"topic": cl["given"]["Topic"]}}}}
+        pname = o["relations"]["processor"]
+        p = {"board": board_of(pname), "runs": [{"office": oname}],
+             "chips": {c: t for c, t in chips_of(pname).items() if c in chips}}
+        took(READING, "The chips of a machine: the converter wrote only those that the chosen places' devices use.")
+        for cname, cl in SRC["layout"]["codelines"].items():
+            if cl["relations"]["processor"] == pname:
+                t = cl["relations"]["transport"]
+                tr = SRC["layout"]["transports"][t]["given"]
+                took(NO_PLACE, f"The name of a code line ({cname!r}); the trial form has the encoding's kind.")
+                p["transports"] = {t: {"kind": tr["Kind"], "broker": tr["Broker"],
+                                       "encodings": {cl["given"]["Kind"]: {"topic": cl["given"]["Topic"]}}}}
         if devices:
             p["devices"] = devices
         if elements:
@@ -489,9 +513,11 @@ def office_processors():
 def convert():
     lg = SRC["layout"]["given"]
     took(NO_PLACE, f"An era that is not a year ({lg['Era']!r}).")
-    took(MISSING, "The layout's name, its subdivisions, its lines and the order of its stations, the method of "
-         "operation, the direction words and the mast names. The converter wrote one subdivision and one line "
-         "named Coast, CTC, with the chosen places as stations at their houses' mileposts.")
+    took(MISSING, "The subdivision and the line, the method of operation and the direction words. From the owner, "
+         "not from the file: the Coast Division, CTC, left is West and right is East. The file's `stations` holds "
+         "only Gilroy; the converter took the stations from the houses of the chosen places, at their mileposts.")
+    took(NO_PLACE, "The labels of the main tracks where a sheet ends (SMT, SMT1, SMT2, NMT). The trial form "
+         "states main track as `mains` bands and a `main track` of the line; none was written.")
     stations = []
     for place in WANT:
         mp = next((float(h["given"]["Milepost"]) for h in ILS[place]["houses"].values() if "Milepost" in h["given"]),
@@ -510,8 +536,8 @@ def convert():
                 places[s["at"]].setdefault("office", {}).setdefault("lamp", {})[s["lamp"]] = {}
     return {
         "version": "0.1",
-        "layout": {"name": "SPCoast", "railroad": lg["Railroad"], "region": lg["Region"], "era": lg["Era"],
-                   "rulebook": lg["Rulebook"],
+        "layout": {"name": SRC["layout"]["name"], "railroad": lg["Railroad"], "region": lg["Region"],
+                   "era": lg["Era"], "rulebook": lg["Rulebook"], "directions": {"left": "West", "right": "East"},
                    "subdivision": {"Coast": {"method": {"is": "CTC"}, "line": {"Coast": {"stations": stations}}}}},
         "places": places,
         "offices": {o: {} for o in SRC["officeUnits"]},

@@ -6,6 +6,10 @@
   "region": "Coast Line",
   "era": "1960+",
   "rulebook": "GCOR",
+  "directions": {
+   "left": "West",
+   "right": "East"
+  },
   "subdivision": {
    "Coast": {
     "method": {
@@ -215,8 +219,12 @@
     }
    },
    "signal": {
-    "828": {},
-    "830": {}
+    "828": {
+     "signal.time": 10000
+    },
+    "830": {
+     "signal.time": 10000
+    }
    },
    "switch": {
     "1": {
@@ -406,7 +414,9 @@
     }
    },
    "signal": {
-    "836": {}
+    "836": {
+     "signal.time": 10000
+    }
    },
    "switch": {
     "1": {
@@ -476,32 +486,17 @@
      "field unit": "Corporal"
     }
    ],
-   "boards": [
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x20": {
-       "type": "MCP23017"
-      }
-     }
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
     },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x21": {
-       "type": "MCP23017"
-      }
-     }
+    "0x21": {
+     "type": "MCP23017"
     },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x22": {
-       "type": "MCP23017"
-      }
-     }
+    "0x22": {
+     "type": "MCP23017"
     }
-   ],
+   },
    "devices": [
     {
      "type": "MAST",
@@ -859,56 +854,20 @@
      "field unit": "Sargent"
     }
    ],
-   "boards": [
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x20": {
-       "type": "MCP23017"
-      }
-     }
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
     },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x21": {
-       "type": "MCP23017"
-      }
-     }
+    "0x21": {
+     "type": "MCP23017"
     },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x26": {
-       "type": "MCP23017"
-      }
-     }
+    "0x26": {
+     "type": "PCA9685"
     },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "0x27": {
-       "type": "MCP23017"
-      }
-     }
-    },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "D2": {
-       "type": "MCP23017"
-      }
-     }
-    },
-    {
-     "type": "cpNode-IOX",
-     "chips": {
-      "D3": {
-       "type": "MCP23017"
-      }
-     }
+    "0x27": {
+     "type": "PCA9685"
     }
-   ],
+   },
    "devices": [
     {
      "type": "MAST",
@@ -1000,7 +959,7 @@
        "type": "HEAD_PIXEL_RGB",
        "head": "B",
        "wiring": {
-        "CHAIN": "D2/D"
+        "CHAIN": "D2"
        }
       },
       {
@@ -1106,7 +1065,7 @@
       "maintainer call": "1MC"
      },
      "wiring": {
-      "LAMP": "D2/D"
+      "LAMP": "D2"
      }
     },
     {
@@ -1159,7 +1118,7 @@
       "lever": "HBA"
      },
      "wiring": {
-      "IN": "D3/D"
+      "IN": "D3"
      }
     }
    ]
@@ -1185,6 +1144,7 @@
    "transports": {
     "MQTT": {
      "kind": "MQTT",
+     "broker": "192.168.1.21:1883",
      "encodings": {
       "AAR": {
        "topic": "/layout/SPCoast/codeline"
