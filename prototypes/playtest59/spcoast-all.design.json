@@ -303,20 +303,6 @@
    }
   },
   "Gilroy": {
-   "field": {
-    "lamp": {
-     "Gilroy.E": {
-      "shows": {
-       "track circuit": "Gilroy.E"
-      }
-     },
-     "Gilroy.W": {
-      "shows": {
-       "track circuit": "Gilroy.W"
-      }
-     }
-    }
-   },
    "block": {
     "01T": {},
     "777T1": {
@@ -486,6 +472,14 @@
     "01T": {},
     "779T": {},
     "780T": {}
+   },
+   "train order": {
+    "Gilroy": {
+     "faces": [
+      "E",
+      "W"
+     ]
+    }
    },
    "office": {
     "lamp": {
@@ -2683,29 +2677,6 @@
      ]
     },
     {
-     "type": "MAST",
-     "serves": {
-      "at": "Gilroy",
-      "mast": "Gilroy"
-     },
-     "elements": [
-      {
-       "type": "HEAD_SERVO",
-       "head": "E",
-       "wiring": {
-        "ARM": "0x52/0"
-       }
-      },
-      {
-       "type": "HEAD_SERVO",
-       "head": "W",
-       "wiring": {
-        "ARM": "0x52/1"
-       }
-      }
-     ]
-    },
-    {
      "type": "LOCK_LEVER",
      "serves": {
       "at": "Gilroy",
@@ -2804,9 +2775,55 @@
       "OCC": "0x21/15",
       "R": "0x21/14"
      }
+    },
+    {
+     "type": "TRAIN_ORDER_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "train order control": "Gilroy",
+      "face": "E"
+     },
+     "wiring": {
+      "SLOW": "0x22/3",
+      "STOP": "0x22/2"
+     }
+    },
+    {
+     "type": "TRAIN_ORDER_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "train order control": "Gilroy",
+      "face": "W"
+     },
+     "wiring": {
+      "SLOW": "0x22/5",
+      "STOP": "0x22/4"
+     }
     }
    ],
    "elements": [
+    {
+     "type": "HEAD_SERVO",
+     "serves": {
+      "at": "Gilroy",
+      "train order": "Gilroy",
+      "face": "E"
+     },
+     "wiring": {
+      "ARM": "0x52/0"
+     }
+    },
+    {
+     "type": "HEAD_SERVO",
+     "serves": {
+      "at": "Gilroy",
+      "train order": "Gilroy",
+      "face": "W"
+     },
+     "wiring": {
+      "ARM": "0x52/1"
+     }
+    },
     {
      "type": "LAMP",
      "serves": {
@@ -2861,7 +2878,8 @@
      "type": "LAMP",
      "serves": {
       "at": "Gilroy",
-      "lamp": "Gilroy.E"
+      "train order control": "Gilroy",
+      "face": "E"
      },
      "wiring": {
       "LAMP": "0x21/6"
@@ -2871,7 +2889,8 @@
      "type": "LAMP",
      "serves": {
       "at": "Gilroy",
-      "lamp": "Gilroy.W"
+      "train order control": "Gilroy",
+      "face": "W"
      },
      "wiring": {
       "LAMP": "0x21/7"

@@ -442,6 +442,23 @@ def derive_bindings():
     return out
 
 
+def derive_train_orders():
+    """File Form 5.3: a train order signal at a station whose method of operation is other than TT&TO."""
+    methods = {}
+    for sub in DESIGN["layout"].get("subdivision", {}).values():
+        for line in sub.get("line", {}).values():
+            for st in line.get("stations", []):
+                methods[st["name"]] = sub.get("method", {}).get("is")
+            if line.get("method"):
+                took("The method of operation of a station where the line has `method` bands; the "
+                     "subdivision's was used.")
+    for place, rec in PLACES.items():
+        for name in rec.get("train order", {}):
+            if methods.get(place) != "TT&TO":
+                finding(place, f"train order {name}: its station is under {methods.get(place)}, and a train order "
+                               f"signal belongs to TT&TO")
+
+
 def fingerprint():
     text = json.dumps(DESIGN, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "sha256:" + hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -455,6 +472,7 @@ def derive():
     derive_routes(places)
     derive_automatic(places)
     bindings = derive_bindings()
+    derive_train_orders()
     for place, rec in places.items():
         ordered = {k: dict(sorted(rec[k].items())) for k in ("route", "automatic", "block") if k in rec}
         if FINDINGS.get(place):

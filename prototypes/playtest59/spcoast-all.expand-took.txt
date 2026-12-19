@@ -12,7 +12,6 @@ finding: processor Corporal has an element that serves {"maintainer call": "1MC"
 finding: processor SouthCTC has an element that serves {"track lamp": "773T1K | GCaltrain:775T1"} in office at GCaltrain, and the rules give no such appliance
 finding: processor Gilroy has an element that serves {"maintainer call": "1MC"} in field at Gilroy, and the rules give no such appliance
 finding: processor Gilroy has an element that serves {"maintainer call": "2MC"} in field at Gilroy, and the rules give no such appliance
-finding: processor Gilroy has an element that serves {"mast": "Gilroy"} in plant at Gilroy, and the rules give no such appliance
 finding: processor Luchessa has an element that serves {"maintainer call": "1MC"} in field at Luchessa, and the rules give no such appliance
 finding: processor SouthCTC has an element that serves {"track lamp": "795T1K | Luchessa:793TK | Luchessa:799T1"} in office at Luchessa, and the rules give no such appliance
 finding: processor Sargent has an element that serves {"maintainer call": "1MC"} in field at Sargent, and the rules give no such appliance

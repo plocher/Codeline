@@ -39,6 +39,7 @@
 - [21. `Object:PROCESSOR`](#21-objectprocessor)
 - [22. `Object:HOUSE`](#22-objecthouse)
 - [23. `Object:TRANSPORT`](#23-objecttransport)
+- [24. `Object:TRAIN_ORDER_SIGNAL`](#24-objecttrain_order_signal)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
@@ -5097,6 +5098,93 @@ elements were taken out of the file would be found there.
 
 So the program of `Corporal` holds the code for MQTT and for `AAR`, and reaches the same
 broker.
+
+## 24. `Object:TRAIN_ORDER_SIGNAL`
+*The train order signal of a station, with a face for each direction.*
+
+### ROLE
+
+`train_order`: the signal at a station with which its operator tells an approaching train whether there
+are train orders for it. It belongs to timetable and train order operation
+([Background](Background.md) 5.2). It is non-vital: it is in no route, and no locking reads it.
+
+**A board and its faces.** One signal is one board at a place. It has a face for each direction that it
+speaks to, named by the direction letter of the layout: `E` and `W`, or `N` and `S`. A board with one face
+names that one. A face is named by its board and its letter, `Gilroy.E`.
+
+**A face shows one of three indications**, and each says what a crew does:
+
+| Indication | The orders | The crew |
+| :--- | :--- | :--- |
+| `STOP` | Form 31 orders, which the engineer signs for | Stops and signs for them. |
+| `APPROACH` | Form 19 orders | Takes them on the move, handed up at reduced speed. |
+| `CLEAR` | None | Passes. |
+
+**Each face has a lever, worked at the station.** The lever is held: a toggle or a rotary lever with three
+positions, which a single-pole, double-throw switch with its centre off provides. It has two contacts:
+
+| Device | Instance | Direction | What it is |
+| :--- | :--- | :--- | :--- |
+| Contact | `stop` | Input | Closed while the lever is at stop. |
+| Contact | `slow` | Input | Closed while the lever is at slow. |
+| Lamps, up to three | `lamp` | Output | Red, yellow or green: the position of the lever. |
+
+The field unit of the place reads the lever and asks the face for its indication. The lever is a control of
+the field ([File Form](FileForm.md) 3.19). The code line carries nothing of it, and an office has no control
+or lamp for it.
+
+**Each face is an appliance**, [`Appliance:TRAINORDER`](appliances/README.Appliances.md#appliancetrainorder):
+a mast of one head that is asked for an indication. The era of train orders is the era of the semaphore,
+and at many stations the lever moved the blade by hand. On a layout the head is commonly an arm that a
+servo moves.
+
+> **Not built yet.** No program makes this object or its appliance
+> ([Codeline 66](https://github.com/plocher/Codeline/issues/66)).
+
+### COMPOSED CLUSTERS
+
+For each face:
+
+- [`Cluster:MAST`](clusters/README.Clusters.md#clustermast) *(required; `mast.heads = 1`)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A face of a train order signal shows what its lever asks for
+
+  Scenario: The lever at its centre shows no orders
+    Given the lever of face Gilroy.E has neither contact closed
+    Then face Gilroy.E is asked for CLEAR
+
+  Scenario: The lever at slow shows Form 19 orders
+    Given the lever of face Gilroy.E has its slow contact closed
+    Then face Gilroy.E is asked for APPROACH
+
+  Scenario: The lever at stop shows Form 31 orders
+    Given the lever of face Gilroy.E has its stop contact closed
+    Then face Gilroy.E is asked for STOP
+
+  Scenario: Both contacts closed show the more restrictive
+    Given the lever of face Gilroy.E has both contacts closed
+    Then face Gilroy.E is asked for STOP
+
+  Scenario: The lamps follow the lever
+    Given the lever of face Gilroy.E has its slow contact closed
+    Then the lamp of the lever shows yellow
+```
+
+### EXAMPLE: The train order signal at Gilroy
+
+The board `Gilroy` has the faces `E` and `W`.
+
+| Thing | Reference | Id |
+| :--- | :--- | :--- |
+| Face `E` | `{"at": "Gilroy", "train order": "Gilroy", "face": "E"}` | `Gilroy:Gilroy.E` |
+| Its lever | `{"at": "Gilroy", "train order control": "Gilroy", "face": "E"}` | `Gilroy:field:train-order-control:Gilroy.E` |
+
+Gilroy is a place under CTC, where the dispatcher authorizes trains by signal indication. Its board is
+there to show the form, and a rule check reports it ([File Form](FileForm.md) 5.3).
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*

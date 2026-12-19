@@ -129,6 +129,10 @@
 {"at": "Gilroy", "in": "plant", "track circuit": "779T", "id": "Gilroy:779T", "appliance": "sensor", "built on": "Gilroy"}
 {"at": "Gilroy", "in": "plant", "track circuit": "780T", "id": "Gilroy:780T", "appliance": "sensor", "built on": "Gilroy"}
 {"at": "Gilroy", "in": "plant", "track circuit": "781T1", "id": "Gilroy:781T1", "appliance": "sensor", "built on": "Gilroy"}
+{"at": "Gilroy", "in": "plant", "train order": "Gilroy", "face": "E", "id": "Gilroy:Gilroy.E", "appliance": "trainorder", "built on": "Gilroy"}
+{"at": "Gilroy", "in": "field", "train order control": "Gilroy", "face": "E", "id": "Gilroy:field:train-order-control:Gilroy.E", "appliance": "control", "built on": "Gilroy"}
+{"at": "Gilroy", "in": "plant", "train order": "Gilroy", "face": "W", "id": "Gilroy:Gilroy.W", "appliance": "trainorder", "built on": "Gilroy"}
+{"at": "Gilroy", "in": "field", "train order control": "Gilroy", "face": "W", "id": "Gilroy:field:train-order-control:Gilroy.W", "appliance": "control", "built on": "Gilroy"}
 {"at": "Gilroy", "in": "office", "code": "Gilroy", "id": "Gilroy:office:code", "appliance": "control", "built on": "SouthCTC"}
 {"at": "Gilroy", "in": "office", "lock control": "777", "id": "Gilroy:office:lock-control:777", "appliance": "control", "built on": "SouthCTC"}
 {"at": "Gilroy", "in": "office", "lock control": "781", "id": "Gilroy:office:lock-control:781", "appliance": "control", "built on": "SouthCTC"}
@@ -143,8 +147,6 @@
 {"at": "Gilroy", "in": "field", "lock control": "781", "id": "Gilroy:field:lock-control:781", "appliance": "control", "built on": "Gilroy"}
 {"at": "Gilroy", "in": "office", "lamp": "EFLK", "id": "Gilroy:office:lamp:EFLK", "appliance": "lamp", "built on": "SouthCTC"}
 {"at": "Gilroy", "in": "office", "lamp": "WFLK", "id": "Gilroy:office:lamp:WFLK", "appliance": "lamp", "built on": "SouthCTC"}
-{"at": "Gilroy", "in": "field", "lamp": "Gilroy.E", "id": "Gilroy:field:lamp:Gilroy.E", "appliance": "lamp", "built on": "Gilroy"}
-{"at": "Gilroy", "in": "field", "lamp": "Gilroy.W", "id": "Gilroy:field:lamp:Gilroy.W", "appliance": "lamp", "built on": "Gilroy"}
 {"at": "Luchessa", "in": "plant", "switch": "783", "id": "Luchessa:783", "appliance": "turnout", "built on": "Luchessa"}
 {"at": "Luchessa", "in": "plant", "switch": "795", "id": "Luchessa:795", "appliance": "turnout", "built on": "Luchessa"}
 {"at": "Luchessa", "in": "plant", "switch": "799", "id": "Luchessa:799", "appliance": "turnout", "built on": "Luchessa"}

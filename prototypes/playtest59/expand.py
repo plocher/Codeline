@@ -30,24 +30,27 @@ def took(fact):
         _took.append(fact)
 
 
-PLANT = {"switch": "turnout", "derail": "turnout", "track circuit": "sensor", "mast": "signalmast"}
-CONTROLS = ("switch control", "signal control", "lock control", "maintainer call", "code", "lever")
+PLANT = {"switch": "turnout", "derail": "turnout", "track circuit": "sensor", "mast": "signalmast",
+         "train order": "trainorder"}
+CONTROLS = ("switch control", "signal control", "lock control", "maintainer call", "code", "lever",
+            "train order control")
 LAMPS = ("track lamp", "traffic lamp", "lamp")
 
 
 def kind_of(ref):
-    return next(k for k in ref if k not in ("at", "in", "direction", "line"))
+    return next(k for k in ref if k not in ("at", "in", "direction", "line", "face"))
 
 
 def appliance_id(place, where, ref):
     """MQTT Binding 1."""
     kind = kind_of(ref)
+    face = f".{ref['face']}" if "face" in ref else ""
     if where == "plant":
-        return f"{place}:{ref[kind]}"
+        return f"{place}:{ref[kind]}{face}"
     if kind == "code":
         return f"{place}:{where}:code"
     tail = f":{ref['direction']}" if "direction" in ref else ""
-    return f"{place}:{where}:{kind.replace(' ', '-')}:{ref[kind]}{tail}"
+    return f"{place}:{where}:{kind.replace(' ', '-')}:{ref[kind]}{face}{tail}"
 
 
 def office_of(place):
@@ -81,6 +84,10 @@ def expand_place(place, record, derived):
             out.append(("plant", {kind: name}))
     for name in circuits:
         out.append(("plant", {"track circuit": name}))
+    for name, board in record.get("train order", {}).items():      # File Form 3.26: a face and its lever
+        for face in board["faces"]:
+            out.append(("plant", {"train order": name, "face": face}))
+            out.append(("field", {"train order control": name, "face": face}))
 
     def follower(n, r):        # it states the switch that it follows, or it is XXX[A-Z] beside XXX
         m = re.fullmatch(r"(.*\d)[A-Z]", n)

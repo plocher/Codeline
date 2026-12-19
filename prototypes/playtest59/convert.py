@@ -241,7 +241,7 @@ STYLES = {"powered": ("DISPATCHER", "POWER"), "powered, spring": ("DISPATCHER", 
 def convert_place(place):
     rec = ILS[place]
     out = {k: {} for k in ("block", "bumper", "derail", "house", "irj", "maintainer call", "mast",
-                           "signal", "switch", "track")}
+                           "signal", "switch", "track", "train order")}
     field, office = {"lever": {}, "lamp": {}}, {"lever": {}, "lamp": {}}
 
     for name, a in sorted(rec["appliances"].items()):
@@ -320,6 +320,10 @@ def convert_place(place):
             if g.get("Indication"):
                 took(READING, f"A contact with an indication ({name}, {g['Indication']}): written as a lever in "
                      "the `field` section; the office's lamp that shows it is stated where the machine has one.")
+        elif kind == "train_order":
+            out["train order"][name] = {"faces": sorted(a["derived"]["faces"])}
+            took(NO_PLACE, "The Style of a train order board (single, double) and its Station; the faces and "
+                 "the place say both.")
         else:
             took(NO_PLACE, f"An appliance of kind {kind!r} ({place}:{name}).")
 
@@ -389,7 +393,8 @@ def convert_place(place):
 
     for dv in rec["devices"]:
         g = dv["given"]
-        if g["Appliance"] == "lamp" and g.get("Name") not in out["maintainer call"]:
+        if g["Appliance"] == "lamp" and g.get("Name") not in out["maintainer call"] \
+                and not any(g.get("Name", "").startswith(bd + ".") for bd in out["train order"]):
             field["lamp"][g["Name"]] = {"shows": {"track circuit": g["Name"]}}
             took(READING, f"A lamp on the field unit's processor named after a track circuit ({g['Name']}). "
                  "Written as a lamp in the place's `field` section that shows that track circuit.")
@@ -431,6 +436,11 @@ def field_processor(place):
     heads = {}
     for e in rec["encoders"]:
         mast = e["relations"]["appliance"].split(":", 1)[1]
+        if rec["appliances"][mast]["given"]["Appliance"] == "train_order":
+            elements.append({"type": "HEAD_" + e["given"]["Kind"],
+                             "serves": {"at": place, "train order": mast, "face": e["relations"]["part"]},
+                             "wiring": wiring(e["relations"]["bindings"], chips)})
+            continue
         heads.setdefault(mast, []).append({"type": "HEAD_" + e["given"]["Kind"], "head": e["relations"]["part"],
                                            "wiring": wiring(e["relations"]["bindings"], chips)})
     for mast, els in sorted(heads.items()):
@@ -461,6 +471,20 @@ def field_processor(place):
             if "hold_ms" in g:
                 e["holdoff.dropout_ms"] = int(g["hold_ms"])
             elements.append(e)
+        elif kind == "lever" and g["Style"] == "train_order":
+            board = dv["relations"]["appliance"].split(":", 1)[1]
+            devices.append({"type": "TRAIN_ORDER_LEVER",
+                            "serves": {"at": place, "train order control": board, "face": dv["relations"]["part"]},
+                            "wiring": wiring(b, chips)})
+        elif kind == "train_order_mast":
+            pass        # the board itself: its faces are on the heads, the levers and the arms
+        elif kind == "lamp" and any(name == f"{bd}.{f}" for bd, br in rec["appliances"].items()
+                                    if br["given"]["Appliance"] == "train_order" for f in br["derived"]["faces"]):
+            board, face = name.rsplit(".", 1)
+            took(READING, f"A lamp named after a face of a train order board ({name}): written as a lamp of that "
+                 "face's lever. SPCoast draws one lamp for a lever and does not say which colour it is.")
+            elements.append({"type": "LAMP", "serves": {"at": place, "train order control": board, "face": face},
+                             "wiring": wiring(b, chips)})
         elif kind == "lever":
             t = {"switch": ("SWITCH_LEVER", "switch control"), "lock": ("LOCK_LEVER", "lock control")}.get(g["Style"])
             if t is None:

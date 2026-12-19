@@ -139,6 +139,15 @@ rule numbers below are GCOR's.
 DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
 They are radio-based alternatives to timetable and train order operation.
 
+Under timetable and train order, a station was staffed by an operator who took the
+dispatcher's orders by telegraph and delivered them to trains. A train order signal at the
+station told an approaching train whether to expect any: stop and sign for Form 31
+orders, take Form 19 orders on the move, or pass with none. These were semaphores, and at
+many stations a large mechanical lever moved the blade. CTC replaced the staffed station
+with a remotely controlled one, the control point, and the written order with a signal
+indication. Codeline keeps the name control point for the place that a field unit runs,
+whatever method of operation the dispatcher uses there.
+
 A method of operation governs main track. The railroad assigns one to a stretch of a
 line between two locations, and a main track has the method of its stretch, whether
 the stretch has one main track or several.

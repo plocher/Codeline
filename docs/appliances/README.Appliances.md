@@ -111,7 +111,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 *Train Order Signal Face Appliance*
 
 ### ROLE
-`trainorder` — one directional face (`E`/`W` or `N`/`S`) of a depot train-order board (`Gilroy:W`, `Gilroy:E`). A dual-face board is modeled as two independent 1-head appliances (one per traffic direction).
+`trainorder` — one directional face (`E`/`W` or `N`/`S`) of a depot train-order board (`Gilroy:Gilroy.W`, `Gilroy:Gilroy.E`). A dual-face board is modeled as two independent 1-head appliances (one per traffic direction).
 
 ### COMPOSED CLUSTERS
 - [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
@@ -205,7 +205,7 @@ A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). An i
 | Example Role | Example `{id}` | Switch Inputs (`lever.inputs`) | Pushbuttons (`button.inputs`) | Lamp Outputs (`lever.outputs`) | Typical Use |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Local Switch / Derail Plate** | `Corporal:1`, `827` | `2` (`MAINTAINED` or `MOMENTARY_1`/`2`) | `0` | `2` | Normal/Reverse lever contacts and correspondence lamps |
-| **Depot Train-Order Lever** | `Gilroy:W`, `Gilroy:E` | `2` (`MAINTAINED`) | `0` | `0..3` | 3-position order lever (Form 31 / Form 19 / Clear) and repeaters |
+| **Depot Train-Order Lever** | `Gilroy:field:train-order-control:Gilroy.W`, `Gilroy:field:train-order-control:Gilroy.E` | `2` (`MAINTAINED`) | `0` | `0..3` | 3-position order lever (Form 31 / Form 19 / Clear) and repeaters |
 | **Electric Switch Lock / Dual-Control** | `lock:827`, `lock:835` | `1` (`MAINTAINED`) | `1` (`LEVEL`) | `1` | Lock/hand status contact, unlock request button, release indicator |
 | **Yard Route Selector** | `Watsonville:Arrival` | `N` (`ROTARY`) | `0` | `0..N` | N-position rotary track selector and active-track lamps |
 | **CTC Machine Panel Column** | `Corporal` | `N` (`MAINTAINED`) | `1` (`ONESHOT_RELEASE`) | `M` | Station switch/signal/lock levers, CODE button, indication jewels |

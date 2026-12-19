@@ -148,6 +148,7 @@ The devices:
 | `SWITCH_LEVER` | `CONTACT`s `NWS`, `RWS`; `LAMP`s `NWK`, `RWK` | A switch control |
 | `SIGNAL_LEVER` | `CONTACT`s `NGS`, `SGS`, `HS`; `LAMP`s `NGK`, `SGK`, `STOP` | A signal control |
 | `LOCK_LEVER` | `CONTACT` `WLS` in an office, `WLQ` in the field; `LAMP`s `WLK`, `WLQK` | A lock control |
+| `TRAIN_ORDER_LEVER` | `CONTACT`s `STOP`, `SLOW`; `LAMP`s `RED`, `YELLOW`, `GREEN`, each where the lever has it | A train order control |
 
 ## 5. A chip
 

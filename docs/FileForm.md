@@ -127,6 +127,7 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `signal` | The time of one signal | 3.14 |
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
+| `train order` | The faces of a train order signal | 3.26 |
 | `house` | Where a bungalow stands | 3.17 |
 | `office` | Its name | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
@@ -1664,6 +1665,7 @@ on the fascia or on a local panel:
 | :--- | :--- |
 | A switch control | Switch or derail that follows no other and that a crew works: the authorization `LOCKED` or `DUAL`, or `CREW` with a motor |
 | A lock control | Locked switch |
+| A train order control | Face of a train order signal (3.26) |
 
 A crew asks for the release of a locked switch with its lock control, and moves the points with its switch control once
 the lock is open ([`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control)). Switch 827 of Corporal has a lock
@@ -2326,6 +2328,32 @@ appliances, a simulation, Studio. No program does yet. The SPCoast that was impo
 were both made with what these sections state as a given, and the appliance has its table in `schema/rulebooks`. Where the railroads and the rulebooks that Studio draws on are kept is open
 ([#62](https://github.com/plocher/Codeline/issues/62)).
 
+### 3.26 `train order`
+
+A train order signal ([`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"train order": {
+ "Gilroy": {"faces": ["E", "W"]}
+}
+```
+
+</td><td>
+
+**`faces`** · list of direction letters, unordered · Required<br>
+The faces of the board, each named by the letter of the direction that it speaks to, from the direction words of the
+layout (3.1).
+
+</td></tr>
+</table>
+
+The board stands at the station of its place. One record stands for the whole signal: each face, and for each face its
+lever with its lamps (3.19).
+
 ## 4. References and Connections
 
 Records name each other: a joint names the switch beside it, a mast its signal, a block the track that it covers.
@@ -2378,6 +2406,7 @@ field unit gives the fact:
 | `signal control` | The signal | [`Object:SIGNAL_CONTROL`](DataModelObjects.md#5-objectsignal_control) |
 | `lock control` | The switch | [`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control) |
 | `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
+| `train order control` | The train order signal, with `face` | [`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal) |
 | `track lamp` | The track circuit of the OS section. Or the stretch of `between`, with `line` in place of `at` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `traffic lamp` | The stretch of `between`, with `line` in place of `at`, and `direction`: the side that the traffic runs toward | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
@@ -2526,6 +2555,8 @@ those about the railroad.
 | Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
 | A layout has several offices, and a station with an interlocking is assigned to none. | 3.4 |
 | An interlocking is held by no field unit, or by two. | 3.19 |
+| A train order signal stands at a station whose method of operation is other than `TT&TO`. | The board at Gilroy, under CTC. |
+| A face of a train order signal is a letter that is no direction word of the layout, or is stated twice. | 3.26 |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
 | A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated. | 3.1 |
