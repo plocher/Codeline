@@ -211,6 +211,28 @@ def connection(here, me, net):
     return at(place, {kind: name, "end": end})
 
 
+def hand_of(place, name):
+    """LH or RH, standing at the points and looking toward the frog (Data Model 3.4), and whether the
+    switch is facing for a reader who goes from left to right. From the glyph's ports as it is placed:
+    a mirror changes the hand, a rotation does not."""
+    g = ILS[place]["geometry"]["appliances"].get(name)
+    ports = SRC["layout"]["glyphs"].get((g or {}).get("glyph"), {}).get("ports")
+    if not ports or not {"C", "N", "R"} <= set(ports):
+        return None, None
+    def placed(p):
+        x, y = p["x"], p["y"]
+        if g.get("mirror") == "x":
+            y = -y
+        if g.get("mirror") == "y":
+            x = -x
+        for _ in range(int(g.get("rotation", 0)) // 90 % 4):
+            x, y = y, -x
+        return x, y
+    c, n, r = placed(ports["C"]), placed(ports["N"]), placed(ports["R"])
+    cross = (n[0] - c[0]) * (r[1] - c[1]) - (n[1] - c[1]) * (r[0] - c[0])     # y grows downward
+    return ("RH" if cross > 0 else "LH"), n[0] > c[0]
+
+
 STYLES = {"powered": ("DISPATCHER", "POWER"), "powered, spring": ("DISPATCHER", "SPRING"),
           "dual": ("DUAL", "POWER"), "lock": ("LOCKED", "POWER"), "local": ("CREW", "POWER"),
           "manual": ("CREW", "MANUAL")}
@@ -247,9 +269,12 @@ def convert_place(place):
                     took(READING, f"Switch {place}:{name} has the Style {style!r}, which the table does not have.")
                 else:
                     r["switch.authorization"], r["switch.operation"] = auth, oper
-                took(READING, "`switch.hand` (LH or RH). The owner: the switches have a rotation and a "
-                     "handedness. The file has `rotation` and `mirror` on a switch's glyph; how those two "
-                     "give the hand was not worked out, and no hand was written.")
+                took(READING, "`switch.hand`. Worked out from the ports of the switch's glyph as it is placed "
+                     "(its `rotation` and `mirror`): the side of the reverse leg, standing at the points and "
+                     "looking toward the frog.")
+                hand, _ = hand_of(place, name)
+                if hand:
+                    r["switch.hand"] = hand
                 out["switch"][name] = r
             if "IndicationCeiling" in g:
                 n, _, rv = g["IndicationCeiling"].partition("/")
@@ -551,6 +576,9 @@ def convert():
     for place in WANT:
         mp = next((float(h["given"]["Milepost"]) for h in ILS[place]["houses"].values() if "Milepost" in h["given"]),
                   None)
+        for st in SRC["layout"]["stations"].values():
+            if st["relations"].get("interlocking") == place:
+                mp = float(st["given"]["Milepost"])
         stations.append({"name": place, **({"milepost": mp} if mp is not None else {})})
     stations.sort(key=lambda s: s.get("milepost", 0))
     places = {p: convert_place(p) for p in WANT}

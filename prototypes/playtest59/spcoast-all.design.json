@@ -24,7 +24,7 @@
        },
        {
         "name": "Gilroy",
-        "milepost": 77.7
+        "milepost": 77.9
        },
        {
         "name": "Luchessa",
@@ -262,7 +262,8 @@
       "irj": "J2"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "773": {
      "common": {
@@ -275,7 +276,8 @@
       "irj": "J5"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "775": {
      "common": {
@@ -288,7 +290,8 @@
       "irj": "J7"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    },
    "track": {
@@ -466,6 +469,7 @@
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
+     "switch.hand": "LH",
      "switch.ceiling.normal": "CLEAR",
      "switch.ceiling.reverse": "RESTRICTING"
     },
@@ -481,6 +485,7 @@
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
+     "switch.hand": "RH",
      "switch.ceiling.normal": "CLEAR",
      "switch.ceiling.reverse": "RESTRICTING"
     }
@@ -700,7 +705,8 @@
       "irj": "J6"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "795": {
      "common": {
@@ -714,7 +720,8 @@
       "end": "reverse"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "799": {
      "common": {
@@ -727,7 +734,8 @@
       "irj": "J9"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    },
    "track": {
@@ -965,7 +973,8 @@
       "irj": "J3"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "815": {
      "common": {
@@ -978,7 +987,8 @@
       "irj": "J5"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "815A": {
      "common": {
@@ -991,7 +1001,8 @@
       "irj": "J5"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "817": {
      "common": {
@@ -1004,7 +1015,8 @@
       "irj": "J7"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    },
    "track": {
@@ -1223,6 +1235,7 @@
      "reverse": "Beet Loader 1",
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
+     "switch.hand": "LH",
      "switch.ceiling.normal": "RESTRICTING",
      "switch.ceiling.reverse": "RESTRICTING"
     },
@@ -1238,7 +1251,8 @@
       "end": "reverse"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "829": {
      "common": {
@@ -1251,7 +1265,8 @@
       "irj": "J1"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "SPRING"
+     "switch.operation": "SPRING",
+     "switch.hand": "LH"
     }
    },
    "track": {
@@ -1421,6 +1436,7 @@
      },
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
+     "switch.hand": "RH",
      "switch.ceiling.normal": "RESTRICTING",
      "switch.ceiling.reverse": "RESTRICTING"
     },
@@ -1435,7 +1451,8 @@
       "irj": "J4"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     }
    },
    "track": {
@@ -2057,7 +2074,8 @@
       "irj": "J15"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "13": {
      "common": {
@@ -2070,7 +2088,8 @@
       "irj": "J16"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "15": {
      "common": {
@@ -2083,7 +2102,8 @@
       "irj": "J44"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "17": {
      "common": {
@@ -2096,7 +2116,8 @@
       "irj": "J41"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "19": {
      "common": {
@@ -2109,7 +2130,8 @@
       "irj": "J39"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "21": {
      "common": {
@@ -2122,7 +2144,8 @@
       "irj": "J40"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "23": {
      "common": {
@@ -2135,7 +2158,8 @@
       "irj": "J45"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "25": {
      "common": {
@@ -2148,7 +2172,8 @@
       "irj": "J42"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "3": {
      "common": {
@@ -2161,7 +2186,8 @@
       "irj": "J5"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "5": {
      "common": {
@@ -2174,7 +2200,8 @@
       "irj": "J8"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "7": {
      "common": {
@@ -2187,7 +2214,8 @@
       "irj": "J10"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "837": {
      "common": {
@@ -2200,7 +2228,8 @@
       "irj": "J3"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "9": {
      "common": {
@@ -2213,7 +2242,8 @@
       "irj": "J12"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    },
    "track": {

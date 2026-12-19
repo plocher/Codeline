@@ -250,6 +250,7 @@
      "reverse": "Beet Loader 1",
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
+     "switch.hand": "LH",
      "switch.ceiling.normal": "RESTRICTING",
      "switch.ceiling.reverse": "RESTRICTING"
     },
@@ -265,7 +266,8 @@
       "end": "reverse"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     },
     "829": {
      "common": {
@@ -278,7 +280,8 @@
       "irj": "J1"
      },
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "SPRING"
+     "switch.operation": "SPRING",
+     "switch.hand": "LH"
     }
    },
    "track": {
@@ -448,6 +451,7 @@
      },
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
+     "switch.hand": "RH",
      "switch.ceiling.normal": "RESTRICTING",
      "switch.ceiling.reverse": "RESTRICTING"
     },
@@ -462,7 +466,8 @@
       "irj": "J4"
      },
      "switch.authorization": "LOCKED",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     }
    },
    "track": {

@@ -51,7 +51,7 @@ What the converter could not carry from SPCoast to the trial form:
 == a reading that could go two ways ==
   - An end of track that two sheets both draw (Beet Loader 1, between switch 1 of Corporal and switch 1 of Sargent) is where the sheets join, and no bumper. It became one track with that name, given to the first of the two places by name.
   - A switch's Style is one word for two facts. Read by the table of tools/station_file.py: powered, powered+spring, dual, lock, local, manual.
-  - `switch.hand` (LH or RH). The owner: the switches have a rotation and a handedness. The file has `rotation` and `mirror` on a switch's glyph; how those two give the hand was not worked out, and no hand was written.
+  - `switch.hand`. Worked out from the ports of the switch's glyph as it is placed (its `rotation` and `mirror`): the side of the reverse leg, standing at the points and looking toward the frog.
   - Which side of a joint is left. SPCoast's joints have sides A and B. Taken from the sheet: the side whose neighbours lie at the lesser x is left; A where that fails.
   - A lamp on the field unit's processor named after a track circuit (1T1). Written as a lamp in the place's `field` section that shows that track circuit.
   - A contact with an indication (HBA, HBAK): written as a lever in the `field` section; the office's lamp that shows it is stated where the machine has one.
