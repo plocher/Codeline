@@ -1423,7 +1423,8 @@ W.enable()  while
 S.allow() of r  while
         each switch W of r:           asked for the end that r needs      (* r is lined *)
     AND each switch W of r:           W.NWC or W.RWC, as r needs
-    AND each switch W of r:           NOT W.WLK, and no release of its lock requested
+    AND each switch W of r:           NOT W.WLK, and no release of its lock requested,
+                                      or W is LOCKED and r meets it at its reverse end
     AND each track circuit T of r:    T.TR
     AND each other signal S' of r:    S'.LHS or S'.RHS, as r needs
     AND each signal S' of r:          the stick of its other direction, and NOT S'.timing
@@ -1620,6 +1621,13 @@ What the equations say:
   every signal over the switch is at stop, because the consent needs `NOT WLK`. A
   crew that locks the switch again in the field does not end the release. The
   dispatcher ends it, and the lock is in place once the crew's lock is.
+- **A crew locks a switch only at normal, and one route clears while it is released.**
+  The crew's lock goes back in place only while the switch is proven normal, so a
+  locked switch that is reversed is in local hands. A route that needs it reversed and
+  its lock in place can then never hold, and the derivation leaves such a route out
+  ([File Form](FileForm.md) 6.4). The route that meets the switch at its reverse end
+  leads the crew's own train out, and its consent takes `W.RWC` without the lock term
+  ([Codeline 67](https://github.com/plocher/Codeline/issues/67): not built yet).
 - **A lock in an automatic block opens when the signals are at stop and no time
   runs.** The crew's request takes the consent from the signals that govern the block,
   in both directions, and the switch is enabled only when their sticks are back. Two
@@ -3170,7 +3178,7 @@ Its function then passes to the mast in rear, and that is a route of two section
 | :--- | :--- |
 | Each signal of the route | It is at the position that the route needs. |
 | Each switch | It is proven where the route needs it. A switch that is in motion or out of correspondence is proven at neither end. |
-| Each lock | The switch lock is in place: the switch is not in local hands (`NOT WLK`): it is not given to a crew, and its turnout is not out of service. |
+| Each lock | The switch lock is in place: the switch is not in local hands (`NOT WLK`): it is not given to a crew, and its turnout is not out of service. A route that meets a locked switch at its reverse end has no lock term for it. |
 | Each track circuit | It is vacant. |
 | Each opposing signal mast | Its signal is not asked for that direction, the mast is proven at stop, and what it cleared is released. |
 | The time element of each signal of the route | It is at rest. |

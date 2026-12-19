@@ -43,7 +43,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Head | One lamp unit of a signal mast. A mast has one head or several. |
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
 | Location, line, main line, main track | See [Background](Background.md) 5.1. |
-| Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). |
+| Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). A crew puts it back only with the switch normal. The prototype's point lock, which holds the points against the stock rail, is another thing and has no part on a layout. |
 | House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |
 | Maintainer call | A lamp at a house that the dispatcher lights to call the signal maintainer. |
 | Train order signal | A signal at a station with which its operator tells an approaching train whether there are train orders for it. It has a face for each direction. `STOP`: Form 31 orders, which the engineer signs for. `APPROACH`: Form 19 orders, taken on the move. `CLEAR`: none ([`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal)). |

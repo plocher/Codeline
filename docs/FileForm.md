@@ -2775,7 +2775,9 @@ is occupied, and its two traffic lamps hold on the same term
 
 **`route`** · object: controlled mast to the list of its routes<br>
 The routes of that place, each under the mast where it begins ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
-A route goes the way that its mast faces.
+A route goes the way that its mast faces, and ends at the next joint that has a mast. A way that passes a `LOCKED`
+switch from its common end to its reverse end is left out: it needs the lock in place and the switch reversed, and a
+locked switch is locked only at normal ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
 </td></tr>
 <tr valign="top"><td>

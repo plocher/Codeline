@@ -6698,23 +6698,6 @@
         "at": "GCaltrain",
         "block": "776T"
        }
-      },
-      {
-       "sections": [
-        {
-         "signal": "778",
-         "switches": {
-          "777": "REVERSE"
-         },
-         "blocks": [
-          "777T1"
-         ]
-        }
-       ],
-       "approach": {
-        "at": "GCaltrain",
-        "block": "776T"
-       }
       }
      ],
      "778EC": [
@@ -6758,20 +6741,6 @@
          },
          "blocks": [
           "777T1"
-         ]
-        }
-       ],
-       "approach": "779T"
-      },
-      {
-       "sections": [
-        {
-         "signal": "778",
-         "switches": {
-          "781": "REVERSE"
-         },
-         "blocks": [
-          "781T1"
          ]
         }
        ],
@@ -7059,35 +7028,6 @@
         }
        ],
        "approach": "785T"
-      },
-      {
-       "sections": [
-        {
-         "signal": "784",
-         "switches": {
-          "799": "NORMAL"
-         },
-         "blocks": [
-          "799T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
-          "795": "REVERSE"
-         },
-         "blocks": [
-          "795T1"
-         ]
-        }
-       ],
-       "approach": "785T"
       }
      ],
      "784WD": [
@@ -7117,35 +7057,6 @@
          "blocks": [
           "795T1",
           "783T1"
-         ]
-        }
-       ],
-       "approach": "03T"
-      },
-      {
-       "sections": [
-        {
-         "signal": "784",
-         "switches": {
-          "799": "REVERSE"
-         },
-         "blocks": [
-          "799T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
-          "795": "REVERSE"
-         },
-         "blocks": [
-          "795T1"
          ]
         }
        ],
@@ -7327,23 +7238,6 @@
         "at": "Luchessa",
         "block": "786T"
        }
-      },
-      {
-       "sections": [
-        {
-         "signal": "814",
-         "switches": {
-          "813": "REVERSE"
-         },
-         "blocks": [
-          "813T1"
-         ]
-        }
-       ],
-       "approach": {
-        "at": "Luchessa",
-        "block": "786T"
-       }
       }
      ],
      "814WA": [
@@ -7477,20 +7371,6 @@
        ],
        "against": "786T",
        "approach": "820T"
-      },
-      {
-       "sections": [
-        {
-         "signal": "818",
-         "switches": {
-          "817": "REVERSE"
-         },
-         "blocks": [
-          "817T1"
-         ]
-        }
-       ],
-       "approach": "820T"
       }
      ]
     },
@@ -7602,23 +7482,6 @@
          },
          "blocks": [
           "829T1"
-         ]
-        }
-       ],
-       "approach": {
-        "at": "Christopher",
-        "block": "819T"
-       }
-      },
-      {
-       "sections": [
-        {
-         "signal": "828",
-         "switches": {
-          "827": "REVERSE"
-         },
-         "blocks": [
-          "827T1"
          ]
         }
        ],
@@ -7859,20 +7722,6 @@
          "signal": "836",
          "switches": {
           "835": "NORMAL"
-         },
-         "blocks": [
-          "835T1"
-         ]
-        }
-       ],
-       "approach": "838T"
-      },
-      {
-       "sections": [
-        {
-         "signal": "836",
-         "switches": {
-          "835": "REVERSE"
          },
          "blocks": [
           "835T1"

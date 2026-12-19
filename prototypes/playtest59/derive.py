@@ -378,6 +378,9 @@ def derive_routes(out):
                 for end, position in ways:
                     if switches.get(lead, position) != position:
                         continue                # a gang cannot be at both positions
+                    if q[3] == "common" and end == "reverse" \
+                            and PLACES[q[0]][q[1]][q[2]].get("switch.authorization") == "LOCKED":
+                        continue                # locked only at normal: this way can never hold (File Form 6.4)
                     walk((q[0], q[1], q[2], end), {**switches, lead: position}, blocks, seen)
 
         took("A way from a controlled mast is a route only where it ends at a joint with a mast. One that ends "

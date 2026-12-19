@@ -204,11 +204,23 @@ restored:
 
 - The home signals that govern movements over the switch show stop. The safety logic
   lets no signal clear into the place where the crew works.
+- One signal is the exception: the one that leads the crew's own train out, over the
+  reverse end of the switch. It can clear once the points are proven reverse and the
+  track ahead of it is clear.
 - A movement over the switch is governed by hand signals and by the dispatcher's
   permission. The dispatcher gives that crew authority to pass the signal at stop at
   that location.
 - The signals stay at stop until the crew restores the switch, secures it, and reports
   clear to the dispatcher.
+- A crew puts the lock back only with the switch normal. A locked switch that is
+  reversed is therefore always released.
+
+The lock here is the one that the dispatcher releases. The prototype has a second one,
+the point lock of the switch machine, which holds the points against the stock rail. A
+layout has none, and "lined and locked" in a prototype's instructions is "proven" here.
+
+> **Not built yet.** The exception for the signal that leads out, and the refusal of the
+> lock away from normal ([Codeline 67](https://github.com/plocher/Codeline/issues/67)).
 
 The designer states who works a switch, as `switch.authorization`. It is an explicit
 choice among four, and the drawing has a switch symbol for each. Each choice fixes
