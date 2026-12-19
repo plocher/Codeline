@@ -344,7 +344,6 @@ def derive_routes(out):
             if len(nxt) != 1:
                 if len(nxt) > 1:
                     finding(place, f"mast {mname}: a route of it meets {len(nxt) + 1} ends joined as one")
-                routes.append((switches, blocks))
                 return
             q = nxt[0]
             if q in seen:
@@ -355,14 +354,12 @@ def derive_routes(out):
             elif q[1] == "irj":
                 if masts_at(q[0], q[2]):        # the next signal, or the limit of the interlocking
                     way = "right" if q[3] == "left" else "left"
-                    beyond = [PLACES[n[0]]["track"][n[2]].get("direction")
-                              for n in MEMBERS.get(region(other_side(q)), [])
-                              if n[1] == "track" and n[0] in PLACES and n[2] in PLACES[n[0]].get("track", {})]
-                    if any(d and d != way for d in beyond):
-                        NO_ROUTE.setdefault(place, []).append(
-                            {"mast": mname, "switches": switches, "because": "against the current of traffic"})
-                    else:
-                        routes.append((switches, blocks))
+                    beyond = sorted(n[2] for n in MEMBERS.get(region(other_side(q)), [])
+                                    if n[1] == "track" and n[0] in PLACES
+                                    and PLACES[n[0]].get("track", {}).get(n[2], {}).get("direction", way) != way)
+                    # A way that leaves against a track's current of traffic is a route (the owner): the
+                    # dispatcher has more to do before he authorizes it. The route says which track.
+                    routes.append((switches, blocks, beyond))
                 elif len(NET[find(other_side(q))]) == 1:
                     finding(place, f"mast {mname}: a way from it leaves the file at irj {q[2]} and at no signal; "
                                    f"no route")
@@ -383,15 +380,12 @@ def derive_routes(out):
                         continue                # a gang cannot be at both positions
                     walk((q[0], q[1], q[2], end), {**switches, lead: position}, blocks, seen)
 
-        took("A way from a controlled mast that leaves onto a track against that track's current of traffic is "
-             "no route (the rule of tools/station_file.py; Data Model 3.3 says only that automatic signals "
-             "protect the current alone).")
         took("A way from a controlled mast is a route only where it ends at a joint with a mast. One that ends "
              "at a bumper is no route.")
 
         walk(ahead, {}, [], {ahead})
         written = []
-        for switches, blocks in routes:
+        for switches, blocks, against in routes:
             sections = []
             for b, sig in blocks:
                 if not sections or sections[-1].get("signal") != sig:
@@ -405,6 +399,10 @@ def derive_routes(out):
                 if home is not None:
                     home["switches"][lead] = position
             r = {"sections": sections}
+            if against:
+                took("A route that leaves onto a track against its current of traffic. The route was written "
+                     "with `against`, the name of that track; the file form has no such field.")
+                r["against"] = against[0]
             if rear:
                 r["approach"] = ref(place, rear[0], "block", rear[1])
             written.append(r)

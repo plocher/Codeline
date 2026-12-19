@@ -6864,6 +6864,41 @@
         {
          "signal": "784",
          "switches": {
+          "799": "NORMAL"
+         },
+         "blocks": [
+          "799T1"
+         ]
+        }
+       ],
+       "against": "785T",
+       "approach": {
+        "at": "Gilroy",
+        "block": "779T"
+       }
+      },
+      {
+       "sections": [
+        {
+         "signal": "784",
+         "switches": {
+          "783": "NORMAL",
+          "795": "NORMAL"
+         },
+         "blocks": [
+          "783T1",
+          "795T1"
+         ]
+        },
+        {
+         "switches": {},
+         "blocks": [
+          "797T"
+         ]
+        },
+        {
+         "signal": "784",
+         "switches": {
           "799": "REVERSE"
          },
          "blocks": [
@@ -6895,6 +6930,36 @@
       }
      ],
      "784EC": [
+      {
+       "sections": [
+        {
+         "signal": "784",
+         "switches": {
+          "795": "REVERSE"
+         },
+         "blocks": [
+          "795T1"
+         ]
+        },
+        {
+         "switches": {},
+         "blocks": [
+          "797T"
+         ]
+        },
+        {
+         "signal": "784",
+         "switches": {
+          "799": "NORMAL"
+         },
+         "blocks": [
+          "799T1"
+         ]
+        }
+       ],
+       "against": "785T",
+       "approach": "793T"
+      },
       {
        "sections": [
         {
@@ -7213,6 +7278,39 @@
         {
          "signal": "814",
          "switches": {
+          "813": "NORMAL"
+         },
+         "blocks": [
+          "813T1"
+         ]
+        },
+        {
+         "switches": {
+          "815": "REVERSE"
+         },
+         "blocks": [
+          "815T1"
+         ]
+        },
+        {
+         "signal": "816",
+         "switches": {},
+         "blocks": [
+          "815AT1"
+         ]
+        }
+       ],
+       "against": "819T",
+       "approach": {
+        "at": "Luchessa",
+        "block": "786T"
+       }
+      },
+      {
+       "sections": [
+        {
+         "signal": "814",
+         "switches": {
           "813": "REVERSE"
          },
          "blocks": [
@@ -7223,6 +7321,43 @@
        "approach": {
         "at": "Luchessa",
         "block": "786T"
+       }
+      }
+     ],
+     "814WA": [
+      {
+       "sections": [
+        {
+         "signal": "814",
+         "switches": {
+          "813": "REVERSE"
+         },
+         "blocks": [
+          "813T1"
+         ]
+        }
+       ],
+       "against": "786T",
+       "approach": "01T"
+      }
+     ],
+     "816EA": [
+      {
+       "sections": [
+        {
+         "signal": "816",
+         "switches": {
+          "815": "NORMAL"
+         },
+         "blocks": [
+          "815AT1"
+         ]
+        }
+       ],
+       "against": "819T",
+       "approach": {
+        "at": "Luchessa",
+        "block": "785T"
        }
       }
      ],
@@ -7239,6 +7374,36 @@
          ]
         }
        ],
+       "approach": "819T"
+      },
+      {
+       "sections": [
+        {
+         "signal": "816",
+         "switches": {
+          "815": "REVERSE"
+         },
+         "blocks": [
+          "815AT1"
+         ]
+        },
+        {
+         "switches": {},
+         "blocks": [
+          "815T1"
+         ]
+        },
+        {
+         "signal": "814",
+         "switches": {
+          "813": "NORMAL"
+         },
+         "blocks": [
+          "813T1"
+         ]
+        }
+       ],
+       "against": "786T",
        "approach": "819T"
       }
      ],
@@ -7259,6 +7424,38 @@
       }
      ],
      "818WAB": [
+      {
+       "sections": [
+        {
+         "signal": "818",
+         "switches": {
+          "817": "NORMAL"
+         },
+         "blocks": [
+          "817T1"
+         ]
+        },
+        {
+         "switches": {
+          "815": "NORMAL"
+         },
+         "blocks": [
+          "815T1"
+         ]
+        },
+        {
+         "signal": "814",
+         "switches": {
+          "813": "NORMAL"
+         },
+         "blocks": [
+          "813T1"
+         ]
+        }
+       ],
+       "against": "786T",
+       "approach": "820T"
+      },
       {
        "sections": [
         {
@@ -7466,6 +7663,21 @@
          ]
         }
        ],
+       "approach": "832T"
+      },
+      {
+       "sections": [
+        {
+         "signal": "830",
+         "switches": {
+          "829": "REVERSE"
+         },
+         "blocks": [
+          "829T1"
+         ]
+        }
+       ],
+       "against": "820T",
        "approach": "832T"
       }
      ]
@@ -7745,6 +7957,24 @@
    "Watsonville": {
     "route": {
      "838EAB": [
+      {
+       "sections": [
+        {
+         "signal": "838",
+         "switches": {
+          "837": "NORMAL"
+         },
+         "blocks": [
+          "837T1"
+         ]
+        }
+       ],
+       "against": "03T",
+       "approach": {
+        "at": "Sargent",
+        "block": "838T"
+       }
+      },
       {
        "sections": [
         {
