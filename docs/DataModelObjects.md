@@ -4247,6 +4247,19 @@ asks for every switch of that path. It is an appliance, backed by one device:
 is all that a selector adds. It decides nothing: on the prototype it is the wiring
 from the contacts of a rotary switch, or a diode matrix, to the switch controls.
 
+**The table follows from a ladder.** A ladder is the fan of switches that leads from one
+track to several. The designer states where it starts ([File Form](FileForm.md) 3.27),
+and the derivation follows the track from there:
+
+| Step | Rule |
+| :--- | :--- |
+| Its switches | From the start, each dispatcher's switch that the track meets at its points, and both of its legs. Plain track between two such switches is passed. A leg ends where the track meets anything else. |
+| Its positions | One for each leg that ends. The position states every switch on the way to it, and its track is the first track of that leg. |
+| Their order | Across the yard, as the hands of the switches place the legs side by side. Position 1 is on the side of the track that is nearest the start: the one that is reached through the fewest switches. |
+| Two ladders that face each other | Where two ladders reach the same tracks from opposite ends, a track has one number on both. One ladder leads with its own order and the other takes the numbers of the tracks. The ladder that leads is the one on the normal leg of the switch where the two part. Where they part at no one switch, it is the first by name. |
+
+A switch on a ladder has no lever of its own in the office: the selector is its control.
+
 **An entrance and its exits are one selector.** In entrance-exit control a person
 names where a train enters and where it leaves, and the switches between follow. A
 selector has one entrance, and each of its positions is an exit. A yard that is
@@ -4273,6 +4286,7 @@ same over each:
 | A rotary switch and a pushbutton | Gives the rotary's position when the button is pressed, and keeps it. |
 | A pushbutton for each path | Gives the path of the button that was pressed last, and keeps it. |
 | A rotary encoder with a display | Steps a position, shows it, and gives it. |
+| A rotary encoder and a pushbutton | Steps a number between its limits, and gives it when the button is pressed, and keeps it. |
 | A click sequence on a screen | Gives the path that was clicked. |
 
 The encoder holds what has to outlast a button, and the display of what is chosen is
@@ -4305,7 +4319,7 @@ what was chosen.
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
 | `selector.name` | `string` | A label, unique at its office or fascia. Nothing is read out of it (4.2). |
-| Its positions | A table | For each position `1..N`: a label, and the switches it states, each at `NORMAL` or `REVERSE`. A position can state none. |
+| Its positions | A table | For each position `1..N`: the track that it leads to, and the switches it states, each at `NORMAL` or `REVERSE`. It follows from the selector's ladder ([File Form](FileForm.md) 6.4). The label of a position is the name of its track. |
 
 ### COMPOSED CLUSTERS
 
@@ -4347,6 +4361,27 @@ Feature: A selector on a fascia
     Then no switch is asked
 ```
 
+```gherkin
+Feature: The positions of a selector follow from its ladder
+
+  Scenario: A ladder numbers its tracks across the yard, from the side nearest its start
+    Given the ladder Departure of Watsonville, which starts at 03T
+    Then its positions 1 to 7 lead to 1ET, 2ET, 3ET, 4ET, 5ET, 6ET and 7ET
+    And position 1 states switch 3 at NORMAL
+    And position 7 states switch 3 at REVERSE and switches 5 to 13 at NORMAL
+
+  Scenario: A ladder that faces another takes the numbers of the tracks
+    Given the ladder Arrival of Watsonville, which starts at 839AT
+    And the ladder Departure on the normal leg of switch 837, where the two part
+    Then position 1 of Arrival leads to 1BT
+    And position 7 of Arrival leads to 7BT and states switch 15 at REVERSE
+
+  Scenario: A switch on a ladder has no lever in the office
+    Given the ladders Departure and Arrival of Watsonville
+    Then the office has a selector for each ladder
+    And the office has no switch control for switches 3 to 25
+```
+
 
 The features enter the gate when the object is built.
 
@@ -4358,13 +4393,38 @@ the feature above. A crew turns the selector to "Track 3": switches 1 and 3 are 
 asked for `REVERSE`, each moves when nothing locks it, and each is proven by its own
 report.
 
-Watsonville has two selectors at the office, one for arrival and one for departure,
-worked with signal 840. Switch 837 at the throat and signal 838 have levers of their
-own in a column, so the two selectors share no switch
-([plocher/Codeline#3](https://github.com/plocher/Codeline/issues/3)). The staging
-ladder of UP-Oakland-Sub has one that a crew works
-([plocher/Codeline#18](https://github.com/plocher/Codeline/issues/18)). Their tables
-are not written here.
+### EXAMPLE: The two ladders of Watsonville
+
+Watsonville is a staging yard of seven tracks. A train leaves it over the ladder
+`Departure`, which starts at `03T`, and enters it over the ladder `Arrival`, which starts
+at `839AT`. Each has a selector at the office: a rotary encoder with a pushbutton. Switch
+837 at the throat chooses between the two ladders, and signal 838 clears the routes. Both
+have levers of their own, so the two selectors share no switch
+([plocher/Codeline#3](https://github.com/plocher/Codeline/issues/3)), and the machine has three
+columns for Watsonville: signal 838, switch 837, and the two selectors.
+
+The dispatcher turns a selector to a number and presses its button. The office then holds
+that position as the control of each switch on the ladder. The CODE button of Watsonville
+sends them with the controls of 837 and 838.
+
+| Position | `Departure`: track | Its switches | `Arrival`: track | Its switches |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | `1ET` | 3 `NORMAL` | `1BT` | 15 to 23 `NORMAL`, 25 `REVERSE` |
+| 2 | `2ET` | 3 `REVERSE`, 5 `REVERSE` | `2BT` | 15 to 25 `NORMAL` |
+| 3 | `3ET` | 3 `REVERSE`, 5 `NORMAL`, 7 `REVERSE` | `3BT` | 15 to 21 `NORMAL`, 23 `REVERSE` |
+| 4 | `4ET` | 3 `REVERSE`, 5 and 7 `NORMAL`, 9 `REVERSE` | `4BT` | 15 to 19 `NORMAL`, 21 `REVERSE` |
+| 5 | `5ET` | 3 `REVERSE`, 5 to 9 `NORMAL`, 11 `REVERSE` | `5BT` | 15 and 17 `NORMAL`, 19 `REVERSE` |
+| 6 | `6ET` | 3 `REVERSE`, 5 to 11 `NORMAL`, 13 `REVERSE` | `6BT` | 15 `NORMAL`, 17 `REVERSE` |
+| 7 | `7ET` | 3 `REVERSE`, 5 to 13 `NORMAL` | `7BT` | 15 `REVERSE` |
+
+`Departure` has `1ET` nearest its start, so its own order is 1 to 7. `Arrival` reaches the
+same seven tracks from their other end: `1ET`, `1DT`, `1CT` and `1BT` are one staging
+track. The two ladders part at switch 837, with `Departure` on its normal leg, so
+`Departure` leads and `1BT` is position 1 of `Arrival`. Position 4 is the same staging
+track on both selectors.
+
+The staging ladder of UP-Oakland-Sub has a selector that a crew works
+([plocher/Codeline#18](https://github.com/plocher/Codeline/issues/18)).
 
 ## 18. `Object:BAND`
 *A value that holds from one point of a line to another.*

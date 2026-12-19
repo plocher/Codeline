@@ -41,8 +41,8 @@ The id follows from the place of the appliance, where it is used and what it wor
 
 - **{place}**: The place of the switch, the signal or the track that the appliance works, controls or shows. The track between two interlockings has both, in the order of its line. Two offices that meet there show the same lamps under the same ids.
 - **{in}**: Where a control or a lamp is used: `office`, in the office that works the place, or `field`, at the field unit, on the fascia or on a local panel. A control or a lamp is named by what it controls or shows, and that is one thing in both. Lock control `827` in the office and lock control `827` on the fascia ask for the same lock, and the track lamps of `01T` in the office and in the field show the same track circuit.
-- **{kind}**: The kind of control or lamp, in the words of the layout file with a hyphen for each space ([File Form](../FileForm.md) 4.1): `switch-control`, `signal-control`, `lock-control`, `maintainer-call`, `train-order-control`, `track-lamp`, `traffic-lamp`, `lever`, `lamp`.
-- **{name}**: The name of the switch, the signal, the maintainer call, the track circuit or the block, the face of a train order signal (`Gilroy.E`), or the lever's or the lamp's own name where the place states one (`Sargent:field:lever:HBAK`).
+- **{kind}**: The kind of control or lamp, in the words of the layout file with a hyphen for each space ([File Form](../FileForm.md) 4.1): `switch-control`, `signal-control`, `lock-control`, `maintainer-call`, `train-order-control`, `selector`, `track-lamp`, `traffic-lamp`, `lever`, `lamp`.
+- **{name}**: The name of the switch, the signal, the maintainer call, the track circuit or the block, the face of a train order signal (`Gilroy.E`), the ladder of a selector (`Watsonville:office:selector:Departure`), or the lever's or the lamp's own name where the place states one (`Sargent:field:lever:HBAK`).
 
 > **Not built yet.** The station file writes the electric lock of switch 827 as `Corporal:lock:827` and the crew's lever as `Corporal:lever:827`, and no office control has an id ([Codeline 61](https://github.com/plocher/Codeline/issues/61)).
 

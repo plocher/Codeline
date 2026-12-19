@@ -2262,6 +2262,14 @@
     "839BT": {},
     "841T": {},
     "843T": {}
+   },
+   "ladder": {
+    "Departure": {
+     "start": "03T"
+    },
+    "Arrival": {
+     "start": "839AT"
+    }
    }
   }
  },
@@ -5319,6 +5327,12 @@
     },
     "0x1E": {
      "type": "MAX7313"
+    },
+    "0x50": {
+     "type": "KnobEncoderRGB"
+    },
+    "0x51": {
+     "type": "KnobEncoderRGB"
     }
    },
    "transports": {
@@ -5333,6 +5347,28 @@
     }
    },
    "devices": [
+    {
+     "type": "SELECTOR_KNOB",
+     "serves": {
+      "at": "Watsonville",
+      "selector": "Departure"
+     },
+     "wiring": {
+      "BUTTON": "0x51/BUTTON",
+      "VALUE": "0x51/VALUE"
+     }
+    },
+    {
+     "type": "SELECTOR_KNOB",
+     "serves": {
+      "at": "Watsonville",
+      "selector": "Arrival"
+     },
+     "wiring": {
+      "BUTTON": "0x50/BUTTON",
+      "VALUE": "0x50/VALUE"
+     }
+    },
     {
      "type": "LOCK_LEVER",
      "serves": {

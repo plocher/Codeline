@@ -36,6 +36,8 @@ What the converter could not carry from SPCoast to the trial form:
   - A lamp in the column of Sargent that shows Watsonville:837T1K: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Corporal that shows Watsonville:EFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Corporal that shows Watsonville:WFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - The three colours of a selector's knob (Watsonville:Arrival: B, G, R), and what they show.
+  - The three colours of a selector's knob (Watsonville:Departure: B, G, R), and what they show.
   - The name of a code line ('AAR Tokens'); the trial form has the encoding's kind.
 
 == the trial form expects it, and SPCoast does not state it ==

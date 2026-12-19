@@ -43,6 +43,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Head | One lamp unit of a signal mast. A mast has one head or several. |
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
 | Location, line, main line, main track | See [Background](Background.md) 5.1. |
+| Ladder | The fan of switches that leads from one track to the several tracks of a yard. A selector lines it ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). A crew puts it back only with the switch normal. The prototype's point lock, which holds the points against the stock rail, is another thing and has no part on a layout. |
 | House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |
 | Maintainer call | A lamp at a house that the dispatcher lights to call the signal maintainer. |
@@ -53,6 +54,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
+| Selector | One control that asks for a set of switches at once, as the positions of a ladder ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
 | Station | One of two things. On the railroad, an item of the timetable and of the dispatcher, at a location ([Data Model](DataModel.md) 2). On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A route of a railroad with its own timetable and mileposts, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |

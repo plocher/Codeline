@@ -128,6 +128,7 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
 | `train order` | The faces of a train order signal | 3.26 |
+| `ladder` | The track where a ladder starts | 3.27 |
 | `house` | Where a bungalow stands | 3.17 |
 | `office` | Its name | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
@@ -1616,7 +1617,8 @@ has one office. Its code line follows from them ([`Object:CODE_LINE`](DataModelO
 
 | Control or lamp | One for each |
 | :--- | :--- |
-| A switch control | Switch or derail that follows no other, with the authorization `DISPATCHER` or `DUAL` |
+| A switch control | Switch or derail that follows no other and is on no ladder, with the authorization `DISPATCHER` or `DUAL` |
+| A selector | Ladder (3.27) |
 | A signal control | Signal |
 | A lock control | Locked switch |
 | A maintainer call | `maintainer call` (3.16) |
@@ -2354,6 +2356,33 @@ layout (3.1).
 The board stands at the station of its place. One record stands for the whole signal: each face, and for each face its
 lever with its lamps (3.19).
 
+### 3.27 `ladder`
+
+A ladder: the fan of switches that leads from one track to several, which a selector lines
+([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)).
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"ladder": {
+ "Departure": {"start": "03T"},
+ "Arrival": {"start": "839AT"}
+}
+```
+
+</td><td>
+
+**`start`** · name of a track of the place · Required<br>
+The track where the ladder begins. From there the track leads to the points of the ladder's first switch.
+
+</td></tr>
+</table>
+
+A ladder states where it starts and nothing else. Its switches, its positions and their numbers follow from the track
+(6.4), and its selector at the office follows by rule (3.18).
+
 ## 4. References and Connections
 
 Records name each other: a joint names the switch beside it, a mast its signal, a block the track that it covers.
@@ -2407,6 +2436,7 @@ field unit gives the fact:
 | `lock control` | The switch | [`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control) |
 | `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
 | `train order control` | The train order signal, with `face` | [`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal) |
+| `selector` | The ladder | [`Object:SELECTOR`](DataModelObjects.md#17-objectselector) |
 | `track lamp` | The track circuit of the OS section. Or the stretch of `between`, with `line` in place of `at` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `traffic lamp` | The stretch of `between`, with `line` in place of `at`, and `direction`: the side that the traffic runs toward | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
@@ -2557,6 +2587,9 @@ those about the railroad.
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | A train order signal stands at a station whose method of operation is other than `TT&TO`. | The board at Gilroy, under CTC. |
 | A face of a train order signal is a letter that is no direction word of the layout, or is stated twice. | 3.26 |
+| The start of a ladder is no track of its place, or the track from it meets no dispatcher's switch at its points. | 3.27 |
+| A switch is on two ladders. | [`Object:SELECTOR`](DataModelObjects.md#17-objectselector) |
+| A switch on a ladder states no hand. | Its legs are taken normal first. |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
 | A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated. | 3.1 |
@@ -2694,6 +2727,7 @@ with the rules of this document. It holds:
 | The members of each gang | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The limits of each interlocking | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |
 | The routes of each mast | [`Object:ROUTE`](DataModelObjects.md#12-objectroute) |
+| The positions of each ladder | [`Object:SELECTOR`](DataModelObjects.md#17-objectselector) |
 | The binding of each field unit's end of a code line | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | The findings | 5.3 |
 
@@ -2703,8 +2737,8 @@ they differ, the reader refuses the file and says that it has to be derived agai
 **Each record is under the thing that the designer placed**: a block, a mast, a line. A track circuit or a detector
 appears in the block that it is part of.
 
-**The form so far** covers the routes, the automatic signals, the blocks, the signaled track between interlockings, the
-findings and the bindings:
+**The form so far** covers the routes, the automatic signals, the blocks, the ladders, the signaled track between
+interlockings, the findings and the bindings:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -2771,7 +2805,7 @@ is occupied, and its two traffic lamps hold on the same term
 
 </td><td>
 
-**`places`** · object: place to its `route`, its `automatic`, its `block` and its `findings`
+**`places`** · object: place to its `route`, its `automatic`, its `block`, its `ladder` and its `findings`
 
 **`route`** · object: controlled mast to the list of its routes<br>
 The routes of that place, each under the mast where it begins ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
@@ -2886,6 +2920,36 @@ its joint, and it covers no track.
 
 The block is occupied while any track circuit of its sections or any of its detectors is. A reference to a track
 circuit, as the `serves` of an element (3.22), resolves against the track circuits and the detectors of these blocks.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+   "ladder": {
+    "Departure": {"positions": {
+     "1": {"track": "1ET",
+      "switches": {"3": "NORMAL"}},
+     "2": {"track": "2ET",
+      "switches": {"3": "REVERSE",
+       "5": "REVERSE"}}
+    }}
+   },
+```
+
+</td><td>
+
+**`ladder`** · object: ladder to its `positions` · Left out where the place has none<br>
+Each ladder of that place (3.27). The sample is of Watsonville.
+
+**`positions`** · object: number to a position<br>
+The positions of the ladder's selector, numbered from 1 by the rules of
+[`Object:SELECTOR`](DataModelObjects.md#17-objectselector). A selector that stands at the number asks for that position.
+
+**`track`** · name of a track<br>
+The track that the position leads to.
+
+**`switches`** · object: switch to `NORMAL` or `REVERSE`<br>
+Every switch on the way from the start to that track, with the position that it needs.
 
 </td></tr>
 <tr valign="top"><td>

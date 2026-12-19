@@ -22,7 +22,6 @@ What the converter could not carry from SPCoast to the trial form:
   - A marker on the track of kind RULE_290_G. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - An appliance of kind 'lamp' (Watsonville:EFL).
   - An appliance of kind 'lamp' (Watsonville:WFL).
-  - A marker on the track of kind LADDER. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - The Style of a head (TypeD), a product name. The trial form states the number of heads and the mast family.
   - A switch's device has its own Style ('powered, lock, dual'), which differs from the Style of the switch on the track plan ('powered').
   - The Kind of a chip (PCA9685 as PWM).
@@ -41,8 +40,9 @@ What the converter could not carry from SPCoast to the trial form:
   - A binding with no sense: a output on Sargent/D2/D (terminal CHAIN).
   - A pin of the processor stated as a driver with a Kind (D3: DIGITAL).
   - The columns of a machine, and the column that each lever stands in.
-  - A device of a machine: selector of Style None (Departure).
-  - A device of a machine: selector of Style None (Arrival).
+  - A pin that is not A1 to B8 on a chip (SouthCTC/0x51/BUTTON).
+  - The range of a selector's knob (1 to 7). The trial form takes the upper limit from the number of positions that the ladder gives.
+  - A pin that is not A1 to B8 on a chip (SouthCTC/0x50/BUTTON).
   - The UNUSED terminal of a lock lever.
   - An inverted indication on a lever (`!827WLK`).
   - The colour of a lamp of the model board, and its Name (OS, TRACK, HBD).
@@ -52,6 +52,8 @@ What the converter could not carry from SPCoast to the trial form:
   - A lamp in the column of Sargent that shows Watsonville:837T1K: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Corporal that shows Watsonville:EFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Corporal that shows Watsonville:WFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - The three colours of a selector's knob (Watsonville:Arrival: B, G, R), and what they show.
+  - The three colours of a selector's knob (Watsonville:Departure: B, G, R), and what they show.
   - The name of a code line ('AAR Tokens'); the trial form has the encoding's kind.
 
 == the trial form expects it, and SPCoast does not state it ==
@@ -68,6 +70,7 @@ What the converter could not carry from SPCoast to the trial form:
   - A marker of GCOR rule 9.14 with a Direction, on a track: written as the `direction` of that track, its current of traffic. The name of the main track (`main`) was not written.
   - A lamp on the field unit's processor named after a track circuit (1T1). Written as a lamp in the place's `field` section that shows that track circuit.
   - A contact with an indication (HBA, HBAK): written as a lever in the `field` section; the office's lamp that shows it is stated where the machine has one.
+  - A LADDER marker states the track that it is placed on. SPCoast also holds the leg of the switch behind it as its start (837.N) and its switches; the trial form derives the switches.
   - Main track. The owner: the mains are the lines that run between interlockings, except the beet loader. Read as: a track with an end in each of two places, and no industry end. One between two stations is MT; two are Double where they carry a marker of GCOR rule 9.14 with a direction, else 2MT.
   - A terminal's sense. SPCoast states high or low on every binding. The converter wrote `sense` only on those that are high.
   - A lamp named after a face of a train order board (Gilroy.E): written as a lamp of that face's lever. SPCoast draws one lamp for a lever and does not say which colour it is.

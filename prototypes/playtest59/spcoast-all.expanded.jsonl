@@ -270,19 +270,9 @@
 {"at": "Watsonville", "in": "plant", "track circuit": "839BT", "id": "Watsonville:839BT", "appliance": "sensor", "built on": "Watsonville"}
 {"at": "Watsonville", "in": "plant", "track circuit": "9T1", "id": "Watsonville:9T1", "appliance": "sensor", "built on": "Watsonville"}
 {"at": "Watsonville", "in": "office", "code": "Watsonville", "id": "Watsonville:office:code", "appliance": "control", "built on": "SouthCTC"}
-{"at": "Watsonville", "in": "office", "switch control": "11", "id": "Watsonville:office:switch-control:11", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "13", "id": "Watsonville:office:switch-control:13", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "15", "id": "Watsonville:office:switch-control:15", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "17", "id": "Watsonville:office:switch-control:17", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "19", "id": "Watsonville:office:switch-control:19", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "21", "id": "Watsonville:office:switch-control:21", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "23", "id": "Watsonville:office:switch-control:23", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "25", "id": "Watsonville:office:switch-control:25", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "3", "id": "Watsonville:office:switch-control:3", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "5", "id": "Watsonville:office:switch-control:5", "appliance": "control"}
-{"at": "Watsonville", "in": "office", "switch control": "7", "id": "Watsonville:office:switch-control:7", "appliance": "control"}
 {"at": "Watsonville", "in": "office", "switch control": "837", "id": "Watsonville:office:switch-control:837", "appliance": "control", "built on": "SouthCTC"}
-{"at": "Watsonville", "in": "office", "switch control": "9", "id": "Watsonville:office:switch-control:9", "appliance": "control"}
+{"at": "Watsonville", "in": "office", "selector": "Departure", "id": "Watsonville:office:selector:Departure", "appliance": "control", "built on": "SouthCTC"}
+{"at": "Watsonville", "in": "office", "selector": "Arrival", "id": "Watsonville:office:selector:Arrival", "appliance": "control", "built on": "SouthCTC"}
 {"at": "Watsonville", "in": "office", "signal control": "838", "id": "Watsonville:office:signal-control:838", "appliance": "control", "built on": "SouthCTC"}
 {"at": "Watsonville", "in": "office", "signal control": "840", "id": "Watsonville:office:signal-control:840", "appliance": "control"}
 {"at": "Watsonville", "in": "office", "track lamp": "11T1", "id": "Watsonville:office:track-lamp:11T1", "appliance": "lamp"}

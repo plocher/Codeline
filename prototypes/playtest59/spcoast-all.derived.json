@@ -2262,6 +2262,14 @@
     "839BT": {},
     "841T": {},
     "843T": {}
+   },
+   "ladder": {
+    "Departure": {
+     "start": "03T"
+    },
+    "Arrival": {
+     "start": "839AT"
+    }
    }
   }
  },
@@ -5319,6 +5327,12 @@
     },
     "0x1E": {
      "type": "MAX7313"
+    },
+    "0x50": {
+     "type": "KnobEncoderRGB"
+    },
+    "0x51": {
+     "type": "KnobEncoderRGB"
     }
    },
    "transports": {
@@ -5333,6 +5347,28 @@
     }
    },
    "devices": [
+    {
+     "type": "SELECTOR_KNOB",
+     "serves": {
+      "at": "Watsonville",
+      "selector": "Departure"
+     },
+     "wiring": {
+      "BUTTON": "0x51/BUTTON",
+      "VALUE": "0x51/VALUE"
+     }
+    },
+    {
+     "type": "SELECTOR_KNOB",
+     "serves": {
+      "at": "Watsonville",
+      "selector": "Arrival"
+     },
+     "wiring": {
+      "BUTTON": "0x50/BUTTON",
+      "VALUE": "0x50/VALUE"
+     }
+    },
     {
      "type": "LOCK_LEVER",
      "serves": {
@@ -6220,7 +6256,7 @@
   }
  },
  "derived": {
-  "of": "sha256:2144c230f2aa4c67",
+  "of": "sha256:4d51226ba59b3c22",
   "lines": {
    "Coast": {
     "between": {
@@ -8891,6 +8927,140 @@
         ]
        }
       ]
+     }
+    },
+    "ladder": {
+     "Departure": {
+      "positions": {
+       "1": {
+        "track": "1ET",
+        "switches": {
+         "3": "NORMAL"
+        }
+       },
+       "2": {
+        "track": "2ET",
+        "switches": {
+         "3": "REVERSE",
+         "5": "REVERSE"
+        }
+       },
+       "3": {
+        "track": "3ET",
+        "switches": {
+         "3": "REVERSE",
+         "5": "NORMAL",
+         "7": "REVERSE"
+        }
+       },
+       "4": {
+        "track": "4ET",
+        "switches": {
+         "3": "REVERSE",
+         "5": "NORMAL",
+         "7": "NORMAL",
+         "9": "REVERSE"
+        }
+       },
+       "5": {
+        "track": "5ET",
+        "switches": {
+         "3": "REVERSE",
+         "5": "NORMAL",
+         "7": "NORMAL",
+         "9": "NORMAL",
+         "11": "REVERSE"
+        }
+       },
+       "6": {
+        "track": "6ET",
+        "switches": {
+         "3": "REVERSE",
+         "5": "NORMAL",
+         "7": "NORMAL",
+         "9": "NORMAL",
+         "11": "NORMAL",
+         "13": "REVERSE"
+        }
+       },
+       "7": {
+        "track": "7ET",
+        "switches": {
+         "3": "REVERSE",
+         "5": "NORMAL",
+         "7": "NORMAL",
+         "9": "NORMAL",
+         "11": "NORMAL",
+         "13": "NORMAL"
+        }
+       }
+      }
+     },
+     "Arrival": {
+      "positions": {
+       "1": {
+        "track": "1BT",
+        "switches": {
+         "15": "NORMAL",
+         "17": "NORMAL",
+         "19": "NORMAL",
+         "21": "NORMAL",
+         "23": "NORMAL",
+         "25": "REVERSE"
+        }
+       },
+       "2": {
+        "track": "2BT",
+        "switches": {
+         "15": "NORMAL",
+         "17": "NORMAL",
+         "19": "NORMAL",
+         "21": "NORMAL",
+         "23": "NORMAL",
+         "25": "NORMAL"
+        }
+       },
+       "3": {
+        "track": "3BT",
+        "switches": {
+         "15": "NORMAL",
+         "17": "NORMAL",
+         "19": "NORMAL",
+         "21": "NORMAL",
+         "23": "REVERSE"
+        }
+       },
+       "4": {
+        "track": "4BT",
+        "switches": {
+         "15": "NORMAL",
+         "17": "NORMAL",
+         "19": "NORMAL",
+         "21": "REVERSE"
+        }
+       },
+       "5": {
+        "track": "5BT",
+        "switches": {
+         "15": "NORMAL",
+         "17": "NORMAL",
+         "19": "REVERSE"
+        }
+       },
+       "6": {
+        "track": "6BT",
+        "switches": {
+         "15": "NORMAL",
+         "17": "REVERSE"
+        }
+       },
+       "7": {
+        "track": "7BT",
+        "switches": {
+         "15": "REVERSE"
+        }
+       }
+      }
      }
     }
    }

@@ -41,12 +41,12 @@ alone.
 | | Values |
 | :--- | :--- |
 | Direction | `IN`: the processor reads it. `OUT`: the processor drives it. |
-| Value | `BIT`: asserted or not. `LEVEL`: from 0 to 100 percent. `POSITION`: where a servo stands. `COLOUR`: what a pixel shows. |
+| Value | `BIT`: asserted or not. `LEVEL`: from 0 to 100 percent. `POSITION`: where a servo stands. `COLOUR`: what a pixel shows. `COUNT`: the number that a knob stands at. |
 
 A lamp is `OUT` `LEVEL`: 0 percent is off and 100 percent is on.
 
 **A channel states the set of what it can do,** as the pin map of a board does:
-`DIGITAL_IN`, `DIGITAL_OUT`, `ANALOG_IN`, `ANALOG_OUT`, `PWM`, `SERVO`, `PIXEL`, and the
+`DIGITAL_IN`, `DIGITAL_OUT`, `ANALOG_IN`, `ANALOG_OUT`, `PWM`, `SERVO`, `PIXEL`, `COUNT_IN`, and the
 part it can take in a bus (`I2C_SDA`, `I2C_SCL`, `SERIAL_TX`, `SERIAL_RX`). A pin that a
 bus uses carries no terminal.
 
@@ -60,6 +60,7 @@ bus uses carries no terminal.
 | `OUT` `LEVEL` | `PWM` or `ANALOG_OUT`; or `DIGITAL_OUT`, which gives 0 and 100 percent only |
 | `OUT` `POSITION` | `SERVO` |
 | `OUT` `COLOUR` | `PIXEL` |
+| `IN` `COUNT` | `COUNT_IN` |
 
 A terminal on a channel that cannot carry it is a finding.
 
@@ -89,6 +90,7 @@ The elements:
 | `SERVO` | `S` (`OUT` `POSITION`) | A switch, a derail | The positions for NORMAL and REVERSE |
 | `POINT_CONTACTS` | `N`, `R` (`IN` `BIT`) | A switch, a derail | None |
 | `CONTACT` | `CONTACT` (`IN` `BIT`) | A control of an office or of a crew, an alarm | None |
+| `KNOB` | `VALUE` (`IN` `COUNT`) | A selector | The lowest and the highest number, and whether it wraps from one to the other. The highest is the number of the selector's positions unless the element states another. |
 | `SENSOR` | `OCC` (`IN` `BIT`) | A track circuit | `holdoff.make_ms`, `holdoff.dropout_ms` |
 | `LAMP` | `LAMP` (`OUT` `LEVEL`) | A lamp of an office or of a fascia, an indication of a control | The brightness |
 | `HEAD_3MUX2A` | `S0`, `S1` (`OUT` `BIT`) | A head of a mast | None |
@@ -149,6 +151,7 @@ The devices:
 | `SIGNAL_LEVER` | `CONTACT`s `NGS`, `SGS`, `HS`; `LAMP`s `NGK`, `SGK`, `STOP` | A signal control |
 | `LOCK_LEVER` | `CONTACT` `WLS` in an office, `WLQ` in the field; `LAMP`s `WLK`, `WLQK` | A lock control |
 | `TRAIN_ORDER_LEVER` | `CONTACT`s `STOP`, `SLOW`; `LAMP`s `RED`, `YELLOW`, `GREEN`, each where the lever has it | A train order control |
+| `SELECTOR_KNOB` | `KNOB` `VALUE`; `CONTACT` `BUTTON` | A selector: the number is taken when the button is pressed |
 
 ## 5. A chip
 
@@ -169,6 +172,7 @@ The chips:
 | `PCA9685` | I2C address | 16 | `PWM` or `SERVO`, one of them for the whole chip |
 | `INA219` | I2C address | None | It measures a current for its board. |
 | `PIXEL_CHAIN` | A pin of the processor board | As many as are wired | `PIXEL` |
+| `KnobEncoderRGB` | I2C address | `VALUE`, `BUTTON`, `R`, `G`, `B` | `VALUE`: `COUNT_IN`. `BUTTON`: `DIGITAL_IN`. `R`, `G`, `B`: `PWM` |
 | `CMRI_NODE` | Its address on a C/MRI line | Its input bits and its output bits | `DIGITAL_IN`, `DIGITAL_OUT` |
 
 The sixteen channels of a `PCA9685` share one frequency. A `PCA9685` with a servo

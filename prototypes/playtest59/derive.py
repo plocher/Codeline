@@ -445,6 +445,115 @@ def derive_bindings():
     return out
 
 
+# ----------------------------------------------------------------- ladders
+
+def onward(port):
+    """From a port, the ports that the track leads on to: across the port's own joint, the other
+    side's net. For a switch end, the ports on its net."""
+    return [n for n in NET[find(port)] if n != port and n[1] != "track"]
+
+
+def tracks_on(port):
+    return [n[2] for n in NET[find(port)] if n[1] == "track"]
+
+
+def dispatchers_points(port):
+    return (port[1] == "switch" and port[3] == "common"
+            and PLACES[port[0]]["switch"][port[2]].get("switch.authorization") == "DISPATCHER")
+
+
+def plain_track(port):
+    """From a port that the walk arrives at, along plain track: (the tracks passed, the port that ends it).
+    The end is a switch end, a bumper, or None where the track parts or stops."""
+    tracks = []
+    while True:
+        tracks += [t for t in tracks_on(port) if t not in tracks]
+        nxt = onward(port)
+        if len(nxt) != 1:
+            return tracks, None
+        if nxt[0][1] != "irj":
+            return tracks, nxt[0]
+        port = other_side(nxt[0])
+        if port[1] != "irj":
+            return tracks, port
+
+
+def ladder_legs(port, path, legs):
+    """Every dispatcher's switch that is met at its points, both legs, left leg first by its hand."""
+    place, _, name, _ = port
+    sw = PLACES[place]["switch"][name]
+    hand = sw.get("switch.hand")
+    if hand not in ("LH", "RH"):
+        finding(place, f"switch {name}: it is on a ladder and states no hand, so its legs are taken normal first")
+    order = (("reverse", "REVERSE"), ("normal", "NORMAL")) if hand == "LH" else \
+        (("normal", "NORMAL"), ("reverse", "REVERSE"))
+    for end, position in order:
+        here = {**path, name: position}
+        tracks, stop = plain_track((place, "switch", name, end))
+        if stop and dispatchers_points(stop):
+            ladder_legs(stop, here, legs)
+        else:
+            legs.append({"track": tracks[0] if tracks else None, "tracks": tracks, "switches": here})
+
+
+def derive_ladders(out):
+    """Object:SELECTOR: the positions of a selector follow from its ladder (File Form 3.27, 6.4)."""
+    for place, rec in PLACES.items():
+        ladders, behind, on = {}, {}, {}
+        for name, lad in rec.get("ladder", {}).items():
+            start = (place, "track", lad["start"])
+            if find(start) not in NET or lad["start"] not in rec.get("track", {}):
+                finding(place, f"ladder {name}: its start {lad['start']} is no track of this place")
+                continue
+            first = None
+            for port in [n for n in NET[find(start)] if n[1] != "track"]:
+                tracks, stop = plain_track(other_side(port)) if port[1] == "irj" else ([], port)
+                if stop and dispatchers_points(stop):
+                    first = stop
+                elif stop and stop[1] == "switch":
+                    behind[name] = (stop[2], stop[3])
+            if first is None:
+                finding(place, f"ladder {name}: from {lad['start']} the track meets no dispatcher's switch at its points")
+                continue
+            legs = []
+            ladder_legs(first, {}, legs)
+            if len(legs[-1]["switches"]) < len(legs[0]["switches"]):   # begin beside the start
+                legs.reverse()
+            ladders[name] = legs
+            for sw in {s for leg in legs for s in leg["switches"]}:
+                on.setdefault(sw, []).append(name)
+        for sw, names in sorted(on.items()):
+            if len(names) > 1:
+                finding(place, f"switch {sw}: it is on the ladders {' and '.join(sorted(names))}")
+        # Two ladders that reach the same tracks from opposite ends give a track one number.
+        names = sorted(ladders)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                reach = {leg["track"]: set(leg["tracks"]) for leg in ladders[b]}
+                pair = {}
+                for n, leg in enumerate(ladders[a]):
+                    far = [t for t, along in reach.items() if along & set(leg["tracks"])]
+                    if len(far) == 1:
+                        pair[n] = far[0]
+                if len(pair) != len(ladders[a]) or len(set(pair.values())) != len(ladders[b]):
+                    continue
+                sa, sb = behind.get(a), behind.get(b)
+                parted = sa and sb and sa[0] == sb[0] and {sa[1], sb[1]} == {"normal", "reverse"}
+                if parted and sb[1] == "normal":       # the ladder on the normal leg leads
+                    order = {t: n for n, t in enumerate(leg["track"] for leg in ladders[b])}
+                    ladders[a].sort(key=lambda leg, o=order, pr={l2["track"]: pair[n] for n, l2 in
+                                                                 enumerate(ladders[a])}: o[pr[leg["track"]]])
+                else:
+                    if not parted:
+                        took("Which of two ladders that face each other leads, where they do not part at one "
+                             "switch; the first by name was taken.")
+                    order = {pair[n]: n for n in pair}
+                    ladders[b].sort(key=lambda leg, o=order: o[leg["track"]])
+        for name, legs in ladders.items():
+            out[place].setdefault("ladder", {})[name] = {"positions": {
+                str(n): {"track": leg["track"], "switches": leg["switches"]} for n, leg in enumerate(legs, 1)}}
+
+
 def derive_train_orders():
     """File Form 5.3: a train order signal at a station whose method of operation is other than TT&TO."""
     methods = {}
@@ -476,8 +585,11 @@ def derive():
     derive_automatic(places)
     bindings = derive_bindings()
     derive_train_orders()
+    derive_ladders(places)
     for place, rec in places.items():
         ordered = {k: dict(sorted(rec[k].items())) for k in ("route", "automatic", "block") if k in rec}
+        if "ladder" in rec:
+            ordered["ladder"] = rec["ladder"]
         if FINDINGS.get(place):
             ordered["findings"] = FINDINGS[place]
         places[place] = ordered

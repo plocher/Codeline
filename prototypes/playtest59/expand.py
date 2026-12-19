@@ -33,7 +33,7 @@ def took(fact):
 PLANT = {"switch": "turnout", "derail": "turnout", "track circuit": "sensor", "mast": "signalmast",
          "train order": "trainorder"}
 CONTROLS = ("switch control", "signal control", "lock control", "maintainer call", "code", "lever",
-            "train order control")
+            "train order control", "selector")
 LAMPS = ("track lamp", "traffic lamp", "lamp")
 
 
@@ -98,9 +98,13 @@ def expand_place(place, record, derived):
 
     if office_of(place) and has_interlocking(record):
         out.append(("office", {"code": place}))
+        ladders = derived.get("ladder", {})      # File Form 3.18: a selector for each ladder
+        laddered = {sw for lad in ladders.values() for pos in lad["positions"].values() for sw in pos["switches"]}
         for name, sw in points:
-            if sw.get("switch.authorization") in ("DISPATCHER", "DUAL"):
+            if sw.get("switch.authorization") in ("DISPATCHER", "DUAL") and name not in laddered:
                 out.append(("office", {"switch control": name}))
+        for name in ladders:
+            out.append(("office", {"selector": name}))
         for name in locked:
             out.append(("office", {"lock control": name}))
         for name in record.get("signal", {}):

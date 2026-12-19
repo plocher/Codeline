@@ -241,7 +241,7 @@ STYLES = {"powered": ("DISPATCHER", "POWER"), "powered, spring": ("DISPATCHER", 
 def convert_place(place):
     rec = ILS[place]
     out = {k: {} for k in ("block", "bumper", "derail", "house", "irj", "maintainer call", "mast",
-                           "signal", "switch", "track", "train order")}
+                           "signal", "switch", "track", "train order", "ladder")}
     field, office = {"lever": {}, "lamp": {}}, {"lever": {}, "lamp": {}}
 
     for name, a in sorted(rec["appliances"].items()):
@@ -387,7 +387,11 @@ def convert_place(place):
         if net.track_place == place:
             out["track"][ename] = {}
     for p in rec["track"].get("policies", []):
-        if p["given"]["Kind"] != "GCOR_RULE_9_14":
+        if p["given"]["Kind"] == "LADDER":      # File Form 3.27: a ladder states the track where it starts
+            out["ladder"][p["name"].split(":", 1)[1]] = {"start": p["derived"]["circuits"]["track"].split(":", 1)[1]}
+            took(READING, "A LADDER marker states the track that it is placed on. SPCoast also holds the leg of "
+                 "the switch behind it as its start (837.N) and its switches; the trial form derives the switches.")
+        elif p["given"]["Kind"] != "GCOR_RULE_9_14":
             took(NO_PLACE, f"A marker on the track of kind {p['given']['Kind']}. It states the method on that "
                  "track; the trial form states the method as a band of the line, between stations.")
 
@@ -574,10 +578,21 @@ def office_processors():
                          "wrote it as a lamp of the place's `office` section, named by its indication.")
                     ref = {"at": place, "lamp": ind}
                 elements.append({"type": "LAMP", "serves": ref, "wiring": wiring(b, chips)})
+            elif g["Appliance"] == "selector":   # Parts 4: a knob and its pushbutton
+                w = wiring({"BUTTON": b["BUTTON"]}, chips)
+                chip = b["VALUE"]["route"].split("/")[1]
+                chips.add(chip)
+                w["VALUE"] = f"{chip}/VALUE"
+                devices.append({"type": "SELECTOR_KNOB", "serves": {"at": place, "selector": name}, "wiring": w})
+                took(NO_PLACE, "The range of a selector's knob (1 to 7). The trial form takes the upper limit "
+                     "from the number of positions that the ladder gives.")
             elif g["Appliance"] == "button" or style == "code":
                 elements.append({"type": "CONTACT", "serves": {"code": place}, "wiring": wiring(b, chips)})
             else:
                 took(NO_PLACE, f"A device of a machine: {g['Appliance']} of Style {style!r} ({name}).")
+        for e in o.get("encoders", []):
+            took(NO_PLACE, f"The three colours of a selector's knob ({e['relations']['appliance']}: "
+                 f"{', '.join(sorted(e['relations']['bindings']))}), and what they show.")
         pname = o["relations"]["processor"]
         p = {"board": board_of(pname), "runs": [{"office": oname}],
              "chips": {c: t for c, t in chips_of(pname).items() if c in chips}}
