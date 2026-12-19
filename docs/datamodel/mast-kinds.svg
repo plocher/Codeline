@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="166" viewBox="0 0 680 166" font-family="Helvetica, Arial, sans-serif">
+<title>The three kinds of mast</title>
+<desc>From the left: an interlocking with controlled masts at both its limits, a stretch of automatic blocks whose permissive masts carry number plates, one of them with a grade plate as well, and the end of a siding, where an absolute mast on each track stands at the entrance to the single track and has no plate.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="166" rx="4" fill="#F1EFE8"/>
+<rect x="60" y="40" width="110" height="84" rx="4" fill="#FAECE7" stroke="#993C1D" stroke-dasharray="4 4"/>
+<text x="115" y="56" text-anchor="middle" font-size="12" fill="#993C1D">interlocking</text>
+<path d="M20 84 H660" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M105 84 L125 104 H152" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M152 96 V112" fill="none" stroke="#2C2C2A" stroke-width="2.5"/>
+<circle cx="105" cy="84" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M540 84 L580 124 H660" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<circle cx="540" cy="84" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M60 75 V93" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M170 75 V93" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M300 75 V93" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M420 75 V93" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M600 75 V93" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M600 115 V133" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M60 93 V104" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="60" cy="110" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<path d="M170 75 V64" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="170" cy="58" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<path d="M300 93 V104" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="300" cy="110" r="5" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/>
+<rect x="285" y="118" width="30" height="12" rx="1" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="300" y="128" text-anchor="middle" font-size="10" fill="#2C2C2A">802</text>
+<path d="M420 93 V104" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="420" cy="110" r="5" fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"/>
+<rect x="405" y="118" width="30" height="12" rx="1" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="420" y="128" text-anchor="middle" font-size="10" fill="#2C2C2A">804</text>
+<path d="M600 75 V64" fill="none" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="600" cy="58" r="5" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M600 115 V104" fill="none" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="600" cy="98" r="5" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<rect x="440" y="118" width="14" height="12" rx="1" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="447" y="128" text-anchor="middle" font-size="10" fill="#2C2C2A">G</text>
+<text x="115" y="154" text-anchor="middle" font-size="12" fill="#0F6E56" font-weight="bold">CONTROLLED</text>
+<text x="360" y="154" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">PERMISSIVE: a number plate</text>
+<text x="590" y="154" text-anchor="middle" font-size="12" fill="#3C3489" font-weight="bold">ABSOLUTE: no plate</text>
+<text x="645" y="114" text-anchor="middle" font-size="12" fill="#5F5E5A">siding</text>
+</svg>

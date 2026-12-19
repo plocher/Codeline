@@ -6,7 +6,7 @@ Where this file and the repository disagree, the repository is right: fix this f
 ## 1. What Codeline is
 
 Codeline operates a model railroad the way a prototype CTC installation does. A
-dispatcher's **office** sends control frames over a **code line** to a **field unit**,
+dispatcher's **office** sends control packets over a **code line** to a **field unit**,
 whose **vital logic** (detector, route, approach, time and switch locking; route and
 signal evaluation) drives **Smart Appliances** (turnouts, sensors, signal masts,
 controls, lamps) over a typed interface, in process or over MQTT. The code is C++17,
@@ -26,8 +26,9 @@ CP Corporal.
 | `src/codeline/sim/` | Simulated drivers and the simulated machines behind real drivers' pins. |
 | `src/codeline/mqtt/` | The MQTT binding: codecs, adapters (appliance side), proxies (engine side), an in-memory broker for scenarios, the mosquitto client. |
 | `src/codeline/engine/` | The vital logic: `Plant`, `Switch`, `SwitchLever`, `ElectricLock`, `Route`, `SignalLever`, `SignalMast`, `TrackCircuit`. Hardware-agnostic. |
+| `src/codeline/model/` | The Functional Data Model as code, beside the engine and to replace it: one object for each entry of `docs/DataModelObjects.md`, whose operating state is its terms and whose equations run once in each tick. Built so far: the primitives (`Term`, the timers `TON` and `TOF`), `TrackCircuit`, `Switch`, `Signal`, `Route` (data, written by hand) and `Interlocking` (the tick's order as one function). Their scenarios are `scenarios/model_*.cpp`; CP Corporal built from them by hand is `testing/CorporalModel.h`. Not built: the code line, the office, a gang, automatic block signals inside an interlocking, and anything that computes the routes from the layout file. It reads the appliance layer and nothing of the engine. |
 | `src/codeline/station/` | One station on a host: station file reader, appliance factory, `StationHost`, code line binding, debug channel, simulation clock. |
-| `src/codeline/testing/` | Rigs and stand-ins for scenarios, and the hand-written reference plant `CorporalPlant.h`. |
+| `src/codeline/testing/` | Rigs and stand-ins for scenarios, and the hand-written reference plants: `CorporalPlant.h` for the engine, `CorporalModel.h` for `model/`. |
 | `src/codeline/generated/` | C++ tables generated from `schema/` by `tools/gen_appliance_tables.py`. Checked in; do not edit by hand. |
 | `src/codeline_host.cpp` | The station host's `main`, the only program linked with libmosquitto. |
 | `schema/` | JSON definitions of clusters, appliances, bindings and rulebooks (the source of `generated/`). |
@@ -40,6 +41,7 @@ CP Corporal.
 | `tests/layout_model/` | Unit tests of the derivation's implementation details (unittest, harvested), against the frozen fixture `fixtures/spcoast.layout.json` (not Codeline's layout file). |
 | `web/` | The on-screen panel: office view, field view, model board. Plain JavaScript, no build step. |
 | `docs/` | The specification and guides (section 6). `docs/research/` is the owner's research; leave it alone unless asked. |
+| `docs/AREMA/` | Working notes on the AREMA and AAR relay circuits (`aar-relay-logic.md`): what was read, the owner's rulings on it, and the circuits as Structured Text. Add to it as the manuals are read further. The PDFs themselves are the owner's copies and are not in the repository. |
 | `build/` | Generated: scenario programs, `codeline_host`, `<Station>.station`, `<Station>.panel.json`, `panels.json`. Never edit; never commit. |
 
 ## 3. Build, verify, run
@@ -104,9 +106,14 @@ in the repository.
   feature states functional behaviour and the public, committed API that exposes it,
   never an implementation detail. A change of behaviour is shown by a scenario or a
   feature; `tests/` holds only unit tests.
-- **Work on `main`.** Commit each semantic step, unasked, once `make check` passes.
-  The commit body is conversational: what changed in meaning, why, the point the
-  owner raised, and what is still open. **Push only when asked.**
+- **Work on the checked-out branch.** The data model and everything built on it is on
+  `claude/appliance-model-33ad9c`, pull request 35, which the repository folder has
+  checked out (owner, 2026-12-14 and 2026-12-17). It replaces `main` when it works.
+  `main` keeps working meanwhile and takes only fixes that do not depend on the new
+  shape. Commit each semantic step, unasked, once `make check` passes; a commit that
+  changes only documents needs no gate. The commit body is conversational: what changed
+  in meaning, why, the point the owner raised, and what is still open. **Push only when
+  asked.**
 - **Do not use `git add -A` blindly.** Untracked files of the owner's may be in the
   tree (for example under `docs/research/`).
 - **Codeline holds all new code.** The `FieldUnit*` and KiCad repositories are
@@ -155,7 +162,9 @@ in the repository.
   `uncontrolled`. **`Operation`** says how they move: `power`, `spring`, `automatic`,
   `variable`, `manual`. Anything but `manual` has a motor. Controlled or dual with
   `manual` is refused. See `engine/Types.h` and "Kinds of Switches" in
-  `docs/Codeline.md`.
+  `docs/Codeline.md`. These are the code's words. The documents say `DISPATCHER`, `DUAL`,
+  `LOCKED` and `CREW` (and `POWER` and the rest in capitals); the code follows in
+  issue 39.
 - **Gang, leader, followers.** A follower states the switch it follows
   (`relations.switch`); that switch is the leader. Where none is stated the names are
   still read: `XXX` and `XXX[A-Z]` in one interlocking are a gang led by `XXX` (`815`
@@ -171,9 +180,9 @@ in the repository.
   next governing signal or change of regime. `engine::Route` and the station file's
   `route` records are the signal-protected kind.
 - **NORMAL and REVERSE** are the only switch positions the operating API has. On the
-  wire a frame lists every token of a group, asserted bare and unasserted in
+  wire a packet lists every token of a group, asserted bare and unasserted in
   parentheses: `NORMAL (REVERSE)` is normal, `(NORMAL) REVERSE` is reverse,
-  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line frames use
+  `(NORMAL) (REVERSE)` is in transit or out of correspondence. Code line packets use
   the same notation (`829NWS (829RWS) ...`).
 - **No 1 or 0 in the functional model.** A switch is commanded NORMAL or REVERSE. A bit, a
   level (high, low) and "asserted" are how one driver on one board carries that, and they
@@ -199,8 +208,9 @@ in the repository.
 | :--- | :--- |
 | `README.md` | The three actors and the documentation guide. |
 | `docs/Codeline.md` | The vital logic in prose: locking, kinds of switches, routes, deployment. The reference for section 5. |
-| `docs/codeline/README.CodeLine.md` | The code line interface: frames, transactions, rules. |
-| `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters (normative). |
+| `docs/codeline/README.CodeLine.md` | The code line interface: packets, transactions, rules. |
+| `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters. They state the design; where it is ahead of the code, a "Not built yet" note links the issue. |
+| `docs/DataModel.md`, `docs/DataModelObjects.md`, `docs/Glossary.md` | The Functional Data Model on paper: the railroad objects and their relationships in four levels, the catalog of objects and clusters with their terms and equations, and the words. `src/codeline/model/` builds it object by object, beside the engine; issue 44 collects what the engine lacks against it. |
 | `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
 | `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |
 | `docs/Simulation.md` | The launcher, the simulation channel, electric locks and crew levers, the debug channel. |

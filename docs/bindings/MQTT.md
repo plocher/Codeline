@@ -22,10 +22,29 @@ Every Smart Appliance instance is uniquely addressed by its **channel**, logical
 ### Legend
 - **{channel}**: A unique per-layout MQTT Topic prefix (`/layout/SPCoast/appliances`)
 - **{role}**: The logical Appliance Role: `turnout`, `sensor`, `signalmast`, `trainorder`, `crossing`, `control`, `lamp`
-- **{id}**: The name of the appliance on the layout (`835` for a switch or `829EA` for a signal mast). An id must be unique on its channel. A name is unique only within its interlocking (each interlocking has a `1MC`), so on a layout with more than one interlocking the id is the interlocking and the name: `Corporal:829`, `Corporal:lock:827`. The examples in these documents write the bare name.
+- **{id}**: The name of the appliance on the layout (`835` for a switch or `829EA` for a signal mast). An id must be unique on its channel. A name is unique only within its interlocking (each interlocking has a `1MC`), so on a layout with more than one interlocking the id is the interlocking and the name: `Corporal:829`. The examples in these documents write the bare name. The id of a control or a lamp is formed as the table below says.
 - **`↦`**: Appliance **subscribes** to this MQTT topic (Controller → Appliance).
 - **`⇤`**: Appliance **publishes** to this MQTT topic (Appliance → Controller).
 - **`🅁`**: MQTT topic is **Retained** by the broker and requires `Last Will and Testament` (LWT) handling.
+
+### The id of an appliance
+
+The id follows from the place of the appliance, where it is used and what it works. Nothing states it.
+
+| The appliance works | Its id | Example |
+| :--- | :--- | :--- |
+| A switch, a derail, a track circuit or a mast | `{place}:{name}` | `Corporal:829`, `Corporal:830WAB` |
+| A face of a train order signal | `{place}:{name}`, the name being the board and the face | `Gilroy:Gilroy.E` |
+| A control or a lamp | `{place}:{in}:{kind}:{name}` | `Corporal:office:lock-control:827`, `Corporal:field:lock-control:827` |
+| The CODE button of a station | `{station}:office:code` | `Corporal:office:code` |
+| The track lamp and the traffic lamps of the track between two interlockings | `{place}-{place}:office:track-lamp:{name}`, `{place}-{place}:office:traffic-lamp:{name}:{direction}` | `Corporal-Sargent:office:track-lamp:832T`, `Corporal-Sargent:office:traffic-lamp:832T:left` |
+
+- **{place}**: The place of the switch, the signal or the track that the appliance works, controls or shows. The track between two interlockings has both, in the order of its line. Two offices that meet there show the same lamps under the same ids.
+- **{in}**: Where a control or a lamp is used: `office`, in the office that works the place, or `field`, at the field unit, on the fascia or on a local panel. A control or a lamp is named by what it controls or shows, and that is one thing in both. Lock control `827` in the office and lock control `827` on the fascia ask for the same lock, and the track lamps of `01T` in the office and in the field show the same track circuit.
+- **{kind}**: The kind of control or lamp, in the words of the layout file with a hyphen for each space ([File Form](../FileForm.md) 4.1): `switch-control`, `signal-control`, `lock-control`, `maintainer-call`, `train-order-control`, `track-lamp`, `traffic-lamp`, `lever`, `lamp`.
+- **{name}**: The name of the switch, the signal, the maintainer call, the track circuit or the block, the face of a train order signal (`Gilroy.E`), or the lever's or the lamp's own name where the place states one (`Sargent:field:lever:HBAK`).
+
+> **Not built yet.** The station file writes the electric lock of switch 827 as `Corporal:lock:827` and the crew's lever as `Corporal:lever:827`, and no office control has an id ([Codeline 61](https://github.com/plocher/Codeline/issues/61)).
 
 ### Mechanical Projection of Logical Model → MQTT Topics
 
@@ -171,6 +190,8 @@ If `GROUP <slug>` is present, an appliance executes `<COMMAND>` only when `<slug
 ---
 
 ## 5. Concrete `CONTROL` Wire Examples
+
+*These are the wire forms of the as-built `Appliance:CONTROL`, with numbered contacts and lamps. The wire form of the five [Controls](../appliances/README.Appliances.md#controls) is not decided ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).*
 
 ### (a) Electric Switch Lock (`{channel}/control/lock:827`)
 ```text

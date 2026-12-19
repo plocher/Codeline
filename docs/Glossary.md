@@ -1,0 +1,92 @@
+[![Codeline](images/codeline-logo.svg)](../README.md)
+[Studio](Studio.md) · [Codeline](Codeline.md) · [Smart Appliances](SmartAppliances.md)  
+↳ **▸ Glossary**
+---
+
+# Glossary
+
+The terms of the project. A term that another document defines is listed with the
+place. The others are defined here.
+
+## 1. Words for a request and for its answer
+
+The project uses three words for a request and three for an answer. Each belongs to
+one place in command and control ([Background](Background.md) 5.4).
+
+| Word | Meaning |
+| :--- | :--- |
+| Demand | What a dispatcher or a crew asks for: these points reverse, this signal cleared. |
+| Control | A dispatcher's demand as the code line carries it from the office to a field unit. |
+| Command | What changes an object's attributes ([Data Model](DataModel.md) 4.1). A field unit sends commands to its appliances. |
+| State | The attributes of an object as they are now. An appliance reports its state. |
+| Indication | State as the code line carries it from a field unit to the office. |
+| Event | The notice of something that happened once: a fault, a button ([Data Model](DataModel.md) 4.1). |
+
+## 2. Terms of the prototype
+
+| Term | Meaning |
+| :--- | :--- |
+| Absolute signal | See [Background](Background.md) 5.3. |
+| Aspect | What a signal shows to a train: the colors or positions of its heads. |
+| Automatic block | Two or more blocks of signaled main track between two ends, as one named unit. A single block between two interlockings is not one ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). |
+| Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
+| Block | One or more track sections that report as one ([Data Model](DataModel.md) 3.4). An **authority block** is another thing, the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
+| Branch | A secondary line that leaves a main route. In the data model it is stated as a subdivision is. |
+| Control point, interlocking, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
+| Crossover | Two switches and a short track that join two tracks side by side. |
+| Direction of traffic, directional stick | Two things are called direction. The direction authorized is the absolute signal that the dispatcher cleared, until it is released. The direction of traffic of automatic block signaling is what a train was seen to do: the directional stick `SR` of an automatic block signal, held while the train that passed it is in its block ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). |
+| Division | A railroad's territory of operation and management. The data model does not hold it; see Subdivision. |
+| Double track, two main tracks | See [Data Model](DataModel.md) 3.3. |
+| Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
+| Gang | Switches that move together on one demand. Each has its own turnout appliance, and the gang is proven at a position only when every member is ([Data Model](DataModel.md) 4.2). |
+| Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |
+| Head | One lamp unit of a signal mast. A mast has one head or several. |
+| Interchange | A track where two railroads, or two divisions, hand cars to each other. |
+| Location, line, main line, main track | See [Background](Background.md) 5.1. |
+| Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). A crew puts it back only with the switch normal. The prototype's point lock, which holds the points against the stock rail, is another thing and has no part on a layout. |
+| House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |
+| Maintainer call | A lamp at a house that the dispatcher lights to call the signal maintainer. |
+| Train order signal | A signal at a station with which its operator tells an approaching train whether there are train orders for it. It has a face for each direction. `STOP`: Form 31 orders, which the engineer signs for. `APPROACH`: Form 19 orders, taken on the move. `CLEAR`: none ([`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal)). |
+| Method of operation | See [Background](Background.md) 5.2. |
+| OS section | The track circuit over the switch at a control point. The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
+| Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
+| Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
+| Powered, locked and dual switch | See [Background](Background.md) 5.3. |
+| Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
+| Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
+| Station | One of two things. On the railroad, an item of the timetable and of the dispatcher, at a location ([Data Model](DataModel.md) 2). On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
+| Subdivision | A route of a railroad with its own timetable and mileposts, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
+| Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
+| Track circuit, track section | The electrically isolated piece of track, between insulated joints, on which one track relay detects a train (`1T`, `2T`). It reports the piece occupied or clear. "Detection" and "detector" refer to it. |
+| Track class | How well a track is built and kept, as a number from 1 to 9. A table gives the fastest that freight and passenger trains may go on each ([Data Model](DataModel.md#speed) 3.4). |
+| Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |
+| Yard, yard limits | See [Background](Background.md) 5.2. |
+| Yard ladder | A track from which the tracks of a yard leave in turn, one switch after another. |
+
+## 3. Terms of this project
+
+| Term | Meaning |
+| :--- | :--- |
+| Appliance, Smart Appliance | See [Background](Background.md) 5.4 and [Codeline](Codeline.md) 6 and 7. |
+| Announcement, census | An announcement is the status of one end of a code line (`ONLINE`, `OFFLINE`, `DOWN`), said to everyone on the line and in no packet. A census is the question that every end answers with its own ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
+| Animation | Scenery on a layout that moves or lights, such as crossing gates. |
+| Control and Indication Chart | The table that assigns each control and each indication of one field unit to its place on the code line. The prototype also calls it a code assignment chart, a step assignment chart or a function assignment table, by the kind of code line. |
+| C/MRI, JMRI, I2C | Three ways to reach hardware, named in [Codeline](Codeline.md) 6 as examples. C/MRI is an interface system for model railroads, JMRI is a program that operates one, and I2C is a wiring bus between chips. |
+| Cluster, attribute, command, event, contract | See [Data Model](DataModel.md) 4.1. |
+| Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
+| Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
+| Field unit, office, code line | See [Background](Background.md) 5.4. |
+| Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
+| Host | A computer that runs the design tool or a simulation, or that runs offices and field units as their processor. |
+| Processor | The computer that offices and field units run on: a microcontroller board, or a host ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). |
+| Linear structure, position | See [Data Model](DataModel.md) 3.3. |
+| Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
+| Territory | See [Data Model](DataModel.md) 3.5. |
+| Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.5). |
+| Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
+| Reference layout | The layout that measures the data model ([Data Model](DataModel.md) 5): SPCoast, a model of the Southern Pacific's Coast Line from Gilroy to Watsonville. |
+| Released to the crews | Of an interlocking: no office works it, the crews work its switches, and its signals give no authority ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
+| Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
+| Simulated world | See [Codeline](Codeline.md) 7. |
+| Studio | The design tool. |
+| View, controller | See [Data Model](DataModel.md) 4.3. |

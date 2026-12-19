@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="132" viewBox="0 0 680 132" font-family="Helvetica, Arial, sans-serif">
+<title>Main track follows from the switches</title>
+<desc>Main track is drawn green. From a starting point at the right it passes on both ways through every switch that the dispatcher works: the two ends of the double track, and both switches of the crossover. At each of two locked switches it goes on along normal, and the spur on the reverse leg is not main track. At the left it stops at the insulated joint where staging begins. A train that leaves there sees END CTC, and one that enters sees BEGIN CTC, each on its own right-hand side.</desc>
+<rect width="680" height="132" rx="4" fill="#F1EFE8"/>
+<g stroke="#2C2C2A" stroke-width="1.5" fill="none"><path d="M110 66 L140 30 H195"/><path d="M195 21 V39"/><path d="M18 66 H48"/><path d="M400 66 L430 30 H500"/><path d="M500 21 V39"/></g>
+<g stroke="#0F6E56" stroke-width="3" fill="none"><path d="M48 66 H650"/><path d="M220 66 L256 102 H534 L570 66"/><path d="M300 66 L336 102"/></g>
+<circle cx="110" cy="66" r="6" fill="#F1EFE8" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="400" cy="66" r="6" fill="#F1EFE8" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="220" cy="66" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="300" cy="66" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="336" cy="102" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="570" cy="66" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="112" y="88" text-anchor="middle" font-size="12" fill="#3C3489">LOCKED</text>
+<text x="400" y="88" text-anchor="middle" font-size="12" fill="#3C3489">LOCKED</text>
+<text x="220" y="54" text-anchor="middle" font-size="12" fill="#3C3489">DISPATCHER</text>
+<text x="300" y="54" text-anchor="middle" font-size="12" fill="#3C3489">DISPATCHER</text>
+<text x="570" y="54" text-anchor="middle" font-size="12" fill="#3C3489">DISPATCHER</text>
+<text x="336" y="122" text-anchor="middle" font-size="12" fill="#3C3489">DISPATCHER</text>
+<text x="168" y="22" text-anchor="middle" font-size="12" fill="#2C2C2A">spur</text>
+<text x="465" y="22" text-anchor="middle" font-size="12" fill="#2C2C2A">spur</text>
+<text x="630" y="54" text-anchor="middle" font-size="12" fill="#085041">start</text>
+<path d="M630 57 V75" stroke="#0F6E56" stroke-width="3"/>
+<path d="M48 56 V76" stroke="#993C1D" stroke-width="2.5"/>
+<text x="6" y="46" font-size="12" fill="#993C1D">← END CTC</text>
+<text x="4" y="94" font-size="12" fill="#993C1D">BEGIN CTC →</text>
+</svg>

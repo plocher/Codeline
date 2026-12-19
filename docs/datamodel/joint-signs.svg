@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="124" viewBox="0 0 680 124" font-family="Helvetica, Arial, sans-serif">
+<title>The signs at a joint where the method changes</title>
+<desc>Joint J21 has CTC on its left and DTC on its right. An engineer who comes from the right sees BEGIN CTC on the upper side of the track. One who comes from the left sees END CTC on the lower side.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="124" rx="4" fill="#F1EFE8"/>
+<rect x="30" y="10" width="306" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="183.0" y="23" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
+<rect x="344" y="10" width="306" height="17" rx="0" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="497.0" y="23" text-anchor="middle" font-size="12" fill="#3C3489">DTC</text>
+<path d="M30 76 H650" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M340 67 V85" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<text x="288" y="68" text-anchor="middle" font-size="12" fill="#993C1D">J21</text>
+<path d="M340 67 V58" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<rect x="300" y="44" width="80" height="15" rx="1" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="340" y="56" text-anchor="middle" font-size="11" fill="#2C2C2A">BEGIN CTC</text>
+<path d="M340 85 V94" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<rect x="300" y="94" width="80" height="15" rx="1" fill="#FFFFFF" stroke="#2C2C2A"/>
+<text x="340" y="106" text-anchor="middle" font-size="11" fill="#2C2C2A">END CTC</text>
+<path d="M480 54 H400" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="490" y="58" text-anchor="start" font-size="12" fill="#5F5E5A">a train into CTC</text>
+<path d="M200 102 H280" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="190" y="106" text-anchor="end" font-size="12" fill="#5F5E5A">a train out of CTC</text>
+<text x="110" y="66" text-anchor="middle" font-size="12" fill="#2C2C2A">left</text>
+<text x="580" y="96" text-anchor="middle" font-size="12" fill="#2C2C2A">right</text>
+</svg>

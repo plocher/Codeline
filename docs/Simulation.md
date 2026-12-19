@@ -120,10 +120,10 @@ The full sequence between crew and dispatcher, as the field view and the panel s
 1. The crew presses **Request unlock**. The dispatcher's panel shows the request (`REQUEST`).
 2. The dispatcher moves the lock lever to release and presses CODE. If the release is safe, the field lights the release lamp, and the panel's lamp shows the lock not proven locked (`RELEASED`).
 3. The crew opens the lock, puts the lever to reverse, does its work, puts the lever to normal, and closes the lock. The field unit moves the switch and its derail each time.
-4. The field takes the release back when the lock closes. The release lamp goes out, and `RELEASED` drops while the dispatcher's lever still stands at release, so the lever shows out of correspondence. This is the crew's report that it is clear.
-5. The dispatcher restores the lever and presses CODE. A new release needs a new move of the lever.
+4. *Not built yet: in the code a release is for one opening of the lock, so the field view does not show this step ([plocher/Codeline#44](https://github.com/plocher/Codeline/issues/44)).* The release stands while the lock is closed. The crew can open the lock again, and the signals over the switch stay at stop. When the crew puts its lock plate back to locked, `REQUEST` drops and the dispatcher sees the lamp change. The dispatcher may then choose to take the release back, and the crew may also report by voice.
+5. The dispatcher restores the lever and presses CODE. The release ends, the release lamp goes out, and `RELEASED` drops when the lock is proven locked.
 
-Step 4 is a rule of the Vital Field Logic, not of the simulation: see [**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4.
+Steps 4 and 5 are a rule of the Vital Field Logic, not of the simulation: see [**Code Line Interface §5.1**](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle), rule 4.
 
 ---
 
@@ -160,6 +160,6 @@ Each station says what its vital logic did and why, as text for a person. `{stat
 | `{station}/debug` | One line per event, not retained: `<plant ms> <text>`. |
 | `{station}/debug/plant` | The plant now, retained: one line per route, switch, lock, signal lever, mast, track circuit, contact and maintainer call. Published again only when its text changes. A stopped host leaves `UNAVAILABLE` there. |
 
-The events cover control frames (applied, vital controls ignored with the hazard, malformed, out of sync), dropped signal and switch demands with the reason, route state changes (time locking starts and expires here), switch travel, lock states, track circuits, maintainer calls, and appliance health.
+The events cover control packets (applied, vital controls ignored with the hazard, malformed, out of sync), dropped signal and switch demands with the reason, route state changes (time locking starts and expires here), switch travel, lock states, track circuits, maintainer calls, and appliance health.
 
 **The debug channel is informative only.** No office and no field logic may read it, and nothing on it feeds back into the plant. Every reason it gives is the vital logic's own, recorded where the logic refused. If the channel's connection is lost, the station runs on.
