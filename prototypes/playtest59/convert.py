@@ -591,6 +591,8 @@ def office_processors():
             else:
                 took(NO_PLACE, f"A device of a machine: {g['Appliance']} of Style {style!r} ({name}).")
         for e in o.get("encoders", []):
+            if e["relations"]["appliance"].split(":", 1)[0] not in WANT:
+                continue
             took(NO_PLACE, f"The three colours of a selector's knob ({e['relations']['appliance']}: "
                  f"{', '.join(sorted(e['relations']['bindings']))}), and what they show.")
         pname = o["relations"]["processor"]
