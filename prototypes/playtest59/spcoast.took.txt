@@ -1,0 +1,56 @@
+
+What the converter could not carry from SPCoast to the trial form:
+
+== SPCoast states it, and the trial form has no place for it ==
+  - An era that is not a year ('1960+').
+  - A mast's Style: single, double, dwarf. `form` could hold it; whether a dwarf is a form is not stated.
+  - The `signal` of a permissive mast (831 on 831WA). The trial form has the loader make an automatic signal with the mast's own name.
+  - A house's Kind (CONTROL_POINT) and its Milepost. The converter used the milepost for the station of the line.
+  - The Kind of an end of track (INDUSTRY).
+  - A marker on the track of kind GCOR_RULE_9_14 with Direction LEFT. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind GCOR_RULE_9_14 with Direction RIGHT. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind GCOR_RULE_14. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind GCOR_RULE_10. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - The milepost of a contact (HBA at 83.5): a lever of a place's `field` section has no fields.
+  - A marker on the track of kind RULE_290_G. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - The Style of a head (TypeD), a product name. The trial form states the number of heads and the mast family.
+  - A switch's device has its own Style ('powered, lock, dual'), which differs from the Style of the switch on the track plan ('local').
+  - `Invert: WLK` on a lever.
+  - A switch's device has its own Style ('powered, lock, dual'), which differs from the Style of the switch on the track plan ('lock').
+  - A switch's device has its own Style ('powered, lock, dual'), which differs from the Style of the switch on the track plan ('derail,powered').
+  - A switch's device has its own Style ('powered'), which differs from the Style of the switch on the track plan ('powered, spring').
+  - A binding with no sense: a output on Sargent/0x27/A2 (terminal ARM).
+  - A binding with no sense: a output on Sargent/D2/D (terminal CHAIN).
+  - A pin that is not A1 to B8 on a chip (Sargent/D2/D).
+  - The Style of a head (H2), a product name. The trial form states the number of heads and the mast family.
+  - The Style of a head (UQ3), a product name. The trial form states the number of heads and the mast family.
+  - A pin that is not A1 to B8 on a chip (Sargent/D3/D).
+  - The columns of a machine, and the column that each lever stands in.
+  - The UNUSED terminal of a lock lever.
+  - An inverted indication on a lever (`!827WLK`).
+  - The colour of a lamp of the model board, and its Name (OS, TRACK, HBD).
+  - A lamp in the column of Corporal that shows Christopher:820TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - A lamp in the column of Sargent that shows Sargent:HBAK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - A lamp in the column of Sargent that shows Watsonville:837T1K: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - A lamp in the column of Corporal that shows Watsonville:839ATK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - A lamp in the column of Corporal that shows Watsonville:EFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+  - A lamp in the column of Corporal that shows Watsonville:WFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
+
+== the trial form expects it, and SPCoast does not state it ==
+  - The layout's name, its subdivisions, its lines and the order of its stations, the method of operation, the direction words and the mast names. The converter wrote one subdivision and one line named Coast, CTC, with the chosen places as stations at their houses' mileposts.
+  - The name of an insulated joint. SPCoast's joints are rows with an id. The converter names them J1, J2, ... from left to right on the sheet of their interlocking.
+  - `switch.hand` (LH or RH). SPCoast states no hand; the drawing's glyph may show it by its mirroring.
+  - `signal.time` of a controlled signal, which the trial form expects.
+  - The type of each chip and of each board. SPCoast's file has the address and the pin; the converter wrote a cpNode-IOX with an MCP23017 for each address, and a cpNode-Xiao.
+  - A device for the maintainer call lever. Parts has SWITCH_LEVER, SIGNAL_LEVER and LOCK_LEVER. The converter wrote a CONTACT and a LAMP that serve the maintainer call.
+  - The type of each chip of a machine; the converter wrote MAX7313.
+  - The broker of the MQTT transport.
+
+== a reading that could go two ways ==
+  - An end of track that two sheets both draw (Beet Loader 1, between switch 1 of Corporal and switch 1 of Sargent) is where the sheets join, and no bumper. It became one track with that name, given to the first of the two places by name.
+  - A switch's Style is one word for two facts. Read by the table of tools/station_file.py: powered, powered+spring, dual, lock, local, manual.
+  - Which side of a joint is left. SPCoast's joints have sides A and B. Taken from the sheet: the side whose neighbours lie at the lesser x is left; A where that fails.
+  - A lamp on the field unit's processor named after a track circuit (1T1). Written as a lamp in the place's `field` section that shows that track circuit.
+  - A contact with an indication (HBA, HBAK): written as a lever in the `field` section; the office's lamp that shows it is stated where the machine has one.
+  - A terminal's sense. SPCoast states high or low on every binding. The converter wrote `sense` only on those that are high.
+

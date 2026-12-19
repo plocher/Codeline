@@ -1,0 +1,1431 @@
+{
+ "version": "0.1",
+ "layout": {
+  "name": "SPCoast",
+  "railroad": "Southern Pacific",
+  "region": "Coast Line",
+  "era": "1960+",
+  "rulebook": "GCOR",
+  "subdivision": {
+   "Coast": {
+    "method": {
+     "is": "CTC"
+    },
+    "line": {
+     "Coast": {
+      "stations": [
+       {
+        "name": "Corporal",
+        "milepost": 83.0
+       },
+       {
+        "name": "Sargent",
+        "milepost": 83.5
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "places": {
+  "Corporal": {
+   "field": {
+    "lamp": {
+     "1T1": {
+      "shows": {
+       "track circuit": "1T1"
+      }
+     }
+    }
+   },
+   "block": {
+    "01T": {},
+    "1T1": {
+     "sections": [
+      {
+       "switch": "1"
+      }
+     ]
+    },
+    "827T1": {
+     "sections": [
+      {
+       "switch": "827"
+      }
+     ]
+    },
+    "829T1": {
+     "sections": [
+      {
+       "switch": "829"
+      }
+     ]
+    },
+    "832T": {},
+    "834T": {}
+   },
+   "derail": {
+    "827D": {
+     "common": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "switch": "827",
+      "end": "reverse"
+     },
+     "follows": "827",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "STOP",
+     "switch.ceiling.reverse": "RESTRICTING"
+    }
+   },
+   "house": {
+    "Corporal": {}
+   },
+   "irj": {
+    "J6": {
+     "left": "01T",
+     "right": {
+      "switch": "1",
+      "end": "common"
+     }
+    },
+    "J3": {
+     "left": {
+      "switch": "827",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "829",
+      "end": "normal"
+     }
+    },
+    "J7": {
+     "left": "832T",
+     "right": "834T",
+     "masts": [
+      "831WA",
+      "832EA"
+     ],
+     "track circuits": [
+      "833T"
+     ]
+    },
+    "J2": {
+     "left": {
+      "at": "Christopher",
+      "track": "819T"
+     },
+     "right": {
+      "switch": "827",
+      "end": "common"
+     },
+     "masts": [
+      "828EA"
+     ]
+    },
+    "J1": {
+     "left": {
+      "at": "Christopher",
+      "track": "820T"
+     },
+     "right": {
+      "switch": "829",
+      "end": "reverse"
+     },
+     "masts": [
+      "830EAB"
+     ]
+    },
+    "J4": {
+     "left": {
+      "derail": "827D",
+      "end": "common"
+     },
+     "right": "01T",
+     "masts": [
+      "828WA"
+     ]
+    },
+    "J5": {
+     "left": {
+      "switch": "829",
+      "end": "common"
+     },
+     "right": "832T",
+     "masts": [
+      "830WAB"
+     ]
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Corporal"
+    }
+   },
+   "mast": {
+    "828EA": {
+     "kind": "CONTROLLED",
+     "signal": "828",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "828WA": {
+     "kind": "CONTROLLED",
+     "signal": "828",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "830EAB": {
+     "kind": "CONTROLLED",
+     "signal": "830",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "830WAB": {
+     "kind": "CONTROLLED",
+     "signal": "830",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "831WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "832EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    }
+   },
+   "signal": {
+    "828": {},
+    "830": {}
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "irj": "J6"
+     },
+     "normal": "Beet Loader 2",
+     "reverse": "Beet Loader 1",
+     "switch.authorization": "CREW",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "RESTRICTING",
+     "switch.ceiling.reverse": "RESTRICTING"
+    },
+    "827": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "derail": "827D",
+      "end": "reverse"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    },
+    "829": {
+     "common": {
+      "irj": "J5"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "irj": "J1"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "SPRING"
+    }
+   },
+   "track": {
+    "01T": {},
+    "832T": {},
+    "834T": {},
+    "Beet Loader 1": {},
+    "Beet Loader 2": {}
+   },
+   "office": {
+    "lamp": {
+     "820TK": {},
+     "839ATK": {},
+     "EFLK": {},
+     "WFLK": {}
+    }
+   }
+  },
+  "Sargent": {
+   "field": {
+    "lever": {
+     "HBA": {}
+    },
+    "lamp": {
+     "1T1": {
+      "shows": {
+       "track circuit": "1T1"
+      }
+     }
+    }
+   },
+   "block": {
+    "01T": {},
+    "1T1": {
+     "sections": [
+      {
+       "switch": "1"
+      }
+     ]
+    },
+    "835T1": {
+     "sections": [
+      {
+       "switch": "835"
+      }
+     ]
+    },
+    "836T": {},
+    "838T": {}
+   },
+   "house": {
+    "Sargent": {}
+   },
+   "irj": {
+    "J1": {
+     "left": {
+      "at": "Corporal",
+      "track": "834T"
+     },
+     "right": "836T",
+     "masts": [
+      "833WA",
+      "834EA"
+     ]
+    },
+    "J2": {
+     "left": {
+      "switch": "1",
+      "end": "common"
+     },
+     "right": "01T"
+    },
+    "J4": {
+     "left": "01T",
+     "right": {
+      "switch": "835",
+      "end": "reverse"
+     },
+     "masts": [
+      "836EB"
+     ]
+    },
+    "J3": {
+     "left": "836T",
+     "right": {
+      "switch": "835",
+      "end": "normal"
+     },
+     "masts": [
+      "836EA"
+     ]
+    },
+    "J5": {
+     "left": {
+      "switch": "835",
+      "end": "common"
+     },
+     "right": "838T",
+     "masts": [
+      "836WAB"
+     ]
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Sargent"
+    }
+   },
+   "mast": {
+    "833WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "834EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "836EA": {
+     "kind": "CONTROLLED",
+     "signal": "836",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "836EB": {
+     "kind": "CONTROLLED",
+     "signal": "836",
+     "direction": "right",
+     "heads": [
+      "B"
+     ]
+    },
+    "836WAB": {
+     "kind": "CONTROLLED",
+     "signal": "836",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    }
+   },
+   "signal": {
+    "836": {}
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "at": "Corporal",
+      "track": "Beet Loader 2"
+     },
+     "reverse": {
+      "at": "Corporal",
+      "track": "Beet Loader 1"
+     },
+     "switch.authorization": "CREW",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "RESTRICTING",
+     "switch.ceiling.reverse": "RESTRICTING"
+    },
+    "835": {
+     "common": {
+      "irj": "J5"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "irj": "J4"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    }
+   },
+   "track": {
+    "01T": {},
+    "836T": {},
+    "838T": {}
+   },
+   "office": {
+    "lamp": {
+     "HBAK": {},
+     "837T1K": {}
+    }
+   }
+  }
+ },
+ "offices": {
+  "SouthCTC": {}
+ },
+ "field units": {
+  "Corporal": {
+   "interlockings": [
+    "Corporal"
+   ]
+  },
+  "Sargent": {
+   "interlockings": [
+    "Sargent"
+   ]
+  }
+ },
+ "processors": {
+  "Corporal": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Corporal"
+    }
+   ],
+   "boards": [
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x20": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x21": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x22": {
+       "type": "MCP23017"
+      }
+     }
+    }
+   ],
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "828EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/1",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "828WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/3",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "830EAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/4",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/5",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/6",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/7",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "830WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/8",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/9",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/10",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/11",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "831WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/12",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/13",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "832EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/14",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/15",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "switch control": "1"
+     },
+     "wiring": {
+      "NWK": "0x22/8",
+      "NWS": "0x22/11",
+      "RWK": "0x22/9",
+      "RWS": "0x22/10"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Corporal",
+      "switch": "1"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x22/13",
+       "sense": "high"
+      },
+      "N": "0x22/14",
+      "R": "0x22/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "lock control": "827"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x21/0",
+       "sense": "high"
+      },
+      "WLQ": "0x21/2",
+      "WLQK": "0x21/1"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "switch control": "827"
+     },
+     "wiring": {
+      "NWK": "0x21/3",
+      "NWS": "0x21/6",
+      "RWK": "0x21/4",
+      "RWS": "0x21/5"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Corporal",
+       "switch": "827"
+      },
+      {
+       "at": "Corporal",
+       "track circuit": "827T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/8",
+       "sense": "high"
+      },
+      "N": "0x21/9",
+      "OCC": "0x21/11",
+      "R": "0x21/10"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Corporal",
+      "derail": "827D"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x22/4",
+       "sense": "high"
+      },
+      "N": "0x22/5",
+      "R": "0x22/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Corporal",
+       "switch": "829"
+      },
+      {
+       "at": "Corporal",
+       "track circuit": "829T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/12",
+       "sense": "high"
+      },
+      "N": "0x21/13",
+      "OCC": "0x21/15",
+      "R": "0x21/14"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x22/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "1T1"
+     },
+     "wiring": {
+      "LAMP": "0x22/12"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "01T"
+     },
+     "wiring": {
+      "OCC": "0x22/0"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "832T"
+     },
+     "wiring": {
+      "OCC": "0x22/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "833T"
+     },
+     "wiring": {
+      "OCC": "0x21/7"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "834T"
+     },
+     "wiring": {
+      "OCC": "0x22/2"
+     },
+     "holdoff.dropout_ms": 1500
+    }
+   ]
+  },
+  "Sargent": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Sargent"
+    }
+   ],
+   "boards": [
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x20": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x21": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x26": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "0x27": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "D2": {
+       "type": "MCP23017"
+      }
+     }
+    },
+    {
+     "type": "cpNode-IOX",
+     "chips": {
+      "D3": {
+       "type": "MCP23017"
+      }
+     }
+    }
+   ],
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "833WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "A",
+       "wiring": {
+        "G": "0x26/6",
+        "R": "0x26/8",
+        "Y": "0x26/7"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "834EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "A",
+       "wiring": {
+        "G": "0x26/9",
+        "R": "0x26/11",
+        "Y": "0x26/10"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "836EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "A",
+       "wiring": {
+        "B": "0x26/3",
+        "G": "0x26/4",
+        "R": "0x26/5"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "836EB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "B",
+       "wiring": {
+        "B": "0x26/0",
+        "G": "0x26/1",
+        "R": "0x26/2"
+       }
+      },
+      {
+       "type": "HEAD_SERVO",
+       "head": "B",
+       "wiring": {
+        "ARM": "0x27/1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "836WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_PIXEL_RGB",
+       "head": "B",
+       "wiring": {
+        "CHAIN": "D2/D"
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/14",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/15",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "switch control": "1"
+     },
+     "wiring": {
+      "NWK": "0x21/4",
+      "NWS": "0x21/7",
+      "RWK": "0x21/5",
+      "RWS": "0x21/6"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Sargent",
+      "switch": "1"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x27/0",
+       "sense": "high"
+      },
+      "N": "0x20/11",
+      "R": "0x20/12"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "lock control": "835"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x20/0",
+       "sense": "high"
+      },
+      "WLQ": "0x20/2",
+      "WLQK": "0x20/1"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "switch control": "835"
+     },
+     "wiring": {
+      "NWK": "0x20/3",
+      "NWS": "0x20/6",
+      "RWK": "0x20/4",
+      "RWS": "0x20/5"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Sargent",
+       "switch": "835"
+      },
+      {
+       "at": "Sargent",
+       "track circuit": "835T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x20/7",
+       "sense": "high"
+      },
+      "N": "0x20/8",
+      "OCC": "0x20/10",
+      "R": "0x20/9"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "D2/D"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "1T1"
+     },
+     "wiring": {
+      "LAMP": "0x21/3"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Sargent",
+      "track circuit": "01T"
+     },
+     "wiring": {
+      "OCC": "0x21/2"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Sargent",
+      "track circuit": "836T"
+     },
+     "wiring": {
+      "OCC": "0x21/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Sargent",
+      "track circuit": "838T"
+     },
+     "wiring": {
+      "OCC": "0x21/0"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Sargent",
+      "lever": "HBA"
+     },
+     "wiring": {
+      "IN": "D3/D"
+     }
+    }
+   ]
+  },
+  "SouthCTC": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "office": "SouthCTC"
+    }
+   ],
+   "chips": {
+    "0x1A": {
+     "type": "MAX7313"
+    },
+    "0x1B": {
+     "type": "MAX7313"
+    },
+    "0x1C": {
+     "type": "MAX7313"
+    }
+   },
+   "transports": {
+    "MQTT": {
+     "kind": "MQTT",
+     "encodings": {
+      "AAR": {
+       "topic": "/layout/SPCoast/codeline"
+      }
+     }
+    }
+   },
+   "devices": [
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "lock control": "827"
+     },
+     "wiring": {
+      "WLK": "0x1A/0",
+      "WLQK": "0x1A/1",
+      "WLS": "0x1A/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "signal control": "828"
+     },
+     "wiring": {
+      "HS": "0x1A/10",
+      "NGK": "0x1A/13",
+      "NGS": "0x1A/9",
+      "SGK": "0x1A/14",
+      "SGS": "0x1A/11",
+      "STOP": "0x1A/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "switch control": "829"
+     },
+     "wiring": {
+      "NWK": "0x1B/0",
+      "NWS": "0x1B/7",
+      "RWK": "0x1B/1",
+      "RWS": "0x1B/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "signal control": "830"
+     },
+     "wiring": {
+      "HS": "0x1B/10",
+      "NGK": "0x1B/13",
+      "NGS": "0x1B/9",
+      "SGK": "0x1B/14",
+      "SGS": "0x1B/11",
+      "STOP": "0x1B/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "lock control": "835"
+     },
+     "wiring": {
+      "WLK": "0x1C/0",
+      "WLQK": "0x1C/1",
+      "WLS": "0x1C/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "signal control": "836"
+     },
+     "wiring": {
+      "HS": "0x1C/10",
+      "NGK": "0x1C/13",
+      "NGS": "0x1C/9",
+      "SGK": "0x1C/14",
+      "SGS": "0x1C/11",
+      "STOP": "0x1C/15"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Corporal",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x1A/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x1A/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Sargent",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x1C/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x1C/8"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "820TK"
+     },
+     "wiring": {
+      "LAMP": "0x1A/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "track lamp": "827T1"
+     },
+     "wiring": {
+      "LAMP": "0x1A/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "track lamp": "829T1"
+     },
+     "wiring": {
+      "LAMP": "0x1A/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "track lamp": "835T1"
+     },
+     "wiring": {
+      "LAMP": "0x1C/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "HBAK"
+     },
+     "wiring": {
+      "LAMP": "0x1C/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "837T1K"
+     },
+     "wiring": {
+      "LAMP": "0x1C/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "839ATK"
+     },
+     "wiring": {
+      "LAMP": "0x1B/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "EFLK"
+     },
+     "wiring": {
+      "LAMP": "0x1B/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "WFLK"
+     },
+     "wiring": {
+      "LAMP": "0x1B/3"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Corporal"
+     },
+     "wiring": {
+      "CODE": "0x1B/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Sargent"
+     },
+     "wiring": {
+      "CODE": "0x1C/12"
+     }
+    }
+   ]
+  }
+ }
+}
