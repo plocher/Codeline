@@ -53,6 +53,9 @@ def union(a, b):
 
 
 JOINTS = {}     # joint id -> (interlocking, record)
+POLICIES = {}   # marker id -> its given
+INDUSTRY = set()
+END_BY_ID = {}  # an end of track with no name: id -> (interlocking, record)
 for il, rec in ILS.items():
     for name, a in rec["appliances"].items():
         for port, others in (a.get("relations") or {}).items():
@@ -64,6 +67,12 @@ for il, rec in ILS.items():
             me = t.get("name") or t["id"]
             if group == "joints":
                 JOINTS[t["id"]] = (il, t)
+            if group == "policies":
+                POLICIES[t["id"]] = t["given"]
+            if group == "ends" and t["given"].get("Kind") == "INDUSTRY":
+                INDUSTRY.add(t["name"])
+            if group == "ends" and "name" not in t:
+                END_BY_ID[t["id"]] = (il, t)
             for port, others in t["relations"].items():
                 if isinstance(others, list):
                     for o in others:
@@ -84,6 +93,11 @@ def kind_of_owner(owner):
     """What a port belongs to: (kind, place, name)."""
     if owner in JOINTS:
         return ("irj", JOINTS[owner][0], owner)
+    if owner in END_BY_ID:
+        il, e = END_BY_ID[owner]
+        if e["given"]["Kind"] == "NEXT_CP":
+            return ("next", il, e["given"]["Interlocking"])
+        return ("bumper", il, end_name(e))
     if ":" not in owner:
         return ("policy", None, owner)
     place, name = owner.split(":", 1)
@@ -95,12 +109,20 @@ def kind_of_owner(owner):
     return (a["given"]["Appliance"], place, name)
 
 
+def end_name(e):
+    """An end's name, or for one without, the name of the track circuit it stands in."""
+    if "name" in e:
+        return e["name"].split(":", 1)[1]
+    return next(iter(e["derived"]["circuits"].values())).split(":", 1)[1]
+
+
 ENDS = {"C": "common", "N": "normal", "R": "reverse"}
 
 
 class Net:
     def __init__(self, nodes):
         self.conns, self.track, self.track_place, self.boundary = [], None, None, set()
+        self.policies, self.industry = [], False
         for node in sorted(nodes):
             owner, port = split(node)
             kind, place, name = kind_of_owner(owner)
@@ -108,7 +130,13 @@ class Net:
                 self.conns.append((kind, place, name, ENDS[port]))
             elif kind == "irj":
                 self.conns.append(("irj", place, name, port))
+            elif kind == "policy":
+                self.policies.append(POLICIES.get(owner, {}))
+            elif kind == "next":
+                took(NO_PLACE, f"An end of the layout that names the next interlocking beyond it ({name}, "
+                     f"off the layout, at {place}).")
             elif kind == "bumper":
+                self.industry = self.industry or owner in INDUSTRY
                 self.conns.append(("bumper", place, name, None))
                 self.track, self.track_place = self.track or name, self.track_place or place
             elif kind == "track_circuit" and port == "TC":
@@ -311,8 +339,10 @@ def convert_place(place):
         out["irj"][jname(jid)] = r
 
     for e in rec["track"].get("ends", []):
-        ename = e["name"].split(":", 1)[1]
-        net = NET_OF[f"{e['name']}.EoT"]
+        if e["given"]["Kind"] == "NEXT_CP":
+            continue
+        ename = end_name(e)
+        net = NET_OF[f"{e.get('name') or e['id']}.EoT"]
         took(NO_PLACE, f"The Kind of an end of track ({e['given']['Kind']}).")
         if any(c[0] == "bumper" for c in net.conns):
             took(READING, "An end of track has a name in SPCoast. The name was given to the track that leads "
@@ -516,8 +546,7 @@ def convert():
     took(MISSING, "The subdivision and the line, the method of operation and the direction words. From the owner, "
          "not from the file: the Coast Division, CTC, left is West and right is East. The file's `stations` holds "
          "only Gilroy; the converter took the stations from the houses of the chosen places, at their mileposts.")
-    took(NO_PLACE, "The labels of the main tracks where a sheet ends (SMT, SMT1, SMT2, NMT). The trial form "
-         "states main track as `mains` bands and a `main track` of the line; none was written.")
+    took(NO_PLACE, "The labels of the main tracks where a sheet ends (SMT, SMT1, SMT2, NMT).")
     stations = []
     for place in WANT:
         mp = next((float(h["given"]["Milepost"]) for h in ILS[place]["houses"].values() if "Milepost" in h["given"]),
@@ -525,6 +554,31 @@ def convert():
         stations.append({"name": place, **({"milepost": mp} if mp is not None else {})})
     stations.sort(key=lambda s: s.get("milepost", 0))
     places = {p: convert_place(p) for p in WANT}
+    line = {"stations": stations}
+    mains, main_track = [], None
+    took(READING, "Main track. The owner: the mains are the lines that run between interlockings, except the beet "
+         "loader. Read as: a track with an end in each of two places, and no industry end. One between two "
+         "stations is MT; two are Double where they carry a marker of GCOR rule 9.14 with a direction, else 2MT.")
+    for a, b in zip(stations, stations[1:]):
+        between = [n for n in set(NET_OF.values()) if n.track and not n.industry
+                   and {c[1] for c in n.conns} == {a["name"], b["name"]}]
+        if not between:
+            continue
+        current = any("Direction" in p for n in between for p in n.policies)
+        kind = "MT" if len(between) == 1 else ("Double" if current else "2MT") if len(between) == 2 else None
+        if kind is None:
+            took(READING, f"{len(between)} tracks run between {a['name']} and {b['name']}; no band was written.")
+            continue
+        if mains and mains[-1]["is"] == kind and mains[-1]["to"] == {"station": a["name"]}:
+            mains[-1]["to"] = {"station": b["name"]}
+        else:
+            mains.append({"from": {"station": a["name"]}, "to": {"station": b["name"]}, "is": kind})
+        first = sorted(between, key=lambda n: n.track)[0]
+        main_track = main_track or {"at": first.track_place, "track": first.track}
+    if main_track:
+        line["main track"] = main_track
+    if mains:
+        line["mains"] = mains
     for place, rec in places.items():       # office lamps that the machine has and no rule gives
         pass
     procs = {ILS[p]["relations"]["processor"]: field_processor(p) for p in WANT}
@@ -538,7 +592,7 @@ def convert():
         "version": "0.1",
         "layout": {"name": SRC["layout"]["name"], "railroad": lg["Railroad"], "region": lg["Region"],
                    "era": lg["Era"], "rulebook": lg["Rulebook"], "directions": {"left": "West", "right": "East"},
-                   "subdivision": {"Coast": {"method": {"is": "CTC"}, "line": {"Coast": {"stations": stations}}}}},
+                   "subdivision": {"Coast": {"method": {"is": "CTC"}, "line": {"Coast": line}}}},
         "places": places,
         "offices": {o: {} for o in SRC["officeUnits"]},
         "field units": {p: {"interlockings": [p]} for p in WANT},

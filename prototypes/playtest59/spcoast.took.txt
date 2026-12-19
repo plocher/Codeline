@@ -2,8 +2,10 @@
 What the converter could not carry from SPCoast to the trial form:
 
 == SPCoast states it, and the trial form has no place for it ==
+  - An end of the layout that names the next interlocking beyond it (Lick, off the layout, at GCaltrain).
+  - An end of the layout that names the next interlocking beyond it (Hollister, off the layout, at Luchessa).
   - An era that is not a year ('1960+').
-  - The labels of the main tracks where a sheet ends (SMT, SMT1, SMT2, NMT). The trial form states main track as `mains` bands and a `main track` of the line; none was written.
+  - The labels of the main tracks where a sheet ends (SMT, SMT1, SMT2, NMT).
   - A mast's Style: single, double, dwarf. `form` could hold it; whether a dwarf is a form is not stated.
   - The `signal` of a permissive mast (831 on 831WA). The trial form has the loader make an automatic signal with the mast's own name.
   - A house's Kind (CONTROL_POINT) and its Milepost. The converter used the milepost for the station of the line.
@@ -53,6 +55,7 @@ What the converter could not carry from SPCoast to the trial form:
   - Which side of a joint is left. SPCoast's joints have sides A and B. Taken from the sheet: the side whose neighbours lie at the lesser x is left; A where that fails.
   - A lamp on the field unit's processor named after a track circuit (1T1). Written as a lamp in the place's `field` section that shows that track circuit.
   - A contact with an indication (HBA, HBAK): written as a lever in the `field` section; the office's lamp that shows it is stated where the machine has one.
+  - Main track. The owner: the mains are the lines that run between interlockings, except the beet loader. Read as: a track with an end in each of two places, and no industry end. One between two stations is MT; two are Double where they carry a marker of GCOR rule 9.14 with a direction, else 2MT.
   - A terminal's sense. SPCoast states high or low on every binding. The converter wrote `sense` only on those that are high.
   - The chips of a machine: the converter wrote only those that the chosen places' devices use.
 

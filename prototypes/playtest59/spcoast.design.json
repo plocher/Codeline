@@ -26,6 +26,21 @@
         "name": "Sargent",
         "milepost": 83.5
        }
+      ],
+      "main track": {
+       "at": "Corporal",
+       "track": "834T"
+      },
+      "mains": [
+       {
+        "from": {
+         "station": "Corporal"
+        },
+        "to": {
+         "station": "Sargent"
+        },
+        "is": "MT"
+       }
       ]
      }
     }

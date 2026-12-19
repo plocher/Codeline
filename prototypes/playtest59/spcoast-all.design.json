@@ -1,0 +1,6193 @@
+{
+ "version": "0.1",
+ "layout": {
+  "name": "SPCoast",
+  "railroad": "Southern Pacific",
+  "region": "Coast Line",
+  "era": "1960+",
+  "rulebook": "GCOR",
+  "directions": {
+   "left": "West",
+   "right": "East"
+  },
+  "subdivision": {
+   "Coast": {
+    "method": {
+     "is": "CTC"
+    },
+    "line": {
+     "Coast": {
+      "stations": [
+       {
+        "name": "GCaltrain",
+        "milepost": 77.1
+       },
+       {
+        "name": "Gilroy",
+        "milepost": 77.7
+       },
+       {
+        "name": "Luchessa",
+        "milepost": 79.5
+       },
+       {
+        "name": "Christopher",
+        "milepost": 81.3
+       },
+       {
+        "name": "Corporal",
+        "milepost": 83.0
+       },
+       {
+        "name": "Sargent",
+        "milepost": 83.5
+       },
+       {
+        "name": "Watsonville",
+        "milepost": 83.7
+       }
+      ],
+      "main track": {
+       "at": "GCaltrain",
+       "track": "776T"
+      },
+      "mains": [
+       {
+        "from": {
+         "station": "GCaltrain"
+        },
+        "to": {
+         "station": "Luchessa"
+        },
+        "is": "MT"
+       },
+       {
+        "from": {
+         "station": "Luchessa"
+        },
+        "to": {
+         "station": "Corporal"
+        },
+        "is": "Double"
+       },
+       {
+        "from": {
+         "station": "Corporal"
+        },
+        "to": {
+         "station": "Watsonville"
+        },
+        "is": "MT"
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "places": {
+  "GCaltrain": {
+   "block": {
+    "771T1": {
+     "sections": [
+      {
+       "switch": "771"
+      }
+     ]
+    },
+    "771T": {},
+    "772AT": {},
+    "772BT": {},
+    "772CT": {},
+    "773T1": {
+     "sections": [
+      {
+       "switch": "773"
+      }
+     ]
+    },
+    "775T1": {
+     "sections": [
+      {
+       "switch": "775"
+      }
+     ]
+    },
+    "776T": {}
+   },
+   "bumper": {
+    "772AT": {
+     "track": "772AT"
+    },
+    "772BT": {
+     "track": "772BT"
+    },
+    "772CT": {
+     "track": "772CT"
+    }
+   },
+   "house": {
+    "Gilroy Caltrain": {}
+   },
+   "irj": {
+    "J2": {
+     "left": {
+      "switch": "771",
+      "end": "reverse"
+     },
+     "right": {
+      "switch": "773",
+      "end": "common"
+     }
+    },
+    "J4": {
+     "left": {
+      "switch": "773",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "775",
+      "end": "common"
+     }
+    },
+    "J1": {
+     "left": "771T",
+     "right": {
+      "switch": "771",
+      "end": "common"
+     },
+     "masts": [
+      "774EAB"
+     ]
+    },
+    "J5": {
+     "left": {
+      "switch": "773",
+      "end": "reverse"
+     },
+     "right": "772AT",
+     "masts": [
+      "774WE"
+     ]
+    },
+    "J6": {
+     "left": {
+      "switch": "775",
+      "end": "normal"
+     },
+     "right": "772BT",
+     "masts": [
+      "774WD"
+     ]
+    },
+    "J7": {
+     "left": {
+      "switch": "775",
+      "end": "reverse"
+     },
+     "right": "772CT",
+     "masts": [
+      "774WC"
+     ]
+    },
+    "J3": {
+     "left": {
+      "switch": "771",
+      "end": "normal"
+     },
+     "right": "776T",
+     "masts": [
+      "774WAB"
+     ]
+    }
+   },
+   "mast": {
+    "774EAB": {
+     "kind": "CONTROLLED",
+     "signal": "774",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "774WAB": {
+     "kind": "CONTROLLED",
+     "signal": "774",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "774WC": {
+     "kind": "CONTROLLED",
+     "signal": "774",
+     "direction": "left",
+     "heads": [
+      "C"
+     ]
+    },
+    "774WD": {
+     "kind": "CONTROLLED",
+     "signal": "774",
+     "direction": "left",
+     "heads": [
+      "D"
+     ]
+    },
+    "774WE": {
+     "kind": "CONTROLLED",
+     "signal": "774",
+     "direction": "left",
+     "heads": [
+      "E"
+     ]
+    }
+   },
+   "signal": {
+    "774": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "771": {
+     "common": {
+      "irj": "J1"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "irj": "J2"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "773": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "irj": "J5"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "775": {
+     "common": {
+      "irj": "J4"
+     },
+     "normal": {
+      "irj": "J6"
+     },
+     "reverse": {
+      "irj": "J7"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   },
+   "track": {
+    "771T": {},
+    "772AT": {},
+    "772BT": {},
+    "772CT": {},
+    "776T": {}
+   },
+   "office": {
+    "lamp": {
+     "771TK": {},
+     "772ATK": {},
+     "772BTK": {},
+     "772CTK": {}
+    }
+   }
+  },
+  "Gilroy": {
+   "field": {
+    "lamp": {
+     "Gilroy.E": {
+      "shows": {
+       "track circuit": "Gilroy.E"
+      }
+     },
+     "Gilroy.W": {
+      "shows": {
+       "track circuit": "Gilroy.W"
+      }
+     }
+    }
+   },
+   "block": {
+    "01T": {},
+    "777T1": {
+     "sections": [
+      {
+       "switch": "777"
+      }
+     ]
+    },
+    "779T": {},
+    "780T": {},
+    "781T1": {
+     "sections": [
+      {
+       "switch": "781"
+      }
+     ]
+    }
+   },
+   "house": {
+    "Gilroy North": {},
+    "Gilroy South": {}
+   },
+   "irj": {
+    "J3": {
+     "left": {
+      "switch": "777",
+      "end": "normal"
+     },
+     "right": "780T"
+    },
+    "J4": {
+     "left": "780T",
+     "right": {
+      "switch": "781",
+      "end": "normal"
+     }
+    },
+    "J1": {
+     "left": {
+      "at": "GCaltrain",
+      "track": "776T"
+     },
+     "right": {
+      "switch": "777",
+      "end": "common"
+     },
+     "masts": [
+      "778EAB"
+     ]
+    },
+    "J2": {
+     "left": {
+      "switch": "777",
+      "end": "reverse"
+     },
+     "right": "01T",
+     "masts": [
+      "778WC"
+     ]
+    },
+    "J5": {
+     "left": "01T",
+     "right": {
+      "switch": "781",
+      "end": "reverse"
+     },
+     "masts": [
+      "778EC"
+     ]
+    },
+    "J6": {
+     "left": {
+      "switch": "781",
+      "end": "common"
+     },
+     "right": "779T",
+     "masts": [
+      "778WAB"
+     ]
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Gilroy North"
+    },
+    "2MC": {
+     "house": "Gilroy South"
+    }
+   },
+   "mast": {
+    "778EAB": {
+     "kind": "CONTROLLED",
+     "signal": "778",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "778EC": {
+     "kind": "CONTROLLED",
+     "signal": "778",
+     "direction": "right",
+     "heads": [
+      "C"
+     ]
+    },
+    "778WAB": {
+     "kind": "CONTROLLED",
+     "signal": "778",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "778WC": {
+     "kind": "CONTROLLED",
+     "signal": "778",
+     "direction": "left",
+     "heads": [
+      "C"
+     ]
+    }
+   },
+   "signal": {
+    "778": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "777": {
+     "common": {
+      "irj": "J1"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "irj": "J2"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "CLEAR",
+     "switch.ceiling.reverse": "RESTRICTING"
+    },
+    "781": {
+     "common": {
+      "irj": "J6"
+     },
+     "normal": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "irj": "J5"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "CLEAR",
+     "switch.ceiling.reverse": "RESTRICTING"
+    }
+   },
+   "track": {
+    "01T": {},
+    "779T": {},
+    "780T": {}
+   },
+   "office": {
+    "lamp": {
+     "776TK": {},
+     "780TK": {},
+     "EFLK": {},
+     "WFLK": {}
+    }
+   }
+  },
+  "Luchessa": {
+   "block": {
+    "03T": {},
+    "783T1": {
+     "sections": [
+      {
+       "switch": "783"
+      }
+     ]
+    },
+    "785T": {},
+    "786T": {},
+    "793T": {},
+    "795T1": {
+     "sections": [
+      {
+       "switch": "795"
+      }
+     ]
+    },
+    "797T": {},
+    "799T1": {
+     "sections": [
+      {
+       "switch": "799"
+      }
+     ]
+    }
+   },
+   "bumper": {
+    "Gilroy Industry": {
+     "track": "Gilroy Industry"
+    }
+   },
+   "derail": {
+    "795D": {
+     "common": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "switch": "795",
+      "end": "reverse"
+     },
+     "follows": "795",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "STOP",
+     "switch.ceiling.reverse": "RESTRICTING"
+    }
+   },
+   "house": {
+    "Luchessa": {}
+   },
+   "irj": {
+    "J4": {
+     "left": {
+      "switch": "783",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "795",
+      "end": "normal"
+     }
+    },
+    "J5": {
+     "left": {
+      "switch": "795",
+      "end": "common"
+     },
+     "right": "797T"
+    },
+    "J7": {
+     "left": "797T",
+     "right": {
+      "switch": "799",
+      "end": "common"
+     }
+    },
+    "J2": {
+     "left": {
+      "at": "Gilroy",
+      "track": "779T"
+     },
+     "right": {
+      "switch": "783",
+      "end": "common"
+     },
+     "masts": [
+      "784EAB"
+     ]
+    },
+    "J9": {
+     "left": {
+      "switch": "799",
+      "end": "reverse"
+     },
+     "right": "03T",
+     "masts": [
+      "784WD"
+     ]
+    },
+    "J8": {
+     "left": {
+      "switch": "799",
+      "end": "normal"
+     },
+     "right": "785T",
+     "masts": [
+      "784WBC"
+     ]
+    },
+    "J6": {
+     "left": {
+      "switch": "783",
+      "end": "reverse"
+     },
+     "right": "786T",
+     "masts": [
+      "784WA"
+     ]
+    },
+    "J3": {
+     "left": "793T",
+     "right": {
+      "derail": "795D",
+      "end": "common"
+     },
+     "masts": [
+      "784EC"
+     ]
+    },
+    "J1": {
+     "left": "Gilroy Industry",
+     "right": "793T"
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Luchessa"
+    }
+   },
+   "mast": {
+    "784EAB": {
+     "kind": "CONTROLLED",
+     "signal": "784",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "784EC": {
+     "kind": "CONTROLLED",
+     "signal": "784",
+     "direction": "right",
+     "heads": [
+      "C"
+     ]
+    },
+    "784WA": {
+     "kind": "CONTROLLED",
+     "signal": "784",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "784WBC": {
+     "kind": "CONTROLLED",
+     "signal": "784",
+     "direction": "left",
+     "heads": [
+      "B",
+      "C"
+     ]
+    },
+    "784WD": {
+     "kind": "CONTROLLED",
+     "signal": "784",
+     "direction": "left",
+     "heads": [
+      "D"
+     ]
+    }
+   },
+   "signal": {
+    "784": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "783": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "irj": "J6"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "795": {
+     "common": {
+      "irj": "J5"
+     },
+     "normal": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "derail": "795D",
+      "end": "reverse"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    },
+    "799": {
+     "common": {
+      "irj": "J7"
+     },
+     "normal": {
+      "irj": "J8"
+     },
+     "reverse": {
+      "irj": "J9"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   },
+   "track": {
+    "03T": {},
+    "785T": {},
+    "786T": {},
+    "793T": {},
+    "797T": {},
+    "Gilroy Industry": {}
+   },
+   "office": {
+    "lamp": {
+     "779TK": {}
+    }
+   }
+  },
+  "Christopher": {
+   "block": {
+    "01T": {},
+    "813T1": {
+     "sections": [
+      {
+       "switch": "813"
+      }
+     ]
+    },
+    "815T1": {
+     "sections": [
+      {
+       "switch": "815"
+      }
+     ]
+    },
+    "815AT1": {
+     "sections": [
+      {
+       "switch": "815A"
+      }
+     ]
+    },
+    "817T1": {
+     "sections": [
+      {
+       "switch": "817"
+      }
+     ]
+    },
+    "819T": {},
+    "820T": {}
+   },
+   "house": {
+    "Christopher North": {},
+    "Christopher South": {}
+   },
+   "irj": {
+    "J4": {
+     "left": {
+      "switch": "813",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "815",
+      "end": "common"
+     }
+    },
+    "J5": {
+     "left": {
+      "switch": "815",
+      "end": "reverse"
+     },
+     "right": {
+      "switch": "815A",
+      "end": "reverse"
+     }
+    },
+    "J6": {
+     "left": {
+      "switch": "815",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "817",
+      "end": "normal"
+     }
+    },
+    "J3": {
+     "left": {
+      "switch": "813",
+      "end": "reverse"
+     },
+     "right": "01T",
+     "masts": [
+      "814WA"
+     ]
+    },
+    "J7": {
+     "left": "01T",
+     "right": {
+      "switch": "817",
+      "end": "reverse"
+     },
+     "masts": [
+      "818EA"
+     ]
+    },
+    "J8": {
+     "left": {
+      "switch": "815A",
+      "end": "common"
+     },
+     "right": "819T",
+     "masts": [
+      "816WAB"
+     ]
+    },
+    "J9": {
+     "left": {
+      "switch": "817",
+      "end": "common"
+     },
+     "right": "820T",
+     "masts": [
+      "818WAB"
+     ]
+    },
+    "J1": {
+     "left": {
+      "at": "Luchessa",
+      "track": "785T"
+     },
+     "right": {
+      "switch": "815A",
+      "end": "normal"
+     },
+     "masts": [
+      "816EA"
+     ]
+    },
+    "J2": {
+     "left": {
+      "at": "Luchessa",
+      "track": "786T"
+     },
+     "right": {
+      "switch": "813",
+      "end": "common"
+     },
+     "masts": [
+      "814EABC"
+     ]
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Christopher North"
+    },
+    "2MC": {
+     "house": "Christopher South"
+    }
+   },
+   "mast": {
+    "814EABC": {
+     "kind": "CONTROLLED",
+     "signal": "814",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B",
+      "C"
+     ]
+    },
+    "814WA": {
+     "kind": "CONTROLLED",
+     "signal": "814",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "816EA": {
+     "kind": "CONTROLLED",
+     "signal": "816",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "816WAB": {
+     "kind": "CONTROLLED",
+     "signal": "816",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "818EA": {
+     "kind": "CONTROLLED",
+     "signal": "818",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "818WAB": {
+     "kind": "CONTROLLED",
+     "signal": "818",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    }
+   },
+   "signal": {
+    "814": {
+     "signal.time": 10000
+    },
+    "816": {
+     "signal.time": 10000
+    },
+    "818": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "813": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "irj": "J3"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    },
+    "815": {
+     "common": {
+      "irj": "J4"
+     },
+     "normal": {
+      "irj": "J6"
+     },
+     "reverse": {
+      "irj": "J5"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "815A": {
+     "common": {
+      "irj": "J8"
+     },
+     "normal": {
+      "irj": "J1"
+     },
+     "reverse": {
+      "irj": "J5"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "817": {
+     "common": {
+      "irj": "J9"
+     },
+     "normal": {
+      "irj": "J6"
+     },
+     "reverse": {
+      "irj": "J7"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    }
+   },
+   "track": {
+    "01T": {},
+    "819T": {},
+    "820T": {}
+   },
+   "office": {
+    "lamp": {
+     "819TK": {},
+     "820TK": {},
+     "785TK": {},
+     "786TK": {}
+    }
+   }
+  },
+  "Corporal": {
+   "field": {
+    "lamp": {
+     "1T1": {
+      "shows": {
+       "track circuit": "1T1"
+      }
+     }
+    }
+   },
+   "block": {
+    "01T": {},
+    "1T1": {
+     "sections": [
+      {
+       "switch": "1"
+      }
+     ]
+    },
+    "827T1": {
+     "sections": [
+      {
+       "switch": "827"
+      }
+     ]
+    },
+    "829T1": {
+     "sections": [
+      {
+       "switch": "829"
+      }
+     ]
+    },
+    "832T": {},
+    "834T": {}
+   },
+   "derail": {
+    "827D": {
+     "common": {
+      "irj": "J4"
+     },
+     "reverse": {
+      "switch": "827",
+      "end": "reverse"
+     },
+     "follows": "827",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "STOP",
+     "switch.ceiling.reverse": "RESTRICTING"
+    }
+   },
+   "house": {
+    "Corporal": {}
+   },
+   "irj": {
+    "J6": {
+     "left": "01T",
+     "right": {
+      "switch": "1",
+      "end": "common"
+     }
+    },
+    "J3": {
+     "left": {
+      "switch": "827",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "829",
+      "end": "normal"
+     }
+    },
+    "J7": {
+     "left": "832T",
+     "right": "834T",
+     "masts": [
+      "831WA",
+      "832EA"
+     ],
+     "track circuits": [
+      "833T"
+     ]
+    },
+    "J2": {
+     "left": {
+      "at": "Christopher",
+      "track": "819T"
+     },
+     "right": {
+      "switch": "827",
+      "end": "common"
+     },
+     "masts": [
+      "828EA"
+     ]
+    },
+    "J1": {
+     "left": {
+      "at": "Christopher",
+      "track": "820T"
+     },
+     "right": {
+      "switch": "829",
+      "end": "reverse"
+     },
+     "masts": [
+      "830EAB"
+     ]
+    },
+    "J4": {
+     "left": {
+      "derail": "827D",
+      "end": "common"
+     },
+     "right": "01T",
+     "masts": [
+      "828WA"
+     ]
+    },
+    "J5": {
+     "left": {
+      "switch": "829",
+      "end": "common"
+     },
+     "right": "832T",
+     "masts": [
+      "830WAB"
+     ]
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Corporal"
+    }
+   },
+   "mast": {
+    "828EA": {
+     "kind": "CONTROLLED",
+     "signal": "828",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "828WA": {
+     "kind": "CONTROLLED",
+     "signal": "828",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "830EAB": {
+     "kind": "CONTROLLED",
+     "signal": "830",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "830WAB": {
+     "kind": "CONTROLLED",
+     "signal": "830",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "831WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "832EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    }
+   },
+   "signal": {
+    "828": {
+     "signal.time": 10000
+    },
+    "830": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "irj": "J6"
+     },
+     "normal": "Beet Loader 2",
+     "reverse": "Beet Loader 1",
+     "switch.authorization": "CREW",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "RESTRICTING",
+     "switch.ceiling.reverse": "RESTRICTING"
+    },
+    "827": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "derail": "827D",
+      "end": "reverse"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    },
+    "829": {
+     "common": {
+      "irj": "J5"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "irj": "J1"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "SPRING"
+    }
+   },
+   "track": {
+    "01T": {},
+    "832T": {},
+    "834T": {},
+    "Beet Loader 1": {},
+    "Beet Loader 2": {}
+   },
+   "office": {
+    "lamp": {
+     "820TK": {},
+     "839ATK": {},
+     "EFLK": {},
+     "WFLK": {}
+    }
+   }
+  },
+  "Sargent": {
+   "field": {
+    "lever": {
+     "HBA": {}
+    },
+    "lamp": {
+     "1T1": {
+      "shows": {
+       "track circuit": "1T1"
+      }
+     }
+    }
+   },
+   "block": {
+    "01T": {},
+    "1T1": {
+     "sections": [
+      {
+       "switch": "1"
+      }
+     ]
+    },
+    "835T1": {
+     "sections": [
+      {
+       "switch": "835"
+      }
+     ]
+    },
+    "836T": {},
+    "838T": {}
+   },
+   "house": {
+    "Sargent": {}
+   },
+   "irj": {
+    "J1": {
+     "left": {
+      "at": "Corporal",
+      "track": "834T"
+     },
+     "right": "836T",
+     "masts": [
+      "833WA",
+      "834EA"
+     ]
+    },
+    "J2": {
+     "left": {
+      "switch": "1",
+      "end": "common"
+     },
+     "right": "01T"
+    },
+    "J4": {
+     "left": "01T",
+     "right": {
+      "switch": "835",
+      "end": "reverse"
+     },
+     "masts": [
+      "836EB"
+     ]
+    },
+    "J3": {
+     "left": "836T",
+     "right": {
+      "switch": "835",
+      "end": "normal"
+     },
+     "masts": [
+      "836EA"
+     ]
+    },
+    "J5": {
+     "left": {
+      "switch": "835",
+      "end": "common"
+     },
+     "right": "838T",
+     "masts": [
+      "836WAB"
+     ]
+    }
+   },
+   "maintainer call": {
+    "1MC": {
+     "house": "Sargent"
+    }
+   },
+   "mast": {
+    "833WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "834EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "836EA": {
+     "kind": "CONTROLLED",
+     "signal": "836",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "836EB": {
+     "kind": "CONTROLLED",
+     "signal": "836",
+     "direction": "right",
+     "heads": [
+      "B"
+     ]
+    },
+    "836WAB": {
+     "kind": "CONTROLLED",
+     "signal": "836",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    }
+   },
+   "signal": {
+    "836": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "irj": "J2"
+     },
+     "normal": {
+      "at": "Corporal",
+      "track": "Beet Loader 2"
+     },
+     "reverse": {
+      "at": "Corporal",
+      "track": "Beet Loader 1"
+     },
+     "switch.authorization": "CREW",
+     "switch.operation": "POWER",
+     "switch.ceiling.normal": "RESTRICTING",
+     "switch.ceiling.reverse": "RESTRICTING"
+    },
+    "835": {
+     "common": {
+      "irj": "J5"
+     },
+     "normal": {
+      "irj": "J3"
+     },
+     "reverse": {
+      "irj": "J4"
+     },
+     "switch.authorization": "LOCKED",
+     "switch.operation": "POWER"
+    }
+   },
+   "track": {
+    "01T": {},
+    "836T": {},
+    "838T": {}
+   },
+   "office": {
+    "lamp": {
+     "HBAK": {},
+     "837T1K": {}
+    }
+   }
+  },
+  "Watsonville": {
+   "block": {
+    "03T": {},
+    "11T1": {
+     "sections": [
+      {
+       "switch": "11"
+      }
+     ]
+    },
+    "13T1": {
+     "sections": [
+      {
+       "switch": "13"
+      }
+     ]
+    },
+    "15T1": {
+     "sections": [
+      {
+       "switch": "15"
+      }
+     ]
+    },
+    "17T1": {
+     "sections": [
+      {
+       "switch": "17"
+      }
+     ]
+    },
+    "19T1": {
+     "sections": [
+      {
+       "switch": "19"
+      }
+     ]
+    },
+    "1BT": {},
+    "1CT": {},
+    "1DT": {},
+    "1ET": {},
+    "21T1": {
+     "sections": [
+      {
+       "switch": "21"
+      }
+     ]
+    },
+    "23T1": {
+     "sections": [
+      {
+       "switch": "23"
+      }
+     ]
+    },
+    "25T1": {
+     "sections": [
+      {
+       "switch": "25"
+      }
+     ]
+    },
+    "2AT": {},
+    "2BT": {},
+    "2CT": {},
+    "2DT": {},
+    "2ET": {},
+    "3T1": {
+     "sections": [
+      {
+       "switch": "3"
+      }
+     ]
+    },
+    "3BT": {},
+    "3CT": {},
+    "3DT": {},
+    "3ET": {},
+    "4BT": {},
+    "4CT": {},
+    "4DT": {},
+    "4ET": {},
+    "5T1": {
+     "sections": [
+      {
+       "switch": "5"
+      }
+     ]
+    },
+    "5BT": {},
+    "5CT": {},
+    "5DT": {},
+    "5ET": {},
+    "6BT": {},
+    "6CT": {},
+    "6DT": {},
+    "6ET": {},
+    "7T1": {
+     "sections": [
+      {
+       "switch": "7"
+      }
+     ]
+    },
+    "7BT": {},
+    "7CT": {},
+    "7DT": {},
+    "7ET": {},
+    "837T1": {
+     "sections": [
+      {
+       "switch": "837"
+      }
+     ]
+    },
+    "839AT": {},
+    "839BT": {},
+    "841T": {},
+    "843T": {},
+    "9T1": {
+     "sections": [
+      {
+       "switch": "9"
+      }
+     ]
+    }
+   },
+   "house": {
+    "Watsonville": {}
+   },
+   "irj": {
+    "J42": {
+     "left": "1BT",
+     "right": {
+      "switch": "25",
+      "end": "reverse"
+     }
+    },
+    "J36": {
+     "left": "1CT",
+     "right": "1BT"
+    },
+    "J29": {
+     "left": "1DT",
+     "right": "1CT"
+    },
+    "J19": {
+     "left": "1ET",
+     "right": "1DT"
+    },
+    "J47": {
+     "left": "2AT",
+     "right": {
+      "switch": "23",
+      "end": "normal"
+     }
+    },
+    "J43": {
+     "left": "2BT",
+     "right": {
+      "switch": "25",
+      "end": "normal"
+     }
+    },
+    "J34": {
+     "left": "2CT",
+     "right": "2BT"
+    },
+    "J28": {
+     "left": "2DT",
+     "right": "2CT"
+    },
+    "J23": {
+     "left": "2ET",
+     "right": "2DT"
+    },
+    "J45": {
+     "left": "3BT",
+     "right": {
+      "switch": "23",
+      "end": "reverse"
+     }
+    },
+    "J33": {
+     "left": "3CT",
+     "right": "3BT"
+    },
+    "J25": {
+     "left": "3DT",
+     "right": "3CT"
+    },
+    "J21": {
+     "left": "3ET",
+     "right": "3DT"
+    },
+    "J5": {
+     "left": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "right": {
+      "switch": "5",
+      "end": "common"
+     }
+    },
+    "J4": {
+     "left": "03T",
+     "right": {
+      "switch": "3",
+      "end": "common"
+     }
+    },
+    "J40": {
+     "left": "4BT",
+     "right": {
+      "switch": "21",
+      "end": "reverse"
+     }
+    },
+    "J35": {
+     "left": "4CT",
+     "right": "4BT"
+    },
+    "J31": {
+     "left": "4DT",
+     "right": "4CT"
+    },
+    "J24": {
+     "left": "4ET",
+     "right": "4DT"
+    },
+    "J39": {
+     "left": "5BT",
+     "right": {
+      "switch": "19",
+      "end": "reverse"
+     }
+    },
+    "J38": {
+     "left": "5CT",
+     "right": "5BT"
+    },
+    "J30": {
+     "left": "5DT",
+     "right": "5CT"
+    },
+    "J18": {
+     "left": "5ET",
+     "right": "5DT"
+    },
+    "J7": {
+     "left": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "7",
+      "end": "common"
+     }
+    },
+    "J41": {
+     "left": "6BT",
+     "right": {
+      "switch": "17",
+      "end": "reverse"
+     }
+    },
+    "J37": {
+     "left": "6CT",
+     "right": "6BT"
+    },
+    "J27": {
+     "left": "6DT",
+     "right": "6CT"
+    },
+    "J20": {
+     "left": "6ET",
+     "right": "6DT"
+    },
+    "J44": {
+     "left": "7BT",
+     "right": {
+      "switch": "15",
+      "end": "reverse"
+     }
+    },
+    "J32": {
+     "left": "7CT",
+     "right": "7BT"
+    },
+    "J26": {
+     "left": "7DT",
+     "right": "7CT"
+    },
+    "J22": {
+     "left": "7ET",
+     "right": "7DT"
+    },
+    "J9": {
+     "left": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "9",
+      "end": "common"
+     }
+    },
+    "J11": {
+     "left": {
+      "switch": "9",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "11",
+      "end": "common"
+     }
+    },
+    "J13": {
+     "left": {
+      "switch": "11",
+      "end": "normal"
+     },
+     "right": {
+      "switch": "13",
+      "end": "common"
+     }
+    },
+    "J52": {
+     "left": {
+      "switch": "17",
+      "end": "common"
+     },
+     "right": {
+      "switch": "15",
+      "end": "normal"
+     }
+    },
+    "J50": {
+     "left": {
+      "switch": "19",
+      "end": "common"
+     },
+     "right": {
+      "switch": "17",
+      "end": "normal"
+     }
+    },
+    "J49": {
+     "left": {
+      "switch": "21",
+      "end": "common"
+     },
+     "right": {
+      "switch": "19",
+      "end": "normal"
+     }
+    },
+    "J48": {
+     "left": {
+      "switch": "23",
+      "end": "common"
+     },
+     "right": {
+      "switch": "21",
+      "end": "normal"
+     }
+    },
+    "J46": {
+     "left": {
+      "switch": "25",
+      "end": "common"
+     },
+     "right": "2AT"
+    },
+    "J14": {
+     "left": "839AT",
+     "right": "839BT"
+    },
+    "J1": {
+     "left": {
+      "at": "Sargent",
+      "track": "838T"
+     },
+     "right": {
+      "switch": "837",
+      "end": "common"
+     },
+     "masts": [
+      "838EAB"
+     ]
+    },
+    "J6": {
+     "left": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "right": "1ET",
+     "masts": [
+      "840WA"
+     ]
+    },
+    "J8": {
+     "left": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "right": "2ET",
+     "masts": [
+      "840WB"
+     ]
+    },
+    "J10": {
+     "left": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "right": "3ET",
+     "masts": [
+      "840WC"
+     ]
+    },
+    "J2": {
+     "left": {
+      "switch": "837",
+      "end": "normal"
+     },
+     "right": "03T",
+     "masts": [
+      "838WAB"
+     ]
+    },
+    "J12": {
+     "left": {
+      "switch": "9",
+      "end": "reverse"
+     },
+     "right": "4ET",
+     "masts": [
+      "840WD"
+     ]
+    },
+    "J15": {
+     "left": {
+      "switch": "11",
+      "end": "reverse"
+     },
+     "right": "5ET",
+     "masts": [
+      "840WE"
+     ]
+    },
+    "J16": {
+     "left": {
+      "switch": "13",
+      "end": "reverse"
+     },
+     "right": "6ET",
+     "masts": [
+      "840WF"
+     ]
+    },
+    "J17": {
+     "left": {
+      "switch": "13",
+      "end": "normal"
+     },
+     "right": "7ET",
+     "masts": [
+      "840WG"
+     ]
+    },
+    "J3": {
+     "left": {
+      "switch": "837",
+      "end": "reverse"
+     },
+     "right": "839AT",
+     "masts": [
+      "838WCD"
+     ]
+    },
+    "J51": {
+     "left": "839BT",
+     "right": {
+      "switch": "15",
+      "end": "common"
+     },
+     "masts": [
+      "840EA"
+     ]
+    }
+   },
+   "mast": {
+    "838EAB": {
+     "kind": "CONTROLLED",
+     "signal": "838",
+     "direction": "right",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "838WAB": {
+     "kind": "CONTROLLED",
+     "signal": "838",
+     "direction": "left",
+     "heads": [
+      "A",
+      "B"
+     ]
+    },
+    "838WCD": {
+     "kind": "CONTROLLED",
+     "signal": "838",
+     "direction": "left",
+     "heads": [
+      "C",
+      "D"
+     ]
+    },
+    "840EA": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "right",
+     "heads": [
+      "A"
+     ]
+    },
+    "840WA": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "A"
+     ]
+    },
+    "840WB": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "B"
+     ]
+    },
+    "840WC": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "C"
+     ]
+    },
+    "840WD": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "D"
+     ]
+    },
+    "840WE": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "E"
+     ]
+    },
+    "840WF": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "F"
+     ]
+    },
+    "840WG": {
+     "kind": "CONTROLLED",
+     "signal": "840",
+     "direction": "left",
+     "heads": [
+      "G"
+     ]
+    }
+   },
+   "signal": {
+    "838": {
+     "signal.time": 10000
+    },
+    "840": {
+     "signal.time": 10000
+    }
+   },
+   "switch": {
+    "11": {
+     "common": {
+      "irj": "J11"
+     },
+     "normal": {
+      "irj": "J13"
+     },
+     "reverse": {
+      "irj": "J15"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "13": {
+     "common": {
+      "irj": "J13"
+     },
+     "normal": {
+      "irj": "J17"
+     },
+     "reverse": {
+      "irj": "J16"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "15": {
+     "common": {
+      "irj": "J51"
+     },
+     "normal": {
+      "irj": "J52"
+     },
+     "reverse": {
+      "irj": "J44"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "17": {
+     "common": {
+      "irj": "J52"
+     },
+     "normal": {
+      "irj": "J50"
+     },
+     "reverse": {
+      "irj": "J41"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "19": {
+     "common": {
+      "irj": "J50"
+     },
+     "normal": {
+      "irj": "J49"
+     },
+     "reverse": {
+      "irj": "J39"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "21": {
+     "common": {
+      "irj": "J49"
+     },
+     "normal": {
+      "irj": "J48"
+     },
+     "reverse": {
+      "irj": "J40"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "23": {
+     "common": {
+      "irj": "J48"
+     },
+     "normal": {
+      "irj": "J47"
+     },
+     "reverse": {
+      "irj": "J45"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "25": {
+     "common": {
+      "irj": "J46"
+     },
+     "normal": {
+      "irj": "J43"
+     },
+     "reverse": {
+      "irj": "J42"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "3": {
+     "common": {
+      "irj": "J4"
+     },
+     "normal": {
+      "irj": "J6"
+     },
+     "reverse": {
+      "irj": "J5"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "5": {
+     "common": {
+      "irj": "J5"
+     },
+     "normal": {
+      "irj": "J7"
+     },
+     "reverse": {
+      "irj": "J8"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "7": {
+     "common": {
+      "irj": "J7"
+     },
+     "normal": {
+      "irj": "J9"
+     },
+     "reverse": {
+      "irj": "J10"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "837": {
+     "common": {
+      "irj": "J1"
+     },
+     "normal": {
+      "irj": "J2"
+     },
+     "reverse": {
+      "irj": "J3"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "9": {
+     "common": {
+      "irj": "J9"
+     },
+     "normal": {
+      "irj": "J11"
+     },
+     "reverse": {
+      "irj": "J12"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   },
+   "track": {
+    "03T": {},
+    "1BT": {},
+    "1CT": {},
+    "1DT": {},
+    "1ET": {},
+    "2AT": {},
+    "2BT": {},
+    "2CT": {},
+    "2DT": {},
+    "2ET": {},
+    "3BT": {},
+    "3CT": {},
+    "3DT": {},
+    "3ET": {},
+    "4BT": {},
+    "4CT": {},
+    "4DT": {},
+    "4ET": {},
+    "5BT": {},
+    "5CT": {},
+    "5DT": {},
+    "5ET": {},
+    "6BT": {},
+    "6CT": {},
+    "6DT": {},
+    "6ET": {},
+    "7BT": {},
+    "7CT": {},
+    "7DT": {},
+    "7ET": {},
+    "839AT": {},
+    "839BT": {},
+    "841T": {},
+    "843T": {}
+   },
+   "office": {
+    "lamp": {
+     "839BTK": {},
+     "841TK": {},
+     "843TK": {}
+    }
+   }
+  }
+ },
+ "offices": {
+  "SouthCTC": {}
+ },
+ "field units": {
+  "GCaltrain": {
+   "interlockings": [
+    "GCaltrain"
+   ]
+  },
+  "Gilroy": {
+   "interlockings": [
+    "Gilroy"
+   ]
+  },
+  "Luchessa": {
+   "interlockings": [
+    "Luchessa"
+   ]
+  },
+  "Christopher": {
+   "interlockings": [
+    "Christopher"
+   ]
+  },
+  "Corporal": {
+   "interlockings": [
+    "Corporal"
+   ]
+  },
+  "Sargent": {
+   "interlockings": [
+    "Sargent"
+   ]
+  },
+  "Watsonville": {
+   "interlockings": [
+    "Watsonville"
+   ]
+  }
+ },
+ "processors": {
+  "GCaltrain": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "GCaltrain"
+    }
+   ],
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
+    },
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x50": {
+     "type": "PCA9685"
+    },
+    "0x51": {
+     "type": "PCA9685"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "GCaltrain",
+      "mast": "774EAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "A",
+       "wiring": {
+        "G": "0x50/0",
+        "R": "0x50/2",
+        "Y": "0x50/1"
+       }
+      },
+      {
+       "type": "HEAD_RYG",
+       "head": "B",
+       "wiring": {
+        "G": "0x50/3",
+        "R": "0x50/5",
+        "Y": "0x50/4"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "GCaltrain",
+      "mast": "774WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "A",
+       "wiring": {
+        "G": "0x50/6",
+        "R": "0x50/8",
+        "Y": "0x50/7"
+       }
+      },
+      {
+       "type": "HEAD_RYG",
+       "head": "B",
+       "wiring": {
+        "G": "0x50/9",
+        "R": "0x50/11",
+        "Y": "0x50/10"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "GCaltrain",
+      "mast": "774WC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "C",
+       "wiring": {
+        "G": "0x50/12",
+        "R": "0x50/14",
+        "Y": "0x50/13"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "GCaltrain",
+      "mast": "774WD"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "D",
+       "wiring": {
+        "G": "0x50/15",
+        "R": "0x51/1",
+        "Y": "0x51/0"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "GCaltrain",
+      "mast": "774WE"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "E",
+       "wiring": {
+        "G": "0x51/2",
+        "R": "0x51/4",
+        "Y": "0x51/3"
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "GCaltrain",
+       "switch": "771"
+      },
+      {
+       "at": "GCaltrain",
+       "track circuit": "771T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x20/0",
+       "sense": "high"
+      },
+      "N": "0x20/1",
+      "OCC": "0x20/3",
+      "R": "0x20/2"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "GCaltrain",
+       "switch": "773"
+      },
+      {
+       "at": "GCaltrain",
+       "track circuit": "773T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x20/4",
+       "sense": "high"
+      },
+      "N": "0x20/5",
+      "OCC": "0x20/7",
+      "R": "0x20/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "GCaltrain",
+       "switch": "775"
+      },
+      {
+       "at": "GCaltrain",
+       "track circuit": "775T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x20/8",
+       "sense": "high"
+      },
+      "N": "0x20/9",
+      "OCC": "0x20/11",
+      "R": "0x20/10"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "GCaltrain",
+      "track circuit": "771T"
+     },
+     "wiring": {
+      "OCC": "0x21/0"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "GCaltrain",
+      "track circuit": "772AT"
+     },
+     "wiring": {
+      "OCC": "0x21/2"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "GCaltrain",
+      "track circuit": "772BT"
+     },
+     "wiring": {
+      "OCC": "0x21/3"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "GCaltrain",
+      "track circuit": "772CT"
+     },
+     "wiring": {
+      "OCC": "0x21/4"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "GCaltrain",
+      "track circuit": "776T"
+     },
+     "wiring": {
+      "OCC": "0x21/1"
+     },
+     "holdoff.dropout_ms": 1500
+    }
+   ]
+  },
+  "Gilroy": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Gilroy"
+    }
+   ],
+   "chips": {
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x22": {
+     "type": "MCP23017"
+    },
+    "0x50": {
+     "type": "PCA9685"
+    },
+    "0x51": {
+     "type": "PCA9685"
+    },
+    "0x52": {
+     "type": "PCA9685"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Gilroy",
+      "mast": "778EAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "A",
+       "wiring": {
+        "B": "0x50/0",
+        "G": "0x50/1",
+        "R": "0x50/2"
+       }
+      },
+      {
+       "type": "HEAD_RGB",
+       "head": "B",
+       "wiring": {
+        "B": "0x50/3",
+        "G": "0x50/4",
+        "R": "0x50/5"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Gilroy",
+      "mast": "778EC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "C",
+       "wiring": {
+        "B": "0x50/6",
+        "G": "0x50/7",
+        "R": "0x50/8"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Gilroy",
+      "mast": "778WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "A",
+       "wiring": {
+        "B": "0x50/9",
+        "G": "0x50/10",
+        "R": "0x50/11"
+       }
+      },
+      {
+       "type": "HEAD_RGB",
+       "head": "B",
+       "wiring": {
+        "B": "0x50/12",
+        "G": "0x50/13",
+        "R": "0x50/14"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Gilroy",
+      "mast": "778WC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "C",
+       "wiring": {
+        "B": "0x50/15",
+        "G": "0x51/0",
+        "R": "0x51/1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Gilroy",
+      "mast": "Gilroy"
+     },
+     "elements": [
+      {
+       "type": "HEAD_SERVO",
+       "head": "E",
+       "wiring": {
+        "ARM": "0x52/0"
+       }
+      },
+      {
+       "type": "HEAD_SERVO",
+       "head": "W",
+       "wiring": {
+        "ARM": "0x52/1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "lock control": "777"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x51/4",
+       "sense": "high"
+      },
+      "WLQ": "0x21/0",
+      "WLQK": "0x51/5"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "switch control": "777"
+     },
+     "wiring": {
+      "NWK": "0x51/6",
+      "NWS": "0x21/2",
+      "RWK": "0x51/7",
+      "RWS": "0x21/1"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Gilroy",
+       "switch": "777"
+      },
+      {
+       "at": "Gilroy",
+       "track circuit": "777T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/8",
+       "sense": "high"
+      },
+      "N": "0x21/9",
+      "OCC": "0x21/11",
+      "R": "0x21/10"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "lock control": "781"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x51/8",
+       "sense": "high"
+      },
+      "WLQ": "0x21/3",
+      "WLQK": "0x51/9"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "switch control": "781"
+     },
+     "wiring": {
+      "NWK": "0x51/10",
+      "NWS": "0x21/5",
+      "RWK": "0x51/11",
+      "RWS": "0x21/4"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Gilroy",
+       "switch": "781"
+      },
+      {
+       "at": "Gilroy",
+       "track circuit": "781T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/12",
+       "sense": "high"
+      },
+      "N": "0x21/13",
+      "OCC": "0x21/15",
+      "R": "0x21/14"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x51/2"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Gilroy",
+      "track circuit": "01T"
+     },
+     "wiring": {
+      "OCC": "0x22/7"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "maintainer call": "2MC"
+     },
+     "wiring": {
+      "LAMP": "0x51/3"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Gilroy",
+      "track circuit": "779T"
+     },
+     "wiring": {
+      "OCC": "0x22/6"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Gilroy",
+      "track circuit": "780T"
+     },
+     "wiring": {
+      "OCC": "0x22/8"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "lamp": "Gilroy.E"
+     },
+     "wiring": {
+      "LAMP": "0x21/6"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "lamp": "Gilroy.W"
+     },
+     "wiring": {
+      "LAMP": "0x21/7"
+     }
+    }
+   ]
+  },
+  "Luchessa": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Luchessa"
+    }
+   ],
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
+    },
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x22": {
+     "type": "MCP23017"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Luchessa",
+      "mast": "784EAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/1",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/3",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Luchessa",
+      "mast": "784EC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "C",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/4",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/5",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Luchessa",
+      "mast": "784WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/6",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/7",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Luchessa",
+      "mast": "784WBC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/8",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/9",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "C",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/10",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/11",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Luchessa",
+      "mast": "784WD"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "D",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/12",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/13",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Luchessa",
+       "switch": "783"
+      },
+      {
+       "at": "Luchessa",
+       "track circuit": "783T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/0",
+       "sense": "high"
+      },
+      "N": "0x21/1",
+      "OCC": "0x21/3",
+      "R": "0x21/2"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Luchessa",
+      "lock control": "795"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x21/4",
+       "sense": "high"
+      },
+      "WLQ": "0x21/6",
+      "WLQK": "0x21/5"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Luchessa",
+      "switch control": "795"
+     },
+     "wiring": {
+      "NWK": "0x21/7",
+      "NWS": "0x21/10",
+      "RWK": "0x21/8",
+      "RWS": "0x21/9"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Luchessa",
+       "switch": "795"
+      },
+      {
+       "at": "Luchessa",
+       "track circuit": "795T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/11",
+       "sense": "high"
+      },
+      "N": "0x21/12",
+      "OCC": "0x21/14",
+      "R": "0x21/13"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Luchessa",
+      "derail": "795D"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x22/9",
+       "sense": "high"
+      },
+      "N": "0x22/10",
+      "R": "0x22/11"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Luchessa",
+       "switch": "799"
+      },
+      {
+       "at": "Luchessa",
+       "track circuit": "799T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/0",
+       "sense": "high"
+      },
+      "N": "0x22/1",
+      "OCC": "0x22/3",
+      "R": "0x22/2"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Luchessa",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "D2"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Luchessa",
+      "track circuit": "03T"
+     },
+     "wiring": {
+      "OCC": "0x22/8"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Luchessa",
+      "track circuit": "785T"
+     },
+     "wiring": {
+      "OCC": "0x22/7"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Luchessa",
+      "track circuit": "786T"
+     },
+     "wiring": {
+      "OCC": "0x22/6"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Luchessa",
+      "track circuit": "793T"
+     },
+     "wiring": {
+      "OCC": "0x22/4"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Luchessa",
+      "track circuit": "797T"
+     },
+     "wiring": {
+      "OCC": "0x22/5"
+     },
+     "holdoff.dropout_ms": 1500
+    }
+   ]
+  },
+  "Christopher": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Christopher"
+    }
+   ],
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
+    },
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x22": {
+     "type": "MCP23017"
+    },
+    "0x23": {
+     "type": "MCP23017"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Christopher",
+      "mast": "814EABC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/1",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/3",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "C",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/4",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/5",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Christopher",
+      "mast": "814WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/6",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/7",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Christopher",
+      "mast": "816EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/8",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/9",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Christopher",
+      "mast": "816WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/10",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/11",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/12",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/13",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Christopher",
+      "mast": "818EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x21/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x21/3",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Christopher",
+      "mast": "818WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x21/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x21/1",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/14",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/15",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "lock control": "813"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x21/4",
+       "sense": "high"
+      },
+      "WLQ": "0x21/6",
+      "WLQK": "0x21/5"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "switch control": "813"
+     },
+     "wiring": {
+      "NWK": "0x21/8",
+      "NWS": "0x21/11",
+      "RWK": "0x21/9",
+      "RWS": "0x21/10"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Christopher",
+       "switch": "813"
+      },
+      {
+       "at": "Christopher",
+       "track circuit": "813T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/4",
+       "sense": "high"
+      },
+      "N": "0x22/5",
+      "OCC": "0x22/7",
+      "R": "0x22/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Christopher",
+       "switch": "815"
+      },
+      {
+       "at": "Christopher",
+       "track circuit": "815T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/8",
+       "sense": "high"
+      },
+      "N": "0x22/9",
+      "OCC": "0x22/11",
+      "R": "0x22/10"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Christopher",
+       "switch": "815A"
+      },
+      {
+       "at": "Christopher",
+       "track circuit": "815AT1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/12",
+       "sense": "high"
+      },
+      "N": "0x22/13",
+      "OCC": "0x22/15",
+      "R": "0x22/14"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "lock control": "817"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x21/12",
+       "sense": "high"
+      },
+      "WLQ": "0x21/14",
+      "WLQK": "0x21/13"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "switch control": "817"
+     },
+     "wiring": {
+      "NWK": "0x22/0",
+      "NWS": "0x22/3",
+      "RWK": "0x22/1",
+      "RWS": "0x22/2"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Christopher",
+       "switch": "817"
+      },
+      {
+       "at": "Christopher",
+       "track circuit": "817T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x23/0",
+       "sense": "high"
+      },
+      "N": "0x23/1",
+      "OCC": "0x23/3",
+      "R": "0x23/2"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x23/4"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Christopher",
+      "track circuit": "01T"
+     },
+     "wiring": {
+      "OCC": "0x23/6"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "maintainer call": "2MC"
+     },
+     "wiring": {
+      "LAMP": "0x23/5"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Christopher",
+      "track circuit": "819T"
+     },
+     "wiring": {
+      "OCC": "0x23/8"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Christopher",
+      "track circuit": "820T"
+     },
+     "wiring": {
+      "OCC": "0x23/7"
+     },
+     "holdoff.dropout_ms": 1500
+    }
+   ]
+  },
+  "Corporal": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Corporal"
+    }
+   ],
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
+    },
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x22": {
+     "type": "MCP23017"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "828EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/1",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "828WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/3",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "830EAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/4",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/5",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/6",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/7",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "830WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/8",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/9",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/10",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/11",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "831WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/12",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/13",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "832EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/14",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/15",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "switch control": "1"
+     },
+     "wiring": {
+      "NWK": "0x22/8",
+      "NWS": "0x22/11",
+      "RWK": "0x22/9",
+      "RWS": "0x22/10"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Corporal",
+      "switch": "1"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x22/13",
+       "sense": "high"
+      },
+      "N": "0x22/14",
+      "R": "0x22/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "lock control": "827"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x21/0",
+       "sense": "high"
+      },
+      "WLQ": "0x21/2",
+      "WLQK": "0x21/1"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "switch control": "827"
+     },
+     "wiring": {
+      "NWK": "0x21/3",
+      "NWS": "0x21/6",
+      "RWK": "0x21/4",
+      "RWS": "0x21/5"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Corporal",
+       "switch": "827"
+      },
+      {
+       "at": "Corporal",
+       "track circuit": "827T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/8",
+       "sense": "high"
+      },
+      "N": "0x21/9",
+      "OCC": "0x21/11",
+      "R": "0x21/10"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Corporal",
+      "derail": "827D"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x22/4",
+       "sense": "high"
+      },
+      "N": "0x22/5",
+      "R": "0x22/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Corporal",
+       "switch": "829"
+      },
+      {
+       "at": "Corporal",
+       "track circuit": "829T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/12",
+       "sense": "high"
+      },
+      "N": "0x21/13",
+      "OCC": "0x21/15",
+      "R": "0x21/14"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x22/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "1T1"
+     },
+     "wiring": {
+      "LAMP": "0x22/12"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "01T"
+     },
+     "wiring": {
+      "OCC": "0x22/0"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "832T"
+     },
+     "wiring": {
+      "OCC": "0x22/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "833T"
+     },
+     "wiring": {
+      "OCC": "0x21/7"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "834T"
+     },
+     "wiring": {
+      "OCC": "0x22/2"
+     },
+     "holdoff.dropout_ms": 1500
+    }
+   ]
+  },
+  "Sargent": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Sargent"
+    }
+   ],
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
+    },
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x26": {
+     "type": "PCA9685"
+    },
+    "0x27": {
+     "type": "PCA9685"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "833WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "A",
+       "wiring": {
+        "G": "0x26/6",
+        "R": "0x26/8",
+        "Y": "0x26/7"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "834EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RYG",
+       "head": "A",
+       "wiring": {
+        "G": "0x26/9",
+        "R": "0x26/11",
+        "Y": "0x26/10"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "836EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "A",
+       "wiring": {
+        "B": "0x26/3",
+        "G": "0x26/4",
+        "R": "0x26/5"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "836EB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_RGB",
+       "head": "B",
+       "wiring": {
+        "B": "0x26/0",
+        "G": "0x26/1",
+        "R": "0x26/2"
+       }
+      },
+      {
+       "type": "HEAD_SERVO",
+       "head": "B",
+       "wiring": {
+        "ARM": "0x27/1"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "836WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_PIXEL_RGB",
+       "head": "B",
+       "wiring": {
+        "CHAIN": "D2"
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/14",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/15",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "switch control": "1"
+     },
+     "wiring": {
+      "NWK": "0x21/4",
+      "NWS": "0x21/7",
+      "RWK": "0x21/5",
+      "RWS": "0x21/6"
+     }
+    },
+    {
+     "type": "SWITCH",
+     "serves": {
+      "at": "Sargent",
+      "switch": "1"
+     },
+     "wiring": {
+      "M": {
+       "bit": "0x27/0",
+       "sense": "high"
+      },
+      "N": "0x20/11",
+      "R": "0x20/12"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "lock control": "835"
+     },
+     "wiring": {
+      "WLK": {
+       "bit": "0x20/0",
+       "sense": "high"
+      },
+      "WLQ": "0x20/2",
+      "WLQK": "0x20/1"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "switch control": "835"
+     },
+     "wiring": {
+      "NWK": "0x20/3",
+      "NWS": "0x20/6",
+      "RWK": "0x20/4",
+      "RWS": "0x20/5"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Sargent",
+       "switch": "835"
+      },
+      {
+       "at": "Sargent",
+       "track circuit": "835T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x20/7",
+       "sense": "high"
+      },
+      "N": "0x20/8",
+      "OCC": "0x20/10",
+      "R": "0x20/9"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "D2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "1T1"
+     },
+     "wiring": {
+      "LAMP": "0x21/3"
+     }
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Sargent",
+      "track circuit": "01T"
+     },
+     "wiring": {
+      "OCC": "0x21/2"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Sargent",
+      "track circuit": "836T"
+     },
+     "wiring": {
+      "OCC": "0x21/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Sargent",
+      "track circuit": "838T"
+     },
+     "wiring": {
+      "OCC": "0x21/0"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Sargent",
+      "lever": "HBA"
+     },
+     "wiring": {
+      "IN": "D3"
+     }
+    }
+   ]
+  },
+  "Watsonville": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "field unit": "Watsonville"
+    }
+   ],
+   "chips": {
+    "0x20": {
+     "type": "MCP23017"
+    },
+    "0x21": {
+     "type": "MCP23017"
+    },
+    "0x22": {
+     "type": "MCP23017"
+    },
+    "0x23": {
+     "type": "MCP23017"
+    },
+    "0x24": {
+     "type": "MCP23017"
+    },
+    "0x25": {
+     "type": "MCP23017"
+    },
+    "0x26": {
+     "type": "MCP23017"
+    }
+   },
+   "devices": [
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "838EAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/1",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/3",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "838WAB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/4",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/5",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/6",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/7",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "838WCD"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "C",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/8",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/9",
+         "sense": "high"
+        }
+       }
+      },
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "D",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/10",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/11",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x26/10",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x26/11",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/12",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/13",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WB"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "B",
+       "wiring": {
+        "S0": {
+         "bit": "0x20/14",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x20/15",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WC"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "C",
+       "wiring": {
+        "S0": {
+         "bit": "0x26/0",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x26/1",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WD"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "D",
+       "wiring": {
+        "S0": {
+         "bit": "0x26/2",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x26/3",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WE"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "E",
+       "wiring": {
+        "S0": {
+         "bit": "0x26/4",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x26/5",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WF"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "F",
+       "wiring": {
+        "S0": {
+         "bit": "0x26/6",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x26/7",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Watsonville",
+      "mast": "840WG"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "G",
+       "wiring": {
+        "S0": {
+         "bit": "0x26/8",
+         "sense": "high"
+        },
+        "S1": {
+         "bit": "0x26/9",
+         "sense": "high"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "3"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "3T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x26/12",
+       "sense": "high"
+      },
+      "N": "0x26/13",
+      "OCC": "0x26/15",
+      "R": "0x26/14"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "5"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "5T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/0",
+       "sense": "high"
+      },
+      "N": "0x21/1",
+      "OCC": "0x21/3",
+      "R": "0x21/2"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "7"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "7T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/4",
+       "sense": "high"
+      },
+      "N": "0x21/5",
+      "OCC": "0x21/7",
+      "R": "0x21/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "9"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "9T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/8",
+       "sense": "high"
+      },
+      "N": "0x21/9",
+      "OCC": "0x21/11",
+      "R": "0x21/10"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "11"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "11T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x21/12",
+       "sense": "high"
+      },
+      "N": "0x21/13",
+      "OCC": "0x21/15",
+      "R": "0x21/14"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "13"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "13T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/0",
+       "sense": "high"
+      },
+      "N": "0x22/1",
+      "OCC": "0x22/3",
+      "R": "0x22/2"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "15"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "15T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/4",
+       "sense": "high"
+      },
+      "N": "0x22/5",
+      "OCC": "0x22/7",
+      "R": "0x22/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "17"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "17T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/8",
+       "sense": "high"
+      },
+      "N": "0x22/9",
+      "OCC": "0x22/11",
+      "R": "0x22/10"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "19"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "19T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x22/12",
+       "sense": "high"
+      },
+      "N": "0x22/13",
+      "OCC": "0x22/15",
+      "R": "0x22/14"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "21"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "21T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x23/0",
+       "sense": "high"
+      },
+      "N": "0x23/1",
+      "OCC": "0x23/3",
+      "R": "0x23/2"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "23"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "23T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x23/4",
+       "sense": "high"
+      },
+      "N": "0x23/5",
+      "OCC": "0x23/7",
+      "R": "0x23/6"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "25"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "25T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x23/8",
+       "sense": "high"
+      },
+      "N": "0x23/9",
+      "OCC": "0x23/11",
+      "R": "0x23/10"
+     }
+    },
+    {
+     "type": "SWITCH_OS",
+     "serves": [
+      {
+       "at": "Watsonville",
+       "switch": "837"
+      },
+      {
+       "at": "Watsonville",
+       "track circuit": "837T1"
+      }
+     ],
+     "wiring": {
+      "M": {
+       "bit": "0x23/12",
+       "sense": "high"
+      },
+      "N": "0x23/13",
+      "OCC": "0x23/15",
+      "R": "0x23/14"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "1BT"
+     },
+     "wiring": {
+      "OCC": "0x24/3"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "1CT"
+     },
+     "wiring": {
+      "OCC": "0x24/4"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "1DT"
+     },
+     "wiring": {
+      "OCC": "0x24/5"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "1ET"
+     },
+     "wiring": {
+      "OCC": "0x24/6"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "2AT"
+     },
+     "wiring": {
+      "OCC": "0x24/7"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "2BT"
+     },
+     "wiring": {
+      "OCC": "0x25/0"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "2CT"
+     },
+     "wiring": {
+      "OCC": "0x25/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "2DT"
+     },
+     "wiring": {
+      "OCC": "0x25/2"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "2ET"
+     },
+     "wiring": {
+      "OCC": "0x25/3"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "3BT"
+     },
+     "wiring": {
+      "OCC": "0x25/4"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "3CT"
+     },
+     "wiring": {
+      "OCC": "0x25/5"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "3DT"
+     },
+     "wiring": {
+      "OCC": "0x25/6"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "3ET"
+     },
+     "wiring": {
+      "OCC": "0x25/7"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "03T"
+     },
+     "wiring": {
+      "OCC": "0x24/2"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "4BT"
+     },
+     "wiring": {
+      "OCC": "0x25/8"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "4CT"
+     },
+     "wiring": {
+      "OCC": "0x25/9"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "4DT"
+     },
+     "wiring": {
+      "OCC": "0x25/10"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "4ET"
+     },
+     "wiring": {
+      "OCC": "0x25/11"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "5BT"
+     },
+     "wiring": {
+      "OCC": "0x25/12"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "5CT"
+     },
+     "wiring": {
+      "OCC": "0x25/13"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "5DT"
+     },
+     "wiring": {
+      "OCC": "0x25/14"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "5ET"
+     },
+     "wiring": {
+      "OCC": "0x25/15"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "6BT"
+     },
+     "wiring": {
+      "OCC": "0x24/8"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "6CT"
+     },
+     "wiring": {
+      "OCC": "0x24/9"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "6DT"
+     },
+     "wiring": {
+      "OCC": "0x24/10"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "6ET"
+     },
+     "wiring": {
+      "OCC": "0x24/11"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "7BT"
+     },
+     "wiring": {
+      "OCC": "0x24/12"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "7CT"
+     },
+     "wiring": {
+      "OCC": "0x24/13"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "7DT"
+     },
+     "wiring": {
+      "OCC": "0x24/14"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "7ET"
+     },
+     "wiring": {
+      "OCC": "0x24/15"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "839AT"
+     },
+     "wiring": {
+      "OCC": "0x24/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Watsonville",
+      "track circuit": "839BT"
+     },
+     "wiring": {
+      "OCC": "0x24/0"
+     },
+     "holdoff.dropout_ms": 1500
+    }
+   ]
+  },
+  "SouthCTC": {
+   "board": "cpNode-Xiao",
+   "runs": [
+    {
+     "office": "SouthCTC"
+    }
+   ],
+   "chips": {
+    "0x10": {
+     "type": "MAX7313"
+    },
+    "0x11": {
+     "type": "MAX7313"
+    },
+    "0x12": {
+     "type": "MAX7313"
+    },
+    "0x13": {
+     "type": "MAX7313"
+    },
+    "0x14": {
+     "type": "MAX7313"
+    },
+    "0x15": {
+     "type": "MAX7313"
+    },
+    "0x16": {
+     "type": "MAX7313"
+    },
+    "0x17": {
+     "type": "MAX7313"
+    },
+    "0x18": {
+     "type": "MAX7313"
+    },
+    "0x19": {
+     "type": "MAX7313"
+    },
+    "0x1A": {
+     "type": "MAX7313"
+    },
+    "0x1B": {
+     "type": "MAX7313"
+    },
+    "0x1C": {
+     "type": "MAX7313"
+    },
+    "0x1D": {
+     "type": "MAX7313"
+    },
+    "0x1E": {
+     "type": "MAX7313"
+    }
+   },
+   "transports": {
+    "MQTT": {
+     "kind": "MQTT",
+     "broker": "192.168.1.21:1883",
+     "encodings": {
+      "AAR": {
+       "topic": "/layout/SPCoast/codeline"
+      }
+     }
+    }
+   },
+   "devices": [
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "lock control": "813"
+     },
+     "wiring": {
+      "WLK": "0x17/0",
+      "WLQK": "0x17/1",
+      "WLS": "0x17/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "signal control": "814"
+     },
+     "wiring": {
+      "HS": "0x17/10",
+      "NGK": "0x17/13",
+      "NGS": "0x17/9",
+      "SGK": "0x17/14",
+      "SGS": "0x17/11",
+      "STOP": "0x17/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "switch control": "815"
+     },
+     "wiring": {
+      "NWK": "0x18/0",
+      "NWS": "0x18/7",
+      "RWK": "0x18/1",
+      "RWS": "0x18/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "signal control": "816"
+     },
+     "wiring": {
+      "HS": "0x18/10",
+      "NGK": "0x18/13",
+      "NGS": "0x18/9",
+      "SGK": "0x18/14",
+      "SGS": "0x18/11",
+      "STOP": "0x18/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "lock control": "817"
+     },
+     "wiring": {
+      "WLK": "0x19/0",
+      "WLQK": "0x19/1",
+      "WLS": "0x19/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Christopher",
+      "signal control": "818"
+     },
+     "wiring": {
+      "HS": "0x19/10",
+      "NGK": "0x19/13",
+      "NGS": "0x19/9",
+      "SGK": "0x19/14",
+      "SGS": "0x19/11",
+      "STOP": "0x19/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "lock control": "827"
+     },
+     "wiring": {
+      "WLK": "0x1A/0",
+      "WLQK": "0x1A/1",
+      "WLS": "0x1A/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "signal control": "828"
+     },
+     "wiring": {
+      "HS": "0x1A/10",
+      "NGK": "0x1A/13",
+      "NGS": "0x1A/9",
+      "SGK": "0x1A/14",
+      "SGS": "0x1A/11",
+      "STOP": "0x1A/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "switch control": "829"
+     },
+     "wiring": {
+      "NWK": "0x1B/0",
+      "NWS": "0x1B/7",
+      "RWK": "0x1B/1",
+      "RWS": "0x1B/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Corporal",
+      "signal control": "830"
+     },
+     "wiring": {
+      "HS": "0x1B/10",
+      "NGK": "0x1B/13",
+      "NGS": "0x1B/9",
+      "SGK": "0x1B/14",
+      "SGS": "0x1B/11",
+      "STOP": "0x1B/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "GCaltrain",
+      "switch control": "771"
+     },
+     "wiring": {
+      "NWK": "0x1E/0",
+      "NWS": "0x1E/7",
+      "RWK": "0x1E/1",
+      "RWS": "0x1E/6"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "GCaltrain",
+      "switch control": "773"
+     },
+     "wiring": {
+      "NWK": "0x10/0",
+      "NWS": "0x10/7",
+      "RWK": "0x10/1",
+      "RWS": "0x10/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "GCaltrain",
+      "signal control": "774"
+     },
+     "wiring": {
+      "HS": "0x10/10",
+      "NGK": "0x10/13",
+      "NGS": "0x10/9",
+      "SGK": "0x10/14",
+      "SGS": "0x10/11",
+      "STOP": "0x10/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "GCaltrain",
+      "switch control": "775"
+     },
+     "wiring": {
+      "NWK": "0x11/0",
+      "NWS": "0x11/7",
+      "RWK": "0x11/1",
+      "RWS": "0x11/6"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "lock control": "777"
+     },
+     "wiring": {
+      "WLK": "0x12/0",
+      "WLQK": "0x12/1",
+      "WLS": "0x12/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "signal control": "778"
+     },
+     "wiring": {
+      "HS": "0x12/10",
+      "NGK": "0x12/13",
+      "NGS": "0x12/9",
+      "SGK": "0x12/14",
+      "SGS": "0x12/11",
+      "STOP": "0x12/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Gilroy",
+      "lock control": "781"
+     },
+     "wiring": {
+      "WLK": "0x13/0",
+      "WLQK": "0x13/1",
+      "WLS": "0x13/6"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Luchessa",
+      "switch control": "783"
+     },
+     "wiring": {
+      "NWK": "0x14/0",
+      "NWS": "0x14/7",
+      "RWK": "0x14/1",
+      "RWS": "0x14/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Luchessa",
+      "signal control": "784"
+     },
+     "wiring": {
+      "HS": "0x14/10",
+      "NGK": "0x14/13",
+      "NGS": "0x14/9",
+      "SGK": "0x14/14",
+      "SGS": "0x14/11",
+      "STOP": "0x14/15"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Luchessa",
+      "lock control": "795"
+     },
+     "wiring": {
+      "WLK": "0x15/0",
+      "WLQK": "0x15/1",
+      "WLS": "0x15/6"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Luchessa",
+      "switch control": "799"
+     },
+     "wiring": {
+      "NWK": "0x16/0",
+      "NWS": "0x16/7",
+      "RWK": "0x16/1",
+      "RWS": "0x16/6"
+     }
+    },
+    {
+     "type": "LOCK_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "lock control": "835"
+     },
+     "wiring": {
+      "WLK": "0x1C/0",
+      "WLQK": "0x1C/1",
+      "WLS": "0x1C/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "signal control": "836"
+     },
+     "wiring": {
+      "HS": "0x1C/10",
+      "NGK": "0x1C/13",
+      "NGS": "0x1C/9",
+      "SGK": "0x1C/14",
+      "SGS": "0x1C/11",
+      "STOP": "0x1C/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Watsonville",
+      "switch control": "837"
+     },
+     "wiring": {
+      "NWK": "0x1D/0",
+      "NWS": "0x1D/7",
+      "RWK": "0x1D/1",
+      "RWS": "0x1D/6"
+     }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Watsonville",
+      "signal control": "838"
+     },
+     "wiring": {
+      "HS": "0x1D/10",
+      "NGK": "0x1D/13",
+      "NGS": "0x1D/9",
+      "SGK": "0x1D/14",
+      "SGS": "0x1D/11",
+      "STOP": "0x1D/15"
+     }
+    }
+   ],
+   "elements": [
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Christopher",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x17/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x17/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Christopher",
+      "maintainer call": "2MC"
+     },
+     "wiring": {
+      "CONTACT": "0x19/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "maintainer call": "2MC"
+     },
+     "wiring": {
+      "LAMP": "0x19/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Corporal",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x1A/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x1A/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Gilroy",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x12/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x12/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Gilroy",
+      "maintainer call": "2MC"
+     },
+     "wiring": {
+      "CONTACT": "0x13/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "maintainer call": "2MC"
+     },
+     "wiring": {
+      "LAMP": "0x13/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Luchessa",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x15/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Luchessa",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x15/8"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "at": "Sargent",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "CONTACT": "0x1C/2"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "maintainer call": "1MC"
+     },
+     "wiring": {
+      "LAMP": "0x1C/8"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "track lamp": "813T1"
+     },
+     "wiring": {
+      "LAMP": "0x17/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "track lamp": "815AT1"
+     },
+     "wiring": {
+      "LAMP": "0x18/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "track lamp": "815T1"
+     },
+     "wiring": {
+      "LAMP": "0x18/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "track lamp": "817T1"
+     },
+     "wiring": {
+      "LAMP": "0x19/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "lamp": "819TK"
+     },
+     "wiring": {
+      "LAMP": "0x19/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "lamp": "820TK"
+     },
+     "wiring": {
+      "LAMP": "0x19/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "820TK"
+     },
+     "wiring": {
+      "LAMP": "0x1A/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "track lamp": "827T1"
+     },
+     "wiring": {
+      "LAMP": "0x1A/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "track lamp": "829T1"
+     },
+     "wiring": {
+      "LAMP": "0x1A/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "GCaltrain",
+      "lamp": "771TK"
+     },
+     "wiring": {
+      "LAMP": "0x10/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "GCaltrain",
+      "lamp": "772ATK"
+     },
+     "wiring": {
+      "LAMP": "0x11/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "GCaltrain",
+      "lamp": "772BTK"
+     },
+     "wiring": {
+      "LAMP": "0x11/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "GCaltrain",
+      "lamp": "772CTK"
+     },
+     "wiring": {
+      "LAMP": "0x11/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "GCaltrain",
+      "track lamp": "773T1K | GCaltrain:775T1"
+     },
+     "wiring": {
+      "LAMP": "0x10/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "lamp": "776TK"
+     },
+     "wiring": {
+      "LAMP": "0x12/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "track lamp": "777T1"
+     },
+     "wiring": {
+      "LAMP": "0x13/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Luchessa",
+      "lamp": "779TK"
+     },
+     "wiring": {
+      "LAMP": "0x15/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "lamp": "780TK"
+     },
+     "wiring": {
+      "LAMP": "0x13/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "track lamp": "781T1"
+     },
+     "wiring": {
+      "LAMP": "0x13/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Luchessa",
+      "track lamp": "783T1"
+     },
+     "wiring": {
+      "LAMP": "0x14/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "lamp": "785TK"
+     },
+     "wiring": {
+      "LAMP": "0x17/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Christopher",
+      "lamp": "786TK"
+     },
+     "wiring": {
+      "LAMP": "0x17/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Luchessa",
+      "track lamp": "795T1K | Luchessa:793TK | Luchessa:799T1"
+     },
+     "wiring": {
+      "LAMP": "0x15/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "lamp": "EFLK"
+     },
+     "wiring": {
+      "LAMP": "0x12/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Gilroy",
+      "lamp": "WFLK"
+     },
+     "wiring": {
+      "LAMP": "0x12/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "track lamp": "835T1"
+     },
+     "wiring": {
+      "LAMP": "0x1C/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "HBAK"
+     },
+     "wiring": {
+      "LAMP": "0x1C/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "837T1K"
+     },
+     "wiring": {
+      "LAMP": "0x1C/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "839ATK"
+     },
+     "wiring": {
+      "LAMP": "0x1B/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Watsonville",
+      "lamp": "839BTK"
+     },
+     "wiring": {
+      "LAMP": "0x1D/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Watsonville",
+      "lamp": "841TK"
+     },
+     "wiring": {
+      "LAMP": "0x1D/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Watsonville",
+      "lamp": "843TK"
+     },
+     "wiring": {
+      "LAMP": "0x1D/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "EFLK"
+     },
+     "wiring": {
+      "LAMP": "0x1B/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Corporal",
+      "lamp": "WFLK"
+     },
+     "wiring": {
+      "LAMP": "0x1B/3"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Corporal"
+     },
+     "wiring": {
+      "CODE": "0x1B/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Sargent"
+     },
+     "wiring": {
+      "CODE": "0x1C/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Watsonville"
+     },
+     "wiring": {
+      "CODE": "0x1D/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "GCaltrain"
+     },
+     "wiring": {
+      "CODE": "0x11/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Gilroy"
+     },
+     "wiring": {
+      "CODE": "0x13/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Luchessa"
+     },
+     "wiring": {
+      "CODE": "0x16/12"
+     }
+    },
+    {
+     "type": "CONTACT",
+     "serves": {
+      "code": "Christopher"
+     },
+     "wiring": {
+      "CODE": "0x19/12"
+     }
+    }
+   ]
+  }
+ }
+}
