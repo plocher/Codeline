@@ -1628,8 +1628,9 @@ that is built (3.22) names the control or the lamp that it serves by what that c
 
 Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place:
 the office that the station of that place is assigned to (3.4).
-The lamps of a stretch between two interlockings are at the first of its ends, in the order of the line, that the
-office works. Where two offices work its two ends, each office has the lamps, at its own end.
+The track lamp and the two traffic lamps of a stretch between two interlockings are one set, at the line and at
+neither end (4.1). Where two offices meet in the stretch, both machines show that set. That is how two dispatchers, or
+a tower and a dispatcher, see the traffic that arrives and departs between them.
 
 ### 3.19 `field unit`
 
@@ -2377,8 +2378,8 @@ field unit gives the fact:
 | `signal control` | The signal | [`Object:SIGNAL_CONTROL`](DataModelObjects.md#5-objectsignal_control) |
 | `lock control` | The switch | [`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control) |
 | `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
-| `track lamp` | The track circuit of the OS section, or the stretch of `between` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
-| `traffic lamp` | The stretch of `between`, with `direction`: the side that the traffic runs toward | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| `track lamp` | The track circuit of the OS section. Or the stretch of `between`, with `line` in place of `at` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| `traffic lamp` | The stretch of `between`, with `line` in place of `at`, and `direction`: the side that the traffic runs toward | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
 | `lamp` | Itself: a lamp that the place states (3.6) | [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) |
 | `lever` | Itself: a lever that the place states (3.6) | [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) |
@@ -2530,7 +2531,7 @@ those about the railroad.
 | A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated. | 3.1 |
 | The rulebook of a mast has no entry for the mast's family and form. | A Southern Pacific layout of 1998, under a `GCOR` that has no table. |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
-| Elements on two processors serve one object. | Switch 829 on two processors. |
+| Elements on two processors serve one object, other than a lamp of a stretch that two offices show. | Switch 829 on two processors. |
 | An element serves a control or a lamp with no `in`, on a processor that runs an office and a field unit. | Lock control 827 on a processor that runs both. |
 | Two elements give one terminal to one object. | `OCC` of `829T1` from the device of switch 829 and from a sensor that stands alone. |
 | The `MOTOR` of a device serves a switch and its `SENSOR` a track circuit that the block does not join. | Switch 829 and `827T1`. |
@@ -2615,6 +2616,7 @@ The order of the fields:
 | A block of the derived part | `sections`, `detectors`. A section: `track circuit`, `covers` |
 | An automatic signal of the derived part | `protects`, `approach`, `next` |
 | A stretch of `between` | `ends`, `blocks` |
+| A route of the derived part | `sections`, `approach` |
 | A reference of `serves` | `at`, the kind, `in` |
 | A `field` or an `office` section of a place | `lever`, `lamp` |
 | A binding | `processor`, `transport`, `encoding` |
@@ -2671,7 +2673,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 appears in the block that it is part of.
 
 **The form so far** covers the routes, the automatic signals, the blocks, the signaled track between interlockings, the
-findings and the bindings. How a route gets its name is open, and so is where a designer names an automatic block:
+findings and the bindings:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -2694,7 +2696,7 @@ The fingerprint of the stated part that it was made from.
  "lines": {
   "Coast": {
    "between": {
-    "832": {
+    "832T": {
      "ends": [
       {"at": "Corporal",
        "mast": "830WAB"},
@@ -2716,16 +2718,14 @@ The fingerprint of the stated part that it was made from.
 
 **`lines`** · object: line to its `between`
 
-**`between`** · object: name to a stretch of signaled main track between two ends<br>
-The name is that of the automatic block where permissive masts cut the stretch into two or more blocks, and that of
-the block where it is a single one.
+**`between`** · object: name to a stretch of signaled main track between two home signals<br>
+The name is that of its first block, in the order of the line. A stretch of two or more blocks is an automatic block.
 
-**`ends`** · two references<br>
-The home signal at each end: the absolute mast of an interlocking that stands there. An end at the edge of dark track
-or at the end of main track is a reference to that joint or bumper.
+**`ends`** · two references to masts<br>
+The home signal at each end, which has an absolute mast.
 
 **`blocks`** · list of references, ordered along the line<br>
-Its blocks, each at the place whose field unit reads it. The office's lamp for the stretch is lit while any of them
+Its blocks, each at the place whose field unit reads it. The track lamp of the stretch is lit while any of them
 is occupied, and its two traffic lamps hold on the same term
 ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)).
 
@@ -2742,30 +2742,15 @@ is occupied, and its two traffic lamps hold on the same term
 
 **`places`** · object: place to its `route`, its `automatic`, its `block` and its `findings`
 
-**`route`** · object: name to route<br>
-The routes of that place ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
+**`route`** · object: controlled mast to the list of its routes<br>
+The routes of that place, each under the mast where it begins ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
+A route goes the way that its mast faces.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-    "830W": {
-     "mast": "830WAB",
-     "direction": "left",
-```
-
-</td><td>
-
-**`mast`** · name<br>
-Where the route begins.
-
-**`direction`** · side<br>
-Which way it goes.
-
-</td></tr>
-<tr valign="top"><td>
-
-```js
+    "830WAB": [{
      "sections": [
       {"signal": "830",
        "switches": {"829": "NORMAL"},
@@ -2785,7 +2770,7 @@ For each signal on the way: `signal`, `switches` (each with the position that th
 <tr valign="top"><td>
 
 ```js
-     "approach": "832T"}
+     "approach": "832T"}]
    },
 ```
 
@@ -2929,7 +2914,7 @@ its place, where it is used, its reference, its id, its appliance and the proces
 the list takes it from the expander. It is a prototype today, `prototypes/playtest59/expand.py`.
 
 The example holds Corporal and the part of Sargent that ends the track between them: one of Corporal's routes, from
-`830WAB` to main track 1, the four automatic signals, the blocks, the stretch `832` between the two home signals, and
+`830WAB` to main track 1, the four automatic signals, the blocks, the stretch `832T` between the two home signals, and
 the binding of Corporal's end of the code line. The expander gives thirty-two appliances for it. Nineteen are built on
 the two processors, and thirteen are found under their ids: what Sargent has, the automatic masts, `833T` and `834T`,
 and the three lamps of the stretch.

@@ -35,7 +35,7 @@ LAMPS = ("track lamp", "traffic lamp", "lamp")
 
 
 def kind_of(ref):
-    return next(k for k in ref if k not in ("at", "in", "direction"))
+    return next(k for k in ref if k not in ("at", "in", "direction", "line"))
 
 
 def appliance_id(place, where, ref):
@@ -100,15 +100,6 @@ def expand_place(place, record, derived):
             for section in block["sections"]:
                 if any(kind_of(c) == "switch" for c in section["covers"]):
                     out.append(("office", {"track lamp": section["track circuit"]}))
-        for line in DESIGN.get("derived", {}).get("lines", {}).values():
-            for name, stretch in line.get("between", {}).items():
-                ends = [e["at"] for e in stretch["ends"] if "mast" in e]
-                mine = [e for e in ends if office_of(e) == office_of(place)]
-                if mine and mine[0] == place:
-                    # File Form 3.18: at the first of its ends that the office works
-                    out.append(("office", {"track lamp": name}))
-                    for side in ("left", "right"):
-                        out.append(("office", {"traffic lamp": name, "direction": side}))
 
     if has_interlocking(record):  # File Form 3.19
         for name, sw in points:
@@ -139,7 +130,8 @@ def served(processor):
         if kind in PLANT:
             yield ("plant", ref["at"], bare)
         else:
-            yield (ref.get("in", default), ref.get("at", ref[kind] if kind == "code" else None), bare)
+            bare.pop("line", None)
+            yield (ref.get("in", default), ref.get("at", ref.get("line", ref[kind] if kind == "code" else None)), bare)
 
 
 def expand():
@@ -148,6 +140,17 @@ def expand():
         for where, place, ref in served(processor):
             built[(place, where, json.dumps(ref))] = pname
     out, used = [], set()
+    for lname, line in sorted(DESIGN.get("derived", {}).get("lines", {}).items()):  # File Form 3.18
+        for name, stretch in line.get("between", {}).items():
+            ends = "-".join(e["at"] for e in stretch["ends"])
+            refs = [{"track lamp": name}] + [{"traffic lamp": name, "direction": d} for d in ("left", "right")]
+            for ref in refs:
+                entry = {"line": lname, "in": "office", **ref, "id": appliance_id(ends, "office", ref),
+                         "appliance": "lamp"}
+                shown = sorted({p for (pl, where, r), p in built.items() if pl == lname and r == json.dumps(ref)})
+                if shown:
+                    entry["built on"] = shown
+                out.append(entry)
     for place, record in sorted(DESIGN.get("places", {}).items()):
         derived = DESIGN.get("derived", {}).get("places", {}).get(place, {})
         for where, ref in expand_place(place, record, derived):

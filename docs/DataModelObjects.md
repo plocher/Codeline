@@ -4089,7 +4089,8 @@ office or with none.
 **It follows from the masts, and nobody places it.** Main track is detected
 unless the track itself says that it is dark ([Data Model](DataModel.md) 3.4). Three
 things end an automatic block: an absolute signal of an interlocking, the edge of dark
-track, and the end of main track. Where permissive masts stand between two such ends,
+track, and the end of main track. At each of them stands a home signal with an absolute
+mast. Where permissive masts stand between two such ends,
 the track between the ends is one automatic block.
 
 **A single block is not an automatic block.** The track between two interlockings
@@ -4120,8 +4121,7 @@ none, from the first of these that applies:
 | Source | The name |
 | :--- | :--- |
 | The layout that is imported names it. | That name. |
-| The main track has mileposts. | `ABS` and the milepost: `ABS832`. |
-| An interlocking is at one end. | `ABS_` and the interlocking's name: `ABS_Corporal`. |
+| Otherwise | The name of its first block, in the order of the line: `832T`. |
 
 A name is unique within its place and kind (4.2), so the tool adds to a suggestion that is already
 in use there.
