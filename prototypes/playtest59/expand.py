@@ -35,7 +35,7 @@ LAMPS = ("track lamp", "traffic lamp", "lamp")
 
 
 def kind_of(ref):
-    return next(k for k in ref if k not in ("at", "in"))
+    return next(k for k in ref if k not in ("at", "in", "direction"))
 
 
 def appliance_id(place, where, ref):
@@ -45,7 +45,8 @@ def appliance_id(place, where, ref):
         return f"{place}:{ref[kind]}"
     if kind == "code":
         return f"{place}:{where}:code"
-    return f"{place}:{where}:{kind.replace(' ', '-')}:{ref[kind]}"
+    tail = f":{ref['direction']}" if "direction" in ref else ""
+    return f"{place}:{where}:{kind.replace(' ', '-')}:{ref[kind]}{tail}"
 
 
 def office_of(place):
@@ -70,7 +71,9 @@ def has_interlocking(record):
 def expand_place(place, record, derived):
     """(where, reference) for each appliance of a place."""
     out = []
-    circuits = derived.get("track circuit", {})
+    blocks = derived.get("block", {})
+    circuits = sorted({s["track circuit"] for b in blocks.values() for s in b["sections"]}
+                      | {d for b in blocks.values() for d in b.get("detectors", [])})
 
     for kind in ("switch", "derail", "mast"):
         for name in record.get(kind, {}):
@@ -93,13 +96,19 @@ def expand_place(place, record, derived):
             out.append(("office", {"signal control": name}))
         for name in record.get("maintainer call", {}):
             out.append(("office", {"maintainer call": name}))
-        for name, tc in circuits.items():
-            if any(kind_of(c) == "switch" for c in tc["covers"]):
-                out.append(("office", {"track lamp": name}))
-        took("The track lamp and the two traffic lamps of 'the signaled track between two "
-             "interlockings' (File Form 3.18). They follow from the automatic blocks, which the "
-             "derived part lists (6.4) and has no form for yet, so none was given. At Corporal that "
-             "leaves out the lamp of 832T and 834T and the two traffic lamps.")
+        for block in blocks.values():
+            for section in block["sections"]:
+                if any(kind_of(c) == "switch" for c in section["covers"]):
+                    out.append(("office", {"track lamp": section["track circuit"]}))
+        for line in DESIGN.get("derived", {}).get("lines", {}).values():
+            for name, stretch in line.get("between", {}).items():
+                ends = [e["at"] for e in stretch["ends"] if "mast" in e]
+                mine = [e for e in ends if office_of(e) == office_of(place)]
+                if mine and mine[0] == place:
+                    # File Form 3.18: at the first of its ends that the office works
+                    out.append(("office", {"track lamp": name}))
+                    for side in ("left", "right"):
+                        out.append(("office", {"traffic lamp": name, "direction": side}))
 
     if has_interlocking(record):  # File Form 3.19
         for name, sw in points:
@@ -126,7 +135,7 @@ def served(processor):
         refs += s if isinstance(s, list) else [s] if s else []
     for ref in refs:
         kind = kind_of(ref)
-        bare = {kind: ref[kind]}
+        bare = {k: v for k, v in ref.items() if k not in ("at", "in")}
         if kind in PLANT:
             yield ("plant", ref["at"], bare)
         else:

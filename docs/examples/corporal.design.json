@@ -14,6 +14,7 @@
      "Coast": {
       "stations": [
        {"name": "Corporal", "milepost": 83.0},
+       {"name": "Sargent", "milepost": 83.5},
        {"name": "Watsonville", "milepost": 99.1}
       ],
       "main track": {"at": "Corporal", "track": "832T"},
@@ -63,7 +64,7 @@
     "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]},
     "J4": {"left": {"derail": "827D", "end": "common"}, "right": "Beet Loader", "masts": ["828WA"]},
     "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}},
-    "J6": {"left": "832T", "right": "834T", "masts": ["831WA", "832EA"]}
+    "J6": {"left": "832T", "right": "834T", "masts": ["831WA", "832EA"], "track circuits": ["833T"]}
    },
    "mast": {
     "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": ["A"]},
@@ -86,13 +87,34 @@
     "834T": {},
     "Beet Loader": {"track circuits": []}
    }
+  },
+  "Sargent": {
+   "block": {
+    "836T": {}
+   },
+   "irj": {
+    "J1": {"left": {"at": "Corporal", "track": "834T"}, "right": "836T", "masts": ["833WA", "834EA"]},
+    "J2": {"left": "836T", "masts": ["836EA"]}
+   },
+   "mast": {
+    "833WA": {"kind": "PERMISSIVE", "direction": "left", "heads": ["A"]},
+    "834EA": {"kind": "PERMISSIVE", "direction": "right", "heads": ["A"]},
+    "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": ["A"]}
+   },
+   "signal": {
+    "836": {"signal.time": 2000}
+   },
+   "track": {
+    "836T": {}
+   }
   }
  },
  "offices": {
   "SouthCTC": {}
  },
  "field units": {
-  "Corporal": {"interlockings": ["Corporal"]}
+  "Corporal": {"interlockings": ["Corporal"]},
+  "Sargent": {"interlockings": ["Sargent"]}
  },
  "processors": {
   "Corporal": {
@@ -139,27 +161,52 @@
   }
  },
  "derived": {
-  "of": "sha256:0261ed97028c01e7",
+  "of": "sha256:c9e27727aac7d345",
+  "lines": {
+   "Coast": {
+    "between": {
+     "832": {"ends": [{"at": "Corporal", "mast": "830WAB"}, {"at": "Sargent", "mast": "836EA"}], "blocks": [{"at": "Corporal", "block": "832T"}, {"at": "Corporal", "block": "834T"}, {"at": "Sargent", "block": "836T"}]}
+    }
+   }
+  },
   "places": {
    "Corporal": {
     "route": {
      "830W": {"mast": "830WAB", "direction": "left", "sections": [{"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}, {"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}], "approach": "832T"}
     },
-    "track circuit": {
-     "827T1": {"block": "827T1", "covers": [{"derail": "827D"}, {"switch": "827"}]},
-     "829T1": {"block": "829T1", "covers": [{"switch": "829"}]},
-     "832T": {"block": "832T", "covers": [{"track": "832T"}]},
-     "834T": {"block": "834T", "covers": [{"track": "834T"}]}
+    "automatic": {
+     "831WA": {"protects": ["832T"], "approach": "834T", "next": {"mast": "830WAB"}},
+     "832EA": {"protects": ["834T"], "approach": "832T", "next": {"at": "Sargent", "mast": "834EA"}}
+    },
+    "block": {
+     "827T1": {"sections": [{"track circuit": "827T1", "covers": [{"derail": "827D"}, {"switch": "827"}]}]},
+     "829T1": {"sections": [{"track circuit": "829T1", "covers": [{"switch": "829"}]}]},
+     "832T": {"sections": [{"track circuit": "832T", "covers": [{"track": "832T"}]}], "detectors": ["833T"]},
+     "834T": {"sections": [{"track circuit": "834T", "covers": [{"track": "834T"}]}], "detectors": ["833T"]}
     },
     "findings": [
      "irj J1: nothing on its left",
-     "irj J2: nothing on its left",
-     "track 834T: named by 1 ends, wants 2"
+     "irj J2: nothing on its left"
+    ]
+   },
+   "Sargent": {
+    "automatic": {
+     "833WA": {"protects": [{"at": "Corporal", "block": "834T"}], "approach": "836T", "next": {"at": "Corporal", "mast": "831WA"}},
+     "834EA": {"protects": ["836T"], "approach": {"at": "Corporal", "block": "834T"}, "next": {"mast": "836EA"}}
+    },
+    "block": {
+     "836T": {"sections": [{"track circuit": "836T", "covers": [{"track": "836T"}]}]}
+    },
+    "findings": [
+     "irj J2: nothing on its right"
     ]
    }
   },
   "field units": {
    "Corporal": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
-  }
+  },
+  "findings": [
+   "field unit Sargent: runs on no processor"
+  ]
  }
 }

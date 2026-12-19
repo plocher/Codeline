@@ -36,6 +36,7 @@ The id follows from the place of the appliance, where it is used and what it wor
 | A switch, a derail, a track circuit or a mast | `{place}:{name}` | `Corporal:829`, `Corporal:830WAB` |
 | A control or a lamp | `{place}:{in}:{kind}:{name}` | `Corporal:office:lock-control:827`, `Corporal:field:lock-control:827` |
 | The CODE button of a station | `{station}:office:code` | `Corporal:office:code` |
+| A traffic lamp | `{place}:office:traffic-lamp:{name}:{direction}` | `Corporal:office:traffic-lamp:832:left` |
 
 - **{place}**: The place of the switch, the signal or the track that the appliance works, controls or shows.
 - **{in}**: Where a control or a lamp is used: `office`, in the office that works the place, or `field`, at the field unit, on the fascia or on a local panel. A control or a lamp is named by what it controls or shows, and that is one thing in both. Lock control `827` in the office and lock control `827` on the fascia ask for the same lock, and the track lamps of `01T` in the office and in the field show the same track circuit.

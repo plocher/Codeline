@@ -1620,16 +1620,16 @@ has one office. Its code line follows from them ([`Object:CODE_LINE`](DataModelO
 | A lock control | Locked switch |
 | A maintainer call | `maintainer call` (3.16) |
 | A CODE button | Station |
-| A track lamp | OS section, and signaled track between two interlockings |
-| A traffic lamp | Direction of the signaled track between two interlockings |
+| A track lamp | OS section, and stretch of signaled track between two interlockings (`between`, 6.4) |
+| A traffic lamp | Direction of each such stretch |
 
 The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An element of a machine
 that is built (3.22) names the control or the lamp that it serves by what that controls or shows (4.1). A place states a lamp or a lever that these rules do not give, in its `office` section (3.6).
 
 Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place:
 the office that the station of that place is assigned to (3.4).
-The track between two interlockings that two offices work has a lamp in each office, each at the place that sends the
-indication to that office.
+The lamps of a stretch between two interlockings are at the first of its ends, in the order of the line, that the
+office works. Where two offices work its two ends, each office has the lamps, at its own end.
 
 ### 3.19 `field unit`
 
@@ -1935,7 +1935,7 @@ settings.
 
 **`serves`** of an element · reference to a switch, a derail, a track circuit, a mast, or a control or a lamp of an office (4.1) · Required on an element that stands alone · Default: its device's<br>
 The one object that the element serves. `at` and the kind are always written. A track circuit is named as 3.13 names it,
-and the reference resolves against the names that the derivation gives (6.4).
+and the reference resolves against the track circuits and the detectors of the derived blocks (6.4).
 
 </td></tr>
 <tr valign="top"><td>
@@ -2377,7 +2377,8 @@ field unit gives the fact:
 | `signal control` | The signal | [`Object:SIGNAL_CONTROL`](DataModelObjects.md#5-objectsignal_control) |
 | `lock control` | The switch | [`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control) |
 | `maintainer call` | The maintainer call | [`Object:MAINTAINER_CALL`](DataModelObjects.md#7-objectmaintainer_call) |
-| `track lamp` | The track circuit or the block | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| `track lamp` | The track circuit of the OS section, or the stretch of `between` | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| `traffic lamp` | The stretch of `between`, with `direction`: the side that the traffic runs toward | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | `code` | The station, with no `at` | [`Object:CODE`](DataModelObjects.md#8-objectcode) |
 | `lamp` | Itself: a lamp that the place states (3.6) | [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) |
 | `lever` | Itself: a lever that the place states (3.6) | [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever) |
@@ -2569,7 +2570,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Parts | `version`, `layout`, `railroads`, `rulebooks`, `places`, `offices`, `field units`, `processors`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
-| The fields of a record | In the order below. A place writes its `location`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`, then `in`. |
+| The fields of a record | In the order below. A place writes its `location`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`, then `direction`, then `in`. |
 | A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a board, a device, an element that stands alone | On one line each, whatever its length. |
 | The elements of a processor and of a device, and the devices | An element by `serves`, a device by the first of its `serves` or of its first element's: those of the plant first, then those of the office, then those of the field. Within each, the place, then the kind, then the name, each by character code, then `head`. A CODE button has its station for its place. Elements of one object by `type`, then by their first terminal. The boards by their first chip. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
@@ -2611,7 +2612,9 @@ The order of the fields:
 | A transport | `kind`, `broker`, `port`, `baud`, `nodes`, `encodings` |
 | A device | `type`, `serves`, `wiring`, `elements`, then its settings by character code, `note` |
 | An element | `type`, `head`, `serves`, `wiring`, then its settings by character code, `note`. The terminals by character code. |
-| A track circuit of the derived part | `block`, `section`, `covers` |
+| A block of the derived part | `sections`, `detectors`. A section: `track circuit`, `covers` |
+| An automatic signal of the derived part | `protects`, `approach`, `next` |
+| A stretch of `between` | `ends`, `blocks` |
 | A reference of `serves` | `at`, the kind, `in` |
 | A `field` or an `office` section of a place | `lever`, `lamp` |
 | A binding | `processor`, `transport`, `encoding` |
@@ -2664,7 +2667,11 @@ with the rules of this document. It holds:
 **A reader checks it before use.** It compares the fingerprint in `of` with that of the stated part, as below. Where
 they differ, the reader refuses the file and says that it has to be derived again.
 
-**The form so far** covers the routes, the track circuits, the findings and the bindings. How a route gets its name is open:
+**Each record is under the thing that the designer placed**: a block, a mast, a line. A track circuit or a detector
+appears in the block that it is part of.
+
+**The form so far** covers the routes, the automatic signals, the blocks, the signaled track between interlockings, the
+findings and the bindings. How a route gets its name is open, and so is where a designer names an automatic block:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -2672,13 +2679,55 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:0261ed97028c01e7",
+ "of": "sha256:c9e27727aac7d345",
 ```
 
 </td><td>
 
 **`of`** · string<br>
 The fingerprint of the stated part that it was made from.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "lines": {
+  "Coast": {
+   "between": {
+    "832": {
+     "ends": [
+      {"at": "Corporal",
+       "mast": "830WAB"},
+      {"at": "Sargent",
+       "mast": "836EA"}],
+     "blocks": [
+      {"at": "Corporal",
+       "block": "832T"},
+      {"at": "Corporal",
+       "block": "834T"},
+      {"at": "Sargent",
+       "block": "836T"}]}
+   }
+  }
+ },
+```
+
+</td><td>
+
+**`lines`** · object: line to its `between`
+
+**`between`** · object: name to a stretch of signaled main track between two ends<br>
+The name is that of the automatic block where permissive masts cut the stretch into two or more blocks, and that of
+the block where it is a single one.
+
+**`ends`** · two references<br>
+The home signal at each end: the absolute mast of an interlocking that stands there. An end at the edge of dark track
+or at the end of main track is a reference to that joint or bumper.
+
+**`blocks`** · list of references, ordered along the line<br>
+Its blocks, each at the place whose field unit reads it. The office's lamp for the stretch is lit while any of them
+is occupied, and its two traffic lamps hold on the same term
+([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)).
 
 </td></tr>
 <tr valign="top"><td>
@@ -2691,7 +2740,7 @@ The fingerprint of the stated part that it was made from.
 
 </td><td>
 
-**`places`** · object: place to its `route`, its `track circuit` and its `findings`
+**`places`** · object: place to its `route`, its `automatic`, its `block` and its `findings`
 
 **`route`** · object: name to route<br>
 The routes of that place ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
@@ -2749,33 +2798,76 @@ The block in rear of its mast.
 <tr valign="top"><td>
 
 ```js
-   "track circuit": {
-    "827T1": {"block": "827T1",
-     "covers": [
-      {"derail": "827D"},
-      {"switch": "827"}]},
-    "829T1": {"block": "829T1",
-     "covers": [{"switch": "829"}]},
-    "832T": {"block": "832T",
-     "covers": [{"track": "832T"}]}
+   "automatic": {
+    "831WA": {
+     "protects": ["832T"],
+     "approach": "834T",
+     "next": {"mast": "830WAB"}},
+    "832EA": {
+     "protects": ["834T"],
+     "approach": "832T",
+     "next": {"at": "Sargent",
+      "mast": "834EA"}}
    },
 ```
 
 </td><td>
 
-**`track circuit`** · object: name to track circuit<br>
-The track circuits of that place, under the names that 3.13 gives them. A `serves` of an element resolves here (3.22).
+**`automatic`** · object: permissive or absolute mast to what its automatic signal reads<br>
+For each mast that no person works ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). It is
+to such a mast what `route` is to a controlled one.
 
-**`block`** · name<br>
-The block that it belongs to.
+**`protects`** · list of references to blocks, ordered<br>
+The blocks ahead of the mast, up to the next signal.
 
-**`section`** · whole number, from 1 · Left out in a block of one section<br>
-Which section of the block it is, in the order of the block's `sections`: `"01832T": {"block": "832T", "section": 1}`.
+**`approach`** · reference to a block<br>
+The block in rear of the mast.
+
+**`next`** · reference to a mast<br>
+The next signal ahead, in the mast's direction. The mast takes H and D from it. From mast to mast, `next` ends at the
+home signal of an interlocking.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+   "block": {
+    "827T1": {"sections": [
+     {"track circuit": "827T1",
+      "covers": [
+       {"derail": "827D"},
+       {"switch": "827"}]}]},
+    "832T": {"sections": [
+     {"track circuit": "832T",
+      "covers": [{"track": "832T"}]}],
+     "detectors": ["833T"]},
+    "834T": {"sections": [
+     {"track circuit": "834T",
+      "covers": [{"track": "834T"}]}],
+     "detectors": ["833T"]}
+   },
+```
+
+</td><td>
+
+**`block`** · object: block to what it is made up of<br>
+Each block of that place. Block `832T` is made up of track `832T` and the detector `833T`.
+
+**`sections`** · list, in the order of the block's `sections` (3.13)<br>
+For each section, its `track circuit`, under the name that 3.13 gives it, and what it `covers`. A block that is cut
+has several: `01832T`, `02832T`.
 
 **`covers`** · list of references, unordered<br>
-Everything in its section: each track, switch, derail and crossing from the thing that the block names out to the
-nearest insulated joints or ends of track. The track circuit that covers a switch is the switch's OS section, and a
+Everything in the section: each track, switch, derail and crossing from the thing that the block names out to the
+nearest insulated joints or ends of track. The section that covers a switch is the switch's OS section, and a
 switch that none covers has none. Derail `827D` lies in `827T1`, since no joint stands between it and switch 827.
+
+**`detectors`** · list of names, unordered · Left out where there is none<br>
+The track circuits at the joints on the edges of the block (3.11). A detector is listed in the block on each side of
+its joint, and it covers no track.
+
+The block is occupied while any track circuit of its sections or any of its detectors is. A reference to a track
+circuit, as the `serves` of an element (3.22), resolves against the track circuits and the detectors of these blocks.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2783,8 +2875,7 @@ switch that none covers has none. Derail `827D` lies in `827T1`, since no joint 
 ```js
    "findings": [
     "irj J1: nothing on its left",
-    "irj J2: nothing on its left",
-    "track 834T: named by 1 ends, wants 2"
+    "irj J2: nothing on its left"
    ]
   }
  },
@@ -2837,8 +2928,11 @@ and the levels of 3.23.
 its place, where it is used, its reference, its id, its appliance and the processor that builds it. A reader that wants
 the list takes it from the expander. It is a prototype today, `prototypes/playtest59/expand.py`.
 
-The example holds one of Corporal's routes, from `830WAB` to main track 1, its four track circuits and the binding of its field unit's end of the
-code line. The expander gives twenty-two appliances for it. Nineteen are built on its two processors, and the two automatic masts and the track circuit `834T` are found under their ids.
+The example holds Corporal and the part of Sargent that ends the track between them: one of Corporal's routes, from
+`830WAB` to main track 1, the four automatic signals, the blocks, the stretch `832` between the two home signals, and
+the binding of Corporal's end of the code line. The expander gives thirty-two appliances for it. Nineteen are built on
+the two processors, and thirteen are found under their ids: what Sargent has, the automatic masts, `833T` and `834T`,
+and the three lamps of the stretch.
 
 **The fingerprint** tells whether the derived part still belongs to the stated part:
 
