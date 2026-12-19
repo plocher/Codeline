@@ -14,6 +14,7 @@ the list goes to stderr.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -81,8 +82,11 @@ def expand_place(place, record, derived):
     for name in circuits:
         out.append(("plant", {"track circuit": name}))
 
+    def follower(n, r):        # it states the switch that it follows, or it is XXX[A-Z] beside XXX
+        m = re.fullmatch(r"(.*\d)[A-Z]", n)
+        return "follows" in r or bool(m and m.group(1) in record.get("switch", {}))
     points = [(n, r) for kind in ("switch", "derail") for n, r in record.get(kind, {}).items()
-              if "follows" not in r]
+              if not follower(n, r)]
     locked = [n for n, r in record.get("switch", {}).items() if r.get("switch.authorization") == "LOCKED"]
 
     if office_of(place) and has_interlocking(record):
@@ -148,6 +152,7 @@ def expand():
                 entry = {"line": lname, "in": "office", **ref, "id": appliance_id(ends, "office", ref),
                          "appliance": "lamp"}
                 shown = sorted({p for (pl, where, r), p in built.items() if pl == lname and r == json.dumps(ref)})
+                used.update(k for k in built if k[0] == lname and k[2] == json.dumps(ref))
                 if shown:
                     entry["built on"] = shown
                 out.append(entry)

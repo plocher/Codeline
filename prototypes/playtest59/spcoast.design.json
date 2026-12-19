@@ -293,8 +293,6 @@
    },
    "office": {
     "lamp": {
-     "820TK": {},
-     "839ATK": {},
      "EFLK": {},
      "WFLK": {}
     }
@@ -1300,8 +1298,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Corporal",
-      "lamp": "820TK"
+      "line": "Coast",
+      "track lamp": "820T"
      },
      "wiring": {
       "LAMP": "0x1A/5"
@@ -1360,8 +1358,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Corporal",
-      "lamp": "839ATK"
+      "line": "Coast",
+      "track lamp": "839AT"
      },
      "wiring": {
       "LAMP": "0x1B/5"

@@ -300,14 +300,6 @@
     "772BT": {},
     "772CT": {},
     "776T": {}
-   },
-   "office": {
-    "lamp": {
-     "771TK": {},
-     "772ATK": {},
-     "772BTK": {},
-     "772CTK": {}
-    }
    }
   },
   "Gilroy": {
@@ -497,8 +489,6 @@
    },
    "office": {
     "lamp": {
-     "776TK": {},
-     "780TK": {},
      "EFLK": {},
      "WFLK": {}
     }
@@ -740,16 +730,15 @@
    },
    "track": {
     "03T": {},
-    "785T": {},
-    "786T": {},
+    "785T": {
+     "direction": "left"
+    },
+    "786T": {
+     "direction": "right"
+    },
     "793T": {},
     "797T": {},
     "Gilroy Industry": {}
-   },
-   "office": {
-    "lamp": {
-     "779TK": {}
-    }
    }
   },
   "Christopher": {
@@ -1021,15 +1010,11 @@
    },
    "track": {
     "01T": {},
-    "819T": {},
-    "820T": {}
-   },
-   "office": {
-    "lamp": {
-     "819TK": {},
-     "820TK": {},
-     "785TK": {},
-     "786TK": {}
+    "819T": {
+     "direction": "left"
+    },
+    "820T": {
+     "direction": "right"
     }
    }
   },
@@ -1278,8 +1263,6 @@
    },
    "office": {
     "lamp": {
-     "820TK": {},
-     "839ATK": {},
      "EFLK": {},
      "WFLK": {}
     }
@@ -2247,7 +2230,9 @@
     }
    },
    "track": {
-    "03T": {},
+    "03T": {
+     "direction": "left"
+    },
     "1BT": {},
     "1CT": {},
     "1DT": {},
@@ -2277,17 +2262,12 @@
     "7CT": {},
     "7DT": {},
     "7ET": {},
-    "839AT": {},
+    "839AT": {
+     "direction": "right"
+    },
     "839BT": {},
     "841T": {},
     "843T": {}
-   },
-   "office": {
-    "lamp": {
-     "839BTK": {},
-     "841TK": {},
-     "843TK": {}
-    }
    }
   }
  },
@@ -5857,8 +5837,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Christopher",
-      "lamp": "819TK"
+      "line": "Coast",
+      "track lamp": "819T"
      },
      "wiring": {
       "LAMP": "0x19/4"
@@ -5867,8 +5847,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Christopher",
-      "lamp": "820TK"
+      "line": "Coast",
+      "track lamp": "820T"
      },
      "wiring": {
       "LAMP": "0x19/3"
@@ -5877,8 +5857,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Corporal",
-      "lamp": "820TK"
+      "line": "Coast",
+      "track lamp": "820T"
      },
      "wiring": {
       "LAMP": "0x1A/5"
@@ -5907,8 +5887,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "GCaltrain",
-      "lamp": "771TK"
+      "line": "Coast",
+      "track lamp": "771T"
      },
      "wiring": {
       "LAMP": "0x10/4"
@@ -5917,8 +5897,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "GCaltrain",
-      "lamp": "772ATK"
+      "line": "Coast",
+      "track lamp": "772AT"
      },
      "wiring": {
       "LAMP": "0x11/3"
@@ -5927,8 +5907,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "GCaltrain",
-      "lamp": "772BTK"
+      "line": "Coast",
+      "track lamp": "772BT"
      },
      "wiring": {
       "LAMP": "0x11/4"
@@ -5937,8 +5917,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "GCaltrain",
-      "lamp": "772CTK"
+      "line": "Coast",
+      "track lamp": "772CT"
      },
      "wiring": {
       "LAMP": "0x11/5"
@@ -5957,8 +5937,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Gilroy",
-      "lamp": "776TK"
+      "line": "Coast",
+      "track lamp": "776T"
      },
      "wiring": {
       "LAMP": "0x12/5"
@@ -5977,8 +5957,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Luchessa",
-      "lamp": "779TK"
+      "line": "Coast",
+      "track lamp": "779T"
      },
      "wiring": {
       "LAMP": "0x15/3"
@@ -5987,8 +5967,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Gilroy",
-      "lamp": "780TK"
+      "line": "Coast",
+      "track lamp": "780T"
      },
      "wiring": {
       "LAMP": "0x13/5"
@@ -6017,8 +5997,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Christopher",
-      "lamp": "785TK"
+      "line": "Coast",
+      "track lamp": "785T"
      },
      "wiring": {
       "LAMP": "0x17/3"
@@ -6027,8 +6007,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Christopher",
-      "lamp": "786TK"
+      "line": "Coast",
+      "track lamp": "786T"
      },
      "wiring": {
       "LAMP": "0x17/5"
@@ -6097,8 +6077,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Corporal",
-      "lamp": "839ATK"
+      "line": "Coast",
+      "track lamp": "839AT"
      },
      "wiring": {
       "LAMP": "0x1B/5"
@@ -6107,8 +6087,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Watsonville",
-      "lamp": "839BTK"
+      "line": "Coast",
+      "track lamp": "839BT"
      },
      "wiring": {
       "LAMP": "0x1D/5"
@@ -6117,8 +6097,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Watsonville",
-      "lamp": "841TK"
+      "line": "Coast",
+      "track lamp": "841T"
      },
      "wiring": {
       "LAMP": "0x1D/4"
@@ -6127,8 +6107,8 @@
     {
      "type": "LAMP",
      "serves": {
-      "at": "Watsonville",
-      "lamp": "843TK"
+      "line": "Coast",
+      "track lamp": "843T"
      },
      "wiring": {
       "LAMP": "0x1D/3"

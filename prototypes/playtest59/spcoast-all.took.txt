@@ -9,22 +9,20 @@ What the converter could not carry from SPCoast to the trial form:
   - A mast's Style: single, double, dwarf. `form` could hold it; whether a dwarf is a form is not stated.
   - A house's Kind (CONTROL_POINT) and its Milepost. The converter used the milepost for the station of the line.
   - The Kind of an end of track (BUMPER).
-  - A marker on the track of kind GCOR_RULE_6_13. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
-  - A marker on the track of kind GCOR_RULE_10. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind GCOR_RULE_6_13. It states the method on that track; the trial form states the method as a band of the line, between stations.
+  - A marker on the track of kind GCOR_RULE_10. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - An appliance of kind 'train_order' (Gilroy:Gilroy).
   - An appliance of kind 'lamp' (Luchessa:EFL).
   - An appliance of kind 'lamp' (Luchessa:WFL).
   - The Kind of an end of track (INDUSTRY).
-  - A marker on the track of kind GCOR_RULE_9_14 with Direction LEFT. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
-  - A marker on the track of kind GCOR_RULE_9_14 with Direction RIGHT. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
-  - A marker on the track of kind GCOR_RULE_6_28. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind GCOR_RULE_6_28. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - The `signal` of a permissive mast (831 on 831WA). The trial form has the loader make an automatic signal with the mast's own name.
-  - A marker on the track of kind GCOR_RULE_14. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind GCOR_RULE_14. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - The milepost of a contact (HBA at 83.5): a lever of a place's `field` section has no fields.
-  - A marker on the track of kind RULE_290_G. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind RULE_290_G. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - An appliance of kind 'lamp' (Watsonville:EFL).
   - An appliance of kind 'lamp' (Watsonville:WFL).
-  - A marker on the track of kind LADDER. It states the method or the current of traffic on that track; the trial form states those as bands of a line, or on a joint.
+  - A marker on the track of kind LADDER. It states the method on that track; the trial form states the method as a band of the line, between stations.
   - The Style of a head (TypeD), a product name. The trial form states the number of heads and the mast family.
   - A switch's device has its own Style ('powered, lock, dual'), which differs from the Style of the switch on the track plan ('powered').
   - The Kind of a chip (PCA9685 as PWM).
@@ -50,26 +48,10 @@ What the converter could not carry from SPCoast to the trial form:
   - The UNUSED terminal of a lock lever.
   - An inverted indication on a lever (`!827WLK`).
   - The colour of a lamp of the model board, and its Name (OS, TRACK, HBD).
-  - A lamp in the column of Christopher that shows Christopher:819TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Christopher that shows Christopher:820TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Corporal that shows Christopher:820TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of GCaltrain that shows GCaltrain:771TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of GCaltrain that shows GCaltrain:772ATK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of GCaltrain that shows GCaltrain:772BTK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of GCaltrain that shows GCaltrain:772CTK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Gilroy that shows GCaltrain:776TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Luchessa that shows Gilroy:779TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Gilroy that shows Gilroy:780TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Christopher that shows Luchessa:785TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Christopher that shows Luchessa:786TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Gilroy that shows Luchessa:EFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Gilroy that shows Luchessa:WFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Sargent that shows Sargent:HBAK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Sargent that shows Watsonville:837T1K: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Corporal that shows Watsonville:839ATK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Watsonville that shows Watsonville:839BTK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Watsonville that shows Watsonville:841TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
-  - A lamp in the column of Watsonville that shows Watsonville:843TK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Corporal that shows Watsonville:EFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - A lamp in the column of Corporal that shows Watsonville:WFLK: an indication of another interlocking, a traffic lamp by its own name, or an alarm. The converter wrote it as a lamp of the place's `office` section, named by its indication.
   - The name of a code line ('AAR Tokens'); the trial form has the encoding's kind.
@@ -78,7 +60,6 @@ What the converter could not carry from SPCoast to the trial form:
   - The subdivision and the line, the method of operation and the direction words. From the owner, not from the file: the Coast Division, CTC, left is West and right is East. The file's `stations` holds only Gilroy; the converter took the stations from the houses of the chosen places, at their mileposts.
   - The name of an insulated joint. SPCoast's joints are rows with an id. The converter names them J1, J2, ... from left to right on the sheet of their interlocking.
   - `signal.time` of a controlled signal. The owner: there is no default; 10 seconds was assumed.
-  - A device for the maintainer call lever. Parts has SWITCH_LEVER, SIGNAL_LEVER and LOCK_LEVER. The converter wrote a CONTACT and a LAMP that serve the maintainer call.
 
 == a reading that could go two ways ==
   - An end of track that two sheets both draw (Beet Loader 1, between switch 1 of Corporal and switch 1 of Sargent) is where the sheets join, and no bumper. It became one track with that name, given to the first of the two places by name.
@@ -88,9 +69,25 @@ What the converter could not carry from SPCoast to the trial form:
   - An end of track has a name in SPCoast. The name was given to the track that leads to it, and the bumper took the same name.
   - A lamp on the field unit's processor named after a track circuit (Gilroy.E). Written as a lamp in the place's `field` section that shows that track circuit.
   - A lamp on the field unit's processor named after a track circuit (Gilroy.W). Written as a lamp in the place's `field` section that shows that track circuit.
+  - A marker of GCOR rule 9.14 with a Direction, on a track: written as the `direction` of that track, its current of traffic. The name of the main track (`main`) was not written.
   - A lamp on the field unit's processor named after a track circuit (1T1). Written as a lamp in the place's `field` section that shows that track circuit.
   - A contact with an indication (HBA, HBAK): written as a lever in the `field` section; the office's lamp that shows it is stated where the machine has one.
   - Main track. The owner: the mains are the lines that run between interlockings, except the beet loader. Read as: a track with an end in each of two places, and no industry end. One between two stations is MT; two are Double where they carry a marker of GCOR rule 9.14 with a direction, else 2MT.
   - A terminal's sense. SPCoast states high or low on every binding. The converter wrote `sense` only on those that are high.
+  - A lamp of the machine that shows a track circuit outside an OS section (Christopher:819TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Christopher:820TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (GCaltrain:771TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (GCaltrain:772ATK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (GCaltrain:772BTK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (GCaltrain:772CTK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (GCaltrain:776TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Gilroy:779TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Gilroy:780TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Luchessa:785TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Luchessa:786TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Watsonville:839ATK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Watsonville:839BTK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Watsonville:841TK): written as the track lamp of the stretch of that name, at the line.
+  - A lamp of the machine that shows a track circuit outside an OS section (Watsonville:843TK): written as the track lamp of the stretch of that name, at the line.
   - The chips of a machine: the converter wrote only those that the chosen places' devices use.
 

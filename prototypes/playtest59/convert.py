@@ -288,6 +288,13 @@ def convert_place(place):
                 continue        # a detector at a joint: written on the joint
             out["block"][name] = {}
             out["track"][name] = {}
+            net = NET_OF.get(f"{place}:{name}.TC")
+            for pol in (net.policies if net else []):
+                if pol.get("Kind") == "GCOR_RULE_9_14" and "Direction" in pol:
+                    took(READING, "A marker of GCOR rule 9.14 with a Direction, on a track: written as the "
+                         "`direction` of that track, its current of traffic. The name of the main track (`main`) "
+                         "was not written.")
+                    out["track"][name]["direction"] = pol["Direction"].lower()
             if g.get("Indication") not in (None, name + "K"):
                 took(NO_PLACE, f"An indication name that is not the track circuit's with K: {g['Indication']}.")
         elif kind == "mast":
@@ -376,10 +383,9 @@ def convert_place(place):
         if net.track_place == place:
             out["track"][ename] = {}
     for p in rec["track"].get("policies", []):
-        took(NO_PLACE, f"A marker on the track of kind {p['given']['Kind']}"
-             + (f" with Direction {p['given']['Direction']}" if "Direction" in p["given"] else "")
-             + ". It states the method or the current of traffic on that track; the trial form states those "
-             "as bands of a line, or on a joint.")
+        if p["given"]["Kind"] != "GCOR_RULE_9_14":
+            took(NO_PLACE, f"A marker on the track of kind {p['given']['Kind']}. It states the method on that "
+                 "track; the trial form states the method as a band of the line, between stations.")
 
     for dv in rec["devices"]:
         g = dv["given"]
@@ -524,8 +530,6 @@ def office_processors():
                 devices.append({"type": LEVERS[style][0], "serves": {"at": place, LEVERS[style][1]: name},
                                 "wiring": wiring(b, chips)})
             elif g["Appliance"] == "lever" and style == "maintainer_call":
-                took(MISSING, "A device for the maintainer call lever. Parts has SWITCH_LEVER, SIGNAL_LEVER and "
-                     "LOCK_LEVER. The converter wrote a CONTACT and a LAMP that serve the maintainer call.")
                 w = wiring(b, chips)
                 elements.append({"type": "CONTACT", "serves": {"at": place, "maintainer call": name},
                                  "wiring": {"CONTACT": w["MCS"]}})
@@ -536,6 +540,10 @@ def office_processors():
                 src_place, _, ind = g["Indication"].partition(":")
                 if src_place == place and ind.endswith("T1K"):
                     ref = {"at": place, "track lamp": ind[:-1]}
+                elif re.fullmatch(r"\d+[A-Z]?TK", ind):
+                    took(READING, "A lamp of the machine that shows a track circuit outside an OS section "
+                         f"({g['Indication']}): written as the track lamp of the stretch of that name, at the line.")
+                    ref = {"line": "Coast", "track lamp": ind[:-1]}
                 else:
                     took(NO_PLACE, f"A lamp in the column of {place} that shows {g['Indication']}: an indication "
                          "of another interlocking, a traffic lamp by its own name, or an alarm. The converter "

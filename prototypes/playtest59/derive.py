@@ -1,0 +1,478 @@
+"""The deriver. Throwaway, beside the playtest of issue 59 (plocher/Codeline).
+
+It reads the stated part of a layout file in the trial form (docs/FileForm.md)
+and writes the file again with its derived part (File Form 6.4): the blocks
+with what each is made up of, the automatic signals, the signaled track between
+home signals, the routes of each controlled mast, the code line bindings and
+the findings.
+
+Each rule is the documents' rule as this program read it. Where a rule was
+missing or could be read two ways, took() records it, and the list goes to
+stderr.
+
+    uv run python prototypes/playtest59/derive.py FILE > OUT
+"""
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+DESIGN = json.loads(Path(sys.argv[1]).read_text())
+DESIGN.pop("derived", None)
+PLACES = DESIGN["places"]
+
+_took = []
+
+
+def took(fact):
+    if fact not in _took:
+        _took.append(fact)
+
+
+FINDINGS = {None: []}
+NO_ROUTE = {}
+
+
+def finding(place, text):
+    FINDINGS.setdefault(place, [])
+    if text not in FINDINGS[place]:
+        FINDINGS[place].append(text)
+
+
+# --------------------------------------------------------------- the track
+# A port is (place, kind, name, end). A track is (place, "track", name).
+
+ENDS = {"switch": ("common", "normal", "reverse"), "derail": ("common", "reverse"),
+        "irj": ("left", "right"), "bumper": ("track",)}
+
+parent = {}
+
+
+def find(x):
+    parent.setdefault(x, x)
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+def union(a, b):
+    parent[find(a)] = find(b)
+
+
+def target(place, port, value):
+    """The port or the track that a stated end is connected to."""
+    if isinstance(value, str):
+        return (place, "track", value)
+    at = value.get("at", place)
+    if "track" in value:
+        return (at, "track", value["track"])
+    if "bumper" in value:
+        return (at, "bumper", value["bumper"], "track")
+    for kind in ("switch", "derail"):
+        if kind in value:
+            return (at, kind, value[kind], value["end"])
+    if "irj" in value:      # the side of the joint that states this port
+        joint = PLACES.get(at, {}).get("irj", {}).get(value["irj"], {})
+        for side in ENDS["irj"]:
+            back = joint.get(side)
+            if isinstance(back, dict) and port[1] in back and back[port[1]] == port[2] \
+                    and back.get("at", at) == port[0] and back.get("end", port[3]) == port[3]:
+                return (at, "irj", value["irj"], side)
+        finding(place, f"{port[1]} {port[2]}: its {port[3]} end names irj {value['irj']}, "
+                       f"and that joint does not name it back")
+    return None
+
+
+PORTS = []
+for place, rec in PLACES.items():
+    for kind, ends in ENDS.items():
+        for name, r in rec.get(kind, {}).items():
+            for end in ends:
+                port = (place, kind, name, end)
+                PORTS.append(port)
+                find(port)
+                if end not in r:
+                    if kind == "irj":
+                        finding(place, f"irj {name}: nothing on its {end}")
+                    continue
+                t = target(place, port, r[end])
+                if t is None:
+                    continue
+                if t[1] == "track" and t[0] not in PLACES:
+                    finding(place, f"{kind} {name}: its {end} end is on track {t[2]} at {t[0]}, "
+                                   f"which this file does not hold")
+                union(port, t)
+
+NET = {}        # net -> its ports and tracks
+for node in list(parent):
+    NET.setdefault(find(node), []).append(node)
+
+
+def others(port):
+    """The ports on the same net as this one."""
+    return [n for n in NET[find(port)] if n != port and n[1] != "track"]
+
+
+# A region is the track that one train occupies as one: nets joined through switches and derails,
+# and cut by the insulated joints.
+rparent = {}
+
+
+def rfind(x):
+    rparent.setdefault(x, x)
+    while rparent[x] != x:
+        rparent[x] = rparent[rparent[x]]
+        x = rparent[x]
+    return x
+
+
+for place, rec in PLACES.items():
+    for kind in ("switch", "derail"):
+        for name in rec.get(kind, {}):
+            ends = [find((place, kind, name, e)) for e in ENDS[kind]]
+            for e in ends[1:]:
+                rparent[rfind(e)] = rfind(ends[0])
+
+
+def region(port):
+    return rfind(find(port))
+
+
+MEMBERS = {}    # region -> everything in it
+for net, nodes in NET.items():
+    MEMBERS.setdefault(rfind(net), []).extend(nodes)
+
+BLOCKS = {}     # region -> [(place, block)]
+for place, rec in PLACES.items():
+    for bname, b in rec.get("block", {}).items():
+        sections = b.get("sections")
+        if sections:
+            where = [(place, k, s[k], "common") for s in sections for k in ("switch", "derail") if k in s]
+            regs = {region(p) for p in where}
+        elif bname in rec.get("track", {}):
+            regs = {rfind(find((place, "track", bname)))}
+        else:
+            finding(place, f"block {bname}: no track and no switch states where it is")
+            continue
+        for rg in regs:
+            BLOCKS.setdefault(rg, []).append((place, bname))
+
+
+def block_of(rg, place):
+    """The block of a region, for a reader at `place`. Two places may each state a block of one region."""
+    bs = BLOCKS.get(rg, [])
+    return next((b for b in bs if b[0] == place), bs[0] if bs else None)
+
+
+def ref(here, at, word, name):
+    return name if at == here else {"at": at, word: name}
+
+
+# ----------------------------------------------------------------- blocks
+
+def derive_blocks(out):
+    for rg, nodes in MEMBERS.items():
+        things = sorted({(n[0], n[1], n[2]) for n in nodes if n[1] in ("track", "switch", "derail")})
+        if not things:
+            continue
+        bs = BLOCKS.get(rg, [])
+        if not bs:
+            for p, k, n in things:
+                finding(p, f"{k} {n}: in no block")
+            continue
+        if len(bs) > 1:
+            took("Two blocks of one piece of track with no insulated joint between them (1T1 of Corporal and "
+                 "1T1 of Sargent, on the beet loader tracks). Each block was given the track of its own place.")
+            names = ", ".join(f"{p}:{b}" for p, b in bs)
+            for p, b in bs:
+                finding(p, f"block {b}: no insulated joint between it and the others on the same track ({names})")
+        for place, bname in bs:
+            mine = [t for t in things if len(bs) == 1 or t[0] == place]
+            covers = [({} if p == place else {"at": p}) | {k: n} for p, k, n in mine]
+            out[place].setdefault("block", {})[bname] = {"sections": [{"track circuit": bname, "covers": covers}]}
+    for place, rec in PLACES.items():       # a detector at a joint is a second detector of the block on each side
+        for jname, j in rec.get("irj", {}).items():
+            for det in j.get("track circuits", []):
+                for side in ENDS["irj"]:
+                    b = block_of(region((place, "irj", jname, side)), place)
+                    if b:
+                        d = out[b[0]]["block"][b[1]].setdefault("detectors", [])
+                        d.append(ref(b[0], place, "track circuit", det))
+
+
+# ------------------------------------------------------- walking the track
+
+def masts_at(place, jname):
+    return {m: PLACES[place]["mast"][m] for m in PLACES[place]["irj"][jname].get("masts", [])}
+
+
+def other_side(port):
+    return (port[0], "irj", port[2], "right" if port[3] == "left" else "left")
+
+
+def joints_of(rg):
+    return [n for n in MEMBERS.get(rg, []) if n[1] == "irj"]
+
+
+def mast_joints():
+    for place, rec in PLACES.items():
+        for jname, j in rec.get("irj", {}).items():
+            for mname in j.get("masts", []):
+                m = rec["mast"][mname]
+                yield place, jname, mname, m, (place, "irj", jname, m["direction"])
+
+
+def derive_automatic(out):
+    for place, jname, mname, m, ahead in mast_joints():
+        if m["kind"] != "PERMISSIVE":
+            continue
+        rear = block_of(region(other_side(ahead)), place)
+        r = {"protects": []}
+        if rear:
+            r["approach"] = ref(place, rear[0], "block", rear[1])
+        port = ahead
+        while True:
+            rg = region(port)
+            b = block_of(rg, port[0])
+            if b is None:
+                finding(place, f"mast {mname}: the track that it protects is in no block")
+                break
+            r["protects"].append(ref(place, b[0], "block", b[1]))
+            exits = [j for j in joints_of(rg) if j != port]
+            if len(exits) != 1:
+                if len(exits) > 1:
+                    took("An automatic signal whose block has a switch in it, and so more than one way out. "
+                         "Its `next` was left out.")
+                break
+            nxt = [n for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm["direction"] == m["direction"]]
+            if nxt:
+                r["next"] = ({} if exits[0][0] == place else {"at": exits[0][0]}) | {"mast": nxt[0]}
+                break
+            port = other_side(exits[0])
+        out[place].setdefault("automatic", {})[mname] = r
+
+
+def station_order():
+    order = []
+    for sub in DESIGN["layout"].get("subdivision", {}).values():
+        for line in sub.get("line", {}).values():
+            order += [s["name"] for s in line.get("stations", [])]
+    return order
+
+
+def derive_between(lines):
+    order, seen = station_order(), set()
+    lname = next((ln for sub in DESIGN["layout"].get("subdivision", {}).values() for ln in sub.get("line", {})), None)
+    if len([ln for sub in DESIGN["layout"].get("subdivision", {}).values() for ln in sub.get("line", {})]) > 1:
+        took("Which line a stretch between two home signals belongs to, where the layout has several lines.")
+    for place, jname, mname, m, ahead in mast_joints():
+        if m["kind"] != "CONTROLLED":
+            continue
+        port, blocks, far = other_side(ahead), [], None
+        while True:
+            rg = region(port)
+            b = block_of(rg, port[0])
+            exits = [j for j in joints_of(rg) if j != port]
+            if b is None or len(exits) != 1 or any(n[1] in ("switch", "derail", "bumper") for n in MEMBERS[rg]):
+                break
+            blocks.append(b)
+            ms = {n: mm for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm["kind"] == "CONTROLLED"}
+            if ms:
+                # the home signal that faces the stretch governs the way this walk goes
+                facing = [n for n, mm in ms.items() if exits[0][3] != mm["direction"]]
+                if not facing:
+                    took("A stretch that ends at a joint whose controlled mast faces away from it. "
+                         "No stretch was written.")
+                    break
+                far = (exits[0][0], facing[0])
+                break
+            port = other_side(exits[0])
+        if far is None or not blocks:
+            continue
+        key = frozenset(blocks)
+        if key in seen:
+            continue
+        seen.add(key)
+        ends = [(place, mname), far]
+
+        def rank(e):
+            return order.index(e[0]) if e[0] in order else len(order)
+        if rank(ends[0]) > rank(ends[1]) or (rank(ends[0]) == rank(ends[1]) and m["direction"] == "right"):
+            ends, blocks = ends[::-1], blocks[::-1]
+        lines.setdefault(lname, {}).setdefault("between", {})[blocks[0][1]] = {
+            "ends": [{"at": p, "mast": n} for p, n in ends],
+            "blocks": [{"at": p, "block": n} for p, n in blocks]}
+
+
+# ------------------------------------------------------------------ routes
+
+def leader(place, kind, name):
+    """A gang is written as its leader (File Form 6.4): the switch that it follows, or XXX for XXX[A-Z]."""
+    r = PLACES[place][kind][name]
+    if "follows" in r:
+        return r["follows"]
+    m = re.fullmatch(r"(.*\d)[A-Z]", name)
+    if m and m.group(1) in PLACES[place].get("switch", {}):
+        return m.group(1)
+    return name
+
+
+def signal_of(rg):
+    sigs = {mm["signal"] for j in joints_of(rg) for mm in masts_at(j[0], j[2]).values() if "signal" in mm}
+    return sorted(sigs)[0] if len(sigs) == 1 else None
+
+
+def derive_routes(out):
+    for place, jname, mname, m, ahead in mast_joints():
+        if m["kind"] != "CONTROLLED":
+            continue
+        rear = block_of(region(other_side(ahead)), place)
+        routes = []
+
+        def walk(port, switches, blocks, seen):
+            """`port` is where the route stands, having just come onto its net."""
+            rg = region(port)
+            b = block_of(rg, port[0])
+            if b is None:
+                finding(place, f"mast {mname}: a route of it runs over track that is in no block")
+            elif not blocks or blocks[-1] != (b, signal_of(rg)):
+                blocks = blocks + [(b, signal_of(rg))]
+            nxt = others(port)
+            if len(nxt) != 1:
+                if len(nxt) > 1:
+                    finding(place, f"mast {mname}: a route of it meets {len(nxt) + 1} ends joined as one")
+                routes.append((switches, blocks))
+                return
+            q = nxt[0]
+            if q in seen:
+                return
+            seen = seen | {q}
+            if q[1] == "bumper":
+                finding(place, f"mast {mname}: a way from it ends at bumper {q[2]} and at no signal; no route")
+            elif q[1] == "irj":
+                if masts_at(q[0], q[2]):        # the next signal, or the limit of the interlocking
+                    way = "right" if q[3] == "left" else "left"
+                    beyond = [PLACES[n[0]]["track"][n[2]].get("direction")
+                              for n in MEMBERS.get(region(other_side(q)), [])
+                              if n[1] == "track" and n[0] in PLACES and n[2] in PLACES[n[0]].get("track", {})]
+                    if any(d and d != way for d in beyond):
+                        NO_ROUTE.setdefault(place, []).append(
+                            {"mast": mname, "switches": switches, "because": "against the current of traffic"})
+                    else:
+                        routes.append((switches, blocks))
+                elif len(NET[find(other_side(q))]) == 1:
+                    finding(place, f"mast {mname}: a way from it leaves the file at irj {q[2]} and at no signal; "
+                                   f"no route")
+                else:
+                    walk(other_side(q), switches, blocks, seen)
+            else:
+                lead = leader(q[0], q[1], q[2])
+                if q[3] == "common":
+                    ways = [("normal", "NORMAL"), ("reverse", "REVERSE")] if q[1] == "switch" \
+                        else [("reverse", "REVERSE")]
+                else:
+                    ways = [("common", q[3].upper())]
+                if q[1] == "derail" and lead == q[2]:
+                    took("The position of a derail that follows no switch, for a route over it. REVERSE was "
+                         "written, since a derail's two ends are `common` and `reverse`.")
+                for end, position in ways:
+                    if switches.get(lead, position) != position:
+                        continue                # a gang cannot be at both positions
+                    walk((q[0], q[1], q[2], end), {**switches, lead: position}, blocks, seen)
+
+        took("A way from a controlled mast that leaves onto a track against that track's current of traffic is "
+             "no route (the rule of tools/station_file.py; Data Model 3.3 says only that automatic signals "
+             "protect the current alone).")
+        took("A way from a controlled mast is a route only where it ends at a joint with a mast. One that ends "
+             "at a bumper is no route.")
+
+        walk(ahead, {}, [], {ahead})
+        written = []
+        for switches, blocks in routes:
+            sections = []
+            for b, sig in blocks:
+                if not sections or sections[-1].get("signal") != sig:
+                    sections.append(({"signal": sig} if sig else {}) | {"switches": {}, "blocks": []})
+                sections[-1]["blocks"].append(ref(place, b[0], "block", b[1]))
+            took("Which signal of a route a switch is written under: the first of the route's signals whose "
+                 "blocks cover that switch or one of its gang.")
+            for lead, position in switches.items():
+                home = next((s for s in sections for bb in s["blocks"]
+                             if covers_gang(place, bb, lead)), sections[0] if sections else None)
+                if home is not None:
+                    home["switches"][lead] = position
+            r = {"sections": sections}
+            if rear:
+                r["approach"] = ref(place, rear[0], "block", rear[1])
+            written.append(r)
+        if written:
+            out[place].setdefault("route", {})[mname] = written
+
+
+def covers_gang(place, bref, lead):
+    at, bname = (place, bref) if isinstance(bref, str) else (bref["at"], bref["block"])
+    for rg, bs in BLOCKS.items():
+        if (at, bname) in bs:
+            return any(n[1] in ("switch", "derail") and n[0] == at and leader(n[0], n[1], n[2]) == lead
+                       for n in MEMBERS[rg])
+    return False
+
+
+# ---------------------------------------------------------------- bindings
+
+def derive_bindings():
+    offices = list(DESIGN.get("offices", {}))
+    runs = {}
+    for pname, p in DESIGN.get("processors", {}).items():
+        for r in p.get("runs", []):
+            for k, v in r.items():
+                runs[(k, v)] = pname
+    out = {}
+    took("The office of a field unit, for its code line: the only office of the file. Assignments were not read.")
+    for fu in DESIGN.get("field units", {}):
+        if ("field unit", fu) not in runs:
+            finding(None, f"field unit {fu}: runs on no processor")
+            continue
+        for o in offices[:1]:
+            op = runs.get(("office", o))
+            for tname, t in DESIGN["processors"].get(op, {}).get("transports", {}).items():
+                for enc in t.get("encodings", {}):
+                    out[fu] = {"code lines": {o: {"processor": op, "transport": tname, "encoding": enc}}}
+    return out
+
+
+def fingerprint():
+    text = json.dumps(DESIGN, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def derive():
+    places = {p: {} for p in PLACES}
+    lines = {}
+    derive_blocks(places)
+    derive_between(lines)
+    derive_routes(places)
+    derive_automatic(places)
+    bindings = derive_bindings()
+    for place, rec in places.items():
+        ordered = {k: dict(sorted(rec[k].items())) for k in ("route", "automatic", "block") if k in rec}
+        if FINDINGS.get(place):
+            ordered["findings"] = FINDINGS[place]
+        places[place] = ordered
+    d = {"of": fingerprint(), "lines": lines, "places": {p: r for p, r in places.items() if r}}
+    if bindings:
+        d["field units"] = bindings
+    if FINDINGS[None]:
+        d["findings"] = FINDINGS[None]
+    return d
+
+
+if __name__ == "__main__":
+    derived = derive()
+    print(json.dumps({**DESIGN, "derived": derived}, indent=1, ensure_ascii=False))
+    print("\nWhat the deriver could not take from the documents' rules:", file=sys.stderr)
+    for fact in _took:
+        print(f"  - {fact}", file=sys.stderr)

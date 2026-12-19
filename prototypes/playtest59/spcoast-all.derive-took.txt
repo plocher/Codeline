@@ -1,0 +1,7 @@
+
+What the deriver could not take from the documents' rules:
+  - Two blocks of one piece of track with no insulated joint between them (1T1 of Corporal and 1T1 of Sargent, on the beet loader tracks). Each block was given the track of its own place.
+  - A way from a controlled mast that leaves onto a track against that track's current of traffic is no route (the rule of tools/station_file.py; Data Model 3.3 says only that automatic signals protect the current alone).
+  - A way from a controlled mast is a route only where it ends at a joint with a mast. One that ends at a bumper is no route.
+  - Which signal of a route a switch is written under: the first of the route's signals whose blocks cover that switch or one of its gang.
+  - The office of a field unit, for its code line: the only office of the file. Assignments were not read.
