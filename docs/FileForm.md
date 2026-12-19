@@ -334,14 +334,30 @@ It states what differs from the layout, and what holds on all its lines:
 
 ```js
 "Coast": {
- "method": {"is": "CTC",
-  "office": "Dispatcher"},
+ "method": {"is": "CTC"},
 ```
 
 </td><td>
 
-**`method`** · object: `is` and `office`, as in a band (3.4) · Expected<br>
+**`method`** · object: `is`, as in a band (3.4) · Expected<br>
 The method of operation where no band of a line states one.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "office": "SouthCTC",
+ "dispatcher": "Coast",
+```
+
+</td><td>
+
+**`office`** · name of an office (3.18) · Optional · Default: the only office of the layout<br>
+The office that has every station of this subdivision, where no assignment of a line says otherwise (3.4).
+
+**`dispatcher`** · name · Optional · Default: the layout has one dispatcher<br>
+The dispatcher who has every station of this subdivision, where no assignment of a line says otherwise. A dispatcher is
+a name on the timetable, and one dispatcher can have several offices.
 
 </td></tr>
 <tr valign="top"><td>
@@ -395,13 +411,13 @@ Here the second subdivision has its own region, its own names for masts and its 
  "preferences": {"mast names": "${signal}${direction}${heads}"},
  "subdivision": {
   "Division A": {
-   "method": {"is": "CTC", "office": "Dispatcher A"},
+   "method": {"is": "CTC"}, "office": "Machine A",
    "line": {"A": {"stations": [{"name": "X", "milepost": 4.1}, {"name": "Y", "milepost": 9.7}]}}
   },
   "Division B": {
    "region": "Division B",
    "preferences": {"mast names": "B.${signal}${direction}${heads}"},
-   "method": {"is": "TWC", "office": "Dispatcher B"},
+   "method": {"is": "TWC"}, "dispatcher": "Dispatcher B",
    "line": {"B": {"stations": [{"name": "Y", "milepost": 112.0}, {"name": "Z", "milepost": 118.3}]}}
   }
  }
@@ -500,6 +516,9 @@ Where the milepost count steps.
 
 **`method`** · list of bands, unordered · Optional · Default: the subdivision's method (3.1)<br>
 The method of operation, and where.
+
+**`office`**, **`dispatcher`** · list of assignments (3.4), unordered · Optional · Default: the subdivision's (3.1)<br>
+Which stations each office has, and which each dispatcher has.
 
 **`annotations`** · list of annotations (3.5), unordered · Optional · Default: none<br>
 What a view draws along the line.
@@ -618,18 +637,6 @@ The value.
  {"from": {"station": "Luchessa"},
   "to": {"station": "Corporal"},
   "is": "Current of Traffic",
-  "office": "Dispatcher",
-```
-
-</td><td>
-
-**`office`** · name · Expected in `method`, except for `"Yard Limits"`<br>
-The office that grants the authority. In `method` only.
-
-</td></tr>
-<tr valign="top"><td>
-
-```js
   "main": "MT1"}
 ]
 ```
@@ -647,8 +654,44 @@ The one main track that the band is for, by its name. In `method` only.
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
-`office`, `DTC blocks` or `main` in another list than `method` is an error of form. A reader keeps a method that it does not
-know, and reports a warning. `office` is a name that the office level will resolve.
+`DTC blocks` or `main` in another list than `method` is an error of form. A reader keeps a method that it does not
+know, and reports a warning.
+
+**An assignment gives stations to an office or to a dispatcher.** It is stated beside the bands, in the lists `office`
+and `dispatcher` of a line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3):
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"office": [
+ {"from": "Lick", "to": "Luchessa",
+  "is": "NorthCTC"},
+ {"from": "Christopher",
+  "to": "Watsonville",
+  "is": "SouthCTC"}
+],
+"dispatcher": [
+ {"from": "Lick", "to": "Watsonville",
+  "is": "Coast"}
+]
+```
+
+</td><td>
+
+**`from`**, **`to`** · name of a station of the line · Required<br>
+The first station and the last, both included, in the order of the line.
+
+**`is`** · name · Required<br>
+The office (3.18), or the dispatcher.
+
+</td></tr>
+</table>
+
+Each station is in one assignment of each kind. The split between two offices lies in the signaled track between the
+last station of the one and the first of the other. A layout with one office states no assignment, and that office has
+every station. Here one dispatcher has the whole line and works it from two machines.
 
 **A stretch of DTC is one band, and lists its blocks:**
 
@@ -660,7 +703,7 @@ know, and reports a warning. `office` is a name that the office level will resol
 "method": [
  {"from": {"station": "Carnadero"},
   "to": {"end": "right"},
-  "is": "DTC", "office": "Branch",
+  "is": "DTC",
 ```
 
 </td><td>
@@ -708,7 +751,7 @@ and its band lists the blocks:
 ```json
 "subdivision": {
  "Coast": {
-  "method": {"is": "CTC", "office": "Dispatcher"},
+  "method": {"is": "CTC"},
   "line": {
     "Coast": {
      "stations": [
@@ -726,13 +769,13 @@ and its band lists the blocks:
       {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
      ],
      "method": [
-      {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic", "office": "Dispatcher"}
+      {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic"}
      ]
     }
   }
  },
  "Hollister": {
-  "method": {"is": "DTC", "office": "Branch"},
+  "method": {"is": "DTC"},
   "line": {
     "Hollister": {
      "stations": [
@@ -744,7 +787,7 @@ and its band lists the blocks:
       {"from": {"station": "Carnadero"}, "to": {"station": "Hollister"}, "is": "MT"}
      ],
      "method": [
-      {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "office": "Branch", "DTC blocks": [
+      {"from": {"station": "Carnadero"}, "to": {"end": "right"}, "is": "DTC", "DTC blocks": [
        {"name": "Carnadero", "from": {"milepost": 0.4}},
        {"name": "Hollister", "from": {"milepost": 7.0}}
       ]}
@@ -1556,14 +1599,14 @@ name, and that name is the one that a `method` states (3.4).
 
 ```js
 "offices": {
- "Dispatcher": {}
+ "SouthCTC": {}
 }
 ```
 
 </td><td>
 
-An office is its name. Its stations are the interlockings of the places where a `method` names it, and its code line
-follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
+An office is its name. Its stations are those that are assigned to it (3.4), which is every station where the layout
+has one office. Its code line follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
 
 </td></tr>
 </table>
@@ -1584,7 +1627,7 @@ The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) an
 that is built (3.22) names the control or the lamp that it serves by what that controls or shows (4.1). A place states a lamp or a lever that these rules do not give, in its `office` section (3.6).
 
 Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place:
-the office of the method of its subdivision (3.1). An office's territory ends where a subdivision does.
+the office that the station of that place is assigned to (3.4).
 The track between two interlockings that two offices work has a lamp in each office, each at the place that sends the
 indication to that office.
 
@@ -1746,7 +1789,7 @@ The elements that come together as devices.
 ```js
  "SouthCTC": {
   "board": "cpNode-Xiao",
-  "runs": [{"office": "Dispatcher"}],
+  "runs": [{"office": "SouthCTC"}],
   "transports": { }
  }
 }
@@ -2317,7 +2360,7 @@ The string is the whole name, and it matches exactly.
 | `signal` | `signal` |
 | `follows` | `switch` |
 | `house` of a maintainer call | `house` |
-| `office` of a method | `office` |
+| `office` of a subdivision, `is` of an assignment in `office` | `office` |
 | `interlockings` | A place. The string is its name. |
 | `runs` | None. The kind is always written. |
 | `serves` | None. `at` and the kind are always written. `in` is left out where the processor gives it (3.22). |
@@ -2478,6 +2521,8 @@ those about the railroad.
 | A track is named by other than two ends. | `834T` at Corporal, until the next place is drawn. |
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
+| Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
+| A layout has several offices, and a station with an interlocking is assigned to none. | 3.4 |
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
@@ -2540,11 +2585,12 @@ The order of the fields:
 | :--- | :--- |
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
 | `preferences` | `mast names`, `main track numbers`, `trains keep to`, `new track` |
-| A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `line` |
-| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `annotations` |
+| A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
+| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A station | `name`, `milepost` |
-| A band | `from`, `to`, `is`, `office`, `DTC blocks`, `main` |
+| A band | `from`, `to`, `is`, `DTC blocks`, `main` |
+| An assignment | `from`, `to`, `is` |
 | A DTC block | `name`, `from`, `to` |
 | An annotation | `kind`, `name`, `at`, `from`, `to` |
 | `track` | `milepost`, `track circuits`, `track class`, `name`, `length`, `main`, `direction` |
@@ -2626,7 +2672,7 @@ they differ, the reader refuses the file and says that it has to be derived agai
 
 ```js
 "derived": {
- "of": "sha256:1087ec19f0394df6",
+ "of": "sha256:0261ed97028c01e7",
 ```
 
 </td><td>
@@ -2758,7 +2804,7 @@ What it reported for the lines, the offices, the field units and the processors.
 ```js
  "field units": {
   "Corporal": {"code lines": {
-   "Dispatcher": {
+   "SouthCTC": {
     "processor": "SouthCTC",
     "transport": "MQTT",
     "encoding": "AAR"}}}

@@ -90,7 +90,7 @@ gives the tests for both.
 | Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
-| Method of operation | The way authority is granted on a stretch of a line: the method, and the office that grants it. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
+| Method of operation | The way authority is granted on a stretch of a line. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. It is independent, or it follows a switch. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
@@ -222,19 +222,27 @@ What stands at a meeting place follows the subdivision that works it: its rulebo
 its direction words, its office.
 
 **Two things can change where subdivisions meet.** The direction words: west and east
-on one, north and south on the other. And the dispatching: which office grants the
+on one, north and south on the other. And the dispatching: which dispatcher grants the
 authority, and by which method. Each subdivision has its own, so a train that
 passes the meeting place passes from one to the other.
 
 On the prototype crews often change where divisions meet. The data model does not
 hold that.
 
-**An office's territory is stated, and it is not a layer.** A designer says "a
-dispatcher works from here to there" before any lever exists. That statement is a
-method of operation: it covers the track from here to there, and it names the office
-whose dispatcher grants the authority (below). The territory of an office is the track
-of the methods of operation that name it. It can be a part of a subdivision, or parts of
-several.
+**A dispatcher and an office are two things, and each is assigned its stations.** The
+dispatcher is who grants the authority. The office is the machine that works
+interlockings: a CTC machine, a screen or a tower. One dispatcher can have two machines,
+one machine can cover several subdivisions, and track under DTC has a dispatcher and no
+machine. A designer says "a dispatcher works from here to there" before any lever exists.
+That statement is an **assignment**: it gives the stations of a line, from one station to
+another, to a dispatcher or to an office. The territory of an office is the interlockings
+of its stations. It can be a part of a subdivision, or parts of several.
+
+**An assignment is a thing of the timetable.** It names stations and no milepost. Each
+station has one office and one dispatcher. Where two territories meet, the split lies in
+the signaled track between the last station of the one and the first station of the
+other, and never inside a station. A layout with one office assigns nothing, and that
+office has every station. The same holds for one dispatcher.
 
 **A line is the designer's statement.** A track is a line because the designer says so,
 and gives it stations of its own in order from an origin. Nothing in its shape makes
@@ -346,12 +354,12 @@ marking a boundary, giving two mileposts and drawing a box are ways for a design
 take the same statement. A band does not say
 whether its track is signaled or dark: the track itself does (3.4).
 
-**A method of operation names the office that grants its authority.** Each method has
-someone who grants: a dispatcher by signal under CTC, a dispatcher by voice under DTC
-and track warrants, a dispatcher through operators under timetable and train order.
-Yard track and industry track have nobody. So two dispatchers on one CTC railroad are
-two methods of operation with the same method, and the place where they meet is a
-place on the timetable. A subdivision's own method names an office in the same way.
+**Each method of operation has someone who grants its authority**: a dispatcher by
+signal under CTC, a dispatcher by voice under DTC and track warrants, a dispatcher
+through operators under timetable and train order. Yard track and industry track have
+nobody. Who that is follows from the assignment of dispatchers (above), and the band
+states only the method. So two dispatchers on one CTC railroad are two assignments
+under one method, and they meet between two stations.
 
 **A stretch of DTC is one band, with its blocks inside it.** One dispatcher has the whole stretch, and gives crews
 authority for the named blocks in it. Each block begins and ends at a specific location, a milepost or a thing of the
@@ -1186,7 +1194,8 @@ list grows as the data model does:
 | Subject | A finding |
 | :--- | :--- |
 | A line | It has track, and names no piece of its main track. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
-| Bands | One runs backward. Two of one kind share a stretch of the same main track. Two that name two offices cover or end at one station. |
+| Bands | One runs backward. Two of one kind share a stretch of the same main track. |
+| Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | It comes to the `reverse` end of a `LOCKED` or `CREW` switch. |
 | Names of main tracks | A `2MT` or `Double` stretch has other than two. Two names meet on one track. |

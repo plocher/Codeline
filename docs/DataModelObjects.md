@@ -1050,7 +1050,7 @@ which in `interlocking.operator`:
 
 | `interlocking.operator` | Who works it | Its office |
 | :--- | :--- | :--- |
-| `DISPATCHER` | A dispatcher, from a distance. | The office of the method of operation that covers it, joined by a code line ([Data Model](DataModel.md) 3.3). |
+| `DISPATCHER` | A dispatcher, from a distance. | The office that its station is assigned to, joined by a code line ([Data Model](DataModel.md) 3.3). |
 | `TOWER` | An operator at the place. | A tower: an office of its own for this interlocking, with no code line. |
 
 Where it states neither, it is `DISPATCHER` under CTC and `TOWER` under any other
@@ -4369,7 +4369,7 @@ seems correct that two things are stated so:
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
 | `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
-| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | The office that grants the authority, and for DTC the blocks that it is granted in. |
+| `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | For DTC, the blocks that authority is granted in. |
 
 A band holds for every main track of its stretch. A `method` band can name one main track instead, where
 tracks side by side differ, which is unusual.
@@ -4379,6 +4379,10 @@ milepost, or an end of the line's track. A limit at a station has no number of i
 so a correction of the station's milepost disturbs no band. A band says nothing about
 the track inside the station at its limit. A DTC block has no limit at a station: a block
 limit sign stands at each of its limits, at a specific location.
+
+**An assignment is stated beside the bands, and it is not one.** It gives the stations
+of a line, from one station to another and both included, to an office or to a dispatcher
+([Data Model](DataModel.md) 3.3). Its limits are stations and nothing else.
 
 **A band does not say which track is main track.** That follows from the switches
 ([Data Model](DataModel.md) 3.3). The name of a main track, and its direction on `Double`,
@@ -4399,7 +4403,6 @@ state.
 | :--- | :--- | :--- | :--- |
 | `from`, `to` | `Location` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the kind of band | None | The value. |
-| `office` | A reference to an office | None | Of `method` only. The office that grants the authority. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method` only, where it is DTC. The blocks that the dispatcher grants to crews. |
 | `main` | The name of a main track | Every main track of the stretch | Of `method` only. The one main track that the band is for. |
 
@@ -4433,7 +4436,7 @@ The features enter the gate when the type is built.
 | Bands | From | To | The value |
 | :--- | :--- | :--- | :--- |
 | `mains` | Corporal | Watsonville | `MT` |
-| `method` | Corporal | Watsonville | `CTC`, granted by the office `Dispatcher` |
+| `method` | Corporal | Watsonville | `CTC` |
 
 [The file](examples/corporal.design.json) states them. Its mileposts are illustrative.
 

@@ -49,11 +49,17 @@ def appliance_id(place, where, ref):
 
 
 def office_of(place):
-    """The office that works the interlocking of a place: that of the method that holds at its station."""
+    """The office that the station of a place is assigned to (File Form 3.4)."""
+    offices = list(DESIGN.get("offices", {}))
     for sub in DESIGN["layout"].get("subdivision", {}).values():
         for line in sub.get("line", {}).values():
-            if any(s["name"] == place for s in line.get("stations", [])):
-                return sub.get("method", {}).get("office")  # File Form 3.18
+            names = [s["name"] for s in line.get("stations", [])]
+            if place not in names:
+                continue
+            for a in line.get("office", []):
+                if names.index(a["from"]) <= names.index(place) <= names.index(a["to"]):
+                    return a["is"]
+            return sub.get("office") or (offices[0] if len(offices) == 1 else None)
     return None
 
 

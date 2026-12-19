@@ -9,7 +9,7 @@
   "preferences": {"mast names": "${signal}${direction}${heads}"},
   "subdivision": {
    "Coast": {
-    "method": {"is": "CTC", "office": "Dispatcher"},
+    "method": {"is": "CTC"},
     "line": {
      "Coast": {
       "stations": [
@@ -89,7 +89,7 @@
   }
  },
  "offices": {
-  "Dispatcher": {}
+  "SouthCTC": {}
  },
  "field units": {
   "Corporal": {"interlockings": ["Corporal"]}
@@ -120,7 +120,7 @@
   },
   "SouthCTC": {
    "board": "cpNode-Xiao",
-   "runs": [{"office": "Dispatcher"}],
+   "runs": [{"office": "SouthCTC"}],
    "chips": {"0x1A": {"type": "MAX7313"}, "0x1B": {"type": "MAX7313"}},
    "transports": {
     "MQTT": {"kind": "MQTT", "broker": "192.168.1.21:1883", "encodings": {"AAR": {"topic": "/layout/SPCoast/codeline"}}}
@@ -139,7 +139,7 @@
   }
  },
  "derived": {
-  "of": "sha256:1087ec19f0394df6",
+  "of": "sha256:0261ed97028c01e7",
   "places": {
    "Corporal": {
     "route": {
@@ -159,7 +159,7 @@
    }
   },
   "field units": {
-   "Corporal": {"code lines": {"Dispatcher": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
+   "Corporal": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
   }
  }
 }
