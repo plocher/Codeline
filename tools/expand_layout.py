@@ -1,16 +1,17 @@
-"""The expander. Throwaway, beside the playtest of issue 59 (plocher/Codeline).
+#!/usr/bin/env python3
+"""The expander: every appliance of a layout file, printed in full.
 
-It reads a layout file in the trial form (docs/FileForm.md) and prints every
-appliance of the layout in full: its place, where it is used (plant, office or
-field), its reference, its id, its appliance role and the processor that builds
-it. The file holds none of this (File Form 6.4): each line follows from the
-stated part and the derived track circuits by a rule, and this program is those
-rules.
+It reads a layout file in the form of docs/FileForm.md, its stated part and its derived part,
+and prints each appliance on a line of JSON: its place, where it is used (plant, office or
+field), its reference, its id, its appliance role and the processor that builds it. The file
+holds none of this (File Form 6.4): each line follows from the file by a rule of the documents,
+and this program is those rules and adds no fact of its own (docs/Roadmap.md, M4, the seam).
 
-Wherever a rule was missing or could be read two ways, took() records it, and
-the list goes to stderr.
+A processor's element that serves something the rules give no appliance for is printed on
+stderr as a finding. Wherever a rule is missing or can be read two ways, took() records it,
+and that list goes to stderr too: each entry is a gap in the documents.
 
-    uv run python prototypes/playtest59/expand.py [FILE]
+    uv run python tools/expand_layout.py [FILE]         # FILE: tools/spcoast.design.json
 """
 
 import json
@@ -18,8 +19,8 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent.parent
-PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs/examples/corporal.design.json"
+ROOT = Path(__file__).resolve().parent.parent
+PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "tools/spcoast.design.json"
 DESIGN = json.loads(PATH.read_text())
 
 _took = []

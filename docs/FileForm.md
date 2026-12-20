@@ -3008,7 +3008,7 @@ and the levels of 3.23.
 
 **The expander prints them.** It is a tool that reads a layout file and writes every appliance in full, one to a line:
 its place, where it is used, its reference, its id, its appliance and the processor that builds it. A reader that wants
-the list takes it from the expander. It is a prototype today, `prototypes/playtest59/expand.py`.
+the list takes it from the expander, `tools/expand_layout.py`.
 
 The example holds Corporal and the part of Sargent that ends the track between them: one of Corporal's routes, from
 `830WAB` to main track 1, the four automatic signals, the blocks, the stretch `832T` between the two home signals, and

@@ -6708,24 +6708,12 @@
         {
          "signal": "778",
          "switches": {
-          "777": "NORMAL"
-         },
-         "blocks": [
-          "777T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "780T"
-         ]
-        },
-        {
-         "signal": "778",
-         "switches": {
+          "777": "NORMAL",
           "781": "NORMAL"
          },
          "blocks": [
+          "777T1",
+          "780T",
           "781T1"
          ]
         }
@@ -6758,24 +6746,12 @@
         {
          "signal": "778",
          "switches": {
-          "781": "NORMAL"
-         },
-         "blocks": [
-          "781T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "780T"
-         ]
-        },
-        {
-         "signal": "778",
-         "switches": {
+          "781": "NORMAL",
           "777": "NORMAL"
          },
          "blocks": [
+          "781T1",
+          "780T",
           "777T1"
          ]
         }
@@ -6875,25 +6851,13 @@
          "signal": "784",
          "switches": {
           "783": "NORMAL",
-          "795": "NORMAL"
-         },
-         "blocks": [
-          "783T1",
-          "795T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
+          "795": "NORMAL",
           "799": "NORMAL"
          },
          "blocks": [
+          "783T1",
+          "795T1",
+          "797T",
           "799T1"
          ]
         }
@@ -6910,25 +6874,13 @@
          "signal": "784",
          "switches": {
           "783": "NORMAL",
-          "795": "NORMAL"
-         },
-         "blocks": [
-          "783T1",
-          "795T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
+          "795": "NORMAL",
           "799": "REVERSE"
          },
          "blocks": [
+          "783T1",
+          "795T1",
+          "797T",
           "799T1"
          ]
         }
@@ -6962,24 +6914,12 @@
         {
          "signal": "784",
          "switches": {
-          "795": "REVERSE"
-         },
-         "blocks": [
-          "795T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
+          "795": "REVERSE",
           "799": "NORMAL"
          },
          "blocks": [
+          "795T1",
+          "797T",
           "799T1"
          ]
         }
@@ -6992,24 +6932,12 @@
         {
          "signal": "784",
          "switches": {
-          "795": "REVERSE"
-         },
-         "blocks": [
-          "795T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
+          "795": "REVERSE",
           "799": "REVERSE"
          },
          "blocks": [
+          "795T1",
+          "797T",
           "799T1"
          ]
         }
@@ -7039,25 +6967,13 @@
         {
          "signal": "784",
          "switches": {
-          "799": "NORMAL"
-         },
-         "blocks": [
-          "799T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
+          "799": "NORMAL",
           "795": "NORMAL",
           "783": "NORMAL"
          },
          "blocks": [
+          "799T1",
+          "797T",
           "795T1",
           "783T1"
          ]
@@ -7072,25 +6988,13 @@
         {
          "signal": "784",
          "switches": {
-          "799": "REVERSE"
-         },
-         "blocks": [
-          "799T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
-          "797T"
-         ]
-        },
-        {
-         "signal": "784",
-         "switches": {
+          "799": "REVERSE",
           "795": "NORMAL",
           "783": "NORMAL"
          },
          "blocks": [
+          "799T1",
+          "797T",
           "795T1",
           "783T1"
          ]
@@ -7213,17 +7117,11 @@
         {
          "signal": "814",
          "switches": {
-          "813": "NORMAL"
-         },
-         "blocks": [
-          "813T1"
-         ]
-        },
-        {
-         "switches": {
+          "813": "NORMAL",
           "815": "NORMAL"
          },
          "blocks": [
+          "813T1",
           "815T1"
          ]
         },
@@ -7247,17 +7145,11 @@
         {
          "signal": "814",
          "switches": {
-          "813": "NORMAL"
-         },
-         "blocks": [
-          "813T1"
-         ]
-        },
-        {
-         "switches": {
+          "813": "NORMAL",
           "815": "REVERSE"
          },
          "blocks": [
+          "813T1",
           "815T1"
          ]
         },
@@ -7336,12 +7228,7 @@
           "815": "REVERSE"
          },
          "blocks": [
-          "815AT1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
+          "815AT1",
           "815T1"
          ]
         },
@@ -7381,17 +7268,11 @@
         {
          "signal": "818",
          "switches": {
-          "817": "NORMAL"
-         },
-         "blocks": [
-          "817T1"
-         ]
-        },
-        {
-         "switches": {
+          "817": "NORMAL",
           "815": "NORMAL"
          },
          "blocks": [
+          "817T1",
           "815T1"
          ]
         },
@@ -7938,14 +7819,7 @@
         {
          "signal": "840",
          "switches": {
-          "15": "NORMAL"
-         },
-         "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {
+          "15": "NORMAL",
           "17": "NORMAL",
           "19": "NORMAL",
           "21": "NORMAL",
@@ -7953,6 +7827,7 @@
           "25": "NORMAL"
          },
          "blocks": [
+          "15T1",
           "17T1",
           "19T1",
           "21T1",
@@ -7961,13 +7836,7 @@
           "25T1",
           "2BT",
           "2CT",
-          "2DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "2DT",
           "2ET"
          ]
         }
@@ -7979,14 +7848,7 @@
         {
          "signal": "840",
          "switches": {
-          "15": "NORMAL"
-         },
-         "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {
+          "15": "NORMAL",
           "17": "NORMAL",
           "19": "NORMAL",
           "21": "NORMAL",
@@ -7994,6 +7856,7 @@
           "25": "REVERSE"
          },
          "blocks": [
+          "15T1",
           "17T1",
           "19T1",
           "21T1",
@@ -8002,13 +7865,7 @@
           "25T1",
           "1BT",
           "1CT",
-          "1DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "1DT",
           "1ET"
          ]
         }
@@ -8020,33 +7877,21 @@
         {
          "signal": "840",
          "switches": {
-          "15": "NORMAL"
-         },
-         "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {
+          "15": "NORMAL",
           "17": "NORMAL",
           "19": "NORMAL",
           "21": "NORMAL",
           "23": "REVERSE"
          },
          "blocks": [
+          "15T1",
           "17T1",
           "19T1",
           "21T1",
           "23T1",
           "3BT",
           "3CT",
-          "3DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "3DT",
           "3ET"
          ]
         }
@@ -8058,31 +7903,19 @@
         {
          "signal": "840",
          "switches": {
-          "15": "NORMAL"
-         },
-         "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {
+          "15": "NORMAL",
           "17": "NORMAL",
           "19": "NORMAL",
           "21": "REVERSE"
          },
          "blocks": [
+          "15T1",
           "17T1",
           "19T1",
           "21T1",
           "4BT",
           "4CT",
-          "4DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "4DT",
           "4ET"
          ]
         }
@@ -8094,29 +7927,17 @@
         {
          "signal": "840",
          "switches": {
-          "15": "NORMAL"
-         },
-         "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {
+          "15": "NORMAL",
           "17": "NORMAL",
           "19": "REVERSE"
          },
          "blocks": [
+          "15T1",
           "17T1",
           "19T1",
           "5BT",
           "5CT",
-          "5DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "5DT",
           "5ET"
          ]
         }
@@ -8128,27 +7949,15 @@
         {
          "signal": "840",
          "switches": {
-          "15": "NORMAL"
-         },
-         "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {
+          "15": "NORMAL",
           "17": "REVERSE"
          },
          "blocks": [
+          "15T1",
           "17T1",
           "6BT",
           "6CT",
-          "6DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "6DT",
           "6ET"
          ]
         }
@@ -8163,21 +7972,10 @@
           "15": "REVERSE"
          },
          "blocks": [
-          "15T1"
-         ]
-        },
-        {
-         "switches": {},
-         "blocks": [
+          "15T1",
           "7BT",
           "7CT",
-          "7DT"
-         ]
-        },
-        {
-         "signal": "840",
-         "switches": {},
-         "blocks": [
+          "7DT",
           "7ET"
          ]
         }
@@ -8194,13 +7992,7 @@
           "3": "NORMAL"
          },
          "blocks": [
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }
@@ -8219,13 +8011,7 @@
          },
          "blocks": [
           "5T1",
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }
@@ -8246,13 +8032,7 @@
          "blocks": [
           "7T1",
           "5T1",
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }
@@ -8275,13 +8055,7 @@
           "9T1",
           "7T1",
           "5T1",
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }
@@ -8306,13 +8080,7 @@
           "9T1",
           "7T1",
           "5T1",
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }
@@ -8339,13 +8107,7 @@
           "9T1",
           "7T1",
           "5T1",
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }
@@ -8372,13 +8134,7 @@
           "9T1",
           "7T1",
           "5T1",
-          "3T1"
-         ]
-        },
-        {
-         "signal": "838",
-         "switches": {},
-         "blocks": [
+          "3T1",
           "03T"
          ]
         }

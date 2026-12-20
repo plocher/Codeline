@@ -1,16 +1,23 @@
-"""The deriver. Throwaway, beside the playtest of issue 59 (plocher/Codeline).
+#!/usr/bin/env python3
+"""The deriver of the Functional Data Model: a layout file's derived part from its stated part.
 
-It reads the stated part of a layout file in the trial form (docs/FileForm.md)
-and writes the file again with its derived part (File Form 6.4): the blocks
-with what each is made up of, the automatic signals, the signaled track between
-home signals, the routes of each controlled mast, the code line bindings and
-the findings.
+It reads a layout file in the form of docs/FileForm.md and writes the file again with its
+derived part (File Form 6.4): the blocks with what each is made up of, the automatic signals,
+the signaled track between home signals, the routes of each controlled mast, the positions of
+each ladder, the code line bindings and the findings.
 
-Each rule is the documents' rule as this program read it. Where a rule was
-missing or could be read two ways, took() records it, and the list goes to
-stderr.
+Each rule is the documents' rule. Where a rule is missing or can be read two ways, took()
+records what was taken, and the list goes to stderr: each entry is a gap in the documents.
 
-    uv run python prototypes/playtest59/derive.py FILE > OUT
+    uv run python tools/derive_model.py FILE            # the file with its derived part, to stdout
+    uv run python tools/derive_model.py FILE -o OUT     # to OUT, which may be FILE itself
+
+SPCoast in this form is tools/spcoast.design.json. Derive it again in place with every change
+to this program or to its stated part, and commit both: scenarios/model_derived_part.py fails
+while the file's derived part is not what this program gives.
+
+Not built: the line form and the order of File Form 6.1 (the output is indented JSON), and the
+rest of the table of File Form 6.4 (main tracks, segments, track class, gangs, limits).
 """
 
 import hashlib
@@ -320,9 +327,11 @@ def leader(place, kind, name):
     return name
 
 
-def signal_of(rg):
-    sigs = {mm["signal"] for j in joints_of(rg) for mm in masts_at(j[0], j[2]).values() if "signal" in mm}
-    return sorted(sigs)[0] if len(sigs) == 1 else None
+def signals_into(rg):
+    """The signals with a mast whose insulated joint leads into this track (Object:ROUTE): the mast
+    stands at a joint of it and faces it."""
+    return sorted({mm["signal"] for j in joints_of(rg) for mm in masts_at(j[0], j[2]).values()
+                   if "signal" in mm and mm["direction"] == j[3]})
 
 
 def derive_routes(out):
@@ -338,8 +347,19 @@ def derive_routes(out):
             b = block_of(rg, port[0])
             if b is None:
                 finding(place, f"mast {mname}: a route of it runs over track that is in no block")
-            elif not blocks or blocks[-1] != (b, signal_of(rg)):
-                blocks = blocks + [(b, signal_of(rg))]
+            elif not blocks or blocks[-1][0] != b:
+                sigs, last = signals_into(rg), blocks[-1][1] if blocks else m.get("signal")
+                if not blocks or last in sigs:
+                    sig = last                  # the mast's own signal, or the section runs on
+                elif not sigs:
+                    took("The section of a block of a route that no mast leads into: the section before it.")
+                    sig = last
+                else:
+                    if len(sigs) > 1:
+                        took("The section of a block of a route that masts of several signals lead into: "
+                             "the first signal by name.")
+                    sig = sigs[0]
+                blocks = blocks + [(b, sig)]
             nxt = others(port)
             if len(nxt) != 1:
                 if len(nxt) > 1:
@@ -603,7 +623,11 @@ def derive():
 
 if __name__ == "__main__":
     derived = derive()
-    print(json.dumps({**DESIGN, "derived": derived}, indent=1, ensure_ascii=False))
+    text = json.dumps({**DESIGN, "derived": derived}, indent=1, ensure_ascii=False) + "\n"
+    if "-o" in sys.argv:
+        Path(sys.argv[sys.argv.index("-o") + 1]).write_text(text)
+    else:
+        sys.stdout.write(text)
     print("\nWhat the deriver could not take from the documents' rules:", file=sys.stderr)
     for fact in _took:
         print(f"  - {fact}", file=sys.stderr)
