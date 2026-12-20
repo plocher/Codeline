@@ -9,7 +9,10 @@
   Built: level 0 (the givens) and level 1 (the main line schematic of Data Model 3.3): each line's
   stations in order with their mileposts, the bands of main track and of method, the places and
   what each holds, and the findings of the derived part.
-  Not built: the track of a place (level 2), detection, signals, anything live.
+  Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
+  lane, the reverse leg of a switch leads one lane up or down by its hand, and each thing stands to
+  the right of what its left ends meet. Joints, masts, bumpers and edges are drawn where they stand.
+  Not built: detection, signals' aspects, crossings, track that turns around, anything live.
 
   The file holds no drawing instruction. Stations are spaced evenly, in the order of the list; a
   place that is at no station stands between its neighbours by its milepost.
@@ -32,6 +35,11 @@
   svg .band { font-size: 11px; fill: #333; }
   svg .place { fill: #f1efe6; stroke: #b9b6a6; }
   svg .held { font-size: 11px; fill: #444; }
+  svg .name { font-size: 10px; fill: #333; }
+  svg .mast { font-size: 9px; fill: #00603a; }
+  svg .placename { font-size: 12px; font-weight: 600; }
+  svg .joint { stroke: #1b1f24; stroke-width: 1.5; }
+  svg .beyond { stroke: #1b1f24; stroke-width: 2; stroke-dasharray: 3 4; }
   ul { margin: .2rem 0; padding-left: 1.2rem; }
   .none { color: #777; }
   #error { color: #a40000; white-space: pre-wrap; }
@@ -42,6 +50,9 @@
 <div class="givens" id="givens"></div>
 <div id="error"></div>
 <div id="lines"></div>
+<h2>Track</h2>
+<div class="scroll" id="track"></div>
+<div id="tracknotes"></div>
 <h2>Findings</h2>
 <div id="findings"></div>
 
@@ -49,6 +60,7 @@
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
 const STEP = 120, LEFT = 90, RAIL_Y = 150, GAP = 14;
+const COL = 60, LANE = 26;                           // the track plan: one column for each thing, one lane for each level
 const METHOD_COLOUR = {"CTC": "#cfe3f5", "Current of Traffic": "#f5e6b8", "TT&TO": "#e3d5f0",
                        "DTC": "#d6eed6", "TWC": "#d6eed6", "Yard Limits": "#eee"};
 
@@ -117,10 +129,10 @@ function drawLine(lineName, line, sub, places) {
     else if (mains.is === "Staging") svg.append(el("text", {x: x1 + 6, y: RAIL_Y + 4, class: "band"}, "staging"));
     else if (!two) svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
     else {                                           // two main tracks, drawn apart between the stations
-      for (const dy of [-GAP / 2, GAP / 2])
-        svg.append(el("path", {class: "rail",
-          d: `M${x1} ${RAIL_Y} L${x1 + GAP} ${RAIL_Y + dy} L${x2 - GAP} ${RAIL_Y + dy} L${x2} ${RAIL_Y}`}));
-      svg.append(el("text", {x: (x1 + x2) / 2, y: RAIL_Y + GAP + 12, "text-anchor": "middle", class: "band"}, mains.is));
+      svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
+      svg.append(el("path", {class: "rail",
+        d: `M${x1} ${RAIL_Y} L${x1 + GAP} ${RAIL_Y + GAP} L${x2 - GAP} ${RAIL_Y + GAP} L${x2} ${RAIL_Y}`}));
+      svg.append(el("text", {x: (x1 + x2) / 2, y: RAIL_Y + GAP + 14, "text-anchor": "middle", class: "band"}, mains.is));
     }
   }
 
@@ -150,6 +162,235 @@ function drawLine(lineName, line, sub, places) {
   return svg;
 }
 
+// ---- Level 2: the track, by the lanes of Data Model 3.4 --------------------------------------
+// One walk over every place. A track stays in its lane; the reverse leg of a switch leads one lane
+// up or down, by the hand; where a leg would lie on another track, the leg that led away from it
+// moves one lane further out. Columns follow the connections from left to right.
+const THROUGH = {switch: ["common", "normal", "reverse"], derail: ["common", "normal", "reverse"],
+                 irj: ["left", "right"], bumper: ["track"], edge: ["track"]};
+
+function trackPlan(design) {
+  const places = design.places || {}, notes = [], nodes = new Map();
+  for (const [place, rec] of Object.entries(places))
+    for (const kind of Object.keys(THROUGH))
+      for (const [name, value] of Object.entries(rec[kind] || {}))
+        nodes.set(`${place}|${kind}|${name}`, {id: `${place}|${kind}|${name}`, place, kind, name, value});
+  const far = (node, end) => {                       // the node and end that an end names
+    const ref = node.value[end];
+    if (!ref || typeof ref !== "object") return null;
+    const kind = Object.keys(THROUGH).find(k => k in ref);
+    const other = kind && nodes.get(`${ref.at || node.place}|${kind}|${ref[kind]}`);
+    return other ? [other, ref.end || "track"] : null;
+  };
+  const primary = n => THROUGH[n.kind][0];
+  // side(n, end): -1 where the end is on the left of the thing, +1 on the right.
+  const side = (n, end) => (end === primary(n) ? n.s : -n.s);
+  const reverses = n => n.kind === "switch";
+  const d = n => {                                   // the lane step of a switch's reverse leg
+    const hand = (n.value["switch.hand"] || "").slice(0, 2);
+    if (hand !== "LH" && hand !== "RH") return 1;
+    return (hand === "RH") === (n.s === -1) ? 1 : -1;
+  };
+
+  const all = [...nodes.values()];
+  let seed = null;
+  for (const sub of Object.values((design.layout || {}).subdivision || {}))
+    for (const line of Object.values(sub.line || {})) {
+      const m = line["main track"];
+      const kind = m && Object.keys(THROUGH).find(k => k in m);
+      seed = seed || (kind && nodes.get(`${m.at}|${kind}|${m[kind]}`));
+    }
+  const order = seed ? [seed, ...all.filter(n => n !== seed)] : all;
+
+  // 1. Which end of each thing is on the left: from one thing outward, then by the evidence.
+  const comps = [];
+  for (const start of order) {
+    if (start.s !== undefined) continue;
+    const comp = [start]; start.s = -1;
+    for (let i = 0; i < comp.length; i++) {
+      const n = comp[i];
+      for (const end of THROUGH[n.kind]) {
+        const f = far(n, end);
+        if (!f) continue;
+        const [q, qe] = f, want = -side(n, end);       // the far end faces this one
+        const qs = qe === primary(q) ? want : -want;
+        if (q.s === undefined) { q.s = qs; comp.push(q); }
+        else if (q.s !== qs) notes.push(`${n.place} ${n.kind} ${n.name}: the track turns around through its ${end} end; the view has no rule for that.`);
+      }
+    }
+    let vote = 0;                                      // a joint says left and right; places stand in the line's order
+    for (const n of comp) {
+      if (n.kind === "irj") vote += n.s === -1 ? 1 : -1;
+      for (const end of THROUGH[n.kind]) {
+        const f = far(n, end);
+        if (f && f[0].place !== n.place && design.__at) {
+          const a = design.__at[n.place], b = design.__at[f[0].place];
+          if (a !== undefined && b !== undefined && a !== b) vote += (b > a) === (side(n, end) === 1) ? 1 : -1;
+        }
+      }
+    }
+    if (vote < 0) for (const n of comp) n.s = -n.s;
+    comps.push(comp);
+  }
+
+  // 2. Columns: a thing stands to the right of whatever its left ends meet.
+  for (const n of all) n.col = 0;
+  for (let pass = 0, moved = true; moved && pass < all.length + 2; pass++) {
+    moved = false;
+    for (const n of all)
+      for (const end of THROUGH[n.kind]) {
+        const f = far(n, end);
+        if (f && side(n, end) === 1 && side(f[0], f[1]) === -1 && f[0].col < n.col + 1) { f[0].col = n.col + 1; moved = true; }
+      }
+  }
+
+  // A place stands clear of the place before it on the line.
+  const along = Object.keys(places).filter(pl => (design.__at || {})[pl] !== undefined)
+                      .sort((a, b) => design.__at[a] - design.__at[b]);
+  const relax = () => {
+    for (let pass = 0, moved = true; moved && pass < all.length + 2; pass++) {
+      moved = false;
+      for (const n of all)
+        for (const end of THROUGH[n.kind]) {
+          const f = far(n, end);
+          if (f && side(n, end) === 1 && side(f[0], f[1]) === -1 && f[0].col < n.col + 1) { f[0].col = n.col + 1; moved = true; }
+        }
+    }
+  };
+  let floor = 0;
+  for (const pl of along) {
+    const mine = all.filter(n => n.place === pl);
+    if (!mine.length) continue;
+    for (const n of mine) n.col = Math.max(n.col, floor);
+    relax();
+    floor = Math.max(...mine.map(n => n.col)) + 1;
+  }
+
+  // 3. Lanes, and room.
+  const jump = new Map(), given = new Set(), crowded = new Set();
+  const step = n => d(n) * (jump.get(n.id) || 1);
+  const laneOf = (n, end) => n.lane + (reverses(n) && end === "reverse" ? step(n) : 0);
+  let pieces = [];
+  for (let round = 0; round < 400; round++) {
+    for (const n of all) { n.lane = undefined; n.chain = []; }
+    let base = 0, top = 0, seq = 0;
+    for (const comp of comps) {
+      const start = comp[0];
+      // The through track first: a thing takes its lane from the way that passes the fewest reverse legs.
+      const queue = [[start, base, []]];
+      while (queue.length) {
+        const [n, lane, chain] = queue.shift();
+        if (n.lane !== undefined) continue;
+        n.lane = lane; n.chain = chain; n.seq = seq++;
+        for (const end of THROUGH[n.kind]) {
+          const f = far(n, end);
+          if (!f || f[0].lane !== undefined) continue;
+          const [q, qe] = f, leaves = reverses(n) && end === "reverse", enters = reverses(q) && qe === "reverse";
+          const entry = [q, laneOf(n, end) - (enters ? step(q) : 0), leaves ? [...chain, n] : chain];
+          if (leaves || enters) queue.push(entry); else queue.unshift(entry);
+        }
+      }
+      for (const n of comp) top = Math.max(top, n.lane + 1);
+      base = top + 2;
+    }
+    pieces = [];
+    for (const n of all)
+      for (const end of THROUGH[n.kind]) {
+        const f = far(n, end);
+        if (!f || f[0].seq < n.seq || (f[0] === n && f[1] <= end)) continue;
+        const [q, qe] = f, la = laneOf(n, end), lb = laneOf(q, qe);
+        pieces.push({n, end, q, qe, la, lb, flat: la === lb, c0: Math.min(n.col, q.col), c1: Math.max(n.col, q.col),
+                     chain: reverses(n) && end === "reverse" ? [...n.chain, n] : n.chain});
+      }
+    const when = pc => Math.max(pc.n.seq, pc.q.seq);
+    pieces.sort((a, b) => when(a) - when(b));          // in the order of the walk
+    let bumped = false;
+    search:
+    for (let i = 0; i < pieces.length; i++)
+      for (let k = 0; k < i; k++) {
+        const a = pieces[k], b = pieces[i];
+        if (!a.flat || !b.flat || a.la !== b.la || Math.max(a.c0, b.c0) >= Math.min(a.c1, b.c1)) continue;
+        const chain = b.chain.length ? b.chain : a.chain;   // the later one makes room
+        if (!chain.length) continue;
+        const last = chain[chain.length - 1], away = [...chain].reverse().find(x => Math.sign(d(x)) === -Math.sign(d(last)));
+        const who = away || last, pair = `${a.n.id}/${a.end}+${b.n.id}/${b.end}`;
+        if (given.has(pair)) continue;
+        if ((jump.get(who.id) || 1) >= 6) {             // no room was found by moving out: leave the two as they are
+          given.add(pair);
+          crowded.add(who.place);
+          continue;
+        }
+        jump.set(who.id, (jump.get(who.id) || 1) + 1);
+        bumped = true;
+        break search;
+      }
+    if (!bumped) break;
+  }
+  for (const pl of crowded) notes.push(`${pl}: the view found no room for every track; some are drawn on top of others.`);
+  for (const n of all)
+    if (reverses(n) && !/^(LH|RH)/.test(n.value["switch.hand"] || ""))
+      notes.push(`${n.place} switch ${n.name} states no hand; its reverse leg is drawn below.`);
+  return {all, pieces, notes, laneOf, side, primary};
+}
+
+function drawTrack(design) {
+  const plan = trackPlan(design), places = design.places || {};
+  if (!plan.all.length) return {svg: null, notes: ["The file has no track."]};
+  const lanes = plan.all.map(n => n.lane).concat(plan.pieces.flatMap(p => [p.la, p.lb]));
+  const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 58;
+  const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
+  const width = 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = y(max) + 44;
+  const svg = el("svg", {width, height, viewBox: `0 0 ${width} ${height}`});
+
+  const spans = {};                                   // each place, over its things
+  for (const n of plan.all) {
+    const sp = spans[n.place] = spans[n.place] || {a: Infinity, b: -Infinity};
+    sp.a = Math.min(sp.a, x(n)); sp.b = Math.max(sp.b, x(n));
+  }
+  Object.entries(spans).sort((a, b) => a[1].a - b[1].a).forEach(([place, sp], i) => {
+    const ty = 14 + (i % 2) * 14;
+    svg.append(el("line", {x1: sp.a - 8, y1: ty + 4, x2: sp.b + 8, y2: ty + 4, class: "tick"}));
+    svg.append(el("text", {x: (sp.a + sp.b) / 2, y: ty, "text-anchor": "middle", class: "placename"}, place));
+  });
+
+  for (const p of plan.pieces) {                      // the rail of each piece of track
+    const x1 = x(p.n), y1 = y(p.n.lane), x2 = x(p.q), y2 = y(p.q.lane), dir = x2 >= x1 ? 1 : -1;
+    let dpath = `M${x1} ${y1}`;
+    if (p.flat) {
+      const yy = y(p.la), room = Math.abs(x2 - x1) / 2;
+      const r1 = Math.min(Math.abs(yy - y1), room), r2 = Math.min(Math.abs(yy - y2), room);
+      if (yy !== y1) dpath += ` L${x1 + dir * r1} ${yy}`;
+      if (yy !== y2) dpath += ` L${x2 - dir * r2} ${yy}`;
+    }
+    svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: "rail"}));
+  }
+
+  for (const n of plan.all) {                         // the things, and their names
+    const cx = x(n), cy = y(n.lane);
+    if (n.kind === "switch" || n.kind === "derail") {
+      svg.append(el("circle", {cx, cy, r: 3.5, fill: n.kind === "derail" ? "#a40000" : "#1b1f24"}));
+      svg.append(el("text", {x: cx, y: cy - 7, "text-anchor": "middle", class: "name"}, n.name));
+    } else if (n.kind === "irj") {
+      svg.append(el("line", {x1: cx, y1: cy - 7, x2: cx, y2: cy + 7, class: "joint"}));
+      let up = 0, down = 0;                           // a mast stands on the engineer's right
+      for (const m of n.value.masts || []) {
+        const dirn = ((places[n.place].mast || {})[m] || {}).direction;
+        const yy = dirn === "left" ? cy - 10 - 9 * up++ : cy + 16 + 9 * down++;
+        svg.append(el("text", {x: cx, y: yy, "text-anchor": "middle", class: "mast"}, m));
+      }
+    } else {
+      const out = -plan.side(n, "track");             // the side with no track
+      if (n.kind === "bumper") svg.append(el("line", {x1: cx, y1: cy - 8, x2: cx, y2: cy + 8, stroke: "#1b1f24", "stroke-width": 4}));
+      else {
+        svg.append(el("line", {x1: cx, y1: cy, x2: cx + out * 30, y2: cy, class: "beyond"}));
+        svg.append(el("text", {x: cx + out * 34, y: cy + 4, "text-anchor": out > 0 ? "start" : "end", class: "name"},
+                      n.value["leads to"] ? "to " + n.value["leads to"] : ""));
+      }
+    }
+  }
+  return {svg, notes: plan.notes};
+}
+
 function show(design) {
   const L = design.layout || {}, places = design.places || {};
   document.getElementById("title").textContent = L.name || "Layout";
@@ -167,6 +408,16 @@ function show(design) {
       box.append(drawLine(lineName, line, sub, places));
       lines.append(h, box);
     }
+  const firstLine = Object.entries(Object.values(L.subdivision || {})[0]?.line || {})[0];
+  design.__at = firstLine ? placesOn(firstLine[0], firstLine[1], places) : {};
+  const track = drawTrack(design);
+  if (track.svg) document.getElementById("track").append(track.svg);
+  const tn = document.getElementById("tracknotes");
+  if (track.notes.length) {
+    const ul = document.createElement("ul");
+    for (const t of [...new Set(track.notes)]) { const li = document.createElement("li"); li.textContent = t; ul.append(li); }
+    tn.append(ul);
+  }
   const found = [];
   const derived = design.derived || {};
   for (const f of derived.findings || []) found.push(typeof f === "string" ? f : JSON.stringify(f));

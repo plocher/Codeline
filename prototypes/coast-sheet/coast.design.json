@@ -258,7 +258,8 @@
      },
      "milepost": 77.0,
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     },
     "2": {
      "common": {
@@ -272,7 +273,8 @@
      "reverse": {
       "switch": "3",
       "end": "reverse"
-     }
+     },
+     "switch.hand": "LH"
     },
     "3": {
      "common": {
@@ -287,7 +289,8 @@
      "reverse": {
       "switch": "2",
       "end": "reverse"
-     }
+     },
+     "switch.hand": "RH"
     },
     "4": {
      "common": {
@@ -295,32 +298,34 @@
       "end": "reverse"
      },
      "normal": {
-      "switch": "5",
+      "switch": "6",
       "end": "common"
      },
      "reverse": {
-      "switch": "6",
+      "switch": "5",
       "end": "common"
-     }
+     },
+     "switch.hand": "RH"
     },
     "5": {
      "common": {
       "switch": "4",
-      "end": "normal"
+      "end": "reverse"
      },
      "normal": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "reverse": {
       "switch": "9",
       "end": "normal"
      },
-     "reverse": {
-      "switch": "7",
-      "end": "reverse"
-     }
+     "switch.hand": "RH"
     },
     "6": {
      "common": {
       "switch": "4",
-      "end": "reverse"
+      "end": "normal"
      },
      "normal": {
       "switch": "7",
@@ -329,7 +334,8 @@
      "reverse": {
       "switch": "8",
       "end": "reverse"
-     }
+     },
+     "switch.hand": "LH"
     },
     "7": {
      "common": {
@@ -342,8 +348,9 @@
      },
      "reverse": {
       "switch": "5",
-      "end": "reverse"
-     }
+      "end": "normal"
+     },
+     "switch.hand": "LH"
     },
     "8": {
      "common": {
@@ -357,7 +364,8 @@
      "reverse": {
       "switch": "6",
       "end": "reverse"
-     }
+     },
+     "switch.hand": "RH"
     },
     "9": {
      "common": {
@@ -365,12 +373,13 @@
      },
      "normal": {
       "switch": "5",
-      "end": "normal"
+      "end": "reverse"
      },
      "reverse": {
       "switch": "8",
       "end": "common"
-     }
+     },
+     "switch.hand": "RH"
     }
    }
   },
@@ -410,7 +419,8 @@
      },
      "milepost": 78.4,
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     }
    }
   },
@@ -439,7 +449,8 @@
      "reverse": {
       "edge": "E1"
      },
-     "milepost": 79.7
+     "milepost": 79.7,
+     "switch.hand": "LH"
     }
    }
   },
@@ -463,7 +474,8 @@
      },
      "milepost": 83.1,
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    }
   },
@@ -503,7 +515,8 @@
      },
      "milepost": 89.6,
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
     }
    }
   },
@@ -534,13 +547,14 @@
      },
      "milepost": 97.4,
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    }
   }
  },
  "derived": {
-  "of": "sha256:46c21263db642d83",
+  "of": "sha256:a43c4b6d639edc79",
   "lines": {},
   "places": {}
  }
