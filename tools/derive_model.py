@@ -6,6 +6,9 @@ derived part (File Form 6.4): the blocks with what each is made up of, the autom
 the signaled track between home signals, the routes of each controlled mast, the positions of
 each ladder, the code line bindings and the findings.
 
+A piece of track has no record (File Form 3.7): two ends that name each other are one. A block
+names the spots that it covers, and track that no block covers is dark.
+
 Each rule is the documents' rule. Where a rule is missing or can be read two ways, took()
 records what was taken, and the list goes to stderr: each entry is a gap in the documents.
 
@@ -49,10 +52,11 @@ def finding(place, text):
 
 
 # --------------------------------------------------------------- the track
-# A port is (place, kind, name, end). A track is (place, "track", name).
+# A port is (place, kind, name, end). A piece of track has no name: it is the net of the two ends
+# that name each other.
 
 ENDS = {"switch": ("common", "normal", "reverse"), "derail": ("common", "reverse"),
-        "irj": ("left", "right"), "bumper": ("track",)}
+        "irj": ("left", "right"), "bumper": ("track",), "edge": ("track",)}
 
 parent = {}
 
@@ -70,29 +74,27 @@ def union(a, b):
 
 
 def target(place, port, value):
-    """The port or the track that a stated end is connected to."""
-    if isinstance(value, str):
-        return (place, "track", value)
+    """The end that a stated end names."""
     at = value.get("at", place)
-    if "track" in value:
-        return (at, "track", value["track"])
-    if "bumper" in value:
-        return (at, "bumper", value["bumper"], "track")
-    for kind in ("switch", "derail"):
-        if kind in value:
-            return (at, kind, value[kind], value["end"])
-    if "irj" in value:      # the side of the joint that states this port
-        joint = PLACES.get(at, {}).get("irj", {}).get(value["irj"], {})
-        for side in ENDS["irj"]:
-            back = joint.get(side)
-            if isinstance(back, dict) and port[1] in back and back[port[1]] == port[2] \
-                    and back.get("at", at) == port[0] and back.get("end", port[3]) == port[3]:
-                return (at, "irj", value["irj"], side)
-        finding(place, f"{port[1]} {port[2]}: its {port[3]} end names irj {value['irj']}, "
-                       f"and that joint does not name it back")
-    return None
+    kind = next((k for k in ENDS if k in value), None)
+    if kind is None or value[kind] not in PLACES.get(at, {}).get(kind, {}):
+        finding(place, f"{port[1]} {port[2]}: its {port[3]} end names {json.dumps(value)}, which this file does not hold")
+        return None
+    return (at, kind, value[kind], value.get("end", "track"))
 
 
+def spot_ports(place, spot):
+    """The ends that a spot stands for: the one it names, or every end of the thing."""
+    at = spot.get("at", place)
+    if "block" in spot:     # every end in the block
+        return sorted(n for rg, bs in BLOCKS.items() if (at, spot["block"]) in bs for n in MEMBERS[rg])
+    kind = next((k for k in ENDS if k in spot), None)
+    if kind is None or spot[kind] not in PLACES.get(at, {}).get(kind, {}):
+        return []
+    return [(at, kind, spot[kind], e) for e in ([spot["end"]] if "end" in spot else ENDS[kind])]
+
+
+STATED = {}
 PORTS = []
 for place, rec in PLACES.items():
     for kind, ends in ENDS.items():
@@ -108,10 +110,12 @@ for place, rec in PLACES.items():
                 t = target(place, port, r[end])
                 if t is None:
                     continue
-                if t[1] == "track" and t[0] not in PLACES:
-                    finding(place, f"{kind} {name}: its {end} end is on track {t[2]} at {t[0]}, "
-                                   f"which this file does not hold")
+                STATED[port] = t
                 union(port, t)
+for port, t in STATED.items():
+    if STATED.get(t, port) != port:
+        finding(port[0], f"{port[1]} {port[2]}: its {port[3]} end names {t[1]} {t[2]} ({t[3]}), "
+                         f"and that end names another")
 
 NET = {}        # net -> its ports and tracks
 for node in list(parent):
@@ -120,7 +124,7 @@ for node in list(parent):
 
 def others(port):
     """The ports on the same net as this one."""
-    return [n for n in NET[find(port)] if n != port and n[1] != "track"]
+    return [n for n in NET[find(port)] if n != port]
 
 
 # A region is the track that one train occupies as one: nets joined through switches and derails,
@@ -155,14 +159,9 @@ for net, nodes in NET.items():
 BLOCKS = {}     # region -> [(place, block)]
 for place, rec in PLACES.items():
     for bname, b in rec.get("block", {}).items():
-        sections = b.get("sections")
-        if sections:
-            where = [(place, k, s[k], "common") for s in sections for k in ("switch", "derail") if k in s]
-            regs = {region(p) for p in where}
-        elif bname in rec.get("track", {}):
-            regs = {rfind(find((place, "track", bname)))}
-        else:
-            finding(place, f"block {bname}: no track and no switch states where it is")
+        regs = {region(spot_ports(place, s)[0]) for s in b.get("sections", []) if spot_ports(place, s)}
+        if not regs:
+            finding(place, f"block {bname}: no spot states where it is")
             continue
         for rg in regs:
             BLOCKS.setdefault(rg, []).append((place, bname))
@@ -182,14 +181,10 @@ def ref(here, at, word, name):
 
 def derive_blocks(out):
     for rg, nodes in MEMBERS.items():
-        things = sorted({(n[0], n[1], n[2]) for n in nodes if n[1] in ("track", "switch", "derail")})
-        if not things:
-            continue
+        things = sorted({(n[0], n[1], n[2]) for n in nodes if n[1] in ("switch", "derail")})
         bs = BLOCKS.get(rg, [])
         if not bs:
-            for p, k, n in things:
-                finding(p, f"{k} {n}: in no block")
-            continue
+            continue                # track that no block covers is dark
         if len(bs) > 1:
             took("Two blocks of one piece of track with no insulated joint between them (1T1 of Corporal and "
                  "1T1 of Sargent, on the beet loader tracks). Each block was given the track of its own place.")
@@ -283,7 +278,7 @@ def derive_between(lines):
             rg = region(port)
             b = block_of(rg, port[0])
             exits = [j for j in joints_of(rg) if j != port]
-            if b is None or len(exits) != 1 or any(n[1] in ("switch", "derail", "bumper") for n in MEMBERS[rg]):
+            if b is None or len(exits) != 1 or any(n[1] in ("switch", "derail", "bumper", "edge") for n in MEMBERS[rg]):
                 break
             blocks.append(b)
             ms = {n: mm for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm["kind"] == "CONTROLLED"}
@@ -315,6 +310,13 @@ def derive_between(lines):
 
 
 # ------------------------------------------------------------------ routes
+
+TRAFFIC = {}    # region -> its current of traffic
+for place, rec in PLACES.items():
+    for t in rec.get("track", []):
+        for port in spot_ports(place, t["on"])[:1] if "direction" in t else []:
+            TRAFFIC[region(port)] = t["direction"]
+
 
 def leader(place, kind, name):
     """A gang is written as its leader (File Form 6.4): the switch that it follows, or XXX for XXX[A-Z]."""
@@ -371,12 +373,15 @@ def derive_routes(out):
             seen = seen | {q}
             if q[1] == "bumper":
                 finding(place, f"mast {mname}: a way from it ends at bumper {q[2]} and at no signal; no route")
+            elif q[1] == "edge":
+                finding(place, f"mast {mname}: a way from it leaves the layout at edge {q[2]} and at no signal; "
+                               f"no route")
             elif q[1] == "irj":
                 if masts_at(q[0], q[2]):        # the next signal, or the limit of the interlocking
                     way = "right" if q[3] == "left" else "left"
-                    beyond = sorted(n[2] for n in MEMBERS.get(region(other_side(q)), [])
-                                    if n[1] == "track" and n[0] in PLACES
-                                    and PLACES[n[0]].get("track", {}).get(n[2], {}).get("direction", way) != way)
+                    rg2 = region(other_side(q))
+                    b2 = block_of(rg2, place)
+                    beyond = [b2[1] if b2 else None] if TRAFFIC.get(rg2, way) != way else []
                     # A way that leaves against a track's current of traffic is a route (the owner): the
                     # dispatcher has more to do before he authorizes it. The route says which track.
                     routes.append((switches, blocks, beyond))
@@ -424,7 +429,7 @@ def derive_routes(out):
             r = {"sections": sections}
             if against:
                 took("A route that leaves onto a track against its current of traffic. The route was written "
-                     "with `against`, the name of that track; the file form has no such field.")
+                     "with `against`, the block of that track; the file form has no such field.")
                 r["against"] = against[0]
             if rear:
                 r["approach"] = ref(place, rear[0], "block", rear[1])
@@ -470,11 +475,15 @@ def derive_bindings():
 def onward(port):
     """From a port, the ports that the track leads on to: across the port's own joint, the other
     side's net. For a switch end, the ports on its net."""
-    return [n for n in NET[find(port)] if n != port and n[1] != "track"]
+    return [n for n in NET[find(port)] if n != port]
 
 
 def tracks_on(port):
-    return [n[2] for n in NET[find(port)] if n[1] == "track"]
+    """The name of the plain track that a port is on: its block's. Dark track has none."""
+    if any(n[1] in ("switch", "derail") for n in NET[find(port)]):
+        return []
+    b = block_of(region(port), port[0])
+    return [b[1]] if b else []
 
 
 def dispatchers_points(port):
@@ -521,19 +530,22 @@ def derive_ladders(out):
     for place, rec in PLACES.items():
         ladders, behind, on = {}, {}, {}
         for name, lad in rec.get("ladder", {}).items():
-            start = (place, "track", lad["start"])
-            if find(start) not in NET or lad["start"] not in rec.get("track", {}):
-                finding(place, f"ladder {name}: its start {lad['start']} is no track of this place")
+            starts = spot_ports(place, lad["start"])
+            if not starts:
+                finding(place, f"ladder {name}: its start {json.dumps(lad['start'])} is nothing of this file")
                 continue
             first = None
-            for port in [n for n in NET[find(start)] if n[1] != "track"]:
+            for port in sorted({n for st in starts for n in NET[find(st)]}):
                 tracks, stop = plain_track(other_side(port)) if port[1] == "irj" else ([], port)
                 if stop and dispatchers_points(stop):
+                    if first is not None and first != stop:
+                        finding(place, f"ladder {name}: from its start the track meets the points of "
+                                       f"{first[2]} and of {stop[2]}")
                     first = stop
                 elif stop and stop[1] == "switch":
                     behind[name] = (stop[2], stop[3])
             if first is None:
-                finding(place, f"ladder {name}: from {lad['start']} the track meets no dispatcher's switch at its points")
+                finding(place, f"ladder {name}: from its start the track meets no dispatcher's switch at its points")
                 continue
             legs = []
             ladder_legs(first, {}, legs)
@@ -571,7 +583,8 @@ def derive_ladders(out):
                     ladders[b].sort(key=lambda leg, o=order: o[leg["track"]])
         for name, legs in ladders.items():
             out[place].setdefault("ladder", {})[name] = {"positions": {
-                str(n): {"track": leg["track"], "switches": leg["switches"]} for n, leg in enumerate(legs, 1)}}
+                str(n): ({"block": leg["track"]} if leg["track"] else {}) | {"switches": leg["switches"]}
+                for n, leg in enumerate(legs, 1)}}
 
 
 def derive_train_orders():

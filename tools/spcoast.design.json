@@ -49,7 +49,8 @@
       ],
       "main track": {
        "at": "GCaltrain",
-       "track": "776T"
+       "irj": "J3",
+       "end": "right"
       },
       "mains": [
        {
@@ -95,10 +96,38 @@
       }
      ]
     },
-    "771T": {},
-    "772AT": {},
-    "772BT": {},
-    "772CT": {},
+    "771T": {
+     "sections": [
+      {
+       "irj": "J1",
+       "end": "left"
+      }
+     ]
+    },
+    "772AT": {
+     "sections": [
+      {
+       "irj": "J5",
+       "end": "right"
+      }
+     ]
+    },
+    "772BT": {
+     "sections": [
+      {
+       "irj": "J6",
+       "end": "right"
+      }
+     ]
+    },
+    "772CT": {
+     "sections": [
+      {
+       "irj": "J7",
+       "end": "right"
+      }
+     ]
+    },
     "773T1": {
      "sections": [
       {
@@ -113,17 +142,33 @@
       }
      ]
     },
-    "776T": {}
+    "776T": {
+     "sections": [
+      {
+       "irj": "J3",
+       "end": "right"
+      }
+     ]
+    }
    },
    "bumper": {
     "772AT": {
-     "track": "772AT"
+     "track": {
+      "irj": "J5",
+      "end": "right"
+     }
     },
     "772BT": {
-     "track": "772BT"
+     "track": {
+      "irj": "J6",
+      "end": "right"
+     }
     },
     "772CT": {
-     "track": "772CT"
+     "track": {
+      "irj": "J7",
+      "end": "right"
+     }
     }
    },
    "house": {
@@ -151,7 +196,9 @@
      }
     },
     "J1": {
-     "left": "771T",
+     "left": {
+      "edge": "E1"
+     },
      "right": {
       "switch": "771",
       "end": "common"
@@ -165,7 +212,9 @@
       "switch": "773",
       "end": "reverse"
      },
-     "right": "772AT",
+     "right": {
+      "bumper": "772AT"
+     },
      "masts": [
       "774WE"
      ]
@@ -175,7 +224,9 @@
       "switch": "775",
       "end": "normal"
      },
-     "right": "772BT",
+     "right": {
+      "bumper": "772BT"
+     },
      "masts": [
       "774WD"
      ]
@@ -185,7 +236,9 @@
       "switch": "775",
       "end": "reverse"
      },
-     "right": "772CT",
+     "right": {
+      "bumper": "772CT"
+     },
      "masts": [
       "774WC"
      ]
@@ -195,7 +248,11 @@
       "switch": "771",
       "end": "normal"
      },
-     "right": "776T",
+     "right": {
+      "at": "Gilroy",
+      "irj": "J1",
+      "end": "left"
+     },
      "masts": [
       "774WAB"
      ]
@@ -253,13 +310,16 @@
    "switch": {
     "771": {
      "common": {
-      "irj": "J1"
+      "irj": "J1",
+      "end": "right"
      },
      "normal": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -267,13 +327,16 @@
     },
     "773": {
      "common": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "right"
      },
      "normal": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -281,30 +344,41 @@
     },
     "775": {
      "common": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "right"
      },
      "normal": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J7"
+      "irj": "J7",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH"
     }
    },
-   "track": {
-    "771T": {},
-    "772AT": {},
-    "772BT": {},
-    "772CT": {},
-    "776T": {}
+   "edge": {
+    "E1": {
+     "track": {
+      "irj": "J1",
+      "end": "left"
+     }
+    }
    }
   },
   "Gilroy": {
    "block": {
-    "01T": {},
+    "01T": {
+     "sections": [
+      {
+       "irj": "J2",
+       "end": "right"
+      }
+     ]
+    },
     "777T1": {
      "sections": [
       {
@@ -312,8 +386,22 @@
       }
      ]
     },
-    "779T": {},
-    "780T": {},
+    "779T": {
+     "sections": [
+      {
+       "irj": "J6",
+       "end": "right"
+      }
+     ]
+    },
+    "780T": {
+     "sections": [
+      {
+       "irj": "J3",
+       "end": "right"
+      }
+     ]
+    },
     "781T1": {
      "sections": [
       {
@@ -332,10 +420,16 @@
       "switch": "777",
       "end": "normal"
      },
-     "right": "780T"
+     "right": {
+      "irj": "J4",
+      "end": "left"
+     }
     },
     "J4": {
-     "left": "780T",
+     "left": {
+      "irj": "J3",
+      "end": "right"
+     },
      "right": {
       "switch": "781",
       "end": "normal"
@@ -344,7 +438,8 @@
     "J1": {
      "left": {
       "at": "GCaltrain",
-      "track": "776T"
+      "irj": "J3",
+      "end": "right"
      },
      "right": {
       "switch": "777",
@@ -359,13 +454,19 @@
       "switch": "777",
       "end": "reverse"
      },
-     "right": "01T",
+     "right": {
+      "irj": "J5",
+      "end": "left"
+     },
      "masts": [
       "778WC"
      ]
     },
     "J5": {
-     "left": "01T",
+     "left": {
+      "irj": "J2",
+      "end": "right"
+     },
      "right": {
       "switch": "781",
       "end": "reverse"
@@ -379,7 +480,11 @@
       "switch": "781",
       "end": "common"
      },
-     "right": "779T",
+     "right": {
+      "at": "Luchessa",
+      "irj": "J2",
+      "end": "left"
+     },
      "masts": [
       "778WAB"
      ]
@@ -437,13 +542,16 @@
    "switch": {
     "777": {
      "common": {
-      "irj": "J1"
+      "irj": "J1",
+      "end": "right"
      },
      "normal": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "left"
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
@@ -453,13 +561,16 @@
     },
     "781": {
      "common": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "left"
      },
      "normal": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "right"
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
@@ -467,11 +578,6 @@
      "switch.ceiling.normal": "CLEAR",
      "switch.ceiling.reverse": "RESTRICTING"
     }
-   },
-   "track": {
-    "01T": {},
-    "779T": {},
-    "780T": {}
    },
    "train order": {
     "Gilroy": {
@@ -490,7 +596,14 @@
   },
   "Luchessa": {
    "block": {
-    "03T": {},
+    "03T": {
+     "sections": [
+      {
+       "irj": "J9",
+       "end": "right"
+      }
+     ]
+    },
     "783T1": {
      "sections": [
       {
@@ -498,9 +611,30 @@
       }
      ]
     },
-    "785T": {},
-    "786T": {},
-    "793T": {},
+    "785T": {
+     "sections": [
+      {
+       "irj": "J8",
+       "end": "right"
+      }
+     ]
+    },
+    "786T": {
+     "sections": [
+      {
+       "irj": "J6",
+       "end": "right"
+      }
+     ]
+    },
+    "793T": {
+     "sections": [
+      {
+       "irj": "J3",
+       "end": "left"
+      }
+     ]
+    },
     "795T1": {
      "sections": [
       {
@@ -508,7 +642,14 @@
       }
      ]
     },
-    "797T": {},
+    "797T": {
+     "sections": [
+      {
+       "irj": "J5",
+       "end": "right"
+      }
+     ]
+    },
     "799T1": {
      "sections": [
       {
@@ -519,13 +660,17 @@
    },
    "bumper": {
     "Gilroy Industry": {
-     "track": "Gilroy Industry"
+     "track": {
+      "irj": "J1",
+      "end": "left"
+     }
     }
    },
    "derail": {
     "795D": {
      "common": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "right"
      },
      "reverse": {
       "switch": "795",
@@ -556,10 +701,16 @@
       "switch": "795",
       "end": "common"
      },
-     "right": "797T"
+     "right": {
+      "irj": "J7",
+      "end": "left"
+     }
     },
     "J7": {
-     "left": "797T",
+     "left": {
+      "irj": "J5",
+      "end": "right"
+     },
      "right": {
       "switch": "799",
       "end": "common"
@@ -568,7 +719,8 @@
     "J2": {
      "left": {
       "at": "Gilroy",
-      "track": "779T"
+      "irj": "J6",
+      "end": "right"
      },
      "right": {
       "switch": "783",
@@ -583,7 +735,9 @@
       "switch": "799",
       "end": "reverse"
      },
-     "right": "03T",
+     "right": {
+      "edge": "E1"
+     },
      "masts": [
       "784WD"
      ]
@@ -593,7 +747,11 @@
       "switch": "799",
       "end": "normal"
      },
-     "right": "785T",
+     "right": {
+      "at": "Christopher",
+      "irj": "J1",
+      "end": "left"
+     },
      "masts": [
       "784WBC"
      ]
@@ -603,13 +761,20 @@
       "switch": "783",
       "end": "reverse"
      },
-     "right": "786T",
+     "right": {
+      "at": "Christopher",
+      "irj": "J2",
+      "end": "left"
+     },
      "masts": [
       "784WA"
      ]
     },
     "J3": {
-     "left": "793T",
+     "left": {
+      "irj": "J1",
+      "end": "right"
+     },
      "right": {
       "derail": "795D",
       "end": "common"
@@ -619,8 +784,13 @@
      ]
     },
     "J1": {
-     "left": "Gilroy Industry",
-     "right": "793T"
+     "left": {
+      "bumper": "Gilroy Industry"
+     },
+     "right": {
+      "irj": "J3",
+      "end": "left"
+     }
     }
    },
    "maintainer call": {
@@ -680,13 +850,16 @@
    "switch": {
     "783": {
      "common": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "right"
      },
      "normal": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -694,10 +867,12 @@
     },
     "795": {
      "common": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "left"
      },
      "normal": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "right"
      },
      "reverse": {
       "derail": "795D",
@@ -709,35 +884,57 @@
     },
     "799": {
      "common": {
-      "irj": "J7"
+      "irj": "J7",
+      "end": "right"
      },
      "normal": {
-      "irj": "J8"
+      "irj": "J8",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J9"
+      "irj": "J9",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH"
     }
    },
-   "track": {
-    "03T": {},
-    "785T": {
+   "edge": {
+    "E1": {
+     "track": {
+      "irj": "J9",
+      "end": "right"
+     }
+    }
+   },
+   "track": [
+    {
+     "on": {
+      "irj": "J8",
+      "end": "right"
+     },
      "direction": "left"
     },
-    "786T": {
+    {
+     "on": {
+      "irj": "J6",
+      "end": "right"
+     },
      "direction": "right"
-    },
-    "793T": {},
-    "797T": {},
-    "Gilroy Industry": {}
-   }
+    }
+   ]
   },
   "Christopher": {
    "block": {
-    "01T": {},
+    "01T": {
+     "sections": [
+      {
+       "irj": "J3",
+       "end": "right"
+      }
+     ]
+    },
     "813T1": {
      "sections": [
       {
@@ -766,8 +963,22 @@
       }
      ]
     },
-    "819T": {},
-    "820T": {}
+    "819T": {
+     "sections": [
+      {
+       "irj": "J8",
+       "end": "right"
+      }
+     ]
+    },
+    "820T": {
+     "sections": [
+      {
+       "irj": "J9",
+       "end": "right"
+      }
+     ]
+    }
    },
    "house": {
     "Christopher North": {},
@@ -809,13 +1020,19 @@
       "switch": "813",
       "end": "reverse"
      },
-     "right": "01T",
+     "right": {
+      "irj": "J7",
+      "end": "left"
+     },
      "masts": [
       "814WA"
      ]
     },
     "J7": {
-     "left": "01T",
+     "left": {
+      "irj": "J3",
+      "end": "right"
+     },
      "right": {
       "switch": "817",
       "end": "reverse"
@@ -829,7 +1046,11 @@
       "switch": "815A",
       "end": "common"
      },
-     "right": "819T",
+     "right": {
+      "at": "Corporal",
+      "irj": "J2",
+      "end": "left"
+     },
      "masts": [
       "816WAB"
      ]
@@ -839,7 +1060,11 @@
       "switch": "817",
       "end": "common"
      },
-     "right": "820T",
+     "right": {
+      "at": "Corporal",
+      "irj": "J1",
+      "end": "left"
+     },
      "masts": [
       "818WAB"
      ]
@@ -847,7 +1072,8 @@
     "J1": {
      "left": {
       "at": "Luchessa",
-      "track": "785T"
+      "irj": "J8",
+      "end": "right"
      },
      "right": {
       "switch": "815A",
@@ -860,7 +1086,8 @@
     "J2": {
      "left": {
       "at": "Luchessa",
-      "track": "786T"
+      "irj": "J6",
+      "end": "right"
      },
      "right": {
       "switch": "813",
@@ -947,13 +1174,16 @@
    "switch": {
     "813": {
      "common": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "right"
      },
      "normal": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "left"
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
@@ -961,13 +1191,16 @@
     },
     "815": {
      "common": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "right"
      },
      "normal": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -975,13 +1208,16 @@
     },
     "815A": {
      "common": {
-      "irj": "J8"
+      "irj": "J8",
+      "end": "left"
      },
      "normal": {
-      "irj": "J1"
+      "irj": "J1",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -989,28 +1225,38 @@
     },
     "817": {
      "common": {
-      "irj": "J9"
+      "irj": "J9",
+      "end": "left"
      },
      "normal": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J7"
+      "irj": "J7",
+      "end": "right"
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
      "switch.hand": "LH"
     }
    },
-   "track": {
-    "01T": {},
-    "819T": {
+   "track": [
+    {
+     "on": {
+      "irj": "J8",
+      "end": "right"
+     },
      "direction": "left"
     },
-    "820T": {
+    {
+     "on": {
+      "irj": "J9",
+      "end": "right"
+     },
      "direction": "right"
     }
-   }
+   ]
   },
   "Corporal": {
    "field": {
@@ -1023,7 +1269,14 @@
     }
    },
    "block": {
-    "01T": {},
+    "01T": {
+     "sections": [
+      {
+       "irj": "J6",
+       "end": "left"
+      }
+     ]
+    },
     "1T1": {
      "sections": [
       {
@@ -1045,13 +1298,28 @@
       }
      ]
     },
-    "832T": {},
-    "834T": {}
+    "832T": {
+     "sections": [
+      {
+       "irj": "J7",
+       "end": "left"
+      }
+     ]
+    },
+    "834T": {
+     "sections": [
+      {
+       "irj": "J7",
+       "end": "right"
+      }
+     ]
+    }
    },
    "derail": {
     "827D": {
      "common": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "left"
      },
      "reverse": {
       "switch": "827",
@@ -1068,7 +1336,10 @@
    },
    "irj": {
     "J6": {
-     "left": "01T",
+     "left": {
+      "irj": "J4",
+      "end": "right"
+     },
      "right": {
       "switch": "1",
       "end": "common"
@@ -1085,8 +1356,15 @@
      }
     },
     "J7": {
-     "left": "832T",
-     "right": "834T",
+     "left": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "right": {
+      "at": "Sargent",
+      "irj": "J1",
+      "end": "left"
+     },
      "masts": [
       "831WA",
       "832EA"
@@ -1098,7 +1376,8 @@
     "J2": {
      "left": {
       "at": "Christopher",
-      "track": "819T"
+      "irj": "J8",
+      "end": "right"
      },
      "right": {
       "switch": "827",
@@ -1111,7 +1390,8 @@
     "J1": {
      "left": {
       "at": "Christopher",
-      "track": "820T"
+      "irj": "J9",
+      "end": "right"
      },
      "right": {
       "switch": "829",
@@ -1126,7 +1406,10 @@
       "derail": "827D",
       "end": "common"
      },
-     "right": "01T",
+     "right": {
+      "irj": "J6",
+      "end": "left"
+     },
      "masts": [
       "828WA"
      ]
@@ -1136,7 +1419,10 @@
       "switch": "829",
       "end": "common"
      },
-     "right": "832T",
+     "right": {
+      "irj": "J7",
+      "end": "left"
+     },
      "masts": [
       "830WAB"
      ]
@@ -1208,10 +1494,19 @@
    "switch": {
     "1": {
      "common": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "right"
      },
-     "normal": "Beet Loader 2",
-     "reverse": "Beet Loader 1",
+     "normal": {
+      "at": "Sargent",
+      "switch": "1",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Sargent",
+      "switch": "1",
+      "end": "reverse"
+     },
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
      "switch.hand": "LH",
@@ -1220,10 +1515,12 @@
     },
     "827": {
      "common": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "right"
      },
      "normal": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "left"
      },
      "reverse": {
       "derail": "827D",
@@ -1235,25 +1532,21 @@
     },
     "829": {
      "common": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "left"
      },
      "normal": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J1"
+      "irj": "J1",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "SPRING",
      "switch.hand": "LH"
     }
-   },
-   "track": {
-    "01T": {},
-    "832T": {},
-    "834T": {},
-    "Beet Loader 1": {},
-    "Beet Loader 2": {}
    },
    "office": {
     "lamp": {
@@ -1276,7 +1569,14 @@
     }
    },
    "block": {
-    "01T": {},
+    "01T": {
+     "sections": [
+      {
+       "irj": "J2",
+       "end": "right"
+      }
+     ]
+    },
     "1T1": {
      "sections": [
       {
@@ -1291,8 +1591,22 @@
       }
      ]
     },
-    "836T": {},
-    "838T": {}
+    "836T": {
+     "sections": [
+      {
+       "irj": "J1",
+       "end": "right"
+      }
+     ]
+    },
+    "838T": {
+     "sections": [
+      {
+       "irj": "J5",
+       "end": "right"
+      }
+     ]
+    }
    },
    "house": {
     "Sargent": {}
@@ -1301,9 +1615,13 @@
     "J1": {
      "left": {
       "at": "Corporal",
-      "track": "834T"
+      "irj": "J7",
+      "end": "right"
      },
-     "right": "836T",
+     "right": {
+      "irj": "J3",
+      "end": "left"
+     },
      "masts": [
       "833WA",
       "834EA"
@@ -1314,10 +1632,16 @@
       "switch": "1",
       "end": "common"
      },
-     "right": "01T"
+     "right": {
+      "irj": "J4",
+      "end": "left"
+     }
     },
     "J4": {
-     "left": "01T",
+     "left": {
+      "irj": "J2",
+      "end": "right"
+     },
      "right": {
       "switch": "835",
       "end": "reverse"
@@ -1327,7 +1651,10 @@
      ]
     },
     "J3": {
-     "left": "836T",
+     "left": {
+      "irj": "J1",
+      "end": "right"
+     },
      "right": {
       "switch": "835",
       "end": "normal"
@@ -1341,7 +1668,11 @@
       "switch": "835",
       "end": "common"
      },
-     "right": "838T",
+     "right": {
+      "at": "Watsonville",
+      "irj": "J1",
+      "end": "left"
+     },
      "masts": [
       "836WAB"
      ]
@@ -1401,15 +1732,18 @@
    "switch": {
     "1": {
      "common": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "left"
      },
      "normal": {
       "at": "Corporal",
-      "track": "Beet Loader 2"
+      "switch": "1",
+      "end": "normal"
      },
      "reverse": {
       "at": "Corporal",
-      "track": "Beet Loader 1"
+      "switch": "1",
+      "end": "reverse"
      },
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
@@ -1419,23 +1753,21 @@
     },
     "835": {
      "common": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "left"
      },
      "normal": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "right"
      },
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
      "switch.hand": "RH"
     }
-   },
-   "track": {
-    "01T": {},
-    "836T": {},
-    "838T": {}
    },
    "office": {
     "lamp": {
@@ -1446,7 +1778,14 @@
   },
   "Watsonville": {
    "block": {
-    "03T": {},
+    "03T": {
+     "sections": [
+      {
+       "irj": "J4",
+       "end": "left"
+      }
+     ]
+    },
     "11T1": {
      "sections": [
       {
@@ -1482,10 +1821,38 @@
       }
      ]
     },
-    "1BT": {},
-    "1CT": {},
-    "1DT": {},
-    "1ET": {},
+    "1BT": {
+     "sections": [
+      {
+       "irj": "J42",
+       "end": "left"
+      }
+     ]
+    },
+    "1CT": {
+     "sections": [
+      {
+       "irj": "J36",
+       "end": "left"
+      }
+     ]
+    },
+    "1DT": {
+     "sections": [
+      {
+       "irj": "J29",
+       "end": "left"
+      }
+     ]
+    },
+    "1ET": {
+     "sections": [
+      {
+       "irj": "J19",
+       "end": "left"
+      }
+     ]
+    },
     "21T1": {
      "sections": [
       {
@@ -1507,11 +1874,46 @@
       }
      ]
     },
-    "2AT": {},
-    "2BT": {},
-    "2CT": {},
-    "2DT": {},
-    "2ET": {},
+    "2AT": {
+     "sections": [
+      {
+       "irj": "J47",
+       "end": "left"
+      }
+     ]
+    },
+    "2BT": {
+     "sections": [
+      {
+       "irj": "J43",
+       "end": "left"
+      }
+     ]
+    },
+    "2CT": {
+     "sections": [
+      {
+       "irj": "J34",
+       "end": "left"
+      }
+     ]
+    },
+    "2DT": {
+     "sections": [
+      {
+       "irj": "J28",
+       "end": "left"
+      }
+     ]
+    },
+    "2ET": {
+     "sections": [
+      {
+       "irj": "J23",
+       "end": "left"
+      }
+     ]
+    },
     "3T1": {
      "sections": [
       {
@@ -1519,14 +1921,70 @@
       }
      ]
     },
-    "3BT": {},
-    "3CT": {},
-    "3DT": {},
-    "3ET": {},
-    "4BT": {},
-    "4CT": {},
-    "4DT": {},
-    "4ET": {},
+    "3BT": {
+     "sections": [
+      {
+       "irj": "J45",
+       "end": "left"
+      }
+     ]
+    },
+    "3CT": {
+     "sections": [
+      {
+       "irj": "J33",
+       "end": "left"
+      }
+     ]
+    },
+    "3DT": {
+     "sections": [
+      {
+       "irj": "J25",
+       "end": "left"
+      }
+     ]
+    },
+    "3ET": {
+     "sections": [
+      {
+       "irj": "J21",
+       "end": "left"
+      }
+     ]
+    },
+    "4BT": {
+     "sections": [
+      {
+       "irj": "J40",
+       "end": "left"
+      }
+     ]
+    },
+    "4CT": {
+     "sections": [
+      {
+       "irj": "J35",
+       "end": "left"
+      }
+     ]
+    },
+    "4DT": {
+     "sections": [
+      {
+       "irj": "J31",
+       "end": "left"
+      }
+     ]
+    },
+    "4ET": {
+     "sections": [
+      {
+       "irj": "J24",
+       "end": "left"
+      }
+     ]
+    },
     "5T1": {
      "sections": [
       {
@@ -1534,14 +1992,70 @@
       }
      ]
     },
-    "5BT": {},
-    "5CT": {},
-    "5DT": {},
-    "5ET": {},
-    "6BT": {},
-    "6CT": {},
-    "6DT": {},
-    "6ET": {},
+    "5BT": {
+     "sections": [
+      {
+       "irj": "J39",
+       "end": "left"
+      }
+     ]
+    },
+    "5CT": {
+     "sections": [
+      {
+       "irj": "J38",
+       "end": "left"
+      }
+     ]
+    },
+    "5DT": {
+     "sections": [
+      {
+       "irj": "J30",
+       "end": "left"
+      }
+     ]
+    },
+    "5ET": {
+     "sections": [
+      {
+       "irj": "J18",
+       "end": "left"
+      }
+     ]
+    },
+    "6BT": {
+     "sections": [
+      {
+       "irj": "J41",
+       "end": "left"
+      }
+     ]
+    },
+    "6CT": {
+     "sections": [
+      {
+       "irj": "J37",
+       "end": "left"
+      }
+     ]
+    },
+    "6DT": {
+     "sections": [
+      {
+       "irj": "J27",
+       "end": "left"
+      }
+     ]
+    },
+    "6ET": {
+     "sections": [
+      {
+       "irj": "J20",
+       "end": "left"
+      }
+     ]
+    },
     "7T1": {
      "sections": [
       {
@@ -1549,10 +2063,38 @@
       }
      ]
     },
-    "7BT": {},
-    "7CT": {},
-    "7DT": {},
-    "7ET": {},
+    "7BT": {
+     "sections": [
+      {
+       "irj": "J44",
+       "end": "left"
+      }
+     ]
+    },
+    "7CT": {
+     "sections": [
+      {
+       "irj": "J32",
+       "end": "left"
+      }
+     ]
+    },
+    "7DT": {
+     "sections": [
+      {
+       "irj": "J26",
+       "end": "left"
+      }
+     ]
+    },
+    "7ET": {
+     "sections": [
+      {
+       "irj": "J22",
+       "end": "left"
+      }
+     ]
+    },
     "837T1": {
      "sections": [
       {
@@ -1560,10 +2102,28 @@
       }
      ]
     },
-    "839AT": {},
-    "839BT": {},
-    "841T": {},
-    "843T": {},
+    "839AT": {
+     "sections": [
+      {
+       "irj": "J14",
+       "end": "left"
+      }
+     ]
+    },
+    "839BT": {
+     "sections": [
+      {
+       "irj": "J14",
+       "end": "right"
+      }
+     ]
+    },
+    "841T": {
+     "sections": []
+    },
+    "843T": {
+     "sections": []
+    },
     "9T1": {
      "sections": [
       {
@@ -1577,68 +2137,134 @@
    },
    "irj": {
     "J42": {
-     "left": "1BT",
+     "left": {
+      "irj": "J36",
+      "end": "right"
+     },
      "right": {
       "switch": "25",
       "end": "reverse"
      }
     },
     "J36": {
-     "left": "1CT",
-     "right": "1BT"
+     "left": {
+      "irj": "J29",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J42",
+      "end": "left"
+     }
     },
     "J29": {
-     "left": "1DT",
-     "right": "1CT"
+     "left": {
+      "irj": "J19",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J36",
+      "end": "left"
+     }
     },
     "J19": {
-     "left": "1ET",
-     "right": "1DT"
+     "left": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J29",
+      "end": "left"
+     }
     },
     "J47": {
-     "left": "2AT",
+     "left": {
+      "irj": "J46",
+      "end": "right"
+     },
      "right": {
       "switch": "23",
       "end": "normal"
      }
     },
     "J43": {
-     "left": "2BT",
+     "left": {
+      "irj": "J34",
+      "end": "right"
+     },
      "right": {
       "switch": "25",
       "end": "normal"
      }
     },
     "J34": {
-     "left": "2CT",
-     "right": "2BT"
+     "left": {
+      "irj": "J28",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J43",
+      "end": "left"
+     }
     },
     "J28": {
-     "left": "2DT",
-     "right": "2CT"
+     "left": {
+      "irj": "J23",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J34",
+      "end": "left"
+     }
     },
     "J23": {
-     "left": "2ET",
-     "right": "2DT"
+     "left": {
+      "irj": "J8",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J28",
+      "end": "left"
+     }
     },
     "J45": {
-     "left": "3BT",
+     "left": {
+      "irj": "J33",
+      "end": "right"
+     },
      "right": {
       "switch": "23",
       "end": "reverse"
      }
     },
     "J33": {
-     "left": "3CT",
-     "right": "3BT"
+     "left": {
+      "irj": "J25",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J45",
+      "end": "left"
+     }
     },
     "J25": {
-     "left": "3DT",
-     "right": "3CT"
+     "left": {
+      "irj": "J21",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J33",
+      "end": "left"
+     }
     },
     "J21": {
-     "left": "3ET",
-     "right": "3DT"
+     "left": {
+      "irj": "J10",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J25",
+      "end": "left"
+     }
     },
     "J5": {
      "left": {
@@ -1651,49 +2277,94 @@
      }
     },
     "J4": {
-     "left": "03T",
+     "left": {
+      "irj": "J2",
+      "end": "right"
+     },
      "right": {
       "switch": "3",
       "end": "common"
      }
     },
     "J40": {
-     "left": "4BT",
+     "left": {
+      "irj": "J35",
+      "end": "right"
+     },
      "right": {
       "switch": "21",
       "end": "reverse"
      }
     },
     "J35": {
-     "left": "4CT",
-     "right": "4BT"
+     "left": {
+      "irj": "J31",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J40",
+      "end": "left"
+     }
     },
     "J31": {
-     "left": "4DT",
-     "right": "4CT"
+     "left": {
+      "irj": "J24",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J35",
+      "end": "left"
+     }
     },
     "J24": {
-     "left": "4ET",
-     "right": "4DT"
+     "left": {
+      "irj": "J12",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J31",
+      "end": "left"
+     }
     },
     "J39": {
-     "left": "5BT",
+     "left": {
+      "irj": "J38",
+      "end": "right"
+     },
      "right": {
       "switch": "19",
       "end": "reverse"
      }
     },
     "J38": {
-     "left": "5CT",
-     "right": "5BT"
+     "left": {
+      "irj": "J30",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J39",
+      "end": "left"
+     }
     },
     "J30": {
-     "left": "5DT",
-     "right": "5CT"
+     "left": {
+      "irj": "J18",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J38",
+      "end": "left"
+     }
     },
     "J18": {
-     "left": "5ET",
-     "right": "5DT"
+     "left": {
+      "irj": "J15",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J30",
+      "end": "left"
+     }
     },
     "J7": {
      "left": {
@@ -1706,42 +2377,84 @@
      }
     },
     "J41": {
-     "left": "6BT",
+     "left": {
+      "irj": "J37",
+      "end": "right"
+     },
      "right": {
       "switch": "17",
       "end": "reverse"
      }
     },
     "J37": {
-     "left": "6CT",
-     "right": "6BT"
+     "left": {
+      "irj": "J27",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J41",
+      "end": "left"
+     }
     },
     "J27": {
-     "left": "6DT",
-     "right": "6CT"
+     "left": {
+      "irj": "J20",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J37",
+      "end": "left"
+     }
     },
     "J20": {
-     "left": "6ET",
-     "right": "6DT"
+     "left": {
+      "irj": "J16",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J27",
+      "end": "left"
+     }
     },
     "J44": {
-     "left": "7BT",
+     "left": {
+      "irj": "J32",
+      "end": "right"
+     },
      "right": {
       "switch": "15",
       "end": "reverse"
      }
     },
     "J32": {
-     "left": "7CT",
-     "right": "7BT"
+     "left": {
+      "irj": "J26",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J44",
+      "end": "left"
+     }
     },
     "J26": {
-     "left": "7DT",
-     "right": "7CT"
+     "left": {
+      "irj": "J22",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J32",
+      "end": "left"
+     }
     },
     "J22": {
-     "left": "7ET",
-     "right": "7DT"
+     "left": {
+      "irj": "J17",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J26",
+      "end": "left"
+     }
     },
     "J9": {
      "left": {
@@ -1818,16 +2531,26 @@
       "switch": "25",
       "end": "common"
      },
-     "right": "2AT"
+     "right": {
+      "irj": "J47",
+      "end": "left"
+     }
     },
     "J14": {
-     "left": "839AT",
-     "right": "839BT"
+     "left": {
+      "irj": "J3",
+      "end": "right"
+     },
+     "right": {
+      "irj": "J51",
+      "end": "left"
+     }
     },
     "J1": {
      "left": {
       "at": "Sargent",
-      "track": "838T"
+      "irj": "J5",
+      "end": "right"
      },
      "right": {
       "switch": "837",
@@ -1842,7 +2565,10 @@
       "switch": "3",
       "end": "normal"
      },
-     "right": "1ET",
+     "right": {
+      "irj": "J19",
+      "end": "left"
+     },
      "masts": [
       "840WA"
      ]
@@ -1852,7 +2578,10 @@
       "switch": "5",
       "end": "reverse"
      },
-     "right": "2ET",
+     "right": {
+      "irj": "J23",
+      "end": "left"
+     },
      "masts": [
       "840WB"
      ]
@@ -1862,7 +2591,10 @@
       "switch": "7",
       "end": "reverse"
      },
-     "right": "3ET",
+     "right": {
+      "irj": "J21",
+      "end": "left"
+     },
      "masts": [
       "840WC"
      ]
@@ -1872,7 +2604,10 @@
       "switch": "837",
       "end": "normal"
      },
-     "right": "03T",
+     "right": {
+      "irj": "J4",
+      "end": "left"
+     },
      "masts": [
       "838WAB"
      ]
@@ -1882,7 +2617,10 @@
       "switch": "9",
       "end": "reverse"
      },
-     "right": "4ET",
+     "right": {
+      "irj": "J24",
+      "end": "left"
+     },
      "masts": [
       "840WD"
      ]
@@ -1892,7 +2630,10 @@
       "switch": "11",
       "end": "reverse"
      },
-     "right": "5ET",
+     "right": {
+      "irj": "J18",
+      "end": "left"
+     },
      "masts": [
       "840WE"
      ]
@@ -1902,7 +2643,10 @@
       "switch": "13",
       "end": "reverse"
      },
-     "right": "6ET",
+     "right": {
+      "irj": "J20",
+      "end": "left"
+     },
      "masts": [
       "840WF"
      ]
@@ -1912,7 +2656,10 @@
       "switch": "13",
       "end": "normal"
      },
-     "right": "7ET",
+     "right": {
+      "irj": "J22",
+      "end": "left"
+     },
      "masts": [
       "840WG"
      ]
@@ -1922,13 +2669,19 @@
       "switch": "837",
       "end": "reverse"
      },
-     "right": "839AT",
+     "right": {
+      "irj": "J14",
+      "end": "left"
+     },
      "masts": [
       "838WCD"
      ]
     },
     "J51": {
-     "left": "839BT",
+     "left": {
+      "irj": "J14",
+      "end": "right"
+     },
      "right": {
       "switch": "15",
       "end": "common"
@@ -2042,13 +2795,16 @@
    "switch": {
     "11": {
      "common": {
-      "irj": "J11"
+      "irj": "J11",
+      "end": "right"
      },
      "normal": {
-      "irj": "J13"
+      "irj": "J13",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J15"
+      "irj": "J15",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2056,13 +2812,16 @@
     },
     "13": {
      "common": {
-      "irj": "J13"
+      "irj": "J13",
+      "end": "right"
      },
      "normal": {
-      "irj": "J17"
+      "irj": "J17",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J16"
+      "irj": "J16",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2070,13 +2829,16 @@
     },
     "15": {
      "common": {
-      "irj": "J51"
+      "irj": "J51",
+      "end": "right"
      },
      "normal": {
-      "irj": "J52"
+      "irj": "J52",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J44"
+      "irj": "J44",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2084,13 +2846,16 @@
     },
     "17": {
      "common": {
-      "irj": "J52"
+      "irj": "J52",
+      "end": "left"
      },
      "normal": {
-      "irj": "J50"
+      "irj": "J50",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J41"
+      "irj": "J41",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2098,13 +2863,16 @@
     },
     "19": {
      "common": {
-      "irj": "J50"
+      "irj": "J50",
+      "end": "left"
      },
      "normal": {
-      "irj": "J49"
+      "irj": "J49",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J39"
+      "irj": "J39",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2112,13 +2880,16 @@
     },
     "21": {
      "common": {
-      "irj": "J49"
+      "irj": "J49",
+      "end": "left"
      },
      "normal": {
-      "irj": "J48"
+      "irj": "J48",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J40"
+      "irj": "J40",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2126,13 +2897,16 @@
     },
     "23": {
      "common": {
-      "irj": "J48"
+      "irj": "J48",
+      "end": "left"
      },
      "normal": {
-      "irj": "J47"
+      "irj": "J47",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J45"
+      "irj": "J45",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2140,13 +2914,16 @@
     },
     "25": {
      "common": {
-      "irj": "J46"
+      "irj": "J46",
+      "end": "left"
      },
      "normal": {
-      "irj": "J43"
+      "irj": "J43",
+      "end": "right"
      },
      "reverse": {
-      "irj": "J42"
+      "irj": "J42",
+      "end": "right"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2154,13 +2931,16 @@
     },
     "3": {
      "common": {
-      "irj": "J4"
+      "irj": "J4",
+      "end": "right"
      },
      "normal": {
-      "irj": "J6"
+      "irj": "J6",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2168,13 +2948,16 @@
     },
     "5": {
      "common": {
-      "irj": "J5"
+      "irj": "J5",
+      "end": "right"
      },
      "normal": {
-      "irj": "J7"
+      "irj": "J7",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J8"
+      "irj": "J8",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2182,13 +2965,16 @@
     },
     "7": {
      "common": {
-      "irj": "J7"
+      "irj": "J7",
+      "end": "right"
      },
      "normal": {
-      "irj": "J9"
+      "irj": "J9",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J10"
+      "irj": "J10",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2196,13 +2982,16 @@
     },
     "837": {
      "common": {
-      "irj": "J1"
+      "irj": "J1",
+      "end": "right"
      },
      "normal": {
-      "irj": "J2"
+      "irj": "J2",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J3"
+      "irj": "J3",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -2210,67 +2999,52 @@
     },
     "9": {
      "common": {
-      "irj": "J9"
+      "irj": "J9",
+      "end": "right"
      },
      "normal": {
-      "irj": "J11"
+      "irj": "J11",
+      "end": "left"
      },
      "reverse": {
-      "irj": "J12"
+      "irj": "J12",
+      "end": "left"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH"
     }
    },
-   "track": {
-    "03T": {
-     "direction": "left"
-    },
-    "1BT": {},
-    "1CT": {},
-    "1DT": {},
-    "1ET": {},
-    "2AT": {},
-    "2BT": {},
-    "2CT": {},
-    "2DT": {},
-    "2ET": {},
-    "3BT": {},
-    "3CT": {},
-    "3DT": {},
-    "3ET": {},
-    "4BT": {},
-    "4CT": {},
-    "4DT": {},
-    "4ET": {},
-    "5BT": {},
-    "5CT": {},
-    "5DT": {},
-    "5ET": {},
-    "6BT": {},
-    "6CT": {},
-    "6DT": {},
-    "6ET": {},
-    "7BT": {},
-    "7CT": {},
-    "7DT": {},
-    "7ET": {},
-    "839AT": {
-     "direction": "right"
-    },
-    "839BT": {},
-    "841T": {},
-    "843T": {}
-   },
    "ladder": {
     "Departure": {
-     "start": "03T"
+     "start": {
+      "irj": "J4",
+      "end": "left"
+     }
     },
     "Arrival": {
-     "start": "839AT"
+     "start": {
+      "irj": "J14",
+      "end": "left"
+     }
     }
-   }
+   },
+   "track": [
+    {
+     "on": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "direction": "left"
+    },
+    {
+     "on": {
+      "irj": "J14",
+      "end": "left"
+     },
+     "direction": "right"
+    }
+   ]
   }
  },
  "offices": {
@@ -6256,7 +7030,7 @@
   }
  },
  "derived": {
-  "of": "sha256:4d51226ba59b3c22",
+  "of": "sha256:262445eaf035c75f",
   "lines": {
    "Coast": {
     "between": {
@@ -6606,11 +7380,7 @@
       "sections": [
        {
         "track circuit": "771T",
-        "covers": [
-         {
-          "track": "771T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -6630,11 +7400,7 @@
       "sections": [
        {
         "track circuit": "772AT",
-        "covers": [
-         {
-          "track": "772AT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -6642,11 +7408,7 @@
       "sections": [
        {
         "track circuit": "772BT",
-        "covers": [
-         {
-          "track": "772BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -6654,11 +7416,7 @@
       "sections": [
        {
         "track circuit": "772CT",
-        "covers": [
-         {
-          "track": "772CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -6690,11 +7448,7 @@
       "sections": [
        {
         "track circuit": "776T",
-        "covers": [
-         {
-          "track": "776T"
-         }
-        ]
+        "covers": []
        }
       ]
      }
@@ -6781,11 +7535,7 @@
       "sections": [
        {
         "track circuit": "01T",
-        "covers": [
-         {
-          "track": "01T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -6805,11 +7555,7 @@
       "sections": [
        {
         "track circuit": "779T",
-        "covers": [
-         {
-          "track": "779T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -6817,11 +7563,7 @@
       "sections": [
        {
         "track circuit": "780T",
-        "covers": [
-         {
-          "track": "780T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7009,11 +7751,7 @@
       "sections": [
        {
         "track circuit": "03T",
-        "covers": [
-         {
-          "track": "03T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7033,11 +7771,7 @@
       "sections": [
        {
         "track circuit": "785T",
-        "covers": [
-         {
-          "track": "785T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7045,11 +7779,7 @@
       "sections": [
        {
         "track circuit": "786T",
-        "covers": [
-         {
-          "track": "786T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7057,11 +7787,7 @@
       "sections": [
        {
         "track circuit": "793T",
-        "covers": [
-         {
-          "track": "793T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7084,11 +7810,7 @@
       "sections": [
        {
         "track circuit": "797T",
-        "covers": [
-         {
-          "track": "797T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7104,10 +7826,7 @@
        }
       ]
      }
-    },
-    "findings": [
-     "track Gilroy Industry: in no block"
-    ]
+    }
    },
    "Christopher": {
     "route": {
@@ -7296,11 +8015,7 @@
       "sections": [
        {
         "track circuit": "01T",
-        "covers": [
-         {
-          "track": "01T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7356,11 +8071,7 @@
       "sections": [
        {
         "track circuit": "819T",
-        "covers": [
-         {
-          "track": "819T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7368,11 +8079,7 @@
       "sections": [
        {
         "track circuit": "820T",
-        "covers": [
-         {
-          "track": "820T"
-         }
-        ]
+        "covers": []
        }
       ]
      }
@@ -7510,11 +8217,7 @@
       "sections": [
        {
         "track circuit": "01T",
-        "covers": [
-         {
-          "track": "01T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7525,12 +8228,6 @@
         "covers": [
          {
           "switch": "1"
-         },
-         {
-          "track": "Beet Loader 1"
-         },
-         {
-          "track": "Beet Loader 2"
          }
         ]
        }
@@ -7567,11 +8264,7 @@
       "sections": [
        {
         "track circuit": "832T",
-        "covers": [
-         {
-          "track": "832T"
-         }
-        ]
+        "covers": []
        }
       ],
       "detectors": [
@@ -7582,11 +8275,7 @@
       "sections": [
        {
         "track circuit": "834T",
-        "covers": [
-         {
-          "track": "834T"
-         }
-        ]
+        "covers": []
        }
       ],
       "detectors": [
@@ -7681,11 +8370,7 @@
       "sections": [
        {
         "track circuit": "01T",
-        "covers": [
-         {
-          "track": "01T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7717,11 +8402,7 @@
       "sections": [
        {
         "track circuit": "836T",
-        "covers": [
-         {
-          "track": "836T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -7729,11 +8410,7 @@
       "sections": [
        {
         "track circuit": "838T",
-        "covers": [
-         {
-          "track": "838T"
-         }
-        ]
+        "covers": []
        }
       ]
      }
@@ -8148,11 +8825,7 @@
       "sections": [
        {
         "track circuit": "03T",
-        "covers": [
-         {
-          "track": "03T"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8220,11 +8893,7 @@
       "sections": [
        {
         "track circuit": "1BT",
-        "covers": [
-         {
-          "track": "1BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8232,11 +8901,7 @@
       "sections": [
        {
         "track circuit": "1CT",
-        "covers": [
-         {
-          "track": "1CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8244,11 +8909,7 @@
       "sections": [
        {
         "track circuit": "1DT",
-        "covers": [
-         {
-          "track": "1DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8256,11 +8917,7 @@
       "sections": [
        {
         "track circuit": "1ET",
-        "covers": [
-         {
-          "track": "1ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8304,11 +8961,7 @@
       "sections": [
        {
         "track circuit": "2AT",
-        "covers": [
-         {
-          "track": "2AT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8316,11 +8969,7 @@
       "sections": [
        {
         "track circuit": "2BT",
-        "covers": [
-         {
-          "track": "2BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8328,11 +8977,7 @@
       "sections": [
        {
         "track circuit": "2CT",
-        "covers": [
-         {
-          "track": "2CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8340,11 +8985,7 @@
       "sections": [
        {
         "track circuit": "2DT",
-        "covers": [
-         {
-          "track": "2DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8352,11 +8993,7 @@
       "sections": [
        {
         "track circuit": "2ET",
-        "covers": [
-         {
-          "track": "2ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8364,11 +9001,7 @@
       "sections": [
        {
         "track circuit": "3BT",
-        "covers": [
-         {
-          "track": "3BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8376,11 +9009,7 @@
       "sections": [
        {
         "track circuit": "3CT",
-        "covers": [
-         {
-          "track": "3CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8388,11 +9017,7 @@
       "sections": [
        {
         "track circuit": "3DT",
-        "covers": [
-         {
-          "track": "3DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8400,11 +9025,7 @@
       "sections": [
        {
         "track circuit": "3ET",
-        "covers": [
-         {
-          "track": "3ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8424,11 +9045,7 @@
       "sections": [
        {
         "track circuit": "4BT",
-        "covers": [
-         {
-          "track": "4BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8436,11 +9053,7 @@
       "sections": [
        {
         "track circuit": "4CT",
-        "covers": [
-         {
-          "track": "4CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8448,11 +9061,7 @@
       "sections": [
        {
         "track circuit": "4DT",
-        "covers": [
-         {
-          "track": "4DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8460,11 +9069,7 @@
       "sections": [
        {
         "track circuit": "4ET",
-        "covers": [
-         {
-          "track": "4ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8472,11 +9077,7 @@
       "sections": [
        {
         "track circuit": "5BT",
-        "covers": [
-         {
-          "track": "5BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8484,11 +9085,7 @@
       "sections": [
        {
         "track circuit": "5CT",
-        "covers": [
-         {
-          "track": "5CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8496,11 +9093,7 @@
       "sections": [
        {
         "track circuit": "5DT",
-        "covers": [
-         {
-          "track": "5DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8508,11 +9101,7 @@
       "sections": [
        {
         "track circuit": "5ET",
-        "covers": [
-         {
-          "track": "5ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8532,11 +9121,7 @@
       "sections": [
        {
         "track circuit": "6BT",
-        "covers": [
-         {
-          "track": "6BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8544,11 +9129,7 @@
       "sections": [
        {
         "track circuit": "6CT",
-        "covers": [
-         {
-          "track": "6CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8556,11 +9137,7 @@
       "sections": [
        {
         "track circuit": "6DT",
-        "covers": [
-         {
-          "track": "6DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8568,11 +9145,7 @@
       "sections": [
        {
         "track circuit": "6ET",
-        "covers": [
-         {
-          "track": "6ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8580,11 +9153,7 @@
       "sections": [
        {
         "track circuit": "7BT",
-        "covers": [
-         {
-          "track": "7BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8592,11 +9161,7 @@
       "sections": [
        {
         "track circuit": "7CT",
-        "covers": [
-         {
-          "track": "7CT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8604,11 +9169,7 @@
       "sections": [
        {
         "track circuit": "7DT",
-        "covers": [
-         {
-          "track": "7DT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8616,11 +9177,7 @@
       "sections": [
        {
         "track circuit": "7ET",
-        "covers": [
-         {
-          "track": "7ET"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8652,11 +9209,7 @@
       "sections": [
        {
         "track circuit": "839AT",
-        "covers": [
-         {
-          "track": "839AT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8664,11 +9217,7 @@
       "sections": [
        {
         "track circuit": "839BT",
-        "covers": [
-         {
-          "track": "839BT"
-         }
-        ]
+        "covers": []
        }
       ]
      },
@@ -8689,20 +9238,20 @@
      "Departure": {
       "positions": {
        "1": {
-        "track": "1ET",
+        "block": "1ET",
         "switches": {
          "3": "NORMAL"
         }
        },
        "2": {
-        "track": "2ET",
+        "block": "2ET",
         "switches": {
          "3": "REVERSE",
          "5": "REVERSE"
         }
        },
        "3": {
-        "track": "3ET",
+        "block": "3ET",
         "switches": {
          "3": "REVERSE",
          "5": "NORMAL",
@@ -8710,7 +9259,7 @@
         }
        },
        "4": {
-        "track": "4ET",
+        "block": "4ET",
         "switches": {
          "3": "REVERSE",
          "5": "NORMAL",
@@ -8719,7 +9268,7 @@
         }
        },
        "5": {
-        "track": "5ET",
+        "block": "5ET",
         "switches": {
          "3": "REVERSE",
          "5": "NORMAL",
@@ -8729,7 +9278,7 @@
         }
        },
        "6": {
-        "track": "6ET",
+        "block": "6ET",
         "switches": {
          "3": "REVERSE",
          "5": "NORMAL",
@@ -8740,7 +9289,7 @@
         }
        },
        "7": {
-        "track": "7ET",
+        "block": "7ET",
         "switches": {
          "3": "REVERSE",
          "5": "NORMAL",
@@ -8755,7 +9304,7 @@
      "Arrival": {
       "positions": {
        "1": {
-        "track": "1BT",
+        "block": "1BT",
         "switches": {
          "15": "NORMAL",
          "17": "NORMAL",
@@ -8766,7 +9315,7 @@
         }
        },
        "2": {
-        "track": "2BT",
+        "block": "2BT",
         "switches": {
          "15": "NORMAL",
          "17": "NORMAL",
@@ -8777,7 +9326,7 @@
         }
        },
        "3": {
-        "track": "3BT",
+        "block": "3BT",
         "switches": {
          "15": "NORMAL",
          "17": "NORMAL",
@@ -8787,7 +9336,7 @@
         }
        },
        "4": {
-        "track": "4BT",
+        "block": "4BT",
         "switches": {
          "15": "NORMAL",
          "17": "NORMAL",
@@ -8796,7 +9345,7 @@
         }
        },
        "5": {
-        "track": "5BT",
+        "block": "5BT",
         "switches": {
          "15": "NORMAL",
          "17": "NORMAL",
@@ -8804,21 +9353,25 @@
         }
        },
        "6": {
-        "track": "6BT",
+        "block": "6BT",
         "switches": {
          "15": "NORMAL",
          "17": "REVERSE"
         }
        },
        "7": {
-        "track": "7BT",
+        "block": "7BT",
         "switches": {
          "15": "REVERSE"
         }
        }
       }
      }
-    }
+    },
+    "findings": [
+     "block 841T: no spot states where it is",
+     "block 843T: no spot states where it is"
+    ]
    }
   },
   "field units": {

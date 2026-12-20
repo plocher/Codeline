@@ -117,18 +117,19 @@ so joints `J1` and `J2` have no `left`. Each gives a finding, and the file is va
 | :--- | :--- | :--- |
 | `subdivision` | What differs from the layout, its method of operation, and its lines | 3.1 |
 | `line` | The stations in order, and what holds between them | 3.2 to 3.5 |
-| `track` | One piece of track | 3.7 |
+| `track` | What is stated of a piece of track | 3.7 |
 | `switch` | What its three ends meet, and who may move the points | 3.8 |
 | `derail` | What its two ends meet, and the switch that it follows | 3.9 |
 | `crossing` | What the four ends of its two tracks meet | 3.10 |
 | `irj` | An insulated joint: what is on each side, and the masts there | 3.11 |
-| `bumper` | An end of track | 3.12 |
+| `bumper` | Where the rail stops | 3.12 |
+| `edge` | Where the rail goes on, beyond what the file holds | 3.28 |
 | `block` | What the dispatcher sees occupied or vacant | 3.13 |
 | `signal` | The time of one signal | 3.14 |
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
 | `train order` | The faces of a train order signal | 3.26 |
-| `ladder` | The track where a ladder starts | 3.27 |
+| `ladder` | Where a ladder starts | 3.27 |
 | `house` | Where a bungalow stands | 3.17 |
 | `office` | Its name | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
@@ -162,7 +163,7 @@ Corporal has the thing, and the file writes each record on one line (6.1). A def
 | milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
 | side | `"left"` or `"right"`. Along a line, left is toward decreasing mileposts, unless the line says otherwise (3.2). At a joint or a crossing it is one of the two sides of that thing, below. | `"left"` |
 | location | One point of a line (4.4). | `{"station": "Corporal"}` |
-| reference to ... | Section 4.1. | `"832T"`, `{"irj": "J3"}` |
+| reference to ... | Section 4.1. | `"830"`, `{"irj": "J3", "end": "right"}` |
 | connection | What an end of track meets (4.2). | `{"switch": "829", "end": "common"}` |
 
 **Lists.** An **ordered** list is kept as it is. An **unordered** list is a set: a reader
@@ -453,13 +454,14 @@ The bare timetable of the line.
 
 ```js
 "main track":
- {"at": "Corporal", "track": "832T"},
+ {"at": "Corporal", "irj": "J3",
+  "end": "right"},
 ```
 
 </td><td>
 
-**`main track`** · reference to a track · Expected, once the line has track<br>
-One piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the reference always states `at`.
+**`main track`** · spot (4.2), with `at` · Expected, once the line has track<br>
+A spot on one piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the spot always states `at`.
 
 </td></tr>
 <tr valign="top"><td>
@@ -938,40 +940,50 @@ A place with a controlled mast has an interlocking, with the name of the place.
 
 ### 3.7 `track`
 
-One piece of track, from one switch, derail, crossing, bumper or insulated joint to the next ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). A siding that
-insulated joints cut in three is three records.
+A piece of track is the rail from one end to the next: an end of a switch, a derail or a crossing, a side of an
+insulated joint, a bumper or an edge ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). It has no record and no
+name. Its two ends name each other (4.2).
+
+`track` is the list of what a place states of its pieces of track. Each entry is made at a spot (4.2).
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
 <tr valign="top"><td>
 
 ```js
-"832T": {},
+"track": [
+ {"on": {"irj": "J8", "end": "right"},
 ```
 
 </td><td>
 
-Every field at its default.
+**`on`** · spot · Required<br>
+A spot on the piece of track that the entry is about.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-"Beet Loader": {"track circuits": []}
+  "main": "MT1",
+  "direction": "left"},
 ```
 
 </td><td>
 
-**`track circuits`** · list of names, unordered · Optional · Default: one, named by the block (3.13)<br>
-The detectors of its section. `[]` is dark track: it has none.
+**`main`** · name · Optional · Default: none<br>
+The name of the main track that the piece is part of. One entry states it for the whole stretch.
+
+**`direction`** · `left` or `right` · Expected beside `main` on `Double` · Default: no current of traffic<br>
+The current of traffic of the main track.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
 <tr valign="top"><td>
 
 ```js
-"814T": {"name": "Aromas Siding",
- "length": 1200,
+ {"on": {"switch": "813", "end": "reverse"},
+  "name": "Aromas Siding",
+  "length": 1200,
 ```
 
 </td><td>
@@ -986,40 +998,24 @@ The length of the segment that the piece is in.
 <tr valign="top"><td>
 
 ```js
- "milepost": 85.2, "track class": 2},
+  "track class": 2}
+]
 ```
 
 </td><td>
-
-**`milepost`** · milepost · Optional · Default: none<br>
-The milepost of its end with the lesser one.
 
 **`track class`** · whole number, 1 to 9 · Optional · Default: on main track the line's (3.2), and on any other `1`<br>
 The class of this piece, where it differs.
 
 </td></tr>
-<tr valign="top"><td>
-
-```js
-"819T": {"main": "MT1",
- "direction": "left"}
-```
-
-</td><td>
-
-**`main`** · name · Optional · Default: none<br>
-The name of the main track that the piece is part of. One piece states it for the whole stretch.
-
-**`direction`** · `left` or `right` · Expected beside `main` on `Double` · Default: no current of traffic<br>
-The current of traffic of the main track.
-
-</td></tr>
 </table>
 
-**The thing at each end of a track names the track** (4.2).
+**`name` and `length` are those of the whole segment**, and one entry on any of its pieces states them. `main` and
+`direction` are those of the main track, and one entry states them for the whole stretch.
 
-**`name` and `length` are those of the whole segment**, and any one of its pieces states them. `main` and `direction` are
-those of the main track, and one piece states them for the whole stretch.
+**A piece of track that no entry is about has every default.** At this point it seems correct that track is
+anonymous (owner, 2026-12-19): the name that a designer gives is that of a block (3.13), and a piece of track needs
+only its two ends.
 
 ### 3.8 `switch`
 
@@ -1031,9 +1027,9 @@ A railroad track switch ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)).
 
 ```js
 "829": {
- "common": {"irj": "J3"},
- "normal": {"irj": "J5"},
- "reverse": {"irj": "J2"},
+ "common": {"irj": "J3", "end": "left"},
+ "normal": {"irj": "J5", "end": "right"},
+ "reverse": {"irj": "J2", "end": "right"},
 ```
 
 </td><td>
@@ -1182,7 +1178,7 @@ A derail ([`Object:DERAIL`](DataModelObjects.md#3-objectderail)).
 
 ```js
 "827D": {
- "common": {"irj": "J4"},
+ "common": {"irj": "J4", "end": "left"},
 ```
 
 </td><td>
@@ -1281,7 +1277,8 @@ An insulated joint ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4).
 "J3": {
  "left":
   {"switch": "829", "end": "common"},
- "right": "832T",
+ "right":
+  {"irj": "J6", "end": "left"},
 ```
 
 </td><td>
@@ -1310,11 +1307,11 @@ The masts that stand at the joint.
 <tr valign="top"><td>
 
 ```js
-"J20": {"left": "812T",
- "right": "Staging 1",
+"J20": {"left": {"irj": "J19", "end": "right"},
+ "right": {"switch": "21", "end": "common"},
  "method": {"left": "CTC"}},
-"J21": {"left": "Branch 1",
- "right": "Branch 2",
+"J21": {"left": {"irj": "J18", "end": "right"},
+ "right": {"irj": "J23", "end": "left"},
  "method": {"left": "CTC", "right": "DTC"}},
 ```
 
@@ -1327,7 +1324,8 @@ The method on each side of the joint. A side that is left out has none: no autho
 <tr valign="top"><td>
 
 ```js
-"J22": {"left": "814T", "right": "815T",
+"J22": {"left": {"irj": "J21", "end": "right"},
+ "right": {"irj": "J24", "end": "left"},
  "milepost": 84.6,
  "track circuits": ["J22T"]}
 ```
@@ -1343,34 +1341,37 @@ The track circuits at the joint itself. They count in the block on each side.
 </td></tr>
 </table>
 
-Two joints have a track between them. Whether a joint cuts a block or ends one follows from the block records.
+Two joints that name each other have a piece of track between them. Whether a joint cuts a block or ends one follows from the block records.
 
 **Only a joint where the method of operation changes states `method`.** With one side, main track ends there. With both,
 it goes on under the other method.
 
 ### 3.12 `bumper`
 
+Where the rail stops.
+
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
 <tr valign="top"><td>
 
 ```js
-"B1": {"track": "Beet Loader"}
+"B1": {"track":
+  {"irj": "J4", "end": "right"}}
 ```
 
 </td><td>
 
-**`track`** · reference to a track · Expected<br>
-The track that it ends.
+**`track`** · connection · Expected<br>
+The end that the rail from the bumper reaches.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
 <tr valign="top"><td>
 
 ```js
-"B2": {"track": "771T",
- "milepost": 51.6,
- "leads to": "Lick"}
+"B2": {"track":
+  {"switch": "3", "end": "reverse"},
+ "milepost": 51.6}
 ```
 
 </td><td>
@@ -1378,11 +1379,10 @@ The track that it ends.
 **`milepost`** · milepost · Optional · Default: none<br>
 Its milepost.
 
-**`leads to`** · text · Optional · Default: none: the track stops on the prototype too<br>
-Where the track goes on the prototype, if the layout ends first.
-
 </td></tr>
 </table>
+
+Where the rail goes on and the file does not hold it, an `edge` stands (3.28).
 
 ### 3.13 `block`
 
@@ -1399,33 +1399,36 @@ What the dispatcher sees occupied or vacant ([`Object:TRACK_CIRCUIT`](DataModelO
 
 </td><td>
 
-**`sections`** · list of `{"track": name}`, `{"switch": name}`, `{"derail": name}` or `{"crossing": name}`, ordered along the track · Optional · Default: `[{"track": <the block's own name>}]`<br>
-One thing in each section.
+**`sections`** · list of spots (4.2), ordered along the track · Expected<br>
+One spot in each section.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-"832T": {}
+"832T": {"sections": [
+ {"irj": "J3", "end": "right"}]}
 ```
 
 </td><td>
 
-Every field at its default: it covers track `832T`.
+The block of the piece of track on the right of joint `J3`.
 
 </td></tr>
 </table>
 
-**One thing is enough to find a section.** The section runs out from it, in every direction, to the nearest insulated
+**One spot is enough to find a section.** The section runs out from it, in every direction, to the nearest insulated
 joints or ends of track.
 
 **Each section has one track circuit**, unless a record in it says otherwise. A block of one section gives it the block's
 name. A block that is cut gives its track circuits two digits and its name, in the order of `sections`: `01832T` and
 `02832T`.
 
-**A `track circuits` list on a track, a switch or a derail speaks for the whole section**, and it is the complete set. One
+**A `track circuits` list on a switch or a derail speaks for the whole section**, and it is the complete set. One
 record of the section states it, and two that state different lists are a finding. An OS section with two detectors states
-both, `"track circuits": ["01829T", "02829T"]` on switch 829. A section with an empty list is dark, and no block claims it.
+both, `"track circuits": ["01829T", "02829T"]` on switch 829.
+
+**Track that no block covers is dark.** It has no track circuit, and the dispatcher does not see it.
 
 ### 3.14 `signal`
 
@@ -2367,15 +2370,20 @@ A ladder: the fan of switches that leads from one track to several, which a sele
 
 ```js
 "ladder": {
- "Departure": {"start": "03T"},
- "Arrival": {"start": "839AT"}
+ "Departure": {"start":
+   {"irj": "J4", "end": "left"}},
+ "Arrival": {"start":
+   {"block": "839AT"}}
 }
 ```
 
 </td><td>
 
-**`start`** · name of a track of the place · Required<br>
-The track where the ladder begins. From there the track leads to the points of the ladder's first switch.
+**`start`** · spot (4.2) · Required<br>
+Where the ladder begins. From there the track leads to the points of the ladder's first switch. Any spot in rear of
+those points says the same: a side of a joint, the block, the common end of that switch. A spot from which the track
+leads to the points of two dispatcher's switches, or of none, is a finding. A spot at the switch survives a later cut
+of the block.
 
 </td></tr>
 </table>
@@ -2383,9 +2391,47 @@ The track where the ladder begins. From there the track leads to the points of t
 A ladder states where it starts and nothing else. Its switches, its positions and their numbers follow from the track
 (6.4), and its selector at the office follows by rule (3.18).
 
+### 3.28 `edge`
+
+Where the rail goes on and the file does not hold what it reaches. An edge stands at the end of a piece of track, as a
+bumper does. When the track beyond is drawn, the edge is replaced by the end that the rail reaches.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"E1": {"track":
+  {"irj": "J1", "end": "left"},
+```
+
+</td><td>
+
+**`track`** · connection · Expected<br>
+The end that the rail from the edge reaches.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ "milepost": 51.6,
+ "leads to": "Lick"}
+```
+
+</td><td>
+
+**`milepost`** · milepost · Optional · Default: none<br>
+Its milepost.
+
+**`leads to`** · text · Optional · Default: none<br>
+Where the track goes on.
+
+</td></tr>
+</table>
+
 ## 4. References and Connections
 
-Records name each other: a joint names the switch beside it, a mast its signal, a block the track that it covers.
+Records name each other: a joint names the switch beside it, a mast its signal, a block the spots that it covers.
 Together the references make the railroad's graph.
 
 ### 4.1 The forms of a reference
@@ -2398,22 +2444,23 @@ what differs:
 | Of the expected kind, at the same place | A string: its name | `"830"` |
 | Of another kind, at the same place | An object with one key, the kind | `{"irj": "J3"}` |
 | A switch or a derail, at one of its ends | With `end`: `"common"`, `"normal"` or `"reverse"` | `{"switch": "829", "end": "common"}` |
+| An insulated joint, at one of its sides | With `end`: `"left"` or `"right"` | `{"irj": "J3", "end": "right"}` |
 | A crossing, at one of its ends | With `track`, 1 or 2, and `end`, `"left"` or `"right"` | `{"crossing": "X1", "track": 2, "end": "left"}` |
-| At another place | Any of the object forms, with `at` | `{"at": "Christopher", "track": "MT1"}` |
+| At another place | Any of the object forms, with `at` | `{"at": "Sargent", "irj": "J1", "end": "left"}` |
 | A track circuit | The kind `track circuit`, and its derived name (3.13) | `{"at": "Corporal", "track circuit": "829T1"}` |
 | An office or a field unit | An object with one key, the kind | `{"field unit": "Corporal"}` |
 | A control or a lamp | The control or the lamp as below, with `in`: `"office"` or `"field"` | `{"at": "Corporal", "switch control": "829", "in": "office"}` |
 
 At another place the kind is always written, even where it is the expected one. A string
-is always at the same place. A reader accepts `{"track": "832T"}` where `"832T"` would do,
+is always at the same place. A reader accepts `{"mast": "830WAB"}` where `"830WAB"` would do,
 and the writer writes the string.
 
 The string is the whole name, and it matches exactly.
 
 | Field | Expected kind, written as a string |
 | :--- | :--- |
-| A connection: `common`, `normal`, `reverse`, `left`, `right` | `track` |
-| `track` of a bumper | `track` |
+| A connection: `common`, `normal`, `reverse`, `left`, `right`, `track` of a bumper or an edge | None. The kind is always written, and `end` with it. |
+| A spot: `on`, `start`, an entry of `sections` | None. The kind is always written. |
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
@@ -2423,7 +2470,6 @@ The string is the whole name, and it matches exactly.
 | `runs` | None. The kind is always written. |
 | `serves` | None. `at` and the kind are always written. `in` is left out where the processor gives it (3.22). |
 | `main track` of a line | None. `at` and the kind are always written. |
-| `sections` | None. The kind is always written. |
 
 A control or a lamp is named by what it controls or shows. That is one thing, whether it is used in the office or in
 the field, and `in` says which of the two is meant. `at` is the place of that thing. For a lamp it is the place whose
@@ -2457,34 +2503,42 @@ number.
 
 ### 4.2 What may join what
 
-A **connection** is a reference to what meets an end of track. Trains move along connections.
+A **connection** is a reference to the end that the rail from an end reaches. Trains move along connections.
 
 | At | It may be |
 | :--- | :--- |
-| An end of a switch, a derail or a crossing | A track, an insulated joint, or an end of another switch, derail or crossing. |
-| A side of an insulated joint | A track, or an end of a switch, derail or crossing. |
-| `track` of a bumper | A track. |
+| An end of a switch, a derail or a crossing | A side of an insulated joint, an end of another switch, derail or crossing, a bumper or an edge. |
+| A side of an insulated joint | The same, or a side of another insulated joint. |
+| `track` of a bumper or an edge | A side of an insulated joint, or an end of a switch, a derail or a crossing. |
 
-Anything else is an error of form: a joint at the side of a joint, a bumper at the end of a
-switch, a switch without its `end`, a track with one, the `normal` end of a derail.
+Anything else is an error of form: a bumper at a bumper, a switch or a joint without its `end`, the `normal` end of a
+derail.
 
-Every end meets at most one thing, and a track is named by exactly two ends. A track that
-a third end names is a finding.
+**Two ends that meet name each other**, and the two are a piece of track. An end that names an end which names another
+is a finding. The file does not state how much rail lies between two ends: a joint that stands at the end of a switch
+and a joint a mile away are written alike, and the `length` of a segment says the rest (3.7).
+
+A **spot** is a reference to something that stands on the track. It says where a statement about the track holds: the
+`on` of an entry of `track`, a section of a block, the `start` of a ladder, the `main track` of a line.
+
+| Written | The spot is |
+| :--- | :--- |
+| An end, as a connection writes it: `{"irj": "J3", "end": "right"}` | The piece of track from that end. |
+| A switch, a derail or a crossing with no `end`: `{"switch": "829"}` | That thing, and the section that it lies in. |
+| A block: `{"block": "832T"}` | Everything that the block covers. |
+
+A spot has no position along its piece of track, and two spots on one piece say the same. A thing whose order among
+its neighbors matters stands in the track, with ends of its own, and has a milepost (4.4).
 
 ### 4.3 Records that must agree
 
-Each thing with ends states everything that it meets. Where two such things meet directly, both state the connection:
-
-| These meet | The connection is in |
-| :--- | :--- |
-| A switch, derail or crossing and an insulated joint | Both records. |
-| Two ends of switches, derails or crossings | Both records. |
-| Anything and a track | The record that is not the track. |
+Each thing with ends states everything that it meets, so every connection is in both records: a switch and the joint
+at its end, two joints with a piece of track between them, a bumper and the end that its rail reaches.
 
 Switch 829 and joint `J3` show the pair, as in the drawing of section 1:
 
 ```json
-"switch": {"829": {"common": {"irj": "J3"}}},
+"switch": {"829": {"common": {"irj": "J3", "end": "left"}}},
 "irj":    {"J3":  {"left": {"switch": "829", "end": "common"}}}
 ```
 
@@ -2579,7 +2633,8 @@ those about the railroad.
 | An expected field is missing. | A joint with nothing on its left. |
 | A reference names a thing that does not exist, of any kind. | A mast whose signal has no record. |
 | The two records of a connection disagree. | 4.3 |
-| A track is named by other than two ends. | `834T` at Corporal, until the next place is drawn. |
+| Two ends do not name each other. | Joint `J6` names `J1` of Sargent, and `J1` names another. |
+| A block states no spot, or a spot that is nothing of the file. | A block left over when its track was removed. |
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
 | Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
@@ -2587,7 +2642,7 @@ those about the railroad.
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | A train order signal stands at a station whose method of operation is other than `TT&TO`. | The board at Gilroy, under CTC. |
 | A face of a train order signal is a letter that is no direction word of the layout, or is stated twice. | 3.26 |
-| The start of a ladder is no track of its place, or the track from it meets no dispatcher's switch at its points. | 3.27 |
+| The start of a ladder is nothing of the file, or the track from it meets the points of no dispatcher's switch, or of two. | 3.27 |
 | A switch is on two ladders. | [`Object:SELECTOR`](DataModelObjects.md#17-objectselector) |
 | A switch on a ladder states no hand. | Its legs are taken normal first. |
 | An office or a field unit runs on no processor, or on two. | 3.20 |
@@ -2635,7 +2690,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Parts | `version`, `layout`, `railroads`, `rulebooks`, `places`, `offices`, `field units`, `processors`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
-| The fields of a record | In the order below. A place writes its `location`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track`, then `end`, then `direction`, then `in`. |
+| The fields of a record | In the order below. A place writes its `location`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track` of a crossing, then `end`, then `direction`, then `in`. |
 | A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a board, a device, an element that stands alone | On one line each, whatever its length. |
 | The elements of a processor and of a device, and the devices | An element by `serves`, a device by the first of its `serves` or of its first element's: those of the plant first, then those of the office, then those of the field. Within each, the place, then the kind, then the name, each by character code, then `head`. A CODE button has its station for its place. Elements of one object by `type`, then by their first terminal. The boards by their first chip. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
@@ -2659,12 +2714,13 @@ The order of the fields:
 | An assignment | `from`, `to`, `is` |
 | A DTC block | `name`, `from`, `to` |
 | An annotation | `kind`, `name`, `at`, `from`, `to` |
-| `track` | `milepost`, `track circuits`, `track class`, `name`, `length`, `main`, `direction` |
+| An entry of `track` | `on`, `track class`, `name`, `length`, `main`, `direction` |
 | `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `milepost` |
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
-| `bumper` | `track`, `milepost`, `leads to` |
+| `bumper` | `track`, `milepost` |
+| `edge` | `track`, `milepost`, `leads to` |
 | `mast` | `kind`, `signal`, `direction`, `heads`, `mast family`, `form`, `grade plate` |
 | An entry of a railroad | `from`, `rulebook`, `mast family` |
 | A rulebook | `from`, `masts`. The families and the forms by character code, and the indications of a form as the rulebook lists them. |
@@ -2746,7 +2802,7 @@ interlockings, the findings and the bindings:
 
 ```js
 "derived": {
- "of": "sha256:c9e27727aac7d345",
+ "of": "sha256:8bf8871aa45a7e8c",
 ```
 
 </td><td>
@@ -2891,11 +2947,11 @@ home signal of an interlocking.
        {"switch": "827"}]}]},
     "832T": {"sections": [
      {"track circuit": "832T",
-      "covers": [{"track": "832T"}]}],
+      "covers": []}],
      "detectors": ["833T"]},
     "834T": {"sections": [
      {"track circuit": "834T",
-      "covers": [{"track": "834T"}]}],
+      "covers": []}],
      "detectors": ["833T"]}
    },
 ```
@@ -2903,15 +2959,15 @@ home signal of an interlocking.
 </td><td>
 
 **`block`** · object: block to what it is made up of<br>
-Each block of that place. Block `832T` is made up of track `832T` and the detector `833T`.
+Each block of that place. Block `832T` is made up of one section of plain track and the detector `833T`.
 
 **`sections`** · list, in the order of the block's `sections` (3.13)<br>
 For each section, its `track circuit`, under the name that 3.13 gives it, and what it `covers`. A block that is cut
 has several: `01832T`, `02832T`.
 
 **`covers`** · list of references, unordered<br>
-Everything in the section: each track, switch, derail and crossing from the thing that the block names out to the
-nearest insulated joints or ends of track. The section that covers a switch is the switch's OS section, and a
+Each switch, derail and crossing in the section, from the spot that the block names out to the
+nearest insulated joints or ends of track. A section of plain track covers none. The section that covers a switch is the switch's OS section, and a
 switch that none covers has none. Derail `827D` lies in `827T1`, since no joint stands between it and switch 827.
 
 **`detectors`** · list of names, unordered · Left out where there is none<br>
@@ -2927,9 +2983,9 @@ circuit, as the `serves` of an element (3.22), resolves against the track circui
 ```js
    "ladder": {
     "Departure": {"positions": {
-     "1": {"track": "1ET",
+     "1": {"block": "1ET",
       "switches": {"3": "NORMAL"}},
-     "2": {"track": "2ET",
+     "2": {"block": "2ET",
       "switches": {"3": "REVERSE",
        "5": "REVERSE"}}
     }}
@@ -2945,8 +3001,8 @@ Each ladder of that place (3.27). The sample is of Watsonville.
 The positions of the ladder's selector, numbered from 1 by the rules of
 [`Object:SELECTOR`](DataModelObjects.md#17-objectselector). A selector that stands at the number asks for that position.
 
-**`track`** · name of a track<br>
-The track that the position leads to.
+**`block`** · name of a block · Left out where the track is dark<br>
+The block of the track that the position leads to.
 
 **`switches`** · object: switch to `NORMAL` or `REVERSE`<br>
 Every switch on the way from the start to that track, with the position that it needs.

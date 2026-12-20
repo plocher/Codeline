@@ -74,7 +74,7 @@ ladders = DERIVED["places"]["Watsonville"].get("ladder", {})
 check(bool(ladders) and all(list(lad["positions"]) == [str(n) for n in range(1, len(lad["positions"]) + 1)]
                             for lad in ladders.values()),
       f"Watsonville's ladders ({', '.join(sorted(ladders))}) have positions numbered from 1")
-pairs = [{p: v["track"][:1] for p, v in lad["positions"].items()} for lad in ladders.values()]
+pairs = [{p: v["block"][:1] for p, v in lad["positions"].items()} for lad in ladders.values()]
 check(len(pairs) == 2 and all(pairs[0].get(p) == t for p, t in pairs[1].items() if p in pairs[0]),
       "two ladders that face each other give a yard track one number")
 

@@ -17,7 +17,7 @@
        {"name": "Sargent", "milepost": 83.5},
        {"name": "Watsonville", "milepost": 99.1}
       ],
-      "main track": {"at": "Corporal", "track": "832T"},
+      "main track": {"at": "Corporal", "irj": "J3", "end": "right"},
       "mains": [
        {"from": {"station": "Corporal"}, "to": {"station": "Watsonville"}, "is": "MT"}
       ]
@@ -49,22 +49,22 @@
    "block": {
     "827T1": {"sections": [{"switch": "827"}]},
     "829T1": {"sections": [{"switch": "829"}]},
-    "832T": {},
-    "834T": {}
+    "832T": {"sections": [{"irj": "J3", "end": "right"}]},
+    "834T": {"sections": [{"irj": "J6", "end": "right"}]}
    },
    "bumper": {
-    "B1": {"track": "Beet Loader"}
+    "B1": {"track": {"irj": "J4", "end": "right"}}
    },
    "derail": {
-    "827D": {"common": {"irj": "J4"}, "reverse": {"switch": "827", "end": "reverse"}, "follows": "827", "switch.operation": "POWER"}
+    "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"switch": "827", "end": "reverse"}, "follows": "827", "switch.operation": "POWER"}
    },
    "irj": {
     "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
     "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"]},
-    "J3": {"left": {"switch": "829", "end": "common"}, "right": "832T", "masts": ["830WAB"]},
-    "J4": {"left": {"derail": "827D", "end": "common"}, "right": "Beet Loader", "masts": ["828WA"]},
+    "J3": {"left": {"switch": "829", "end": "common"}, "right": {"irj": "J6", "end": "left"}, "masts": ["830WAB"]},
+    "J4": {"left": {"derail": "827D", "end": "common"}, "right": {"bumper": "B1"}, "masts": ["828WA"]},
     "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}},
-    "J6": {"left": "832T", "right": "834T", "masts": ["831WA", "832EA"], "track circuits": ["833T"]}
+    "J6": {"left": {"irj": "J3", "end": "right"}, "right": {"at": "Sargent", "irj": "J1", "end": "left"}, "masts": ["831WA", "832EA"], "track circuits": ["833T"]}
    },
    "mast": {
     "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": ["A"]},
@@ -79,22 +79,17 @@
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1"}, "normal": {"irj": "J5"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH"},
-    "829": {"common": {"irj": "J3"}, "normal": {"irj": "J5"}, "reverse": {"irj": "J2"}, "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH"}
-   },
-   "track": {
-    "832T": {},
-    "834T": {},
-    "Beet Loader": {"track circuits": []}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH"},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH"}
    }
   },
   "Sargent": {
    "block": {
-    "836T": {}
+    "836T": {"sections": [{"irj": "J1", "end": "right"}]}
    },
    "irj": {
-    "J1": {"left": {"at": "Corporal", "track": "834T"}, "right": "836T", "masts": ["833WA", "834EA"]},
-    "J2": {"left": "836T", "masts": ["836EA"]}
+    "J1": {"left": {"at": "Corporal", "irj": "J6", "end": "right"}, "right": {"irj": "J2", "end": "left"}, "masts": ["833WA", "834EA"]},
+    "J2": {"left": {"irj": "J1", "end": "right"}, "masts": ["836EA"]}
    },
    "mast": {
     "833WA": {"kind": "PERMISSIVE", "direction": "left", "heads": ["A"]},
@@ -103,9 +98,6 @@
    },
    "signal": {
     "836": {"signal.time": 2000}
-   },
-   "track": {
-    "836T": {}
    }
   }
  },
@@ -161,7 +153,7 @@
   }
  },
  "derived": {
-  "of": "sha256:c9e27727aac7d345",
+  "of": "sha256:8bf8871aa45a7e8c",
   "lines": {
    "Coast": {
     "between": {
@@ -181,8 +173,8 @@
     "block": {
      "827T1": {"sections": [{"track circuit": "827T1", "covers": [{"derail": "827D"}, {"switch": "827"}]}]},
      "829T1": {"sections": [{"track circuit": "829T1", "covers": [{"switch": "829"}]}]},
-     "832T": {"sections": [{"track circuit": "832T", "covers": [{"track": "832T"}]}], "detectors": ["833T"]},
-     "834T": {"sections": [{"track circuit": "834T", "covers": [{"track": "834T"}]}], "detectors": ["833T"]}
+     "832T": {"sections": [{"track circuit": "832T", "covers": []}], "detectors": ["833T"]},
+     "834T": {"sections": [{"track circuit": "834T", "covers": []}], "detectors": ["833T"]}
     },
     "findings": [
      "irj J1: nothing on its left",
@@ -195,7 +187,7 @@
      "834EA": {"protects": ["836T"], "approach": {"at": "Corporal", "block": "834T"}, "next": {"mast": "836EA"}}
     },
     "block": {
-     "836T": {"sections": [{"track circuit": "836T", "covers": [{"track": "836T"}]}]}
+     "836T": {"sections": [{"track circuit": "836T", "covers": []}]}
     },
     "findings": [
      "irj J2: nothing on its right"
