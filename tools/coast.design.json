@@ -393,7 +393,17 @@
       "switch": "477",
       "end": "reverse"
      },
-     "name": "Tamien Siding"
+     "name": "Tamien Siding",
+     "station": "Tamien",
+     "platform": 989
+    },
+    {
+     "on": {
+      "switch": "477",
+      "end": "normal"
+     },
+     "station": "Tamien",
+     "platform": 989
     }
    ]
   },
@@ -681,8 +691,26 @@
    "bumper": {
     "B1": {
      "track": {
-      "switch": "9",
-      "end": "common"
+      "switch": "4",
+      "end": "normal"
+     }
+    },
+    "B2": {
+     "track": {
+      "switch": "5",
+      "end": "normal"
+     }
+    },
+    "B3": {
+     "track": {
+      "switch": "6",
+      "end": "normal"
+     }
+    },
+    "B4": {
+     "track": {
+      "switch": "6",
+      "end": "reverse"
      }
     }
    },
@@ -743,8 +771,7 @@
       "end": "reverse"
      },
      "normal": {
-      "switch": "6",
-      "end": "common"
+      "bumper": "B1"
      },
      "reverse": {
       "switch": "5",
@@ -758,75 +785,37 @@
       "end": "reverse"
      },
      "normal": {
-      "switch": "7",
-      "end": "reverse"
+      "bumper": "B2"
      },
      "reverse": {
-      "switch": "9",
-      "end": "normal"
+      "switch": "6",
+      "end": "common"
      },
      "switch.hand": "RH"
     },
     "6": {
      "common": {
-      "switch": "4",
-      "end": "normal"
-     },
-     "normal": {
-      "switch": "7",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "8",
-      "end": "reverse"
-     },
-     "switch.hand": "LH"
-    },
-    "7": {
-     "common": {
-      "switch": "8",
-      "end": "normal"
-     },
-     "normal": {
-      "switch": "6",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "5",
-      "end": "normal"
-     },
-     "switch.hand": "LH"
-    },
-    "8": {
-     "common": {
-      "switch": "9",
-      "end": "reverse"
-     },
-     "normal": {
-      "switch": "7",
-      "end": "common"
-     },
-     "reverse": {
-      "switch": "6",
-      "end": "reverse"
-     },
-     "switch.hand": "RH"
-    },
-    "9": {
-     "common": {
-      "bumper": "B1"
-     },
-     "normal": {
       "switch": "5",
       "end": "reverse"
      },
+     "normal": {
+      "bumper": "B3"
+     },
      "reverse": {
-      "switch": "8",
-      "end": "common"
+      "bumper": "B4"
      },
      "switch.hand": "RH"
     }
-   }
+   },
+   "track": [
+    {
+     "on": {
+      "bumper": "B4"
+     },
+     "station": "Gilroy",
+     "platform": 600
+    }
+   ]
   },
   "Luchessa": {
    "track": [
@@ -999,7 +988,7 @@
   }
  },
  "derived": {
-  "of": "sha256:a76c044c7915d093",
+  "of": "sha256:606f8b68f555303c",
   "lines": {},
   "places": {}
  }

@@ -11,7 +11,8 @@
   what each holds, and the findings of the derived part.
   The page follows the prototype's track charts: the stations over the track, each control point in
   its box with its milepost, and the bands of method and speed under the same axis. The strip above
-  it is level 1 alone, on that axis, with a grey box at each passenger station.
+  it is level 1 alone, on that axis, with a grey box at each passenger station. A track that states
+  a station has the box beside it, with the platform's length.
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand, and each thing stands to
   the right of what its left ends meet. Joints, masts, bumpers and edges are drawn where they stand.
@@ -386,12 +387,21 @@ function drawTrack(design, plan, axis, line, sub) {
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   const svg = el("svg", {width, height, viewBox: `0 0 ${width} ${height}`});
 
+  const platforms = [], stated = new Set();           // the track that states a station (File Form 3.7)
+  for (const [place, rec] of Object.entries(places))
+    for (const t of rec.track || []) {
+      if (!t.station) continue;
+      const kind = Object.keys(THROUGH).find(k => k in t.on), end = t.on.end || "track";
+      const id = `${t.on.at || place}|${kind}|${t.on[kind]}`;
+      const p = plan.pieces.find(q => (q.n.id === id && q.end === end) || (q.q.id === id && q.qe === end));
+      if (p) { platforms.push({p, t}); stated.add(t.station); }
+    }
   if (axis) stations.forEach((s, i) => {              // the stations, over the track
     const sx = axis.xs[i], ty = 16 + (i % 2) * 30;
     svg.append(el("text", {x: sx, y: ty, "text-anchor": "middle", class: "station"}, s.name));
     svg.append(el("text", {x: sx, y: ty + 13, "text-anchor": "middle", class: "mp"},
                   s.milepost === undefined ? "" : s.milepost.toFixed(1)));
-    if (s.passenger) svg.append(el("rect", {x: sx - 15, y: 70, width: 30, height: 9, class: "depot"}));
+    if (s.passenger && !stated.has(s.name)) svg.append(el("rect", {x: sx - 15, y: 70, width: 30, height: 9, class: "depot"}));
   });
 
   const span = {};                                    // each place: a control point has its box
@@ -441,6 +451,13 @@ function drawTrack(design, plan, axis, line, sub) {
       if (yy !== y2) dpath += ` L${x2 - dir * r2} ${yy}`;
     }
     svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: "rail"}));
+  }
+
+  for (const {p, t} of platforms) {                   // a platform, beside the track that states the station
+    const mx = (x(p.n) + x(p.q)) / 2, my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+    const label = t.platform === undefined ? t.station : `${t.platform}'`, w = Math.max(34, label.length * 6 + 10);
+    svg.append(el("rect", {x: mx - w / 2, y: my + 4, width: w, height: 12, class: "depot"}));
+    svg.append(el("text", {x: mx, y: my + 13.5, "text-anchor": "middle", class: "mast", fill: "#1b1f24"}, label));
   }
 
   for (const n of plan.all) {                         // the things, and their names

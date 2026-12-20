@@ -638,13 +638,13 @@ Where the station is on this line: its milepost on the prototype, which anchors 
 </td><td>
 
 **`passenger`** · `true` or `false` · Optional · Default: `false`<br>
-Passenger trains stop here. A view draws the station.
+Passenger trains stop here. The track where they stop states the station (3.7).
 
 </td></tr>
 </table>
 
-A station is an item of the timetable. One with track is where a place is (3.6), and one with neither track nor
-passengers is a name and a milepost.
+A station is an item of the timetable: a name and a milepost. A place takes its position from the station of its
+name (3.6). A passenger station is track between control points, or a stub beyond one, and that track states it (3.7).
 
 **The order of the list is the order of the stations.** The first one is at the end where the mileposts are least, and the mileposts rise along the list, except across an equation. A station on two lines is listed under each, with its milepost on
 each.
@@ -1036,6 +1036,23 @@ What people call the segment that the piece is in.
 
 **`length`** · whole number, scale feet · Optional · Default: not known<br>
 The length of the segment that the piece is in, as built. It says how many cars fit, and no milepost gives it.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ {"on": {"bumper": "B4"},
+  "station": "Gilroy",
+  "platform": 600,
+```
+
+</td><td>
+
+**`station`** · name of a station of the line · Optional · Default: none<br>
+Passenger trains of this station stop on this piece of track. Several pieces may state one station.
+
+**`platform`** · whole number, scale feet · Optional beside `station` · Default: not known<br>
+The length of the platform beside this piece. The track is longer: the engine stands beyond the platform.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2757,7 +2774,7 @@ The order of the fields:
 | An assignment | `from`, `to`, `is` |
 | A DTC block | `name`, `from`, `to` |
 | An annotation | `kind`, `name`, `at`, `from`, `to` |
-| An entry of `track` | `on`, `track class`, `name`, `length`, `main`, `direction` |
+| An entry of `track` | `on`, `track class`, `name`, `length`, `station`, `platform`, `main`, `direction` |
 | `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `milepost` |
