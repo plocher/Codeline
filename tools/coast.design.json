@@ -24,11 +24,13 @@
       "stations": [
        {
         "name": "San Jose",
-        "milepost": 46.9
+        "milepost": 46.9,
+        "passenger": true
        },
        {
         "name": "Tamien",
-        "milepost": 48.5
+        "milepost": 48.5,
+        "passenger": true
        },
        {
         "name": "Lick",
@@ -36,11 +38,13 @@
        },
        {
         "name": "Capitol",
-        "milepost": 52.4
+        "milepost": 52.4,
+        "passenger": true
        },
        {
         "name": "Blossom Hill",
-        "milepost": 55.7
+        "milepost": 55.7,
+        "passenger": true
        },
        {
         "name": "Coyote",
@@ -52,11 +56,13 @@
        },
        {
         "name": "Morgan Hill",
-        "milepost": 67.5
+        "milepost": 67.5,
+        "passenger": true
        },
        {
         "name": "San Martin",
-        "milepost": 71.2
+        "milepost": 71.2,
+        "passenger": true
        },
        {
         "name": "Rucker",
@@ -64,7 +70,8 @@
        },
        {
         "name": "Gilroy",
-        "milepost": 77.0
+        "milepost": 77.0,
+        "passenger": true
        },
        {
         "name": "Luchessa",
@@ -372,8 +379,8 @@
      },
      "reverse": {
       "at": "Michael",
-      "switch": "481",
-      "end": "reverse"
+      "switch": "3",
+      "end": "common"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
@@ -394,6 +401,14 @@
    "location": {
     "line": "Coast",
     "milepost": 48.64
+   },
+   "bumper": {
+    "B1": {
+     "track": {
+      "switch": "3",
+      "end": "normal"
+     }
+    }
    },
    "edge": {
     "E1": {
@@ -454,8 +469,7 @@
       "end": "normal"
      },
      "reverse": {
-      "at": "Mack",
-      "switch": "477",
+      "switch": "3",
       "end": "reverse"
      },
      "switch.authorization": "DISPATCHER",
@@ -475,6 +489,21 @@
       "edge": "E1"
      },
      "switch.hand": "RH"
+    },
+    "3": {
+     "common": {
+      "at": "Mack",
+      "switch": "477",
+      "end": "reverse"
+     },
+     "normal": {
+      "bumper": "B1"
+     },
+     "reverse": {
+      "switch": "481",
+      "end": "reverse"
+     },
+     "switch.hand": "LH"
     }
    }
   },
@@ -970,7 +999,7 @@
   }
  },
  "derived": {
-  "of": "sha256:bd9a91d3fd3dd4b8",
+  "of": "sha256:a76c044c7915d093",
   "lines": {},
   "places": {}
  }

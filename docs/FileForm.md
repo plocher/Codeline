@@ -626,7 +626,25 @@ What the timetable calls it.
 Where the station is on this line: its milepost on the prototype, which anchors the layout to it.
 
 </td></tr>
+<tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+ {"name": "Gilroy",
+  "milepost": 77.0,
+  "passenger": true}
+```
+
+</td><td>
+
+**`passenger`** · `true` or `false` · Optional · Default: `false`<br>
+Passenger trains stop here. A view draws the station.
+
+</td></tr>
 </table>
+
+A station is an item of the timetable. One with track is where a place is (3.6), and one with neither track nor
+passengers is a name and a milepost.
 
 **The order of the list is the order of the stations.** The first one is at the end where the mileposts are least, and the mileposts rise along the list, except across an equation. A station on two lines is listed under each, with its milepost on
 each.
@@ -2734,7 +2752,7 @@ The order of the fields:
 | A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
 | A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
-| A station | `name`, `milepost` |
+| A station | `name`, `milepost`, `passenger` |
 | A band | `from`, `to`, `is`, `DTC blocks`, `main` |
 | An assignment | `from`, `to`, `is` |
 | A DTC block | `name`, `from`, `to` |
