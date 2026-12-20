@@ -18,7 +18,7 @@
      "Coast": {
       "main track": {
        "at": "Corporal",
-       "switch": "1",
+       "switch": "829",
        "end": "common"
       },
       "stations": [
@@ -117,7 +117,7 @@
    "edge": {
     "E1": {
      "track": {
-      "switch": "1",
+      "switch": "769",
       "end": "common"
      },
      "leads to": "San Jose"
@@ -132,7 +132,7 @@
     }
    },
    "switch": {
-    "1": {
+    "769": {
      "common": {
       "edge": "E1"
      },
@@ -150,7 +150,7 @@
     },
     "2": {
      "common": {
-      "switch": "1",
+      "switch": "769",
       "end": "normal"
      },
      "normal": {
@@ -165,7 +165,7 @@
     "3": {
      "common": {
       "at": "Luchessa",
-      "switch": "1",
+      "switch": "783",
       "end": "common"
      },
      "normal": {
@@ -179,7 +179,7 @@
     },
     "4": {
      "common": {
-      "switch": "1",
+      "switch": "769",
       "end": "reverse"
      },
      "normal": {
@@ -266,21 +266,21 @@
    "track": [
     {
      "on": {
-      "switch": "1",
+      "switch": "783",
       "end": "normal"
      },
      "main": "Main 2"
     },
     {
      "on": {
-      "switch": "1",
+      "switch": "783",
       "end": "reverse"
      },
      "main": "Main 1"
     }
    ],
    "switch": {
-    "1": {
+    "783": {
      "common": {
       "at": "Gilroy",
       "switch": "3",
@@ -288,12 +288,12 @@
      },
      "normal": {
       "at": "Carnadero",
-      "switch": "1",
+      "switch": "797",
       "end": "common"
      },
      "reverse": {
       "at": "Corporal",
-      "switch": "1",
+      "switch": "829",
       "end": "reverse"
      },
      "milepost": 78.4,
@@ -306,22 +306,22 @@
    "edge": {
     "E1": {
      "track": {
-      "switch": "1",
+      "switch": "797",
       "end": "reverse"
      },
      "leads to": "Hollister Subdivision"
     }
    },
    "switch": {
-    "1": {
+    "797": {
      "common": {
       "at": "Luchessa",
-      "switch": "1",
+      "switch": "783",
       "end": "normal"
      },
      "normal": {
       "at": "Corporal",
-      "switch": "1",
+      "switch": "829",
       "end": "normal"
      },
      "reverse": {
@@ -333,20 +333,20 @@
   },
   "Corporal": {
    "switch": {
-    "1": {
+    "829": {
      "common": {
       "at": "Logan",
-      "switch": "1",
+      "switch": "895",
       "end": "common"
      },
      "normal": {
       "at": "Carnadero",
-      "switch": "1",
+      "switch": "797",
       "end": "normal"
      },
      "reverse": {
       "at": "Luchessa",
-      "switch": "1",
+      "switch": "783",
       "end": "reverse"
      },
      "milepost": 83.1,
@@ -359,34 +359,34 @@
    "track": [
     {
      "on": {
-      "switch": "1",
+      "switch": "895",
       "end": "normal"
      },
      "main": "Main 2"
     },
     {
      "on": {
-      "switch": "1",
+      "switch": "895",
       "end": "reverse"
      },
      "main": "Main 1"
     }
    ],
    "switch": {
-    "1": {
+    "895": {
      "common": {
       "at": "Corporal",
-      "switch": "1",
+      "switch": "829",
       "end": "common"
      },
      "normal": {
       "at": "Watsonville Junction",
-      "switch": "1",
+      "switch": "973",
       "end": "normal"
      },
      "reverse": {
       "at": "Watsonville Junction",
-      "switch": "1",
+      "switch": "973",
       "end": "reverse"
      },
      "milepost": 89.6,
@@ -399,25 +399,25 @@
    "edge": {
     "E1": {
      "track": {
-      "switch": "1",
+      "switch": "973",
       "end": "common"
      },
      "leads to": "Castroville"
     }
    },
    "switch": {
-    "1": {
+    "973": {
      "common": {
       "edge": "E1"
      },
      "normal": {
       "at": "Logan",
-      "switch": "1",
+      "switch": "895",
       "end": "normal"
      },
      "reverse": {
       "at": "Logan",
-      "switch": "1",
+      "switch": "895",
       "end": "reverse"
      },
      "milepost": 97.4,
@@ -428,7 +428,7 @@
   }
  },
  "derived": {
-  "of": "sha256:4a25495bdb2783d2",
+  "of": "sha256:2345bd9c64f7d16e",
   "lines": {},
   "places": {}
  }
