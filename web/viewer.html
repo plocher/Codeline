@@ -14,7 +14,8 @@
   it is level 1 alone, on that axis, with a grey box at each passenger station. A track that states
   a station has the box beside it, with the platform's length.
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
-  lane, the reverse leg of a switch leads one lane up or down by its hand, and each thing stands to
+  lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
+  away, the lead goes on down through the normal end and the reverse end runs level), and each thing stands to
   the right of what its left ends meet. Joints, masts, bumpers and edges are drawn where they stand.
   Not built: detection, signals' aspects, crossings, track that turns around, anything live.
 
@@ -290,28 +291,34 @@ function trackPlan(design) {
   // 3. Lanes, and room.
   const jump = new Map(), given = new Set(), crowded = new Set();
   const step = n => d(n) * (jump.get(n.id) || 1);
-  const laneOf = (n, end) => n.lane + (reverses(n) && end === "reverse" ? step(n) : 0);
+  // A switch on a lead that slopes away from the main track: its normal end goes on down the slope and
+  // its reverse end runs level, a track of the yard. n.slope is the way of the slope, or 0.
+  const turns = (n, end) => reverses(n) && end === (n.slope ? "normal" : "reverse");
+  const laneOf = (n, end) => n.lane + (turns(n, end) ? (n.slope ? n.slope * (jump.get(n.id) || 1) : step(n)) : 0);
+  const level = q => { const f = far(q, "reverse"); return !f || !(reverses(f[0]) && f[1] === "reverse"); };
   let pieces = [];
   for (let round = 0; round < 400; round++) {
-    for (const n of all) { n.lane = undefined; n.chain = []; }
+    for (const n of all) { n.lane = undefined; n.chain = []; n.slope = 0; }
     let base = 0, top = 0, seq = 0;
     for (const comp of comps) {
       const start = comp[0];
       // The through track first: a thing takes its lane from the way that passes the fewest reverse legs.
       // The cost of a way is the number of reverse ends on it; ways of equal cost keep their order.
-      const queue = [[start, base, [], 0]];
+      const queue = [[start, base, [], 0, 0]];
       while (queue.length) {
         let pick = 0;
         for (let k = 1; k < queue.length; k++) if (queue[k][3] < queue[pick][3]) pick = k;
-        const [n, lane, chain, cost] = queue.splice(pick, 1)[0];
+        const [n, lane, chain, cost, slope] = queue.splice(pick, 1)[0];
         if (n.lane !== undefined) continue;
-        n.lane = lane; n.chain = chain; n.seq = seq++;
+        n.lane = lane; n.chain = chain; n.seq = seq++; n.slope = slope;
         for (const end of THROUGH[n.kind]) {
           const f = far(n, end);
           if (!f || f[0].lane !== undefined) continue;
-          const [q, qe] = f, leaves = reverses(n) && end === "reverse", enters = reverses(q) && qe === "reverse";
+          const [q, qe] = f, leaves = turns(n, end), enters = reverses(q) && qe === "reverse";
+          const way = leaves ? Math.sign(laneOf(n, end) - n.lane) : 0;
+          const slope = way && reverses(q) && qe === "common" && Math.sign(d(q)) === -way && level(q) ? way : 0;
           queue.push([q, laneOf(n, end) - (enters ? step(q) : 0), leaves ? [...chain, n] : chain,
-                      cost + (leaves ? 1 : 0) + (enters ? 1 : 0)]);
+                      cost + (leaves ? 1 : 0) + (enters ? 1 : 0), slope]);
         }
       }
       for (const n of comp) top = Math.max(top, n.lane + 1);
@@ -324,7 +331,7 @@ function trackPlan(design) {
         if (!f || f[0].seq < n.seq || (f[0] === n && f[1] <= end)) continue;
         const [q, qe] = f, la = laneOf(n, end), lb = laneOf(q, qe);
         pieces.push({n, end, q, qe, la, lb, flat: la === lb, c0: Math.min(n.col, q.col), c1: Math.max(n.col, q.col),
-                     chain: reverses(n) && end === "reverse" ? [...n.chain, n] : n.chain});
+                     chain: turns(n, end) ? [...n.chain, n] : n.chain});
       }
     const when = pc => Math.max(pc.n.seq, pc.q.seq);
     pieces.sort((a, b) => when(a) - when(b));          // in the order of the walk
