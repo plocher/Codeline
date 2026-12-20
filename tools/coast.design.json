@@ -691,20 +691,8 @@
    "bumper": {
     "B1": {
      "track": {
-      "switch": "4",
-      "end": "reverse"
-     }
-    },
-    "B2": {
-     "track": {
-      "switch": "5",
-      "end": "reverse"
-     }
-    },
-    "B3": {
-     "track": {
-      "switch": "5",
-      "end": "normal"
+      "switch": "9",
+      "end": "common"
      }
     }
    },
@@ -769,7 +757,8 @@
       "end": "common"
      },
      "reverse": {
-      "bumper": "B1"
+      "switch": "6",
+      "end": "common"
      },
      "switch.hand": "LH"
     },
@@ -779,18 +768,80 @@
       "end": "normal"
      },
      "normal": {
-      "bumper": "B3"
+      "switch": "9",
+      "end": "normal"
      },
      "reverse": {
-      "bumper": "B2"
+      "switch": "7",
+      "end": "reverse"
      },
      "switch.hand": "LH"
+    },
+    "6": {
+     "common": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "switch.hand": "LH"
+    },
+    "7": {
+     "common": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "switch.hand": "LH"
+    },
+    "8": {
+     "common": {
+      "switch": "9",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "6",
+      "end": "reverse"
+     },
+     "reverse": {
+      "switch": "7",
+      "end": "common"
+     },
+     "switch.hand": "LH"
+    },
+    "9": {
+     "common": {
+      "bumper": "B1"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "common"
+     },
+     "switch.hand": "RH"
     }
    },
    "track": [
     {
      "on": {
-      "bumper": "B3"
+      "switch": "5",
+      "end": "normal"
      },
      "station": "Gilroy",
      "platform": 600
@@ -968,7 +1019,7 @@
   }
  },
  "derived": {
-  "of": "sha256:5173887d47be42d0",
+  "of": "sha256:c8c81516b4e927e8",
   "lines": {},
   "places": {}
  }
