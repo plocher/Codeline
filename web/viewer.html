@@ -130,8 +130,10 @@ function drawLine(lineName, line, sub, places) {
     else if (!two) svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
     else {                                           // two main tracks, drawn apart between the stations
       svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
-      svg.append(el("path", {class: "rail",
-        d: `M${x1} ${RAIL_Y} L${x1 + GAP} ${RAIL_Y + GAP} L${x2 - GAP} ${RAIL_Y + GAP} L${x2} ${RAIL_Y}`}));
+      const isTwo = k => { const b = bandOver(line.mains, names, k); return !!b && (b.is === "2MT" || b.is === "Double"); };
+      const from = i > 0 && isTwo(i - 1) ? `M${x1} ${RAIL_Y + GAP}` : `M${x1} ${RAIL_Y} L${x1 + GAP} ${RAIL_Y + GAP}`;
+      const to = i + 2 < stations.length && isTwo(i + 1) ? `L${x2} ${RAIL_Y + GAP}` : `L${x2 - GAP} ${RAIL_Y + GAP} L${x2} ${RAIL_Y}`;
+      svg.append(el("path", {class: "rail", d: `${from} ${to}`}));   // the second track ends where the band does
       svg.append(el("text", {x: (x1 + x2) / 2, y: RAIL_Y + GAP + 14, "text-anchor": "middle", class: "band"}, mains.is));
     }
   }
