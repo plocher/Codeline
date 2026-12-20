@@ -1,0 +1,190 @@
+<!doctype html>
+<!--
+  The layout file viewer: a design file of docs/FileForm.md, drawn from the file alone.
+
+  Open it through any HTTP server at the repository root:
+      web/viewer.html?file=prototypes/coast-sheet/coast.design.json
+      web/viewer.html?file=tools/spcoast.design.json
+
+  Built: level 0 (the givens) and level 1 (the main line schematic of Data Model 3.3): each line's
+  stations in order with their mileposts, the bands of main track and of method, the places and
+  what each holds, and the findings of the derived part.
+  Not built: the track of a place (level 2), detection, signals, anything live.
+
+  The file holds no drawing instruction. Stations are spaced evenly, in the order of the list; a
+  place that is at no station stands between its neighbours by its milepost.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Layout file viewer</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 1.2rem; color: #1b1f24; background: #fafaf7; }
+  h1 { font-size: 1.3rem; margin: 0 0 .2rem; }
+  h2 { font-size: 1rem; margin: 1.4rem 0 .3rem; }
+  .givens { color: #555; margin-bottom: .8rem; }
+  .scroll { overflow-x: auto; border: 1px solid #d8d6cc; background: #fff; }
+  svg text { font: 12px system-ui, sans-serif; fill: #1b1f24; }
+  svg .mp { fill: #777; font-size: 11px; }
+  svg .rail { stroke: #1b1f24; stroke-width: 3; fill: none; stroke-linecap: round; }
+  svg .unstated { stroke: #bbb; stroke-width: 2; stroke-dasharray: 4 5; fill: none; }
+  svg .tick { stroke: #999; stroke-width: 1; }
+  svg .band { font-size: 11px; fill: #333; }
+  svg .place { fill: #f1efe6; stroke: #b9b6a6; }
+  svg .held { font-size: 11px; fill: #444; }
+  ul { margin: .2rem 0; padding-left: 1.2rem; }
+  .none { color: #777; }
+  #error { color: #a40000; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1 id="title">Layout file viewer</h1>
+<div class="givens" id="givens"></div>
+<div id="error"></div>
+<div id="lines"></div>
+<h2>Findings</h2>
+<div id="findings"></div>
+
+<script>
+"use strict";
+const NS = "http://www.w3.org/2000/svg";
+const STEP = 120, LEFT = 90, RAIL_Y = 150, GAP = 14;
+const METHOD_COLOUR = {"CTC": "#cfe3f5", "Current of Traffic": "#f5e6b8", "TT&TO": "#e3d5f0",
+                       "DTC": "#d6eed6", "TWC": "#d6eed6", "Yard Limits": "#eee"};
+
+function el(name, attrs, text) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// The band of a list that covers the gap from station i to station i + 1.
+function bandOver(bands, names, i) {
+  for (const b of bands || []) {
+    const a = names.indexOf(b.from.station), z = names.indexOf(b.to.station);
+    if (a >= 0 && z >= 0 && Math.min(a, z) <= i && i + 1 <= Math.max(a, z)) return b;
+  }
+  return null;
+}
+
+// Where each place is on a line: {place: x}. A place is at its `location`, or at the station of its name.
+function placesOn(lineName, line, places) {
+  const stations = line.stations || [], names = stations.map(s => s.name), out = {};
+  const xOf = i => LEFT + i * STEP;
+  for (const [name, rec] of Object.entries(places)) {
+    const loc = rec.location;
+    if (loc && loc.line !== lineName) continue;
+    const station = loc ? loc.station : name;
+    if (station !== undefined && names.includes(station)) { out[name] = xOf(names.indexOf(station)); continue; }
+    if (!loc || loc.milepost === undefined) continue;
+    let i = 0;
+    while (i + 1 < stations.length && stations[i + 1].milepost <= loc.milepost) i++;
+    const a = stations[i], b = stations[Math.min(i + 1, stations.length - 1)];
+    const part = b.milepost > a.milepost ? (loc.milepost - a.milepost) / (b.milepost - a.milepost) : 0;
+    out[name] = xOf(i) + Math.max(0, Math.min(1, part)) * STEP;
+  }
+  return out;
+}
+
+function drawLine(lineName, line, sub, places) {
+  const stations = line.stations || [], names = stations.map(s => s.name);
+  const at = placesOn(lineName, line, places);
+  const width = LEFT * 2 + Math.max(0, stations.length - 1) * STEP;
+  const svg = el("svg", {width, height: 330, viewBox: `0 0 ${width} 330`});
+  const xOf = i => LEFT + i * STEP;
+
+  stations.forEach((s, i) => {                       // the stations and their mileposts
+    const x = xOf(i);
+    svg.append(el("text", {x, y: 78, transform: `rotate(-35 ${x} 78)`}, s.name));
+    svg.append(el("text", {x, y: 96, "text-anchor": "middle", class: "mp"},
+                  s.milepost === undefined ? "" : s.milepost.toFixed(1)));
+    svg.append(el("line", {x1: x, y1: 102, x2: x, y2: RAIL_Y + 22, class: "tick"}));
+  });
+
+  for (let i = 0; i + 1 < stations.length; i++) {    // the bands, gap by gap
+    const x1 = xOf(i), x2 = xOf(i + 1);
+    const method = bandOver(line.method, names, i);
+    const is = method ? method.is : (sub.method || {}).is;
+    if (is) {
+      svg.append(el("rect", {x: x1, y: 108, width: STEP, height: 16, fill: METHOD_COLOUR[is] || "#eee"}));
+      const before = i > 0 && ((bandOver(line.method, names, i - 1) || {}).is || (sub.method || {}).is);
+      if (before !== is) svg.append(el("text", {x: x1 + 4, y: 120, class: "band"}, is));
+    }
+    const mains = bandOver(line.mains, names, i);
+    const two = mains && (mains.is === "2MT" || mains.is === "Double");
+    if (!mains) svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "unstated"}));
+    else if (mains.is === "Staging") svg.append(el("text", {x: x1 + 6, y: RAIL_Y + 4, class: "band"}, "staging"));
+    else if (!two) svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
+    else {                                           // two main tracks, drawn apart between the stations
+      for (const dy of [-GAP / 2, GAP / 2])
+        svg.append(el("path", {class: "rail",
+          d: `M${x1} ${RAIL_Y} L${x1 + GAP} ${RAIL_Y + dy} L${x2 - GAP} ${RAIL_Y + dy} L${x2} ${RAIL_Y}`}));
+      svg.append(el("text", {x: (x1 + x2) / 2, y: RAIL_Y + GAP + 12, "text-anchor": "middle", class: "band"}, mains.is));
+    }
+  }
+
+  const boxes = Object.entries(at).sort((a, b) => a[1] - b[1]).map(([name, x]) => {
+    const held = Object.entries(places[name])     // the places, and what each holds
+      .filter(([k, v]) => v && typeof v === "object" && !["location", "field", "office"].includes(k))
+      .map(([k, v]) => `${Array.isArray(v) ? v.length : Object.keys(v).length} ${k}`);
+    return {name, x, held, h: 20 + Math.ceil(held.length / 2) * 13 + 4};
+  });
+  const rowH = Math.max(0, ...boxes.map(b => b.h)) + 10, last = [];
+  for (const b of boxes) {                           // the first row where the box is clear of the one before
+    let row = 0;
+    while (last[row] !== undefined && b.x - last[row] < 118) row++;
+    last[row] = b.x;
+    const y = 200 + row * rowH;
+    svg.append(el("line", {x1: b.x, y1: RAIL_Y + 6, x2: b.x, y2: y, class: "tick"}));
+    svg.append(el("circle", {cx: b.x, cy: RAIL_Y, r: 5, fill: "#1b1f24"}));
+    svg.append(el("rect", {x: b.x - 56, y, width: 112, height: b.h, rx: 3, class: "place"}));
+    svg.append(el("text", {x: b.x, y: y + 14, "text-anchor": "middle"}, b.name));
+    for (let k = 0; k < b.held.length; k += 2)
+      svg.append(el("text", {x: b.x, y: y + 28 + (k / 2) * 13, "text-anchor": "middle", class: "held"},
+                    b.held.slice(k, k + 2).join(", ")));
+  }
+  const height = 200 + Math.max(1, last.length) * rowH + 6;
+  svg.setAttribute("height", height);
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  return svg;
+}
+
+function show(design) {
+  const L = design.layout || {}, places = design.places || {};
+  document.getElementById("title").textContent = L.name || "Layout";
+  document.title = (L.name || "Layout") + " - layout file viewer";
+  document.getElementById("givens").textContent =
+    [L.railroad, L.region, L.era && "era " + L.era, L.rulebook && "rulebook " + L.rulebook]
+      .filter(Boolean).join(" · ");
+  const lines = document.getElementById("lines");
+  for (const [subName, sub] of Object.entries(L.subdivision || {}))
+    for (const [lineName, line] of Object.entries(sub.line || {})) {
+      const h = document.createElement("h2");
+      h.textContent = `${subName} subdivision, ${lineName} line`;
+      const box = document.createElement("div");
+      box.className = "scroll";
+      box.append(drawLine(lineName, line, sub, places));
+      lines.append(h, box);
+    }
+  const found = [];
+  const derived = design.derived || {};
+  for (const f of derived.findings || []) found.push(typeof f === "string" ? f : JSON.stringify(f));
+  for (const [place, rec] of Object.entries(derived.places || {}))
+    for (const f of rec.findings || []) found.push(`${place}: ${f}`);
+  const box = document.getElementById("findings");
+  if (!design.derived) box.innerHTML = '<span class="none">The file has no derived part.</span>';
+  else if (!found.length) box.innerHTML = '<span class="none">None.</span>';
+  else {
+    const ul = document.createElement("ul");
+    for (const f of found) { const li = document.createElement("li"); li.textContent = f; ul.append(li); }
+    box.append(ul);
+  }
+}
+
+const file = new URLSearchParams(location.search).get("file") || "prototypes/coast-sheet/coast.design.json";
+fetch("../" + file).then(r => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); })
+  .then(show).catch(e => { document.getElementById("error").textContent = String(e); });
+</script>
+</body>
+</html>
