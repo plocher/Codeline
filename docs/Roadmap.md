@@ -131,7 +131,10 @@ M0 to M3 are built: the engine, the station file and the on-screen panel run all
 - The as-built chain shows what `main` can do. It is the measure of what must not be lost, and it is not the judge of which chain is right.
 - The as-built chain is removed on the branch, as the last step. The merge to `main` then changes nothing that runs.
 
-**The layout.** SPCoast in the new form is `tools/spcoast.design.json`, its stated part and its derived part. It is the new chain's source: its tools read that file and nothing of `tools/spcoast.layout.json`. It was converted once from the as-built file by `prototypes/playtest59/convert.py`, which stays a throwaway.
+**The layout.** The new chain has two design files, and its tools read nothing of `tools/spcoast.layout.json`.
+
+- `tools/coast.design.json` is the design that the work goes on with: the Southern Pacific's Coast line as the prototype had it in 1992, from Gilroy to Watsonville Junction. It is written in the new form from the start, level by level: the givens and the timetable, then the main track and the control points, then detail from the owner's knowledge of the line and the SP track charts. Level 2 and above return what the layout exercised, such as Watsonville's entrance-exit selectors.
+- `tools/spcoast.design.json` is the dismantled layout, converted once from the as-built file by `prototypes/playtest59/convert.py`. It is a stand-in with one job: it is the only layout that both chains hold, so the comparisons run on it. It is kept as it passes and is not developed.
 
 **The seam.** A consumer reads the layout file, its stated part and its derived part, together with the Parts library. The expander prints every appliance of a place in full by the rules the documents state, and adds no fact of its own: it is a convenience. Every fact the expander has to take from somewhere else is a gap in the data model. Until those rules are a text that a tool can run ([issue 68](https://github.com/plocher/Codeline/issues/68)), a tool reads the expander's printed output, the station host included, so that the rules have one implementation.
 
