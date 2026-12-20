@@ -306,10 +306,31 @@ importers write what follows from a preference on the things themselves, and eve
 </td><td>
 
 **`mast names`** · text · Optional · Default: none<br>
-The name of a new mast.
+The name of a new mast, made from its signal, its direction letter and its heads.
+
+**A name that Studio fills in is the designer's to change.** A name that departs from the preference is valid.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
+<tr valign="top"><td>
+
+```js
+"switch names": "milepost",
+"signal names": "switch + 1",
+```
+
+</td><td>
+
+**`switch names`** · `"milepost"` · Optional · Default: none<br>
+The name of a new switch. A dispatcher's switch takes the milepost of its place in tenths, as an odd number: the
+greatest one below the milepost that the place has not used. At Corporal, milepost 83.0, the first is `829` and the
+next `827`. A crew's switch takes the least odd number that the place has not used: `1`, `3`, `5`.
+
+**`signal names`** · `"switch + 1"` · Optional · Default: none<br>
+The name of a new signal: the number of the switch that it protects, and one more. The signal of switch `829` is `830`.
+A mast then takes its name from `mast names`: `830WAB`.
+
+</td></tr>
 <tr valign="top"><td>
 
 ```js
@@ -2709,7 +2730,7 @@ The order of the fields:
 | Of | Order |
 | :--- | :--- |
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
-| `preferences` | `mast names`, `main track numbers`, `trains keep to`, `new track` |
+| `preferences` | `mast names`, `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track` |
 | A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
 | A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
