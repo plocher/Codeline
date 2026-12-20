@@ -1,0 +1,7 @@
+GCaltrain: track 771T is named by one end. The trial form has no rail without two ends, so a bumper `end of 771T` was made for its far end.
+Luchessa: track 03T is named by one end. The trial form has no rail without two ends, so a bumper `end of 03T` was made for its far end.
+Luchessa: track Gilroy Industry is in no block: dark, and it now has no name.
+Corporal: track Beet Loader 1 is in no block: dark, and it now has no name.
+Corporal: track Beet Loader 2 is in no block: dark, and it now has no name.
+Watsonville: track 841T is named by no end: it joins nothing, and the trial form cannot hold it.
+Watsonville: track 843T is named by no end: it joins nothing, and the trial form cannot hold it.
