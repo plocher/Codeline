@@ -323,7 +323,7 @@ The name of a new mast, made from its signal, its direction letter and its heads
 
 **`switch names`** · `"milepost"` · Optional · Default: none<br>
 The name of a new switch. A dispatcher's switch takes the milepost of its place in tenths, as an odd number: the
-greatest one below the milepost that the place has not used. At Corporal, milepost 83.0, the first is `829` and the
+greatest one at or below the milepost that the place has not used. At Corporal, milepost 83.0, the first is `829` and the
 next `827`. A crew's switch takes the least odd number that the place has not used: `1`, `3`, `5`.
 
 **`signal names`** · `"switch + 1"` · Optional · Default: none<br>

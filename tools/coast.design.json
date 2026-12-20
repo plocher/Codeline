@@ -95,10 +95,26 @@
         "milepost": 97.3
        }
       ],
+      "equations": [
+       {
+        "after": "Lick",
+        "left": 50.94,
+        "right": 51.64
+       }
+      ],
       "mains": [
        {
         "from": {
-         "station": "Gilroy"
+         "station": "San Jose"
+        },
+        "to": {
+         "station": "Coyote"
+        },
+        "is": "2MT"
+       },
+       {
+        "from": {
+         "station": "Coyote"
         },
         "to": {
          "station": "Luchessa"
@@ -225,16 +241,414 @@
   }
  },
  "places": {
-  "Gilroy": {
+  "Delmas": {
+   "location": {
+    "line": "Coast",
+    "milepost": 47.85
+   },
    "edge": {
     "E1": {
      "track": {
-      "switch": "769",
+      "switch": "477",
+      "end": "normal"
+     },
+     "leads to": "San Jose"
+    },
+    "E2": {
+     "track": {
+      "switch": "475",
       "end": "common"
      },
      "leads to": "San Jose"
     }
    },
+   "switch": {
+    "477": {
+     "common": {
+      "at": "Mack",
+      "switch": "481",
+      "end": "common"
+     },
+     "normal": {
+      "edge": "E1"
+     },
+     "reverse": {
+      "switch": "475",
+      "end": "reverse"
+     },
+     "milepost": 47.85,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    },
+    "475": {
+     "common": {
+      "edge": "E2"
+     },
+     "normal": {
+      "at": "Mack",
+      "switch": "479",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "477",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "477",
+      "end": "common"
+     },
+     "main": "Main 1"
+    },
+    {
+     "on": {
+      "switch": "475",
+      "end": "normal"
+     },
+     "main": "Main 2"
+    }
+   ]
+  },
+  "Mack": {
+   "location": {
+    "line": "Coast",
+    "milepost": 48.26
+   },
+   "switch": {
+    "481": {
+     "common": {
+      "at": "Delmas",
+      "switch": "477",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Michael",
+      "switch": "485",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "479",
+      "end": "reverse"
+     },
+     "milepost": 48.26,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "479": {
+     "common": {
+      "switch": "477",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Delmas",
+      "switch": "475",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "481",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "477": {
+     "common": {
+      "switch": "479",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Michael",
+      "switch": "481",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Michael",
+      "switch": "481",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "477",
+      "end": "reverse"
+     },
+     "name": "Tamien Siding"
+    }
+   ]
+  },
+  "Michael": {
+   "location": {
+    "line": "Coast",
+    "milepost": 48.64
+   },
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "leads to": "Yard storage lead"
+    }
+   },
+   "switch": {
+    "485": {
+     "common": {
+      "at": "Lick",
+      "switch": "509",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Mack",
+      "switch": "481",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "483",
+      "end": "reverse"
+     },
+     "milepost": 48.64,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    },
+    "483": {
+     "common": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Lick",
+      "switch": "511",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "485",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    },
+    "481": {
+     "common": {
+      "switch": "1",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Mack",
+      "switch": "477",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Mack",
+      "switch": "477",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    },
+    "1": {
+     "common": {
+      "switch": "481",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "483",
+      "end": "common"
+     },
+     "reverse": {
+      "edge": "E1"
+     },
+     "switch.hand": "RH"
+    }
+   }
+  },
+  "Lick": {
+   "switch": {
+    "515": {
+     "common": {
+      "at": "Coyote",
+      "switch": "599",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "509",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "513",
+      "end": "reverse"
+     },
+     "milepost": 51.63,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    },
+    "513": {
+     "common": {
+      "switch": "511",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Coyote",
+      "switch": "599",
+      "end": "reverse"
+     },
+     "reverse": {
+      "switch": "515",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    },
+    "511": {
+     "common": {
+      "switch": "513",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Michael",
+      "switch": "483",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "509",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "509": {
+     "common": {
+      "at": "Michael",
+      "switch": "485",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "515",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "511",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    }
+   }
+  },
+  "Coyote": {
+   "switch": {
+    "599": {
+     "common": {
+      "at": "Morgan Hill North",
+      "switch": "681",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Lick",
+      "switch": "515",
+      "end": "common"
+     },
+     "reverse": {
+      "at": "Lick",
+      "switch": "513",
+      "end": "normal"
+     },
+     "milepost": 59.9,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    }
+   }
+  },
+  "Morgan Hill North": {
+   "location": {
+    "line": "Coast",
+    "milepost": 68.13
+   },
+   "switch": {
+    "681": {
+     "common": {
+      "at": "Coyote",
+      "switch": "599",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Morgan Hill South",
+      "switch": "701",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Morgan Hill South",
+      "switch": "701",
+      "end": "reverse"
+     },
+     "milepost": 68.13,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
+    }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "681",
+      "end": "reverse"
+     },
+     "name": "Morgan Hill Controlled Siding",
+     "length": 10529
+    }
+   ]
+  },
+  "Morgan Hill South": {
+   "location": {
+    "line": "Coast",
+    "milepost": 70.1
+   },
+   "switch": {
+    "701": {
+     "common": {
+      "at": "Gilroy",
+      "switch": "769",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Morgan Hill North",
+      "switch": "681",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Morgan Hill North",
+      "switch": "681",
+      "end": "reverse"
+     },
+     "milepost": 70.1,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    }
+   }
+  },
+  "Gilroy": {
    "bumper": {
     "B1": {
      "track": {
@@ -246,7 +660,9 @@
    "switch": {
     "769": {
      "common": {
-      "edge": "E1"
+      "at": "Morgan Hill South",
+      "switch": "701",
+      "end": "common"
      },
      "normal": {
       "switch": "2",
@@ -554,7 +970,7 @@
   }
  },
  "derived": {
-  "of": "sha256:a43c4b6d639edc79",
+  "of": "sha256:bd9a91d3fd3dd4b8",
   "lines": {},
   "places": {}
  }
