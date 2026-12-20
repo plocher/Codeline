@@ -691,26 +691,8 @@
    "bumper": {
     "B1": {
      "track": {
-      "switch": "4",
-      "end": "normal"
-     }
-    },
-    "B2": {
-     "track": {
-      "switch": "5",
-      "end": "normal"
-     }
-    },
-    "B3": {
-     "track": {
-      "switch": "6",
-      "end": "normal"
-     }
-    },
-    "B4": {
-     "track": {
-      "switch": "6",
-      "end": "reverse"
+      "switch": "9",
+      "end": "common"
      }
     }
    },
@@ -771,7 +753,8 @@
       "end": "reverse"
      },
      "normal": {
-      "bumper": "B1"
+      "switch": "6",
+      "end": "common"
      },
      "reverse": {
       "switch": "5",
@@ -785,24 +768,71 @@
       "end": "reverse"
      },
      "normal": {
-      "bumper": "B2"
+      "switch": "7",
+      "end": "reverse"
      },
      "reverse": {
-      "switch": "6",
-      "end": "common"
+      "switch": "9",
+      "end": "normal"
      },
      "switch.hand": "RH"
     },
     "6": {
      "common": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "switch.hand": "LH"
+    },
+    "7": {
+     "common": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "reverse": {
       "switch": "5",
+      "end": "normal"
+     },
+     "switch.hand": "LH"
+    },
+    "8": {
+     "common": {
+      "switch": "9",
       "end": "reverse"
      },
      "normal": {
-      "bumper": "B3"
+      "switch": "7",
+      "end": "common"
      },
      "reverse": {
-      "bumper": "B4"
+      "switch": "6",
+      "end": "reverse"
+     },
+     "switch.hand": "RH"
+    },
+    "9": {
+     "common": {
+      "bumper": "B1"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "common"
      },
      "switch.hand": "RH"
     }
@@ -810,7 +840,8 @@
    "track": [
     {
      "on": {
-      "bumper": "B4"
+      "switch": "5",
+      "end": "reverse"
      },
      "station": "Gilroy",
      "platform": 600
@@ -988,7 +1019,7 @@
   }
  },
  "derived": {
-  "of": "sha256:606f8b68f555303c",
+  "of": "sha256:3425c68cdfd4d1cb",
   "lines": {},
   "places": {}
  }

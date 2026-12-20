@@ -279,6 +279,11 @@ function trackPlan(design) {
     before = pos;
     for (const n of mine) n.col = Math.max(n.col, floor);
     relax();
+    // The track that leaves the place to the right leaves it beyond everything else in the place.
+    const leaves = n => THROUGH[n.kind].some(end => { const f = far(n, end); return f && f[0].place !== pl && side(n, end) === 1; });
+    const inside = mine.filter(n => !leaves(n));
+    if (inside.length) for (const n of mine) if (leaves(n)) n.col = Math.max(n.col, Math.max(...inside.map(m => m.col)));
+    relax();
     floor = Math.max(...mine.map(n => n.col)) + 1;
   }
 
@@ -409,14 +414,17 @@ function drawTrack(design, plan, axis, line, sub) {
     const sp = span[n.place] = span[n.place] || {a: Infinity, b: -Infinity, top: Infinity, low: -Infinity, cp: false};
     sp.a = Math.min(sp.a, x(n)); sp.b = Math.max(sp.b, x(n));
     sp.top = Math.min(sp.top, y(n.lane)); sp.low = Math.max(sp.low, y(n.lane));
-    if (n.value["switch.authorization"] === "DISPATCHER" || n.value["switch.authorization"] === "DUAL") sp.cp = true;
+    if (n.value["switch.authorization"] === "DISPATCHER" || n.value["switch.authorization"] === "DUAL") {
+      sp.cp = true;                                   // the control point is the dispatcher's switches
+      sp.ca = Math.min(sp.ca === undefined ? Infinity : sp.ca, x(n)); sp.cb = Math.max(sp.cb === undefined ? -Infinity : sp.cb, x(n));
+    }
   }
   Object.entries(span).sort((a, b) => a[1].a - b[1].a).forEach(([place, sp], i) => {
     const loc = places[place].location || {}, st = stations.find(s => s.name === (loc.station || place));
     const mp = loc.milepost !== undefined ? loc.milepost : st && st.milepost;
     const ty = bottom + 12 + (i % 2) * 13;
-    if (sp.cp) svg.append(el("rect", {x: sp.a - 20, y: sp.top - 22, width: sp.b - sp.a + 40, height: bottom - sp.top + 22, class: "cp"}));
-    svg.append(el("text", {x: (sp.a + sp.b) / 2, y: ty, "text-anchor": "middle", class: "placename"},
+    if (sp.cp) svg.append(el("rect", {x: sp.ca - 20, y: sp.top - 22, width: sp.cb - sp.ca + 40, height: bottom - sp.top + 22, class: "cp"}));
+    svg.append(el("text", {x: sp.cp ? (sp.ca + sp.cb) / 2 : (sp.a + sp.b) / 2, y: ty, "text-anchor": "middle", class: "placename"},
                   (sp.cp ? "CP " : "") + place + (mp === undefined ? "" : "  " + mp)));
   });
 
