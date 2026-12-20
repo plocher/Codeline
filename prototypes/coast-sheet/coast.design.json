@@ -1,0 +1,435 @@
+{
+ "version": "design/0.0.1",
+ "layout": {
+  "name": "Coast, as drawn in 2016",
+  "railroad": "Union Pacific",
+  "region": "Coast Subdivision",
+  "era": "2016",
+  "directions": {
+   "left": "West",
+   "right": "East"
+  },
+  "subdivision": {
+   "Coast": {
+    "method": {
+     "is": "CTC"
+    },
+    "line": {
+     "Coast": {
+      "main track": {
+       "at": "Corporal",
+       "switch": "1",
+       "end": "common"
+      },
+      "stations": [
+       {
+        "name": "Gilroy",
+        "milepost": 77.0
+       },
+       {
+        "name": "Luchessa",
+        "milepost": 78.4
+       },
+       {
+        "name": "Carnadero",
+        "milepost": 79.7
+       },
+       {
+        "name": "Corporal",
+        "milepost": 83.0
+       },
+       {
+        "name": "Sargent",
+        "milepost": 83.6
+       },
+       {
+        "name": "Logan",
+        "milepost": 89.7
+       },
+       {
+        "name": "Aromas",
+        "milepost": 91.5
+       },
+       {
+        "name": "Watsonville Junction",
+        "milepost": 97.3
+       }
+      ],
+      "mains": [
+       {
+        "from": {
+         "station": "Gilroy"
+        },
+        "to": {
+         "station": "Luchessa"
+        },
+        "is": "MT"
+       },
+       {
+        "from": {
+         "station": "Luchessa"
+        },
+        "to": {
+         "station": "Corporal"
+        },
+        "is": "2MT"
+       },
+       {
+        "from": {
+         "station": "Corporal"
+        },
+        "to": {
+         "station": "Logan"
+        },
+        "is": "MT"
+       },
+       {
+        "from": {
+         "station": "Logan"
+        },
+        "to": {
+         "station": "Watsonville Junction"
+        },
+        "is": "2MT"
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "railroads": {
+  "Union Pacific": [
+   {
+    "from": 1996,
+    "rulebook": "GCOR",
+    "mast family": "COLOR_LIGHT"
+   }
+  ]
+ },
+ "rulebooks": {
+  "GCOR": {
+   "from": 1985
+  }
+ },
+ "places": {
+  "Gilroy": {
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "1",
+      "end": "common"
+     },
+     "leads to": "San Jose"
+    }
+   },
+   "bumper": {
+    "B1": {
+     "track": {
+      "switch": "9",
+      "end": "common"
+     }
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "edge": "E1"
+     },
+     "normal": {
+      "switch": "2",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "4",
+      "end": "common"
+     },
+     "milepost": 77.0,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    },
+    "2": {
+     "common": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "3",
+      "end": "reverse"
+     }
+    },
+    "3": {
+     "common": {
+      "at": "Luchessa",
+      "switch": "1",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "2",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "2",
+      "end": "reverse"
+     }
+    },
+    "4": {
+     "common": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "6",
+      "end": "common"
+     }
+    },
+    "5": {
+     "common": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "9",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "7",
+      "end": "reverse"
+     }
+    },
+    "6": {
+     "common": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "reverse"
+     }
+    },
+    "7": {
+     "common": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "5",
+      "end": "reverse"
+     }
+    },
+    "8": {
+     "common": {
+      "switch": "9",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "6",
+      "end": "reverse"
+     }
+    },
+    "9": {
+     "common": {
+      "bumper": "B1"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "common"
+     }
+    }
+   }
+  },
+  "Luchessa": {
+   "track": [
+    {
+     "on": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "main": "Main 2"
+    },
+    {
+     "on": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "main": "Main 1"
+    }
+   ],
+   "switch": {
+    "1": {
+     "common": {
+      "at": "Gilroy",
+      "switch": "3",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Carnadero",
+      "switch": "1",
+      "end": "common"
+     },
+     "reverse": {
+      "at": "Corporal",
+      "switch": "1",
+      "end": "reverse"
+     },
+     "milepost": 78.4,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   }
+  },
+  "Carnadero": {
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "leads to": "Hollister Subdivision"
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "at": "Luchessa",
+      "switch": "1",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Corporal",
+      "switch": "1",
+      "end": "normal"
+     },
+     "reverse": {
+      "edge": "E1"
+     },
+     "milepost": 79.7
+    }
+   }
+  },
+  "Corporal": {
+   "switch": {
+    "1": {
+     "common": {
+      "at": "Logan",
+      "switch": "1",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Carnadero",
+      "switch": "1",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Luchessa",
+      "switch": "1",
+      "end": "reverse"
+     },
+     "milepost": 83.1,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   }
+  },
+  "Logan": {
+   "track": [
+    {
+     "on": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "main": "Main 2"
+    },
+    {
+     "on": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "main": "Main 1"
+    }
+   ],
+   "switch": {
+    "1": {
+     "common": {
+      "at": "Corporal",
+      "switch": "1",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Watsonville Junction",
+      "switch": "1",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Watsonville Junction",
+      "switch": "1",
+      "end": "reverse"
+     },
+     "milepost": 89.6,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   }
+  },
+  "Watsonville Junction": {
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "1",
+      "end": "common"
+     },
+     "leads to": "Castroville"
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "edge": "E1"
+     },
+     "normal": {
+      "at": "Logan",
+      "switch": "1",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Logan",
+      "switch": "1",
+      "end": "reverse"
+     },
+     "milepost": 97.4,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
+    }
+   }
+  }
+ },
+ "derived": {
+  "of": "sha256:4a25495bdb2783d2",
+  "lines": {},
+  "places": {}
+ }
+}
