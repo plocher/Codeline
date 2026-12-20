@@ -186,6 +186,10 @@ and every reference to it in one step.
 
 ### 3.1 `layout` and `subdivision`
 
+The layout's head and its stations (3.2, 3.3) are level 0, the givens and druthers
+([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2): what a designer states before any track is laid.
+`preferences` holds the druthers, and the other fields are givens.
+
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
 <tr valign="top"><td>
@@ -598,7 +602,7 @@ Two lines can count in opposite directions. The one whose mileposts rise to the 
 What the timetable calls it.
 
 **`milepost`** · milepost · Optional · Default: none<br>
-Where the station is on this line.
+Where the station is on this line: its milepost on the prototype, which anchors the layout to it.
 
 </td></tr>
 </table>
@@ -992,7 +996,7 @@ The current of traffic of the main track.
 What people call the segment that the piece is in.
 
 **`length`** · whole number, scale feet · Optional · Default: not known<br>
-The length of the segment that the piece is in.
+The length of the segment that the piece is in, as built. It says how many cars fit, and no milepost gives it.
 
 </td></tr>
 <tr valign="top"><td>

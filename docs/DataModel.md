@@ -153,6 +153,17 @@ Each level is a diagram that a person reads, and each adds detail to the one abo
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring, and the processors that the logic runs on. | Processors, and the implementation model, below the Smart Appliance contract. |
 
+**Before the first level come the givens and druthers: level 0.** They are what a designer knows before any track is
+laid. The givens are the layout's facts: its name, its railroad, region and era, its rulebook, and the timetable, which
+is the stations of each line in order with their mileposts. The druthers are the designer's preferences
+([File Form](FileForm.md) 3.1). Level 0 is a form that a designer fills in, and it has no diagram.
+
+**A milepost is an anchor to the prototype.** It says which point of the real railroad a station or a thing stands for,
+and it measures nothing on the layout: track inside a place is condensed, and track between places is cut short. A
+thing that stands in the track may state one, and most things state none. The length that matters on a layout is that
+of a segment where cars must fit, such as a siding, and it is stated in scale feet ([File Form](FileForm.md) 3.7).
+Neither is worked out from the other.
+
 A relationship between two levels is held once and followed from either end: given a
 line, its segments can be listed. What a level does not know of the level below is how
 that level is made. A line is made of segments, and it does not depend on what a

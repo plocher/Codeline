@@ -4,8 +4,7 @@
   "name": "SPCoast",
   "railroad": "Southern Pacific",
   "region": "Coast Line",
-  "era": "1960+",
-  "rulebook": "GCOR",
+  "era": "1992",
   "directions": {
    "left": "West",
    "right": "East"
@@ -19,20 +18,56 @@
      "Coast": {
       "stations": [
        {
-        "name": "GCaltrain",
-        "milepost": 77.1
+        "name": "San Jose",
+        "milepost": 46.9
+       },
+       {
+        "name": "Tamien",
+        "milepost": 48.5
+       },
+       {
+        "name": "Lick",
+        "milepost": 50.9
+       },
+       {
+        "name": "Capitol",
+        "milepost": 52.4
+       },
+       {
+        "name": "Blossom Hill",
+        "milepost": 55.7
+       },
+       {
+        "name": "Coyote",
+        "milepost": 59.9
+       },
+       {
+        "name": "Perry",
+        "milepost": 64.5
+       },
+       {
+        "name": "Morgan Hill",
+        "milepost": 67.5
+       },
+       {
+        "name": "San Martin",
+        "milepost": 71.2
+       },
+       {
+        "name": "Rucker",
+        "milepost": 75.1
        },
        {
         "name": "Gilroy",
-        "milepost": 77.9
+        "milepost": 77.0
        },
        {
         "name": "Luchessa",
-        "milepost": 79.5
+        "milepost": 78.4
        },
        {
-        "name": "Christopher",
-        "milepost": 81.3
+        "name": "Carnadero",
+        "milepost": 79.7
        },
        {
         "name": "Corporal",
@@ -40,11 +75,19 @@
        },
        {
         "name": "Sargent",
-        "milepost": 83.5
+        "milepost": 83.6
        },
        {
-        "name": "Watsonville",
-        "milepost": 83.7
+        "name": "Logan",
+        "milepost": 89.7
+       },
+       {
+        "name": "Aromas",
+        "milepost": 91.5
+       },
+       {
+        "name": "Watsonville Junction",
+        "milepost": 97.3
        }
       ],
       "main track": {
@@ -55,7 +98,7 @@
       "mains": [
        {
         "from": {
-         "station": "GCaltrain"
+         "station": "Gilroy"
         },
         "to": {
          "station": "Luchessa"
@@ -76,7 +119,7 @@
          "station": "Corporal"
         },
         "to": {
-         "station": "Watsonville"
+         "station": "Watsonville Junction"
         },
         "is": "MT"
        }
@@ -86,8 +129,78 @@
    }
   }
  },
+ "railroads": {
+  "Southern Pacific": [
+   {
+    "from": 1990,
+    "rulebook": "SP-1990",
+    "mast family": "COLOR_LIGHT"
+   },
+   {
+    "from": 1996,
+    "rulebook": "GCOR",
+    "mast family": "COLOR_LIGHT"
+   }
+  ]
+ },
+ "rulebooks": {
+  "GCOR": {
+   "from": 1985
+  },
+  "SP-1990": {
+   "from": 1990,
+   "masts": {
+    "COLOR_LIGHT": {
+     "1 head": {
+      "STOP": [
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW"
+      ],
+      "CLEAR": [
+       "GREEN"
+      ]
+     },
+     "2 heads": {
+      "STOP": [
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN"
+      ]
+     }
+    }
+   }
+  }
+ },
  "places": {
   "GCaltrain": {
+   "location": {
+    "line": "Coast",
+    "station": "Gilroy"
+   },
    "block": {
     "771T1": {
      "sections": [
@@ -370,6 +483,10 @@
    }
   },
   "Gilroy": {
+   "location": {
+    "line": "Coast",
+    "milepost": 77.3
+   },
    "block": {
     "01T": {
      "sections": [
@@ -926,6 +1043,10 @@
    ]
   },
   "Christopher": {
+   "location": {
+    "line": "Coast",
+    "milepost": 81.3
+   },
    "block": {
     "01T": {
      "sections": [
@@ -1777,6 +1898,10 @@
    }
   },
   "Watsonville": {
+   "location": {
+    "line": "Coast",
+    "station": "Watsonville Junction"
+   },
    "block": {
     "03T": {
      "sections": [
@@ -7030,7 +7155,7 @@
   }
  },
  "derived": {
-  "of": "sha256:262445eaf035c75f",
+  "of": "sha256:74f4d81fe3f2b007",
   "lines": {
    "Coast": {
     "between": {

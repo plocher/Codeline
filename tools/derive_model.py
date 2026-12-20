@@ -257,16 +257,21 @@ def derive_automatic(out):
         out[place].setdefault("automatic", {})[mname] = r
 
 
-def station_order():
-    order = []
+def where(place):
+    """(subdivision, line, milepost) of a place: its `location`, or the station of its name (File Form 3.6)."""
+    loc = PLACES[place].get("location")
     for sub in DESIGN["layout"].get("subdivision", {}).values():
-        for line in sub.get("line", {}).values():
-            order += [s["name"] for s in line.get("stations", [])]
-    return order
+        for lname, line in sub.get("line", {}).items():
+            stations = {s["name"]: s.get("milepost") for s in line.get("stations", [])}
+            if loc and loc.get("line") == lname:
+                return sub, line, loc.get("milepost", stations.get(loc.get("station")))
+            if not loc and place in stations:
+                return sub, line, stations[place]
+    return None, None, None
 
 
 def derive_between(lines):
-    order, seen = station_order(), set()
+    seen = set()
     lname = next((ln for sub in DESIGN["layout"].get("subdivision", {}).values() for ln in sub.get("line", {})), None)
     if len([ln for sub in DESIGN["layout"].get("subdivision", {}).values() for ln in sub.get("line", {})]) > 1:
         took("Which line a stretch between two home signals belongs to, where the layout has several lines.")
@@ -300,8 +305,9 @@ def derive_between(lines):
         seen.add(key)
         ends = [(place, mname), far]
 
-        def rank(e):
-            return order.index(e[0]) if e[0] in order else len(order)
+        def rank(e):         # along the line, by the milepost of the place
+            mp = where(e[0])[2]
+            return mp if mp is not None else float("inf")
         if rank(ends[0]) > rank(ends[1]) or (rank(ends[0]) == rank(ends[1]) and m["direction"] == "right"):
             ends, blocks = ends[::-1], blocks[::-1]
         lines.setdefault(lname, {}).setdefault("between", {})[blocks[0][1]] = {
@@ -589,18 +595,14 @@ def derive_ladders(out):
 
 def derive_train_orders():
     """File Form 5.3: a train order signal at a station whose method of operation is other than TT&TO."""
-    methods = {}
-    for sub in DESIGN["layout"].get("subdivision", {}).values():
-        for line in sub.get("line", {}).values():
-            for st in line.get("stations", []):
-                methods[st["name"]] = sub.get("method", {}).get("is")
-            if line.get("method"):
-                took("The method of operation of a station where the line has `method` bands; the "
-                     "subdivision's was used.")
     for place, rec in PLACES.items():
+        sub, line, _ = where(place)
+        method = sub.get("method", {}).get("is") if sub else None
+        if line and line.get("method"):
+            took("The method of operation of a place where the line has `method` bands; the subdivision's was used.")
         for name in rec.get("train order", {}):
-            if methods.get(place) != "TT&TO":
-                finding(place, f"train order {name}: its station is under {methods.get(place)}, and a train order "
+            if method != "TT&TO":
+                finding(place, f"train order {name}: its station is under {method}, and a train order "
                                f"signal belongs to TT&TO")
 
 

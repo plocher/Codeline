@@ -57,13 +57,18 @@ def appliance_id(place, where, ref):
 def office_of(place):
     """The office that the station of a place is assigned to (File Form 3.4)."""
     offices = list(DESIGN.get("offices", {}))
+    loc = DESIGN["places"][place].get("location")
     for sub in DESIGN["layout"].get("subdivision", {}).values():
-        for line in sub.get("line", {}).values():
-            names = [s["name"] for s in line.get("stations", [])]
-            if place not in names:
+        for lname, line in sub.get("line", {}).items():
+            stations = {s["name"]: s.get("milepost") for s in line.get("stations", [])}
+            if loc and loc.get("line") == lname:        # where the place is (File Form 3.6)
+                milepost = loc.get("milepost", stations.get(loc.get("station")))
+            elif not loc and place in stations:
+                milepost = stations[place]
+            else:
                 continue
             for a in line.get("office", []):
-                if names.index(a["from"]) <= names.index(place) <= names.index(a["to"]):
+                if milepost is not None and stations[a["from"]] <= milepost <= stations[a["to"]]:
                     return a["is"]
             return sub.get("office") or (offices[0] if len(offices) == 1 else None)
     return None
