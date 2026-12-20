@@ -108,12 +108,13 @@ in the repository.
   feature; `tests/` holds only unit tests.
 - **Work on the checked-out branch.** The data model and everything built on it is on
   `claude/appliance-model-33ad9c`, pull request 35, which the repository folder has
-  checked out (owner, 2026-12-14 and 2026-12-17). It replaces `main` when it works.
+  checked out (owner, 2026-12-14 and 2026-12-17). It replaces `main` when it works: the
+  bar and the method are milestone M4 in `docs/Roadmap.md` section 4.
   `main` keeps working meanwhile and takes only fixes that do not depend on the new
   shape. Commit each semantic step, unasked, once `make check` passes; a commit that
   changes only documents needs no gate. The commit body is conversational: what changed
-  in meaning, why, the point the owner raised, and what is still open. **Push only when
-  asked.**
+  in meaning, why, the point the owner raised, and what is still open. **Push when a
+  milestone is reached**, unasked (owner, 2026-12-18).
 - **Do not use `git add -A` blindly.** Untracked files of the owner's may be in the
   tree (for example under `docs/research/`).
 - **Codeline holds all new code.** The `FieldUnit*` and KiCad repositories are

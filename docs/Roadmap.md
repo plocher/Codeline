@@ -7,7 +7,7 @@
 
 The documents in this repository describe what Codeline is. This roadmap describes the order in which it gets built, what is taken from earlier work, and what is still undecided.
 
-**Status:** draft for review. Milestones M0–M3 are planned in detail; later work is listed but not sequenced.
+**Status:** draft for review. Milestones M0–M3 are built. M4, the current work, moves them onto the Functional Data Model. Later work is listed but not sequenced.
 
 ---
 
@@ -117,6 +117,49 @@ Three pieces that do not depend on each other.
 - A way to place and move a simulated train (shunt simulated sensors).
 
 **Shown by:** a person lines the Walkthrough route with on-screen levers, presses CODE, and watches lamps and signals follow.
+
+### M4 — The Data Model Takes Over
+
+M0 to M3 are built: the engine, the station file and the on-screen panel run all seven places of SPCoast. This is the *as-built chain*. The Functional Data Model ([DataModel](DataModel.md), [File Form](FileForm.md), [Parts](Parts.md)) is the *new chain*. M4 moves every capability of the as-built chain onto the new chain, on the branch of pull request 35, and ends with the as-built chain removed.
+
+**The bar.** Every capability that `main` has is on the new chain, at least as good as before.
+
+**The method.**
+
+- Both chains stay on the branch and in the gate, and are compared place by place.
+- Each difference between them is one of two kinds. A fault of the new chain is fixed. A gap or a limit of the as-built chain is recorded as an improvement, with its ruling or its issue. The new chain is never bent to repeat a fault.
+- The as-built chain is removed on the branch, as the last step. The merge to `main` then changes nothing that runs.
+
+**The seam.** A consumer reads the layout file, its stated part and its derived part, together with the Parts library. The expander prints every appliance of a place in full by the rules the documents state, and adds no fact of its own: it is a convenience. Every fact the expander has to take from somewhere else is a gap in the data model. Until those rules are a text that a tool can run ([issue 68](https://github.com/plocher/Codeline/issues/68)), a tool reads the expander's printed output, the station host included, so that the rules have one implementation.
+
+**The station file** has no place in the new chain. Its routes are the derived part's, its appliances are the expander's, and each value of its `STOPGAPS` table becomes a statement in the layout file, a default of the model, or a finding.
+
+**The capabilities.** A capability is *as-built* while only the as-built chain has it, *compared* while both have it and a scenario compares them, and *moved* when the as-built form is removed.
+
+| Capability | As-built | New chain | State |
+| :--- | :--- | :--- | :--- |
+| Import from KiCad | `tools/import_kicad.py` | The importer writes the layout file ([issue 64](https://github.com/plocher/Codeline/issues/64)); `prototypes/playtest59/convert.py` converts the as-built file meanwhile | as-built |
+| Import from CATS | `tools/cats_import.py` | | as-built |
+| The derived part | `tools/layout_model` | `prototypes/playtest59/derive.py` | as-built |
+| Every appliance of a place | `tools/station_file.py` | `prototypes/playtest59/expand.py` ([issue 63](https://github.com/plocher/Codeline/issues/63)) | as-built |
+| The packets and the panel of an office | `tools/codeline_chart.py`, `tools/panel_file.py` | | as-built |
+| The vital logic | `src/codeline/engine/` | `src/codeline/model/`, CP Corporal built by hand | as-built |
+| The code line and the office | `src/codeline/engine/`, `tools/codeline_office.py` | | as-built |
+| A simulated station | `StationHost`, `tools/run_layout.py` | | as-built |
+| The on-screen panel | `web/` | | as-built |
+| Drawings of the plan | `tools/render_spcoast_svgs.py`, `tools/trackplan.py` | | as-built |
+
+**The comparisons.** Three points are compared by scenarios in the gate, each with its list of recorded improvements:
+
+| Point | As-built | New chain |
+| :--- | :--- | :--- |
+| Routes | The station file's `route` records | The routes of the derived part |
+| Appliances | The station file's appliances | The expander's output |
+| Behaviour on the wire | The engine's host replaying a script | The model's host replaying the same script |
+
+**Shown by:** `make check` passes with the as-built chain removed, the launcher runs all seven places of SPCoast from a layout file in the new form, and [the Walkthrough](Walkthrough.md) replays on the wire.
+
+**After M4:** the field unit constructed for a microcontroller (the cpNode-Xiao sketch of the CTC machine), which prints the same records as calls on the same library, and the rules and equations as text that a tool runs ([issue 68](https://github.com/plocher/Codeline/issues/68)).
 
 ### After M3 *(not yet sequenced)*
 
