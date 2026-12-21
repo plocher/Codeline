@@ -175,6 +175,36 @@
         },
         "is": "Current of Traffic"
        }
+      ],
+      "annotations": [
+       {
+        "kind": "river",
+        "name": "Guadalupe River",
+        "at": {
+         "milepost": 48.0
+        }
+       },
+       {
+        "kind": "highway",
+        "name": "Highway 87",
+        "at": {
+         "milepost": 48.1
+        }
+       },
+       {
+        "kind": "highway",
+        "name": "Highway 101",
+        "at": {
+         "station": "Luchessa"
+        }
+       },
+       {
+        "kind": "highway",
+        "name": "Highway 101",
+        "at": {
+         "station": "Corporal"
+        }
+       }
       ]
      }
     }
@@ -692,6 +722,35 @@
    }
   },
   "Gilroy": {
+   "switch": {
+    "769": {
+     "common": {
+      "at": "Morgan Hill South",
+      "switch": "701",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "common",
+      "at": "Gilroy Yard"
+     },
+     "reverse": {
+      "switch": "1",
+      "end": "common",
+      "at": "Gilroy Yard"
+     },
+     "milepost": 77.0,
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    }
+   }
+  },
+  "Gilroy Yard": {
+   "location": {
+    "line": "Coast",
+    "milepost": 77.46
+   },
    "bumper": {
     "B1": {
      "track": {
@@ -703,6 +762,7 @@
    "switch": {
     "1": {
      "common": {
+      "at": "Gilroy",
       "switch": "769",
       "end": "reverse"
      },
@@ -804,6 +864,7 @@
     },
     "7": {
      "common": {
+      "at": "Gilroy",
       "switch": "769",
       "end": "normal"
      },
@@ -836,25 +897,6 @@
      "switch.hand": "RH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER"
-    },
-    "769": {
-     "common": {
-      "at": "Morgan Hill South",
-      "switch": "701",
-      "end": "common"
-     },
-     "normal": {
-      "switch": "7",
-      "end": "common"
-     },
-     "reverse": {
-      "switch": "1",
-      "end": "common"
-     },
-     "milepost": 77.0,
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH"
     }
    },
    "track": [
@@ -916,7 +958,7 @@
    "switch": {
     "783": {
      "common": {
-      "at": "Gilroy",
+      "at": "Gilroy Yard",
       "switch": "8",
       "end": "common"
      },
@@ -1069,7 +1111,7 @@
   }
  },
  "derived": {
-  "of": "sha256:71731ef919336b73",
+  "of": "sha256:fa5ce5738cef1fc5",
   "lines": {},
   "places": {}
  }

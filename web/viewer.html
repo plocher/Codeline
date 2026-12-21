@@ -10,9 +10,10 @@
   stations in order with their mileposts, the bands of main track and of method, the places and
   what each holds, and the findings of the derived part.
   The page follows the prototype's track charts: the stations over the track, each control point in
-  its box with its milepost, and the bands of method and speed under the same axis. The strip above
-  it is level 1 alone, on that axis, with a grey box at each passenger station. A track that states
-  a station has the box beside it, with the platform's length.
+  its box with its milepost, and the bands of method and speed under the same axis. It is one
+  drawing: the station names stand at a slant over the track, each place has a box under it with what
+  it holds, and a river or a highway of the line's annotations crosses the track where it is. A
+  passenger station has a grey box, beside the track that states it, with the platform's length.
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
   away, the lead goes on down through the normal end and the reverse end runs level), and each thing stands to
@@ -112,75 +113,6 @@ function placesOn(lineName, line, places) {
     out[name] = xOf(i) + Math.max(0, Math.min(1, part)) * STEP;
   }
   return out;
-}
-
-function drawLine(lineName, line, sub, places, axis) {
-  const stations = line.stations || [], names = stations.map(s => s.name);
-  const at = axis ? axis.placeX : placesOn(lineName, line, places);
-  const width = axis ? axis.width : LEFT * 2 + Math.max(0, stations.length - 1) * STEP;
-  const svg = el("svg", {width, height: 330, viewBox: `0 0 ${width} 330`});
-  const xOf = i => (axis ? axis.xs[i] : LEFT + i * STEP);
-
-  stations.forEach((s, i) => {                       // the stations and their mileposts
-    const x = xOf(i);
-    svg.append(el("text", {x, y: 78, transform: `rotate(-35 ${x} 78)`}, s.name));
-    svg.append(el("text", {x, y: 96, "text-anchor": "middle", class: "mp"},
-                  s.milepost === undefined ? "" : s.milepost.toFixed(1)));
-    svg.append(el("line", {x1: x, y1: 102, x2: x, y2: RAIL_Y + 22, class: "tick"}));
-  });
-  const depots = stations.map((s, i) => s.passenger ? el("rect", {x: xOf(i) - 13, y: RAIL_Y - 13, width: 26, height: 8, class: "depot"}) : null);
-
-  const labels = [];
-  for (let i = 0; i + 1 < stations.length; i++) {    // the bands, gap by gap
-    const x1 = xOf(i), x2 = xOf(i + 1);
-    const method = bandOver(line.method, names, i);
-    const is = method ? method.is : (sub.method || {}).is;
-    if (is) {
-      svg.append(el("rect", {x: x1, y: 108, width: x2 - x1, height: 16, fill: METHOD_COLOUR[is] || "#eee"}));
-      const before = i > 0 && ((bandOver(line.method, names, i - 1) || {}).is || (sub.method || {}).is);
-      if (before !== is) labels.push(el("text", {x: x1 + 4, y: 120, class: "band"}, is));
-    }
-    const mains = bandOver(line.mains, names, i);
-    const two = mains && (mains.is === "2MT" || mains.is === "Double");
-    if (!mains) svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "unstated"}));
-    else if (mains.is === "Staging") svg.append(el("text", {x: x1 + 6, y: RAIL_Y + 4, class: "band"}, "staging"));
-    else if (!two) svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
-    else {                                           // two main tracks, drawn apart between the stations
-      svg.append(el("line", {x1, y1: RAIL_Y, x2, y2: RAIL_Y, class: "rail"}));
-      const isTwo = k => { const b = bandOver(line.mains, names, k); return !!b && (b.is === "2MT" || b.is === "Double"); };
-      const from = i > 0 && isTwo(i - 1) ? `M${x1} ${RAIL_Y + GAP}` : `M${x1} ${RAIL_Y} L${x1 + GAP} ${RAIL_Y + GAP}`;
-      const to = i + 2 < stations.length && isTwo(i + 1) ? `L${x2} ${RAIL_Y + GAP}` : `L${x2 - GAP} ${RAIL_Y + GAP} L${x2} ${RAIL_Y}`;
-      svg.append(el("path", {class: "rail", d: `${from} ${to}`}));   // the second track ends where the band does
-      svg.append(el("text", {x: (x1 + x2) / 2, y: RAIL_Y + GAP + 14, "text-anchor": "middle", class: "band"}, mains.is));
-    }
-  }
-
-  for (const t of labels) svg.append(t);
-  for (const r of depots) if (r) svg.append(r);        // a passenger station, beside the track
-  const boxes = Object.entries(at).sort((a, b) => a[1] - b[1]).map(([name, x]) => {
-    const held = Object.entries(places[name])     // the places, and what each holds
-      .filter(([k, v]) => v && typeof v === "object" && !["location", "field", "office"].includes(k))
-      .map(([k, v]) => `${Array.isArray(v) ? v.length : Object.keys(v).length} ${k}`);
-    return {name, x, held, h: 20 + Math.ceil(held.length / 2) * 13 + 4};
-  });
-  const rowH = Math.max(0, ...boxes.map(b => b.h)) + 10, last = [];
-  for (const b of boxes) {                           // the first row where the box is clear of the one before
-    let row = 0;
-    while (last[row] !== undefined && b.x - last[row] < 118) row++;
-    last[row] = b.x;
-    const y = 200 + row * rowH;
-    svg.append(el("line", {x1: b.x, y1: RAIL_Y + 6, x2: b.x, y2: y, class: "tick"}));
-    svg.append(el("circle", {cx: b.x, cy: RAIL_Y, r: 5, fill: "#1b1f24"}));
-    svg.append(el("rect", {x: b.x - 56, y, width: 112, height: b.h, rx: 3, class: "place"}));
-    svg.append(el("text", {x: b.x, y: y + 14, "text-anchor": "middle"}, b.name));
-    for (let k = 0; k < b.held.length; k += 2)
-      svg.append(el("text", {x: b.x, y: y + 28 + (k / 2) * 13, "text-anchor": "middle", class: "held"},
-                    b.held.slice(k, k + 2).join(", ")));
-  }
-  const height = 200 + Math.max(1, last.length) * rowH + 6;
-  svg.setAttribute("height", height);
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  return svg;
 }
 
 // ---- Level 2: the track, by the lanes of Data Model 3.4 --------------------------------------
@@ -458,9 +390,25 @@ function drawTrack(design, plan, axis, line, sub) {
   if (!plan.all.length) return null;
   const stations = (line && line.stations) || [], names = stations.map(s => s.name);
   const lanes = plan.all.map(n => n.lane).concat(plan.pieces.flatMap(p => [p.la, p.lb]));
-  const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 96;
+  const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 138;
   const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
-  const bottom = y(max) + 26, bandY = bottom + 44;
+  const bottom = y(max) + 26;
+  // Each place has a box under the track: its name, its milepost, and what it holds.
+  const mid = {};
+  for (const n of plan.all) { const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity}; m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); }
+  const boxes = Object.entries(mid).map(([name, m]) => {
+    const held = Object.entries(places[name])
+      .filter(([k, v]) => v && typeof v === "object" && !["location", "field", "office"].includes(k))
+      .map(([k, v]) => `${Array.isArray(v) ? v.length : Object.keys(v).length} ${k}`);
+    return {name, x: (m.a + m.b) / 2, held, h: 20 + Math.ceil(held.length / 2) * 13 + 4};
+  }).sort((a, b) => a.x - b.x);
+  const rowH = Math.max(0, ...boxes.map(b => b.h)) + 8, lastIn = [];
+  for (const b of boxes) {                             // the first row where the box is clear of the one before
+    b.row = 0;
+    while (lastIn[b.row] !== undefined && b.x - lastIn[b.row] < 122) b.row++;
+    lastIn[b.row] = b.x;
+  }
+  const bandY = bottom + 14 + Math.max(1, lastIn.length) * rowH + 8;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   const svg = el("svg", {width, height, viewBox: `0 0 ${width} ${height}`});
 
@@ -475,11 +423,11 @@ function drawTrack(design, plan, axis, line, sub) {
       if (p && t.name) named.push({p, t});
     }
   if (axis) stations.forEach((s, i) => {              // the stations, over the track
-    const sx = axis.xs[i], ty = 16 + (i % 2) * 30;
-    svg.append(el("text", {x: sx, y: ty, "text-anchor": "middle", class: "station"}, s.name));
-    svg.append(el("text", {x: sx, y: ty + 13, "text-anchor": "middle", class: "mp"},
+    const sx = axis.xs[i];
+    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station"}, s.name));
+    svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp"},
                   s.milepost === undefined ? "" : s.milepost.toFixed(1)));
-    if (s.passenger && !stated.has(s.name)) svg.append(el("rect", {x: sx - 15, y: 70, width: 30, height: 9, class: "depot"}));
+    if (s.passenger && !stated.has(s.name)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
   });
 
   const span = {};                                    // each place: a control point has its box
@@ -488,18 +436,24 @@ function drawTrack(design, plan, axis, line, sub) {
     sp.a = Math.min(sp.a, x(n)); sp.b = Math.max(sp.b, x(n));
     sp.top = Math.min(sp.top, y(n.lane)); sp.low = Math.max(sp.low, y(n.lane));
     if (n.value["switch.authorization"] === "DISPATCHER" || n.value["switch.authorization"] === "DUAL") {
-      sp.cp = true;                                   // the control point is the dispatcher's switches
+      // The control point is the dispatcher's switches of a place that has one with a milepost. That stands
+      // in for the rule itself, an absolute signal, until the design has signals.
+      if (n.value.milepost !== undefined) sp.cp = true;
       sp.ca = Math.min(sp.ca === undefined ? Infinity : sp.ca, x(n)); sp.cb = Math.max(sp.cb === undefined ? -Infinity : sp.cb, x(n));
     }
   }
-  Object.entries(span).sort((a, b) => a[1].a - b[1].a).forEach(([place, sp], i) => {
-    const loc = places[place].location || {}, st = stations.find(s => s.name === (loc.station || place));
-    const mp = loc.milepost !== undefined ? loc.milepost : st && st.milepost;
-    const ty = bottom + 12 + (i % 2) * 13;
+  for (const b of boxes) {
+    const sp = span[b.name], loc = places[b.name].location || {}, st = stations.find(s => s.name === (loc.station || b.name));
+    const mp = loc.milepost !== undefined ? loc.milepost : st && st.milepost, by = bottom + 14 + b.row * rowH;
     if (sp.cp) svg.append(el("rect", {x: sp.ca - 20, y: sp.top - 22, width: sp.cb - sp.ca + 40, height: bottom - sp.top + 22, class: "cp"}));
-    svg.append(el("text", {x: sp.cp ? (sp.ca + sp.cb) / 2 : (sp.a + sp.b) / 2, y: ty, "text-anchor": "middle", class: "placename"},
-                  (sp.cp ? "CP " : "") + place + (mp === undefined ? "" : "  " + mp)));
-  });
+    svg.append(el("line", {x1: b.x, y1: bottom, x2: b.x, y2: by, class: "tick"}));
+    svg.append(el("rect", {x: b.x - 58, y: by, width: 116, height: b.h, rx: 3, class: "place"}));
+    svg.append(el("text", {x: b.x, y: by + 14, "text-anchor": "middle", class: "placename"},
+                  (sp.cp ? "CP " : "") + b.name + (mp === undefined ? "" : "  " + mp)));
+    for (let k = 0; k < b.held.length; k += 2)
+      svg.append(el("text", {x: b.x, y: by + 28 + (k / 2) * 13, "text-anchor": "middle", class: "held"},
+                    b.held.slice(k, k + 2).join(", ")));
+  }
 
   if (axis) {                                          // the bands, under the same axis
     const klass = line["track class"] || 3, speed = {1: [15, 10], 2: [30, 25], 3: [60, 40], 4: [80, 60], 5: [90, 80]}[klass];
@@ -520,6 +474,32 @@ function drawTrack(design, plan, axis, line, sub) {
       svg.append(el("text", {x: (x0 + x9) / 2, y: by + 11, "text-anchor": "middle", class: "band"}, `${mph} (track class ${klass})`));
     });
     stations.forEach((s, i) => svg.append(el("line", {x1: axis.xs[i], y1: bandY - 4, x2: axis.xs[i], y2: bandY + 48, class: "tick"})));
+  }
+
+  // What lies along the line and no logic reads: a river, a highway. It crosses every track where it is.
+  const marks = stations.map((s, i) => [s.milepost, axis && axis.xs[i]])
+    .concat(Object.entries(places).map(([pl, rec]) => [(rec.location || {}).milepost, axis && axis.placeX[pl]]))
+    .filter(([mp, px]) => mp !== undefined && px !== undefined).sort((a, b) => a[1] - b[1]);
+  const whereIs = loc => {
+    if (!loc) return undefined;
+    if (loc.station !== undefined) { const i = names.indexOf(loc.station); return i < 0 || !axis ? undefined : axis.xs[i]; }
+    if (loc.milepost === undefined || marks.length < 2) return undefined;
+    let k = 0;
+    while (k + 2 < marks.length && marks[k + 1][0] <= loc.milepost) k++;
+    const [m0, x0] = marks[k], [m1, x1] = marks[k + 1];
+    return m1 === m0 ? x0 : x0 + (x1 - x0) * (loc.milepost - m0) / (m1 - m0);
+  };
+  for (const a of (line && line.annotations) || []) {
+    const ax = whereIs(a.at || a.from);
+    if (ax === undefined) continue;
+    const y0 = y(min) - 16, y1 = y(max) + 16, river = a.kind === "river", colour = river ? "#2f7fc1" : "#8a8a8a";
+    if (river) {
+      let dw = `M${ax} ${y0}`;
+      for (let yy = y0; yy < y1; yy += 8) dw += ` q4 2 0 4 q-4 2 0 4`;
+      svg.append(el("path", {d: dw, stroke: colour, "stroke-width": 2, fill: "none"}));
+    } else for (const off of [-2.5, 2.5])
+      svg.append(el("line", {x1: ax + off, y1: y0, x2: ax + off, y2: y1, stroke: colour, "stroke-width": 1.5}));
+    svg.append(el("text", {x: ax + 5, y: y0 - 2, class: "name", fill: colour, transform: `rotate(-35 ${ax + 5} ${y0 - 2})`}, a.name));
   }
 
   for (const p of plan.pieces) {                      // the rail of each piece of track
@@ -609,10 +589,7 @@ function show(design) {
     for (const [lineName, line] of Object.entries(sub.line || {})) {
       const h = document.createElement("h2");
       h.textContent = `${subName} subdivision, ${lineName} line`;
-      const box = document.createElement("div");
-      box.className = "scroll";
-      box.append(drawLine(lineName, line, sub, places, first && line === first[1] ? axis : null));
-      lines.append(h, box);
+      lines.append(h);
     }
   const track = drawTrack(design, plan, axis, first && first[1], subs.length ? subs[0][1] : {});
   if (track) document.getElementById("track").append(track);
