@@ -79,7 +79,7 @@ gives the tests for both.
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
 | Line | A line of a subdivision: its locations in order, its equations, its bands and its annotations. | Not written. |
-| Band | A value from one point of a line to another: the main tracks or the method of operation of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
+| Band | A value from one point of a line to another: the main tracks, the method of operation or the timetable's speed limits of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
 | Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
@@ -87,7 +87,7 @@ gives the tests for both.
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint (IRJ) | A boundary between two track sections. It states what is installed at it: its masts, its detector, its milepost (3.4). | Not written. |
-| Track | A named path of segments: a main track, a siding, a yard track or a spur (3.4). | Not written. |
+| Track | A path of segments: a main track, a siding, a yard track or a spur. A name is a statement on it (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
 | Method of operation | The way authority is granted on a stretch of a line. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
@@ -146,7 +146,9 @@ relationship once, and both ends see it.
 
 A level is a stage of the design and a view of it. Each level is a diagram that a person reads, and each adds detail
 to the one above it; a view of a level leaves out what the later levels add. A place is a group: at a later level a
-designer moves it, changes it or deletes it, and renames a station of the timetable in the same way.
+designer moves it, changes it or deletes it, and renames a station of the timetable in the same way (owner,
+2026-12-21). His example: the designer of SPCoast would remove Perry, Morgan Hill and San Martin, and would move
+Aromas and make it Christopher, as part of the work of level 2.
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
@@ -302,7 +304,8 @@ each, with its milepost on each.
 
 **What holds along a line is stated in bands.** A band is a value from one point of the
 line to another, as a railroad's track chart states it. At this point it seems correct
-that two things are bands: the main tracks and the method of operation. Each kind has its own
+that three things are bands: the main tracks, the method of operation and the timetable's speed limits ([Speed](#speed),
+3.4). Each kind has its own
 bands, so a change from one main track to two does not cut a method of operation in two
 ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
@@ -321,7 +324,8 @@ neither. Where the number of main tracks changes, the bands meet at a station wh
 switches make the change. On a line that runs in a loop, a band may name one station at
 both limits, and it then covers the whole loop.
 
-Two bands of one kind may meet at a point. They share a stretch only where each is for a different main track.
+Two bands of one kind may meet at a point. They share a stretch only where each is for a different main track, or,
+for speed limits, where each states the limit of a different kind of train ([File Form](FileForm.md#34-a-band) 3.4).
 
 **How the main tracks are used is stated here.** A designer lays it over the line as bands. Each
 band says which kind of main track holds there. Which track is main track follows from the
@@ -534,8 +538,9 @@ each. The data model has three uses of a path:
 | Reachable route | Computed | A point, and the end of what can be reached from it. |
 | Signal-protected route | Computed | A governing signal mast, and the next. |
 
-**A track is a named path.** The segments of one track, with the switches between them,
-form one run without a branch. A name whose segments do not is a finding. A main track
+**A track is a path, and its name is a statement on it.** A piece of track is stated by the things at its two ends,
+and has no record and no name of its own ([Layout File](FileForm.md#37-track) 3.7). The segments of one track, with
+the switches between them, form one run without a branch. A name whose segments do not is a finding. A main track
 gets its segments from the switches, and its name from one segment that states it (3.3). Any other segment can
 state a name of its own, and two segments of one siding can state the same one.
 
@@ -1192,7 +1197,7 @@ A name is a label. It has no defined structure, so no logic reads anything out o
 
 **A name is unique within its place and kind.** At this point that seems correct, because
 railroads use a name again: Corporal and Sargent each have a switch 1. The same name can stand for
-two kinds at one place too, as Corporal has a track 832T and a block 832T. So a thing is known by
+two kinds at one place too, as Corporal has a block 832T and a track circuit 832T. So a thing is known by
 its place, its kind and its name together, and a list that covers the whole layout shows all three.
 A thing that is at no place, such as a line, an office or a field unit, has a name that is unique
 for its kind on the layout.
