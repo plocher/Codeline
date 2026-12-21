@@ -160,7 +160,7 @@ Corporal has the thing, and the file writes each record on one line (6.1). A def
 | :--- | :--- | :--- |
 | name | A string that names a thing. | `"830"` |
 | text | A string for people to read. | `"Westbound Main"` |
-| milepost | A number, in miles and tenths, along one line. A second decimal is an error of form. | `83.0` |
+| milepost | A number of miles along one line, with the decimals that the designer states. A view shows tenths. A name made from a milepost takes its miles and tenths (3.1). | `83.0`, `46.34` |
 | side | `"left"` or `"right"`. Along a line, left is toward decreasing mileposts, unless the line says otherwise (3.2). At a joint or a crossing it is one of the two sides of that thing, below. | `"left"` |
 | location | One point of a line (4.4). | `{"station": "Corporal"}` |
 | reference to ... | Section 4.1. | `"830"`, `{"irj": "J3", "end": "right"}` |
@@ -2831,7 +2831,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | An unordered list of bands, DTC blocks or annotations | By where each begins along the line: first the end with the lower mileposts, then the stations in their order, with a milepost after the last station that has a lesser or equal one, then a thing of the track that states no milepost, then the other end. Equal ones by their milepost, and then by their text. |
 | An ordered list | As the model has it. |
 | A whole number | With no decimal point: `40`. |
-| A milepost | With one decimal: `83.0`. |
+| A milepost | With the decimals that the designer stated, and one at the least: `83.0`, `46.34`. |
 | A frog number | With as few decimals as it needs: `8`, `8.5`. |
 
 The order of the fields:

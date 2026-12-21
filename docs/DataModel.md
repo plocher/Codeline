@@ -271,8 +271,10 @@ whole layout: left and right belong to one line, or to one joint, and the logic 
 **Lines meet at a location.** A line meets other things there: a branch, another
 subdivision, an interchange with another railroad, a crossing of another railroad.
 
-**A distance** is a track distance from the timetable origin of a line, in miles and
-tenths. There is one rule for every place:
+**A distance** is a track distance from the timetable origin of a line, in miles, with
+the decimals that the designer states. A timetable shows tenths, and the name of a switch
+or a mast takes the miles and tenths, which is a number for the name and no surveyed
+milepost (owner, 2026-12-21). There is one rule for every place:
 
 - A place on a track that is not a line continues the count from the switch where that
   track leaves the main track.
