@@ -12,7 +12,7 @@
   The page follows the prototype's track charts: the stations over the track, each control point in
   its box with its milepost, and the bands of method and speed under the same axis. It is one
   drawing: the station names stand at a slant over the track, each place has a box under it with what
-  it holds, and a river or a highway of the line's annotations crosses the track where it is. A
+  it holds, and a river or a highway of the line's annotations passes under the track where it is. A
   passenger station has a grey box, beside the track that states it, with the platform's length.
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
@@ -619,9 +619,26 @@ function drawTrack(design, plan, axis, line, sub) {
     svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: thin ? "rail thin" : "rail"}));
   }
 
-  for (const {p, t} of platforms) {                   // a platform, beside the track that states the station
-    const mx = x(p.n) + (x(p.q) - x(p.n)) * 0.65, my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+  // A platform, beside the track that states the station. The platforms of one station stand in line: at the
+  // station's place on the axis where every one of its tracks passes there, else where the tracks overlap.
+  const level = p => {                                // the level part of a piece, clear of its legs
+    const a = Math.min(x(p.n), x(p.q)), b = Math.max(x(p.n), x(p.q)), yy = p.flat ? y(p.la) : y(p.n.lane);
+    const left = x(p.n) <= x(p.q) ? p.n : p.q, right = left === p.n ? p.q : p.n;
+    const lo = a + Math.abs(yy - y(left.lane)), hi = b - Math.abs(yy - y(right.lane));
+    return lo < hi ? [lo, hi] : [a, b];
+  };
+  const platformX = {};
+  for (const {p, t} of platforms) {
+    const [lo, hi] = level(p), g = platformX[t.station] = platformX[t.station] || {lo: -Infinity, hi: Infinity};
+    g.lo = Math.max(g.lo, lo); g.hi = Math.min(g.hi, hi);
+  }
+  for (const {p, t} of platforms) {
+    const g = platformX[t.station], sx = axis ? axis.xs[names.indexOf(t.station)] : undefined;
     const label = t.platform === undefined ? t.station : `${t.platform}'`, w = Math.max(34, label.length * 6 + 10);
+    const m = w / 2 + 14, want = sx === undefined ? g.lo + (g.hi - g.lo) * 0.65 : sx;
+    const mx = g.hi - g.lo > 2 * m ? Math.min(g.hi - m, Math.max(g.lo + m, want))
+             : g.lo < g.hi ? (g.lo + g.hi) / 2 : x(p.n) + (x(p.q) - x(p.n)) * 0.65;
+    const my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
     svg.append(el("rect", {x: mx - w / 2, y: my + 4, width: w, height: 12, class: "depot"}));
     svg.append(el("text", {x: mx, y: my + 13.5, "text-anchor": "middle", class: "mast", fill: "#1b1f24"}, label));
   }

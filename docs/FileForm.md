@@ -849,7 +849,7 @@ and its band lists the blocks:
 
 ### 3.5 An annotation
 
-A thing along the line that a view draws and no logic reads ([`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation)).
+A thing along the line that a view draws and no logic reads ([`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation)). A view draws it under the track.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>

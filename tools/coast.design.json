@@ -178,15 +178,15 @@
       ],
       "annotations": [
        {
-        "kind": "river",
-        "name": "Guadalupe River",
+        "kind": "highway",
+        "name": "Highway 87",
         "at": {
          "milepost": 48.0
         }
        },
        {
-        "kind": "highway",
-        "name": "Highway 87",
+        "kind": "river",
+        "name": "Guadalupe River",
         "at": {
          "milepost": 48.1
         }
@@ -630,7 +630,23 @@
      "switch.operation": "POWER",
      "switch.hand": "RH"
     }
-   }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "513",
+      "end": "normal"
+     },
+     "station": "Capitol"
+    },
+    {
+     "on": {
+      "switch": "513",
+      "end": "normal"
+     },
+     "station": "Blossom Hill"
+    }
+   ]
   },
   "Coyote": {
    "control point": true,
@@ -656,7 +672,16 @@
      "switch.operation": "POWER",
      "switch.hand": "LH"
     }
-   }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "599",
+      "end": "common"
+     },
+     "station": "Morgan Hill"
+    }
+   ]
   },
   "Morgan Hill North": {
    "location": {
@@ -726,7 +751,16 @@
      "switch.operation": "POWER",
      "switch.hand": "RH"
     }
-   }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "701",
+      "end": "common"
+     },
+     "station": "San Martin"
+    }
+   ]
   },
   "Gilroy": {
    "control point": true,
@@ -1123,7 +1157,7 @@
   }
  },
  "derived": {
-  "of": "sha256:93a393823b5ecea9",
+  "of": "sha256:52b9e9e05f948e8f",
   "lines": {},
   "places": {}
  }
