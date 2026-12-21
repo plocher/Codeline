@@ -843,8 +843,36 @@
       "switch": "2",
       "end": "normal"
      },
+     "name": "TK1",
      "station": "Gilroy",
      "platform": 600
+    },
+    {
+     "on": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "name": "TK2"
+    },
+    {
+     "on": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "name": "TK3"
+    },
+    {
+     "on": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "name": "TK4"
+    },
+    {
+     "on": {
+      "bumper": "B1"
+     },
+     "name": "TK5"
     }
    ]
   },
@@ -1019,7 +1047,7 @@
   }
  },
  "derived": {
-  "of": "sha256:f5f082e0ab2dbabe",
+  "of": "sha256:044dbd3f9ca40aa0",
   "lines": {},
   "places": {}
  }
