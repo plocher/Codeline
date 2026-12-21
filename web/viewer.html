@@ -296,29 +296,45 @@ function trackPlan(design) {
   const turns = (n, end) => reverses(n) && end === (n.slope ? "normal" : "reverse");
   const laneOf = (n, end) => n.lane + (turns(n, end) ? (n.slope ? n.slope * (jump.get(n.id) || 1) : step(n)) : 0);
   const level = q => { const f = far(q, "reverse"); return !f || !(reverses(f[0]) && f[1] === "reverse"); };
+  // Which switches are on a lead follows from the track alone: the common end meets the end of a switch that
+  // changes lane, the hand turns back toward level, and (for the first of a lead) the reverse end is no
+  // crossover leg. A lead that slopes runs on through the next switch of that hand.
+  for (const n of all) n.slope = 0;
+  for (let pass = 0, moved = true; moved && pass < 8; pass++) {
+    moved = false;
+    for (const q of all) {
+      if (!reverses(q)) continue;
+      const f = far(q, "common");
+      let slope = 0;
+      if (f && reverses(f[0]) && turns(f[0], f[1])) {
+        const p = f[0], way = p.slope || Math.sign(d(p));
+        if (Math.sign(d(q)) === -way && (p.slope || level(q))) slope = way;
+      }
+      if (slope !== q.slope) { q.slope = slope; moved = true; }
+    }
+  }
+  const delta = (q, qe) => (turns(q, qe) ? (q.slope ? q.slope * (jump.get(q.id) || 1) : step(q)) : 0);
   let pieces = [];
-  for (let round = 0; round < 400; round++) {
-    for (const n of all) { n.lane = undefined; n.chain = []; n.slope = 0; }
+  const lay = () => {
+    for (const n of all) { n.lane = undefined; n.chain = []; }
     let base = 0, top = 0, seq = 0;
     for (const comp of comps) {
       const start = comp[0];
       // The through track first: a thing takes its lane from the way that passes the fewest reverse legs.
       // The cost of a way is the number of reverse ends on it; ways of equal cost keep their order.
-      const queue = [[start, base, [], 0, 0]];
+      const queue = [[start, base, [], 0]];
       while (queue.length) {
         let pick = 0;
         for (let k = 1; k < queue.length; k++) if (queue[k][3] < queue[pick][3]) pick = k;
-        const [n, lane, chain, cost, slope] = queue.splice(pick, 1)[0];
+        const [n, lane, chain, cost] = queue.splice(pick, 1)[0];
         if (n.lane !== undefined) continue;
-        n.lane = lane; n.chain = chain; n.seq = seq++; n.slope = slope;
+        n.lane = lane; n.chain = chain; n.seq = seq++;
         for (const end of THROUGH[n.kind]) {
           const f = far(n, end);
           if (!f || f[0].lane !== undefined) continue;
-          const [q, qe] = f, leaves = turns(n, end), enters = reverses(q) && qe === "reverse";
-          const way = leaves ? Math.sign(laneOf(n, end) - n.lane) : 0;
-          const slope = way && reverses(q) && qe === "common" && Math.sign(d(q)) === -way && (n.slope || level(q)) ? way : 0;   // a lead, once it slopes, runs on
-          queue.push([q, laneOf(n, end) - (enters ? step(q) : 0), leaves ? [...chain, n] : chain,
-                      cost + (leaves ? 1 : 0) + (enters ? 1 : 0), slope]);
+          const [q, qe] = f, leaves = turns(n, end), enters = turns(q, qe);
+          queue.push([q, laneOf(n, end) - delta(q, qe), leaves ? [...chain, n] : chain,
+                      cost + (leaves ? 1 : 0) + (enters ? 1 : 0)]);
         }
       }
       for (const n of comp) top = Math.max(top, n.lane + 1);
@@ -330,12 +346,32 @@ function trackPlan(design) {
         const f = far(n, end);
         if (!f || f[0].seq < n.seq || (f[0] === n && f[1] <= end)) continue;
         const [q, qe] = f, la = laneOf(n, end), lb = laneOf(q, qe);
-        pieces.push({n, end, q, qe, la, lb, flat: la === lb, c0: Math.min(n.col, q.col), c1: Math.max(n.col, q.col),
+        pieces.push({n, end, q, qe, la, lb, flat: la === lb, cross: turns(n, end) && turns(q, qe), c0: Math.min(n.col, q.col), c1: Math.max(n.col, q.col),
                      chain: turns(n, end) ? [...n.chain, n] : n.chain});
       }
     const when = pc => Math.max(pc.n.seq, pc.q.seq);
     pieces.sort((a, b) => when(a) - when(b));          // in the order of the walk
-    let bumped = false;
+    // A leg from one lane change to another is a crossover: it takes no lane, and its ends need not agree.
+    return pieces.reduce((sum, pc) => sum + (pc.cross ? 0 : Math.abs(pc.la - pc.lb)), 0);
+  };
+  for (let round = 0; round < 400; round++) {
+    let bumped = false, off = lay();
+    // Two ends of one piece of track in different lanes: a switch of the place reaches further, if that helps.
+    if (off) {
+      const tried = new Set();
+      fit:
+      for (const pc of pieces.filter(pc => pc.la !== pc.lb && !pc.cross))
+        for (const w of all.filter(w => reverses(w) && (w.place === pc.n.place || w.place === pc.q.place))) {
+          if (tried.has(w.id) || (jump.get(w.id) || 1) >= 6) continue;
+          tried.add(w.id);
+          const was = jump.get(w.id) || 1;
+          jump.set(w.id, was + 1);
+          if (lay() < off) { bumped = true; break fit; }
+          jump.set(w.id, was);
+        }
+      if (bumped) continue;
+      lay();
+    }
     search:
     for (let i = 0; i < pieces.length; i++)
       for (let k = 0; k < i; k++) {
@@ -343,7 +379,7 @@ function trackPlan(design) {
         if (!a.flat || !b.flat || a.la !== b.la || Math.max(a.c0, b.c0) >= Math.min(a.c1, b.c1)) continue;
         const chain = b.chain.length ? b.chain : a.chain;   // the later one makes room
         if (!chain.length) continue;
-        const last = chain[chain.length - 1], away = [...chain].reverse().find(x => Math.sign(d(x)) === -Math.sign(d(last)));
+        const last = chain[chain.length - 1], way = x => x.slope || Math.sign(d(x)), away = [...chain].reverse().find(x => way(x) === -way(last));
         const who = away || last, pair = `${a.n.id}/${a.end}+${b.n.id}/${b.end}`;
         if (given.has(pair)) continue;
         if ((jump.get(who.id) || 1) >= 6) {             // no room was found by moving out: leave the two as they are
@@ -361,7 +397,7 @@ function trackPlan(design) {
   for (const n of all)
     if (reverses(n) && !/^(LH|RH)/.test(n.value["switch.hand"] || ""))
       notes.push(`${n.place} switch ${n.name} states no hand; its reverse leg is drawn below.`);
-  return {all, pieces, notes, laneOf, side, primary};
+  return {all, pieces, notes, laneOf, side, primary, far};
 }
 
 // The axis of the page: where each station of the line stands, from where its places' track is.
@@ -394,7 +430,21 @@ function drawTrack(design, plan, axis, line, sub) {
   const stations = (line && line.stations) || [], names = stations.map(s => s.name);
   const lanes = plan.all.map(n => n.lane).concat(plan.pieces.flatMap(p => [p.la, p.lb]));
   const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 96;
-  const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
+  const y = lane => TOP + (lane - min) * LANE, at = new Map();
+  // A thing stands at its column. A switch on a lead stands on the lead's diagonal: one lane's width from the
+  // switch before it where the leg is that switch's own lane change, and at 45 degrees from it otherwise.
+  const x = n => {
+    if (at.has(n.id)) return at.get(n.id);
+    let v = 70 + n.col * COL;
+    at.set(n.id, v);
+    const f = n.slope ? plan.far(n, "common") : null;
+    if (f) {
+      const p = f[0], own = plan.laneOf(p, f[1]) === n.lane;
+      v = x(p) + plan.side(p, f[1]) * (own ? LANE : Math.abs(y(n.lane) - y(p.lane)));
+      at.set(n.id, v);
+    }
+    return v;
+  };
   const bottom = y(max) + 26, bandY = bottom + 44;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   const svg = el("svg", {width, height, viewBox: `0 0 ${width} ${height}`});
@@ -460,8 +510,9 @@ function drawTrack(design, plan, axis, line, sub) {
     const x1 = x(p.n), y1 = y(p.n.lane), x2 = x(p.q), y2 = y(p.q.lane), dir = x2 >= x1 ? 1 : -1;
     let dpath = `M${x1} ${y1}`;
     if (p.flat) {
-      const yy = y(p.la), room = Math.abs(x2 - x1) / 2;
-      const r1 = Math.min(Math.abs(yy - y1), room), r2 = Math.min(Math.abs(yy - y2), room);
+      // Every lane change takes one lane's width, however many lanes it crosses.
+      const yy = y(p.la), wide = Math.abs(x2 - x1), room = yy !== y1 && yy !== y2 ? wide / 2 : wide;
+      const r1 = Math.min(LANE, room), r2 = Math.min(LANE, room);
       if (yy !== y1) dpath += ` L${x1 + dir * r1} ${yy}`;
       if (yy !== y2) dpath += ` L${x2 - dir * r2} ${yy}`;
     }

@@ -742,7 +742,11 @@ The view starts in lane 0, at the piece of main track that the line names.
 **On main track the normal leg keeps its lane, usually.** A main track that stays level shows the normal path at a
 glance. On other track the view may turn the normal leg to 45 degrees where the plan is more compact that way. A yard
 lead is the common case: the lead runs on down the slope through the normal end of each switch, each reverse end
-runs level as a track of the yard, and the lead turns level at its last track (owner, 2026-12-20).
+runs level as a track of the yard, and the lead turns level at its last track (owner, 2026-12-20). A switch on a
+lead stands on the lead's diagonal, so the lead is one straight line from the switch that leaves the main track.
+
+**Every lane change takes the same width.** A leg from one lane to the next is drawn at 45 degrees, so each
+connection takes as much of the page as any other. A leg that crosses two lanes takes that same width and is steeper.
 
 **The view makes room by itself.** Where a leg leads into a lane that another track has there, the
 order of the tracks says which one moves. At this point two rules seem correct:
