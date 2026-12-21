@@ -701,7 +701,7 @@ The value.
 </td><td>
 
 **`main`** · name · Optional · Default: every main track of the stretch<br>
-The one main track that the band is for, by its name. In `method` only.
+The one main track that the band is for, by its name. In `method` and in `speed`.
 
 </td></tr>
 </table>
