@@ -214,6 +214,7 @@ in the repository.
 | `docs/codeline/README.CodeLine.md` | The code line interface: packets, transactions, rules. |
 | `docs/SmartAppliances.md`, `docs/appliances/README.Appliances.md`, `docs/clusters/README.Clusters.md` | The appliance model, catalog and clusters. They state the design; where it is ahead of the code, a "Not built yet" note links the issue. |
 | `docs/DataModel.md`, `docs/DataModelObjects.md`, `docs/Glossary.md` | The Functional Data Model on paper: the railroad objects and their relationships in four levels, the catalog of objects and clusters with their terms and equations, and the words. `src/codeline/model/` builds it object by object, beside the engine; issue 44 collects what the engine lacks against it. |
+| `docs/TrackPlanMethod.md` | How a view lays out a track plan from a design file: the order of work that `web/viewer.html` follows, its gaps (issue 72) and what is not built. A change to `trackPlan` changes this document in the same commit. |
 | `docs/bindings/Cpp.md`, `docs/bindings/MQTT.md`, `docs/bindings/CodeLineMQTT.md` | The C++ and MQTT bindings. |
 | `docs/BuildingAppliances.md` | Cores, drivers, pin bindings, the factory. |
 | `docs/Simulation.md` | The launcher, the simulation channel, electric locks and crew levers, the debug channel. |
