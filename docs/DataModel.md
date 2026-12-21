@@ -745,8 +745,16 @@ lead is the common case: the lead runs on down the slope through the normal end 
 runs level as a track of the yard, and the lead turns level at its last track (owner, 2026-12-20). A switch on a
 lead stands on the lead's diagonal, so the lead is one straight line from the switch that leaves the main track.
 
-**Every lane change takes the same width.** A leg from one lane to the next is drawn at 45 degrees, so each
-connection takes as much of the page as any other. A leg that crosses two lanes takes that same width and is steeper.
+**The width of a lane change is the unit of the plan.** One unit is the width of a 45 degree leg from one lane to
+the next, so each connection takes as much of the page as any other.
+
+- **A leg that crosses two lanes is two units wide** and stays at 45 degrees, where the place has room. Where it is
+  crowded the leg keeps to one unit and is steeper.
+- **Level track between two switches is at least one unit long.** Where a place is crowded its level track shortens
+  toward that, and elsewhere it is longer.
+
+**A power switch is drawn as a filled triangle** between its normal leg and its reverse leg, as the railroad draws
+it.
 
 **The view makes room by itself.** Where a leg leads into a lane that another track has there, the
 order of the tracks says which one moves. At this point two rules seem correct:

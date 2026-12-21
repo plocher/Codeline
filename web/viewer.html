@@ -17,7 +17,9 @@
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
   away, the lead goes on down through the normal end and the reverse end runs level), and each thing stands to
   the right of what its left ends meet. Joints, masts, bumpers and edges are drawn where they stand.
-  Not built: detection, signals' aspects, crossings, track that turns around, anything live.
+  The unit of the plan is the width of a 45 degree leg between two lanes: level track between two
+  things is two units, a place stands five from the next, and a power switch is a filled triangle.
+  Not built: shortening level track to one unit or steepening a leg where a place is crowded, detection, signals' aspects, crossings, track that turns around, anything live.
 
   The file holds no drawing instruction. Stations are spaced evenly, in the order of the list; a
   place that is at no station stands between its neighbours by its milepost.
@@ -68,7 +70,7 @@
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
 const STEP = 120, LEFT = 90, RAIL_Y = 150, GAP = 14;
-const COL = 60, LANE = 26;                           // the track plan: one column for each thing, one lane for each level
+const LANE = 26, COL = LANE, STATION = 5, FLAT = 2, APART = 5;   // in units: a station with no track, level track between things, place from place                           // the track plan: one column for each thing, one lane for each level
 const METHOD_COLOUR = {"CTC": "#cfe3f5", "Current of Traffic": "#f5e6b8", "TT&TO": "#e3d5f0",
                        "DTC": "#d6eed6", "TWC": "#d6eed6", "Yard Limits": "#eee"};
 
@@ -247,46 +249,50 @@ function trackPlan(design) {
     comps.push(comp);
   }
 
-  // 2. Columns: a thing stands to the right of whatever its left ends meet.
-  for (const n of all) n.col = 0;
-  for (let pass = 0, moved = true; moved && pass < all.length + 2; pass++) {
-    moved = false;
-    for (const n of all)
-      for (const end of THROUGH[n.kind]) {
-        const f = far(n, end);
-        if (f && side(n, end) === 1 && side(f[0], f[1]) === -1 && f[0].col < n.col + 1) { f[0].col = n.col + 1; moved = true; }
-      }
-  }
-
-  // A place stands clear of the place before it on the line.
+  // 2. Columns, in units: one unit is the width of a 45 degree leg from one lane to the next. A thing stands to
+  // the right of whatever its left ends meet, by the width of the legs between them and one unit of level track.
+  // A switch on a lead follows the one before it with no level track between, and a crossover leg is one line.
+  // The columns follow the lanes, so cols() runs after each walk.
   const along = Object.keys(places).filter(pl => (design.__at || {})[pl] !== undefined)
                       .sort((a, b) => design.__at[a] - design.__at[b]);
+  const gap = (n, end, q, qe) => {
+    const tn = Math.abs(delta(n, end)), tq = Math.abs(delta(q, qe));
+    if (tn && tq) return n.lane + delta(n, end) === q.lane + delta(q, qe) ? tn + tq + FLAT : Math.max(1, Math.abs(n.lane - q.lane));
+    if ((tn && q.slope && qe === "common") || (tq && n.slope && end === "common")) return tn + tq;
+    return tn + tq + FLAT;
+  };
   const relax = () => {
     for (let pass = 0, moved = true; moved && pass < all.length + 2; pass++) {
       moved = false;
       for (const n of all)
         for (const end of THROUGH[n.kind]) {
           const f = far(n, end);
-          if (f && side(n, end) === 1 && side(f[0], f[1]) === -1 && f[0].col < n.col + 1) { f[0].col = n.col + 1; moved = true; }
+          if (!f || side(n, end) !== 1 || side(f[0], f[1]) !== -1) continue;
+          const w = gap(n, end, f[0], f[1]);
+          if (f[0].col < n.col + w) { f[0].col = n.col + w; moved = true; }
         }
     }
   };
-  let floor = 0, before = -1;
-  for (const pl of along) {
-    const mine = all.filter(n => n.place === pl);
-    if (!mine.length) continue;
-    const pos = (design.__at[pl] - LEFT) / STEP;      // where the place is, in stations along the line
-    for (let i = Math.floor(before) + 1; i < pos; i++) floor += 2;   // a station with no track keeps two columns
-    before = pos;
-    for (const n of mine) n.col = Math.max(n.col, floor);
+  const cols = () => {
+    for (const n of all) n.col = 0;
     relax();
-    // The track that leaves the place to the right leaves it beyond everything else in the place.
-    const leaves = n => THROUGH[n.kind].some(end => { const f = far(n, end); return f && f[0].place !== pl && side(n, end) === 1; });
-    const inside = mine.filter(n => !leaves(n));
-    if (inside.length) for (const n of mine) if (leaves(n)) n.col = Math.max(n.col, Math.max(...inside.map(m => m.col)));
-    relax();
-    floor = Math.max(...mine.map(n => n.col)) + 1;
-  }
+    let floor = 0, before = -1;                         // a place stands clear of the place before it on the line
+    for (const pl of along) {
+      const mine = all.filter(n => n.place === pl);
+      if (!mine.length) continue;
+      const pos = (design.__at[pl] - LEFT) / STEP;      // where the place is, in stations along the line
+      for (let i = Math.floor(before) + 1; i < pos; i++) floor += STATION;   // a station with no track keeps its room
+      before = pos;
+      for (const n of mine) n.col = Math.max(n.col, floor);
+      relax();
+      // The track that leaves the place to the right leaves it beyond everything else in the place.
+      const leaves = n => THROUGH[n.kind].some(end => { const f = far(n, end); return f && f[0].place !== pl && side(n, end) === 1; });
+      const inside = mine.filter(n => !leaves(n));
+      if (inside.length) for (const n of mine) if (leaves(n)) n.col = Math.max(n.col, Math.max(...inside.map(m => m.col)));
+      relax();
+      floor = Math.max(...mine.map(n => n.col)) + APART;
+    }
+  };
 
   // 3. Lanes, and room.
   const jump = new Map(), given = new Set(), crowded = new Set();
@@ -340,6 +346,7 @@ function trackPlan(design) {
       for (const n of comp) top = Math.max(top, n.lane + 1);
       base = top + 2;
     }
+    cols();
     pieces = [];
     for (const n of all)
       for (const end of THROUGH[n.kind]) {
@@ -413,8 +420,8 @@ function axisOf(design, line, plan) {
   if (!anchors.length) return null;
   const xs = stations.map((_, i) => {
     const first = anchors[0], last = anchors[anchors.length - 1];
-    if (i <= first.pos) return first.x - (first.pos - i) * 2 * COL;
-    if (i >= last.pos) return last.x + (i - last.pos) * 2 * COL;
+    if (i <= first.pos) return first.x - (first.pos - i) * STATION * COL;
+    if (i >= last.pos) return last.x + (i - last.pos) * STATION * COL;
     const k = anchors.findIndex(a => a.pos >= i), a = anchors[k - 1], b = anchors[k];
     return a.x + (b.x - a.x) * (i - a.pos) / (b.pos - a.pos);
   });
@@ -430,21 +437,7 @@ function drawTrack(design, plan, axis, line, sub) {
   const stations = (line && line.stations) || [], names = stations.map(s => s.name);
   const lanes = plan.all.map(n => n.lane).concat(plan.pieces.flatMap(p => [p.la, p.lb]));
   const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 96;
-  const y = lane => TOP + (lane - min) * LANE, at = new Map();
-  // A thing stands at its column. A switch on a lead stands on the lead's diagonal: one lane's width from the
-  // switch before it where the leg is that switch's own lane change, and at 45 degrees from it otherwise.
-  const x = n => {
-    if (at.has(n.id)) return at.get(n.id);
-    let v = 70 + n.col * COL;
-    at.set(n.id, v);
-    const f = n.slope ? plan.far(n, "common") : null;
-    if (f) {
-      const p = f[0], own = plan.laneOf(p, f[1]) === n.lane;
-      v = x(p) + plan.side(p, f[1]) * (own ? LANE : Math.abs(y(n.lane) - y(p.lane)));
-      at.set(n.id, v);
-    }
-    return v;
-  };
+  const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
   const bottom = y(max) + 26, bandY = bottom + 44;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   const svg = el("svg", {width, height, viewBox: `0 0 ${width} ${height}`});
@@ -511,9 +504,9 @@ function drawTrack(design, plan, axis, line, sub) {
     const x1 = x(p.n), y1 = y(p.n.lane), x2 = x(p.q), y2 = y(p.q.lane), dir = x2 >= x1 ? 1 : -1;
     let dpath = `M${x1} ${y1}`;
     if (p.flat) {
-      // Every lane change takes one lane's width, however many lanes it crosses.
+      // Every lane change is a 45 degree leg; the columns left it room.
       const yy = y(p.la), wide = Math.abs(x2 - x1), room = yy !== y1 && yy !== y2 ? wide / 2 : wide;
-      const r1 = Math.min(LANE, room), r2 = Math.min(LANE, room);
+      const r1 = Math.min(Math.abs(yy - y1), room), r2 = Math.min(Math.abs(yy - y2), room);
       if (yy !== y1) dpath += ` L${x1 + dir * r1} ${yy}`;
       if (yy !== y2) dpath += ` L${x2 - dir * r2} ${yy}`;
     }
@@ -521,22 +514,36 @@ function drawTrack(design, plan, axis, line, sub) {
   }
 
   for (const {p, t} of platforms) {                   // a platform, beside the track that states the station
-    const mx = (x(p.n) + x(p.q)) / 2, my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+    const mx = x(p.n) + (x(p.q) - x(p.n)) * 0.65, my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
     const label = t.platform === undefined ? t.station : `${t.platform}'`, w = Math.max(34, label.length * 6 + 10);
     svg.append(el("rect", {x: mx - w / 2, y: my + 4, width: w, height: 12, class: "depot"}));
     svg.append(el("text", {x: mx, y: my + 13.5, "text-anchor": "middle", class: "mast", fill: "#1b1f24"}, label));
   }
 
   for (const {p, t} of named) {                       // the name that a track states, over its level part
-    const mx = (x(p.n) + x(p.q)) / 2, my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+    const mx = x(p.n) + (x(p.q) - x(p.n)) * (platforms.some(pf => pf.p === p) ? 0.3 : 0.5), my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
     svg.append(el("text", {x: mx, y: my - 4, "text-anchor": "middle", class: "name", fill: "#7a5c00"}, t.name));
   }
 
   for (const n of plan.all) {                         // the things, and their names
     const cx = x(n), cy = y(n.lane);
     if (n.kind === "switch" || n.kind === "derail") {
-      svg.append(el("circle", {cx, cy, r: 3.5, fill: n.kind === "derail" ? "#a40000" : "#1b1f24"}));
-      svg.append(el("text", {x: cx, y: cy - 7, "text-anchor": "middle", class: "name"}, n.name));
+      if (n.kind === "switch" && n.value["switch.operation"] === "POWER") {
+        // A power switch: the filled triangle between its normal leg and its reverse leg.
+        const leg = end => {
+          const f = plan.far(n, end);
+          if (!f) return [plan.side(n, end), 0];
+          const la = plan.laneOf(n, end), lb = plan.laneOf(f[0], f[1]);
+          const dx = la === lb ? plan.side(n, end) * (Math.abs(y(la) - cy) || 1) : x(f[0]) - cx;
+          const dy = la === lb ? y(la) - cy : y(f[0].lane) - cy, len = Math.hypot(dx, dy) || 1;
+          return [dx / len, dy / len];
+        };
+        const [nx, ny] = leg("normal"), [rx, ry] = leg("reverse"), L = 11;
+        svg.append(el("path", {d: `M${cx} ${cy} L${cx + nx * L} ${cy + ny * L} L${cx + rx * L} ${cy + ry * L} Z`, fill: "#1b1f24"}));
+      } else svg.append(el("circle", {cx, cy, r: 3.5, fill: n.kind === "derail" ? "#a40000" : "#1b1f24"}));
+      // The name stands on the side away from the reverse leg, clear of the rail.
+      const rev = n.kind === "switch" ? plan.laneOf(n, "reverse") + (n.slope ? -n.slope : 0) - n.lane : 1;
+      svg.append(el("text", {x: cx, y: rev < 0 ? cy + 15 : cy - 7, "text-anchor": "middle", class: "name"}, n.name));
     } else if (n.kind === "irj") {
       svg.append(el("line", {x1: cx, y1: cy - 7, x2: cx, y2: cy + 7, class: "joint"}));
       let up = 0, down = 0;                           // a mast stands on the engineer's right
