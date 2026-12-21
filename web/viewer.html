@@ -316,7 +316,7 @@ function trackPlan(design) {
           if (!f || f[0].lane !== undefined) continue;
           const [q, qe] = f, leaves = turns(n, end), enters = reverses(q) && qe === "reverse";
           const way = leaves ? Math.sign(laneOf(n, end) - n.lane) : 0;
-          const slope = way && reverses(q) && qe === "common" && Math.sign(d(q)) === -way && level(q) ? way : 0;
+          const slope = way && reverses(q) && qe === "common" && Math.sign(d(q)) === -way && (n.slope || level(q)) ? way : 0;   // a lead, once it slopes, runs on
           queue.push([q, laneOf(n, end) - (enters ? step(q) : 0), leaves ? [...chain, n] : chain,
                       cost + (leaves ? 1 : 0) + (enters ? 1 : 0), slope]);
         }

@@ -691,12 +691,132 @@
    "bumper": {
     "B1": {
      "track": {
-      "switch": "9",
+      "switch": "6",
       "end": "common"
      }
     }
    },
    "switch": {
+    "1": {
+     "common": {
+      "switch": "769",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "2",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "3",
+      "end": "common"
+     },
+     "switch.hand": "LH"
+    },
+    "2": {
+     "common": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "switch.hand": "LH"
+    },
+    "3": {
+     "common": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "switch.hand": "LH"
+    },
+    "4": {
+     "common": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "switch.hand": "LH"
+    },
+    "5": {
+     "common": {
+      "switch": "6",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "reverse": {
+      "switch": "4",
+      "end": "common"
+     },
+     "switch.hand": "LH"
+    },
+    "6": {
+     "common": {
+      "bumper": "B1"
+     },
+     "normal": {
+      "switch": "2",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "5",
+      "end": "common"
+     },
+     "switch.hand": "RH"
+    },
+    "7": {
+     "common": {
+      "switch": "769",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "switch.hand": "LH"
+    },
+    "8": {
+     "common": {
+      "at": "Luchessa",
+      "switch": "783",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "switch.hand": "RH"
+    },
     "769": {
      "common": {
       "at": "Morgan Hill South",
@@ -704,143 +824,23 @@
       "end": "common"
      },
      "normal": {
-      "switch": "2",
+      "switch": "7",
       "end": "common"
      },
      "reverse": {
-      "switch": "4",
+      "switch": "1",
       "end": "common"
      },
      "milepost": 77.0,
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH"
-    },
-    "2": {
-     "common": {
-      "switch": "769",
-      "end": "normal"
-     },
-     "normal": {
-      "switch": "3",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "3",
-      "end": "reverse"
-     },
-     "switch.hand": "LH"
-    },
-    "3": {
-     "common": {
-      "at": "Luchessa",
-      "switch": "783",
-      "end": "common"
-     },
-     "normal": {
-      "switch": "2",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "2",
-      "end": "reverse"
-     },
-     "switch.hand": "RH"
-    },
-    "4": {
-     "common": {
-      "switch": "769",
-      "end": "reverse"
-     },
-     "normal": {
-      "switch": "5",
-      "end": "common"
-     },
-     "reverse": {
-      "switch": "6",
-      "end": "common"
-     },
-     "switch.hand": "LH"
-    },
-    "5": {
-     "common": {
-      "switch": "4",
-      "end": "normal"
-     },
-     "normal": {
-      "switch": "9",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "7",
-      "end": "reverse"
-     },
-     "switch.hand": "LH"
-    },
-    "6": {
-     "common": {
-      "switch": "4",
-      "end": "reverse"
-     },
-     "normal": {
-      "switch": "7",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "8",
-      "end": "normal"
-     },
-     "switch.hand": "LH"
-    },
-    "7": {
-     "common": {
-      "switch": "8",
-      "end": "reverse"
-     },
-     "normal": {
-      "switch": "6",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "5",
-      "end": "reverse"
-     },
-     "switch.hand": "LH"
-    },
-    "8": {
-     "common": {
-      "switch": "9",
-      "end": "reverse"
-     },
-     "normal": {
-      "switch": "6",
-      "end": "reverse"
-     },
-     "reverse": {
-      "switch": "7",
-      "end": "common"
-     },
-     "switch.hand": "LH"
-    },
-    "9": {
-     "common": {
-      "bumper": "B1"
-     },
-     "normal": {
-      "switch": "5",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "8",
-      "end": "common"
-     },
-     "switch.hand": "RH"
     }
    },
    "track": [
     {
      "on": {
-      "switch": "5",
+      "switch": "2",
       "end": "normal"
      },
      "station": "Gilroy",
@@ -869,7 +869,7 @@
     "783": {
      "common": {
       "at": "Gilroy",
-      "switch": "3",
+      "switch": "8",
       "end": "common"
      },
      "normal": {
@@ -1019,7 +1019,7 @@
   }
  },
  "derived": {
-  "of": "sha256:c8c81516b4e927e8",
+  "of": "sha256:f5f082e0ab2dbabe",
   "lines": {},
   "places": {}
  }
