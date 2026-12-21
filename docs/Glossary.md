@@ -78,11 +78,11 @@ one place in command and control ([Background](Background.md) 5.4).
 | Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
 | Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
-| Name | A label on a thing, for people. The `name` of a track, "Tamien Siding", identifies nothing, and nothing in the layout file refers to it ([Layout File](FileForm.md#37-track) 3.7). What identifies an object is its key. |
+| Name | A label on a thing, for people. The `name` of a track, "Tamien Siding", identifies nothing, and nothing in the layout file refers to it ([Layout File](FileForm.md#37-track) 3.7). What identifies an object is its ID. |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
 | Host | A computer that runs the design tool or a simulation, or that runs offices and field units as their processor. |
 | Processor | The computer that offices and field units run on: a microcontroller board, or a host ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). |
-| Key, ID | What identifies an object: `829` is the key of a switch, and `1` is the ID of a main track on its line ([Layout File](FileForm.md#37-track) 3.7). A name is another thing. |
+| ID, key | An ID is what identifies an object, and what a reference holds: `829` is the ID of a switch, and `1` is the ID of a main track on its line ([Layout File](FileForm.md#37-track) 3.7). A main track's ID is anonymous: it is not a lane number or a name. A name is another thing. A key is JSON's word for the name of a member of an object. |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |

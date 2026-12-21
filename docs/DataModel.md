@@ -447,7 +447,7 @@ the switches that lead there. Where both sides have one, main track goes on unde
 A band that ends at a station is silent inside it, and a joint is exact on each track. Where a station has several
 tracks, only the joints say where CTC ends on each.
 
-**A main track's ID is on the track**, at this point (2026-12-21, for the owner to confirm). One piece states it, and the ID runs along `normal` to
+**A main track's ID is on the track**, as it seems correct at this point (owner, 2026-12-21). The ID is anonymous: it is not a lane number or a name, and `32` and `81` would be as valid as `1` and `2`. One piece states it, and the ID runs along `normal` to
 the first switch of a place where its band ends. A single main track is `MT` and states nothing. On
 `Double` it states the track's current of traffic as well. How a railroad numbers its
 main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
