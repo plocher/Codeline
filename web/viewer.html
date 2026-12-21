@@ -408,7 +408,7 @@ function drawTimetable(design, lineName, line, sub) {
   table.className = "tt";
   const dir = (design.layout || {}).directions || {};
   table.innerHTML = `<caption>${design.layout.railroad || ""} &middot; ${lineName} line${dir.right ? " &middot; " + dir.right.toUpperCase() + "WARD, reading down" : ""}</caption>` +
-    "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>";
+    "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Turnout speed</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>";
   const H = 31, W = 64, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
   let gap = -1;
   all.forEach((r, k) => {
@@ -439,6 +439,15 @@ function drawTimetable(design, lineName, line, sub) {
     cell(r.station ? r.station.name : (cp ? "CP " : "") + r.place, "nm");
     cell(platform.join(", "));
     cell((r.station && cp ? "CP: " : "") + held.join(" "));
+    // The speed of each switch's diverging path, passenger and freight, as a track chart writes it: 45/40.
+    const speeds = new Map();
+    for (const pl of r.places) for (const [n, v] of Object.entries(places[pl].switch || {})) {
+      const fast = v["switch.speed.reverse"];
+      if (fast === undefined) continue;
+      const pair = `${fast}/${v["switch.freight.reverse"] === undefined ? fast : v["switch.freight.reverse"]}`;
+      speeds.set(pair, (speeds.get(pair) || []).concat(n));
+    }
+    cell([...speeds].map(([pair, ns]) => speeds.size > 1 ? `${ns.join(" ")}: ${pair}` : pair).join(", "));
     cell(tracks.join(", "));
     cell(r.station && !last ? mains || "" : "");
     cell(r.station && !last ? (bandOver(line.method, names, r.i) || {}).is || (sub.method || {}).is || "" : "");
@@ -684,13 +693,6 @@ function drawTrack(design, plan, axis, line, sub) {
         };
         const [nx, ny] = leg("normal"), [rx, ry] = leg("reverse"), L = 11;
         svg.append(el("path", {d: `M${cx} ${cy} L${cx + nx * L} ${cy + ny * L} L${cx + rx * L} ${cy + ry * L} Z`, fill: "#1b1f24"}));
-        // The speed of the diverging path, passenger and freight, as a track chart writes it: 45/40.
-        const fast = n.value["switch.speed.reverse"];
-        if (fast !== undefined) {
-          const slow = n.value["switch.freight.reverse"] === undefined ? fast : n.value["switch.freight.reverse"];
-          svg.append(el("text", {x: cx + (nx + rx) * 13 + Math.sign(nx || rx) * 5, y: cy + (ny + ry) * 13 + 3,
-                                 "text-anchor": (nx || rx) > 0 ? "start" : "end", class: "name small", fill: "#555"}, `${fast}/${slow}`));
-        }
       } else svg.append(el("circle", {cx, cy, r: n.kind === "switch" && plan.size(n) < 1 ? 2.2 : 3.5, fill: n.kind === "derail" ? "#a40000" : "#1b1f24"}));
       // The name stands on the side away from the reverse leg, clear of the rail.
       const rev = n.kind === "switch" ? plan.laneOf(n, "reverse") + (n.slope ? -n.slope : 0) - n.lane : 1;

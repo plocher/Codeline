@@ -725,6 +725,11 @@ The class and the speeds are information, and no lock depends on them. They reac
 most that a route may show, its ceiling, is worked out from the switches that it passes and the class of its track
 ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)). The rest is in the railroad's rulebook.
 
+What the speed of a switch is for depends on how the railroad signals. Under route signaling, which the Southern
+Pacific and the Union Pacific use, a signal shows the route alone: the speed of each switch is in the employee
+timetable, and the engineer knows the limit of each route. Under speed signaling, which Conrail and other eastern
+railroads chose, the indication carries the limit, so the speed of each switch of the route goes into it.
+
 Rail, curve and grade along the line are facts of a fourth domain, the civil one of the
 prototype's track charts, and they are not built.
 
