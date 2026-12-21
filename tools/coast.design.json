@@ -205,7 +205,7 @@
          "milepost": 49.0
         },
         "freight": 60,
-        "main": "MT1"
+        "main": "Main 1"
        },
        {
         "from": {
@@ -215,7 +215,7 @@
          "milepost": 49.0
         },
         "freight": 35,
-        "main": "MT2"
+        "main": "Main 2"
        },
        {
         "from": {
@@ -234,7 +234,7 @@
          "milepost": 50.9
         },
         "freight": 60,
-        "main": "MT1"
+        "main": "Main 1"
        },
        {
         "from": {
@@ -244,7 +244,7 @@
          "milepost": 50.9
         },
         "freight": 50,
-        "main": "MT2"
+        "main": "Main 2"
        },
        {
         "from": {
@@ -526,28 +526,682 @@
   }
  },
  "places": {
+  "Shark": {
+   "control point": true,
+   "location": {
+    "line": "Coast",
+    "milepost": 46.34
+   },
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "1",
+      "end": "common"
+     },
+     "leads to": "Santa Clara"
+    },
+    "E2": {
+     "track": {
+      "switch": "2",
+      "end": "normal"
+     },
+     "leads to": "Santa Clara"
+    },
+    "E3": {
+     "track": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "leads to": "Santa Clara"
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "edge": "E1"
+     },
+     "normal": {
+      "at": "Bird",
+      "switch": "1",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "2": {
+     "common": {
+      "switch": "3",
+      "end": "common"
+     },
+     "normal": {
+      "edge": "E2"
+     },
+     "reverse": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "3": {
+     "common": {
+      "switch": "2",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Alameda",
+      "switch": "2",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "4": {
+     "common": {
+      "at": "Alameda",
+      "switch": "1",
+      "end": "common"
+     },
+     "normal": {
+      "edge": "E3"
+     },
+     "reverse": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    }
+   }
+  },
+  "Alameda": {
+   "control point": true,
+   "location": {
+    "line": "Coast",
+    "milepost": 46.59
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "at": "Shark",
+      "switch": "4",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "4",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "2": {
+     "common": {
+      "switch": "3",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Shark",
+      "switch": "3",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "3": {
+     "common": {
+      "switch": "2",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "9",
+      "end": "common"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "4": {
+     "common": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "10",
+      "end": "common"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "5": {
+     "common": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Bird",
+      "switch": "5",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "6": {
+     "common": {
+      "at": "Bird",
+      "switch": "5",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "7": {
+     "common": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "8",
+      "end": "common"
+     },
+     "reverse": {
+      "at": "Bird",
+      "switch": "6",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "8": {
+     "common": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Bird",
+      "switch": "6",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "6",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "9": {
+     "common": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "normal": {
+      "at": "Bird",
+      "switch": "3",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Bird",
+      "switch": "3",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "10": {
+     "common": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "normal": {
+      "at": "Bird",
+      "switch": "11",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Bird",
+      "switch": "11",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "9",
+      "end": "reverse"
+     },
+     "name": "Track 2",
+     "station": "San Jose",
+     "platform": 740
+    },
+    {
+     "on": {
+      "switch": "9",
+      "end": "normal"
+     },
+     "name": "Track 3",
+     "station": "San Jose",
+     "platform": 740
+    },
+    {
+     "on": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "name": "Track 4",
+     "station": "San Jose",
+     "platform": 1200
+    },
+    {
+     "on": {
+      "switch": "6",
+      "end": "common"
+     },
+     "name": "Track 5",
+     "station": "San Jose",
+     "platform": 1200
+    },
+    {
+     "on": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "name": "Track 6",
+     "station": "San Jose",
+     "platform": 1255
+    },
+    {
+     "on": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "name": "Track 7",
+     "station": "San Jose",
+     "platform": 1255
+    },
+    {
+     "on": {
+      "switch": "10",
+      "end": "normal"
+     },
+     "name": "Track 8",
+     "station": "San Jose",
+     "platform": 1255
+    },
+    {
+     "on": {
+      "switch": "10",
+      "end": "reverse"
+     },
+     "name": "Track 9",
+     "station": "San Jose",
+     "platform": 1255
+    }
+   ]
+  },
+  "Bird": {
+   "control point": true,
+   "location": {
+    "line": "Coast",
+    "milepost": 46.88
+   },
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "12",
+      "end": "reverse"
+     },
+     "leads to": "Vasona Industrial Lead"
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "at": "Shark",
+      "switch": "1",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "2",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "2": {
+     "common": {
+      "switch": "13",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "3": {
+     "common": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Alameda",
+      "switch": "9",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "switch": "9",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "4": {
+     "common": {
+      "switch": "8",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "3",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "5": {
+     "common": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Alameda",
+      "switch": "6",
+      "end": "common"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "switch": "5",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "6": {
+     "common": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "normal": {
+      "at": "Alameda",
+      "switch": "8",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "switch": "7",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "7": {
+     "common": {
+      "switch": "9",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "5",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "6",
+      "end": "common"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "8": {
+     "common": {
+      "switch": "4",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "9",
+      "end": "reverse"
+     },
+     "reverse": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "9": {
+     "common": {
+      "switch": "10",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "7",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15
+    },
+    "10": {
+     "common": {
+      "switch": "12",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "9",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "11",
+      "end": "common"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "11": {
+     "common": {
+      "switch": "10",
+      "end": "reverse"
+     },
+     "normal": {
+      "at": "Alameda",
+      "switch": "10",
+      "end": "normal"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "switch": "10",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15
+    },
+    "12": {
+     "common": {
+      "switch": "10",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "14",
+      "end": "common"
+     },
+     "reverse": {
+      "edge": "E1"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 10
+    },
+    "13": {
+     "common": {
+      "at": "Delmas",
+      "switch": "477",
+      "end": "normal"
+     },
+     "normal": {
+      "switch": "2",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "14",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 20,
+     "switch.freight.reverse": 15
+    },
+    "14": {
+     "common": {
+      "switch": "12",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Delmas",
+      "switch": "475",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "13",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 20,
+     "switch.freight.reverse": 15
+    }
+   },
+   "track": [
+    {
+     "on": {
+      "switch": "1",
+      "end": "common"
+     },
+     "name": "Track 1",
+     "station": "San Jose",
+     "platform": 1150
+    }
+   ]
+  },
   "Delmas": {
    "location": {
     "line": "Coast",
     "milepost": 47.85
    },
    "control point": true,
-   "edge": {
-    "E1": {
-     "track": {
-      "switch": "477",
-      "end": "normal"
-     },
-     "leads to": "San Jose"
-    },
-    "E2": {
-     "track": {
-      "switch": "475",
-      "end": "common"
-     },
-     "leads to": "San Jose"
-    }
-   },
    "switch": {
     "477": {
      "common": {
@@ -556,7 +1210,9 @@
       "end": "common"
      },
      "normal": {
-      "edge": "E1"
+      "at": "Bird",
+      "switch": "13",
+      "end": "common"
      },
      "reverse": {
       "switch": "475",
@@ -571,7 +1227,9 @@
     },
     "475": {
      "common": {
-      "edge": "E2"
+      "at": "Bird",
+      "switch": "14",
+      "end": "normal"
      },
      "normal": {
       "at": "Mack",
@@ -1398,20 +2056,160 @@
       "end": "common"
      },
      "normal": {
-      "at": "Watsonville Junction",
-      "switch": "973",
-      "end": "normal"
+      "at": "Aromas",
+      "switch": "905",
+      "end": "common"
      },
      "reverse": {
-      "at": "Watsonville Junction",
-      "switch": "973",
-      "end": "reverse"
+      "at": "Aromas",
+      "switch": "903",
+      "end": "normal"
      },
      "milepost": 89.6,
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.speed.reverse": 25
+    }
+   }
+  },
+  "Aromas": {
+   "location": {
+    "line": "Coast",
+    "milepost": 90.64
+   },
+   "switch": {
+    "905": {
+     "common": {
+      "at": "Logan",
+      "switch": "895",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Watsonville Yard",
+      "switch": "951",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "903",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "903": {
+     "common": {
+      "at": "Watsonville Yard",
+      "switch": "949",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Logan",
+      "switch": "895",
+      "end": "reverse"
+     },
+     "reverse": {
+      "switch": "905",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    }
+   }
+  },
+  "Watsonville Yard": {
+   "location": {
+    "line": "Coast",
+    "milepost": 95.3
+   },
+   "edge": {
+    "E1": {
+     "track": {
+      "switch": "953",
+      "end": "reverse"
+     },
+     "leads to": "Watsonville Yard"
+    },
+    "E2": {
+     "track": {
+      "switch": "973",
+      "end": "reverse"
+     },
+     "leads to": "Watsonville Yard"
+    }
+   },
+   "switch": {
+    "951": {
+     "common": {
+      "at": "Aromas",
+      "switch": "905",
+      "end": "normal"
+     },
+     "normal": {
+      "at": "Watsonville Junction",
+      "switch": "973",
+      "end": "normal"
+     },
+     "reverse": {
+      "switch": "949",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "949": {
+     "common": {
+      "switch": "953",
+      "end": "common"
+     },
+     "normal": {
+      "at": "Aromas",
+      "switch": "903",
+      "end": "common"
+     },
+     "reverse": {
+      "switch": "951",
+      "end": "reverse"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "953": {
+     "common": {
+      "switch": "949",
+      "end": "common"
+     },
+     "normal": {
+      "switch": "973",
+      "end": "normal"
+     },
+     "reverse": {
+      "edge": "E1"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH"
+    },
+    "973": {
+     "common": {
+      "at": "Watsonville Junction",
+      "switch": "973",
+      "end": "reverse"
+     },
+     "normal": {
+      "switch": "953",
+      "end": "normal"
+     },
+     "reverse": {
+      "edge": "E2"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH"
     }
    }
   },
@@ -1432,14 +2230,14 @@
       "edge": "E1"
      },
      "normal": {
-      "at": "Logan",
-      "switch": "895",
+      "at": "Watsonville Yard",
+      "switch": "951",
       "end": "normal"
      },
      "reverse": {
-      "at": "Logan",
-      "switch": "895",
-      "end": "reverse"
+      "at": "Watsonville Yard",
+      "switch": "973",
+      "end": "common"
      },
      "milepost": 97.4,
      "switch.authorization": "DISPATCHER",
@@ -1451,7 +2249,7 @@
   }
  },
  "derived": {
-  "of": "sha256:907c0eeb2edd4ea0",
+  "of": "sha256:484fd10cf4dd4a9f",
   "lines": {},
   "places": {}
  }
