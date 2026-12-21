@@ -176,7 +176,7 @@
         "is": "Current of Traffic"
        }
       ],
-      "speed": [
+      "passenger speed": [
        {
         "from": {
          "milepost": 46.9
@@ -184,8 +184,7 @@
         "to": {
          "milepost": 47.1
         },
-        "passenger": 15,
-        "freight": 15
+        "limit": 15
        },
        {
         "from": {
@@ -194,28 +193,7 @@
         "to": {
          "milepost": 48.7
         },
-        "passenger": 35,
-        "freight": 35
-       },
-       {
-        "from": {
-         "milepost": 48.7
-        },
-        "to": {
-         "milepost": 49.0
-        },
-        "freight": 60,
-        "main": "Main 1"
-       },
-       {
-        "from": {
-         "milepost": 48.7
-        },
-        "to": {
-         "milepost": 49.0
-        },
-        "freight": 35,
-        "main": "Main 2"
+        "limit": 35
        },
        {
         "from": {
@@ -224,36 +202,7 @@
         "to": {
          "milepost": 70.1
         },
-        "passenger": 79
-       },
-       {
-        "from": {
-         "milepost": 49.0
-        },
-        "to": {
-         "milepost": 50.9
-        },
-        "freight": 60,
-        "main": "Main 1"
-       },
-       {
-        "from": {
-         "milepost": 49.0
-        },
-        "to": {
-         "milepost": 50.9
-        },
-        "freight": 50,
-        "main": "Main 2"
-       },
-       {
-        "from": {
-         "milepost": 50.9
-        },
-        "to": {
-         "milepost": 70.1
-        },
-        "freight": 60
+        "limit": 79
        },
        {
         "from": {
@@ -262,8 +211,7 @@
         "to": {
          "milepost": 70.5
         },
-        "passenger": 55,
-        "freight": 50
+        "limit": 55
        },
        {
         "from": {
@@ -272,8 +220,7 @@
         "to": {
          "milepost": 76.2
         },
-        "passenger": 79,
-        "freight": 60
+        "limit": 79
        },
        {
         "from": {
@@ -282,8 +229,7 @@
         "to": {
          "milepost": 78.6
         },
-        "passenger": 35,
-        "freight": 35
+        "limit": 35
        },
        {
         "from": {
@@ -292,16 +238,7 @@
         "to": {
          "milepost": 79.6
         },
-        "passenger": 60
-       },
-       {
-        "from": {
-         "milepost": 78.6
-        },
-        "to": {
-         "milepost": 80.2
-        },
-        "freight": 40
+        "limit": 60
        },
        {
         "from": {
@@ -310,7 +247,7 @@
         "to": {
          "milepost": 80.2
         },
-        "passenger": 55
+        "limit": 55
        },
        {
         "from": {
@@ -319,8 +256,7 @@
         "to": {
          "milepost": 82.5
         },
-        "passenger": 70,
-        "freight": 60
+        "limit": 70
        },
        {
         "from": {
@@ -329,16 +265,7 @@
         "to": {
          "milepost": 83.1
         },
-        "passenger": 60
-       },
-       {
-        "from": {
-         "milepost": 82.5
-        },
-        "to": {
-         "milepost": 84.5
-        },
-        "freight": 40
+        "limit": 60
        },
        {
         "from": {
@@ -347,16 +274,7 @@
         "to": {
          "milepost": 84.5
         },
-        "passenger": 50
-       },
-       {
-        "from": {
-         "milepost": 84.5
-        },
-        "to": {
-         "milepost": 85.2
-        },
-        "freight": 35
+        "limit": 50
        },
        {
         "from": {
@@ -365,16 +283,7 @@
         "to": {
          "milepost": 88.6
         },
-        "passenger": 35
-       },
-       {
-        "from": {
-         "milepost": 85.2
-        },
-        "to": {
-         "milepost": 88.6
-        },
-        "freight": 30
+        "limit": 35
        },
        {
         "from": {
@@ -383,8 +292,7 @@
         "to": {
          "milepost": 89.6
         },
-        "passenger": 30,
-        "freight": 25
+        "limit": 30
        },
        {
         "from": {
@@ -393,16 +301,7 @@
         "to": {
          "milepost": 91.2
         },
-        "passenger": 50
-       },
-       {
-        "from": {
-         "milepost": 89.6
-        },
-        "to": {
-         "milepost": 96.6
-        },
-        "freight": 40
+        "limit": 50
        },
        {
         "from": {
@@ -411,7 +310,7 @@
         "to": {
          "milepost": 96.6
         },
-        "passenger": 60
+        "limit": 60
        },
        {
         "from": {
@@ -420,8 +319,183 @@
         "to": {
          "milepost": 97.3
         },
-        "passenger": 25,
-        "freight": 25
+        "limit": 25
+       }
+      ],
+      "freight speed": [
+       {
+        "from": {
+         "milepost": 46.9
+        },
+        "to": {
+         "milepost": 47.1
+        },
+        "limit": 15
+       },
+       {
+        "from": {
+         "milepost": 47.1
+        },
+        "to": {
+         "milepost": 48.7
+        },
+        "limit": 35
+       },
+       {
+        "from": {
+         "milepost": 48.7
+        },
+        "to": {
+         "milepost": 49.0
+        },
+        "limit": 60,
+        "tracks": [
+         "1"
+        ]
+       },
+       {
+        "from": {
+         "milepost": 48.7
+        },
+        "to": {
+         "milepost": 49.0
+        },
+        "limit": 35,
+        "tracks": [
+         "2"
+        ]
+       },
+       {
+        "from": {
+         "milepost": 49.0
+        },
+        "to": {
+         "milepost": 50.9
+        },
+        "limit": 60,
+        "tracks": [
+         "1"
+        ]
+       },
+       {
+        "from": {
+         "milepost": 49.0
+        },
+        "to": {
+         "milepost": 50.9
+        },
+        "limit": 50,
+        "tracks": [
+         "2"
+        ]
+       },
+       {
+        "from": {
+         "milepost": 50.9
+        },
+        "to": {
+         "milepost": 70.1
+        },
+        "limit": 60
+       },
+       {
+        "from": {
+         "milepost": 70.1
+        },
+        "to": {
+         "milepost": 70.5
+        },
+        "limit": 50
+       },
+       {
+        "from": {
+         "milepost": 70.5
+        },
+        "to": {
+         "milepost": 76.2
+        },
+        "limit": 60
+       },
+       {
+        "from": {
+         "milepost": 76.2
+        },
+        "to": {
+         "milepost": 78.6
+        },
+        "limit": 35
+       },
+       {
+        "from": {
+         "milepost": 78.6
+        },
+        "to": {
+         "milepost": 80.2
+        },
+        "limit": 40
+       },
+       {
+        "from": {
+         "milepost": 80.2
+        },
+        "to": {
+         "milepost": 82.5
+        },
+        "limit": 60
+       },
+       {
+        "from": {
+         "milepost": 82.5
+        },
+        "to": {
+         "milepost": 84.5
+        },
+        "limit": 40
+       },
+       {
+        "from": {
+         "milepost": 84.5
+        },
+        "to": {
+         "milepost": 85.2
+        },
+        "limit": 35
+       },
+       {
+        "from": {
+         "milepost": 85.2
+        },
+        "to": {
+         "milepost": 88.6
+        },
+        "limit": 30
+       },
+       {
+        "from": {
+         "milepost": 88.6
+        },
+        "to": {
+         "milepost": 89.6
+        },
+        "limit": 25
+       },
+       {
+        "from": {
+         "milepost": 89.6
+        },
+        "to": {
+         "milepost": 96.6
+        },
+        "limit": 40
+       },
+       {
+        "from": {
+         "milepost": 96.6
+        },
+        "to": {
+         "milepost": 97.3
+        },
+        "limit": 25
        }
       ],
       "annotations": [
@@ -1253,14 +1327,14 @@
       "switch": "477",
       "end": "common"
      },
-     "main": "Main 1"
+     "main": "1"
     },
     {
      "on": {
       "switch": "475",
       "end": "normal"
      },
-     "main": "Main 2"
+     "main": "2"
     }
    ]
   },
@@ -1935,14 +2009,14 @@
       "switch": "783",
       "end": "normal"
      },
-     "main": "Main 2"
+     "main": "2"
     },
     {
      "on": {
       "switch": "783",
       "end": "reverse"
      },
-     "main": "Main 1"
+     "main": "1"
     }
    ],
    "switch": {
@@ -2038,14 +2112,14 @@
       "switch": "895",
       "end": "normal"
      },
-     "main": "Main 2"
+     "main": "2"
     },
     {
      "on": {
       "switch": "895",
       "end": "reverse"
      },
-     "main": "Main 1"
+     "main": "1"
     }
    ],
    "switch": {
@@ -2249,7 +2323,7 @@
   }
  },
  "derived": {
-  "of": "sha256:081e4b736824561a",
+  "of": "sha256:b0edb793b1917b56",
   "lines": {},
   "places": {}
  }

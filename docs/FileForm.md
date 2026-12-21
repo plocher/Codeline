@@ -159,6 +159,7 @@ Corporal has the thing, and the file writes each record on one line (6.1). A def
 | Type | What it is | Example |
 | :--- | :--- | :--- |
 | name | A string that names a thing. | `"830"` |
+| ID | A string that identifies a main track on its line (3.7). | `"1"` |
 | text | A string for people to read. | `"Westbound Main"` |
 | milepost | A number of miles along one line, with the decimals that the designer states. A view shows tenths. A name made from a milepost takes its miles and tenths (3.1). | `83.0`, `46.34` |
 | side | `"left"` or `"right"`. Along a line, left is toward decreasing mileposts, unless the line says otherwise (3.2). At a joint or a crossing it is one of the two sides of that thing, below. | `"left"` |
@@ -343,7 +344,7 @@ A mast then takes its name from `mast names`: `830WAB`.
 </td><td>
 
 **`main track numbers`** · `"top down"` or `"bottom up"` · Optional · Default: `"top down"`<br>
-The names of the main tracks.
+The IDs of the main tracks (3.7).
 
 **`trains keep to`** · side · Optional · Default: `"right"`<br>
 The direction of each track of `Double`.
@@ -352,8 +353,8 @@ The direction of each track of `Double`.
 Whether track that the designer places has track circuits (3.7).
 
 **`speed limits`** · `"stated"`, `"track class"` or `"none"` · Optional · Default: `"stated"`<br>
-Which speed limits the generated logic and the simulation use. `"stated"`: the `speed` bands of a line (3.4) and the
-speeds of a switch (3.8), and the track class where neither states one. `"track class"`: the class alone; the stated
+Which speed limits the generated logic and the simulation use. `"stated"`: the `passenger speed` and
+`freight speed` bands of a line (3.4) and the speeds of a switch (3.8), and the track class where none of them states one. `"track class"`: the class alone; the stated
 speeds stay in the file as facts of the prototype, and a view shows them. `"none"`: no limit by speed.
 
 </td></tr>
@@ -541,7 +542,8 @@ The class of its main track ([Data Model](DataModel.md#speed) 3.4).
 ```js
 "equations": [ ],
 "method": [ ],
-"speed": [ ],
+"passenger speed": [ ],
+"freight speed": [ ],
 "annotations": [ ]
 ```
 
@@ -553,8 +555,11 @@ Where the milepost count steps.
 **`method`** · list of bands, unordered · Optional · Default: the subdivision's method (3.1)<br>
 The method of operation, and where.
 
-**`speed`** · list of speed bands (3.4), unordered · Optional · Default: the limits of the track class<br>
-The timetable's speed limits, and where.
+**`passenger speed`** · list of speed bands (3.4), unordered · Optional · Default: the limit of the track class<br>
+The timetable's speed limits for passenger trains, and where.
+
+**`freight speed`** · list of speed bands (3.4), unordered · Optional · Default: the limit of the track class<br>
+The timetable's speed limits for freight trains, and where.
 
 **`office`**, **`dispatcher`** · list of assignments (3.4), unordered · Optional · Default: the subdivision's (3.1)<br>
 Which stations each office has, and which each dispatcher has.
@@ -661,7 +666,17 @@ each.
 
 ### 3.4 A band
 
-A band is what holds from one point of a line to another ([`Object:BAND`](DataModelObjects.md#18-objectband)).
+A band is what holds from one point of a line to another ([`Object:BAND`](DataModelObjects.md#18-objectband)). Each
+function has a list of its own (owner, 2026-12-21):
+
+| In the list | A band states |
+| :--- | :--- |
+| `mains` | The stretch, and how many main tracks (`is`). |
+| `method` | The stretch, the method (`is`), and its `DTC blocks` where it is DTC. |
+| `passenger speed` | The stretch, the limit for passenger trains (`limit`), and the main tracks (`tracks`) where they differ. |
+| `freight speed` | The stretch, the limit for freight trains (`limit`), and the main tracks (`tracks`) where they differ. |
+
+**The stretch is what every band states**: two ends on the line.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -683,25 +698,34 @@ Where the band begins: the end with the lesser milepost.
 **`to`** · location · Required<br>
 Where it ends.
 
-**`is`** · by the list, below · Expected<br>
-The value.
-
 </td></tr>
+</table>
+
+**A band states the fields of its list and no others.** A field of another list, such as `DTC blocks` in a band of `mains`, is an error of form (5.2).
+
+**A band of `mains` or of `method` states a word**, and holds for every main track of its stretch:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
 <tr valign="top"><td>
 
 ```js
+"mains": [
+ {"from": {"station": "Corporal"},
+  "to": {"station": "Watsonville"},
+  "is": "MT"}
+],
 "method": [
  {"from": {"station": "Luchessa"},
   "to": {"station": "Corporal"},
-  "is": "Current of Traffic",
-  "main": "MT1"}
+  "is": "Current of Traffic"}
 ]
 ```
 
 </td><td>
 
-**`main`** · name · Optional · Default: every main track of the stretch<br>
-The one main track that the band is for, by its name. In `method` and in `speed`.
+**`is`** · by the list, below · Expected<br>
+How many main tracks there are and how they are used, or the method of operation.
 
 </td></tr>
 </table>
@@ -711,52 +735,55 @@ The one main track that the band is for, by its name. In `method` and in `speed`
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
-`DTC blocks` in another list than `method` is an error of form, and so is `main` in `mains`. A reader keeps a method that it does not
-know, and reports a warning. A band whose `from` lies past its `to` is a finding, and so is a `main` that no entry of `track`
-(3.7) on the line states.
+A reader keeps a method that it does not know, and reports a warning.
 
-**A speed band states the timetable's limit for passenger trains, for freight trains, or for both.** It has no `is`:
+**A speed band states the timetable's limit**, for the main tracks that it lists:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
 <tr valign="top"><td>
 
 ```js
-"speed": [
- {"from": {"milepost": 70.5},
-  "to": {"milepost": 76.2},
-  "passenger": 79, "freight": 60},
+"passenger speed": [
+ {"from": {"milepost": 47.1},
+  "to": {"milepost": 48.7},
+  "limit": 35}
+],
 ```
 
 </td><td>
 
-**`passenger`** · whole number, mph · Expected, or `freight`<br>
-The limit for a passenger train.
-
-**`freight`** · whole number, mph · Expected, or `passenger`<br>
-The limit for a freight train.
+**`limit`** · whole number, mph · Expected<br>
+The limit for a passenger train in `passenger speed`, and for a freight train in `freight speed`.
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
+"freight speed": [
+ {"from": {"milepost": 47.1},
+  "to": {"milepost": 48.7},
+  "limit": 35},
  {"from": {"milepost": 48.7},
   "to": {"milepost": 49.0},
-  "freight": 35, "main": "MT2"}
+  "limit": 35, "tracks": ["2"]}
 ]
 ```
 
 </td><td>
 
-**`main`** · name · Optional · Default: every main track of the stretch<br>
-The one main track that the band is for, as in `method`.
+**`tracks`** · list of IDs of main tracks (3.7), unordered · Optional · Default: every main track of the stretch<br>
+The main tracks that the band holds for.
 
 </td></tr>
 </table>
 
-The limits of the two kinds of train change at different mileposts, so a band may state one of them. Two bands that
-state the same kind of train for the same main track at one point are a finding: the limit there has two answers, and the designer ends one band where the next begins. Where no band states a limit,
+A stretch where both limits are 35 is written twice, once in each list. Where no band states a limit,
 the track class gives it ([Data Model](DataModel.md#speed) 3.4).
+
+**Two bands of one list that share a stretch on one main track are a finding.** The designer ends one band where the
+next begins: bands that meet at a point share no stretch. A band whose `from` lies past its `to` is a finding, and so is
+an ID in `tracks` that no entry of `track` (3.7) on the line states as its `main`.
 
 **An assignment gives stations to an office or to a dispatcher.** It is stated beside the bands, in the lists `office`
 and `dispatcher` of a line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3):
@@ -810,7 +837,7 @@ every station. Here one dispatcher has the whole line and works it from two mach
 </td><td>
 
 **`DTC blocks`** · list of DTC blocks, unordered · Expected where the method is `"DTC"`<br>
-The blocks that the dispatcher grants. In `method` only.
+The blocks that the dispatcher grants.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1051,7 +1078,7 @@ A place with a controlled mast has an interlocking, with the name of the place.
 
 A piece of track is the rail from one end to the next: an end of a switch, a derail or a crossing, a side of an
 insulated joint, a bumper or an edge ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). It has no record and no
-name. Its two ends name each other (4.2).
+key: its two ends state it, and they name each other (4.2).
 
 `track` is the list of what a place states of its pieces of track. Each entry is made at a spot (4.2).
 
@@ -1073,14 +1100,16 @@ A spot on the piece of track that the entry is about.
 <tr valign="top"><td>
 
 ```js
-  "main": "MT1",
+  "main": "1",
   "direction": "left"},
 ```
 
 </td><td>
 
-**`main`** · name · Optional · Default: none<br>
-The name of the main track that the piece is part of. One entry states it for the whole stretch.
+**`main`** · ID · Optional · Default: none<br>
+The ID of the main track that the piece is part of. At this point it seems correct that it is a key on the line, as
+`829` is a switch's key, and that what people call the track is a label apart from it (2026-12-21, for the owner to
+confirm). One entry states it for the whole stretch.
 
 **`direction`** · `left` or `right` · Expected beside `main` on `Double` · Default: no current of traffic<br>
 The current of traffic of the main track.
@@ -1098,7 +1127,7 @@ The current of traffic of the main track.
 </td><td>
 
 **`name`** · text · Optional · Default: none<br>
-What people call the segment that the piece is in.
+A label for people on the segment that the piece is in: what they call it.
 
 **`length`** · whole number, scale feet · Optional · Default: not known<br>
 The length of the segment that the piece is in, as built. It says how many cars fit, and no milepost gives it.
@@ -1140,9 +1169,13 @@ The class of this piece, where it differs.
 **`name` and `length` are those of the whole segment**, and one entry on any of its pieces states them. `main` and
 `direction` are those of the main track, and one entry states them for the whole stretch.
 
+**A main track's ID is not its name.** At this point it seems correct that what people call it, "Main 1", is a label: a
+view makes it from the ID, or shows the entry's `name` where the designer states one.
+
 **A piece of track that no entry is about has every default.** At this point it seems correct that track is
-anonymous (owner, 2026-12-19): the name that a designer gives is that of a block (3.13), and a piece of track needs
-only its two ends.
+anonymous (owner, 2026-12-19): a piece of track has no key, and its two ends state it. `name` identifies nothing, and
+nothing in the file refers to it. A block is an object with its own key (3.13), and a block's key and a track's `name`
+are separate statements (owner, 2026-12-21).
 
 ### 3.8 `switch`
 
@@ -2770,9 +2803,9 @@ those about the railroad.
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
 | Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
-| Two speed bands state the limit of one kind of train for one main track over a common stretch. | 3.4 |
+| Two bands of one list share a stretch on one main track. | 3.4 |
 | A station of a line has a lesser milepost than the one before it, on the same side of every equation. | 3.3 |
-| A band's `from` lies past its `to`, or its `main` is a name that no entry of `track` on the line states. | 3.4 |
+| A band's `from` lies past its `to`, or its `tracks` list an ID that no entry of `track` on the line states as its `main`. | 3.4 |
 | An entry of `track` states a station that the line of its place does not list, or a `platform` without a `station`. | 3.7 |
 | A layout has several offices, and a station with an interlocking is assigned to none. | 3.4 |
 | An interlocking is held by no field unit, or by two. | 3.19 |
@@ -2843,11 +2876,12 @@ The order of the fields:
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
 | `preferences` | `mast names`, `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
 | A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
-| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `speed`, `office`, `dispatcher`, `annotations` |
+| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A station | `name`, `milepost`, `passenger` |
-| A band | `from`, `to`, `is`, `DTC blocks`, `main` |
-| A speed band | `from`, `to`, `passenger`, `freight`, `main` |
+| A band of `mains` | `from`, `to`, `is` |
+| A band of `method` | `from`, `to`, `is`, `DTC blocks` |
+| A band of `passenger speed` or `freight speed` | `from`, `to`, `limit`, `tracks` |
 | An assignment | `from`, `to`, `is` |
 | A DTC block | `name`, `from`, `to` |
 | An annotation | `kind`, `name`, `at`, `from`, `to` |
@@ -2912,7 +2946,7 @@ with the rules of this document. It holds:
 
 | Derived | The rule is in |
 | :--- | :--- |
-| Which track is main track, the name of each main track and its current of traffic | [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3 |
+| Which track is main track, the ID of each main track and its current of traffic | [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3 |
 | The segments, with their names and lengths, and how many cars each holds | [Data Model](DataModel.md#34-level-2-the-track-work) 3.4 |
 | The class of each piece of track | [Data Model](DataModel.md#speed) 3.4 |
 | The sections, the names of the track circuits, and whether a joint cuts a block or ends it | 3.13, and [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |

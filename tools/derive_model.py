@@ -31,7 +31,8 @@ Not built: the line form and the order of File Form 6.1 (the output is indented 
 rest of the table of File Form 6.4 (main tracks, segments, track class, gangs, limits), the line
 number of a problem (File Form 5.1; a problem names its path, and only text that is not JSON its
 line), and the check of every field of every record against its table (an unknown field or kind,
-File Form 5.2): the deriver checks the fields that it reads.
+File Form 5.2): the deriver checks the fields that it reads, and names an unknown field of a band and
+the field `speed` of a line alone.
 """
 
 import hashlib
@@ -837,6 +838,10 @@ def derive_train_orders():
 
 SPEED_LIMITS = ("stated", "track class", "none")
 MAINS = ("MT", "2MT", "Double", "Staging")
+# The fields of a band of each list (File Form 3.4): the stretch, and what the list states.
+SPEED_LISTS = ("passenger speed", "freight speed")
+BAND_FIELDS = {"mains": ("from", "to", "is"), "method": ("from", "to", "is", "DTC blocks")}
+BAND_FIELDS |= {name: ("from", "to", "limit", "tracks") for name in SPEED_LISTS}
 METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
 LOCATED = ("switch", "derail", "crossing", "irj", "mast")
 SPEEDS = ("switch.speed.normal", "switch.speed.reverse", "switch.freight.normal", "switch.freight.reverse")
@@ -973,7 +978,8 @@ class Line:
 
 
 def check_band(ln, listname, i, band, mains):
-    """One band of `mains`, `method` or `speed` (File Form 3.4). Its (from, to) positions, or None."""
+    """One band of a list of BAND_FIELDS (File Form 3.4). Its (from, to) positions, or None. `mains` are the
+    IDs of the main tracks that the track of the line states."""
     bp = ln.path + (listname, i)
     if not isinstance(band, dict):
         error(bp, f"{json.dumps(band)} is no band")
@@ -988,13 +994,10 @@ def check_band(ln, listname, i, band, mains):
             pos.append(ln.position(band[end], f"the `{end}` of a {listname} band", bp + (end,)))
     if None not in pos and pos[0] > pos[1]:
         finding(None, f"line {ln.name}: {what}: its `from` is past its `to`")
-    if "DTC blocks" in band and listname != "method":
-        error(bp + ("DTC blocks",), f"the {what} states `DTC blocks`, which belong to `method` alone")
-    if "main" in band and not isinstance(band["main"], str):
-        error(bp + ("main",), f"{json.dumps(band['main'])} is not the name of a main track")
+    for field in band:
+        if field not in BAND_FIELDS[listname]:
+            unknown_field(bp + (field,), f"a band of `{listname}` has no field `{field}`")
     if listname == "mains":
-        if "main" in band:
-            error(bp + ("main",), f"the {what} states `main`, which a band of `mains` has not")
         if "is" not in band:
             finding(None, f"line {ln.name}: {what} states no `is`")
         elif band["is"] not in MAINS:
@@ -1022,24 +1025,39 @@ def check_band(ln, listname, i, band, mains):
             if "name" not in blk:
                 finding(None, f"line {ln.name}: {what}: a DTC block states no `name`")
     else:
-        if "is" in band:
-            error(bp + ("is",), f"the {what} states `is`, which a speed band has not")
-        stated = [k for k in ("passenger", "freight") if k in band]
-        if not stated:
-            finding(None, f"line {ln.name}: {what} states neither `passenger` nor `freight`")
-        for k in stated:
-            if not whole(band[k]):
-                error(bp + (k,), f"{json.dumps(band[k])} is not a whole number of mph")
-    if isinstance(band.get("main"), str) and listname != "mains" and band["main"] not in mains:
-        finding(None, f"line {ln.name}: {what} is for main {json.dumps(band['main'])}, which no track of the "
-                      f"line states")
+        if "limit" not in band:
+            finding(None, f"line {ln.name}: {what} states no `limit`")
+        elif not whole(band["limit"]):
+            error(bp + ("limit",), f"{json.dumps(band['limit'])} is not a whole number of mph")
+        if "tracks" in band and not isinstance(band["tracks"], list):
+            error(bp + ("tracks",), "it is not a list")
+        for k, t in enumerate(listed(band.get("tracks"))):
+            if not isinstance(t, str):
+                error(bp + ("tracks", k), f"{json.dumps(t)} is not the ID of a main track")
+            elif t not in mains:
+                finding(None, f"line {ln.name}: {what} is for main track {json.dumps(t)}, which no track of the "
+                              f"line states")
     return tuple(pos) if None not in pos else None
+
+
+def unknown_field(path, text):
+    """File Form 5.2, 6.3: an unknown field is an error of form, and a file of a newer version keeps it."""
+    if VERSION is None or VERSION <= OWN_VERSION:
+        error(path, text)
+
+
+def tracks_of(band):
+    """The IDs that a band lists, or None where it holds for every main track of its stretch (File Form 3.4)."""
+    return {t for t in band["tracks"] if isinstance(t, str)} if isinstance(band.get("tracks"), list) else None
 
 
 def check_line(ln):
     rec, lp = ln.rec, ln.path
     names = [s.get("name") for s in ln.stations]
-    for field in ("stations", "equations", "mains", "method", "speed", "annotations"):
+    if "speed" in rec:
+        unknown_field(lp + ("speed",), "a line has no field `speed`; its limits are in `passenger speed` and "
+                                       "`freight speed`")
+    for field in ("stations", "equations", *BAND_FIELDS, "annotations"):
         if field in rec and not isinstance(rec[field], list):
             error(lp + (field,), "it is not a list")
     for i, s in enumerate(listed(rec.get("stations"))):
@@ -1097,27 +1115,22 @@ def check_line(ln):
 
     mains = {t.get("main") for p in ln.places for t in listed(PLACES[p].get("track"))
              if isinstance(t, dict) and isinstance(t.get("main"), str)}
-    for listname in ("mains", "method", "speed"):
+    for listname in BAND_FIELDS:
         spans = [(b, check_band(ln, listname, i, b, mains)) for i, b in enumerate(listed(rec.get(listname)))]
-        if listname != "speed":
-            continue
-        # Two bands that state the same kind of train for the same main track at one point are a finding
-        # (File Form 3.4): the file reads, and the limit there has two answers. Bands that meet at a point,
-        # one's `to` the other's `from`, share no stretch.
+        # Two bands of one list that share a stretch on one main track are a finding (File Form 3.4). Bands
+        # that meet at a point, one's `to` the other's `from`, share no stretch.
         for i, (a, pa) in enumerate(spans):
-            for j, (b, pb) in enumerate(spans[i + 1:], i + 1):
+            for b, pb in spans[i + 1:]:
                 if pa is None or pb is None or not (pa[0] < pb[1] and pb[0] < pa[1]):
                     continue
-                if isinstance(a.get("main"), str) and isinstance(b.get("main"), str) and a["main"] != b["main"]:
+                ta, tb = tracks_of(a), tracks_of(b)
+                both = tb if ta is None else ta if tb is None else ta & tb
+                if both is not None and not both:
                     continue
-                main = a.get("main", b.get("main"))
-                for kind in ("passenger", "freight"):
-                    if kind in a and kind in b:
-                        finding(None,
-                              f"line {ln.name}: the speed band from {loc_text(b['from'])} to {loc_text(b['to'])} and the one "
-                              f"from {loc_text(a['from'])} to {loc_text(a['to'])} (speed, {i}) both state the "
-                              f"{kind} limit of {'main ' + str(main) if main is not None else 'every main track'} "
-                              f"where they overlap")
+                on = "every main track" if both is None else "main track " + ", ".join(sorted(both))
+                finding(None, f"line {ln.name}: the {listname} band from {loc_text(b['from'])} to {loc_text(b['to'])} "
+                              f"and the one from {loc_text(a['from'])} to {loc_text(a['to'])} ({listname}, {i}) "
+                              f"share a stretch on {on}")
 
     for i, note in enumerate(listed(rec.get("annotations"))):
         np_ = lp + ("annotations", i)
@@ -1193,7 +1206,7 @@ def check_givens():
             tp = pp + ("track", i)
             on = json.dumps(t.get("on"))
             if "main" in t and not isinstance(t["main"], str):
-                error(tp + ("main",), f"{json.dumps(t['main'])} is not the name of a main track")
+                error(tp + ("main",), f"{json.dumps(t['main'])} is not the ID of a main track")
             if "direction" in t and t["direction"] not in ("left", "right"):
                 error(tp + ("direction",), f"{json.dumps(t['direction'])} is not `left` or `right`")
             if "station" in t:

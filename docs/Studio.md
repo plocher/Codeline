@@ -195,7 +195,7 @@ Each fact is recorded in one place and everything else refers to it, so one edit
 a milepost that is no longer true, a name that its new place already has, or a reference to
 something that stayed behind. Studio can work out the right value, remove it or ask the designer.
 Studio writes an open end as it is: unfinished work. Where an edit takes away the piece
-of track that states the name of a main track or a siding, Studio moves the name to a piece that remains.
+of track that states the ID of a main track or the name of a siding, Studio moves it to a piece that remains.
 
 A move that changes nothing in the table changes only the picture. The data model does not hold it.
 Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.

@@ -744,7 +744,8 @@ function drawTrack(design, plan, axis, line, sub) {
       if (prior !== is) later.push(el("text", {x: x1 + 4, y: bandY + 11, class: "band"}, is));
     }
     for (const t of later) svg.append(t);
-    if (speed && !(line.speed || []).length) [["Passenger", speed[0], "#eceb9a"], ["Freight", speed[1], "#f7f7f7"]].forEach(([who, mph, fill], k) => {
+    if (speed) [["Passenger", speed[0], "#eceb9a"], ["Freight", speed[1], "#f7f7f7"]].forEach(([who, mph, fill], k) => {
+      if ((line[who.toLowerCase() + " speed"] || []).length) return;      // the timetable states this row, below
       const by = bandY + 18 + k * 15;
       svg.append(el("rect", {x: x0, y: by, width: x9 - x0, height: 15, fill, stroke: "#333", "stroke-width": .6}));
       svg.append(el("text", {x: x0 - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
@@ -767,14 +768,16 @@ function drawTrack(design, plan, axis, line, sub) {
     return m1 === m0 ? x0 : x0 + (x1 - x0) * (loc.milepost - m0) / (m1 - m0);
   };
   // The timetable's speed limits (File Form 3.4): a row for passenger trains and a row for freight trains.
-  if (axis && line && (line.speed || []).length) [["passenger", "Passenger", "#eceb9a"], ["freight", "Freight", "#f7f7f7"]].forEach(([kind, who, fill], k) => {
+  // A band for some of the main tracks says which: the label of each is made from its ID (File Form 3.7).
+  if (axis && line) [["passenger speed", "Passenger", "#eceb9a"], ["freight speed", "Freight", "#f7f7f7"]].forEach(([list, who, fill], k) => {
+    if (!(line[list] || []).length) return;
     const by = bandY + 18 + k * 15, cells = new Map();
-    for (const b of line.speed) {
-      if (b[kind] === undefined) continue;
+    for (const b of line[list]) {
+      if (b.limit === undefined) continue;
       const x1 = whereIs(b.from), x2 = whereIs(b.to);
       if (x1 === undefined || x2 === undefined) continue;
       const key = x1 + " " + x2, c = cells.get(key) || {x1, x2, says: []};
-      c.says.push(b.main ? `${b[kind]} (${b.main})` : String(b[kind]));
+      c.says.push(b.tracks ? `${b.limit} (${b.tracks.map(id => "Main " + id).join(", ")})` : String(b.limit));
       cells.set(key, c);
     }
     svg.append(el("text", {x: axis.xs[0] - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="178" viewBox="0 0 680 178" font-family="Helvetica, Arial, sans-serif">
-<title>How far the name of a main track runs</title>
-<desc>Two main tracks run from station A to station B under a band that says Double. One piece of the upper track states the name MT1 and the direction left, and one piece of the lower track states MT2 and right. Each name runs through the insulated joints as far as the switches at A and at B. The crossover between the tracks has no name.</desc>
+<title>How far the ID of a main track runs</title>
+<desc>Two main tracks run from station A to station B under a band that says Double. One piece of the upper track states the ID 1 and the direction left, and one piece of the lower track states 2 and right. Each ID runs through the insulated joints as far as the switches at A and at B. The crossover between the tracks has no ID.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
 <rect width="680" height="178" rx="4" fill="#F1EFE8"/>
 <rect x="30" y="12" width="70" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
@@ -26,13 +26,13 @@
 <path d="M200 111 V129" fill="none" stroke="#993C1D" stroke-width="2.5"/>
 <path d="M300 111 V129" fill="none" stroke="#993C1D" stroke-width="2.5"/>
 <path d="M440 111 V129" fill="none" stroke="#993C1D" stroke-width="2.5"/>
-<text x="245" y="62" text-anchor="middle" font-size="12" fill="#3C3489" font-weight="bold">states MT1, left</text>
-<text x="400" y="62" text-anchor="middle" font-size="12" fill="#3C3489">MT1</text>
-<text x="515" y="62" text-anchor="middle" font-size="12" fill="#3C3489">MT1</text>
-<text x="156" y="62" text-anchor="middle" font-size="12" fill="#3C3489">MT1</text>
-<text x="490" y="144" text-anchor="middle" font-size="12" fill="#993C1D" font-weight="bold">states MT2, right</text>
-<text x="250" y="144" text-anchor="middle" font-size="12" fill="#993C1D">MT2</text>
-<text x="180" y="144" text-anchor="middle" font-size="12" fill="#993C1D">MT2</text>
-<text x="372" y="94" text-anchor="start" font-size="12" fill="#0F6E56">no name</text>
-<text x="340" y="168" text-anchor="middle" font-size="12" fill="#5F5E5A">Purple: MT1. Red: MT2. Green: main track that takes no name from them.</text>
+<text x="245" y="62" text-anchor="middle" font-size="12" fill="#3C3489" font-weight="bold">states 1, left</text>
+<text x="400" y="62" text-anchor="middle" font-size="12" fill="#3C3489">1</text>
+<text x="515" y="62" text-anchor="middle" font-size="12" fill="#3C3489">1</text>
+<text x="156" y="62" text-anchor="middle" font-size="12" fill="#3C3489">1</text>
+<text x="490" y="144" text-anchor="middle" font-size="12" fill="#993C1D" font-weight="bold">states 2, right</text>
+<text x="250" y="144" text-anchor="middle" font-size="12" fill="#993C1D">2</text>
+<text x="180" y="144" text-anchor="middle" font-size="12" fill="#993C1D">2</text>
+<text x="372" y="94" text-anchor="start" font-size="12" fill="#0F6E56">no ID</text>
+<text x="340" y="168" text-anchor="middle" font-size="12" fill="#5F5E5A">Purple: 1. Red: 2. Green: main track that takes no ID from them.</text>
 </svg>

@@ -4433,18 +4433,20 @@ The staging ladder of UP-Oakland-Sub has a selector that a crew works
 
 `band`: one value on a stretch of a line, as a railroad's track chart draws it: a bar
 beside the line, from here to there ([Data Model](DataModel.md) 3.3). At this point it
-seems correct that three things are stated so:
+seems correct that four things are stated so, each in a list of its own (owner, 2026-12-21):
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
 | `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | For DTC, the blocks that authority is granted in. |
-| `speed` | The timetable's speed limit for passenger trains, for freight trains, or for both (owner, 2026-12-21). | Nothing. |
+| `passenger speed` | The timetable's speed limit for passenger trains. | The main tracks that it holds for, where they differ. |
+| `freight speed` | The timetable's speed limit for freight trains. | The main tracks that it holds for, where they differ. |
 
-A band holds for every main track of its stretch. A `method` or a `speed` band can name one main track instead, where
-tracks side by side differ. For a method of operation that is unusual.
+A `mains` band and a `method` band hold for every main track of their stretch. A speed band holds for the main tracks
+that it lists by ID, and where it lists none, for every main track of its stretch. Two bands of one list that share a
+stretch on one main track are a finding. Bands that meet at a point share no stretch.
 
-**A band has two limits, and both are stated.** A limit is a station of the line, a
+**The stretch is what every band has: two limits, both stated.** A limit is a station of the line, a
 milepost, or an end of the line's track. A limit at a station has no number of its own,
 so a correction of the station's milepost disturbs no band. A band says nothing about
 the track inside the station at its limit. A DTC block has no limit at a station: a block
@@ -4455,7 +4457,7 @@ of a line, from one station to another and both included, to an office or to a d
 ([Data Model](DataModel.md) 3.3). Its limits are stations and nothing else.
 
 **A band does not say which track is main track.** That follows from the switches
-([Data Model](DataModel.md) 3.3). The name of a main track, and its direction on `Double`,
+([Data Model](DataModel.md) 3.3). The ID of a main track, and its direction on `Double`,
 are on the track, and not on the band.
 
 A band is a named type and not an object: it has no commands, no events and no operating
@@ -4472,10 +4474,10 @@ state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `from`, `to` | `Location` | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
-| `is` | `Mains` or the word of a method, by the kind of band | None | The value. A `speed` band has none. |
-| `passenger`, `freight` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `speed` only. The limit for a passenger train, for a freight train. A band states one or both ([Data Model](DataModel.md) 3.4, "Speed"). |
-| `DTC blocks` | A list of `DtcBlock` | None | Of `method` only, where it is DTC. The blocks that the dispatcher grants to crews. |
-| `main` | The name of a main track | Every main track of the stretch | Of `method` and `speed`. The one main track that the band is for. |
+| `is` | `Mains` or the word of a method, by the list | None | Of `mains` and `method`. The value. |
+| `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
+| `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind ([Data Model](DataModel.md) 3.4, "Speed"). |
+| `tracks` | A list of IDs of main tracks | Every main track of the stretch | Of `passenger speed` and `freight speed`. The main tracks that the band holds for. |
 
 ### BEHAVIOR
 
@@ -4498,6 +4500,16 @@ Feature: The bands of a line
     Given a line that runs in a loop through the station D
     And a method band from D to D
     Then the band covers the whole loop
+
+  Scenario: A speed band that lists no main track holds for every one
+    Given a freight speed band of 35 from A to B that lists no main track
+    Then the limit of a freight train is 35 on every main track from A to B
+
+  Scenario: Two bands of one list that share a stretch on one main track are a finding
+    Given a freight speed band of 35 from A to B on the main track 1
+    And a freight speed band of 60 from A to C on the main track 1
+    Then the file is valid
+    And the design has a finding that names both bands
 ```
 
 The features enter the gate when the type is built.

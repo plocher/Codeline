@@ -79,7 +79,7 @@ gives the tests for both.
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | Not written. |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is stated in the same way. | Not written. |
 | Line | A line of a subdivision: its locations in order, its equations, its bands and its annotations. | Not written. |
-| Band | A value from one point of a line to another: the main tracks, the method of operation or the timetable's speed limits of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
+| Band | A value from one point of a line to another: the main tracks, the method of operation, the passenger speed or the freight speed of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A point on a line: a station, a switch, a signal mast, the spot where the authority changes, or a milepost. | Not written. |
 | Station | An item of the timetable and of the dispatcher, at a location, with its milepost. Strictly it is a control point or an interlocking, and it may have a passenger station or a freight depot. | Not written. |
@@ -87,7 +87,7 @@ gives the tests for both.
 | Segment | A continuous, unbranched stretch of track between two switches, crossings or ends of track (3.4). | Not written. |
 | Equation | A place on a line where the milepost count steps from one figure to another. | Not written. |
 | Insulated joint (IRJ) | A boundary between two track sections. It states what is installed at it: its masts, its detector, its milepost (3.4). | Not written. |
-| Track | A path of segments: a main track, a siding, a yard track or a spur. A name is a statement on it (3.4). | Not written. |
+| Track | A path of segments: a main track, a siding, a yard track or a spur. The ID of a main track and a name are statements on it (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
 | End of track | Where a track stops, or where it leaves the layout. | Not written. |
 | Method of operation | The way authority is granted on a stretch of a line. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
@@ -306,12 +306,11 @@ each, with its milepost on each.
 
 **What holds along a line is stated in bands.** A band is a value from one point of the
 line to another, as a railroad's track chart states it. At this point it seems correct
-that three things are bands: the main tracks, the method of operation and the timetable's speed limits ([Speed](#speed),
-3.4). Each kind has its own
-bands, so a change from one main track to two does not cut a method of operation in two
-([`Object:BAND`](DataModelObjects.md#18-objectband)).
+that four things are bands, each with a list of its own (owner, 2026-12-21): the main tracks, the method of operation,
+the passenger speed and the freight speed ([Speed](#speed), 3.4). So a change from one main track to two does not cut
+a method of operation in two ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
-A band states both of its limits. Each is a location, written as one of these:
+A band states its stretch, by both of its limits. Each is a location, written as one of these:
 
 | A limit | Where it is used |
 | :--- | :--- |
@@ -326,8 +325,10 @@ neither. Where the number of main tracks changes, the bands meet at a station wh
 switches make the change. On a line that runs in a loop, a band may name one station at
 both limits, and it then covers the whole loop.
 
-Two bands of one kind may meet at a point. They share a stretch only where each is for a different main track, or,
-for speed limits, where each states the limit of a different kind of train ([File Form](FileForm.md#34-a-band) 3.4).
+A band of main tracks and a band of method hold for every main track of their stretch. A speed band holds for the main
+tracks that it lists by ID, and where it lists none, for every main track of its stretch
+([File Form](FileForm.md#34-a-band) 3.4). Two bands of one list may meet at a point, and then they share no stretch. Two
+that share a stretch on one main track are a finding (4.3).
 
 **How the main tracks are used is stated here.** A designer lays it over the line as bands. Each
 band says which kind of main track holds there. Which track is main track follows from the
@@ -368,7 +369,7 @@ only a preference for what a design tool gives to new track. So the Coast
 Line can be CTC while the Hollister Branch is DTC.
 
 **A method of operation is a band on the line.** The designer states it from one limit to
-another, for every main track between them or for one that it names, and it holds in place of the
+another, for every main track between them, and it holds in place of the
 subdivision's own. The track that it governs follows from its limits. Tagging track,
 marking a boundary, giving two mileposts and drawing a box are ways for a design tool to
 take the same statement. A band does not say
@@ -446,17 +447,18 @@ the switches that lead there. Where both sides have one, main track goes on unde
 A band that ends at a station is silent inside it, and a joint is exact on each track. Where a station has several
 tracks, only the joints say where CTC ends on each.
 
-**A main track's name is on the track.** One piece states it, and the name runs along `normal` to
+**A main track's ID is on the track**, at this point (2026-12-21, for the owner to confirm). One piece states it, and the ID runs along `normal` to
 the first switch of a place where its band ends. A single main track is `MT` and states nothing. On
 `Double` it states the track's current of traffic as well. How a railroad numbers its
 main tracks, and whether trains keep to the right, are properties of the layout. Only Studio and the
-importers read them, and they write the name and the direction.
+importers read them, and they write the ID and the direction. What people call a main track, "Main 1", is a label and not its ID
+([Layout File](FileForm.md#37-track) 3.7).
 
-![The names MT1 and MT2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
+![The IDs 1 and 2 run from the piece that states them to the switches at A and B](datamodel/main-names.svg)
 
-The name passes through joints and derails, and stops at the `reverse` end of a switch. Where the band ends at a joint
-or another thing of the track, the name stops there. A crossover joins two main tracks `reverse` to `reverse`, so
-neither name passes over it, and the track between its switches is main track with no name.
+The ID passes through joints and derails, and stops at the `reverse` end of a switch. Where the band ends at a joint
+or another thing of the track, the ID stops there. A crossover joins two main tracks `reverse` to `reverse`, so
+neither ID passes over it, and the track between its switches is main track with no ID.
 
 Everything that is not main track has one rule, and needs no statement: no authority
 is needed, and a train moves prepared to stop.
@@ -541,9 +543,9 @@ each. The data model has three uses of a path:
 | Signal-protected route | Computed | A governing signal mast, and the next. |
 
 **A track is a path, and its name is a statement on it.** A piece of track is stated by the things at its two ends,
-and has no record and no name of its own ([Layout File](FileForm.md#37-track) 3.7). The segments of one track, with
+and has no record and no key of its own ([Layout File](FileForm.md#37-track) 3.7). The segments of one track, with
 the switches between them, form one run without a branch. A name whose segments do not is a finding. A main track
-gets its segments from the switches, and its name from one segment that states it (3.3). Any other segment can
+gets its segments from the switches, and its ID from one segment that states it (3.3). Any other segment can
 state a name of its own, and two segments of one siding can state the same one.
 
 A track other than a main track is tied at its switches. A siding is tied at both
@@ -719,7 +721,7 @@ piece of track states a class only where it differs. The class is a limit and no
 switch or a signal can ask for less.
 
 A timetable states **speed limits** by milepost, one for passenger trains and one, usually lower, for freight
-trains. A line holds them as a band ([File Form](FileForm.md#34-a-band) 3.4). They are facts of the prototype, and a
+trains. A line holds them as two lists of bands, one for each ([File Form](FileForm.md#34-a-band) 3.4). They are facts of the prototype, and a
 designer chooses whether the layout runs by them: the preference `speed limits` says whether the generated logic and
 the simulation use the stated limits, the track class alone, or no limit ([File Form](FileForm.md#31-layout-and-subdivision) 3.1)
 (owner, 2026-12-21).
@@ -1272,11 +1274,11 @@ list grows as the data model does:
 | Subject | A finding |
 | :--- | :--- |
 | A line | It has track, and names no piece of its main track. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
-| Bands | One runs backward. Two of one kind share a stretch of the same main track. |
+| Bands | One runs backward. Two of one list share a stretch of the same main track. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | It comes to the `reverse` end of a `LOCKED` or `CREW` switch. |
-| Names of main tracks | A `2MT` or `Double` stretch has other than two. Two names meet on one track. |
+| IDs of main tracks | A `2MT` or `Double` stretch has other than two. Two IDs meet on one track. |
 | Current of traffic | A track of `Double` states none, or both state the same one. A track of `MT` or `2MT` states one. |
 | A segment | Its pieces state two names or two lengths. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |
