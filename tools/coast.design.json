@@ -498,7 +498,9 @@
      "reverse": {
       "edge": "E1"
      },
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
     },
     "3": {
      "common": {
@@ -961,7 +963,9 @@
       "edge": "E1"
      },
      "milepost": 79.7,
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER"
     }
    }
   },
@@ -1065,7 +1069,7 @@
   }
  },
  "derived": {
-  "of": "sha256:a184b73a8f84ce29",
+  "of": "sha256:71731ef919336b73",
   "lines": {},
   "places": {}
  }
