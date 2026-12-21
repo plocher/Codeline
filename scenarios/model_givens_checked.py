@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""tools/derive_model.py checks what a design states of levels 0 and 1, and reports each value that
-the File Form rules out as a finding (File Form 3.1 to 3.8, 4.4).
+"""tools/derive_model.py refuses a file with an error of form, and writes the findings of one that has
+none (File Form 5).
 
-  * tools/coast.design.json, which states every such field, derives with no finding;
-  * a small design that states each of them well derives with no finding;
-  * the same design, with exactly one rule broken, derives with exactly one finding, which names it.
+Each case runs the public command, `derive_model.py FILE -o FILE`, on a small design with exactly one
+thing changed:
+
+  * both design files, tools/coast.design.json and tools/spcoast.design.json, derive, and each is what
+    the deriver writes from it; the small design and the Coast design derive with no finding;
+  * a file with an error of form (File Form 5.2, and where sections 2 to 4 name one) is refused: the
+    deriver exits with an error, prints the error with its path in the file, and writes nothing;
+  * a file with only a finding (File Form 5.3) derives, and its derived part holds that one finding;
+  * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
 
 Run from the repository root: uv run python scenarios/model_givens_checked.py
 """
@@ -26,21 +32,31 @@ def check(ok: bool, what: str) -> None:
     failures += not ok
 
 
-def findings(design: dict) -> list:
-    """Every finding that the deriver gives for a design: those beside `places`, then each place's."""
+def run(text: str):
+    """`derive_model.py FILE -o FILE` on a file of this text: (exit status, the file's text afterward, stderr
+    without the list of what was taken)."""
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "design.json"
-        f.write_text(json.dumps(design))
-        run = subprocess.run([sys.executable, str(DERIVER), str(f)], capture_output=True, text=True)
-    if run.returncode != 0:
-        return [f"the deriver failed: {run.stderr.strip().splitlines()[-1:]}"]
-    d = json.loads(run.stdout)["derived"]
-    return d.get("findings", []) + [f"{p}: {t}" for p, r in d["places"].items() for t in r.get("findings", [])]
+        f.write_text(text)
+        r = subprocess.run([sys.executable, str(DERIVER), str(f), "-o", str(f)], capture_output=True, text=True)
+        after = f.read_text()
+    err = r.stderr.split("\nWhat the deriver could not take")[0]
+    return r.returncode, after, [line for line in err.splitlines() if line.strip()]
 
 
-# A line of two stations with an equation between them, and one place on it: a bumper, a joint and a
-# switch whose two legs leave the file at edges. Main track M1 is stated on its normal leg, where the
-# passenger trains of station A stop.
+def derived(design: dict):
+    """(exit status, findings, errors of form, warnings) of a design."""
+    text = json.dumps(design)
+    code, after, err = run(text)
+    errors = [e for e in err if ": error of form: " in e]
+    warnings = [e for e in err if ": warning: " in e]
+    if code != 0:
+        return code, None, errors, warnings, after == text
+    d = json.loads(after)["derived"]
+    found = d.get("findings", []) + [f"{p}: {t}" for p, r in d["places"].items() for t in r.get("findings", [])]
+    return code, found, errors, warnings, after == text
+
+
 GOOD = {
     "version": "0.1",
     "layout": {
@@ -110,132 +126,193 @@ def band(listname, i, change):
     return broken(LINE + (listname, i), change)
 
 
-coast = json.loads((ROOT / "tools" / "coast.design.json").read_text())
-check(findings(coast) == [], "tools/coast.design.json, which states every field of levels 0 and 1, derives with no finding")
-check(findings(GOOD) == [], "a small design that states each field of levels 0 and 1 well derives with no finding")
+# ------------------------------------------------------------ the design files
+for name in ("coast.design.json", "spcoast.design.json"):
+    path = ROOT / "tools" / name
+    text = path.read_text()
+    code, after, err = run(text)
+    check(code == 0 and after == text and not any(": error of form: " in e for e in err),
+          f"tools/{name} derives, with no error of form, and holds what the deriver writes from it")
+code, found, *_ = derived(json.loads((ROOT / "tools" / "coast.design.json").read_text()))
+check(code == 0 and found == [], "tools/coast.design.json, which states every field of levels 0 and 1, has no finding")
+code, found, errors, warnings, _ = derived(GOOD)
+check(code == 0 and found == [] and not warnings,
+      "a small design that states each field of levels 0 and 1 well derives with no finding and no warning")
 
-CASES = [
+# ------------------------------------------------------------ errors of form (File Form 5.2)
+ERRORS = [
+    # File Form 2.1, 6.3: the version
+    (broken((), dropper("version")), "version: the file states no version", "a file that states no version"),
+    (broken((), setter("version", "design/0.0.1")), "version: \"design/0.0.1\" is not a version",
+     "a version that is not two whole numbers with a point between them"),
+    (broken((), setter("version", 0.1)), "version: 0.1 is not a version", "a version written as a number"),
     # File Form 3.1: preferences
     (broken(("layout", "preferences"), setter("speed limits", "posted")),
-     "layout: its preference `speed limits` is \"posted\"",
+     "layout, preferences, speed limits: \"posted\" is not one of",
      "a preference `speed limits` that is not stated, track class or none"),
     (broken(("layout", "subdivision", "S", "preferences"), setter("speed limits", "Stated")),
-     "subdivision S: its preference `speed limits` is \"Stated\"",
+     "layout, subdivision, S, preferences, speed limits: \"Stated\"",
      "a subdivision's preference `speed limits` whose word is in the wrong case"),
-    (broken(("layout", "subdivision", "S"), dropper("method")),
-     "subdivision S: it states no `method`", "a subdivision that states no method"),
-    (broken(("layout", "subdivision", "S", "method"), setter("is", "ABS")),
-     "subdivision S: its method is \"ABS\", a method that this reader does not know",
-     "a subdivision's method that is no known method"),
     # File Form 3.2, 3.3: stations, equations, main track
-    (broken(LINE + ("stations", 1), setter("milepost", 0.5)),
-     "line L: station B, at milepost 0.5, is listed after A, at milepost 1.0",
-     "stations whose mileposts fall along the list"),
     (broken(LINE + ("stations", 0), setter("passenger", "yes")),
-     "line L: station A: `passenger` is \"yes\"", "a station's `passenger` that is not true or false"),
-    (broken(LINE + ("equations", 0), setter("after", "Z")),
-     "line L: equation", "an equation after a station that the line does not list"),
-    (broken(LINE, dropper("main track")),
-     "line L: it has track and states no `main track`", "a line with track and no `main track`"),
+     "stations, 0, passenger: \"yes\" is not true or false", "a station's `passenger` that is not true or false"),
+    (broken(LINE + ("stations", 1), dropper("name")), "stations, 1: the station states no `name`",
+     "a station with no name"),
+    (broken(LINE + ("stations", 1), setter("milepost", "3.0")), "stations, 1, milepost: \"3.0\" is not a milepost",
+     "a station's milepost written as a string"),
+    (broken(LINE + ("equations", 0), dropper("right")), "equations, 0: the equation states no `right`",
+     "an equation with no `right`"),
     (broken(LINE, setter("main track", {"switch": "1", "end": "common"})),
-     "line L: its `main track` {\"switch\": \"1\", \"end\": \"common\"} states no `at`",
-     "a line's `main track` without `at`"),
-    (broken(LINE, setter("main track", {"at": "A", "switch": "9", "end": "common"})),
-     "is nothing of this file", "a line's `main track` that names nothing of the file"),
+     "main track: {\"switch\": \"1\", \"end\": \"common\"} states no `at`", "a line's `main track` without `at`"),
     # File Form 3.4: bands
-    (band("mains", 0, setter("is", "3MT")),
-     "line L: mains band from station A to station C is \"3MT\"", "a band of `mains` whose `is` is no value of mains"),
-    (band("mains", 0, dropper("is")),
-     "line L: mains band from station A to station C states no `is`", "a band of `mains` with no `is`"),
-    (band("mains", 0, setter("main", "M1")),
-     "states `main`, which a band of `mains` has not", "a band of `mains` that states `main`"),
-    (band("mains", 0, lambda r: r.update({"from": {"station": "C"}, "to": {"station": "A"}})),
-     "line L: mains band from station C to station A: its `from` is past its `to`",
-     "a band whose `from` is past its `to`"),
-    (band("mains", 0, dropper("to")),
-     "line L: mains band from station A: it has no `to`", "a band with no `to`"),
-    (band("mains", 0, setter("to", {"station": "Q"})),
-     "names station Q, which the line does not list", "a band that ends at a station that the line does not list"),
-    (band("method", 0, setter("is", "ABS")),
-     "a method that this reader does not know", "a band of `method` whose method is not known"),
-    (band("method", 1, dropper("DTC blocks")),
-     "is DTC and lists no `DTC blocks`", "a DTC band that lists no blocks"),
-    (band("method", 0, setter("main", "M9")),
-     "is for main \"M9\", which no track of the line states", "a band of `method` for a main that no track states"),
-    (band("speed", 0, setter("DTC blocks", [])),
-     "states `DTC blocks`, which belong to `method` alone", "a speed band that states `DTC blocks`"),
-    (band("speed", 1, setter("is", "fast")),
-     "states `is`, which a speed band has not", "a speed band that states `is`"),
-    (band("speed", 1, dropper("passenger")),
-     "states neither `passenger` nor `freight`", "a speed band that states no limit"),
-    (band("speed", 1, setter("passenger", 60.5)),
-     "its `passenger` is 60.5, which is not a whole number of mph", "a speed that is not a whole number"),
-    (band("speed", 2, setter("main", "M9")),
-     "is for main \"M9\", which no track of the line states", "a speed band for a main that no track states"),
-    (band("speed", 3, setter("main", "M1")),
-     "both state the freight limit of main M1 where they overlap",
+    (band("mains", 0, setter("is", "3MT")), "mains, 0, is: \"3MT\" is not one of",
+     "a band of `mains` whose `is` is no value of mains"),
+    (band("mains", 0, setter("main", "M1")), "states `main`, which a band of `mains` has not",
+     "a band of `mains` that states `main`"),
+    (band("mains", 0, dropper("to")), "mains, 0: the mains band from station A states no `to`",
+     "a band with no `to`"),
+    (band("speed", 0, setter("DTC blocks", [])), "states `DTC blocks`, which belong to `method` alone",
+     "a speed band that states `DTC blocks`"),
+    (band("speed", 1, setter("is", "fast")), "states `is`, which a speed band has not", "a speed band that states `is`"),
+    (band("speed", 1, setter("passenger", 60.5)), "speed, 1, passenger: 60.5 is not a whole number of mph",
+     "a speed that is not a whole number"),
+    (band("speed", 3, setter("main", "M1")), "both state the freight limit of main M1 where they overlap",
      "two speed bands that state the freight limit of one main where they overlap"),
-    (band("speed", 2, dropper("main")),
-     "both state the freight limit of main M2 where they overlap",
+    (band("speed", 2, dropper("main")), "both state the freight limit of main M2 where they overlap",
      "a speed band for every main that overlaps one for a single main, both of freight"),
     (band("speed", 1, setter("from", {"milepost": 0.5})),
-     "both state the passenger limit of every main track where they overlap",
-     "two speed bands for every main that overlap"),
+     "both state the passenger limit of every main track where they overlap", "two speed bands for every main that overlap"),
     # File Form 4.4: locations
+    (band("speed", 3, setter("from", {"switch": "1"})), "speed, 3, from: {\"switch\": \"1\"} names switch 1 and no `at`",
+     "a location of a thing without `at`"),
+    (band("speed", 0, setter("from", {"end": "west"})), "speed, 0, from, end: \"west\" is not `left` or `right`",
+     "a location at an end that is not left or right"),
+    (band("speed", 1, setter("to", {"place": "C"})), "speed, 1, to: {\"place\": \"C\"} is no location",
+     "a location of no form that the File Form gives"),
+    # File Form 3.5: annotations
+    (broken(LINE + ("annotations", 0), setter("from", {"milepost": 2.0})),
+     "annotations, 0: the annotation Creek states `at` together with `from`", "an annotation with `at` and `from`"),
+    (broken(LINE + ("annotations", 1), dropper("to")),
+     "annotations, 1: the annotation Tunnel states `from` without the other end", "an annotation with `from` and no `to`"),
+    # File Form 3.6 to 3.9: a place
+    (broken(("places", "A"), setter("control point", "yes")),
+     "places, A, control point: \"yes\" is not true or false", "a `control point` that is not true or false"),
+    (broken(("places", "A", "track", 0), setter("platform", "long")),
+     "places, A, track, 0, platform: \"long\" is not a whole number of scale feet", "a platform that is not a whole number"),
+    (broken(("places", "A", "track", 0), dropper("on")), "places, A, track, 0: it states no `on`",
+     "an entry of `track` with no `on`"),
+    (broken(("places", "A", "switch", "1"), setter("switch.speed.reverse", "25")),
+     "places, A, switch, 1, switch.speed.reverse: \"25\" is not a whole number of mph",
+     "a switch speed that is not a whole number"),
+    (broken(("places", "A", "switch", "1"), setter("switch.freight.normal", 45.5)),
+     "places, A, switch, 1, switch.freight.normal: 45.5", "a switch's freight speed that is not a whole number"),
+    (broken(("places", "A"), setter("derail", {"D": {"normal": {"edge": "E9"}}})),
+     "places, A, derail, D, normal: a derail has no `normal` end", "a derail that states a `normal` end"),
+    # File Form 4.2: what may join what
+    (broken(("places", "A", "irj", "J1"), setter("right", {"switch": "1"})),
+     "places, A, irj, J1, right: {\"switch\": \"1\"} names a switch without its `end`",
+     "a connection to a switch without its `end`"),
+    (broken(("places", "A", "bumper", "B1"), setter("track", {"edge": "E1"})),
+     "places, A, bumper, B1, track: a bumper meets edge E1", "a bumper whose track meets an edge"),
+    (broken(("places", "A", "irj", "J1"), setter("left", {"name": "B1"})),
+     "places, A, irj, J1, left: {\"name\": \"B1\"} is no connection: it writes no kind",
+     "a connection that writes no kind"),
+]
+
+for design, expected, rule in ERRORS:
+    code, found, errors, warnings, unchanged = derived(design)
+    ok = code != 0 and unchanged and len(errors) == 1 and expected in errors[0]
+    check(ok, f"{rule}: refused, and nothing is written{'' if ok else f'; got {code}, {errors or found}'}")
+
+code, after, err = run('{"version": "0.1", "places": {}, }')
+check(code != 0 and after == '{"version": "0.1", "places": {}, }' and any("the text is not JSON" in e for e in err),
+      "text that is not JSON: refused, and nothing is written")
+code, after, err = run('[1, 2]')
+check(code != 0 and after == "[1, 2]" and any("the whole is not an object" in e for e in err),
+      "a file whose whole is not an object: refused, and nothing is written")
+twice = json.dumps(GOOD).replace('"bumper": {"B1"', '"bumper": {"B1": {"track": {"irj": "J1", "end": "left"}}, "B1"')
+code, after, err = run(twice)
+check(code != 0 and after == twice and any("places, A, bumper, B1: the key is written twice" in e for e in err),
+      "a key written twice in one object: refused, and nothing is written")
+d = broken(LINE + ("stations", 0), setter("passenger", "yes"))
+d["places"]["A"]["control point"] = "yes"
+code, found, errors, warnings, unchanged = derived(d)
+check(code != 0 and unchanged and len(errors) == 2, "two errors of form: the deriver reports both, and writes nothing")
+
+# ------------------------------------------------------------ findings (File Form 5.3)
+FINDINGS = [
+    (broken(("layout", "subdivision", "S"), dropper("method")),
+     "subdivision S: it states no `method`", "a subdivision that states no method"),
+    (broken(LINE + ("stations", 1), setter("milepost", 0.5)),
+     "line L: station B, at milepost 0.5, is listed after A, at milepost 1.0", "stations whose mileposts fall along the list"),
+    (broken(LINE + ("equations", 0), setter("after", "Z")),
+     "line L: the equation after Z is after no station of the line", "an equation after a station that the line does not list"),
+    (broken(LINE, dropper("main track")),
+     "line L: it has track and states no `main track`", "a line with track and no `main track`"),
+    (broken(LINE, setter("main track", {"at": "A", "switch": "9", "end": "common"})),
+     "is nothing of this file", "a line's `main track` that names nothing of the file"),
+    (band("mains", 0, dropper("is")),
+     "line L: mains band from station A to station C states no `is`", "a band of `mains` with no `is`"),
+    (band("mains", 0, lambda r: r.update({"from": {"station": "C"}, "to": {"station": "A"}})),
+     "line L: mains band from station C to station A: its `from` is past its `to`", "a band whose `from` is past its `to`"),
+    (band("mains", 0, setter("to", {"station": "Q"})),
+     "names station Q, which the line does not list", "a band that ends at a station that the line does not list"),
+    (band("method", 1, dropper("DTC blocks")), "is DTC and lists no `DTC blocks`", "a DTC band that lists no blocks"),
+    (band("method", 0, setter("main", "M9")),
+     "is for main \"M9\", which no track of the line states", "a band of `method` for a main that no track states"),
+    (band("speed", 1, dropper("passenger")), "states neither `passenger` nor `freight`", "a speed band that states no limit"),
+    (band("speed", 2, setter("main", "M9")),
+     "is for main \"M9\", which no track of the line states", "a speed band for a main that no track states"),
     (band("speed", 2, setter("to", {"milepost": 7.0})),
-     "is at milepost 7.0, which falls on neither side of an equation",
-     "a milepost that falls between the two counts of an equation"),
-    (band("speed", 3, setter("from", {"switch": "1"})),
-     "names switch 1 and no `at`", "a location of a thing without `at`"),
+     "is at milepost 7.0, which falls on neither side of an equation", "a milepost that falls between the two counts of an equation"),
     (band("speed", 3, setter("from", {"at": "A", "switch": "7"})),
      "names switch 7 of A, which this file does not hold", "a location of a thing that the file does not hold"),
     (broken(("places", "A", "switch", "1"), dropper("milepost")),
      "is switch 1 of A, which states no milepost, so its order along the line is unknown",
      "a location of a thing that states no milepost"),
-    (band("speed", 0, setter("from", {"end": "west"})),
-     "is the end \"west\", which is not `left` or `right`", "a location at an end that is not left or right"),
-    (band("speed", 1, setter("to", {"place": "C"})),
-     "is {\"place\": \"C\"}, which is no location", "a location of no form that the File Form gives"),
-    # File Form 3.5: annotations
-    (broken(LINE + ("annotations", 0), dropper("kind")),
-     "annotation Creek states no `kind`", "an annotation with no kind"),
-    (broken(LINE + ("annotations", 0), setter("from", {"milepost": 2.0})),
-     "annotation Creek states `at` together with `from`", "an annotation with `at` and `from`"),
-    (broken(LINE + ("annotations", 1), dropper("to")),
-     "annotation Tunnel states `from` without the other end", "an annotation with `from` and no `to`"),
+    (broken(LINE + ("annotations", 0), dropper("kind")), "annotation Creek states no `kind`", "an annotation with no kind"),
     (broken(LINE + ("annotations", 0), dropper("at")),
      "annotation Creek states neither `at` nor `from` and `to`", "an annotation with no position"),
     (broken(LINE + ("annotations", 0), setter("at", {"station": "Q"})),
      "names station Q, which the line does not list", "an annotation at a station that the line does not list"),
-    # File Form 3.6, 3.7: a place's `control point` and `track`
-    (broken(("places", "A"), setter("control point", "yes")),
-     "A: control point: it is \"yes\", which is not true or false", "a `control point` that is not true or false"),
     (broken(("places", "A", "track", 0), setter("station", "Q")),
      "it states station Q, which line L does not list", "a track that states a station that the line does not list"),
     (broken(("places", "A", "track", 0), dropper("station")),
      "it states a platform and no station", "a platform without a station"),
-    (broken(("places", "A", "track", 0), setter("platform", "long")),
-     "its platform is \"long\", which is not a whole number of scale feet", "a platform that is not a whole number"),
-    # File Form 3.8: a switch's speeds
-    (broken(("places", "A", "switch", "1"), setter("switch.speed.reverse", "25")),
-     "A: switch 1: its `switch.speed.reverse` is \"25\", which is not a whole number of mph",
-     "a switch speed that is not a whole number"),
-    (broken(("places", "A", "switch", "1"), setter("switch.freight.normal", 45.5)),
-     "A: switch 1: its `switch.freight.normal` is 45.5", "a switch's freight speed that is not a whole number"),
+    (broken(("places", "A", "irj", "J1"), dropper("left")), "A: irj J1: nothing on its left",
+     "a joint with nothing on its left"),
 ]
 
-for design, expected, rule in CASES:
-    got = findings(design)
-    check(len(got) == 1 and expected in got[0],
-          f"{rule}: one finding{'' if len(got) == 1 and expected in got[0] else f'; got {got}'}")
+for design, expected, rule in FINDINGS:
+    code, found, errors, warnings, _ = derived(design)
+    ok = code == 0 and not errors and found is not None and len(found) == 1 and expected in found[0]
+    check(ok, f"{rule}: derives, with one finding{'' if ok else f'; got {code}, {errors or found}'}")
 
 # A place on no line that states a station: the design is GOOD with the place's location on another line.
 d = copy.deepcopy(GOOD)
 d["places"]["A2"] = {"location": {"line": "Nowhere", "milepost": 1.0},
                      "track": [{"on": {"bumper": "B9"}, "station": "A"}]}
-got = findings(d)
-check(any("A2: track at" in g and "the place is on no line" in g for g in got),
-      "a track of a place that is on no line, which states a station: a finding")
+code, found, *_ = derived(d)
+check(code == 0 and any("A2: track at" in g and "the place is on no line" in g for g in found or []),
+      "a track of a place that is on no line, which states a station: derives, with a finding")
+
+# ------------------------------------------------------------ warnings (File Form 5.4)
+WARNINGS = [
+    (broken(("layout", "subdivision", "S", "method"), setter("is", "ABS")),
+     "layout, subdivision, S, method, is: \"ABS\" is a method that this deriver does not know",
+     "a subdivision's method that is no known method"),
+    (band("method", 0, setter("is", "ABS")),
+     "method, 0, is: \"ABS\" is a method that this deriver does not know", "a band of `method` whose method is not known"),
+]
+for design, expected, rule in WARNINGS:
+    code, found, errors, warnings, _ = derived(design)
+    ok = code == 0 and found == [] and len(warnings) == 1 and expected in warnings[0]
+    check(ok, f"{rule}: derives with no finding, and the deriver prints a warning{'' if ok else f'; got {code}, {found}, {warnings}'}")
+
+newer = json.dumps(broken((), setter("version", "0.10")))
+code, after, err = run(newer)
+check(code != 0 and after == newer and any(": warning: version: the file is of version 0.10" in e for e in err),
+      "a file of a newer version (0.10 is newer than 0.9): a warning, and the deriver does not save over it")
 
 print("PASS" if not failures else f"FAIL ({failures})")
 sys.exit(1 if failures else 0)

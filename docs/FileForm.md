@@ -2735,7 +2735,8 @@ A loader detects a key that is written twice. Many JSON libraries keep the last 
 
 ### 5.2 Errors of form
 
-An error of form is text with no certain meaning. The file is invalid, and the loader refuses it.
+An error of form is text with no certain meaning. The file is invalid, and the loader refuses it. A program that would
+write the file, such as an editor that derives its derived part, writes nothing and reports each error with its path.
 
 | Error | Example |
 | :--- | :--- |

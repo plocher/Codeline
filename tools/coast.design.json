@@ -1,5 +1,5 @@
 {
- "version": "design/0.0.1",
+ "version": "0.1",
  "layout": {
   "name": "Coast",
   "railroad": "Southern Pacific",
@@ -2249,7 +2249,7 @@
   }
  },
  "derived": {
-  "of": "sha256:484fd10cf4dd4a9f",
+  "of": "sha256:081e4b736824561a",
   "lines": {},
   "places": {}
  }
