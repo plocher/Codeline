@@ -283,6 +283,7 @@
     "line": "Coast",
     "milepost": 47.85
    },
+   "control point": true,
    "edge": {
     "E1": {
      "track": {
@@ -358,6 +359,7 @@
     "line": "Coast",
     "milepost": 48.26
    },
+   "control point": true,
    "switch": {
     "481": {
      "common": {
@@ -442,6 +444,7 @@
     "line": "Coast",
     "milepost": 48.64
    },
+   "control point": true,
    "bumper": {
     "B1": {
      "track": {
@@ -552,6 +555,7 @@
    }
   },
   "Lick": {
+   "control point": true,
    "switch": {
     "515": {
      "common": {
@@ -629,6 +633,7 @@
    }
   },
   "Coyote": {
+   "control point": true,
    "switch": {
     "599": {
      "common": {
@@ -658,6 +663,7 @@
     "line": "Coast",
     "milepost": 68.13
    },
+   "control point": true,
    "switch": {
     "681": {
      "common": {
@@ -697,6 +703,7 @@
     "line": "Coast",
     "milepost": 70.1
    },
+   "control point": true,
    "switch": {
     "701": {
      "common": {
@@ -722,6 +729,7 @@
    }
   },
   "Gilroy": {
+   "control point": true,
    "switch": {
     "769": {
      "common": {
@@ -939,6 +947,7 @@
    ]
   },
   "Luchessa": {
+   "control point": true,
    "track": [
     {
      "on": {
@@ -1012,6 +1021,7 @@
    }
   },
   "Corporal": {
+   "control point": true,
    "switch": {
     "829": {
      "common": {
@@ -1037,6 +1047,7 @@
    }
   },
   "Logan": {
+   "control point": true,
    "track": [
     {
      "on": {
@@ -1078,6 +1089,7 @@
    }
   },
   "Watsonville Junction": {
+   "control point": true,
    "edge": {
     "E1": {
      "track": {
@@ -1111,7 +1123,7 @@
   }
  },
  "derived": {
-  "of": "sha256:fa5ce5738cef1fc5",
+  "of": "sha256:93a393823b5ecea9",
   "lines": {},
   "places": {}
  }

@@ -20,9 +20,11 @@
   the right of what its left ends meet. Joints, masts, bumpers and edges are drawn where they stand.
   The unit of the plan is the width of a 45 degree leg between two lanes: level track between two
   things is two units, a place stands five from the next, and a power switch is a filled triangle.
+  Three tabs: the timetable (a row for each station and place, the main track down the page), the
+  track plan, and the machine (the plan with each dispatcher's switch over its 2 inch lever column).
   A crew's switch off the main track is drawn at half size, and a place may reach two units over the
   place before it in lanes that place does not use.
-  Not built: the model board's 2 inch columns, shortening level track to one unit or steepening a leg
+  Not built: signal levers, shortening level track to one unit or steepening a leg
   where a place lacks room, leaving out what the dispatcher does not control, detection, signals' aspects, crossings, track that turns around, anything live.
 
   The file holds no drawing instruction. Stations are spaced evenly, in the order of the list; a
@@ -59,6 +61,19 @@
   ul { margin: .2rem 0; padding-left: 1.2rem; }
   .none { color: #767676; }
   #error { color: #a40000; white-space: pre-wrap; }
+  .tabs { margin: .8rem 0 .6rem; border-bottom: 1px solid #c9c6ba; }
+  .tabs button { font: inherit; padding: .35rem .9rem; border: 1px solid #c9c6ba; border-bottom: none; background: #efede4; border-radius: 4px 4px 0 0; margin-right: .3rem; cursor: pointer; }
+  .tabs button.on { background: #fff; font-weight: 600; }
+  table.tt { border-collapse: collapse; background: #fff; font-family: Georgia, 'Times New Roman', serif; }
+  table.tt caption { caption-side: top; font-weight: bold; padding: .5rem; font-size: 16px; letter-spacing: .04em; }
+  table.tt th { border-top: 2px solid #1b1f24; border-bottom: 1px solid #1b1f24; padding: .25rem .7rem; font-weight: normal; font-size: 12px; text-transform: uppercase; }
+  table.tt td { padding: 0 .7rem; height: 30px; border-bottom: 1px dotted #c9c6ba; white-space: nowrap; }
+  table.tt td.plan { padding: 0; border-bottom: none; }
+  table.tt tr.station td.nm { font-weight: bold; text-transform: uppercase; letter-spacing: .03em; }
+  table.tt tr.place td.nm { padding-left: 1.8rem; font-style: italic; }
+  table.tt td.mp { text-align: right; font-variant-numeric: tabular-nums; }
+  svg .plate { fill: #20231f; } svg .platetext { fill: #f3f0e2; font-size: 11px; }
+  svg .col { fill: #3a4a3c; stroke: #1b1f24; }
 </style>
 </head>
 <body>
@@ -66,9 +81,18 @@
 <div class="givens" id="givens"></div>
 <div id="error"></div>
 <div id="lines"></div>
-<h2>Track</h2>
-<div class="scroll" id="track"></div>
-<div id="tracknotes"></div>
+<div class="tabs" id="tabs">
+  <button data-tab="timetable">Timetable</button><button data-tab="plan">Track plan</button><button data-tab="machine">Machine</button>
+</div>
+<section id="tab-timetable"><div id="timetable"></div></section>
+<section id="tab-plan">
+  <div class="scroll" id="track"></div>
+  <div id="tracknotes"></div>
+</section>
+<section id="tab-machine">
+  <div class="scroll" id="machine"></div>
+  <div id="machinenotes" class="none"></div>
+</section>
 <h2>Findings</h2>
 <div id="findings"></div>
 
@@ -362,6 +386,86 @@ function trackPlan(design) {
 }
 
 // The axis of the page: where each station of the line stands, from where its places' track is.
+// The timetable: a row for each station and for each place that is at no station, in the order of the line, with
+// the main track running down the page beside them.
+function drawTimetable(design, lineName, line, sub) {
+  const places = design.places || {}, stations = line.stations || [], names = stations.map(s => s.name);
+  const rows = stations.map((s, i) => ({station: s, i, mp: s.milepost, places: []}));
+  const extra = [];
+  for (const [name, rec] of Object.entries(places)) {
+    const loc = rec.location;
+    if (loc && loc.line !== undefined && loc.line !== lineName) continue;
+    const st = loc ? loc.station : name;
+    if (st !== undefined && names.includes(st)) { rows[names.indexOf(st)].places.push(name); continue; }
+    if (!loc || loc.milepost === undefined) continue;
+    let i = 0;
+    while (i + 1 < stations.length && stations[i + 1].milepost <= loc.milepost) i++;
+    extra.push({place: name, after: i, mp: loc.milepost, places: [name]});
+  }
+  const all = [];
+  rows.forEach((r, i) => { all.push(r); for (const e of extra.filter(e => e.after === i).sort((a, b) => a.mp - b.mp)) all.push(e); });
+  const table = document.createElement("table");
+  table.className = "tt";
+  const dir = (design.layout || {}).directions || {};
+  table.innerHTML = `<caption>${design.layout.railroad || ""} &middot; ${lineName} line${dir.right ? " &middot; " + dir.right.toUpperCase() + "WARD, reading down" : ""}</caption>` +
+    "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>";
+  const H = 31, W = 64, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
+  let gap = -1;
+  all.forEach((r, k) => {
+    if (r.station) gap = r.i;
+    const mains = (bandOver(line.mains, names, Math.min(gap, names.length - 2)) || {}).is, two = mains === "2MT" || mains === "Double";
+    const y0 = k * H, y1 = y0 + H, cy = y0 + H / 2, last = k === all.length - 1;
+    svg.append(el("line", {x1: 24, y1: k ? y0 : cy, x2: 24, y2: last ? cy : y1, class: "rail"}));
+    r.two = two && !last;
+    if (r.two) svg.append(el("line", {x1: 38, y1: cy, x2: 38, y2: y1, class: "rail"}));
+    const before = k > 0 && all[k - 1].two;
+    if (before) svg.append(el("line", {x1: 38, y1: y0, x2: 38, y2: cy, class: "rail"}));
+    if (before !== r.two) svg.append(el("line", {x1: 24, y1: cy + (r.two ? -7 : 7), x2: 38, y2: cy + (r.two ? 7 : -7), class: "rail"}));
+    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => ["DISPATCHER", "DUAL"].includes(v["switch.authorization"])).map(([n]) => n));
+    const cp = r.places.some(pl => places[pl]["control point"] === true);
+    if (held.length) svg.append(el("circle", {cx: 24, cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
+    if (r.station && r.station.passenger) svg.append(el("rect", {x: 44, y: cy - 5, width: 16, height: 10, class: "depot"}));
+    const tracks = [], platform = [];
+    for (const rec of Object.values(places)) for (const t of rec.track || []) {
+      if (r.station && t.station === r.station.name && t.platform !== undefined && !platform.includes(t.platform + "'")) platform.push(t.platform + "'");
+    }
+    for (const pl of r.places) for (const t of places[pl].track || [])
+      if (t.name) tracks.push(t.name + (t.length !== undefined ? ` ${t.length}'` : ""));
+    const tr = document.createElement("tr");
+    tr.className = r.station ? "station" : "place";
+    const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; };
+    if (k === 0) { const td = cell("", "plan"); td.rowSpan = all.length; td.append(svg); }
+    cell(r.mp === undefined ? "" : r.mp.toFixed(r.station ? 1 : 2), "mp");
+    cell(r.station ? r.station.name : (cp ? "CP " : "") + r.place, "nm");
+    cell(platform.join(", "));
+    cell((r.station && cp ? "CP: " : "") + held.join(" "));
+    cell(tracks.join(", "));
+    cell(r.station && !last ? mains || "" : "");
+    cell(r.station && !last ? (bandOver(line.method, names, r.i) || {}).is || (sub.method || {}).is || "" : "");
+    table.append(tr);
+  });
+  return table;
+}
+
+// The levers of a machine: a column for each of the dispatcher's switches, in the order of the line, under its
+// switch on the board above.
+function drawLevers(levers, width, W) {
+  const svg = el("svg", {width, height: 150, viewBox: `0 0 ${width} 150`});
+  levers.forEach((n, k) => {
+    const cx = 70 + (k + 0.5) * W;
+    svg.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: 140, rx: 3, class: "col"}));
+    svg.append(el("rect", {x: cx - 22, y: 12, width: 44, height: 18, rx: 2, class: "plate"}));
+    svg.append(el("text", {x: cx, y: 25, "text-anchor": "middle", class: "platetext"}, n.name));
+    svg.append(el("text", {x: cx - 17, y: 52, "text-anchor": "middle", class: "platetext"}, "N"));
+    svg.append(el("text", {x: cx + 17, y: 52, "text-anchor": "middle", class: "platetext"}, "R"));
+    svg.append(el("circle", {cx, cy: 78, r: 13, fill: "#20231f", stroke: "#b9b39a"}));
+    svg.append(el("line", {x1: cx, y1: 78, x2: cx - 11, y2: 60, stroke: "#e8e2c8", "stroke-width": 4, "stroke-linecap": "round"}));
+    svg.append(el("text", {x: cx, y: 112, "text-anchor": "middle", class: "platetext"}, n.place));
+    svg.append(el("circle", {cx, cy: 128, r: 6, fill: "#7a1f1f", stroke: "#b9b39a"}));   // the code button
+  });
+  return svg;
+}
+
 function axisOf(design, line, plan) {
   const stations = line.stations || [], cx = {};
   for (const n of plan.all) {
@@ -436,9 +540,7 @@ function drawTrack(design, plan, axis, line, sub) {
     sp.a = Math.min(sp.a, x(n)); sp.b = Math.max(sp.b, x(n));
     sp.top = Math.min(sp.top, y(n.lane)); sp.low = Math.max(sp.low, y(n.lane));
     if (n.value["switch.authorization"] === "DISPATCHER" || n.value["switch.authorization"] === "DUAL") {
-      // The control point is the dispatcher's switches of a place that has one with a milepost. That stands
-      // in for the rule itself, an absolute signal, until the design has signals.
-      if (n.value.milepost !== undefined) sp.cp = true;
+      if (places[n.place]["control point"] === true) sp.cp = true;   // the place states it (File Form 3.6)
       sp.ca = Math.min(sp.ca === undefined ? Infinity : sp.ca, x(n)); sp.cb = Math.max(sp.cb === undefined ? -Infinity : sp.cb, x(n));
     }
   }
@@ -600,6 +702,40 @@ function show(design) {
     for (const t of [...new Set(notes)]) { const li = document.createElement("li"); li.textContent = t; ul.append(li); }
     tn.append(ul);
   }
+  if (first) document.getElementById("timetable").append(drawTimetable(design, first[0], first[1], subs[0][1]));
+
+  // The machine: each of the dispatcher's switches has a column, 2 inches wide, and stands over it on the board.
+  // The plan is the same one, with its columns stretched or squeezed so that each such switch is over its lever.
+  const levers = plan.all.filter(n => n.kind === "switch" && ["DISPATCHER", "DUAL"].includes(n.value["switch.authorization"]))
+                         .sort((a, b) => a.col - b.col || a.lane - b.lane);
+  if (levers.length && first) {
+    const W = 64, marks = levers.map((n, k) => [n.col + k * 1e-6, (k + 0.5) * W / COL]);
+    const stretch = c => {
+      if (c <= marks[0][0]) return marks[0][1] - (marks[0][0] - c);
+      const z = marks[marks.length - 1];
+      if (c >= z[0]) return z[1] + (c - z[0]);
+      let k = 0;
+      while (marks[k + 1][0] < c) k++;
+      const [c0, v0] = marks[k], [c1, v1] = marks[k + 1];
+      return v0 + (v1 - v0) * (c - c0) / (c1 - c0);
+    };
+    for (const n of plan.all) n.col = stretch(n.col);
+    const boardAxis = axisOf(design, first[1], plan);
+    const board = drawTrack(design, plan, boardAxis, first[1], subs[0][1]);
+    board.style.display = "block";
+    const lv = drawLevers(levers, board.getAttribute("width"), W);
+    lv.style.display = "block";
+    document.getElementById("machine").append(board, lv);
+    document.getElementById("machinenotes").textContent =
+      `${levers.length} switch levers, one 2 inch column each. The design has no signals yet, so the machine has no signal levers.`;
+  }
+  const pick = name => {
+    for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === name);
+    for (const t of ["timetable", "plan", "machine"]) document.getElementById("tab-" + t).style.display = t === name ? "" : "none";
+    history.replaceState(null, "", "#" + name);
+  };
+  for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => pick(b.dataset.tab);
+  pick(["timetable", "plan", "machine"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "plan");
   const found = [];
   const derived = design.derived || {};
   for (const f of derived.findings || []) found.push(typeof f === "string" ? f : JSON.stringify(f));

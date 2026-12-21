@@ -916,6 +916,18 @@ Where the place is. The subdivision of its line gives the rulebook, the directio
 <tr valign="top"><td>
 
 ```js
+ "control point": true,
+```
+
+</td><td>
+
+**`control point`** · `true` or `false` · Optional · Default: `false`<br>
+The place is a control point of the timetable. A view draws its box and writes `CP` before its name.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
  "operator": "TOWER",
 ```
 
@@ -2750,7 +2762,7 @@ The same model always gives the same text, byte for byte. Each record has a line
 | Parts | `version`, `layout`, `railroads`, `rulebooks`, `places`, `offices`, `field units`, `processors`, `derived`. |
 | Kinds, places and names | Sorted by character code. |
 | The fields of the layout, a subdivision, a line and a processor | In the order below, each on a line of its own. |
-| The fields of a record | In the order below. A place writes its `location`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track` of a crossing, then `end`, then `direction`, then `in`. |
+| The fields of a record | In the order below. A place writes its `location`, its `control point`, its `operator`, its `field` and its `office` before its kinds. The keys of a reference: `line`, then `at`, then the kind, then `track` of a crossing, then `end`, then `direction`, then `in`. |
 | A record, a station, an equation, a band, an annotation, a route, a finding, an office, a field unit, a transport, a board, a device, an element that stands alone | On one line each, whatever its length. |
 | The elements of a processor and of a device, and the devices | An element by `serves`, a device by the first of its `serves` or of its first element's: those of the plant first, then those of the office, then those of the field. Within each, the place, then the kind, then the name, each by character code, then `head`. A CODE button has its station for its place. Elements of one object by `type`, then by their first terminal. The boards by their first chip. |
 | An unordered list of names or references | The strings first, by character code. Then the objects, by their text. |
