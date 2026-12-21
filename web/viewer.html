@@ -768,7 +768,11 @@ function drawTrack(design, plan, axis, line, sub) {
     return m1 === m0 ? x0 : x0 + (x1 - x0) * (loc.milepost - m0) / (m1 - m0);
   };
   // The timetable's speed limits (File Form 3.4): a row for passenger trains and a row for freight trains.
-  // A band for some of the main tracks says which: the label of each is made from its ID (File Form 3.7).
+  // A band for some of the main tracks says which: by the name that an entry of the track states, else by its ID
+  // (File Form 3.7).
+  const mainName = new Map();
+  for (const rec of Object.values(places)) for (const t of rec.track || [])
+    if (t.main !== undefined && t.name && !mainName.has(t.main)) mainName.set(t.main, t.name);
   if (axis && line) [["passenger speed", "Passenger", "#eceb9a"], ["freight speed", "Freight", "#f7f7f7"]].forEach(([list, who, fill], k) => {
     if (!(line[list] || []).length) return;
     const by = bandY + 18 + k * 15, cells = new Map();
@@ -777,7 +781,7 @@ function drawTrack(design, plan, axis, line, sub) {
       const x1 = whereIs(b.from), x2 = whereIs(b.to);
       if (x1 === undefined || x2 === undefined) continue;
       const key = x1 + " " + x2, c = cells.get(key) || {x1, x2, says: []};
-      c.says.push(b.tracks ? `${b.limit} (${b.tracks.map(id => "Main " + id).join(", ")})` : String(b.limit));
+      c.says.push(b.tracks ? `${b.limit} (${b.tracks.map(id => mainName.get(id) || id).join(", ")})` : String(b.limit));
       cells.set(key, c);
     }
     svg.append(el("text", {x: axis.xs[0] - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));

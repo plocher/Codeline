@@ -1327,14 +1327,16 @@
       "switch": "477",
       "end": "common"
      },
-     "main": "1"
+     "main": "1",
+     "name": "Main 1"
     },
     {
      "on": {
       "switch": "475",
       "end": "normal"
      },
-     "main": "2"
+     "main": "2",
+     "name": "Main 2"
     }
    ]
   },
@@ -2009,14 +2011,16 @@
       "switch": "783",
       "end": "normal"
      },
-     "main": "2"
+     "main": "2",
+     "name": "Main 2"
     },
     {
      "on": {
       "switch": "783",
       "end": "reverse"
      },
-     "main": "1"
+     "main": "1",
+     "name": "Main 1"
     }
    ],
    "switch": {
@@ -2112,14 +2116,16 @@
       "switch": "895",
       "end": "normal"
      },
-     "main": "2"
+     "main": "2",
+     "name": "Main 2"
     },
     {
      "on": {
       "switch": "895",
       "end": "reverse"
      },
-     "main": "1"
+     "main": "1",
+     "name": "Main 1"
     }
    ],
    "switch": {
@@ -2323,7 +2329,7 @@
   }
  },
  "derived": {
-  "of": "sha256:b0edb793b1917b56",
+  "of": "sha256:87441e52f0ba4388",
   "lines": {},
   "places": {}
  }

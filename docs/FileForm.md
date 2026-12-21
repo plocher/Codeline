@@ -1172,7 +1172,7 @@ The class of this piece, where it differs.
 `direction` are those of the main track, and one entry states them for the whole stretch.
 
 **A main track's ID is not its name.** What people call it, "Main 1", is a label (owner, 2026-12-21): a
-view makes it from the ID, or shows the entry's `name` where the designer states one.
+view shows the `name` that an entry of the track states, and the ID where none does.
 
 **A piece of track that no entry is about has every default.** At this point it seems correct that track is
 anonymous (owner, 2026-12-19): a piece of track has no ID, and its two ends state it. `name` identifies nothing, and
