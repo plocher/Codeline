@@ -223,9 +223,40 @@ function trackPlan(design) {
     if ((tn && q.slope && qe === "common") || (tq && n.slope && end === "common")) return tn + tq;
     return tn + tq + FLAT;
   };
+  // Two tracks that end facing each other in one lane, each with the name of where it leads: the ends stand
+  // apart by the room that the two names take. Order comes first; room is what keeps the plan readable.
+  const ahead = new Map();                             // every node to the right of a node, along the track
+  const aheadOf = n => {
+    if (!ahead.has(n.id)) {
+      const seen = new Set(), todo = [n];
+      while (todo.length) {
+        const m = todo.pop();
+        for (const end of THROUGH[m.kind]) {
+          const f = far(m, end);
+          if (f && side(m, end) === 1 && !seen.has(f[0].id)) { seen.add(f[0].id); todo.push(f[0]); }
+        }
+      }
+      ahead.set(n.id, seen);
+    }
+    return ahead.get(n.id);
+  };
+  const stub = n => (n.kind === "edge" ? 34 + 5.5 * ("to " + (n.value["leads to"] || "")).length : 6) / COL;
+  const loose = all.filter(n => THROUGH[n.kind].length === 1 && far(n, THROUGH[n.kind][0]));
+  const facing = () => {
+    const pairs = [];
+    for (const a of loose)
+      for (const b of loose) {
+        if (a === b || a.lane !== b.lane || side(a, THROUGH[a.kind][0]) !== -1 || side(b, THROUGH[b.kind][0]) !== 1) continue;
+        const from = far(a, THROUGH[a.kind][0])[0], to = far(b, THROUGH[b.kind][0])[0];
+        if (aheadOf(from).has(to.id)) pairs.push([a, b, stub(a) + stub(b) + 1]);
+      }
+    return pairs;
+  };
   const relax = () => {
+    const apart = facing();
     for (let pass = 0, moved = true; moved && pass < all.length + 2; pass++) {
       moved = false;
+      for (const [a, b, w] of apart) if (b.col < a.col + w) { b.col = a.col + w; moved = true; }
       for (const n of all)
         for (const end of THROUGH[n.kind]) {
           const f = far(n, end);

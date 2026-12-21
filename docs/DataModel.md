@@ -767,6 +767,10 @@ lies between it and the switch that the track leaves: the leg reads as a turn of
 switch. A track takes the nearest lane that is free: a track that moved out for another comes in again when that
 other is pushed around.
 
+**Order first, then room.** The plan keeps the order of things along the track; a milepost places nothing. The
+distance between two things is the room that the drawing between them needs. Two tracks that end facing each other
+in one lane, as the two leads of Watsonville's yard do, stand apart by the room of the two names of where they lead.
+
 **On main track the normal leg keeps its lane, usually.** A main track that stays level shows the normal path at a
 glance. On other track the view may turn the normal leg to 45 degrees where the plan is more compact that way. A yard
 lead is the common case: the lead runs on down the slope through the normal end of each switch, each reverse end
