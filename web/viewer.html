@@ -569,7 +569,7 @@ function drawTrack(design, plan, axis, line, sub) {
       if (prior !== is) later.push(el("text", {x: x1 + 4, y: bandY + 11, class: "band"}, is));
     }
     for (const t of later) svg.append(t);
-    if (speed) [["Passenger", speed[0], "#eceb9a"], ["Freight", speed[1], "#f7f7f7"]].forEach(([who, mph, fill], k) => {
+    if (speed && !(line.speed || []).length) [["Passenger", speed[0], "#eceb9a"], ["Freight", speed[1], "#f7f7f7"]].forEach(([who, mph, fill], k) => {
       const by = bandY + 18 + k * 15;
       svg.append(el("rect", {x: x0, y: by, width: x9 - x0, height: 15, fill, stroke: "#333", "stroke-width": .6}));
       svg.append(el("text", {x: x0 - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
@@ -591,6 +591,26 @@ function drawTrack(design, plan, axis, line, sub) {
     const [m0, x0] = marks[k], [m1, x1] = marks[k + 1];
     return m1 === m0 ? x0 : x0 + (x1 - x0) * (loc.milepost - m0) / (m1 - m0);
   };
+  // The timetable's speed limits (File Form 3.4): a row for passenger trains and a row for freight trains.
+  if (axis && line && (line.speed || []).length) [["passenger", "Passenger", "#eceb9a"], ["freight", "Freight", "#f7f7f7"]].forEach(([kind, who, fill], k) => {
+    const by = bandY + 18 + k * 15, cells = new Map();
+    for (const b of line.speed) {
+      if (b[kind] === undefined) continue;
+      const x1 = whereIs(b.from), x2 = whereIs(b.to);
+      if (x1 === undefined || x2 === undefined) continue;
+      const key = x1 + " " + x2, c = cells.get(key) || {x1, x2, says: []};
+      c.says.push(b.main ? `${b[kind]} (${b.main})` : String(b[kind]));
+      cells.set(key, c);
+    }
+    svg.append(el("text", {x: axis.xs[0] - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
+    for (const c of cells.values()) {
+      svg.append(el("rect", {x: c.x1, y: by, width: c.x2 - c.x1, height: 15, fill, stroke: "#333", "stroke-width": .6}));
+      const t = el("text", {x: (c.x1 + c.x2) / 2, y: by + 11, "text-anchor": "middle", class: "band"}, c.says.join(", "));
+      if (c.says.join(", ").length * 5.5 > c.x2 - c.x1) t.setAttribute("class", "band name small");
+      svg.append(t);
+    }
+  });
+
   for (const a of (line && line.annotations) || []) {
     const ax = whereIs(a.at || a.from);
     if (ax === undefined) continue;
@@ -664,6 +684,13 @@ function drawTrack(design, plan, axis, line, sub) {
         };
         const [nx, ny] = leg("normal"), [rx, ry] = leg("reverse"), L = 11;
         svg.append(el("path", {d: `M${cx} ${cy} L${cx + nx * L} ${cy + ny * L} L${cx + rx * L} ${cy + ry * L} Z`, fill: "#1b1f24"}));
+        // The speed of the diverging path, passenger and freight, as a track chart writes it: 45/40.
+        const fast = n.value["switch.speed.reverse"];
+        if (fast !== undefined) {
+          const slow = n.value["switch.freight.reverse"] === undefined ? fast : n.value["switch.freight.reverse"];
+          svg.append(el("text", {x: cx + (nx + rx) * 13 + Math.sign(nx || rx) * 5, y: cy + (ny + ry) * 13 + 3,
+                                 "text-anchor": (nx || rx) > 0 ? "start" : "end", class: "name small", fill: "#555"}, `${fast}/${slow}`));
+        }
       } else svg.append(el("circle", {cx, cy, r: n.kind === "switch" && plan.size(n) < 1 ? 2.2 : 3.5, fill: n.kind === "derail" ? "#a40000" : "#1b1f24"}));
       // The name stands on the side away from the reverse leg, clear of the rail.
       const rev = n.kind === "switch" ? plan.laneOf(n, "reverse") + (n.slope ? -n.slope : 0) - n.lane : 1;

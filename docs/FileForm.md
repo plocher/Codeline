@@ -336,7 +336,8 @@ A mast then takes its name from `mast names`: `830WAB`.
 ```js
 "main track numbers": "top down",
 "trains keep to": "right",
-"new track": "dark"
+"new track": "dark",
+"speed limits": "stated"
 ```
 
 </td><td>
@@ -349,6 +350,11 @@ The direction of each track of `Double`.
 
 **`new track`** · `"detected"` or `"dark"` · Optional · Default: `"detected"`<br>
 Whether track that the designer places has track circuits (3.7).
+
+**`speed limits`** · `"stated"`, `"track class"` or `"none"` · Optional · Default: `"stated"`<br>
+Which speed limits the generated logic and the simulation use. `"stated"`: the `speed` bands of a line (3.4) and the
+speeds of a switch (3.8), and the track class where neither states one. `"track class"`: the class alone; the stated
+speeds stay in the file as facts of the prototype, and a view shows them. `"none"`: no limit by speed.
 
 </td></tr>
 </table>
@@ -535,6 +541,7 @@ The class of its main track ([Data Model](DataModel.md#speed) 3.4).
 ```js
 "equations": [ ],
 "method": [ ],
+"speed": [ ],
 "annotations": [ ]
 ```
 
@@ -545,6 +552,9 @@ Where the milepost count steps.
 
 **`method`** · list of bands, unordered · Optional · Default: the subdivision's method (3.1)<br>
 The method of operation, and where.
+
+**`speed`** · list of speed bands (3.4), unordered · Optional · Default: the limits of the track class<br>
+The timetable's speed limits, and where.
 
 **`office`**, **`dispatcher`** · list of assignments (3.4), unordered · Optional · Default: the subdivision's (3.1)<br>
 Which stations each office has, and which each dispatcher has.
@@ -701,8 +711,51 @@ The one main track that the band is for, by its name. In `method` only.
 | `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
-`DTC blocks` or `main` in another list than `method` is an error of form. A reader keeps a method that it does not
+`DTC blocks` in another list than `method` is an error of form, and so is `main` in `mains`. A reader keeps a method that it does not
 know, and reports a warning.
+
+**A speed band states the timetable's limit for passenger trains, for freight trains, or for both.** It has no `is`:
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"speed": [
+ {"from": {"milepost": 70.5},
+  "to": {"milepost": 76.2},
+  "passenger": 79, "freight": 60},
+```
+
+</td><td>
+
+**`passenger`** · whole number, mph · Expected, or `freight`<br>
+The limit for a passenger train.
+
+**`freight`** · whole number, mph · Expected, or `passenger`<br>
+The limit for a freight train.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+ {"from": {"milepost": 48.7},
+  "to": {"milepost": 49.0},
+  "freight": 35, "main": "MT2"}
+]
+```
+
+</td><td>
+
+**`main`** · name · Optional · Default: every main track of the stretch<br>
+The one main track that the band is for, as in `method`.
+
+</td></tr>
+</table>
+
+The limits of the two kinds of train change at different mileposts, so a band may state one of them. Two bands that
+state the same kind of train for the same main track at one point are an error of form. Where no band states a limit,
+the track class gives it ([Data Model](DataModel.md#speed) 3.4).
 
 **An assignment gives stations to an office or to a dispatcher.** It is stated beside the bands, in the lists `office`
 and `dispatcher` of a line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3):
@@ -1209,6 +1262,10 @@ The frog number.
 
 **`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none<br>
 The speed limit of each path.
+
+**`switch.freight.normal`**, **`switch.freight.reverse`** · whole number, mph · Optional · Default: the path's speed<br>
+The limit of each path for a freight train, where it is lower. A track chart writes the two limits of the diverging
+path as `45/40`.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2777,18 +2834,19 @@ The order of the fields:
 | Of | Order |
 | :--- | :--- |
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `subdivision` |
-| `preferences` | `mast names`, `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track` |
+| `preferences` | `mast names`, `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
 | A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
-| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `office`, `dispatcher`, `annotations` |
+| A line | `mileposts rise to`, `stations`, `main track`, `track class`, `equations`, `mains`, `method`, `speed`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A station | `name`, `milepost`, `passenger` |
 | A band | `from`, `to`, `is`, `DTC blocks`, `main` |
+| A speed band | `from`, `to`, `passenger`, `freight`, `main` |
 | An assignment | `from`, `to`, `is` |
 | A DTC block | `name`, `from`, `to` |
 | An annotation | `kind`, `name`, `at`, `from`, `to` |
 | An entry of `track` | `on`, `track class`, `name`, `length`, `station`, `platform`, `main`, `direction` |
-| `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
-| `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `milepost` |
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
 | `bumper` | `track`, `milepost` |

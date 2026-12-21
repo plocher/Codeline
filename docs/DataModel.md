@@ -693,7 +693,8 @@ operation needs no detection, or the design is wrong.
 
 #### Speed
 
-At this point it seems correct that track states its **class**, and not a speed limit. The class says
+At this point it seems correct that track states its **class**, and that a line may state the timetable's speed
+limits beside it. The class says
 how well the track is built and kept, and the Federal Railroad Administration's table (49 CFR 213.9 and
 213.307) gives the fastest that a train may go on it, in miles per hour:
 
@@ -710,7 +711,13 @@ A line states the class of its main track, and it is 3 where nothing is stated. 
 piece of track states a class only where it differs. The class is a limit and no target: the rulebook, a
 switch or a signal can ask for less.
 
-A switch may state its **frog number**, and a speed for each of its paths, mostly for the diverging one. They are related. A high-speed switch is long, and a sharp slow one fits
+A timetable states **speed limits** by milepost, one for passenger trains and one, usually lower, for freight
+trains. A line holds them as a band ([File Form](FileForm.md#34-a-band) 3.4). They are facts of the prototype, and a
+designer chooses whether the layout runs by them: the preference `speed limits` says whether the generated logic and
+the simulation use the stated limits, the track class alone, or no limit ([File Form](FileForm.md#31-layout-and-subdivision) 3.1)
+(owner, 2026-12-21).
+
+A switch may state its **frog number**, and a speed for each of its paths, mostly for the diverging one, with a lower one for freight trains where the timetable gives it. They are related. A high-speed switch is long, and a sharp slow one fits
 in an alley. Both are optional, and nothing is derived from either for the other: where
 one is absent, there is none.
 
