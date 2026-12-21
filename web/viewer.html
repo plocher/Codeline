@@ -100,7 +100,7 @@
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
 const STEP = 120, LEFT = 90, RAIL_Y = 150, GAP = 14;
-const LANE = 26, COL = LANE, STATION = 5, LEVEL = 2, APART = 5;   // in units: a station with no track, level track between things, place from place                           // the track plan: one column for each thing, one lane for each level
+const LANE = 26, COL = LANE, STATION = 2, LEVEL = 2, APART = 5;   // in units: a station with no track, level track between things, place from place                           // the track plan: one column for each thing, one lane for each level
 const METHOD_COLOUR = {"CTC": "#cfe3f5", "Current of Traffic": "#f5e6b8", "TT&TO": "#e3d5f0",
                        "DTC": "#d6eed6", "TWC": "#d6eed6", "Yard Limits": "#eee"};
 
@@ -282,9 +282,10 @@ function trackPlan(design) {
         n.col = Math.max(n.col, floor, near.length ? Math.max(...near.map(m => m.col)) + APART : 0, reachOf - 2);
       }
       relax();
-      // The track that leaves the place to the right leaves it beyond everything else in the place.
+      // The track that leaves the place to the right leaves it beyond everything else in the place, except what
+      // the track itself already puts behind another switch that leaves: that has its order from the track.
       const leaves = n => THROUGH[n.kind].some(end => { const f = far(n, end); return f && f[0].place !== pl && side(n, end) === 1; });
-      const inside = mine.filter(n => !leaves(n));
+      const inside = mine.filter(n => !leaves(n) && !mine.some(l => leaves(l) && aheadOf(n).has(l.id)));
       if (inside.length) for (const n of mine) if (leaves(n)) n.col = Math.max(n.col, Math.max(...inside.map(m => m.col)));
       relax();
       floor = Math.max(...mine.filter(n => Math.abs(n.lane) < 1.5).map(n => n.col), floor - APART) + APART;
