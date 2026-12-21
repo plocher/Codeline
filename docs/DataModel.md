@@ -144,12 +144,14 @@ relationship once, and both ends see it.
 
 *Serves R1, R3.*
 
-Each level is a diagram that a person reads, and each adds detail to the one above it.
+A level is a stage of the design and a view of it. Each level is a diagram that a person reads, and each adds detail
+to the one above it; a view of a level leaves out what the later levels add. A place is a group: at a later level a
+designer moves it, changes it or deletes it, and renames a station of the timetable in the same way.
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
-| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. |
-| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | Segments, switches, signal masts, insulated joints, track sections, blocks, houses. |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way, and the main line track plan. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. The main tracks, with the track and the switches that the dispatcher works. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | The rest of the track and its switches, signal masts, insulated joints, track sections, blocks, houses. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring, and the processors that the logic runs on. | Processors, and the implementation model, below the Smart Appliance contract. |
 
@@ -332,7 +334,8 @@ switches, below.
 | `Double` | Two, each with a current of traffic: its normal direction. Trains can run against it. Automatic signals protect only the current, so a move against it needs the dispatcher's special permission. An interlocking has a home signal for both. |
 | `Staging` | None. |
 
-Level 1 shows the pieces of track that are main track, and level 2 shows every piece.
+Track that is drawn on the plan of level 1 is main line that the dispatcher works: the main tracks, their crossovers,
+the sidings, and a yard whose switches are the dispatcher's. Level 2 shows every piece.
 Inside a station where the bands change, level 1 draws the routes that run from the main
 tracks on one side to the main tracks on the other, and no others. They are derived from
 the joints.
