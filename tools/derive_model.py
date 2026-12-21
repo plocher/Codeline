@@ -1101,8 +1101,9 @@ def check_line(ln):
         spans = [(b, check_band(ln, listname, i, b, mains)) for i, b in enumerate(listed(rec.get(listname)))]
         if listname != "speed":
             continue
-        # Two bands that state the same kind of train for the same main track at one point are an error of
-        # form (File Form 3.4). Bands that meet at a point, one's `to` the other's `from`, share no stretch.
+        # Two bands that state the same kind of train for the same main track at one point are a finding
+        # (File Form 3.4): the file reads, and the limit there has two answers. Bands that meet at a point,
+        # one's `to` the other's `from`, share no stretch.
         for i, (a, pa) in enumerate(spans):
             for j, (b, pb) in enumerate(spans[i + 1:], i + 1):
                 if pa is None or pb is None or not (pa[0] < pb[1] and pb[0] < pa[1]):
@@ -1112,8 +1113,8 @@ def check_line(ln):
                 main = a.get("main", b.get("main"))
                 for kind in ("passenger", "freight"):
                     if kind in a and kind in b:
-                        error(lp + ("speed", j),
-                              f"the speed band from {loc_text(b['from'])} to {loc_text(b['to'])} and the one "
+                        finding(None,
+                              f"line {ln.name}: the speed band from {loc_text(b['from'])} to {loc_text(b['to'])} and the one "
                               f"from {loc_text(a['from'])} to {loc_text(a['to'])} (speed, {i}) both state the "
                               f"{kind} limit of {'main ' + str(main) if main is not None else 'every main track'} "
                               f"where they overlap")

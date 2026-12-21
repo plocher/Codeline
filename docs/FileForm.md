@@ -755,7 +755,7 @@ The one main track that the band is for, as in `method`.
 </table>
 
 The limits of the two kinds of train change at different mileposts, so a band may state one of them. Two bands that
-state the same kind of train for the same main track at one point are an error of form. Where no band states a limit,
+state the same kind of train for the same main track at one point are a finding: the limit there has two answers, and the designer ends one band where the next begins. Where no band states a limit,
 the track class gives it ([Data Model](DataModel.md#speed) 3.4).
 
 **An assignment gives stations to an office or to a dispatcher.** It is stated beside the bands, in the lists `office`
@@ -2735,7 +2735,7 @@ A loader detects a key that is written twice. Many JSON libraries keep the last 
 
 ### 5.2 Errors of form
 
-An error of form is text with no certain meaning. The file is invalid, and the loader refuses it. A program that would
+An error of form is text that cannot be read: its syntax, or the grammar of its records and references, is broken (owner, 2026-12-21). The file is invalid, and the loader refuses it. A file that reads, and that states something of the railroad twice or in conflict, has a finding (5.3). A program that would
 write the file, such as an editor that derives its derived part, writes nothing and reports each error with its path.
 
 | Error | Example |
@@ -2770,6 +2770,7 @@ those about the railroad.
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
 | Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
+| Two speed bands state the limit of one kind of train for one main track over a common stretch. | 3.4 |
 | A station of a line has a lesser milepost than the one before it, on the same side of every equation. | 3.3 |
 | A band's `from` lies past its `to`, or its `main` is a name that no entry of `track` on the line states. | 3.4 |
 | An entry of `track` states a station that the line of its place does not list, or a `platform` without a `station`. | 3.7 |

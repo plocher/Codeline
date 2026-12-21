@@ -176,12 +176,6 @@ ERRORS = [
     (band("speed", 1, setter("is", "fast")), "states `is`, which a speed band has not", "a speed band that states `is`"),
     (band("speed", 1, setter("passenger", 60.5)), "speed, 1, passenger: 60.5 is not a whole number of mph",
      "a speed that is not a whole number"),
-    (band("speed", 3, setter("main", "M1")), "both state the freight limit of main M1 where they overlap",
-     "two speed bands that state the freight limit of one main where they overlap"),
-    (band("speed", 2, dropper("main")), "both state the freight limit of main M2 where they overlap",
-     "a speed band for every main that overlaps one for a single main, both of freight"),
-    (band("speed", 1, setter("from", {"milepost": 0.5})),
-     "both state the passenger limit of every main track where they overlap", "two speed bands for every main that overlap"),
     # File Form 4.4: locations
     (band("speed", 3, setter("from", {"switch": "1"})), "speed, 3, from: {\"switch\": \"1\"} names switch 1 and no `at`",
      "a location of a thing without `at`"),
@@ -241,6 +235,13 @@ check(code != 0 and unchanged and len(errors) == 2, "two errors of form: the der
 
 # ------------------------------------------------------------ findings (File Form 5.3)
 FINDINGS = [
+    # File Form 3.4: two limits for one kind of train on one main track
+    (band("speed", 3, setter("main", "M1")), "both state the freight limit of main M1 where they overlap",
+     "two speed bands that state the freight limit of one main where they overlap"),
+    (band("speed", 2, dropper("main")), "both state the freight limit of main M2 where they overlap",
+     "a speed band for every main that overlaps one for a single main, both of freight"),
+    (band("speed", 1, setter("from", {"milepost": 0.5})),
+     "both state the passenger limit of every main track where they overlap", "two speed bands for every main that overlap"),
     (broken(("layout", "subdivision", "S"), dropper("method")),
      "subdivision S: it states no `method`", "a subdivision that states no method"),
     (broken(LINE + ("stations", 1), setter("milepost", 0.5)),
