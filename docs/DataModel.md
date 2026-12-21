@@ -748,10 +748,20 @@ lead stands on the lead's diagonal, so the lead is one straight line from the sw
 **The width of a lane change is the unit of the plan.** One unit is the width of a 45 degree leg from one lane to
 the next, so each connection takes as much of the page as any other.
 
-- **A leg that crosses two lanes is two units wide** and stays at 45 degrees, where the place has room. Where it is
-  crowded the leg keeps to one unit and is steeper.
-- **Level track between two switches is at least one unit long.** Where a place is crowded its level track shortens
-  toward that, and elsewhere it is longer.
+- **A leg that crosses two lanes is two units wide** and stays at 45 degrees, where its place has the room. Otherwise
+  it keeps to one unit and is steeper.
+- **Level track between two switches is at least one unit long.** It shortens toward that where its place lacks room.
+- **Yard and industry track may be drawn at half size**: half a lane between its tracks and half the length. That
+  is track with no dispatcher's switch or signal on it. Main track, its crossovers and its passing sidings keep the
+  full size.
+- **A view may leave out what the dispatcher does not control**, and say what is there: "to Hollister",
+  "Watsonville Yard".
+
+**On a model board each lever has a column, 2 inches wide, and its switch is drawn over it.** The dispatcher checks
+the lever under the hand against the track above it, so the columns keep the order of the line. Track with no lever
+takes the room that is free: a yard lead or a stub runs out over the next place's columns where that place has no
+track in those lanes. It reaches a unit or two beyond its own columns, and only where it needs to (owner,
+2026-12-20).
 
 **A power switch is drawn as a filled triangle** between its normal leg and its reverse leg, as the railroad draws
 it.
