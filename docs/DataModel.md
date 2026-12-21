@@ -754,6 +754,14 @@ lane until a switch changes it, and that the diverging leg leads to the next lan
 
 The view starts in lane 0, at the piece of main track that the line names.
 
+**One main track route runs straight across the plan.** It need not be the same track all the way, and it need not
+be perfect. A main track stays in its lane until a switch changes it, or until the tracks of a station or a yard,
+as they are built out, push it aside. A large station is built out from the main track that it stands on: that track
+keeps its lane, each track beside it takes the next lane out, and a track that leaves and comes back around others
+goes outside them. The other main track is pushed up and around the whole, and it comes back beside the first once the
+station is past. At San Jose, Track 5 is Caltrain's main track and keeps its lane; tracks 4, 3 and 2 are built out
+above it and 6 to 9 below; and the Southern Pacific's main track swings over the top as Track 1 (owner, 2026-12-21).
+
 **On main track the normal leg keeps its lane, usually.** A main track that stays level shows the normal path at a
 glance. On other track the view may turn the normal leg to 45 degrees where the plan is more compact that way. A yard
 lead is the common case: the lead runs on down the slope through the normal end of each switch, each reverse end
