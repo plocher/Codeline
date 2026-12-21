@@ -40,6 +40,7 @@
   svg text { font: 12px system-ui, sans-serif; fill: #1b1f24; }
   svg .mp { fill: #767676; font-size: 11px; }
   svg .rail { stroke: #1b1f24; stroke-width: 3; fill: none; stroke-linecap: round; }
+  svg .thin { stroke-width: 1.5; }
   svg .unstated { stroke: #bbb; stroke-width: 2; stroke-dasharray: 4 5; fill: none; }
   svg .tick { stroke: #999; stroke-width: 1; }
   svg .band { font-size: 11px; fill: #333; }
@@ -531,7 +532,9 @@ function drawTrack(design, plan, axis, line, sub) {
       if (yy !== y1) dpath += ` L${x1 + dir * r1} ${yy}`;
       if (yy !== y2) dpath += ` L${x2 - dir * r2} ${yy}`;
     }
-    svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: "rail"}));
+    // Track at half size has a thinner line: it is there for reference, and the dispatcher does not work it.
+    const ends = [p.n, p.q].filter(n => n.kind === "switch"), thin = ends.length > 0 && ends.every(n => plan.size(n) < 1);
+    svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: thin ? "rail thin" : "rail"}));
   }
 
   for (const {p, t} of platforms) {                   // a platform, beside the track that states the station

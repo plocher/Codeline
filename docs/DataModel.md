@@ -752,7 +752,8 @@ the next, so each connection takes as much of the page as any other.
   it keeps to one unit and is steeper.
 - **Level track between two switches is at least one unit long.** It shortens toward that where its place lacks room.
 - **Yard and industry track may be drawn at half size**: half a lane between its tracks and half the length. That
-  is track with no dispatcher's switch or signal on it. Main track, its crossovers and its passing sidings keep the
+  is track with no dispatcher's switch or signal on it. Its line is thinner too: it is there for reference, and
+  the dispatcher does not work it. Main track, its crossovers and its passing sidings keep the
   full size.
 - **A view may leave out what the dispatcher does not control**, and say what is there: "to Hollister",
   "Watsonville Yard".
