@@ -637,14 +637,16 @@
       "switch": "513",
       "end": "normal"
      },
-     "station": "Capitol"
+     "station": "Capitol",
+     "platform": 600
     },
     {
      "on": {
       "switch": "513",
       "end": "normal"
      },
-     "station": "Blossom Hill"
+     "station": "Blossom Hill",
+     "platform": 600
     }
    ]
   },
@@ -679,7 +681,8 @@
       "switch": "599",
       "end": "common"
      },
-     "station": "Morgan Hill"
+     "station": "Morgan Hill",
+     "platform": 600
     }
    ]
   },
@@ -758,7 +761,8 @@
       "switch": "701",
       "end": "common"
      },
-     "station": "San Martin"
+     "station": "San Martin",
+     "platform": 600
     }
    ]
   },
@@ -1157,7 +1161,7 @@
   }
  },
  "derived": {
-  "of": "sha256:52b9e9e05f948e8f",
+  "of": "sha256:47dcee2b4a29c982",
   "lines": {},
   "places": {}
  }

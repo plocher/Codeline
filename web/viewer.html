@@ -634,7 +634,7 @@ function drawTrack(design, plan, axis, line, sub) {
   }
   for (const {p, t} of platforms) {
     const g = platformX[t.station], sx = axis ? axis.xs[names.indexOf(t.station)] : undefined;
-    const label = t.platform === undefined ? t.station : `${t.platform}'`, w = Math.max(34, label.length * 6 + 10);
+    const label = t.platform === undefined ? "" : `${t.platform}'`, w = Math.max(34, label.length * 6 + 10);
     const m = w / 2 + 14, want = sx === undefined ? g.lo + (g.hi - g.lo) * 0.65 : sx;
     const mx = g.hi - g.lo > 2 * m ? Math.min(g.hi - m, Math.max(g.lo + m, want))
              : g.lo < g.hi ? (g.lo + g.hi) / 2 : x(p.n) + (x(p.q) - x(p.n)) * 0.65;
