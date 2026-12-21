@@ -470,6 +470,48 @@ function trackPlan(design) {
       if (!all.every(n => n.lane !== undefined)) for (const key of keys) swung.delete(key);
     }
   }
+  // Reach that is no longer needed is taken back: a track that moved out for one that was later pushed around
+  // comes in again, alone or with the switch at its other end.
+  const overlap = (a, b) => Math.max(a.c0, b.c0) < Math.min(a.c1, b.c1);
+  const legPasses = (leg, flat) => [leg.n, leg.q].some(m => {
+    const lo = Math.min(m.lane, leg.la), hi = Math.max(m.lane, leg.la), w = hi - lo;
+    return lo < flat.la && flat.la < hi && Math.max(flat.c0, m.col - w) < Math.min(flat.c1, m.col + w);
+  });
+  const trouble = () => {
+    let count = lay() * 100;
+    for (let i = 0; i < pieces.length; i++)
+      for (let k = 0; k < i; k++) {
+        const a = pieces[k], b = pieces[i];
+        if (a.flat && b.flat && overlap(a, b) && (a.la === b.la || legPasses(a, b) || legPasses(b, a))) count++;
+      }
+    return count;
+  };
+  for (let again = true, guard = 0; again && guard < 20; guard++) {
+    again = false;
+    const now = trouble(), far_ = [...jump].filter(([, v]) => v > 1).map(([id]) => id);
+    const tries = far_.map(id => [id]);
+    for (let i = 0; i < far_.length; i++) for (let k = 0; k < i; k++) tries.push([far_[k], far_[i]]);
+    for (const ids of tries) {
+      for (const id of ids) jump.set(id, jump.get(id) - 1);
+      if (trouble() <= now) { again = true; break; }
+      for (const id of ids) jump.set(id, jump.get(id) + 1);
+    }
+  }
+  lay();
+  // The leg of a pushed track stands near the station, clear of its tracks, and at least a unit from the switch
+  // that the track leaves: the straight track past the switch shows that the leg is no part of it.
+  for (const pc of pieces) {
+    if (!pc.swing || pc.n.lane === pc.q.lane) continue;
+    const inner = pc.n.lane === pc.la ? pc.n : pc.q, outer = inner === pc.n ? pc.q : pc.n;
+    const dir = Math.sign(inner.col - outer.col) || 1, deep = Math.abs(inner.lane - outer.lane), span = Math.abs(inner.col - outer.col);
+    const lo = Math.min(inner.lane, outer.lane), hi = Math.max(inner.lane, outer.lane);
+    const inWay = pieces.filter(o => o !== pc && !o.swing && o.flat && overlap(o, pc) && o.la !== inner.lane && o.la >= lo && o.la <= hi
+                                     && !(o.n === outer || o.q === outer));
+    const edge = inWay.length ? (dir > 0 ? Math.min(...inWay.map(o => o.c0)) : Math.max(...inWay.map(o => o.c1))) : inner.col;
+    let end = Math.abs(edge - outer.col) - 1;            // where the leg is done, in units from the outer end
+    end = Math.max(Math.min(end, span), Math.min(deep + 1, span));
+    pc.jog = {outer, inner, from: Math.max(0, end - deep) / (span || 1), to: end / (span || 1)};
+  }
   for (const pl of crowded) notes.push(`${pl}: the view found no room for every track; some are drawn on top of others.`);
   for (const n of all)
     if (reverses(n) && !/^(LH|RH)/.test(n.value["switch.hand"] || ""))
@@ -728,7 +770,11 @@ function drawTrack(design, plan, axis, line, sub) {
   for (const p of plan.pieces) {                      // the rail of each piece of track
     const x1 = x(p.n), y1 = y(p.n.lane), x2 = x(p.q), y2 = y(p.q.lane), dir = x2 >= x1 ? 1 : -1;
     let dpath = `M${x1} ${y1}`;
-    if (p.flat) {
+    if (p.jog) {                                       // a pushed track: level past the switch, then the leg, near the station
+      const xo = x(p.jog.outer), xi = x(p.jog.inner), yo = y(p.jog.outer.lane), yi = y(p.jog.inner.lane);
+      const turn = `${xo + (xi - xo) * p.jog.from} ${yo} L${xo + (xi - xo) * p.jog.to} ${yi}`;
+      dpath = p.jog.outer === p.n ? `M${x1} ${y1} L${turn}` : `M${x2} ${y2} L${turn} L${x1} ${y1} M${x2} ${y2}`;
+    } else if (p.flat) {
       // Every lane change is a 45 degree leg; the columns left it room.
       const yy = y(p.la), wide = Math.abs(x2 - x1), room = yy !== y1 && yy !== y2 ? wide / 2 : wide;
       const r1 = Math.min(Math.abs(yy - y1), room), r2 = Math.min(Math.abs(yy - y2), room);
@@ -765,7 +811,9 @@ function drawTrack(design, plan, axis, line, sub) {
   }
 
   for (const {p, t} of named) {                       // the name that a track states, over its level part
-    const mx = x(p.n) + (x(p.q) - x(p.n)) * (platforms.some(pf => pf.p === p) ? 0.3 : 0.5), my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+    let mx = x(p.n) + (x(p.q) - x(p.n)) * (platforms.some(pf => pf.p === p) ? 0.3 : 0.5);
+    const my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+    if (p.jog) mx = x(p.jog.outer) + (x(p.jog.inner) - x(p.jog.outer)) * (p.jog.to + (1 - p.jog.to) * 0.3);   // over its level part
     const small = plan.size(p.n) < 1 || plan.size(p.q) < 1;
     svg.append(el("text", {x: mx, y: my - (small ? 2.5 : 4), "text-anchor": "middle", class: small ? "name small" : "name", fill: "#7a5c00"}, t.name));
   }

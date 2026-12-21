@@ -762,6 +762,11 @@ goes outside them. The other main track is pushed up and around the whole, and i
 station is past. At San Jose, Track 5 is Caltrain's main track and keeps its lane; tracks 4, 3 and 2 are built out
 above it and 6 to 9 below; and the Southern Pacific's main track swings over the top as Track 1 (owner, 2026-12-21).
 
+The leg that carries a pushed track to its new lane stands near the station, and at least one unit of level track
+lies between it and the switch that the track leaves: the leg reads as a turn of the track, and the switch as a
+switch. A track takes the nearest lane that is free: a track that moved out for another comes in again when that
+other is pushed around.
+
 **On main track the normal leg keeps its lane, usually.** A main track that stays level shows the normal path at a
 glance. On other track the view may turn the normal leg to 45 degrees where the plan is more compact that way. A yard
 lead is the common case: the lead runs on down the slope through the normal end of each switch, each reverse end
