@@ -4,7 +4,9 @@
 It reads a layout file in the form of docs/FileForm.md and writes the file again with its
 derived part (File Form 6.4): the blocks with what each is made up of, the automatic signals,
 the signaled track between home signals, the routes of each controlled mast, the positions of
-each ladder, the code line bindings and the findings.
+each ladder, the code line bindings and the findings. Among the findings are those of levels 0 and
+1 (check_givens): each value of the preferences, the lines, a place's `control point` and `track`,
+and a switch's speeds that the File Form rules out.
 
 A piece of track has no record (File Form 3.7): two ends that name each other are one. A block
 names the spots that it covers, and track that no block covers is dark.
@@ -606,6 +608,317 @@ def derive_train_orders():
                                f"signal belongs to TT&TO")
 
 
+# ------------------------------------------------- levels 0 and 1: what is stated of the line
+# The words of each closed list (File Form 3.1, 3.4), and the checks of the fields of the layout, the
+# subdivisions, the lines, a place's `control point` and `track`, and a switch's speeds.
+
+SPEED_LIMITS = ("stated", "track class", "none")
+MAINS = ("MT", "2MT", "Double", "Staging")
+METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
+LOCATED = ("switch", "derail", "crossing", "irj", "mast")
+SPEEDS = ("switch.speed.normal", "switch.speed.reverse", "switch.freight.normal", "switch.freight.reverse")
+INF = float("inf")
+
+
+def whole(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def milepost_of(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def check_preferences(who, prefs):
+    if not isinstance(prefs, dict):
+        return
+    v = prefs.get("speed limits", "stated")
+    if v not in SPEED_LIMITS:
+        finding(None, f"{who}: its preference `speed limits` is {json.dumps(v)}, which is not one of "
+                      f"{', '.join(json.dumps(w) for w in SPEED_LIMITS)}")
+
+
+def loc_text(loc):
+    if not isinstance(loc, dict):
+        return json.dumps(loc)
+    if "station" in loc:
+        return f"station {loc['station']}"
+    kind = next((k for k in LOCATED if k in loc), None)
+    if kind:
+        return f"{kind} {loc[kind]} of {loc.get('at', '?')}"
+    if "milepost" in loc:
+        return f"milepost {loc['milepost']}"
+    if "end" in loc:
+        return f"the {loc['end']} end"
+    return json.dumps(loc)
+
+
+class Line:
+    """One line of the layout, for placing its locations in order (File Form 3.2, 4.4)."""
+
+    def __init__(self, name, rec):
+        self.name, self.rec = name, rec
+        self.stations = [s for s in rec.get("stations", []) if isinstance(s, dict)]
+        self.equations = [e for e in rec.get("equations", []) if isinstance(e, dict)]
+        names = [s.get("name") for s in self.stations]
+        # the count of each station: the equations whose station comes before it in the list
+        afters = [names.index(e.get("after")) if e.get("after") in names else None for e in self.equations]
+        self.count = {n: sum(1 for a in afters if a is not None and a < i) for i, n in enumerate(names)}
+        self.milepost = {s.get("name"): s.get("milepost") for s in self.stations}
+        self.places = [p for p in PLACES if where(p)[1] is rec]
+
+    def counts_of(self, mp):
+        """The counts of mileposts (between the equations) that hold this milepost."""
+        ks = []
+        for k in range(len(self.equations) + 1):
+            lo = self.equations[k - 1].get("right", -INF) if k > 0 else -INF
+            hi = self.equations[k].get("left", INF) if k < len(self.equations) else INF
+            if milepost_of(lo) and milepost_of(hi) and lo <= mp <= hi:
+                ks.append(k)
+        return ks
+
+    def position(self, loc, what):
+        """(count, milepost) of a location along the line, for its order; None where it has none."""
+        if not isinstance(loc, dict):
+            finding(None, f"line {self.name}: {what} is {json.dumps(loc)}, which is no location")
+            return None
+        if "station" in loc:
+            s = loc["station"]
+            if s not in self.milepost:
+                finding(None, f"line {self.name}: {what} names station {s}, which the line does not list")
+                return None
+            mp = self.milepost[s]
+            return (self.count[s], mp) if milepost_of(mp) else None
+        kind = next((k for k in LOCATED if k in loc), None)
+        if kind:
+            at = loc.get("at")
+            if at is None:
+                finding(None, f"line {self.name}: {what} names {kind} {loc[kind]} and no `at`")
+                return None
+            rec = PLACES.get(at, {}).get(kind, {}).get(loc[kind])
+            if rec is None:
+                finding(None, f"line {self.name}: {what} names {kind} {loc[kind]} of {at}, which this file "
+                              f"does not hold")
+                return None
+            mp = rec.get("milepost")
+            if kind == "mast":          # a mast has the milepost of its joint
+                mp = next((j.get("milepost") for j in PLACES[at].get("irj", {}).values()
+                           if loc[kind] in j.get("masts", [])), None)
+            if not milepost_of(mp):
+                finding(None, f"line {self.name}: {what} is {kind} {loc[kind]} of {at}, which states no "
+                              f"milepost, so its order along the line is unknown")
+                return None
+            return self.on_count(mp, what)
+        if "milepost" in loc:
+            if not milepost_of(loc["milepost"]):
+                finding(None, f"line {self.name}: {what} has milepost {json.dumps(loc['milepost'])}, "
+                              f"which is not a number")
+                return None
+            return self.on_count(loc["milepost"], what)
+        if "end" in loc:
+            if loc["end"] not in ("left", "right"):
+                finding(None, f"line {self.name}: {what} is the end {json.dumps(loc['end'])}, "
+                              f"which is not `left` or `right`")
+                return None
+            high = loc["end"] == self.rec.get("mileposts rise to", "right")
+            return (len(self.equations) + 1, INF) if high else (-1, -INF)
+        finding(None, f"line {self.name}: {what} is {json.dumps(loc)}, which is no location")
+        return None
+
+    def on_count(self, mp, what):
+        ks = self.counts_of(mp)
+        if len(ks) == 1:
+            return (ks[0], mp)
+        side = "neither side" if not ks else "both sides"
+        finding(None, f"line {self.name}: {what} is at milepost {mp}, which falls on {side} of an equation")
+        return None
+
+
+def check_band(ln, listname, band, mains):
+    """One band of `mains`, `method` or `speed` (File Form 3.4). Its (from, to) positions, or None."""
+    if not isinstance(band, dict):
+        finding(None, f"line {ln.name}: an entry of `{listname}` is {json.dumps(band)}, which is no band")
+        return None
+    what = " ".join([f"{listname} band"] + [f"{end} {loc_text(band[end])}" for end in ("from", "to") if end in band])
+    pos = []
+    for end in ("from", "to"):
+        if end not in band:
+            finding(None, f"line {ln.name}: {what}: it has no `{end}`")
+            pos.append(None)
+        else:
+            pos.append(ln.position(band[end], f"the `{end}` of a {listname} band"))
+    if None not in pos and pos[0] > pos[1]:
+        finding(None, f"line {ln.name}: {what}: its `from` is past its `to`")
+    if "DTC blocks" in band and listname != "method":
+        finding(None, f"line {ln.name}: {what} states `DTC blocks`, which belong to `method` alone")
+    if listname == "mains":
+        if "main" in band:
+            finding(None, f"line {ln.name}: {what} states `main`, which a band of `mains` has not")
+        if "is" not in band:
+            finding(None, f"line {ln.name}: {what} states no `is`")
+        elif band["is"] not in MAINS:
+            finding(None, f"line {ln.name}: {what} is {json.dumps(band['is'])}, which is not one of "
+                          f"{', '.join(json.dumps(w) for w in MAINS)}")
+    elif listname == "method":
+        if "is" not in band:
+            finding(None, f"line {ln.name}: {what} states no `is`")
+        elif band["is"] not in METHODS:
+            finding(None, f"line {ln.name}: {what} is {json.dumps(band['is'])}, a method that this reader "
+                          f"does not know (a warning)")
+        if band.get("is") == "DTC" and "DTC blocks" not in band:
+            finding(None, f"line {ln.name}: {what} is DTC and lists no `DTC blocks`")
+        for blk in band.get("DTC blocks", []) if isinstance(band.get("DTC blocks"), list) else []:
+            if not isinstance(blk, dict) or "from" not in blk:
+                finding(None, f"line {ln.name}: {what}: DTC block {json.dumps(blk)} has no `from`")
+                continue
+            ln.position(blk["from"], f"the `from` of DTC block {blk.get('name', '?')}")
+            if "to" in blk:
+                ln.position(blk["to"], f"the `to` of DTC block {blk.get('name', '?')}")
+            if "name" not in blk:
+                finding(None, f"line {ln.name}: {what}: a DTC block states no `name`")
+    else:
+        if "is" in band:
+            finding(None, f"line {ln.name}: {what} states `is`, which a speed band has not")
+        stated = [k for k in ("passenger", "freight") if k in band]
+        if not stated:
+            finding(None, f"line {ln.name}: {what} states neither `passenger` nor `freight`")
+        for k in stated:
+            if not whole(band[k]):
+                finding(None, f"line {ln.name}: {what}: its `{k}` is {json.dumps(band[k])}, which is not a "
+                              f"whole number of mph")
+    if "main" in band and listname != "mains" and band["main"] not in mains:
+        finding(None, f"line {ln.name}: {what} is for main {json.dumps(band['main'])}, which no track of the "
+                      f"line states")
+    return tuple(pos) if None not in pos else None
+
+
+def check_line(ln):
+    rec = ln.rec
+    names = [s.get("name") for s in ln.stations]
+    for s in rec.get("stations", []):
+        if not isinstance(s, dict) or not isinstance(s.get("name"), str):
+            finding(None, f"line {ln.name}: station {json.dumps(s)} has no name")
+        elif "milepost" in s and not milepost_of(s["milepost"]):
+            finding(None, f"line {ln.name}: station {s['name']} has milepost {json.dumps(s['milepost'])}, "
+                          f"which is not a number")
+        elif "passenger" in s and not isinstance(s["passenger"], bool):
+            finding(None, f"line {ln.name}: station {s['name']}: `passenger` is {json.dumps(s['passenger'])}, "
+                          f"which is not true or false")
+    for e in rec.get("equations", []):
+        if not isinstance(e, dict) or e.get("after") not in names:
+            finding(None, f"line {ln.name}: equation {json.dumps(e)} is after no station of the line")
+        elif not (milepost_of(e.get("left")) and milepost_of(e.get("right"))):
+            finding(None, f"line {ln.name}: the equation after {e['after']} lacks a `left` or a `right` milepost")
+    # The mileposts rise along the list of stations, except across an equation (File Form 3.3).
+    prev = None
+    for s in ln.stations:
+        mp = s.get("milepost")
+        if not milepost_of(mp) or s.get("name") not in ln.count:
+            continue
+        here = (ln.count[s["name"]], mp)
+        if prev and here[0] == prev[1][0] and here[1] < prev[1][1]:
+            finding(None, f"line {ln.name}: station {s['name']}, at milepost {mp}, is listed after "
+                          f"{prev[0]}, at milepost {prev[1][1]}")
+        prev = (s["name"], here)
+
+    has_track = any(p[0] in ln.places for p in PORTS)
+    spot = rec.get("main track")
+    if spot is None:
+        if has_track:
+            finding(None, f"line {ln.name}: it has track and states no `main track`")
+    elif not isinstance(spot, dict) or "at" not in spot:
+        finding(None, f"line {ln.name}: its `main track` {json.dumps(spot)} states no `at`")
+    elif not spot_ports(spot["at"], spot):
+        finding(None, f"line {ln.name}: its `main track` {json.dumps(spot)} is nothing of this file")
+
+    mains = {t.get("main") for p in ln.places for t in PLACES[p].get("track", []) if isinstance(t, dict)}
+    for listname in ("mains", "method", "speed"):
+        bands = rec.get(listname, [])
+        spans = [(b, check_band(ln, listname, b, mains)) for b in bands]
+        if listname != "speed":
+            continue
+        # Two bands that state the same kind of train for the same main track at one point (File Form 3.4).
+        # Bands that meet at a point, one's `to` the other's `from`, share no stretch.
+        for i, (a, pa) in enumerate(spans):
+            for b, pb in spans[i + 1:]:
+                if pa is None or pb is None or not (pa[0] < pb[1] and pb[0] < pa[1]):
+                    continue
+                if "main" in a and "main" in b and a["main"] != b["main"]:
+                    continue
+                main = a.get("main", b.get("main"))
+                for kind in ("passenger", "freight"):
+                    if kind in a and kind in b:
+                        finding(None, f"line {ln.name}: speed bands from {loc_text(a['from'])} to "
+                                      f"{loc_text(a['to'])} and from {loc_text(b['from'])} to {loc_text(b['to'])} "
+                                      f"both state the {kind} limit of "
+                                      f"{'main ' + str(main) if main is not None else 'every main track'} "
+                                      f"where they overlap")
+
+    for note in rec.get("annotations", []):
+        if not isinstance(note, dict):
+            finding(None, f"line {ln.name}: annotation {json.dumps(note)} is no annotation")
+            continue
+        label = f"annotation {note.get('name', json.dumps(note))}"
+        for field in ("kind", "name"):
+            if field not in note:
+                finding(None, f"line {ln.name}: {label} states no `{field}`")
+        ends = [f for f in ("from", "to") if f in note]
+        if "at" in note and ends:
+            finding(None, f"line {ln.name}: {label} states `at` together with `{ends[0]}`")
+        elif len(ends) == 1:
+            finding(None, f"line {ln.name}: {label} states `{ends[0]}` without the other end")
+        elif "at" not in note and not ends:
+            finding(None, f"line {ln.name}: {label} states neither `at` nor `from` and `to`")
+        for f in ("at", "from", "to"):
+            if f in note:
+                ln.position(note[f], f"the `{f}` of {label}")
+
+
+def check_givens():
+    """Levels 0 and 1 (File Form 3.1 to 3.8): the preferences, the subdivisions' methods, each line's
+    stations, main track, bands and annotations, and what a place states of them."""
+    layout = DESIGN.get("layout", {})
+    check_preferences("layout", layout.get("preferences"))
+    lines = {}
+    for sname, sub in layout.get("subdivision", {}).items():
+        check_preferences(f"subdivision {sname}", sub.get("preferences"))
+        method = sub.get("method")
+        if not isinstance(method, dict) or "is" not in method:
+            finding(None, f"subdivision {sname}: it states no `method`")
+        elif method["is"] not in METHODS:
+            finding(None, f"subdivision {sname}: its method is {json.dumps(method['is'])}, a method that this "
+                          f"reader does not know (a warning)")
+        for lname, rec in sub.get("line", {}).items():
+            lines[id(rec)] = Line(lname, rec)
+            check_line(lines[id(rec)])
+    for place, rec in PLACES.items():
+        if "control point" in rec and not isinstance(rec["control point"], bool):
+            finding(place, f"control point: it is {json.dumps(rec['control point'])}, which is not true or false")
+        _, line, _ = where(place)
+        ln = lines.get(id(line))
+        for t in rec.get("track", []):
+            if not isinstance(t, dict):
+                continue
+            on = json.dumps(t.get("on"))
+            if "station" in t:
+                if ln is None:
+                    finding(place, f"track at {on}: it states station {t['station']}, and the place is on no line")
+                elif t["station"] not in ln.milepost:
+                    finding(place, f"track at {on}: it states station {t['station']}, which line {ln.name} "
+                                   f"does not list")
+            if "platform" in t:
+                if "station" not in t:
+                    finding(place, f"track at {on}: it states a platform and no station")
+                if not whole(t["platform"]):
+                    finding(place, f"track at {on}: its platform is {json.dumps(t['platform'])}, which is not "
+                                   f"a whole number of scale feet")
+        for kind in ("switch", "derail"):
+            for name, sw in rec.get(kind, {}).items():
+                for field in SPEEDS:
+                    if field in sw and not whole(sw[field]):
+                        finding(place, f"{kind} {name}: its `{field}` is {json.dumps(sw[field])}, which is not a "
+                                       f"whole number of mph")
+
+
 def fingerprint():
     text = json.dumps(DESIGN, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "sha256:" + hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -619,6 +932,7 @@ def derive():
     derive_routes(places)
     derive_automatic(places)
     bindings = derive_bindings()
+    check_givens()
     derive_train_orders()
     derive_ladders(places)
     for place, rec in places.items():

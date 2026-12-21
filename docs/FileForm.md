@@ -656,7 +656,7 @@ Passenger trains stop here. The track where they stop states the station (3.7).
 A station is an item of the timetable: a name and a milepost. A place takes its position from the station of its
 name (3.6). A passenger station is track between control points, or a stub beyond one, and that track states it (3.7).
 
-**The order of the list is the order of the stations.** The first one is at the end where the mileposts are least, and the mileposts rise along the list, except across an equation. A station on two lines is listed under each, with its milepost on
+**The order of the list is the order of the stations.** The first one is at the end where the mileposts are least, and the mileposts rise along the list, except across an equation. A station whose milepost is less than that of the station before it, on the same side of every equation, is a finding. A station on two lines is listed under each, with its milepost on
 each.
 
 ### 3.4 A band
@@ -712,7 +712,8 @@ The one main track that the band is for, by its name. In `method` and in `speed`
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
 `DTC blocks` in another list than `method` is an error of form, and so is `main` in `mains`. A reader keeps a method that it does not
-know, and reports a warning.
+know, and reports a warning. A band whose `from` lies past its `to` is a finding, and so is a `main` that no entry of `track`
+(3.7) on the line states.
 
 **A speed band states the timetable's limit for passenger trains, for freight trains, or for both.** It has no `is`:
 
@@ -1117,7 +1118,8 @@ The length of the segment that the piece is in, as built. It says how many cars 
 Passenger trains of this station stop on this piece of track. Several pieces may state one station.
 
 **`platform`** · whole number, scale feet · Optional beside `station` · Default: not known<br>
-The length of the platform beside this piece. The track is longer: the engine stands beyond the platform.
+The length of the platform beside this piece. The track is longer: the engine stands beyond the platform. A `platform`
+without `station` is a finding.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2767,6 +2769,9 @@ those about the railroad.
 | A mast is listed by no joint, or by two. | |
 | Two records of one section state different `track circuits`. | 3.13 |
 | Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
+| A station of a line has a lesser milepost than the one before it, on the same side of every equation. | 3.3 |
+| A band's `from` lies past its `to`, or its `main` is a name that no entry of `track` on the line states. | 3.4 |
+| An entry of `track` states a station that the line of its place does not list, or a `platform` without a `station`. | 3.7 |
 | A layout has several offices, and a station with an interlocking is assigned to none. | 3.4 |
 | An interlocking is held by no field unit, or by two. | 3.19 |
 | A train order signal stands at a station whose method of operation is other than `TT&TO`. | The board at Gilroy, under CTC. |
