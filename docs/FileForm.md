@@ -494,7 +494,7 @@ The bare timetable of the line.
 
 </td><td>
 
-**`main track`** · spot (4.2), with `at` · Expected, once the line has track<br>
+**`main track`** · spot (4.2), with `at` · Expected, once the line has track and no switch names the line in `beyond` (3.8)<br>
 A spot on one piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the spot always states `at`.
 
 </td></tr>
@@ -1259,6 +1259,20 @@ The leader of its gang: the switch whose demand it shares.
 <tr valign="top"><td>
 
 ```js
+"beyond": {
+ "normal": "other track",
+ "reverse": {"line": "Hollister"}},
+```
+
+</td><td>
+
+**`beyond`** · object: `common`, `normal` or `reverse`, each to `{"line": ID}` or `"other track"` · Optional · Default: nothing, and every end carries on the main track of the line that reaches the switch<br>
+What begins beyond an end: the main track of another line, or track that is not main track ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
 "milepost": 83.0,
 "track circuits": ["01829T", "02829T"],
 ```
@@ -1321,6 +1335,11 @@ The most that a signal may show for a route over that path.
 </table>
 
 `switch.name` and `switch.location` of the catalog are the ID and the place in the path.
+
+**`beyond` states only the ends where something else begins.** Switch 799 states `"beyond": {"reverse": {"line":
+"Hollister"}}`, and switch 827 states `"beyond": {"reverse": "other track"}`. A switch where main track begins at the
+common end states `"beyond": {"normal": "other track", "reverse": "other track"}`. A line ID that the file does not have
+is an error of form.
 
 **A switch that follows another states its own machine**, in `switch.operation`. The `switch.authorization` of the gang is
 stated by its leader. Here is a crossover with one lever:
@@ -1392,7 +1411,7 @@ Every field of a `switch` from `milepost` on<br>As for a switch (3.8).
 </td></tr>
 </table>
 
-A derail has two ends, `common` and `reverse`. `normal` is an error of form.
+A derail has two ends, `common` and `reverse`. `normal` is an error of form, and so is `beyond`.
 
 ### 3.10 `crossing`
 
@@ -1509,8 +1528,7 @@ The track circuits at the joint itself. They count in the block on each side.
 
 Two joints that name each other have a piece of track between them. Whether a joint cuts a block or ends one follows from the block records.
 
-**Only a joint where the method of operation changes states `method`.** With one side, main track ends there. With both,
-it goes on under the other method.
+**Only a joint where the method of operation changes states `method`.**
 
 ### 3.12 `bumper`
 
@@ -2630,6 +2648,7 @@ The string is the whole ID, and it matches exactly.
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
+| `beyond` | None. `line` is always written. |
 | `house` of a maintainer call | `house` |
 | `office` of a subdivision, `is` of an assignment in `office` | `office` |
 | `interlockings` | A place. The string is its ID. |
@@ -2781,6 +2800,7 @@ write the file, such as an editor that derives its derived part, writes nothing 
 | A required field is missing. | A band with no `to`. |
 | A value has the wrong type. | `"milepost": "83.0"` |
 | A word is not in its closed list. | `"direction": "west"` |
+| `beyond` of a switch names an end that a switch does not have, has a value that is neither a line nor `"other track"`, or names a line that the file does not have. | `"beyond": {"left": "other track"}` |
 | A reference or a location has a form that the tables do not allow. | `{"switch": "829"}` as a connection, with no `end`. |
 | A kind or a field is not known to the version that the file states. | `"swich"`, `"switch.authorisation"` |
 
@@ -2806,6 +2826,12 @@ those about the railroad.
 | Two records of one section state different `track circuits`. | 3.13 |
 | Two assignments of one kind share a station, or one names a station that its line does not have. | 3.4 |
 | Two bands of one list share a stretch on one main track. | 3.4 |
+| Main track has no method of operation: no band of its line covers it, and the subdivision states none. | [Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3 |
+| Main track reaches a piece that is beyond an `"other track"` end. | A siding with the tag on the switch at one end only ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). |
+| A `CREW` switch has two or more of its ends on main track under CTC. | [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3 |
+| Main track reaches a switch, and `beyond` tags all three of its ends. | [Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3 |
+| `beyond` names the line that already reaches the switch. | [Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3 |
+| The `main track` of a line is all beyond tagged ends, so the line has no main track. | [Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3 |
 | A station of a line has a lesser milepost than the one before it, on the same side of every equation. | 3.3 |
 | A band's `from` lies past its `to`, or its `tracks` list an ID that no entry of `track` on the line states as its `main`. | 3.4 |
 | An entry of `track` states a station that the line of its place does not list, or a `platform` without a `station`. | 3.7 |
@@ -2888,7 +2914,7 @@ The order of the fields:
 | A DTC block | `name`, `from`, `to` |
 | An annotation | `kind`, `name`, `at`, `from`, `to` |
 | An entry of `track` | `on`, `track class`, `name`, `length`, `station`, `platform`, `main`, `direction` |
-| `switch` | `common`, `normal`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `beyond`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `derail` | `common`, `reverse`, `follows`, `milepost`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `milepost` |
 | `irj` | `left`, `right`, `milepost`, `masts`, `method`, `track circuits` |
@@ -2975,7 +3001,7 @@ interlockings, the findings and the bindings:
 
 ```js
 "derived": {
- "of": "sha256:8bf8871aa45a7e8c",
+ "of": "sha256:55d2e27954de11a4",
 ```
 
 </td><td>

@@ -10,7 +10,8 @@ It sorts each problem as File Form 5 does. A file with an error of form (5.2) is
 error is printed to stderr with its path in the file, nothing is written, and the exit status is 1.
 A warning (5.4) is printed to stderr, and the deriver goes on. A finding (5.3) is written into the
 derived part. The checks of levels 0 and 1 (check_givens) cover the preferences, the lines, a
-place's `control point` and `track`, and a switch's speeds; check_shape and connection_form cover
+place's `control point` and `track`, and a switch's speeds and `beyond`; check_main_track follows
+each line's main track through the switches (Data Model 3.3); check_shape and connection_form cover
 the form of the places, their spots and their connections (4.1, 4.2). A file of a newer version
 than 0.1 is derived with a warning, and the deriver does not save over it (6.3).
 
@@ -28,9 +29,11 @@ to this program or to its stated part, and commit both: scenarios/model_derived_
 while the file's derived part is not what this program gives.
 
 Not built: the line form and the order of File Form 6.1 (the output is indented JSON), the
-rest of the table of File Form 6.4 (main tracks, segments, track class, gangs, limits), the line
+rest of the table of File Form 6.4 (which track is main track, which check_main_track follows for its
+findings and does not write; segments, track class, gangs, limits), the line
 number of a problem (File Form 5.1; a problem names its path, and only text that is not JSON its
-line), and the check of every field of every record against its table (an unknown field or kind,
+line), the track through a crossing (a connection to one is a finding, and main track is not followed
+past it), and the check of every field of every record against its table (an unknown field or kind,
 File Form 5.2): the deriver checks the fields that it reads, and names an unknown field of a band and
 the field `speed` of a line alone.
 """
@@ -554,7 +557,7 @@ def leader(place, kind, name):
     """A gang is written as its leader (File Form 6.4): the switch that it follows, or XXX for XXX[A-Z]."""
     r = PLACES[place][kind][name]
     if "follows" in r:
-        return r["follows"]
+        return r["follows"].get("switch") if isinstance(r["follows"], dict) else r["follows"]
     m = re.fullmatch(r"(.*\d)[A-Z]", name)
     if m and m.group(1) in PLACES[place].get("switch", {}):
         return m.group(1)
@@ -891,6 +894,8 @@ class Line:
 
     def __init__(self, name, rec, path):
         self.name, self.rec, self.path = name, rec, path
+        self.methods = []       # the bands of `method` that have a place on the line: ((from, to), the method)
+        self.main = set()       # the nets of its main track
         self.stations = [s for s in listed(rec.get("stations")) if isinstance(s, dict) and isinstance(s.get("name"), str)]
         self.equations = [e for e in listed(rec.get("equations")) if isinstance(e, dict)]
         names = [s.get("name") for s in self.stations]
@@ -1103,7 +1108,7 @@ def check_line(ln):
     has_track = any(p[0] in ln.places for p in PORTS)
     spot = rec.get("main track")
     if spot is None:
-        if has_track:
+        if has_track and not any(tag == {"line": ln.name} for _, tag in tagged_ends()):
             finding(None, f"line {ln.name}: it has track and states no `main track`")
     else:
         before = len(ERRORS)
@@ -1117,6 +1122,8 @@ def check_line(ln):
              if isinstance(t, dict) and isinstance(t.get("main"), str)}
     for listname in BAND_FIELDS:
         spans = [(b, check_band(ln, listname, i, b, mains)) for i, b in enumerate(listed(rec.get(listname)))]
+        if listname == "method":
+            ln.methods = [(at, b["is"]) for b, at in spans if at is not None and isinstance(b.get("is"), str)]
         # Two bands of one list that share a stretch on one main track are a finding (File Form 3.4). Bands
         # that meet at a point, one's `to` the other's `from`, share no stretch.
         for i, (a, pa) in enumerate(spans):
@@ -1151,6 +1158,172 @@ def check_line(ln):
         for f in ("at", "from", "to"):
             if f in note:
                 ln.position(note[f], f"the `{f}` of {label}", np_ + (f,))
+
+
+OTHER_TRACK = "other track"
+
+
+def check_beyond(path, kind, beyond, lines):
+    """What begins beyond the ends of a switch (File Form 3.8)."""
+    if kind != "switch":
+        unknown_field(path, f"a {kind} has no field `beyond`")
+        return
+    if not isinstance(beyond, dict):
+        error(path, f"{json.dumps(beyond)} is not an object")
+        return
+    for end, tag in beyond.items():
+        if end not in ENDS["switch"]:
+            error(path + (end,), f"a switch has no end {json.dumps(end)}")
+        elif isinstance(tag, dict) and list(tag) == ["line"] and isinstance(tag["line"], str):
+            if tag["line"] not in lines:
+                error(path + (end,), f"it names line {tag['line']}, which this file does not have")
+        elif tag != OTHER_TRACK:
+            error(path + (end,), f"{json.dumps(tag)} is neither {{\"line\": ID}} nor {json.dumps(OTHER_TRACK)}")
+
+
+def tagged_ends():
+    """Each switch end that states what begins beyond it: (port, tag)."""
+    return [((place, "switch", name, end), tag) for place, rec in PLACES.items()
+            for name, sw in rec.get("switch", {}).items() for end, tag in obj(sw.get("beyond")).items()]
+
+
+def check_main_track(lines):
+    """Data Model 3.3: a line's main track goes on through every joint, every derail and every switch end that
+    has no tag, and stops at a tagged end and at an end of track. Its findings are those of Data Model 4.3."""
+    tags = dict(tagged_ends())
+    ways = {}       # net -> the nets that main track goes on to
+    for place, rec in PLACES.items():
+        for kind in ("switch", "derail", "irj"):
+            for name in rec.get(kind, {}):
+                nets = {find((place, kind, name, e)) for e in ENDS[kind] if (place, kind, name, e) not in tags}
+                for n in nets:
+                    ways.setdefault(n, set()).update(nets)
+
+    def reach(ports):
+        """The nets that main track goes on to from these ports or nets."""
+        found, todo = set(), [find(p) for p in ports]
+        while todo:
+            n = todo.pop()
+            if n not in found:
+                found.add(n)
+                todo += ways.get(n, ())
+        return found
+
+    # A spot that names a whole thing or a block starts main track on its pieces of track that are not beyond a
+    # tagged end. Where all of them are, a piece that meets no tagged end starts it, and shows the two readings.
+    at_tag, beyond_tag = {find(p) for p in tags}, reach(tags)
+    for ln in lines:
+        spot = ln.rec.get("main track")
+        stated = {find(p) for p in spot_ports(spot["at"], spot)} if spot else set()
+        starts = stated if spot and "end" in spot else stated - beyond_tag or stated - at_tag
+        ln.main = reach(starts | {find(p) for p, tag in tags.items() if tag == {"line": ln.name}})
+        if stated and not ln.main:
+            finding(None, f"line {ln.name}: its `main track` {json.dumps(spot)} is all beyond tagged ends, so the line "
+                          f"has no main track")
+
+    def on_main(port):
+        return [ln for ln in lines if find(port) in ln.main]
+
+    # A switch that main track reaches and that has a tag on each of its ends.
+    closed = set()
+    for place, rec in PLACES.items():
+        for name in rec.get("switch", {}):
+            ends = [(place, "switch", name, e) for e in ENDS["switch"]]
+            if all(e in tags for e in ends):
+                closed.add((place, name))
+                if any(on_main(e) for e in ends):
+                    finding(place, f"switch {name}: main track reaches it, and `beyond` tags all three of its ends")
+
+    for port, tag in tags.items():
+        place, _, name, end = port
+        if tag != OTHER_TRACK:      # another line begins there, and not the one that reaches the switch
+            for ln in lines:
+                if tag == {"line": ln.name} and any(find((place, "switch", name, e)) in ln.main for e in ENDS["switch"]
+                                                    if tags.get((place, "switch", name, e)) != tag):
+                    finding(place, f"switch {name}: beyond its {end} end begins line {ln.name}, and the main track of "
+                                   f"line {ln.name} already reaches the switch at another end")
+        elif (place, name) not in closed:       # track that is main track, and is beyond an `other track` end
+            beyond = reach([port])
+            for ln in lines:
+                if beyond & ln.main:
+                    finding(place, f"switch {name}: beyond its {end} end is {OTHER_TRACK}, and the main track "
+                                   f"of line {ln.name} reaches that track another way")
+
+    def position(ln, port):
+        """Where a thing is along the line, by its place and else by its own milepost; None where neither says.
+        The two sides of an equation are one point."""
+        _, line, mp = where(port[0])
+        if line is not ln.rec:
+            return None
+        if not milepost_of(mp):
+            mp = PLACES[port[0]][port[1]][port[2]].get("milepost")
+        ks = ln.counts_of(mp) if milepost_of(mp) else []
+        return point(ln, (ks[0], mp)) if len(ks) == 1 else None
+
+    def point(ln, at):
+        k, mp = at
+        if 0 < k <= len(ln.equations) and mp == ln.equations[k - 1].get("right"):
+            return k - 1, ln.equations[k - 1].get("left")
+        return at
+
+    def bands(ln):
+        return sorted((point(ln, lo), point(ln, hi), method) for (lo, hi), method in ln.methods)
+
+    # Main track with no method of operation: no band of the line covers it, and the subdivision states none.
+    for ln in lines:
+        if ln.method is not None or not ln.main:
+            continue
+        none = f"no `method` band of the line covers it, and subdivision {ln.sub} states none"
+        if not ln.methods:
+            finding(None, f"line {ln.name}: its main track has no method of operation: {none}")
+            continue
+        for net in sorted(ln.main):
+            spots = sorted((at, p[0]) for p in NET[net] if (at := position(ln, p)) is not None)
+            if not spots:
+                continue
+            (lo, first), (hi, last) = spots[0], spots[-1]
+            covered = False
+            for begin, end, _ in bands(ln):
+                if begin <= lo <= end:
+                    covered, lo = covered or end >= hi, end
+            if not covered:
+                stretch = f"at {first}" if first == last else f"between {first} and {last}"
+                finding(None, f"line {ln.name}: its main track {stretch} has no method of operation: {none}")
+
+    def methods_at(ln, port):
+        """The methods of operation that can hold at a thing: those of the bands that reach it, and the
+        subdivision's where no band covers the line on one side of it. None where its position decides it and is
+        not known."""
+        at = position(ln, port)
+        if at is None:
+            every = {method for *_, method in bands(ln)} | {ln.method}
+            return every if len({m == "CTC" for m in every}) == 1 else None
+        here = [(lo, hi, method) for lo, hi, method in bands(ln) if lo <= at <= hi]
+        known = [point(ln, (ln.count[n], mp)) for n, mp in ln.milepost.items() if milepost_of(mp)]
+        before = bool(known) and known[0] < at and not any(lo < at for lo, _, _ in here)
+        after = bool(known) and known[-1] > at and not any(hi > at for _, hi, _ in here)
+        return {m for *_, m in here} | ({ln.method} if before or after or not here else set())
+
+    # Under CTC, a crew's switch with two or more of its ends on main track.
+    for place, rec in PLACES.items():
+        for kind in ("switch", "derail"):
+            for name, sw in rec.get(kind, {}).items():
+                follows = sw.get("follows", {"switch": leader(place, kind, name)} if kind == "switch" else None)
+                if follows is None:
+                    continue
+                lead = spot_ports(place, follows if isinstance(follows, dict) else {"switch": follows})
+                if not lead:
+                    finding(place, f"{kind} {name}: it follows {json.dumps(follows)}, which this file does not hold")
+                    continue
+                at, _, leads, _ = lead[0]
+                ends = [e for e in ENDS["switch"] if kind == "switch" and on_main((place, kind, name, e))]
+                if len(ends) < 2 or PLACES[at]["switch"][leads].get("switch.authorization", "CREW") != "CREW":
+                    continue
+                here = on_main((place, kind, name, ends[0]))
+                ln = next((n for n in here if n.rec is where(place)[1]), here[0])
+                if "CTC" in (methods_at(ln, (place, kind, name, ends[0])) or ()):
+                    finding(place, f"switch {name}: it is CREW, and its {', '.join(ends[:-1])} and {ends[-1]} ends are "
+                                   f"on main track under CTC")
 
 
 def check_givens():
@@ -1190,8 +1363,9 @@ def check_givens():
             if not isinstance(rec, dict):
                 error(sp + ("line", lname), "the line is not an object")
                 continue
-            lines[id(rec)] = Line(lname, rec, sp + ("line", lname))
-            check_line(lines[id(rec)])
+            ln = lines[id(rec)] = Line(lname, rec, sp + ("line", lname))
+            ln.sub, ln.method = sname, obj(method).get("is")
+            check_line(ln)
     for place, rec in PLACES.items():
         pp = ("places", place)
         if "location" in rec and not isinstance(rec["location"], dict):
@@ -1227,6 +1401,10 @@ def check_givens():
                 for field in SPEEDS:
                     if field in sw and not whole(sw[field]):
                         error(pp + (kind, name, field), f"{json.dumps(sw[field])} is not a whole number of mph")
+                if "beyond" in sw:
+                    check_beyond(pp + (kind, name, "beyond"), kind, sw["beyond"], {l.name for l in lines.values()})
+    if not ERRORS:
+        check_main_track(list(lines.values()))
 
 
 def fingerprint():

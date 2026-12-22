@@ -32,7 +32,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
 | Block | One or more track sections that report as one ([Data Model](DataModel.md) 3.4). An **authority block** is another thing, the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
 | Branch | A secondary line that leaves a main route. In the data model it is stated as a subdivision is. |
-| Control point, interlocking, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
+| Control point, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Crossover | Two switches and a short track that join two tracks side by side. |
 | Direction of traffic, directional stick | Two things are called direction. The direction authorized is the absolute signal that the dispatcher cleared, until it is released. The direction of traffic of automatic block signaling is what a train was seen to do: the directional stick `SR` of an automatic block signal, held while the train that passed it is in its block ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). |
 | Division | A railroad's territory of operation and management. The data model does not hold it; see Subdivision. |
@@ -42,7 +42,8 @@ one place in command and control ([Background](Background.md) 5.4).
 | Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |
 | Head | One lamp unit of a signal mast. A mast has one head or several. |
 | Interchange | A track where two railroads, or two divisions, hand cars to each other. |
-| Location, line, main line, main track | See [Background](Background.md) 5.1. |
+| Interlocking | One of two things. In general, one or more coordinated control points, interlocked by logic, by relays or by mechanical means ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), [Background](Background.md) 5.3). In a tower, the mechanical bed under the levers that physically prevents an unsafe movement of a lever ([Background](Background.md) 5.4). |
+| Location, line, main line, main track | See [Background](Background.md) 5.1. Which track of a design is main track follows from the switches ([Data Model](DataModel.md) 3.3). |
 | Ladder | The fan of switches that leads from one track to the several tracks of a yard. A selector lines it ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). A crew puts it back only with the switch normal. The prototype's point lock, which holds the points against the stock rail, is another thing and has no part on a layout. |
 | House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |

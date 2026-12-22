@@ -79,7 +79,7 @@
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"derail": "827D", "end": "reverse"}, "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH"},
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"derail": "827D", "end": "reverse"}, "beyond": {"reverse": "other track"}, "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH"},
     "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH"}
    }
   },
@@ -153,7 +153,7 @@
   }
  },
  "derived": {
-  "of": "sha256:8bf8871aa45a7e8c",
+  "of": "sha256:55d2e27954de11a4",
   "lines": {
    "Coast": {
     "between": {

@@ -234,6 +234,16 @@ A switch has three ends and two paths:
 
 - [`Cluster:SWITCH`](#clusterswitch) *(required)*
 
+### ATTRIBUTES
+
+One attribute is the switch's own, and no derail has it:
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `beyond` | For each end (`common`, `normal`, `reverse`), a line or `other track`, NV config, `RW` | *(none)* | What begins beyond that end: the main track of another line, or track that is not main track. An end with none carries on the main track of the line that reaches the switch ([Data Model](DataModel.md) 3.3). |
+
+No equation reads it.
+
 ### BEHAVIOR
 
 The terms of a switch, and what its commands and its tick do with them:
@@ -4692,6 +4702,9 @@ An element states the object it serves, the channel that each of its terminals i
 to, and its settings. An appliance is made of every element that serves its object: a
 turnout of a motor and a changeover contact has two feedback bits, and a turnout of a
 servo alone has none. A terminal that two elements give to one object is a finding.
+
+**A switch with no motor reports its points with one feedback bit or two.** Feedback taken from the motor's demand needs
+a motor (owner, 2026-12-21).
 
 **Each switch of a gang has its own elements.** Switch 827 and its derail `827D` take one
 demand, and each has a motor on a channel of its own: the motor of 827 on `0x20/9` and the

@@ -102,6 +102,7 @@ GOOD = {
 }
 
 LINE = ("layout", "subdivision", "S", "line", "L")
+SWITCH = ("places", "A", "switch", "1")
 
 
 def at(d, path):
@@ -127,6 +128,66 @@ def dropper(key):
 
 def band(listname, i, change):
     return broken(LINE + (listname, i), change)
+
+
+def siding(change):
+    """GOOD with a second switch at A, whose normal and reverse ends meet those of switch 1: change(places' A)."""
+    d = copy.deepcopy(GOOD)
+    a = d["places"]["A"]
+    for end in ("normal", "reverse"):
+        a["switch"]["1"][end] = {"switch": "2", "end": end}
+    a["switch"]["2"] = {"common": {"edge": "E1", "end": "track"}, "normal": {"switch": "1", "end": "normal"},
+                        "reverse": {"switch": "1", "end": "reverse"}}
+    a["edge"] = {"E1": {"track": {"switch": "2", "end": "common"}}}
+    change(a["switch"])
+    return d
+
+
+def branch(change=lambda d: None):
+    """GOOD with a line M of its own subdivision T, whose place D has the track beyond the reverse end of switch 1.
+    `beyond` names the line there, and M states no `main track`. change(design) edits it."""
+    d = broken(SWITCH, lambda r: r.update({"beyond": {"reverse": {"line": "M"}}, "reverse": {"at": "D", "irj": "J9", "end": "left"}}))
+    d["layout"]["subdivision"]["T"] = {"method": {"is": "DTC"}, "line": {"M": {"stations": [{"name": "D", "milepost": 0.0}]}}}
+    d["places"]["A"]["edge"].pop("E2")
+    d["places"]["D"] = {"irj": {"J9": {"left": {"at": "A", "switch": "1", "end": "reverse"}, "right": {"edge": "E9", "end": "track"}}},
+                        "edge": {"E9": {"track": {"irj": "J9", "end": "right"}}}}
+    change(d)
+    return d
+
+
+def under_ctc(sw, change=lambda d: None):
+    """GOOD with no band of method at A, so that the subdivision's CTC holds there, and with these fields of switch 1."""
+    d = broken(LINE + ("method",), lambda r: r.pop(0))
+    at(d, SWITCH).update(sw)
+    change(d)
+    return d
+
+
+def gang(follows):
+    """Under CTC, switch 1 is the dispatcher's, and switch 5 at the far end of its normal leg follows it."""
+    def change(d):
+        a = d["places"]["A"]
+        a["switch"]["1"]["normal"] = {"switch": "5", "end": "normal"}
+        a["switch"]["5"] = {"normal": {"switch": "1", "end": "normal"}, "common": {"edge": "E1", "end": "track"},
+                            "reverse": {"edge": "E5", "end": "track"}, "follows": follows}
+        a["edge"]["E1"] = {"track": {"switch": "5", "end": "common"}}
+        a["edge"]["E5"] = {"track": {"switch": "5", "end": "reverse"}}
+    return under_ctc({"switch.authorization": "DISPATCHER"}, change)
+
+
+def methods(*bands):
+    """GOOD with switch 1 at B, in the middle of the line, and with these bands of method: (from, to, method)."""
+    d = broken(LINE, setter("method", [{"from": {"station": f}, "to": {"station": t}, "is": m} |
+                                       ({"DTC blocks": [{"name": "X", "from": {"milepost": 2.0}}]} if m == "DTC" else {})
+                                       for f, t, m in bands]))
+    d["places"]["A"]["location"] = {"line": "L", "milepost": 3.0}
+    return d
+
+
+def in_block(d):
+    """The main track of line L is stated by a block that lies on both sides of the tagged end of switch 1."""
+    d["places"]["A"]["block"] = {"1T": {"sections": [{"switch": "1"}]}}
+    at(d, LINE)["main track"] = {"at": "A", "block": "1T"}
 
 
 # ------------------------------------------------------------ the design files
@@ -221,6 +282,19 @@ ERRORS = [
      "places, A, switch, 1, switch.freight.normal: 45.5", "a switch's freight speed that is not a whole number"),
     (broken(("places", "A"), setter("derail", {"D": {"normal": {"edge": "E9"}}})),
      "places, A, derail, D, normal: a derail has no `normal` end", "a derail that states a `normal` end"),
+    # File Form 3.8: what begins beyond an end of a switch
+    (broken(SWITCH, setter("beyond", "other track")), "places, A, switch, 1, beyond: \"other track\" is not an object",
+     "a `beyond` that is not an object"),
+    (broken(SWITCH, setter("beyond", {"left": "other track"})),
+     "places, A, switch, 1, beyond, left: a switch has no end \"left\"", "a `beyond` with a key that is no end of a switch"),
+    (broken(SWITCH, setter("beyond", {"reverse": "yard"})),
+     "places, A, switch, 1, beyond, reverse: \"yard\" is neither {\"line\": ID} nor \"other track\"",
+     "a `beyond` whose value is neither a line nor other track"),
+    (broken(SWITCH, setter("beyond", {"reverse": {"line": "Nowhere"}})),
+     "places, A, switch, 1, beyond, reverse: it names line Nowhere, which this file does not have",
+     "a `beyond` that names a line that the file does not have"),
+    (broken(("places", "A"), setter("derail", {"D": {"beyond": {"reverse": "other track"}}})),
+     "places, A, derail, D, beyond: a derail has no field `beyond`", "a derail that states `beyond`"),
     # File Form 4.2: what may join what
     (broken(("places", "A", "irj", "J1"), setter("right", {"switch": "1"})),
      "places, A, irj, J1, right: {\"switch\": \"1\"} names a switch without its `end`",
@@ -303,12 +377,82 @@ FINDINGS = [
      "it states a platform and no station", "a platform without a station"),
     (broken(("places", "A", "irj", "J1"), dropper("left")), "A: irj J1: nothing on its left",
      "a joint with nothing on its left"),
+    # Data Model 3.3, 4.3: where main track goes
+    (siding(lambda sw: sw["1"].update(beyond={"reverse": "other track"})),
+     "A: switch 1: beyond its reverse end is other track, and the main track of line L reaches that track another way",
+     "a siding that is other track beyond the switch at one end, and main track by the switch at the other"),
+    (under_ctc({}), "A: switch 1: it is CREW, and its common, normal and reverse ends are on main track under CTC",
+     "a crew's switch on main track under CTC"),
+    (under_ctc({"beyond": {"normal": "other track"}}),
+     "A: switch 1: it is CREW, and its common and reverse ends are on main track under CTC",
+     "a crew's switch under CTC with two of its ends on main track"),
+    (methods(("A", "B", "CTC"), ("B", "C", "DTC")), "A: switch 1: it is CREW",
+     "a crew's switch on main track where a CTC band and a DTC band meet"),
+    (methods(("A", "B", "DTC")), "A: switch 1: it is CREW",
+     "a crew's switch on main track where a DTC band ends and the subdivision's CTC goes on"),
+    (branch(lambda d: at(d, SWITCH).pop("beyond")), "line M: it has track and states no `main track`",
+     "a line that names no piece of its main track, and that no switch names"),
+    (broken(SWITCH, setter("beyond", {"reverse": {"line": "L"}})),
+     "A: switch 1: beyond its reverse end begins line L, and the main track of line L already reaches the switch",
+     "a switch that names the line that reaches it"),
+    (broken((), lambda d: (at(d, LINE).update({"main track": {"at": "A", "switch": "1"}}),
+                           at(d, SWITCH).update(beyond={e: "other track" for e in ("common", "normal", "reverse")}))),
+     "is all beyond tagged ends, so the line has no main track",
+     "a line whose `main track` is a switch with a tag on each of its ends"),
+    (under_ctc({}, lambda d: (at(d, SWITCH).update({"follows": "9"}))),
+     "A: switch 1: it follows \"9\", which this file does not hold", "a switch that follows one that the file does not hold"),
+    (broken(SWITCH, setter("beyond", {"common": "other track", "normal": "other track", "reverse": "other track"})),
+     "A: switch 1: main track reaches it, and `beyond` tags all three of its ends",
+     "a switch that main track reaches and whose three ends are tagged"),
 ]
 
 for design, expected, rule in FINDINGS:
     code, found, errors, warnings, _ = derived(design)
     ok = code == 0 and not errors and found is not None and len(found) == 1 and expected in found[0]
     check(ok, f"{rule}: derives, with one finding{'' if ok else f'; got {code}, {errors or found}'}")
+
+# Main track with no method of operation. A subdivision that states none is a finding by itself.
+d = broken(("layout", "subdivision", "S"), dropper("method"))
+at(d, LINE)["method"].pop(0)
+code, found, *_ = derived(d)
+check(code == 0 and any("line L: its main track at A has no method of operation" in g for g in found or []) and len(found) == 2,
+      "main track that no band of `method` covers, in a subdivision that states no method: derives, with a finding")
+
+# Bands that cover all the main track leave nothing to find but the subdivision's own silence.
+d = broken(("layout", "subdivision", "S"), dropper("method"))
+at(d, LINE)["method"] = [{"from": {"end": "left"}, "to": {"end": "right"}, "is": "TWC"}]
+code, found, *_ = derived(d)
+check(code == 0 and found == ["subdivision S: it states no `method`"],
+      "bands that cover all the main track of a subdivision that states no method: no finding about main track")
+
+d = branch(lambda d: d["layout"]["subdivision"]["T"].pop("method"))
+code, found, *_ = derived(d)
+check(code == 0 and sorted(g.split(":")[0] for g in found or []) == ["line M", "subdivision T"]
+      and any("line M: its main track has no method of operation" in g for g in found),
+      "a branch that begins at a tag, in a subdivision that states no method: its main track gives a finding")
+
+# Data Model 3.3: designs whose main track is well stated.
+for design, rule in [
+    (siding(lambda sw: [sw[n].update(beyond={"reverse": "other track"}) for n in ("1", "2")]),
+     "a track that is other track beyond the switch at each end"),
+    (branch(), "a line with track and no `main track`, whose main track begins beyond an end of a switch of another line"),
+    (broken((), lambda d: (at(d, SWITCH).update(beyond={"reverse": "other track"}), in_block(d))),
+     "a line whose `main track` is a block that lies on both sides of a tagged end"),
+    (broken(("layout", "subdivision", "S"), lambda r: r.update({"method": {"is": "TWC"}})),
+     "a crew's switch on main track under track warrants"),
+    (broken(SWITCH, setter("beyond", {"normal": "other track", "reverse": "other track"})),
+     "a switch where main track begins at the common end"),
+    (under_ctc({"beyond": {"normal": "other track", "reverse": "other track"}}),
+     "a crew's switch under CTC whose normal end is not on main track"),
+    (under_ctc({"switch.authorization": "DISPATCHER"}), "a dispatcher's switch on main track under CTC"),
+    (under_ctc({"switch.authorization": "DUAL"}), "a dual switch on main track under CTC"),
+    (under_ctc({"switch.authorization": "LOCKED"}), "a locked switch on main track under CTC"),
+    (gang("1"), "a switch on main track under CTC that follows a dispatcher's switch"),
+    (gang({"at": "A", "switch": "1"}), "a switch that names the dispatcher's switch that it follows with its place"),
+]:
+    code, found, errors, warnings, _ = derived(design)
+    ok = code == 0 and found == [] and not warnings
+    check(ok, f"{rule}: derives with no finding{'' if ok else f'; got {code}, {errors or found}'}")
 
 # A place on no line that states a station: the design is GOOD with the place's location on another line.
 d = copy.deepcopy(GOOD)

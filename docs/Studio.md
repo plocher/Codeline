@@ -115,6 +115,9 @@ for each. The table is for a subdivision that is signaled:
 | Answers "what is this track?" with yard or industry. | The track is not main track. |
 | Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
+Studio writes [`beyond`](FileForm.md#38-switch) with `"other track"` on the end of a switch from which the designer draws
+track at level 2 that is not main track. The designer can state `beyond` on any switch at any level.
+
 The two answers are separate facts in the data model ([Data Model](DataModel.md) 3.3
 and 3.4). Studio asks them together because the designer has to decide both.
 

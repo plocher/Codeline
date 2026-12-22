@@ -355,7 +355,7 @@ traffic in both directions.
 Two tracks side by side can also be one main track and a siding. The difference is how
 the railroad runs traffic on them: a main track for each direction, two main tracks
 that the dispatcher works with crossovers between them, or one main track beside a
-track used for storage. The designer says which by who may ask for the switches at the ends.
+track used for storage. The designer says which by what begins beyond the ends of the switches there.
 
 **Authority is stated here.** A method of operation is on a stretch of a line, and it
 governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
@@ -418,29 +418,69 @@ panel, model board and CODE button are the same as any office's. The interlockin
 the dispatcher, and otherwise the tower, as before CTC. A band that ends at an
 interlocking covers it.
 
-**Main track follows from the switches.** At this point it seems correct that main track is the
-track that trains occupy by authority, under any method of operation. The line names one piece
-of it. From there it goes on through every switch: to all three ends where the dispatcher may ask
-for the points (`DISPATCHER`, `DUAL`), and between `common` and `normal` where only a crew may
-(`LOCKED`, `CREW`). So a crossover that the dispatcher works is main track, and so are both legs
-of a passing siding. Double track that ends at a switch that a crew throws is a mistake in the
-design. The connections decide it.
+**Main track follows from the switches.** Main track is the track that trains occupy by authority, under any method of
+operation. At this point it seems correct that the main track of a line runs between the left and right extents of its
+track, and that only a tagged switch end takes track out of it (owner, 2026-12-21). An end of a switch can carry a tag,
+[`beyond`](FileForm.md#38-switch), that says what begins there:
 
-![From the start, main track passes both ways through switches that the dispatcher works](datamodel/main-track.svg)
+| The end is tagged | Beyond it |
+| :--- | :--- |
+| Not at all | The main track of the line that reaches the switch goes on. |
+| With a line | The main track of that line begins. |
+| `other track` | Track that is not main track. |
+
+The connections decide the rest:
 
 | It comes to | Main track goes on |
 | :--- | :--- |
-| A derail, or an insulated joint where the method does not change | To the other side. |
-| A switch that is `DISPATCHER` or `DUAL` | To all three ends. For a switch that follows another, the leader's authorization counts. |
-| A switch that is `LOCKED` or `CREW` | Between `common` and `normal`. |
+| A derail or an insulated joint | To the other side. |
+| A switch | To every end that has no tag, whoever may ask for the points. |
 | A crossing | Straight across, on the same track. |
-| An insulated joint where the method changes | Below. |
+| A tagged end of a switch | No further. |
 | An end of track | No further. |
 
-**Main track ends where no method of operation goes on.** An insulated joint where the method
-changes states the method on each side, and the railroad's signs (BEGIN CTC, END CTC) follow from
-it. Where one side has none, main track ends, as at each track of a staging yard, whoever works
-the switches that lead there. Where both sides have one, main track goes on under the other.
+So a crossover is main track, and so are both legs of a passing siding. The Hollister Branch begins at the `reverse` end
+of switch 799, and that end names its line. A main track that begins at the `common` end of a yard's switch has
+`other track` on `normal` and on `reverse`. Track that is reached only through ends tagged `other track` is not main
+track, with every switch along it.
+
+A branch takes its start from the tag that names it. A line that begins at no switch names one piece of its main track
+([Layout File](FileForm.md#32-line) 3.2).
+
+**The kind of a switch is the designer's choice.** `switch.authorization` states one of four kinds, and
+[Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 says who may ask for the points of each and who
+drives them. At this point it seems correct that the designer chooses by the work that is done at the switch, and that
+the choice says nothing about where main track goes (owner, 2026-12-21):
+
+| Kind | What a move costs | Under CTC it stands | On a layout |
+| :--- | :--- | :--- | :--- |
+| `DISPATCHER` | The crew asks the dispatcher to line the switch for every move. | On main track. It is the usual switch there. | It has a motor. |
+| `DUAL` | The crew asks the dispatcher for each move, or gets authority and lines the switch itself. For work back and forth with many changes of the switch, the second saves dispatcher and radio time. | On main track, where it leads to industry track or other track that is not main track. | It has a motor. |
+| `LOCKED` | The crew gets authority, and then does all the work itself. | On main track, where it leads to industry track or other track that is not main track. | It has a motor. |
+| `CREW` | The crew does all the work itself. | On yard and industry track. | It is thrown by hand, or it has a motor and a lever on the fascia. |
+
+[Studio](Studio.md) 6 lists the levers of each at the office.
+
+**The beet loader is the worked example.** Switch 827 of SPCoast leads from the main track at Corporal to the beet loader,
+and the track comes back to the main track at Sargent. The designer looks at the moves. Beet hoppers run in unit trains,
+empties in and loads out:
+
+- The empties come from Watsonville to Sargent and in to the beet loader. The crew cuts the cars off, runs the engine
+  around to Sargent, and goes back to Watsonville light.
+- When the cars are full, the crew comes out from Watsonville, light or with more empties, couples on to the full cars,
+  and leaves by Corporal for the sugar plant at Martinez.
+
+Then the designer counts what each kind costs. There are few switch moves at Sargent and at Corporal, and no work back and
+forth. Each of these trains already asks the dispatcher for authority on the main track, and the switch is lined with it.
+`DUAL` and `LOCKED` save dispatcher and radio time where a crew changes a switch many times, and there is no such work
+here. The analysis leads to `DISPATCHER`.
+
+The kind says who lines the switch. That the track beyond is industry track is a statement of its own:
+`"beyond": {"reverse": "other track"}`.
+
+**Main track goes on where the method of operation changes**, and where the dispatcher changes. CTC can change to DTC on one
+main track. An insulated joint where the method changes states the method on each side, and the railroad's signs
+(BEGIN CTC, END CTC) follow from it.
 
 ![The two signs at J21, one for each way that a train can pass it](datamodel/joint-signs.svg)
 
@@ -460,8 +500,8 @@ The ID passes through joints and derails, and stops at the `reverse` end of a sw
 or another thing of the track, the ID stops there. A crossover joins two main tracks `reverse` to `reverse`, so
 neither ID passes over it, and the track between its switches is main track with no ID.
 
-Everything that is not main track has one rule, and needs no statement: no authority
-is needed, and a train moves prepared to stop.
+Everything that is not main track has one rule: no authority
+is needed, and a train moves prepared to stop. The tag `other track` states where it begins.
 
 An industry can have arrangements of its own, such as a locked gate that its owner
 opens. They are not in the data model.
@@ -1273,16 +1313,16 @@ list grows as the data model does:
 
 | Subject | A finding |
 | :--- | :--- |
-| A line | It has track, and names no piece of its main track. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
+| A line | It has track, and neither the line nor a tag on a switch says where its main track is. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
 | Bands | One runs backward. Two of one list share a stretch of the same main track. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
-| Main track | It comes to the `reverse` end of a `LOCKED` or `CREW` switch. |
+| Main track | No band of its line and no subdivision gives it a method of operation. A piece is reached as main track, and also through an end tagged `other track`. The piece that a line names is all beyond tagged ends, so the line has no main track. |
 | IDs of main tracks | A `2MT` or `Double` stretch has other than two. Two IDs meet on one track. |
 | Current of traffic | A track of `Double` states none, or both state the same one. A track of `MT` or `2MT` states one. |
 | A segment | Its pieces state two names or two lengths. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |
-| A switch | It is `DISPATCHER` or `DUAL`, and `MANUAL`. |
+| A switch | It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. Main track reaches it, and all three of its ends are tagged. A tag names the line that already reaches it. |
 | A section | It has a track circuit and no block claims it. Two blocks claim it, or a block claims dark track. |
 | An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
 | A crossing | No signal governs one of its tracks. |
