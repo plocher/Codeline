@@ -66,7 +66,7 @@ defined here:
 | View | Shows |
 | :--- | :--- |
 | Overview | The track in one office's territory that its dispatcher or operator controls or monitors, drawn small to orient a person. |
-| Model board | The same track, expanded, with lamps, names and mileposts. |
+| Model board | The same track, expanded, with lamps, names and distances. |
 | Field unit | The track that one field unit manages through its appliances. |
 | Everything | All of the data model. It is the basis for the layout's documentation. |
 
@@ -89,7 +89,7 @@ in the same way, each by its rule.
 | Stage | What the designer states |
 | :--- | :--- |
 | A | The main line schematic: lines, locations, main tracks, and the method of operation on each stretch. |
-| B | The track work: segments, switches, sidings and spurs, signals, insulated joints, blocks. |
+| B | The track work: sections, switches, sidings and spurs, signals, insulated joints, track circuits, blocks. |
 | C | The office and the field: levers and lamps, the code line, field units. |
 | D | The implementation model, and from it the wiring and the firmware. |
 
@@ -102,16 +102,16 @@ stands after each of them. Stage D adds nothing to it.
 **A new design is a railroad that runs with no dispatcher.** The designer starts with
 a subdivision and its choices: the railroad, the era and the rulebook, and with them its
 method of operation (timetable and train order, for example), whether new track
-is signaled or dark, and the class of its main track. Studio offers class 3, or class 2 for a branch
+is detected or dark, and the class of its main track. Studio offers class 3, or class 2 for a branch
 ([Data Model](DataModel.md#speed) 3.4). A layout of two railroads, or with a branch, has a subdivision
-for each. The table is for a subdivision that is signaled:
+for each. The table is for a subdivision whose new track is detected:
 
 | The designer | What it means |
 | :--- | :--- |
-| Draws track and switches. | It is all main track, and all of it is signaled: each stretch is one block, detected, with a signal where a train enters it. |
-| Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two cut sections of the same block. With signal masts it makes two blocks, which are an automatic block, and Studio suggests names for it, its track circuits and its permissive masts. |
-| Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two mileposts or a tag on the track: they state the same thing. |
-| Answers "dark, or signaled?" | Studio marks each piece of that track. For a whole line the answer is also kept as a preference, and track that is placed later gets the same. Dark track has no track circuits and no block signals. |
+| Draws track and switches. | It is all main track. Studio places a track circuit on each stretch, as one block, with a signal where a train enters it. |
+| Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two track circuits of the same block. With signal masts it makes two blocks, which are an automatic block, and Studio suggests names for it, its track circuits and its permissive masts. |
+| Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two distances or a tag on the track: they state the same thing. |
+| Answers "dark, or detected?" | Studio places the track circuits of that track, or places none. For a whole line the answer is also kept as a preference, and track that is placed later gets the same. Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track is not main track. |
 | Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
@@ -125,7 +125,7 @@ An existing layout is imported in the reverse order. The importer finds the main
 schematic in its source. Where it cannot, it asks a person.
 
 **A tool can propose what an object needs.** When a designer places a switch that a
-dispatcher works, Studio can ask for the milepost of the control point and propose
+dispatcher works, Studio can ask for the location of the control point and propose
 the rest of it: the switch, its OS track circuit, the three masts that protect it, the
 insulated joints and the connecting track, with names that follow the railroad's
 practice. A second switch joined to the first lets more be derived. How much Studio
@@ -149,8 +149,8 @@ other and the two cannot disagree:
   A call lever gives a whole maintainer call, at a house of the place that has none. Where there is no such
   house it gives one too, at the location of the place until the designer moves it.
 - **A new switch lands close to where it belongs.** The interlocking that the lever is added to gives the place,
-  and so the line. The number gives the milepost, by the railroad's practice: switch `829` is at 82.9. Studio
-  proposes that milepost where it is near the place, and writes it on the switch once the designer accepts it.
+  and so the line. The number gives the distance, by the railroad's practice: switch `829` is at 82.9. Studio
+  proposes a location there where it is near the place, and the switch refers to it once the designer accepts it.
   Yard switch `3` at Watsonville gives nothing near 99.1, so it starts at the location of the place. The view then
   draws the switch at that point along the line, beside the main track that is there. It is still joined to
   nothing: being near a track is not being in it, and the designer drops it in.
@@ -187,18 +187,18 @@ Each fact is recorded in one place and everything else refers to it, so one edit
 
 | The designer | Changes in the design | What follows with no further edit |
 | :--- | :--- | :--- |
-| Corrects the milepost of a station. | One number. | Every band that begins or ends at the station. |
+| Corrects the distance of a location. | One number. | The station that is there, and every band that begins or ends at it. |
 | Moves a mast to another joint. | The lists of the two joints. | The limits of the interlocking, and the routes. |
-| Cuts a block with an insulated joint. | The track becomes two pieces with the joint between them, and the block names both. | A second detector. The dispatcher still sees one block. |
-| Ends a block at that joint instead. | Each piece gets a block of its own. | Two blocks to see, and a point where automatic signals can stand. |
+| Puts an insulated joint inside a block. | The section becomes two with the joint between them, each with a track circuit, and the block has both. | A second detector. The dispatcher still sees one block. |
+| Ends a block at that joint instead. | Each track circuit gets a block of its own. | Two blocks to see, and a point where automatic signals can stand. |
 | Draws the next place. | The new place, and what lies beyond the joint at its edge. | The routes run on into it, and the findings about the open joint go. |
 | Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Its levers and lamps at the office. |
 
 **Studio cleans up after such an edit before it writes the file.** A copied or moved thing can carry
-a milepost that is no longer true, a name that its new place already has, or a reference to
+a location that is wrong for it, a name that its new place already has, or a reference to
 something that stayed behind. Studio can work out the right value, remove it or ask the designer.
-Studio writes an open end as it is: unfinished work. Where an edit takes away the piece
-of track that states the ID of a main track or the name of a siding, Studio moves it to a piece that remains.
+Studio writes an open end as it is: unfinished work. Where an edit takes away the section
+that states the ID of a main track or the name of a siding, Studio moves it to a section that remains.
 
 A move that changes nothing in the table changes only the picture. The data model does not hold it.
 Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.
@@ -246,3 +246,37 @@ Completeness is measured against a goal, and there are at least three:
 
 The count of gaps differs for each goal, and a designer sees all three. Each count
 says how far the design is from its goal.
+
+## 7. Design Notes: Dark, ABS and CTC
+
+These are notes for the design of Studio. At this point it seems correct that Studio gives the designer the context of
+the work, so that where the designer places joints, track circuits and blocks gives a correct data model (owner,
+2026-12-22). The terms are those of the [Data Model](DataModel.md#34-level-2-the-track-work) 3.4.
+
+**The same track grows through three stages**, and the designer adds to it at each:
+
+| Stage | What the designer adds | What the design then is |
+| :--- | :--- | :--- |
+| Dark | Switches, and the sections that connect them. | A main line with no track circuits and no blocks. |
+| ABS | Insulated joints and track circuits, grouped into blocks. A detector can stand at a joint between two blocks. | Each switch is part of the single-track block beside it. |
+| CTC | OS sections at the switches. | Blocks are used in routes and in the expressions of routes. |
+
+**The insulated joints of a siding stand in other places under CTC than under ABS.** The Data Model has the table. What
+Studio offers from the method of operation of the track that the designer works on is undecided, below.
+
+**What Studio writes for the designer** (proposed, and not yet ruled):
+
+| When | Studio |
+| :--- | :--- |
+| The first main track of a line is placed | Writes the line's [`main track`](FileForm.md#32-line). |
+| A switch is added later | Proposes `"other track"` in [`beyond`](FileForm.md#38-switch) on its new end. |
+| Track is placed, and the preference `new track` says `detected` | Places a track circuit on it. |
+| A platform is placed | Takes its side from the side of the track where it is drawn. Its centerline is at the station until the designer moves it. |
+
+**Undecided:**
+
+- The symbols: which differ between dark, ABS and CTC, and how.
+- What Studio's sensitivity to ABS is: what it offers, warns of or places by itself on such track.
+- What Studio proposes when the designer draws a band.
+- How the designer groups track circuits into blocks on the screen.
+- What Studio does with the insulated joints of a siding when a line with ABS is made CTC.

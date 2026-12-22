@@ -10,7 +10,7 @@
 <text x="340" y="129" text-anchor="middle" font-size="12" fill="#0F6E56">Lines, locations, main tracks, methods of operation</text>
 <rect x="150" y="154" width="380" height="56" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="340" y="178" text-anchor="middle" font-size="14" font-weight="bold" fill="#085041">B. Track work</text>
-<text x="340" y="197" text-anchor="middle" font-size="12" fill="#0F6E56">Segments, switches, signals, detection, blocks</text>
+<text x="340" y="197" text-anchor="middle" font-size="12" fill="#0F6E56">Sections, switches, signals, detection, blocks</text>
 <rect x="150" y="222" width="380" height="56" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
 <text x="340" y="246" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">C. Office and field</text>
 <text x="340" y="265" text-anchor="middle" font-size="12" fill="#534AB7">Levers, lamps, code line, field units, safety logic</text>

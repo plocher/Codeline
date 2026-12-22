@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="196" viewBox="0 0 680 196" font-family="Helvetica, Arial, sans-serif">
 <title>Line, station and place</title>
-<desc>At the top, the Coast line with the station Corporal at milepost 83.0 and milepost 83.2. Below, two places: Corporal, which holds the main track and a switch, and the Beet Loader, which holds two loading tracks. A dashed line joins each place to its location on the line.</desc>
+<desc>At the top, the Coast line with the station Corporal at 83.0 and a second location at 83.2. Below, two places: Corporal, which holds the main track and a switch, and the Beet Loader, which holds two loading tracks. A dashed line joins each place to its location on the line.</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
 <rect width="680" height="196" rx="4" fill="#F1EFE8"/>
 <path d="M40 34 H640" fill="none" stroke="#5F5E5A" stroke-width="2"/>
@@ -8,7 +8,7 @@
 <circle cx="220" cy="34" r="5" fill="#2C2C2A"/>
 <path d="M470 28 V40" fill="none" stroke="#5F5E5A" stroke-width="2"/>
 <text x="220" y="20" text-anchor="middle" font-size="12" fill="#2C2C2A">station Corporal, 83.0</text>
-<text x="470" y="20" text-anchor="middle" font-size="12" fill="#2C2C2A">milepost 83.2</text>
+<text x="470" y="20" text-anchor="middle" font-size="12" fill="#2C2C2A">83.2</text>
 <path d="M220 40 V70" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-dasharray="4 3"/>
 <path d="M470 42 V70" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-dasharray="4 3"/>
 <rect x="70" y="70" width="300" height="112" rx="4" fill="#FAECE7" stroke="#993C1D" stroke-dasharray="4 4"/>
