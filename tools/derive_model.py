@@ -1105,12 +1105,8 @@ def check_line(ln):
                           f"{prev[0]}, at milepost {prev[1][1]}")
         prev = (s["name"], here)
 
-    has_track = any(p[0] in ln.places for p in PORTS)
-    spot = rec.get("main track")
-    if spot is None:
-        if has_track and not any(tag == {"line": ln.name} for _, tag in tagged_ends()):
-            finding(None, f"line {ln.name}: it has track and states no `main track`")
-    else:
+    spot = rec.get("main track")        # a line that states none, and that no tag names, has no main track
+    if spot is not None:
         before = len(ERRORS)
         check_spot(lp + ("main track",), spot)
         if len(ERRORS) == before and "at" not in spot:

@@ -345,8 +345,6 @@ FINDINGS = [
      "line L: station B, at milepost 0.5, is listed after A, at milepost 1.0", "stations whose mileposts fall along the list"),
     (broken(LINE + ("equations", 0), setter("after", "Z")),
      "line L: the equation after Z is after no station of the line", "an equation after a station that the line does not list"),
-    (broken(LINE, dropper("main track")),
-     "line L: it has track and states no `main track`", "a line with track and no `main track`"),
     (broken(LINE, setter("main track", {"at": "A", "switch": "9", "end": "common"})),
      "is nothing of this file", "a line's `main track` that names nothing of the file"),
     (band("mains", 0, dropper("is")),
@@ -390,8 +388,6 @@ FINDINGS = [
      "a crew's switch on main track where a CTC band and a DTC band meet"),
     (methods(("A", "B", "DTC")), "A: switch 1: it is CREW",
      "a crew's switch on main track where a DTC band ends and the subdivision's CTC goes on"),
-    (branch(lambda d: at(d, SWITCH).pop("beyond")), "line M: it has track and states no `main track`",
-     "a line that names no piece of its main track, and that no switch names"),
     (broken(SWITCH, setter("beyond", {"reverse": {"line": "L"}})),
      "A: switch 1: beyond its reverse end begins line L, and the main track of line L already reaches the switch",
      "a switch that names the line that reaches it"),
@@ -431,10 +427,17 @@ check(code == 0 and sorted(g.split(":")[0] for g in found or []) == ["line M", "
       and any("line M: its main track has no method of operation" in g for g in found),
       "a branch that begins at a tag, in a subdivision that states no method: its main track gives a finding")
 
+d["places"]["A"]["switch"]["1"]["beyond"] = {"reverse": "other track"}
+code, found, *_ = derived(d)
+check(code == 0 and len(found or []) == 1 and found[0].startswith("subdivision T:"),
+      "the same line where no tag names it: it has no main track, and no finding about its method")
+
 # Data Model 3.3: designs whose main track is well stated.
 for design, rule in [
     (siding(lambda sw: [sw[n].update(beyond={"reverse": "other track"}) for n in ("1", "2")]),
      "a track that is other track beyond the switch at each end"),
+    (broken(LINE, dropper("main track")), "a line with no main track"),
+    (under_ctc({}, lambda d: at(d, LINE).pop("main track")), "a crew's switch under CTC on a line with no main track"),
     (branch(), "a line with track and no `main track`, whose main track begins beyond an end of a switch of another line"),
     (broken((), lambda d: (at(d, SWITCH).update(beyond={"reverse": "other track"}), in_block(d))),
      "a line whose `main track` is a block that lies on both sides of a tagged end"),

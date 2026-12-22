@@ -145,14 +145,15 @@ relationship once, and both ends see it.
 *Serves R1, R3.*
 
 A level is a stage of the design and a view of it. Each level is a diagram that a person reads, and each adds detail
-to the one above it; a view of a level leaves out what the later levels add. A place is a group: at a later level a
+to the one above it; a view of a level leaves out what the later levels add. Level 1 is the view of main track, which
+[3.3](#33-level-1-the-main-line-schematic) defines. A place is a group: at a later level a
 designer moves it, changes it or deletes it, and renames a station of the timetable in the same way (owner,
 2026-12-21). His example: the designer of SPCoast would remove Perry, Morgan Hill and San Martin, and would move
 Aromas and make it Christopher, as part of the work of level 2.
 
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
-| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way, and the main line track plan. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. The main tracks, with the track and the switches that the dispatcher works. |
+| 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way, and the main line track plan. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. Main track (3.3): the main tracks, with the track and the switches that the dispatcher works. |
 | 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | The rest of the track and its switches, signal masts, insulated joints, track sections, blocks, houses. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring, and the processors that the logic runs on. | Processors, and the implementation model, below the Smart Appliance contract. |
@@ -341,8 +342,8 @@ switches, below.
 | `Double` | Two, each with a current of traffic: its normal direction. Trains can run against it. Automatic signals protect only the current, so a move against it needs the dispatcher's special permission. An interlocking has a home signal for both. |
 | `Staging` | None. |
 
-Track that is drawn on the plan of level 1 is main line that the dispatcher works: the main tracks, their crossovers,
-the sidings, and a yard whose switches are the dispatcher's. Level 2 shows every piece.
+Track that is drawn on the plan of level 1 is main track, the main line that the dispatcher works: the main tracks, their
+crossovers, the sidings, and a yard whose switches are the dispatcher's and that no tag takes out of main track (below). Level 2 shows every piece.
 Inside a station where the bands change, level 1 draws the routes that run from the main
 tracks on one side to the main tracks on the other, and no others. They are derived from
 the joints.
@@ -418,9 +419,14 @@ panel, model board and CODE button are the same as any office's. The interlockin
 the dispatcher, and otherwise the tower, as before CTC. A band that ends at an
 interlocking covers it.
 
-**Main track follows from the switches.** Main track is the track that trains occupy by authority, under any method of
-operation. At this point it seems correct that the main track of a line runs between the left and right extents of its
-track, and that only a tagged switch end takes track out of it (owner, 2026-12-21). An end of a switch can carry a tag,
+**Main track is defined by a known piece and the tags.** Main track is the track that trains occupy by authority, under any
+method of operation. At this point it seems correct that it is everything that is reached from a known piece without
+passing a tagged end of a switch (owner, 2026-12-21). The known piece is the one that the line states
+([Layout File](FileForm.md#32-line) 3.2), or the track beyond the end of a switch whose tag names the line. The main track
+of a line so runs between the left and right extents of its track, and only a tagged switch end takes track out of it.
+Level 1 is the view of that set: it is derived from the file, and the file records no level.
+
+An end of a switch can carry a tag,
 [`beyond`](FileForm.md#38-switch), that says what begins there:
 
 | The end is tagged | Beyond it |
@@ -444,22 +450,23 @@ of switch 799, and that end names its line. A main track that begins at the `com
 `other track` on `normal` and on `reverse`. Track that is reached only through ends tagged `other track` is not main
 track, with every switch along it.
 
-A branch takes its start from the tag that names it. A line that begins at no switch names one piece of its main track
-([Layout File](FileForm.md#32-line) 3.2).
+A branch takes its start from the tag that names it. A line that begins at no switch states one piece of its main track.
+A line that states no piece, and that no tag names, has no main track, and all its track is other track. A switching
+layout or a diorama can be such a line.
 
 **The kind of a switch is the designer's choice.** `switch.authorization` states one of four kinds, and
 [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 says who may ask for the points of each and who
 drives them. At this point it seems correct that the designer chooses by the work that is done at the switch, and that
 the choice says nothing about where main track goes (owner, 2026-12-21):
 
-| Kind | What a move costs | Under CTC it stands | On a layout |
-| :--- | :--- | :--- | :--- |
-| `DISPATCHER` | The crew asks the dispatcher to line the switch for every move. | On main track. It is the usual switch there. | It has a motor. |
-| `DUAL` | The crew asks the dispatcher for each move, or gets authority and lines the switch itself. For work back and forth with many changes of the switch, the second saves dispatcher and radio time. | On main track, where it leads to industry track or other track that is not main track. | It has a motor. |
-| `LOCKED` | The crew gets authority, and then does all the work itself. | On main track, where it leads to industry track or other track that is not main track. | It has a motor. |
-| `CREW` | The crew does all the work itself. | On yard and industry track. | It is thrown by hand, or it has a motor and a lever on the fascia. |
+| Kind | What a move costs | Under CTC it stands | On the dispatcher's panel | On a layout |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPATCHER` | The crew asks the dispatcher to line the switch for every move. | On main track. It is the usual switch there. | One switch lever. | It has a motor. |
+| `DUAL` | The crew asks the dispatcher for each move, or gets authority and lines the switch itself. For work back and forth with many changes of the switch, the second saves dispatcher and radio time. | On main track, where it leads to industry track or other track that is not main track. | A lock lever and a switch lever. | It has a motor. |
+| `LOCKED` | The crew gets authority, and then does all the work itself. | On main track, where it leads to industry track or other track that is not main track. | One lock lever. | It has a motor. |
+| `CREW` | The crew does all the work itself. | On yard and industry track. | No lever. | It is thrown by hand, or it has a motor and a lever on the fascia. |
 
-[Studio](Studio.md) 6 lists the levers of each at the office.
+[Studio](Studio.md) 6 says how the panel and the track plan show one record.
 
 **The beet loader is the worked example.** Switch 827 of SPCoast leads from the main track at Corporal to the beet loader,
 and the track comes back to the main track at Sargent. The designer looks at the moves. Beet hoppers run in unit trains,
@@ -1313,7 +1320,7 @@ list grows as the data model does:
 
 | Subject | A finding |
 | :--- | :--- |
-| A line | It has track, and neither the line nor a tag on a switch says where its main track is. Its mileposts fall along its stations with no equation between them, or two stations have one name. |
+| A line | Its mileposts fall along its stations with no equation between them, or two stations have one name. |
 | Bands | One runs backward. Two of one list share a stretch of the same main track. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |

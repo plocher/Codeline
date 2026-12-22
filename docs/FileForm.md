@@ -494,7 +494,7 @@ The bare timetable of the line.
 
 </td><td>
 
-**`main track`** · spot (4.2), with `at` · Expected, once the line has track and no switch names the line in `beyond` (3.8)<br>
+**`main track`** · spot (4.2), with `at` · Optional · Default: main track begins where a switch names the line in `beyond` (3.8), and a line that no switch names has none<br>
 A spot on one piece of its main track. The rest follows from the switches ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3). A line is at no place, so the spot always states `at`.
 
 </td></tr>
