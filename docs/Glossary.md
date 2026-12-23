@@ -39,7 +39,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Distance | How far a location is from the origin of its line, as a number. A preference of the layout says whether it is in miles, in kilometers, or in miles and chains ([Data Model](DataModel.md) 3.3). |
 | Division | A railroad's territory of operation and management. The data model does not hold it; see Subdivision. |
 | Double track, two main tracks | See [Data Model](DataModel.md) 3.3. |
-| Edge | An end of track where the track goes on past what its line contains. The line of a branch begins at one, which states the subdivision that it leads to ([Data Model](DataModel.md) 3.4). |
+| Edge | An end of track where the track goes on past the track of its line. The line of a branch begins at one, which states the subdivision that it leads to ([Data Model](DataModel.md) 3.4). |
 | Fascia | The front face of a layout's benchwork. Levers and lamps for a crew are mounted on it, beside the track they work. |
 | Gang | Switches that move together on one demand. Each has its own turnout appliance, and the gang is proven at a position only when every member is ([Data Model](DataModel.md) 4.2). |
 | Grade signal | A permissive automatic block signal that carries a "G" plate, the grade marker. A train may pass it at stop without first stopping, at restricted speed. It spares a heavy train a stop on a grade, where it could stall or break in two on starting. |

@@ -78,7 +78,7 @@ gives the tests for both.
 | :--- | :--- | :--- |
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | [`Object:LAYOUT`](DataModelObjects.md#25-objectlayout) |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is a subdivision of its own. | [`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision) |
-| Line | A line of a subdivision: where it begins and ends, its track, its locations in order, its stations, its equations, its bands and its annotations. | [`Object:LINE`](DataModelObjects.md#27-objectline) |
+| Line | A line of a subdivision: where it begins and ends, its locations in order, its stations, its equations, its bands and its annotations. | [`Object:LINE`](DataModelObjects.md#27-objectline) |
 | Band | A value from one point of a line to another: the main tracks, the method of operation, the passenger speed or the freight speed of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A named point of a line, at a distance from the line's origin. Whatever needs a point refers to one (3.3). | [`Object:LOCATION`](DataModelObjects.md#28-objectlocation) |
@@ -238,7 +238,7 @@ thin, and neither is a special case.
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
 | Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its preferences, its method of operation and its lines. |
-| Line | Where it begins and where it ends; its track; its locations in order, each with its distance on that line; its stations, each at one of them; its equations; the class of its main track; its bands and its annotations. |
+| Line | Where it begins and where it ends; its locations in order, each with its distance on that line; its stations, each at one of them; its equations; the class of its main track; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at Carnadero, in the double track that runs from Luchessa to Corporal. At this point it seems correct
@@ -398,7 +398,7 @@ and the importers read them, and they write the names and the current of traffic
 **Siding and crossover are readings of the validation checks.** Main track is what the designer tagged `main track` (below).
 Two checks need more: whether a band has the count of main tracks that it states, and whether a track circuit covers a
 siding or a crossover under CTC (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an end of track. The track of a line
-is the track that it contains, so a run ends where its line ends, as at the edge where a branch begins. At this point it
+is every thing of track that is of it, so a run ends where its line ends, as at the edge where a branch begins. At this point it
 seems correct that a joint on the way makes no difference (owner, 2026-12-22): a crossover that an insulated joint cuts is
 still read as a crossover.
 
@@ -486,7 +486,8 @@ it, and Studio proposes it ([Studio](Studio.md) 7).
 
 Level 1 is the view of the track that carries the tag. The file records no level. Level 2 shows all the track.
 
-The track of a line is the track that the line contains, and its main track is what carries the tag in it. A line on which
+Each thing of track is of one line, and the line does not list it ([`Object:LINE`](DataModelObjects.md#27-objectline)). The track of a line is every
+thing of track that is of it, and its main track is what carries the tag in it. A line on which
 nothing carries the tag has no main track. A switching layout or a diorama can be such a line.
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
@@ -613,7 +614,7 @@ dispatcher works, and that it lies inside the OS track circuit of its switches (
 
 **An end of track** is where the track of a line ends. At this point it seems correct that it may state nothing more, and
 that this is no finding (owner, 2026-12-22). It is a bumper where the track stops, and an **edge** where the track goes on
-past what its line contains. No train can pass it, except at an edge where the line of another subdivision begins. How a
+past the track of its line. No train can pass it, except at an edge where the line of another subdivision begins. How a
 path goes on there from the one line to the other is open ([Roadmap](Roadmap.md) 6, item 26).
 
 **An edge where a branch leaves states the subdivision that it leads to**, in `leads to`. At this point it seems correct that
@@ -1437,6 +1438,7 @@ list grows as the data model does:
 | A line | The distances of its stations fall along the line with no equation between them, or two stations have one name. |
 | An edge | It names a subdivision that the layout does not define. |
 | A location | A thing that needs one refers to none, and neither does its place. |
+| A thing of track | *Proposed, and not yet ruled:* it is of no line. |
 | Bands | One runs backward. Two of one list share a stretch of the same track. |
 | The main tracks of a band | The count at its start differs from the count that its kind states. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |

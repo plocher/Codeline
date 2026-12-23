@@ -48,7 +48,8 @@ the thing that it names:
 | :--- | :--- |
 | What a section, a switch, a derail, a crossing, an end of track or a joint connects to | That thing, at each of its ends. |
 | Two of these that meet | Both of them (4.3). |
-| Which track a line contains, and where it begins and ends | The line. |
+| Which line a thing of track is of | That thing (4.4). |
+| Where a line begins and ends | The line. |
 | Which masts stand at a joint | The joint. |
 | Which detector stands at a joint, a switch or a derail | That thing (3.13). |
 | Which signal works a mast | The mast. |
@@ -144,17 +145,6 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
     "line": {
      "Coast": {
       "ends at": {"at": "Sargent", "irj": "J2"},
-      "track": [
-       {"at": "Corporal", "bumper": "B1"},
-       {"at": "Corporal", "derail": "827D"},
-       {"at": "Corporal", "section": "S1"},
-       {"at": "Corporal", "section": "S2"},
-       {"at": "Corporal", "section": "S3"},
-       {"at": "Corporal", "section": "S4"},
-       {"at": "Corporal", "switch": "827"},
-       {"at": "Corporal", "switch": "829"},
-       {"at": "Sargent", "section": "S1"}
-      ],
       "locations": [
        {"id": "Corporal", "distance": 83.0},
        {"id": "Sargent", "distance": 83.6}
@@ -259,7 +249,7 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
 | Kind | What a record states | Section |
 | :--- | :--- | :--- |
 | `subdivision` | What differs from the layout, its method of operation, and its lines | 3.1 |
-| `line` | Where it begins and ends, its track, its locations and its stations, and what holds along it | 3.2 to 3.5 |
+| `line` | Where it begins and ends, its locations and its stations, and what holds along it | 3.2 to 3.5 |
 | `section` | What its two ends meet, its length and its class | 3.7 |
 | `switch` | What its three ends meet, and who may move the points | 3.8 |
 | `derail` | What its two ends meet, and the switch that it follows | 3.9 |
@@ -267,7 +257,7 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
 | `irj` | An insulated joint: what is on each side, and the masts there | 3.11 |
 | `joint` | A joint that is not insulated: what is on each side | 3.11 |
 | `bumper` | Where the rail stops | 3.12 |
-| `edge` | Where the rail goes on, beyond what its line contains | 3.28 |
+| `edge` | Where the rail goes on, beyond the track of its line | 3.28 |
 | `track circuit` | One detector, and where it stands | 3.13 |
 | `block` | The track circuits that the dispatcher sees as one | 3.13 |
 | `signal` | The time of one signal | 3.14 |
@@ -715,21 +705,8 @@ line that it leaves (3.28).
 **`ends at`** · as `begins at`<br>
 Where the line ends. A line that stops on the layout and goes on only on the prototype ends at an edge.
 
-</td></tr>
-<tr valign="top"><td>
-
-```js
-"track": [
- {"at": "Corporal", "section": "S1"},
- {"at": "Corporal", "switch": "829"}
-],
-```
-
-</td><td>
-
-**`track`** · list of references to sections, switches, derails, crossings and ends of track, each with `at`, unordered · Optional · Default: none<br>
-The track that the line contains. Its main track is what carries the tag `main track` in it. A line with no such track has no
-main track.
+The line does not list its track: each thing of track says which line it is of (4.4). The main track of the line is what carries the
+tag `main track` in its track. A line with no such track has no main track.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1272,7 +1249,7 @@ A block without `to` ends where the next one begins. Whether an equation, an ass
 **Two subdivisions.** [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3
 draws these two lines as a diagram and as a timetable, with illustrative distances. The distances of the Coast here are those
 of the prototype. The Coast Line is CTC, and one band states where it is not. The branch is DTC, and its band lists the
-blocks. The branch begins at edge `E1` of Carnadero, past the `reverse` end of switch 797 (3.28). The `track` of each line is left out here:
+blocks. The branch begins at edge `E1` of Carnadero, past the `reverse` end of switch 797 (3.28):
 
 <details>
 <summary><b>The Coast Line and the Hollister Branch</b></summary>
@@ -1542,13 +1519,18 @@ What meets the other.
  "length": 10529,
  "track class": 2,
  "tags": ["main track"]
-}
+},
+"S2": {"line": "Hollister"}
 ```
 
 </td><td>
 
 **`length`** · whole number, scale feet · Optional · Default: not known<br>
 How long it is as built. It says how many cars fit, and no distance gives it.
+
+**`line`** · ID of a line · Optional · Default: the line of the location of its place<br>
+The line that it is of (4.4). *Proposed, and not yet ruled.* Section `S2` here is the first of the Hollister Branch, at Carnadero, a place of
+the Coast.
 
 **`track class`** · whole number, 1 to 9 · Optional · Default: on main track the line's (3.2), and on any other `1`<br>
 How well it is built and kept ([Data Model](DataModel.md#speed) 3.4).
@@ -1951,7 +1933,7 @@ Where it stands.
 </td></tr>
 </table>
 
-A bumper and an edge are the two kinds of end of track. Where the rail goes on past what its line contains, an `edge` stands
+A bumper and an edge are the two kinds of end of track. Where the rail goes on past the track of its line, an `edge` stands
 (3.28).
 
 ### 3.13 `track circuit` and `block`
@@ -2996,7 +2978,7 @@ A ladder states where it starts and nothing else. Its switches, its positions an
 
 ### 3.28 `edge`
 
-Where the rail goes on past what its line contains ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). An edge stands at the end of a section, as a
+Where the rail goes on past the track of its line ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). An edge stands at the end of a section, as a
 bumper does. It need state nothing more.
 
 <table width="100%">
@@ -3190,13 +3172,14 @@ The string is the whole ID, and it matches exactly.
 | :--- | :--- |
 | A connection: `a`, `b`, `common`, `normal`, `reverse`, `left`, `right`, `track` of a bumper or an edge | None. The kind is always written, and `end` with it, except at a bumper or an edge. |
 | A spot: `on`, `start` | None. The kind is always written. |
-| `begins at`, `ends at`, an entry of `track` of a line, a limit of a band, `item`, an entry of `members` or `expands` | None. The kind is always written, and `at` where the thing is at a place. |
+| `begins at`, `ends at`, a limit of a band, `item`, an entry of `members` or `expands` | None. The kind is always written, and `at` where the thing is at a place. |
 | `location` of a thing | A location of the line of its place (4.4) |
 | `sections` of a platform | None. `at` and `section` are always written. |
 | `track circuits` | `track circuit` |
 | `track` of a speed band | A main track of a `mains` band of the line. *A reading of the chart, and not yet ruled:* or a section, written with `at`. |
 | `after`, and `from` and `to` of an assignment | A station of the line |
 | `leads to` | `subdivision` |
+| `line` of a section | `line` |
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
@@ -3302,6 +3285,11 @@ A place states the second form, and so does a thing whose place states no locati
 of its place unless it states one of its own.** A thing with neither is a finding. A mast has the location of its joint, and a
 section has none.
 
+**Each thing of track is of one line**: a section, a switch, a derail, a crossing and an end of track. *A reading, and not yet ruled:* it is of
+the line of its location. So a thing at a place is of the line of that place and states nothing, and a thing of
+another line at the same place refers to a location of that line. A section has no location. It is of the line of the location of its place, unless it states
+its `line` (3.7). *Proposed, and not yet ruled:* a thing of track that is of no line is a finding.
+
 **A point** says where a band begins or ends, and where an annotation is. It is a location, or a thing that is at one:
 
 | Written with | It is at |
@@ -3403,6 +3391,7 @@ those about the railroad.
 | The main tracks at the start of a band differ in number from those of its kind. | A `Double` that begins where one main track enters. |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |
 | A thing has no location, and neither has its place. | 4.4 |
+| *Proposed, and not yet ruled:* a thing of track is of no line. | A section that states no `line`, at a place with no location. |
 | An edge leads to a subdivision that the layout does not define. | 3.28 |
 | A mast is listed by no joint, or by two. | |
 | A location of a line has a lesser distance than the one before it, on the same side of every equation. | 3.3 |
@@ -3478,7 +3467,7 @@ The order of the fields:
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `dispatchers`, `tag table`, `layer table`, `groups`, `recipes`, `disabled checks`, `ignored findings`, `subdivision` |
 | `preferences` | `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
 | A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
-| A line | `begins at`, `ends at`, `distances rise to`, `track`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
+| A line | `begins at`, `ends at`, `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A location | `distance` |
 | A station | `passenger`, `platforms` |
@@ -3494,7 +3483,7 @@ The order of the fields:
 | A group | `members` |
 | A recipe | `shows`, `hides`, `expands`. A selection: `types`, `tags`, `layers`, `groups`, `places` |
 | An ignored finding | `check`, `item`, `reason` |
-| `section` | `a`, `b`, `length`, `track class` |
+| `section` | `a`, `b`, `line`, `length`, `track class` |
 | `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `location` |

@@ -5560,9 +5560,8 @@ Everything else is the layout's.
 
 ### ROLE
 
-`line`: the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). A track is part of a line because the
-designer says so. The subdivision contains the line, and the line contains its locations, its stations, its equations,
-its bands, its assignments, its annotations and its track.
+`line`: the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). The subdivision contains the line, and
+the line contains its locations, its stations, its equations, its bands, its assignments and its annotations.
 
 **A line states where it begins and where it ends.** At this point it seems correct that each is any track structure
 ([Glossary](Glossary.md)): an end of track, a switch, a derail, a crossing, a joint or a mast, for example (owner,
@@ -5570,8 +5569,8 @@ its bands, its assignments, its annotations and its track.
 
 **A branch begins at an edge of the line that it leaves.** At this point it seems correct that switch 797 at Carnadero is
 wholly the Coast's, and that the Hollister Branch begins past the fouling point of its `reverse` leg, at a joint, which is
-the edge there (owner, 2026-12-22; [Data Model](DataModel.md) 3.4). The Coast contains the switch and its track as far as
-the edge, and the branch contains the track past it.
+the edge there (owner, 2026-12-22; [Data Model](DataModel.md) 3.4). The switch and the track as far as the edge are
+the Coast's, and the track past it is the branch's.
 
 **The edge states the subdivision that it leads to**, in `leads to`, by its ID. A view of the Coast shows an off-sheet arrow
 there. At this point it seems correct that an edge that names a subdivision that the layout does not define is a finding
@@ -5583,7 +5582,17 @@ correct that where the distances of the branch begin is stated when its subdivis
 **The switch and the masts of the junction are the Coast's.** At this point it seems correct that nothing of one line's
 place stands on another line's track (owner, 2026-12-22). [Data Model](DataModel.md) 3.3 says what the branch contributes.
 
-**The track of a line is the track that it contains.** Its main track is what carries the tag `main track` in it
+**Each thing of track is of one line, and a line does not list its track.** A thing of track is a section, a switch, a derail, a
+crossing or an end of track. At this point it seems correct that each of them says which line it is of (owner, 2026-12-23).
+
+*A reading, and not yet ruled:* a thing is of the line of its location, which is the location of its place unless it refers to one of
+its own ([`Object:PLACE`](#31-objectplace), [`Object:LOCATION`](#28-objectlocation)). So most things state nothing, and a thing of
+another line at the same place refers to a location of that line. A section has no location: it is of the line of the location of its place, unless
+it states another ([`Object:SECTION`](#33-objectsection)).
+
+*Proposed, and not yet ruled:* a thing of track that is of no line is a finding.
+
+**The track of a line is every thing of track that is of the line.** Its main track is what carries the tag `main track` in it
 ([`Object:TAG`](#35-objecttag); [Data Model](DataModel.md) 3.3). A line with no such track has no main track.
 
 A line is a named type: it has no commands, no events and no operating state.
@@ -5601,7 +5610,6 @@ A line is a named type: it has no commands, no events and no operating state.
 | `name` | `string` | None | A label. |
 | `begins at` | A track structure of this line, or an edge of the line that it leaves | None | Where the line begins. |
 | `ends at` | A track structure | None | Where the line ends. |
-| Its track | A list of track objects | None | The track that the line contains. |
 | `distances rise to` | `left`, `right` | `right` | The side toward which the distances of this line increase. |
 | `track class` | `uint8`, 1 to 9 | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
 | `equations` | A list of `Equation`, in the order of the line | None | Where the count of distance steps. |
@@ -5610,6 +5618,7 @@ A line is a named type: it has no commands, no events and no operating state.
 | `passenger speed`, `freight speed` | A list of bands each | The limit of the track class | The timetable's speed limits, and where. |
 | `office`, `dispatcher` | A list of `Assignment` each | The subdivision's | Which stations each office has, and which each dispatcher has. |
 | `annotations` | A list of annotations | None | What a view draws along the line ([`Object:ANNOTATION`](#20-objectannotation)). |
+| Its track | A list of track objects | Derived | Every thing of track that is of the line. |
 | Its main track | A list of track objects | Derived | Those of its track that are tagged `main track`. |
 
 ### BEHAVIOR
@@ -5618,10 +5627,10 @@ A line is a named type: it has no commands, no events and no operating state.
 Feature: The main track of a line
 
   Background:
-    Given the subdivision Coast, whose line contains the switch 797 and the section S1 at its normal end
+    Given the subdivision Coast, and the switch 797 and the section S1 at its normal end, both of its line
     And 797 stands in a mains band Double from Luchessa to Corporal
     And the track past the reverse end of 797 ends at the edge E1, which leads to the subdivision Hollister
-    And the subdivision Hollister, whose line begins at E1 and contains the section S2
+    And the subdivision Hollister, whose line begins at E1, and the section S2 of that line
     And 797, S1 and S2 are tagged "main track"
 
   Scenario: The main track of a line goes on through the switch where a branch leaves
@@ -5980,7 +5989,8 @@ readings of the validation checks ([Data Model](DataModel.md) 3.3), and a sectio
 What becomes of the ID, the name and the length when a joint cuts a section is a question of level 2
 ([Roadmap](Roadmap.md) 6, item 26).
 
-**A section has no location.** It lies between the locations of what stands at its two ends.
+**A section has no location.** It lies between the locations of what stands at its two ends. So its line is that of its place, unless it
+states one ([`Object:LINE`](#27-objectline)).
 
 **A section that no track circuit covers is dark.** That is a fact of the track circuits, and a section states nothing
 about it.
@@ -5996,6 +6006,7 @@ A section is a named type: it has no commands, no events and no operating state.
 | `name` | `string` | None | A label: what people call it, "Tamien Siding". |
 | `length` | `uint32` *(scale feet)* | Not known | How long it is as built. It says how many cars fit. |
 | `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
+| `line` | The ID of a line | The line of the location of its place | *Proposed, and not yet ruled.* The line that it is of. The first section of the Hollister Branch, at Carnadero, states it. |
 | The cars that it holds | `uint16` | Derived | Its length by the car length of the layout, rounded down. |
 | Its track circuits | A list of track circuits | Derived | Those that cover it: one current-sensing one at most, and any optical ones. With none, the section is dark. Whether one with optical ones alone is dark is open ([Roadmap](Roadmap.md) 6, item 25). |
 
