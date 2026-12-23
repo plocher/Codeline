@@ -50,7 +50,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Joint | Where an end of a section meets an end of a switch, a crossing or another section. It is insulated or not ([Data Model](DataModel.md) 3.4). |
 | Location | A named point of a line, at a distance from its origin. Whatever needs a point refers to one ([`Object:LOCATION`](DataModelObjects.md#28-objectlocation)). |
 | Milepost | The sign: a post beside the track with a number on it. It stands at a location. |
-| Line, main line, main track | See [Background](Background.md) 5.1. Which track of a design is main track is stated with the tag `main track` ([Data Model](DataModel.md) 3.3). |
+| Line, main line, main track | See [Background](Background.md) 5.1. Which track of a design is main track is stated with the tag `main track`, and which line it is of with the tag of that line ([Data Model](DataModel.md) 3.3). |
 | Ladder | The fan of switches that leads from one track to the several tracks of a yard. A selector lines it ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). A crew puts it back only with the switch normal. The prototype's point lock, which holds the points against the stock rail, is another thing and has no part on a layout. |
 | House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |
@@ -118,6 +118,6 @@ one place in command and control ([Background](Background.md) 5.4).
 | Root view | What Studio shows first: the layout with its subdivisions. A subdivision has mainlines, industries, dispatchers and places, and it opens to its lines and places ([Studio](Studio.md) 7). |
 | Stretch | Two ends on a line, `from` and `to`. Every band states one ([Data Model](DataModel.md) 3.3). |
 | Studio | The design tool. |
-| Tag | A word that an object carries, defined in the layout's table of tags ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
+| Tag | A word that an object carries: one of the layout's table of tags, or the ID of a line, which says that a thing of track is of that line ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
 | Validation check | A rule that a design is checked by. It can be enabled or disabled ([`Object:VALIDATION_CHECK`](DataModelObjects.md#36-objectvalidation_check)). |
 | View, controller | See [Data Model](DataModel.md) 4.3. |

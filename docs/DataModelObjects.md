@@ -4692,6 +4692,9 @@ It has two tracks, in a stated order, and each has two ends:
 
 `left` and `right` are the two ends of that track, and left is by its own line where it has one.
 
+**A crossing where two lines cross carries the tags of both** ([`Object:LINE`](#27-objectline)). Which of its two tracks is of which line, and
+whose main track it is where it also carries `main track`, is open ([Roadmap](Roadmap.md) 6, item 26).
+
 ![Crossing X1, with the two ends of each of its tracks](datamodel/crossing.svg)
 
 **The two tracks are independent and they conflict.** A train on one can never pass to
@@ -5582,18 +5585,15 @@ correct that where the distances of the branch begin is stated when its subdivis
 **The switch and the masts of the junction are the Coast's.** At this point it seems correct that nothing of one line's
 place stands on another line's track (owner, 2026-12-22). [Data Model](DataModel.md) 3.3 says what the branch contributes.
 
-**Each thing of track is of one line, and a line does not list its track.** A thing of track is a section, a switch, a derail, a
-crossing or an end of track. At this point it seems correct that each of them says which line it is of (owner, 2026-12-23).
+**A thing of track states its line by carrying the tag of that line.** A thing of track is a section, a switch, a derail, a
+crossing or an end of track. At this point it seems correct that each line gives one tag, whose word is the ID of the line, that
+each thing of track carries the tag of its line, and that a line does not list its track (owner, 2026-12-23;
+[`Object:TAG`](#35-objecttag)). A thing of track that carries no line's tag is a finding, and so is a section or a switch that carries
+the tags of two lines. A crossing where two lines cross carries both ([`Object:CROSSING`](#19-objectcrossing)). Whether a derail or an
+end of track can carry two is open ([Roadmap](Roadmap.md) 6, item 26).
 
-*A reading, and not yet ruled:* a thing is of the line of its location, which is the location of its place unless it refers to one of
-its own ([`Object:PLACE`](#31-objectplace), [`Object:LOCATION`](#28-objectlocation)). So most things state nothing, and a thing of
-another line at the same place refers to a location of that line. A section has no location: it is of the line of the location of its place, unless
-it states another ([`Object:SECTION`](#33-objectsection)).
-
-*Proposed, and not yet ruled:* a thing of track that is of no line is a finding.
-
-**The track of a line is every thing of track that is of the line.** Its main track is what carries the tag `main track` in it
-([`Object:TAG`](#35-objecttag); [Data Model](DataModel.md) 3.3). A line with no such track has no main track.
+**The track of a line is every thing of track that carries its tag.** The tag `main track` beside the tag of a line says whose main
+track the thing is ([Data Model](DataModel.md) 3.3). A line with no such track has no main track.
 
 A line is a named type: it has no commands, no events and no operating state.
 
@@ -5618,7 +5618,8 @@ A line is a named type: it has no commands, no events and no operating state.
 | `passenger speed`, `freight speed` | A list of bands each | The limit of the track class | The timetable's speed limits, and where. |
 | `office`, `dispatcher` | A list of `Assignment` each | The subdivision's | Which stations each office has, and which each dispatcher has. |
 | `annotations` | A list of annotations | None | What a view draws along the line ([`Object:ANNOTATION`](#20-objectannotation)). |
-| Its track | A list of track objects | Derived | Every thing of track that is of the line. |
+| Its tag | A tag | Derived | Its word is the ID of the line ([`Object:TAG`](#35-objecttag)). |
+| Its track | A list of track objects | Derived | Every thing of track that carries its tag. |
 | Its main track | A list of track objects | Derived | Those of its track that are tagged `main track`. |
 
 ### BEHAVIOR
@@ -5627,10 +5628,10 @@ A line is a named type: it has no commands, no events and no operating state.
 Feature: The main track of a line
 
   Background:
-    Given the subdivision Coast, and the switch 797 and the section S1 at its normal end, both of its line
+    Given the subdivision Coast with the line Coast, and the switch 797 and the section S1 at its normal end, both tagged "Coast"
     And 797 stands in a mains band Double from Luchessa to Corporal
     And the track past the reverse end of 797 ends at the edge E1, which leads to the subdivision Hollister
-    And the subdivision Hollister, whose line begins at E1, and the section S2 of that line
+    And the subdivision Hollister, whose line Hollister begins at E1, and the section S2, tagged "Hollister"
     And 797, S1 and S2 are tagged "main track"
 
   Scenario: The main track of a line goes on through the switch where a branch leaves
@@ -5651,6 +5652,14 @@ Feature: The main track of a line
   Scenario: Track with no tag is not main track
     When the tag "main track" is taken from S1
     Then S1 is not main track of Coast
+
+  Scenario: A thing of track with no line's tag is a finding
+    When the tag "Coast" is taken from S1
+    Then the design has a finding whose item is S1
+
+  Scenario: A section with the tags of two lines is a finding
+    When S1 is tagged "Hollister" as well
+    Then the design has a finding whose item is S1
 
   Scenario: A line with no tagged track has no main track
     Given a line on which nothing is tagged "main track"
@@ -5989,8 +5998,9 @@ readings of the validation checks ([Data Model](DataModel.md) 3.3), and a sectio
 What becomes of the ID, the name and the length when a joint cuts a section is a question of level 2
 ([Roadmap](Roadmap.md) 6, item 26).
 
-**A section has no location.** It lies between the locations of what stands at its two ends. So its line is that of its place, unless it
-states one ([`Object:LINE`](#27-objectline)).
+**A section has no location.** It lies between the locations of what stands at its two ends.
+
+**A section carries the tag of its line**, and of one line only ([`Object:LINE`](#27-objectline)).
 
 **A section that no track circuit covers is dark.** That is a fact of the track circuits, and a section states nothing
 about it.
@@ -6006,7 +6016,6 @@ A section is a named type: it has no commands, no events and no operating state.
 | `name` | `string` | None | A label: what people call it, "Tamien Siding". |
 | `length` | `uint32` *(scale feet)* | Not known | How long it is as built. It says how many cars fit. |
 | `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
-| `line` | The ID of a line | The line of the location of its place | *Proposed, and not yet ruled.* The line that it is of. The first section of the Hollister Branch, at Carnadero, states it. |
 | The cars that it holds | `uint16` | Derived | Its length by the car length of the layout, rounded down. |
 | Its track circuits | A list of track circuits | Derived | Those that cover it: one current-sensing one at most, and any optical ones. With none, the section is dark. Whether one with optical ones alone is dark is open ([Roadmap](Roadmap.md) 6, item 25). |
 
@@ -6163,6 +6172,7 @@ are of one kind and are read in one way, and that some of them are defined with 
 | The tag | Who defines it | Who reads its meaning |
 | :--- | :--- | :--- |
 | A **factory tag** | Codeline. Its row is in the table of every layout. | The logic and the views. |
+| The **tag of a line** | The line. Its word is the ID of the line. | The logic and the views. |
 | Any other | The designer. | The designer. A view can show or hide by it. |
 
 There is one factory tag:
@@ -6170,6 +6180,16 @@ There is one factory tag:
 | The word | The object types that carry it | Its meaning |
 | :--- | :--- | :--- |
 | `main track` | The track objects: section, switch, crossing, end of track. | The object is part of main track, which trains occupy by authority ([Data Model](DataModel.md) 3.3). |
+
+**Each line gives one tag**, as the factory gives `main track` ([`Object:LINE`](#27-objectline)). A reader knows by that which word is a line:
+
+| The word | The object types that carry it | Its meaning |
+| :--- | :--- | :--- |
+| The ID of a line | The things of track: section, switch, derail, crossing, end of track. | The object is track of that line. |
+
+*Proposed, and not yet ruled:* the tag of a line follows from the line, and has no row of its own in the table of the layout. An object lists
+words, so one word that is the ID of a line and also a word of the designer's, or `main track`, says two things. What
+becomes of such a word is open ([Roadmap](Roadmap.md) 6, item 26).
 
 A factory tag on an object of another type is a finding. Whether a derail and a joint carry `main track` is open
 ([Roadmap](Roadmap.md) 6, item 26).
@@ -6223,10 +6243,10 @@ The features enter the gate when the type is built.
 
 | Object | Its tags |
 | :--- | :--- |
-| Switch 829 | `main track` |
-| Switch 827 | `main track`, `beet trains` |
-| Derail `827D` | `beet trains` |
-| The section from joint `J4` to bumper `B1` | `beet trains` |
+| Switch 829 | `Coast`, `main track` |
+| Switch 827 | `Coast`, `main track`, `beet trains` |
+| Derail `827D` | `Coast`, `beet trains` |
+| The section from joint `J4` to bumper `B1` | `Coast`, `beet trains` |
 
 ## 36. `Object:VALIDATION_CHECK`
 *One rule that a design is checked by.*
@@ -6645,7 +6665,7 @@ The attribute is read under the name of its object: `switch.tags`.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `tags` | `list<string>`, NV config, `RW` | `[]` | The words that the object carries, each the word of a tag of the layout ([`Object:TAG`](#35-objecttag)). An object can carry any number of them. |
+| `tags` | `list<string>`, NV config, `RW` | `[]` | The words that the object carries, each the word of a tag of the layout, or the ID of a line, which is the word of its tag ([`Object:TAG`](#35-objecttag)). An object can carry any number of them. |
 
 **Proposed, and not yet ruled:** a tag says what an object belongs to or is counted among, and a fact with a value of its
 own on the object is an attribute.

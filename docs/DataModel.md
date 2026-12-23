@@ -398,7 +398,7 @@ and the importers read them, and they write the names and the current of traffic
 **Siding and crossover are readings of the validation checks.** Main track is what the designer tagged `main track` (below).
 Two checks need more: whether a band has the count of main tracks that it states, and whether a track circuit covers a
 siding or a crossover under CTC (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an end of track. The track of a line
-is every thing of track that is of it, so a run ends where its line ends, as at the edge where a branch begins. At this point it
+is every thing of track that carries its tag (below), so a run ends where its line ends, as at the edge where a branch begins. At this point it
 seems correct that a joint on the way makes no difference (owner, 2026-12-22): a crossover that an insulated joint cuts is
 still read as a crossover.
 
@@ -486,9 +486,10 @@ it, and Studio proposes it ([Studio](Studio.md) 7).
 
 Level 1 is the view of the track that carries the tag. The file records no level. Level 2 shows all the track.
 
-Each thing of track is of one line, and the line does not list it ([`Object:LINE`](DataModelObjects.md#27-objectline)). The track of a line is every
-thing of track that is of it, and its main track is what carries the tag in it. A line on which
-nothing carries the tag has no main track. A switching layout or a diorama can be such a line.
+**The track of a line carries the tag of that line.** Each line gives one tag, whose word is the ID of the line, and a section, a switch, a
+derail, a crossing and an end of track each state their line by carrying it ([`Object:LINE`](DataModelObjects.md#27-objectline)). The track of a line is every
+thing of track that carries its tag, and `main track` beside that tag says whose main track the thing is. A line on which
+nothing carries `main track` has no main track. A switching layout or a diorama can be such a line.
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
 the Coast, that the junction is where the two join, and that the junction station is in the timetable of both (owner,
@@ -1438,7 +1439,7 @@ list grows as the data model does:
 | A line | The distances of its stations fall along the line with no equation between them, or two stations have one name. |
 | An edge | It names a subdivision that the layout does not define. |
 | A location | A thing that needs one refers to none, and neither does its place. |
-| A thing of track | *Proposed, and not yet ruled:* it is of no line. |
+| A thing of track | It carries no line's tag. It is a section or a switch, and carries the tags of two lines. |
 | Bands | One runs backward. Two of one list share a stretch of the same track. |
 | The main tracks of a band | The count at its start differs from the count that its kind states. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |

@@ -48,7 +48,7 @@ the thing that it names:
 | :--- | :--- |
 | What a section, a switch, a derail, a crossing, an end of track or a joint connects to | That thing, at each of its ends. |
 | Two of these that meet | Both of them (4.3). |
-| Which line a thing of track is of | That thing (4.4). |
+| Which line a thing of track is of | That thing, by a tag (3.0). |
 | Where a line begins and ends | The line. |
 | Which masts stand at a joint | The joint. |
 | Which detector stands at a joint, a switch or a derail | That thing (3.13). |
@@ -170,10 +170,10 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
     "834T": {"track circuits": ["833T", "834T"]}
    },
    "bumper": {
-    "B1": {"track": {"section": "S3", "end": "b"}}
+    "B1": {"track": {"section": "S3", "end": "b"}, "tags": ["Coast"]}
    },
    "derail": {
-    "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["beet trains"]}
+    "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["Coast", "beet trains"]}
    },
    "irj": {
     "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
@@ -192,18 +192,18 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
     "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["main track"]},
-    "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["beet trains"]},
-    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"bumper": "B1"}, "tags": ["beet trains"]},
-    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["main track"]}
+    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track"]},
+    "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
+    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"bumper": "B1"}, "tags": ["Coast", "beet trains"]},
+    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["beet trains", "main track"]},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["main track"]}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"]},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"]}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -227,7 +227,7 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
     "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["main track"]}
+    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track"]}
    },
    "signal": {
     "836": {"signal.time": 2000}
@@ -331,7 +331,7 @@ a device and a board have no ID, and state none of these fields. The `name` of a
 ```js
 "829": {
  "name": "West switch",
- "tags": ["main track"],
+ "tags": ["Coast", "main track"],
  "layer": "notes"
 }
 ```
@@ -341,8 +341,8 @@ a device and a board have no ID, and state none of these fields. The `name` of a
 **`name`** · text · Optional · Default: none<br>
 A label: what people call the thing. Nothing refers to it. A view shows the ID where a record states no name.
 
-**`tags`** · list of text, each the word of a tag of the layout (3.29), unordered · Optional · Default: none<br>
-What the thing is, or belongs to ([`Cluster:TAGS`](DataModelObjects.md#clustertags)). `"main track"` is the factory tag.
+**`tags`** · list of text, each the word of a tag of the layout or the ID of a line (3.29), unordered · Optional · Default: none<br>
+What the thing is, or belongs to ([`Cluster:TAGS`](DataModelObjects.md#clustertags)). `"main track"` is the factory tag, and `"Coast"` is the tag of a line.
 
 **`layer`** · ID of a layer of the layout (3.29) · Optional · Default: none<br>
 What a view draws the thing on ([`Object:LAYER`](DataModelObjects.md#38-objectlayer)). *Proposed, and not yet ruled:* an object states one layer at most.
@@ -352,6 +352,11 @@ What a view draws the thing on ([`Object:LAYER`](DataModelObjects.md#38-objectla
 
 **Main track carries the tag `main track`.** A section, a switch, a crossing and an end of track can carry it
 ([`Object:TAG`](DataModelObjects.md#35-objecttag)).
+
+**A thing of track states its line by a tag**: a section, a switch, a derail, a crossing and an end of track each carry the
+tag of their line, whose word is the ID of the line ([`Object:LINE`](DataModelObjects.md#27-objectline)). `main track` beside it says whose main track the
+thing is. A crossing where two lines cross carries the tags of both. A thing of track that carries no line's tag is a finding, and so is
+a section or a switch that carries the tags of two lines.
 
 ### 3.1 `layout` and `subdivision`
 
@@ -705,8 +710,8 @@ line that it leaves (3.28).
 **`ends at`** · as `begins at`<br>
 Where the line ends. A line that stops on the layout and goes on only on the prototype ends at an edge.
 
-The line does not list its track: each thing of track says which line it is of (4.4). The main track of the line is what carries the
-tag `main track` in its track. A line with no such track has no main track.
+The line does not list its track. Its track is every thing of track that carries its tag, the ID of the line (3.0). Its main track is what
+carries the tag `main track` beside it. A line with no such track has no main track.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1463,8 +1468,10 @@ train, the fact that the office's lamp shows.
 
 ```js
  "section": {
-  "S1": {"name": "Loader 1"},
-  "S2": {"name": "Loader 2"}
+  "S1": {"name": "Loader 1",
+   "tags": ["Coast"]},
+  "S2": {"name": "Loader 2",
+   "tags": ["Coast"]}
  }
 }
 ```
@@ -1493,7 +1500,7 @@ A stretch of rails, the edge of the track graph ([`Object:SECTION`](DataModelObj
 "S1": {
  "a": {"irj": "J3", "end": "right"},
  "b": {"irj": "J6", "end": "left"},
- "tags": ["main track"]
+ "tags": ["Coast", "main track"]
 }
 ```
 
@@ -1518,9 +1525,9 @@ What meets the other.
   "switch": "701", "end": "reverse"},
  "length": 10529,
  "track class": 2,
- "tags": ["main track"]
+ "tags": ["Coast", "main track"]
 },
-"S2": {"line": "Hollister"}
+"S2": {"tags": ["Hollister", "main track"]}
 ```
 
 </td><td>
@@ -1528,9 +1535,7 @@ What meets the other.
 **`length`** · whole number, scale feet · Optional · Default: not known<br>
 How long it is as built. It says how many cars fit, and no distance gives it.
 
-**`line`** · ID of a line · Optional · Default: the line of the location of its place<br>
-The line that it is of (4.4). *Proposed, and not yet ruled.* Section `S2` here is the first of the Hollister Branch, at Carnadero, a place of
-the Coast.
+Section `S2` here is the first of the Hollister Branch, at Carnadero. It carries the tag of that line.
 
 **`track class`** · whole number, 1 to 9 · Optional · Default: on main track the line's (3.2), and on any other `1`<br>
 How well it is built and kept ([Data Model](DataModel.md#speed) 3.4).
@@ -1598,7 +1603,8 @@ How the points move. Every word but `MANUAL` means that there is a motor.
 <tr valign="top"><td>
 
 ```js
- "switch.hand": "LH"
+ "switch.hand": "LH",
+ "tags": ["Coast", "main track"]
 }
 ```
 
@@ -1697,12 +1703,12 @@ stated by its leader. Here is a crossover with one lever:
 ```json
 "switch": {
  "3": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J2", "end": "left"}, "reverse": {"section": "S5", "end": "a"},
-  "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["main track"]},
+  "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"]},
  "3A": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J4", "end": "right"}, "reverse": {"section": "S5", "end": "b"},
-  "follows": "3", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["main track"]}
+  "follows": "3", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"]}
 },
 "section": {
- "S5": {"a": {"switch": "3", "end": "reverse"}, "b": {"switch": "3A", "end": "reverse"}, "tags": ["main track"]}
+ "S5": {"a": {"switch": "3", "end": "reverse"}, "b": {"switch": "3A", "end": "reverse"}, "tags": ["Coast", "main track"]}
 }
 ```
 
@@ -1753,7 +1759,8 @@ The leader of its gang (3.8).
 <tr valign="top"><td>
 
 ```js
- "switch.operation": "POWER"
+ "switch.operation": "POWER",
+ "tags": ["Coast", "beet trains"]
 }
 ```
 
@@ -1794,7 +1801,8 @@ The two tracks through it. The first is track 1 and the second is track 2.
 <tr valign="top"><td>
 
 ```js
- "location": "Crossing"
+ "location": "Crossing",
+ "tags": ["A", "B"]
 }
 ```
 
@@ -1907,7 +1915,8 @@ Where the rail stops.
 
 ```js
 "B1": {"track":
-  {"section": "S3", "end": "b"}}
+  {"section": "S3", "end": "b"},
+ "tags": ["Coast"]}
 ```
 
 </td><td>
@@ -1922,7 +1931,8 @@ The end that the rail from the bumper reaches.
 ```js
 "B2": {"track":
   {"section": "S4", "end": "b"},
- "location": "End of track"}
+ "location": "End of track",
+ "tags": ["Coast"]}
 ```
 
 </td><td>
@@ -3000,7 +3010,8 @@ The end that the rail from the edge reaches.
 
 ```js
  "location": "Carnadero",
- "leads to": "Hollister"}
+ "leads to": "Hollister",
+ "tags": ["Coast", "main track"]}
 ```
 
 </td><td>
@@ -3039,6 +3050,10 @@ The file holds these in four tables, in `layout`. The form of each is *proposed,
 **`tag table`** · object: text, the word of the tag, to tag · Optional · Default: the factory tags<br>
 The tags that a thing of the layout can carry ([`Object:TAG`](DataModelObjects.md#35-objecttag)). A factory tag is in the table of every layout, and the
 file can leave it out.
+
+**Each line gives one tag**, whose word is the ID of the line, and so a reader knows which words are lines. *Proposed, and not yet
+ruled:* the tag follows from the line, and has no row in the table. What a word says that is the ID of a line and also a word of the table, or `main track`, is open
+([Roadmap](Roadmap.md) 6, item 26).
 
 **`factory tag`** · `true` or `false` · Optional · Default: `false`<br>
 Whether the tag comes with Codeline.
@@ -3130,7 +3145,7 @@ The subdivisions that are opened, and the places that are expanded.
 </td></tr>
 </table>
 
-No equation and no route reads a group or a recipe. What a word is that no row of the tag table defines is open
+No equation and no route reads a group or a recipe. What a word is that no row of the tag table defines, and that is the ID of no line, is open
 ([Roadmap](Roadmap.md) 6, item 26).
 
 ## 4. References and Connections
@@ -3179,7 +3194,6 @@ The string is the whole ID, and it matches exactly.
 | `track` of a speed band | A main track of a `mains` band of the line. *A reading of the chart, and not yet ruled:* or a section, written with `at`. |
 | `after`, and `from` and `to` of an assignment | A station of the line |
 | `leads to` | `subdivision` |
-| `line` of a section | `line` |
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
@@ -3285,11 +3299,6 @@ A place states the second form, and so does a thing whose place states no locati
 of its place unless it states one of its own.** A thing with neither is a finding. A mast has the location of its joint, and a
 section has none.
 
-**Each thing of track is of one line**: a section, a switch, a derail, a crossing and an end of track. *A reading, and not yet ruled:* it is of
-the line of its location. So a thing at a place is of the line of that place and states nothing, and a thing of
-another line at the same place refers to a location of that line. A section has no location. It is of the line of the location of its place, unless it states
-its `line` (3.7). *Proposed, and not yet ruled:* a thing of track that is of no line is a finding.
-
 **A point** says where a band begins or ends, and where an annotation is. It is a location, or a thing that is at one:
 
 | Written with | It is at |
@@ -3391,7 +3400,8 @@ those about the railroad.
 | The main tracks at the start of a band differ in number from those of its kind. | A `Double` that begins where one main track enters. |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |
 | A thing has no location, and neither has its place. | 4.4 |
-| *Proposed, and not yet ruled:* a thing of track is of no line. | A section that states no `line`, at a place with no location. |
+| A thing of track carries no line's tag. | A section with `"tags": ["main track"]` alone. |
+| A section or a switch carries the tags of two lines. | 3.0 |
 | An edge leads to a subdivision that the layout does not define. | 3.28 |
 | A mast is listed by no joint, or by two. | |
 | A location of a line has a lesser distance than the one before it, on the same side of every equation. | 3.3 |
@@ -3483,7 +3493,7 @@ The order of the fields:
 | A group | `members` |
 | A recipe | `shows`, `hides`, `expands`. A selection: `types`, `tags`, `layers`, `groups`, `places` |
 | An ignored finding | `check`, `item`, `reason` |
-| `section` | `a`, `b`, `line`, `length`, `track class` |
+| `section` | `a`, `b`, `length`, `track class` |
 | `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `location` |
