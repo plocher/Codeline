@@ -31,9 +31,9 @@ one place in command and control ([Background](Background.md) 5.4).
 | Automatic block | Two or more blocks of signaled main track between two ends, as one named unit. A single block between two interlockings is not one ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
 | Block | One track circuit or more, reported to the dispatcher as one. It is occupied while any of them is ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)). An **authority block** is another thing, the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
-| Branch | A secondary line that leaves a main route. In the data model it is stated as a subdivision is. |
+| Branch | A secondary line that leaves a main route. In the data model it is a subdivision of its own ([`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision)). |
 | Control point, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
-| Crossover | Two switches and a short track that join two tracks side by side. |
+| Crossover | Two switches and a short track that join two tracks side by side. A crossover between two main tracks is main track, and no siding ([Data Model](DataModel.md) 3.3). |
 | Dark track | Track that no track circuit covers. A design that states no detection is dark ([Data Model](DataModel.md) 3.4). |
 | Direction of traffic, directional stick | Two things are called direction. The direction authorized is the absolute signal that the dispatcher cleared, until it is released. The direction of traffic of automatic block signaling is what a train was seen to do: the directional stick `SR` of an automatic block signal, held while the train that passed it is in its block ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). |
 | Distance | How far a location is from the origin of its line, as a number. A preference of the layout says whether it is in miles, in kilometers, or in miles and chains ([Data Model](DataModel.md) 3.3). |
@@ -65,7 +65,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Section | The rails between two joints: the edge of the track graph. A siding, a house track or an industry track is one section, and further joints can cut it into several ([`Object:SECTION`](DataModelObjects.md#33-objectsection)). |
 | Selector | One control that asks for a set of switches at once, as the positions of a ladder ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
-| Siding | Track beside a main track where trains meet and pass. In the data model it is derived: track with the tag `main track` that begins further inside a band of main tracks ([Data Model](DataModel.md) 3.3). |
+| Siding | Track beside a main track where trains meet and pass. In the data model it is derived: track with the tag `main track` that begins further inside a band of main tracks, except the section of a crossover ([Data Model](DataModel.md) 3.3). |
 | Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
 | Station | One of two things. On the railroad, an item of the timetable and of the dispatcher, at a location ([`Object:STATION`](DataModelObjects.md#29-objectstation)). On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
@@ -87,10 +87,13 @@ one place in command and control ([Background](Background.md) 5.4).
 | Control and Indication Chart | The table that assigns each control and each indication of one field unit to its place on the code line. The prototype also calls it a code assignment chart, a step assignment chart or a function assignment table, by the kind of code line. |
 | C/MRI, JMRI, I2C | Three ways to reach hardware, named in [Codeline](Codeline.md) 6 as examples. C/MRI is an interface system for model railroads, JMRI is a program that operates one, and I2C is a wiring bus between chips. |
 | Cluster, attribute, command, event, contract | See [Data Model](DataModel.md) 4.1. |
-| Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
+| Conflict, gap, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
+| Dismissed, ignored | Two outcomes of a finding. A dismissed finding returns when the checks run again. An ignored one is an exception that the layout lists, with a reason or without one ([Data Model](DataModel.md) 4.3). |
 | Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
+| Error of form | A mistake that keeps a file from being read as a design. It is an error and no finding ([Data Model](DataModel.md) 4.3, [Layout File](FileForm.md#52-errors-of-form) 5.2). |
 | Factory tag | A tag that comes with Codeline, and whose meaning the logic and the views read. `main track` is the one there is ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
+| Finding | What a validation check says of one object. It is information, and is derived ([`Object:FINDING`](DataModelObjects.md#37-objectfinding)). |
 | Group | A named set of objects that a designer handles as one. Groups nest, and no logic reads them ([`Object:GROUP`](DataModelObjects.md#32-objectgroup)). |
 | Name | A label on a thing, for people. The `name` of a section, "Tamien Siding", or of a location, "San Jose Diridon", identifies nothing, and nothing refers to it. What identifies an object is its ID. The name that a band gives a main track is the exception: another band can refer to the main track by it ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
@@ -111,4 +114,5 @@ one place in command and control ([Background](Background.md) 5.4).
 | Stretch | Two ends on a line, `from` and `to`. Every band states one ([Data Model](DataModel.md) 3.3). |
 | Studio | The design tool. |
 | Tag | A word that an object carries, defined in the layout's table of tags ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
+| Validation check | A rule that a design is checked by. It can be enabled or disabled ([`Object:VALIDATION_CHECK`](DataModelObjects.md#36-objectvalidation_check)). |
 | View, controller | See [Data Model](DataModel.md) 4.3. |

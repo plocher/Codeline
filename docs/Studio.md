@@ -211,11 +211,12 @@ omission.
 Failing safe ([Data Model](DataModel.md) 4.1) answers a fault in operation. An omission in the design is a
 different thing, and findings answer it. An appliance that stops reporting makes the
 objects that depend on it restrictive. Signaled main track with no track
-circuit is reported by a rule check
+circuit is reported by a validation check
 ([plocher/Codeline#43](https://github.com/plocher/Codeline/issues/43)), and it is
 never read as vacant ([Data Model](DataModel.md) 3.4).
 
-**Validation produces findings. It never stops a simulation.**
+**Validation produces findings. It never stops a simulation.** What a designer can do with a finding is in the
+[Data Model](DataModel.md) 4.3.
 
 - A finding is one of two kinds. A **conflict** is a stated design that breaks a rule
   of the prototype: a switch on a CTC main line with no signals, or one that is
@@ -283,7 +284,7 @@ Studio offers from the method of operation of the track that the designer works 
 - How the designer groups track circuits into blocks on the screen.
 - What Studio does with the insulated joints of a siding when a line with ABS is made CTC.
 
-### Main track, groups, patterns and recipes
+### Main track, groups, patterns, recipes and checks
 
 At this point these seem correct, except where a note is marked as proposed (owner, 2026-12-22).
 
@@ -308,6 +309,17 @@ their own, and are ordinary objects from then on. They stay grouped after they a
 A view "by use" can be a recipe.
 
 **Proposed, and not yet ruled:** an object sits directly in one group at most.
+
+**Studio runs the checks and shows the findings.** The designer enables and disables a check, and fixes,
+dismisses or ignores a finding ([Data Model](DataModel.md) 4.3).
+
+**A file with an error of form can be repaired.** At this point it seems correct that there is a way to check such a file
+before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and not yet ruled:
+
+- Studio validates before it saves, and writes no file with an error of form.
+- A reader reports every error of form, each with its place in the file.
+- Studio opens such a file for repair. What reads is loaded, and what does not is shown as it stands. The original stays
+  untouched until the designer saves.
 
 **Layers have no job yet.** They are an idea that is set aside.
 

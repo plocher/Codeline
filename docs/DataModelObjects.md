@@ -51,6 +51,8 @@
 - [33. `Object:SECTION`](#33-objectsection)
 - [34. `Object:BLOCK`](#34-objectblock)
 - [35. `Object:TAG`](#35-objecttag)
+- [36. `Object:VALIDATION_CHECK`](#36-objectvalidation_check)
+- [37. `Object:FINDING`](#37-objectfinding)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:TAGS`](#clustertags)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
@@ -74,10 +76,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Thirty-four objects are written: the switch, the derail, five controls of a panel or a
+Thirty-six objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, and the validation check and the finding thirty-six. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -1528,7 +1530,7 @@ seems correct). A lock that no dispatcher can release is not a dispatcher's lock
 | The case | What it is |
 | :--- | :--- |
 | An office has a lever for the lock. | The lock. The dispatcher releases it and takes the release back. |
-| No office has a lever for it, and none ever will: a switch on an industry track, a `LOCKED` or `DUAL` switch at a place that no office works. | A mistake in the design. A rule check reports it; no behavior is defined for it. Such a switch is `CREW`. |
+| No office has a lever for it, and none ever will: a switch on an industry track, a `LOCKED` or `DUAL` switch at a place that no office works. | A mistake in the design. A validation check reports it; no behavior is defined for it. Such a switch is `CREW`. |
 | The office is lost, and the interlocking is released to the crews. | Every lock of the interlocking is released, and it cannot be put back until the office returns (below). |
 
 **The lock is a thing that goes on only with the points at normal** (owner,
@@ -4466,8 +4468,8 @@ seems correct that four things are stated so, each in a list of its own (owner, 
 | `freight speed` | The timetable's speed limit for freight trains. | The main tracks that it holds for, where they differ. |
 
 A `mains` band and a `method` band hold for every main track of their stretch. A speed band holds for the main tracks
-that it lists, and where it lists none, for every main track of its stretch. Two bands of one list that share a
-stretch on one main track are a finding. Bands that meet at a point share no stretch.
+that it lists, and where it lists none, for every main track of its stretch. Where two bands of one list share a
+stretch on one main track, each of the two has a finding. Bands that meet at a point share no stretch.
 
 **The stretch is what every band has: two limits, both stated.** A limit is a location of the line
 ([`Object:LOCATION`](#28-objectlocation)), or a thing that is at one, and it moves with that thing. A limit has no
@@ -4550,7 +4552,7 @@ Feature: The bands of a line
     Given a freight speed band of 35 from A to B
     And a freight speed band of 60 from A to C
     Then the file is valid
-    And the design has a finding that names both bands
+    And the design has a finding on each of the two bands
 
 
 Feature: The main tracks of a band
@@ -5189,7 +5191,7 @@ Feature: A transport
 
   Scenario: Two code line bindings on one office's processor are a finding
     Given the office's processor states AAR on MQTT and USS506 on TIMECODE
-    Then a finding names both bindings
+    Then each of the two bindings has a finding
 
   Scenario: An appliance is used directly and is also mirrored
     Given the processor of Corporal implements switch 829
@@ -5339,7 +5341,7 @@ The board `Gilroy` has the faces `E` and `W`.
 | Its lever | `{"at": "Gilroy", "train order control": "Gilroy", "face": "E"}` | `Gilroy:field:train-order-control:Gilroy.E` |
 
 Gilroy is a place under CTC, where the dispatcher authorizes trains by signal indication. Its board is
-there to show the form, and a rule check reports it ([File Form](FileForm.md) 5.3).
+there to show the form, and a validation check reports it ([File Form](FileForm.md) 5.3).
 
 ## 25. `Object:LAYOUT`
 *The model railroad that is designed and built.*
@@ -5360,6 +5362,7 @@ A layout is a named type: it has no commands, no events and no operating state.
 | Type | Values or fields |
 | :--- | :--- |
 | `Directions` | `left` and `right`, each a word of the timetable: `West` and `East`. |
+| `IgnoredFinding` | `check`: the ID of a validation check. `item`: the ID of an object. `reason`: a `string`, optional. |
 | `Preferences` | `mast names`, `switch names`, `signal names`: how the ID of a new thing is made. `main track numbers`: whether the names that a design tool gives to the main tracks of a band are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
 
 | Field | Type | Default | Behavior |
@@ -5375,6 +5378,10 @@ A layout is a named type: it has no commands, no events and no operating state.
 | `preferences` | `Preferences` | The default of each | How a design tool fills in what the designer leaves to it. |
 | Its tag table | A list of tags | The factory tags | *The form of the field is proposed, and not yet ruled.* The tags that an object of the layout can list ([`Object:TAG`](#35-objecttag)). |
 | `defaults` | Settings | The catalog's, one by one | The settings that hold for every processor of the layout. |
+| Its disabled checks | A list of IDs of validation checks | *Proposed:* none, so every check is enabled | The checks that are not run ([`Object:VALIDATION_CHECK`](#36-objectvalidation_check)). |
+| Its ignored findings | A list of `IgnoredFinding` | None | The findings that the designer has accepted as exceptions ([`Object:FINDING`](#37-objectfinding)). |
+
+*Proposed, and not yet ruled:* the layout has the last two lists, and a subdivision has none of its own.
 
 ### BEHAVIOR
 
@@ -5411,7 +5418,11 @@ The features enter the gate when the type is built.
 ### ROLE
 
 `subdivision`: what holds on its lines where nothing else is stated, and whatever differs from the layout
-([Data Model](DataModel.md) 3.3). A branch is stated in the same way. The layout contains it, and it contains its lines.
+([Data Model](DataModel.md) 3.3). The layout contains it, and it contains its lines.
+
+**A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
+the Coast, and that its line begins at a reference to the Coast's line (owner, 2026-12-22;
+[`Object:LINE`](#27-objectline)).
 
 A subdivision is a named type: it has no commands, no events and no operating state.
 
@@ -5449,9 +5460,14 @@ Feature: A subdivision
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: The Coast subdivision
+### EXAMPLE: The Coast and the Hollister Branch
 
-`Coast` states the method `CTC` and contains the line `Coast`. Everything else is the layout's.
+| Subdivision | `method` | It contains |
+| :--- | :--- | :--- |
+| `Coast` | `CTC` | The line `Coast` |
+| `Hollister` | `DTC` | The line `Hollister`, which begins at a reference to the `reverse` end of the Coast's switch 799 |
+
+Everything else is the layout's.
 
 ## 27. `Object:LINE`
 *A main line or a branch line, with its locations in order from an origin.*
@@ -5460,15 +5476,19 @@ The features enter the gate when the type is built.
 
 `line`: the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). A track is part of a line because the
 designer says so. The subdivision contains the line, and the line contains its locations, its stations, its equations,
-its bands, its assignments and its annotations.
+its bands, its assignments, its annotations and its track.
 
-**A line states where it begins and where it ends.** At this point it seems correct that the Hollister branch begins at
-the `reverse` end of switch 799 (owner, 2026-12-22). The switch is part of the line that it stands on, and the branch is
-what lies beyond that end.
+**A line states where it begins and where it ends.** Where it meets the line of another subdivision, that is a reference
+to an end of a switch of the other line. At this point it seems correct that the line of the Hollister Branch begins at a
+reference to the `reverse` end of the Coast's switch 799 (owner, 2026-12-22). The switch belongs to the Coast. A view of
+the Coast shows the reference as an off-sheet arrow.
 
-**Its main track is the track between the two that carries the tag `main track`** ([`Object:TAG`](#35-objecttag);
-[Data Model](DataModel.md) 3.3). How a reader finds which track with the tag lies between them is open
-([Roadmap](Roadmap.md) 6, item 26). A line with no such track has no main track.
+These are open ([Roadmap](Roadmap.md) 6, item 26): whether a line can begin so at a switch of another line of its own
+subdivision; what the first band of such a line begins at, and which main tracks enter it; and where its distance 0.0
+stands.
+
+**The track of a line is the track that it contains.** Its main track is what carries the tag `main track` in it
+([`Object:TAG`](#35-objecttag); [Data Model](DataModel.md) 3.3). A line with no such track has no main track.
 
 A line is a named type: it has no commands, no events and no operating state.
 
@@ -5482,8 +5502,9 @@ A line is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | None | What identifies it. |
-| `begins at` | An end of a switch, or an end of track | None | Where the line begins. |
-| `ends at` | An end of a switch, or an end of track | None | Where the line ends. |
+| `begins at` | An end of a switch, an end of track, or a reference to an end of a switch of a line of another subdivision | None | Where the line begins. |
+| `ends at` | The same | None | Where the line ends. |
+| Its track | A list of track objects | None | The track that the line contains. |
 | `distances rise to` | `left`, `right` | `right` | The side toward which the distances of this line increase. |
 | `track class` | `uint8`, 1 to 9 | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
 | `equations` | A list of `Equation`, in the order of the line | None | Where the count of distance steps. |
@@ -5492,7 +5513,7 @@ A line is a named type: it has no commands, no events and no operating state.
 | `passenger speed`, `freight speed` | A list of bands each | The limit of the track class | The timetable's speed limits, and where. |
 | `office`, `dispatcher` | A list of `Assignment` each | The subdivision's | Which stations each office has, and which each dispatcher has. |
 | `annotations` | A list of annotations | None | What a view draws along the line ([`Object:ANNOTATION`](#20-objectannotation)). |
-| Its main track | A list of track objects | Derived | Those tagged `main track` between where the line begins and where it ends. |
+| Its main track | A list of track objects | Derived | Those of its track that are tagged `main track`. |
 
 ### BEHAVIOR
 
@@ -5500,16 +5521,20 @@ A line is a named type: it has no commands, no events and no operating state.
 Feature: The main track of a line
 
   Background:
-    Given the line Coast with the switch 799, tagged "main track"
-    And the section S1 at the normal end of 799 and the section S2 at its reverse end, both tagged "main track"
-    And the line Hollister, which begins at the reverse end of 799
+    Given the subdivision Coast, whose line contains the switch 799 and the section S1 at its normal end
+    And the subdivision Hollister, whose line contains the section S2
+    And the line of Hollister begins at a reference to the reverse end of 799
+    And 799, S1 and S2 are tagged "main track"
 
   Scenario: The main track of a line goes on through the switch where a branch leaves
     Then 799 and S1 are main track of Coast
 
-  Scenario: The branch begins at the end of the switch
+  Scenario: The branch begins at the reference
     Then S2 is main track of Hollister
     And 799 is not main track of Hollister
+
+  Scenario: A view of one line shows where the other begins
+    Then a view of Coast shows an off-sheet arrow to Hollister at the reverse end of 799
 
   Scenario: Track with no tag is not main track
     When the tag "main track" is taken from S1
@@ -5532,7 +5557,7 @@ The features enter the gate when the type is built.
 | `method`, from Luchessa to Corporal | Current of traffic |
 | Its stations | San Jose to Watsonville Junction, eighteen of them |
 
-The Hollister branch states `begins at`: the `reverse` end of switch 799.
+The line of the Hollister Branch states `begins at`: a reference to the `reverse` end of the Coast's switch 799.
 
 ## 28. `Object:LOCATION`
 *A named point of a line.*
@@ -5830,8 +5855,11 @@ the same on dark and on detected track (owner, 2026-12-22).
 
 **The things at its two ends identify it.** At this point it seems correct that a siding, a house track and an industry
 track is one section, and that what people call it is the `name` of that section (owner, 2026-12-22). Where its
-joints stand depends on the method of operation ([Data Model](DataModel.md) 3.4). Where the name and the length stand when
-further joints cut it into several sections is open ([Roadmap](Roadmap.md) 6, item 26).
+joints stand depends on the method of operation ([Data Model](DataModel.md) 3.4).
+
+*Proposed, and not yet ruled:* where clearance joints cut a siding, its name and its length stand on the section between
+them, which holds the cars. Where they stand when any other joint cuts such a track is open ([Roadmap](Roadmap.md) 6,
+item 26).
 
 **A section has no location.** It lies between the locations of what stands at its two ends.
 
@@ -5850,7 +5878,7 @@ A section is a named type: it has no commands, no events and no operating state.
 | `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
 | The cars that it holds | `uint16` | Derived | Its length by the car length of the layout, rounded down. |
 | Its track circuits | A list of track circuits | Derived | Those that cover it: one current-sensing one at most, and any optical ones. With none, the section is dark. Whether one with optical ones alone is dark is open ([Roadmap](Roadmap.md) 6, item 25). |
-| Siding | `bool` | Derived | `true` where it is tagged `main track` and begins further inside a band of main tracks ([Data Model](DataModel.md) 3.3). |
+| Siding | `bool` | Derived | `true` where it is tagged `main track` and begins further inside a band of main tracks, and is not the section of a crossover ([Data Model](DataModel.md) 3.3). |
 
 ### BEHAVIOR
 
@@ -5897,6 +5925,24 @@ Feature: A siding
     And it is part of a main track of the band 2MT
 
   Scenario: A dark siding under CTC is a finding
+    Given a method band CTC past both switches
+    And no track circuit covers the section
+    Then the file is valid
+    And the design has a finding that names the section
+
+
+Feature: A crossover
+
+  Background:
+    Given a mains band 2MT
+    And a gang of two switches, one on each main track
+    And a section, tagged "main track", that joins their reverse ends
+
+  Scenario: The section of a crossover is main track and no siding
+    Then the section is main track
+    And the section is not a siding
+
+  Scenario: A crossover that no track circuit covers is a finding under CTC
     Given a method band CTC past both switches
     And no track circuit covers the section
     Then the file is valid
@@ -5998,7 +6044,7 @@ Feature: The track circuits of two blocks
   Scenario: Two current-sensing detectors between the same insulated joints are a finding
     Given two current-sensing track circuits between the same insulated joints
     Then the file is valid
-    And the design has a finding that names both
+    And the design has a finding on each of the two
 ```
 
 The features enter the gate when the object is built.
@@ -6088,6 +6134,154 @@ The features enter the gate when the type is built.
 | Switch 827 | `main track`, `beet trains` |
 | Derail `827D` | `beet trains` |
 | The section from joint `J4` to bumper `B1` | `beet trains` |
+
+## 36. `Object:VALIDATION_CHECK`
+*One rule that a design is checked by.*
+
+### ROLE
+
+`validation check`: a rule that reads the design and gives a finding for each object that breaks it
+([Data Model](DataModel.md) 4.3). At this point it seems correct that a check can be enabled or disabled, as a design
+rule check of a CAD tool can (owner, 2026-12-22).
+
+**The layout lists the checks that are disabled** ([`Object:LAYOUT`](#25-objectlayout)). A disabled check is not run and
+gives no finding.
+
+**An error of form is not a finding**, and no check stands for it ([Data Model](DataModel.md) 4.3).
+
+A validation check is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its ID | `string` | None | What identifies it. A finding and the lists of the layout refer to it. |
+| What it checks | `string` | None | The rule, for people. |
+| Enabled | `bool` | Derived | `true` unless the layout lists the check as disabled. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A validation check
+
+  Background:
+    Given a check "crew switch on CTC main track"
+    And a design in which switch 829 breaks its rule
+
+  Scenario: It gives a finding for the object that breaks its rule
+    When the checks are run
+    Then the check gives one finding, whose item is switch 829
+
+  Scenario: A disabled check gives no finding
+    Given the layout lists the check as disabled
+    When the checks are run
+    Then the check gives no finding
+
+  Scenario: Enabled again, it gives its findings again
+    Given the layout lists the check as disabled
+    When the check is taken from that list
+    And the checks are run
+    Then the check gives one finding, whose item is switch 829
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: Two checks of a design
+
+The IDs are illustrative.
+
+| Its ID | What it checks |
+| :--- | :--- |
+| `crew switch on CTC main track` | A switch with two ends or more on main track under CTC is not `CREW`. |
+| `dark siding under CTC` | A track circuit covers each siding under CTC. |
+
+## 37. `Object:FINDING`
+*What a validation check says of one object.*
+
+### ROLE
+
+`finding`: the result of a validation check for one object, its item. At this point it seems correct that a finding is
+information, and that a designer fixes it, dismisses it or ignores it (owner, 2026-12-22;
+[Data Model](DataModel.md) 4.3).
+
+**A finding is derived.** Running the checks gives the findings, and running them again gives them again.
+
+**A finding has one item.** Its check and its item identify it. A check that involves two objects gives two findings, one
+on each. What stands for the ID of an item that has none, such as a section or a band, is open
+([Roadmap](Roadmap.md) 6, item 26).
+
+**The designer dismisses or ignores a finding in Studio.** These are actions of Studio, and no commands of the finding. A
+dismissed finding is cleared from what Studio shows, and running its check gives it again. An ignored finding is put on
+the layout's list by its check and its item, with a reason where the designer gives one
+([`Object:LAYOUT`](#25-objectlayout)).
+
+**An ignore whose finding does not arise is deleted silently.** That is when its check runs and does not give the finding.
+What becomes of the ignores of a disabled check is open ([Roadmap](Roadmap.md) 6, item 26). *Proposed, and not yet ruled:*
+Studio is what deletes the ignore, and a tool that only reads the design leaves the list as it is.
+
+A finding is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its check | The ID of a validation check | Derived | The check that gives it ([`Object:VALIDATION_CHECK`](#36-objectvalidation_check)). |
+| Its item | The ID of an object | Derived | The one object that it is about. |
+| Ignored | `bool` | Derived | `true` where the layout lists the check and the item among its ignored findings. |
+| Its reason | `string` | Derived. None where the list states none. | Of an ignored finding. The reason that the layout's list states. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A finding
+
+  Background:
+    Given a check "crew switch on CTC main track"
+    And a design in which switch 829 breaks its rule
+    And the check has been run
+
+  Scenario: A fixed finding does not arise again
+    When switch 829 is changed so that it keeps the rule
+    And the check is run
+    Then the check gives no finding
+
+  Scenario: A dismissed finding returns
+    When the designer dismisses the finding
+    And the check is run
+    Then the check gives a finding whose item is switch 829
+
+  Scenario: An ignored finding stays ignored
+    When the designer ignores the finding with the reason "a stand-in for now"
+    And the check is run
+    Then the finding is ignored
+    And its reason is "a stand-in for now"
+
+  Scenario: An ignore whose finding does not arise is deleted
+    Given the designer has ignored the finding
+    When switch 829 is changed so that it keeps the rule
+    And the check is run
+    Then the layout lists no ignored finding
+
+  Scenario: A check that involves two objects gives two findings
+    Given a check that two current-sensing track circuits do not stand between the same insulated joints
+    And two track circuits that break its rule
+    When that check is run
+    Then it gives two findings
+    And each of the two track circuits is the item of one of them
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: An ignored finding
+
+The finding is illustrative.
+
+| Field | Value |
+| :--- | :--- |
+| Its check | `crew switch on CTC main track` |
+| Its item | Switch `829` at Corporal |
+| Ignored | `true` |
+| Its reason | A stand-in for now |
 
 ## `Cluster:TAGS`
 *The tags that an object carries.*
