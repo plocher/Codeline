@@ -1,6 +1,6 @@
 # The Track Plan Method
 
-How a view lays out a track plan from a design file. The file holds the railroad and no
+How a view lays out a track plan from a design file, in the form of the [Layout File](FileForm.md). The file holds the railroad and no
 drawing instruction ([Data Model](DataModel.md) 3.4); a view computes the plan, and two views
 that follow this method draw the same plan from the same file.
 
@@ -12,9 +12,9 @@ the straight main track route, sizes. This document states the order of work tha
 
 | Term | Meaning |
 | :--- | :--- |
-| thing | A switch, a derail, a joint (the `irj` record), a bumper or an edge: what the file states along the track. |
+| thing | A switch, a derail, a joint (an `irj` or a `joint`), a bumper or an edge: what stands on the track. |
 | end | One of a thing's ends: `common`, `normal` and `reverse` of a switch or a derail; `left` and `right` of a joint; the one end, `track`, of a bumper or an edge. The first end of a thing is `common`, `left` or `track`. |
-| piece | The track between two ends, where one names the other. |
+| piece | The track between two ends of things: the sections from the one to the other, or none where the two ends name each other. |
 | lane | A level of the plan. Lane 0 is the lane of the seed. A lane number rises down the page. |
 | column | A position across the plan, in units. One unit is the width of a 45 degree leg from one lane to the next. |
 | turning end | The end of a switch that changes lane: `reverse`, or `normal` for a switch on a sloping lead (3.3). Only a switch has one. A derail is level track at all three ends. |
@@ -25,10 +25,12 @@ the straight main track route, sizes. This document states the order of work tha
 | count | A whole number that each switch has, from 1 to 6. It is 1 until 3.6 raises it. |
 | reach | The number of lanes that a switch's turning end crosses: its count times its size (3.2). |
 | chain | The switches that the way to a thing left by their turning ends, from the first thing of its group. The last one is the switch that the thing's track left by. A piece has the chain of the thing it is listed from, and that thing too where the piece leaves it by its turning end. |
-| seed | The thing that a line states as its `main track` ([File Form](FileForm.md) 3.2): the first line that states one, in the file's order. |
+| line | The first line of the first subdivision, in the file's order. |
+| position | Where a place is along the line, counted in stations from left to right (3.1). |
+| seed | The thing where the plan starts (3.1). |
 | pushed thing | A thing whose lane came over a crossover, or along track that turns nowhere from such a thing (3.4). |
 | pushed piece | A cut piece (3.6), or a piece whose two things are both pushed. |
-| the file's order | Places as the file lists them; in a place, switches, derails, joints, bumpers, edges; in each, as listed. |
+| the file's order | Places as the file lists them; in a place, switches, derails, insulated joints, other joints, bumpers, edges; in each, as listed. |
 
 ## 2. Order of work
 
@@ -37,7 +39,7 @@ Steps 4 to 7 repeat until a round changes nothing, and for 600 rounds at the mos
 | Step | Decides | From |
 | :--- | :--- | :--- |
 | 1. Sides | Which end of each thing faces left. | The connections, the order of the places on the line. |
-| 2. Sizes | Which switches are drawn at half size. | The seed, each switch's authorization. |
+| 2. Sizes | Which switches are drawn at half size. | Each switch's authorization and its tags. |
 | 3. Leads | Which switches stand on a sloping lead. | The connections and the hands. |
 | 4. Lanes | The lane of each thing. | A walk from the seed, least cost first. |
 | 5. Columns | The column of each thing. | The lanes, the order of the places, the room that each piece needs. |
@@ -50,19 +52,42 @@ Steps 4 to 7 repeat until a round changes nothing, and for 600 rounds at the mos
 
 ### 3.1 Sides
 
-**Where a place is on the line.** The first line of the first subdivision gives the order. A
-place stands at the station of its `location`, or at the station of its own name, or between
-two stations by its milepost. A place that has none of these has no position: it gives no
-vote here and has no turn in 3.5.
+**The pieces.** From an end of a thing the view follows the connections through each section to the next
+thing. A connection holds where each of its two ends names the other
+([Layout File](FileForm.md#43-records-that-must-agree) 4.3). Where they disagree, both ends are open, and an open end makes no piece.
+
+**Where a place is on the line.** The locations of the line are in their order, from left to right, or from right
+to left where the line states `"distances rise to": "left"`. The stations have the positions 0, 1, 2 and so on. Every other
+location has a position between those of the stations beside it:
+
+| The location is | Its position |
+| :--- | :--- |
+| Between two stations, and all three state a distance | By its distance from the two. The distance across an equation is that of the line, without the step in the count. |
+| Between two stations otherwise | Evenly with the other locations between the two, in their order. |
+| Before the first station | Evenly between -1 and 0, in their order. |
+| Past the last station | Evenly between the last station and one more, in their order. |
+
+A place has the position of its `location`, or else of the station that has its ID, where exactly one line has one. A thing is
+at the position of its place, also where it refers to a location of its own. A place that has no location on the line has no
+position: it gives no vote here and has no turn in 3.5.
+
+**The seed** is the first of these that names a thing:
+
+1. The line's `begins at`.
+2. The limits of its `mains` bands, `from` and then `to`, band by band in the file's order. The limit `{"end": "left"}` or
+   `{"end": "right"}` names none.
+3. The line's `ends at`.
+4. The first thing, in the file's order, that carries the tag `main track`, and where none does, the first thing.
+
+On the Coast the seed is switch 599 at Coyote, where the two main tracks become one.
 
 **Groups.** Start at the seed with its first end on the left. A far end faces the end that
 names it, so each thing reached takes its side from the thing before it. The things reached
 are one group. Each further group starts at the first thing, in the file's order, that no
 group has reached, with its first end on the left.
 
-**Votes.** A group is turned over as a whole where the evidence says so. Each end that names
-an end in another place votes: the place later on the line is on the right. A piece that both
-ends name gives two votes. A joint gives one vote by its own left and right. A group with more
+**Votes.** A group is turned over as a whole where the evidence says so. A piece between two places of different positions
+gives two votes: the place later on the line is on the right. A joint gives one vote by its own left and right. A group with more
 votes against than for is mirrored.
 
 A thing reached with two different sides is track that turns around. The view reports it and
@@ -70,8 +95,7 @@ keeps the side first given.
 
 ### 3.2 Sizes
 
-The seed is on main track, and so is every thing reached from it without passing the `reverse`
-end of a switch. A switch is half size where it is off main track and its
+A switch is on main track where it carries the tag `main track`. A switch is half size where it is off main track and its
 `switch.authorization` is neither `DISPATCHER` nor `DUAL`. Every other thing is full size.
 
 A half size switch reaches half a lane for each count, and the level track at it is half as
@@ -135,11 +159,11 @@ Level track is 2 units, or 1 where either thing is half size.
 track on its left, the second has its track on its right, and the thing at the second's track
 lies to the right of the thing at the first's track, along the track. The second stands to the
 right of the first by the room of both and 1 unit. An edge's room is its stub and its name:
-34 and 5.5 for each character of "to " and the name, over 26. A bumper's room is 6 over 26.
+34 and 5.5 for each character of "to " and the name of the subdivision that it leads to, over 26. A bumper's room is 6 over 26.
 
 **Place by place**, in the order of the line, for each place that has a position and a thing:
 
-1. The floor rises by 2 units for each station between this place and the place before it.
+1. The floor rises by 2 units for each station whose position lies between those of this place and of the place before it.
 2. Each thing of the place stands at least at: the floor; 5 units past the rightmost thing of
    the place before it that is within 1.5 lanes of it; and 2 units short of the rightmost
    thing of every earlier place.
@@ -243,12 +267,35 @@ this comes first where the two differ.
 The name of the track stands over the level part at the inner thing, three tenths of the way
 along it from the leg.
 
+### 3.10 Names, platforms and bands
+
+**The name of a section** stands over the piece that the section is in.
+
+**The names of the main tracks** of a `mains` band stand where the band begins: on the pieces that leave the thing of its
+`from` to the right, from the top down, in the order of the band's list. Where the number of those pieces differs from the number of
+main tracks in the list, or `from` names no thing, the names stand on the pieces that come to the thing of `to` from the left. The limit
+`{"end": "left"}` is the thing of the line's `begins at`, and `{"end": "right"}` that of `ends at`. On the Coast the first band begins at no stated thing, so
+Main 1 and Main 2 are named at switch 599, where the band ends.
+
+**A platform** stands under the piece of the section that it serves, and under the upper one of two. The platforms of one station stand in line:
+at the station's place on the axis, or as near to it as the level part of every one of their pieces allows.
+
+**The axis.** A place stands at the middle of its things, and a station at its position between the places beside it. A station
+before the first place or past the last stands 2 units from the next. A point ([Layout File](FileForm.md#44-locations-and-points) 4.4) that names a thing of
+the plan is where that thing is drawn, and any other point is at its position on the axis.
+
+**The bands** lie under the axis, from the first station or place to the last: the method of operation, then the speed limit for passenger trains and for freight
+trains. A limit of a band of method is at the position of its place or its station. Where no band of method holds, the method is that of the subdivision. A line that
+states no speed band for a kind of train has the limit of its track class there.
+
 ## 4. What the view reports
 
 | Report | When |
 | :--- | :--- |
 | The track turns around. | A thing is reached with two different sides (3.1). |
 | A place is crowded. | A count has come to 6 and two tracks are still in one lane (3.6). |
+| A section is not drawn. | It is in no piece: an end of it is open, or meets a crossing. |
+| The names of a band's main tracks are not drawn. | Neither limit of the band has as many pieces as the band lists main tracks (3.10). |
 | A switch states no hand. | Its `switch.hand` begins with neither `LH` nor `RH`. Its reverse leg is drawn below. |
 
 ## 5. Gaps
@@ -263,6 +310,7 @@ holds the work.
 - A switch off main track that states `LOCKED`, or no authorization, is half size.
 - A cut that economy has made needless stays.
 - The mover's counter is read from the mover's chain, which may be the through piece's own.
+- A platform's `side` moves nothing: it stands under its track.
 - A switch with hand `EQ` is reported as stating no hand.
 - A step that reaches its limit of rounds or passes ends with no report.
 
@@ -271,5 +319,6 @@ holds the work.
 - A main track that has no switch inside the station has no crossover to take a pushed lane
   from, and keeps its lane through the station's tracks.
 - Track that turns around.
-- Detection, signals and crossings.
+- Detection, signals and crossings. A mast has its ID at its joint, above the track where it faces left and below where it faces right.
+- Lines other than the first. Their track is drawn, in the order of the connections, and their stations and bands are not.
 - The timetable's plan at half size.

@@ -5,15 +5,16 @@
   Open it through any HTTP server at the repository root:
       web/viewer.html?file=tools/coast.design.json
       web/viewer.html?file=tools/spcoast.design.json
+      web/viewer.html?file=docs/examples/corporal.design.json
 
-  Built: level 0 (the givens) and level 1 (the main line schematic of Data Model 3.3): each line's
-  stations in order with their mileposts, the bands of main track and of method, the places and
+  Built: level 0 (the givens) and level 1 (the main line schematic of Data Model 3.3): the
+  stations of the first line in order with their distances, the bands of main track and of method, the places and
   what each holds, and the findings of the derived part.
   The page follows the prototype's track charts: the stations over the track, each control point in
-  its box with its milepost, and the bands of method and speed under the same axis. It is one
+  its box with its distance, and the bands of method and speed under the same axis. It is one
   drawing: the station names stand at a slant over the track, each place has a box under it with what
   it holds, and a river or a highway of the line's annotations passes under the track where it is. A
-  passenger station has a grey box, beside the track that states it, with the platform's length.
+  passenger station has a grey box for each platform, beside the section that it serves, with the platform's length.
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
   away, the lead goes on down through the normal end and the reverse end runs level), and each thing stands to
@@ -27,8 +28,8 @@
   Not built: signal levers, shortening level track to one unit or steepening a leg
   where a place lacks room, leaving out what the dispatcher does not control, detection, signals' aspects, crossings, track that turns around, anything live.
 
-  The file holds no drawing instruction. Stations are spaced evenly, in the order of the list; a
-  place that is at no station stands between its neighbours by its milepost.
+  The file holds no drawing instruction. docs/TrackPlanMethod.md states how the plan follows from the
+  file: where each place is on the line, where the plan starts, and where the names of the main tracks stand.
 -->
 <html lang="en">
 <head>
@@ -93,13 +94,12 @@
   <div class="scroll" id="machine"></div>
   <div id="machinenotes" class="none"></div>
 </section>
-<h2>Findings</h2>
+<h2 id="findingshead">Findings</h2>
 <div id="findings"></div>
 
 <script>
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
-const STEP = 120, LEFT = 90, RAIL_Y = 150, GAP = 14;
 const LANE = 26, COL = LANE, STATION = 2, LEVEL = 2, APART = 5;   // in units: a station with no track, level track between things, place from place                           // the track plan: one column for each thing, one lane for each level
 const METHOD_COLOUR = {"CTC": "#cfe3f5", "Current of Traffic": "#f5e6b8", "TT&TO": "#e3d5f0",
                        "DTC": "#d6eed6", "TWC": "#d6eed6", "Yard Limits": "#eee"};
@@ -111,53 +111,120 @@ function el(name, attrs, text) {
   return e;
 }
 
-// The band of a list that covers the gap from station i to station i + 1.
-function bandOver(bands, names, i) {
-  for (const b of bands || []) {
-    const a = names.indexOf(b.from.station), z = names.indexOf(b.to.station);
-    if (a >= 0 && z >= 0 && Math.min(a, z) <= i && i + 1 <= Math.max(a, z)) return b;
+const KINDS = ["switch", "derail", "crossing", "irj", "joint", "mast", "sign", "bumper", "edge", "section"];
+const kindIn = ref => KINDS.find(k => k in ref);
+const isTheirs = v => ["DISPATCHER", "DUAL"].includes(v["switch.authorization"]);
+const isMain = v => (v.tags || []).includes("main track");
+
+// The first line of the first subdivision, as the view uses it: its stations in order from left to right, and
+// the position of each place. A position is counted in stations: a station has a whole number, and a location
+// between two stations lies between their numbers by its distance. (Track Plan Method 3.1)
+function lineOf(design) {
+  const [subName, sub] = Object.entries((design.layout || {}).subdivision || {})[0] || [];
+  const [id, line] = Object.entries((sub || {}).line || {})[0] || [];
+  if (!line) return null;
+  // Every location with the length of line that lies before it: across an equation the count of distance steps.
+  const rises = line["distances rise to"] !== "left", near = rises ? "left" : "right", over = rises ? "right" : "left";
+  const stations = line.stations || {};
+  let step = 0, last = -Infinity, after = null;
+  let spots = (line.locations || []).map(l => {
+    let run;
+    if (l.distance !== undefined) {
+      if (after && l.distance > after[near]) { step += after[over] - after[near]; after = null; }
+      run = last = Math.max(last, l.distance - step);     // the order of the list rules
+    }
+    const eq = l.id in stations && (line.equations || []).find(e => e.after === l.id);
+    if (eq) after = eq;
+    return {id: l.id, name: l.name || l.id, distance: l.distance, run};
+  });
+  if (!rises) spots = spots.reverse().map(s => ({...s, run: s.run === undefined ? undefined : -s.run}));
+  const stops = spots.filter(s => s.id in stations);
+  stops.forEach((s, i) => { s.pos = i; Object.assign(s, {station: true, passenger: stations[s.id].passenger === true, platforms: Object.entries(stations[s.id].platforms || {})}); });
+  for (let i = 0; i < spots.length; i++) {
+    if (spots[i].station) continue;
+    let a = i, z = i;
+    while (a >= 0 && !spots[a].station) a--;
+    while (z < spots.length && !spots[z].station) z++;
+    const A = spots[a], Z = spots[z], even = (i - a) / (z - a);
+    const by = A && Z && [A, Z, spots[i]].every(s => s.run !== undefined) && Z.run > A.run;
+    spots[i].pos = !A ? even - 1 : A.pos + (by ? (spots[i].run - A.run) / (Z.run - A.run) : even);
   }
-  return null;
+  const byId = new Map(spots.map(s => [s.id, s]));
+  // A place is at its `location`, or at the station of its ID where exactly one line has one.
+  const lines = Object.values(design.layout.subdivision).flatMap(x => Object.values(x.line || {}));
+  const at = {}, spotOf = {};
+  for (const [place, rec] of Object.entries(design.places || {})) {
+    const loc = rec.location;
+    const spot = loc ? loc.line === id && byId.get(loc.location !== undefined ? loc.location : loc.station)
+                     : lines.filter(l => place in (l.stations || {})).length === 1 && place in stations && byId.get(place);
+    if (spot) { at[place] = spot.pos; spotOf[place] = spot; }
+  }
+  // The position of a point (File Form 4.4). A thing is at the position of its place: the view places nothing by
+  // a location of the thing's own.
+  const posOf = ref => {
+    if (!ref) return undefined;
+    if (ref.at !== undefined) return at[ref.at];
+    if (ref.end !== undefined) return ref.end === "left" ? -Infinity : Infinity;
+    const spot = byId.get(ref.station !== undefined ? ref.station : ref.location);
+    return spot && spot.pos;
+  };
+  return {id, line, sub, subName, stops, at, spotOf, posOf};
 }
 
-// Where each place is on a line: {place: x}. A place is at its `location`, or at the station of its name.
-function placesOn(lineName, line, places) {
-  const stations = line.stations || [], names = stations.map(s => s.name), out = {};
-  const xOf = i => LEFT + i * STEP;
-  for (const [name, rec] of Object.entries(places)) {
-    const loc = rec.location;
-    if (loc && loc.line !== lineName) continue;
-    const station = loc ? loc.station : name;
-    if (station !== undefined && names.includes(station)) { out[name] = xOf(names.indexOf(station)); continue; }
-    if (!loc || loc.milepost === undefined) continue;
-    let i = 0;
-    while (i + 1 < stations.length && stations[i + 1].milepost <= loc.milepost) i++;
-    const a = stations[i], b = stations[Math.min(i + 1, stations.length - 1)];
-    const part = b.milepost > a.milepost ? (loc.milepost - a.milepost) / (b.milepost - a.milepost) : 0;
-    out[name] = xOf(i) + Math.max(0, Math.min(1, part)) * STEP;
-  }
-  return out;
+// The band of a list that holds just past a position.
+function bandPast(L, bands, pos) {
+  return Object.values(bands || {}).find(b => { const a = L.posOf(b.from), z = L.posOf(b.to); return a !== undefined && z !== undefined && a <= pos && pos < z; }) || {};
 }
 
 // ---- Level 2: the track, by the lanes of Data Model 3.4 --------------------------------------
-// One walk over every place. A track stays in its lane; the reverse leg of a switch leads one lane
+// One walk over every place. The things are switches, derails, joints, bumpers and edges; a piece is the track
+// between two of them, through the sections that lie there. A track stays in its lane; the reverse leg of a switch leads one lane
 // up or down, by the hand; where a leg would lie on another track, the leg that led away from it
 // moves one lane further out. Columns follow the connections from left to right.
 const THROUGH = {switch: ["common", "normal", "reverse"], derail: ["common", "normal", "reverse"],
-                 irj: ["left", "right"], bumper: ["track"], edge: ["track"]};
+                 irj: ["left", "right"], joint: ["left", "right"], bumper: ["track"], edge: ["track"]};
 
-function trackPlan(design) {
+// What an edge says of the track beyond it: the name of the subdivision, or its ID where it has no name.
+function leadsTo(design, edge) {
+  const id = edge["leads to"];
+  return id === undefined ? "" : ((design.layout.subdivision || {})[id] || {}).name || id;
+}
+
+function trackPlan(design, L) {
+  const at = L ? L.at : {};
   const places = design.places || {}, notes = [], nodes = new Map();
   for (const [place, rec] of Object.entries(places))
     for (const kind of Object.keys(THROUGH))
       for (const [name, value] of Object.entries(rec[kind] || {}))
         nodes.set(`${place}|${kind}|${name}`, {id: `${place}|${kind}|${name}`, place, kind, name, value});
-  const far = (node, end) => {                       // the node and end that an end names
-    const ref = node.value[end];
+  // Follow an end over the sections beyond it: the thing and the end that the track reaches, and the sections on
+  // the way. Two ends meet where each names the other (File Form 4.3); where they disagree, both are open.
+  const target = (ref, here) => {
     if (!ref || typeof ref !== "object") return null;
-    const kind = Object.keys(THROUGH).find(k => k in ref);
-    const other = kind && nodes.get(`${ref.at || node.place}|${kind}|${ref[kind]}`);
-    return other ? [other, ref.end || "track"] : null;
+    const kind = kindIn(ref), place = ref.at || here;
+    return kind ? {place, kind, name: ref[kind], end: ref.end || "track", id: `${place}|${kind}|${ref[kind]}`} : null;
+  };
+  const same = (a, b) => a && b && a.id === b.id && a.end === b.end;
+  const follow = (node, end) => {
+    const passed = [];
+    let from = {id: node.id, place: node.place, end}, value = node.value;
+    for (;;) {
+      const to = target(value[from.end], from.place);
+      if (!to) return null;
+      const there = nodes.get(to.id);
+      const record = there ? there.value : to.kind === "section" && ((places[to.place] || {}).section || {})[to.name];
+      if (!record || !same(target(record[to.end], to.place), from)) return null;
+      if (there) return [there, to.end, passed];
+      if (passed.includes(to.id)) return null;
+      passed.push(to.id);
+      from = {id: to.id, place: to.place, end: to.end === "a" ? "b" : "a"}; value = record;
+    }
+  };
+  const met = new Map();
+  const far = (node, end) => {
+    const key = `${node.id}/${end}`;
+    if (!met.has(key)) met.set(key, follow(node, end));
+    return met.get(key);
   };
   const primary = n => THROUGH[n.kind][0];
   // side(n, end): -1 where the end is on the left of the thing, +1 on the right.
@@ -170,13 +237,14 @@ function trackPlan(design) {
   };
 
   const all = [...nodes.values()];
+  // Lane 0 is the lane of the main track where the line begins, where the file says where that is.
   let seed = null;
-  for (const sub of Object.values((design.layout || {}).subdivision || {}))
-    for (const line of Object.values(sub.line || {})) {
-      const m = line["main track"];
-      const kind = m && Object.keys(THROUGH).find(k => k in m);
-      seed = seed || (kind && nodes.get(`${m.at}|${kind}|${m[kind]}`));
-    }
+  if (L) {
+    const limits = Object.values(L.line.mains || {}).flatMap(b => [b.from, b.to]);
+    for (const ref of [L.line["begins at"], ...limits, L.line["ends at"]])
+      seed = seed || (ref && ref.at !== undefined && nodes.get((target(ref) || {}).id)) || null;
+  }
+  seed = seed || all.find(n => isMain(n.value)) || null;
   const order = seed ? [seed, ...all.filter(n => n !== seed)] : all;
 
   // 1. Which end of each thing is on the left: from one thing outward, then by the evidence.
@@ -197,11 +265,11 @@ function trackPlan(design) {
     }
     let vote = 0;                                      // a joint says left and right; places stand in the line's order
     for (const n of comp) {
-      if (n.kind === "irj") vote += n.s === -1 ? 1 : -1;
+      if (n.kind === "irj" || n.kind === "joint") vote += n.s === -1 ? 1 : -1;
       for (const end of THROUGH[n.kind]) {
         const f = far(n, end);
-        if (f && f[0].place !== n.place && design.__at) {
-          const a = design.__at[n.place], b = design.__at[f[0].place];
+        if (f && f[0].place !== n.place) {
+          const a = at[n.place], b = at[f[0].place];
           if (a !== undefined && b !== undefined && a !== b) vote += (b > a) === (side(n, end) === 1) ? 1 : -1;
         }
       }
@@ -214,8 +282,8 @@ function trackPlan(design) {
   // the right of whatever its left ends meet, by the width of the legs between them and one unit of level track.
   // A switch on a lead follows the one before it with no level track between, and a crossover leg is one line.
   // The columns follow the lanes, so cols() runs after each walk.
-  const along = Object.keys(places).filter(pl => (design.__at || {})[pl] !== undefined)
-                      .sort((a, b) => design.__at[a] - design.__at[b]);
+  const along = Object.keys(places).filter(pl => at[pl] !== undefined)
+                      .sort((a, b) => at[a] - at[b]);
   const gap = (n, end, q, qe) => {
     const tn = Math.abs(delta(n, end)), tq = Math.abs(delta(q, qe)), FLAT = LEVEL * Math.min(size(n), size(q));
     if (swung.has(`${n.id}/${end}`)) return Math.abs(n.lane - q.lane) + FLAT;   // room for the leg that brings it back
@@ -240,7 +308,7 @@ function trackPlan(design) {
     }
     return ahead.get(n.id);
   };
-  const stub = n => (n.kind === "edge" ? 34 + 5.5 * ("to " + (n.value["leads to"] || "")).length : 6) / COL;
+  const stub = n => (n.kind === "edge" ? 34 + 5.5 * ("to " + leadsTo(design, n.value)).length : 6) / COL;
   const loose = all.filter(n => THROUGH[n.kind].length === 1 && far(n, THROUGH[n.kind][0]));
   const facing = () => {
     const pairs = [];
@@ -273,7 +341,7 @@ function trackPlan(design) {
     for (const pl of along) {
       const mine = all.filter(n => n.place === pl);
       if (!mine.length) continue;
-      const pos = (design.__at[pl] - LEFT) / STEP;      // where the place is, in stations along the line
+      const pos = at[pl];                               // where the place is, in stations along the line
       for (let i = Math.floor(before) + 1; i < pos; i++) floor += STATION;   // a station with no track keeps its room
       before = pos;
       // Clear of the place before it in the lanes that both use; elsewhere it may reach two units over it.
@@ -302,16 +370,9 @@ function trackPlan(design) {
   // piece is drawn level in that lane with a leg back to its own lane where the station is past.
   const swung = new Set();
   let station = new Set();                             // the places that have a track of a station
-  // Yard and industry track is drawn at half size: a crew's switch that is not on the main track changes lane by
+  // Yard and industry track is drawn at half size: a crew's switch that has no tag `main track` changes lane by
   // half a lane, and the level track at it is half as long. Main track, its crossovers and its sidings are full size.
-  const onMain = new Set(seed ? [seed] : []);
-  for (const n of onMain)
-    for (const end of THROUGH[n.kind]) {
-      const f = far(n, end);
-      if (f && !(reverses(n) && end === "reverse") && !(reverses(f[0]) && f[1] === "reverse")) onMain.add(f[0]);
-    }
-  const theirs = n => ["DISPATCHER", "DUAL"].includes(n.value["switch.authorization"]);
-  const size = n => (reverses(n) && !theirs(n) && !onMain.has(n) ? 0.5 : 1);
+  const size = n => (reverses(n) && !isTheirs(n.value) && !isMain(n.value) ? 0.5 : 1);
   const reach = n => (jump.get(n.id) || 1) * size(n);
   const step = n => d(n) * reach(n);
   // A switch on a lead that slopes away from the main track: its normal end goes on down the slope and
@@ -378,7 +439,7 @@ function trackPlan(design) {
           if (q.pushed && (!n.pushed || (station.has(q.place) && !station.has(n.place)))) from = q;
           la = lb = from === n ? la : lb;
         }
-        pieces.push({n, end, q, qe, la, lb, flat: la === lb, swing, cross: turns(n, end) && turns(q, qe) && n.lane !== q.lane, c0: Math.min(n.col, q.col), c1: Math.max(n.col, q.col),
+        pieces.push({n, end, q, qe, sections: f[2], la, lb, flat: la === lb, swing, cross: turns(n, end) && turns(q, qe) && n.lane !== q.lane, c0: Math.min(n.col, q.col), c1: Math.max(n.col, q.col),
                      chain: swing ? from.chain : turns(n, end) ? [...n.chain, n] : n.chain});
       }
     const when = pc => Math.max(pc.n.seq, pc.q.seq);
@@ -548,60 +609,84 @@ function trackPlan(design) {
   for (const n of all)
     if (reverses(n) && !/^(LH|RH)/.test(n.value["switch.hand"] || ""))
       notes.push(`${n.place} switch ${n.name} states no hand; its reverse leg is drawn below.`);
-  return {all, pieces, notes, laneOf, side, primary, far, size};
+  const drawn = new Set(pieces.flatMap(p => p.sections));
+  for (const [place, rec] of Object.entries(places))
+    for (const id of Object.keys(rec.section || {}))
+      if (!drawn.has(`${place}|section|${id}`))
+        notes.push(`${place} section ${id} is not drawn: it joins no two of the switches, derails, joints and ends of track.`);
+  return {all, nodes, pieces, notes, laneOf, side, primary, far, size};
 }
 
-// The axis of the page: where each station of the line stands, from where its places' track is.
+// Where the name of each main track of a band stands: on the track that leaves the band's first limit into the
+// band, counted from the top down; where that limit has another number of tracks, on the track that comes to its
+// last limit. (Track Plan Method 3.10)
+function mainNames(L, plan) {
+  const out = [];
+  if (!L) return out;
+  for (const [id, band] of Object.entries(L.line.mains || {})) {
+    const mains = band["main tracks"] || [];
+    if (!mains.some(m => m.name)) continue;
+    const ends = (ref, way) => {
+      const stated = ref.at ? ref : L.line[ref.end === "left" ? "begins at" : "ends at"];
+      const n = stated && stated.at && plan.nodes.get(`${stated.at}|${kindIn(stated)}|${stated[kindIn(stated)]}`);
+      return !n ? [] : THROUGH[n.kind].filter(end => plan.side(n, end) === way && plan.far(n, end))
+        .sort((a, b) => plan.laneOf(n, a) - plan.laneOf(n, b))
+        .map(end => plan.pieces.find(p => (p.n === n && p.end === end) || (p.q === n && p.qe === end)));
+    };
+    const found = [ends(band.from, 1), ends(band.to, -1)].find(ps => ps.length === mains.length);
+    if (found) mains.forEach((m, i) => { if (m.name) out.push({p: found[i], name: m.name}); });
+    else plan.notes.push(`Band ${id}: the names of its main tracks are not drawn; neither limit has ${mains.length} tracks that lead into it.`);
+  }
+  return out;
+}
+
 // The timetable: a row for each station and for each place that is at no station, in the order of the line, with
 // the main track running down the page beside them.
-function drawTimetable(design, lineName, line, sub) {
-  const places = design.places || {}, stations = line.stations || [], names = stations.map(s => s.name);
-  const rows = stations.map((s, i) => ({station: s, i, mp: s.milepost, places: []}));
-  const extra = [];
-  for (const [name, rec] of Object.entries(places)) {
-    const loc = rec.location;
-    if (loc && loc.line !== undefined && loc.line !== lineName) continue;
-    const st = loc ? loc.station : name;
-    if (st !== undefined && names.includes(st)) { rows[names.indexOf(st)].places.push(name); continue; }
-    if (!loc || loc.milepost === undefined) continue;
-    let i = 0;
-    while (i + 1 < stations.length && stations[i + 1].milepost <= loc.milepost) i++;
-    extra.push({place: name, after: i, mp: loc.milepost, places: [name]});
+function drawTimetable(design, L) {
+  const places = design.places || {}, line = L.line;
+  const all = L.stops.map(s => ({station: s, pos: s.pos, distance: s.distance, places: []}));
+  for (const [name, spot] of Object.entries(L.spotOf)) {
+    if (spot.station) all[spot.pos].places.push(name);
+    else all.push({place: name, pos: spot.pos, distance: spot.distance, places: [name]});
   }
-  const all = [];
-  rows.forEach((r, i) => { all.push(r); for (const e of extra.filter(e => e.after === i).sort((a, b) => a.mp - b.mp)) all.push(e); });
+  all.sort((a, b) => a.pos - b.pos);
   const table = document.createElement("table");
   table.className = "tt";
-  const dir = (design.layout || {}).directions || {};
-  table.innerHTML = `<caption>${design.layout.railroad || ""} &middot; ${lineName} line${dir.right ? " &middot; " + dir.right.toUpperCase() + "WARD, reading down" : ""}</caption>` +
-    "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Turnout speed</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>";
+  const dir = {...((design.layout || {}).directions || {}), ...(L.sub.directions || {})};
+  const roads = design.railroads || {}, road = L.sub.railroad || design.layout.railroad;
+  const caption = document.createElement("caption");
+  caption.textContent = [road && ((roads[road] || {}).name || road), `${line.name || L.id} line`, dir.right && `${dir.right.toUpperCase()}WARD, reading down`].filter(Boolean).join(" \u00b7 ");
+  table.append(caption);
+  table.insertAdjacentHTML("beforeend",
+    "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Turnout speed</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>");
   const H = 31, W = 64, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
-  let gap = -1;
   all.forEach((r, k) => {
-    if (r.station) gap = r.i;
-    const mains = (bandOver(line.mains, names, Math.min(gap, names.length - 2)) || {}).is, two = mains === "2MT" || mains === "Double";
+    const isTwo = pos => ["2MT", "Double"].includes(bandPast(L, line.mains, pos).is);
+    const mains = bandPast(L, line.mains, r.pos).is, two = isTwo(r.pos);
     const y0 = k * H, y1 = y0 + H, cy = y0 + H / 2, last = k === all.length - 1;
     svg.append(el("line", {x1: 24, y1: k ? y0 : cy, x2: 24, y2: last ? cy : y1, class: "rail"}));
-    r.two = two && !last;
-    if (r.two) svg.append(el("line", {x1: 38, y1: cy, x2: 38, y2: y1, class: "rail"}));
-    const before = k > 0 && all[k - 1].two;
-    if (before) svg.append(el("line", {x1: 38, y1: y0, x2: 38, y2: cy, class: "rail"}));
-    if (before !== r.two) svg.append(el("line", {x1: 24, y1: cy + (r.two ? -7 : 7), x2: 38, y2: cy + (r.two ? 7 : -7), class: "rail"}));
-    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => ["DISPATCHER", "DUAL"].includes(v["switch.authorization"])).map(([n]) => n));
+    if (two && !last) svg.append(el("line", {x1: 38, y1: cy, x2: 38, y2: y1, class: "rail"}));
+    const before = isTwo(k ? all[k - 1].pos : r.pos - 1e-6);
+    if (before && k) svg.append(el("line", {x1: 38, y1: y0, x2: 38, y2: cy, class: "rail"}));
+    if (before !== two) svg.append(el("line", {x1: 24, y1: cy + (two ? -7 : 7), x2: 38, y2: cy + (two ? 7 : -7), class: "rail"}));
+    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
     if (held.length) svg.append(el("circle", {cx: 24, cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
     if (r.station && r.station.passenger) svg.append(el("rect", {x: 44, y: cy - 5, width: 16, height: 10, class: "depot"}));
-    const tracks = [], platform = [];
-    for (const rec of Object.values(places)) for (const t of rec.track || []) {
-      if (r.station && t.station === r.station.name && t.platform !== undefined && !platform.includes(t.platform + "'")) platform.push(t.platform + "'");
-    }
-    for (const pl of r.places) for (const t of places[pl].track || [])
+    const lengths = r.station ? r.station.platforms.map(([, p]) => p.length).filter(n => n !== undefined) : [];
+    const platform = [...new Set(lengths)].map(n => n + "'"), tracks = [];
+    for (const pl of r.places) for (const t of Object.values(places[pl].section || {}))
       if (t.name) tracks.push(t.name + (t.length !== undefined ? ` ${t.length}'` : ""));
+    // The main tracks of each band that begins at this row, or, for the first row, before it.
+    for (const b of Object.values(line.mains || {})) {
+      const from = L.posOf(b.from);
+      if (from === r.pos || (k === 0 && from < r.pos)) for (const m of b["main tracks"] || []) if (m.name) tracks.push(m.name);
+    }
     const tr = document.createElement("tr");
     tr.className = r.station ? "station" : "place";
     const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; };
     if (k === 0) { const td = cell("", "plan"); td.rowSpan = all.length; td.append(svg); }
-    cell(r.mp === undefined ? "" : r.mp.toFixed(r.station ? 1 : 2), "mp");
+    cell(r.distance === undefined ? "" : r.distance.toFixed(r.station ? 1 : 2), "mp");
     cell(r.station ? r.station.name : (cp ? "CP " : "") + r.place, "nm");
     cell(platform.join(", "));
     cell((r.station && cp ? "CP: " : "") + held.join(" "));
@@ -616,7 +701,7 @@ function drawTimetable(design, lineName, line, sub) {
     cell([...speeds].map(([pair, ns]) => speeds.size > 1 ? `${ns.join(" ")}: ${pair}` : pair).join(", "));
     cell(tracks.join(", "));
     cell(r.station && !last ? mains || "" : "");
-    cell(r.station && !last ? (bandOver(line.method, names, r.i) || {}).is || (sub.method || {}).is || "" : "");
+    cell(r.station && !last ? bandPast(L, line.method, r.pos).is || (L.sub.method || {}).is || "" : "");
     table.append(tr);
   });
   return table;
@@ -624,8 +709,9 @@ function drawTimetable(design, lineName, line, sub) {
 
 // The levers of a machine: a column for each of the dispatcher's switches, in the order of the line, under its
 // switch on the board above.
-function drawLevers(levers, width, W) {
-  const svg = el("svg", {width, height: 150, viewBox: `0 0 ${width} 150`});
+function drawLevers(levers, board, W) {
+  const [left, , width] = board.getAttribute("viewBox").split(" ");
+  const svg = el("svg", {width, height: 150, viewBox: `${left} 0 ${width} 150`});
   levers.forEach((n, k) => {
     const cx = 70 + (k + 0.5) * W;
     svg.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: 140, rx: 3, class: "col"}));
@@ -641,38 +727,49 @@ function drawLevers(levers, width, W) {
   return svg;
 }
 
-function axisOf(design, line, plan) {
-  const stations = line.stations || [], cx = {};
+// The axis of the page: where each station of the line stands, from where its places' track is.
+function axisOf(L, plan) {
+  const cx = {};
   for (const n of plan.all) {
     const c = cx[n.place] = cx[n.place] || {a: Infinity, b: -Infinity};
     c.a = Math.min(c.a, 70 + n.col * COL); c.b = Math.max(c.b, 70 + n.col * COL);
   }
-  const anchors = Object.keys(cx).filter(pl => design.__at[pl] !== undefined)
-    .map(pl => ({pos: (design.__at[pl] - LEFT) / STEP, x: (cx[pl].a + cx[pl].b) / 2}))
+  const anchors = Object.keys(cx).filter(pl => L.at[pl] !== undefined)
+    .map(pl => ({pos: L.at[pl], x: (cx[pl].a + cx[pl].b) / 2}))
     .sort((a, b) => a.pos - b.pos);
   if (!anchors.length) return null;
-  const xs = stations.map((_, i) => {
+  const xs = L.stops.map((_, i) => {
     const first = anchors[0], last = anchors[anchors.length - 1];
     if (i <= first.pos) return first.x - (first.pos - i) * STATION * COL;
     if (i >= last.pos) return last.x + (i - last.pos) * STATION * COL;
     const k = anchors.findIndex(a => a.pos >= i), a = anchors[k - 1], b = anchors[k];
     return a.x + (b.x - a.x) * (i - a.pos) / (b.pos - a.pos);
   });
-  const placeX = {};
-  for (const pl of Object.keys(cx)) if (design.__at[pl] !== undefined) placeX[pl] = (cx[pl].a + cx[pl].b) / 2;
-  const width = Math.max(xs[xs.length - 1] || 0, ...Object.values(cx).map(c => c.b)) + 120;
-  return {xs, placeX, width, span: cx};
+  const ends = xs.concat(anchors.map(a => a.x)), x0 = Math.min(...ends), x9 = Math.max(...ends);
+  const width = Math.max(x9, ...Object.values(cx).map(c => c.b)) + 120;
+  // The x of any position on the line, between the stations and the places beside it.
+  const marks = xs.map((x, pos) => ({pos, x})).concat(anchors).sort((a, b) => a.pos - b.pos || a.x - b.x);
+  const xAt = pos => {
+    if (pos === undefined) return undefined;
+    const k = marks.findIndex(m => m.pos >= pos);
+    if (k < 0) return x9;
+    if (pos === -Infinity) return x0;
+    const b = marks[k], a = marks[k - 1];
+    if (!a) return b.x;
+    return b.pos === a.pos || b.pos === pos ? b.x : a.x + (b.x - a.x) * (pos - a.pos) / (b.pos - a.pos);
+  };
+  return {xs, x0, x9, xAt, width};
 }
 
-function drawTrack(design, plan, axis, line, sub) {
+function drawTrack(design, plan, axis, L) {
   const places = design.places || {};
   if (!plan.all.length) return null;
-  const stations = (line && line.stations) || [], names = stations.map(s => s.name);
+  const stations = L ? L.stops : [], line = L ? L.line : {}, sub = L ? L.sub : {};
   const lanes = plan.all.map(n => n.lane).concat(plan.pieces.flatMap(p => [p.la, p.lb]));
   const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 138;
   const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
   const bottom = y(max) + 26;
-  // Each place has a box under the track: its name, its milepost, and what it holds.
+  // Each place has a box under the track: its name, its distance, and what it holds.
   const mid = {};
   for (const n of plan.all) { const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity}; m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); }
   const boxes = Object.entries(mid).map(([name, m]) => {
@@ -689,24 +786,28 @@ function drawTrack(design, plan, axis, line, sub) {
   }
   const bandY = bottom + 14 + Math.max(1, lastIn.length) * rowH + 8;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
-  const svg = el("svg", {width, height, viewBox: `0 0 ${width} ${height}`});
+  // Room on the left for what stands left of the first thing: its name, or the name of where an edge leads.
+  const left = Math.max(0, ...plan.all.map(n => 40 - x(n) + (n.kind === "edge" && plan.side(n, "track") === 1 ? 6.5 * ("to " + leadsTo(design, n.value)).length : 0)));
+  const svg = el("svg", {width: width + left, height, viewBox: `${-left} 0 ${width + left} ${height}`});
 
-  const platforms = [], named = [], stated = new Set();           // the track that states a station (File Form 3.7)
-  for (const [place, rec] of Object.entries(places))
-    for (const t of rec.track || []) {
-      if (!t.station && !t.name) continue;
-      const kind = Object.keys(THROUGH).find(k => k in t.on), end = t.on.end || "track";
-      const id = `${t.on.at || place}|${kind}|${t.on[kind]}`;
-      const p = plan.pieces.find(q => (q.n.id === id && q.end === end) || (q.q.id === id && q.qe === end));
-      if (p && t.station) { platforms.push({p, t}); stated.add(t.station); }
-      if (p && t.name) named.push({p, t});
+  // Each platform stands beside the sections that it serves, and each name over its track.
+  const pieceOf = new Map(plan.pieces.flatMap(p => p.sections.map(id => [id, p])));
+  const platforms = [], names = new Map();
+  for (const s of stations)
+    for (const [, t] of s.platforms) {
+      const beside = [...new Set((t.sections || []).map(r => pieceOf.get(`${r.at}|section|${r.section}`)).filter(Boolean))];
+      if (beside.length) platforms.push({p: beside.sort((a, b) => a.la - b.la)[0], t, s});
     }
+  const nameOn = (p, text) => { if (p) names.set(p, (names.get(p) || []).concat(text)); };
+  for (const [place, rec] of Object.entries(places))
+    for (const [id, t] of Object.entries(rec.section || {})) if (t.name) nameOn(pieceOf.get(`${place}|section|${id}`), t.name);
+  for (const m of plan.mainNames) nameOn(m.p, m.name);
   if (axis) stations.forEach((s, i) => {              // the stations, over the track
     const sx = axis.xs[i];
     svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station"}, s.name));
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp"},
-                  s.milepost === undefined ? "" : s.milepost.toFixed(1)));
-    if (s.passenger && !stated.has(s.name)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
+                  s.distance === undefined ? "" : s.distance.toFixed(1)));
+    if (s.passenger && !platforms.some(pf => pf.s === s)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
   });
 
   const span = {};                                    // each place: a control point has its box
@@ -714,14 +815,13 @@ function drawTrack(design, plan, axis, line, sub) {
     const sp = span[n.place] = span[n.place] || {a: Infinity, b: -Infinity, top: Infinity, low: -Infinity, cp: false};
     sp.a = Math.min(sp.a, x(n)); sp.b = Math.max(sp.b, x(n));
     sp.top = Math.min(sp.top, y(n.lane)); sp.low = Math.max(sp.low, y(n.lane));
-    if (n.value["switch.authorization"] === "DISPATCHER" || n.value["switch.authorization"] === "DUAL") {
+    if (isTheirs(n.value)) {
       if (places[n.place]["control point"] === true) sp.cp = true;   // the place states it (File Form 3.6)
       sp.ca = Math.min(sp.ca === undefined ? Infinity : sp.ca, x(n)); sp.cb = Math.max(sp.cb === undefined ? -Infinity : sp.cb, x(n));
     }
   }
   for (const b of boxes) {
-    const sp = span[b.name], loc = places[b.name].location || {}, st = stations.find(s => s.name === (loc.station || b.name));
-    const mp = loc.milepost !== undefined ? loc.milepost : st && st.milepost, by = bottom + 14 + b.row * rowH;
+    const sp = span[b.name], mp = L && L.spotOf[b.name] && L.spotOf[b.name].distance, by = bottom + 14 + b.row * rowH;
     if (sp.cp) svg.append(el("rect", {x: sp.ca - 20, y: sp.top - 22, width: sp.cb - sp.ca + 40, height: bottom - sp.top + 22, class: "cp"}));
     svg.append(el("line", {x1: b.x, y1: bottom, x2: b.x, y2: by, class: "tick"}));
     svg.append(el("rect", {x: b.x - 58, y: by, width: 116, height: b.h, rx: 3, class: "place"}));
@@ -734,18 +834,20 @@ function drawTrack(design, plan, axis, line, sub) {
 
   if (axis) {                                          // the bands, under the same axis
     const klass = line["track class"] || 3, speed = {1: [15, 10], 2: [30, 25], 3: [60, 40], 4: [80, 60], 5: [90, 80]}[klass];
-    const x0 = axis.xs[0], x9 = axis.xs[axis.xs.length - 1], later = [];
-    for (let i = 0; i + 1 < stations.length; i++) {
-      const x1 = axis.xs[i], x2 = axis.xs[i + 1];
-      const is = (bandOver(line.method, names, i) || {}).is || (sub.method || {}).is;
-      if (!is) continue;
+    const {x0, x9} = axis, later = [];
+    const cuts = Object.values(line.method || {}).flatMap(b => [L.posOf(b.from), L.posOf(b.to)]).filter(Number.isFinite);
+    const steps = [-Infinity, ...new Set(cuts.sort((a, b) => a - b)), Infinity];
+    let prior;
+    for (let i = 0; i + 1 < steps.length; i++) {
+      const x1 = axis.xAt(steps[i]), x2 = axis.xAt(steps[i + 1]), is = bandPast(L, line.method, steps[i]).is || (sub.method || {}).is;
+      if (!is || x2 <= x1) continue;
       svg.append(el("rect", {x: x1, y: bandY, width: x2 - x1, height: 15, fill: METHOD_COLOUR[is] || "#eee"}));
-      const prior = i > 0 && ((bandOver(line.method, names, i - 1) || {}).is || (sub.method || {}).is);
       if (prior !== is) later.push(el("text", {x: x1 + 4, y: bandY + 11, class: "band"}, is));
+      prior = is;
     }
     for (const t of later) svg.append(t);
     if (speed) [["Passenger", speed[0], "#eceb9a"], ["Freight", speed[1], "#f7f7f7"]].forEach(([who, mph, fill], k) => {
-      if ((line[who.toLowerCase() + " speed"] || []).length) return;      // the timetable states this row, below
+      if (Object.keys(line[who.toLowerCase() + " speed"] || {}).length) return;      // the timetable states this row, below
       const by = bandY + 18 + k * 15;
       svg.append(el("rect", {x: x0, y: by, width: x9 - x0, height: 15, fill, stroke: "#333", "stroke-width": .6}));
       svg.append(el("text", {x: x0 - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
@@ -755,36 +857,29 @@ function drawTrack(design, plan, axis, line, sub) {
   }
 
   // What lies along the line and no logic reads: a river, a highway. It crosses every track where it is.
-  const marks = stations.map((s, i) => [s.milepost, axis && axis.xs[i]])
-    .concat(Object.entries(places).map(([pl, rec]) => [(rec.location || {}).milepost, axis && axis.placeX[pl]]))
-    .filter(([mp, px]) => mp !== undefined && px !== undefined).sort((a, b) => a[1] - b[1]);
-  const whereIs = loc => {
-    if (!loc) return undefined;
-    if (loc.station !== undefined) { const i = names.indexOf(loc.station); return i < 0 || !axis ? undefined : axis.xs[i]; }
-    if (loc.milepost === undefined || marks.length < 2) return undefined;
-    let k = 0;
-    while (k + 2 < marks.length && marks[k + 1][0] <= loc.milepost) k++;
-    const [m0, x0] = marks[k], [m1, x1] = marks[k + 1];
-    return m1 === m0 ? x0 : x0 + (x1 - x0) * (loc.milepost - m0) / (m1 - m0);
+  // The x of a point (File Form 4.4): a thing of the plan where it is drawn, and anything else by its position.
+  const whereIs = ref => {
+    if (!ref || !axis) return undefined;
+    const n = ref.at !== undefined && plan.nodes.get(`${ref.at}|${kindIn(ref)}|${ref[kindIn(ref)]}`);
+    return n ? x(n) : axis.xAt(L.posOf(ref));
   };
   // The timetable's speed limits (File Form 3.4): a row for passenger trains and a row for freight trains.
-  // A band for some of the main tracks says which: by the name that an entry of the track states, else by its ID
-  // (File Form 3.7).
-  const mainName = new Map();
-  for (const rec of Object.values(places)) for (const t of rec.track || [])
-    if (t.main !== undefined && t.name && !mainName.has(t.main)) mainName.set(t.main, t.name);
-  if (axis && line) [["passenger speed", "Passenger", "#eceb9a"], ["freight speed", "Freight", "#f7f7f7"]].forEach(([list, who, fill], k) => {
-    if (!(line[list] || []).length) return;
+  // A band for some of the tracks says which: by the name of the track, else by its ID.
+  const mainName = new Map(Object.values(line.mains || {}).flatMap(b => (b["main tracks"] || []).map(m => [m.id, m.name || m.id])));
+  const trackName = t => typeof t === "string" ? mainName.get(t) || t : (((places[t.at] || {}).section || {})[t.section] || {}).name || `${t.at}:${t.section}`;
+  if (axis) [["passenger speed", "Passenger", "#eceb9a"], ["freight speed", "Freight", "#f7f7f7"]].forEach(([list, who, fill], k) => {
+    const bands = Object.values(line[list] || {});
+    if (!bands.length) return;
     const by = bandY + 18 + k * 15, cells = new Map();
-    for (const b of line[list]) {
-      if (b.limit === undefined) continue;
+    for (const b of bands) {
       const x1 = whereIs(b.from), x2 = whereIs(b.to);
-      if (x1 === undefined || x2 === undefined) continue;
+      if (x1 === undefined || x2 === undefined || x2 <= x1) continue;
       const key = x1 + " " + x2, c = cells.get(key) || {x1, x2, says: []};
-      c.says.push(b.tracks ? `${b.limit} (${b.tracks.map(id => mainName.get(id) || id).join(", ")})` : String(b.limit));
-      cells.set(key, c);
+      if (b.limit !== undefined) c.says.push(String(b.limit));
+      for (const t of b.tracks || []) c.says.push(`${t.limit} (${trackName(t.track)})`);
+      if (c.says.length) cells.set(key, c);
     }
-    svg.append(el("text", {x: axis.xs[0] - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
+    svg.append(el("text", {x: Math.min(axis.x0, ...[...cells.values()].map(c => c.x1)) - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
     for (const c of cells.values()) {
       svg.append(el("rect", {x: c.x1, y: by, width: c.x2 - c.x1, height: 15, fill, stroke: "#333", "stroke-width": .6}));
       const t = el("text", {x: (c.x1 + c.x2) / 2, y: by + 11, "text-anchor": "middle", class: "band"}, c.says.join(", "));
@@ -793,7 +888,7 @@ function drawTrack(design, plan, axis, line, sub) {
     }
   });
 
-  for (const a of (line && line.annotations) || []) {
+  for (const a of Object.values(line.annotations || {})) {
     const ax = whereIs(a.at || a.from);
     if (ax === undefined) continue;
     const y0 = y(min) - 16, y1 = y(max) + 16, river = a.kind === "river", colour = river ? "#2f7fc1" : "#8a8a8a";
@@ -825,7 +920,7 @@ function drawTrack(design, plan, axis, line, sub) {
     svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: thin ? "rail thin" : "rail"}));
   }
 
-  // A platform, beside the track that states the station. The platforms of one station stand in line: at the
+  // A platform, under the section that it serves. The platforms of one station stand in line: at the
   // station's place on the axis where every one of its tracks passes there, else where the tracks overlap.
   const level = p => {                                // the level part of a piece, clear of its legs
     const a = Math.min(x(p.n), x(p.q)), b = Math.max(x(p.n), x(p.q)), yy = p.flat ? y(p.la) : y(p.n.lane);
@@ -834,13 +929,13 @@ function drawTrack(design, plan, axis, line, sub) {
     return lo < hi ? [lo, hi] : [a, b];
   };
   const platformX = {};
-  for (const {p, t} of platforms) {
-    const [lo, hi] = level(p), g = platformX[t.station] = platformX[t.station] || {lo: -Infinity, hi: Infinity};
+  for (const {p, s} of platforms) {
+    const [lo, hi] = level(p), g = platformX[s.id] = platformX[s.id] || {lo: -Infinity, hi: Infinity};
     g.lo = Math.max(g.lo, lo); g.hi = Math.min(g.hi, hi);
   }
-  for (const {p, t} of platforms) {
-    const g = platformX[t.station], sx = axis ? axis.xs[names.indexOf(t.station)] : undefined;
-    const label = t.platform === undefined ? "" : `${t.platform}'`, w = Math.max(34, label.length * 6 + 10);
+  for (const {p, t, s} of platforms) {
+    const g = platformX[s.id], sx = axis ? axis.xs[s.pos] : undefined;
+    const label = t.length === undefined ? "" : `${t.length}'`, w = Math.max(34, label.length * 6 + 10);
     const m = w / 2 + 14, want = sx === undefined ? g.lo + (g.hi - g.lo) * 0.65 : sx;
     const mx = g.hi - g.lo > 2 * m ? Math.min(g.hi - m, Math.max(g.lo + m, want))
              : g.lo < g.hi ? (g.lo + g.hi) / 2 : x(p.n) + (x(p.q) - x(p.n)) * 0.65;
@@ -849,12 +944,12 @@ function drawTrack(design, plan, axis, line, sub) {
     svg.append(el("text", {x: mx, y: my + 13.5, "text-anchor": "middle", class: "mast", fill: "#1b1f24"}, label));
   }
 
-  for (const {p, t} of named) {                       // the name that a track states, over its level part
+  for (const [p, texts] of names) {                   // the names of a track, over its level part
     let mx = x(p.n) + (x(p.q) - x(p.n)) * (platforms.some(pf => pf.p === p) ? 0.3 : 0.5);
     const my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
     if (p.jog) mx = x(p.jog.outer) + (x(p.jog.inner) - x(p.jog.outer)) * (p.jog.to + (1 - p.jog.to) * 0.3);   // over its level part
     const small = plan.size(p.n) < 1 || plan.size(p.q) < 1;
-    svg.append(el("text", {x: mx, y: my - (small ? 2.5 : 4), "text-anchor": "middle", class: small ? "name small" : "name", fill: "#7a5c00"}, t.name));
+    svg.append(el("text", {x: mx, y: my - (small ? 2.5 : 4), "text-anchor": "middle", class: small ? "name small" : "name", fill: "#7a5c00"}, texts.join(", ")));
   }
 
   for (const n of plan.all) {                         // the things, and their names
@@ -878,13 +973,14 @@ function drawTrack(design, plan, axis, line, sub) {
       const small = plan.size(n) < 1;
       svg.append(el("text", small ? {x: cx - 4, y: rev < 0 ? cy + 9 : cy - 3, "text-anchor": "end", class: "name small"}
                                   : {x: cx, y: rev < 0 ? cy + 15 : cy - 7, "text-anchor": "middle", class: "name"}, n.name));
-    } else if (n.kind === "irj") {
-      svg.append(el("line", {x1: cx, y1: cy - 7, x2: cx, y2: cy + 7, class: "joint"}));
+    } else if (n.kind === "irj" || n.kind === "joint") {
+      svg.append(el("line", {x1: cx, y1: cy - (n.kind === "irj" ? 7 : 3), x2: cx, y2: cy + (n.kind === "irj" ? 7 : 3), class: "joint"}));
       let up = 0, down = 0;                           // a mast stands on the engineer's right
       for (const m of n.value.masts || []) {
-        const dirn = ((places[n.place].mast || {})[m] || {}).direction;
+        const ref = typeof m === "string" ? {mast: m} : m, id = ref.mast;
+        const dirn = (((places[ref.at || n.place] || {}).mast || {})[id] || {}).direction;
         const yy = dirn === "left" ? cy - 10 - 9 * up++ : cy + 16 + 9 * down++;
-        svg.append(el("text", {x: cx, y: yy, "text-anchor": "middle", class: "mast"}, m));
+        svg.append(el("text", {x: cx, y: yy, "text-anchor": "middle", class: "mast"}, id));
       }
     } else {
       const out = -plan.side(n, "track");             // the side with no track
@@ -892,7 +988,7 @@ function drawTrack(design, plan, axis, line, sub) {
       else {
         svg.append(el("line", {x1: cx, y1: cy, x2: cx + out * 30, y2: cy, class: "beyond"}));
         svg.append(el("text", {x: cx + out * 34, y: cy + 4, "text-anchor": out > 0 ? "start" : "end", class: "name"},
-                      n.value["leads to"] ? "to " + n.value["leads to"] : ""));
+                      n.value["leads to"] ? "to " + leadsTo(design, n.value) : ""));
       }
     }
   }
@@ -904,21 +1000,20 @@ function show(design) {
   document.getElementById("title").textContent = L.name || "Layout";
   document.title = (L.name || "Layout") + " - layout file viewer";
   document.getElementById("givens").textContent =
-    [L.railroad, L.region, L.era && "era " + L.era, L.rulebook && "rulebook " + L.rulebook]
+    [((design.railroads || {})[L.railroad] || {}).name || L.railroad, L.region, L.era && "era " + L.era, L.rulebook && "rulebook " + L.rulebook]
       .filter(Boolean).join(" · ");
-  const subs = Object.entries(L.subdivision || {});
-  const first = subs.length ? Object.entries(subs[0][1].line || {})[0] : null;
-  design.__at = first ? placesOn(first[0], first[1], places) : {};
-  const plan = trackPlan(design);
-  const axis = first ? axisOf(design, first[1], plan) : null;
+  const first = lineOf(design);
+  const plan = trackPlan(design, first);
+  plan.mainNames = mainNames(first, plan);
+  const axis = first ? axisOf(first, plan) : null;
   const lines = document.getElementById("lines");
-  for (const [subName, sub] of subs)
+  for (const [subName, sub] of Object.entries(L.subdivision || {}))
     for (const [lineName, line] of Object.entries(sub.line || {})) {
       const h = document.createElement("h2");
       h.textContent = `${subName} subdivision, ${lineName} line`;
       lines.append(h);
     }
-  const track = drawTrack(design, plan, axis, first && first[1], subs.length ? subs[0][1] : {});
+  const track = drawTrack(design, plan, axis, first);
   if (track) document.getElementById("track").append(track);
   const notes = plan.all.length ? plan.notes : ["The file has no track."];
   const tn = document.getElementById("tracknotes");
@@ -927,11 +1022,11 @@ function show(design) {
     for (const t of [...new Set(notes)]) { const li = document.createElement("li"); li.textContent = t; ul.append(li); }
     tn.append(ul);
   }
-  if (first) document.getElementById("timetable").append(drawTimetable(design, first[0], first[1], subs[0][1]));
+  if (first) document.getElementById("timetable").append(drawTimetable(design, first));
 
   // The machine: each of the dispatcher's switches has a column, 2 inches wide, and stands over it on the board.
   // The plan is the same one, with its columns stretched or squeezed so that each such switch is over its lever.
-  const levers = plan.all.filter(n => n.kind === "switch" && ["DISPATCHER", "DUAL"].includes(n.value["switch.authorization"]))
+  const levers = plan.all.filter(n => n.kind === "switch" && isTheirs(n.value))
                          .sort((a, b) => a.col - b.col || a.lane - b.lane);
   if (levers.length && first) {
     const W = 64, marks = levers.map((n, k) => [n.col + k * 1e-6, (k + 0.5) * W / COL]);
@@ -945,14 +1040,14 @@ function show(design) {
       return v0 + (v1 - v0) * (c - c0) / (c1 - c0);
     };
     for (const n of plan.all) n.col = stretch(n.col);
-    const boardAxis = axisOf(design, first[1], plan);
-    const board = drawTrack(design, plan, boardAxis, first[1], subs[0][1]);
+    const boardAxis = axisOf(first, plan);
+    const board = drawTrack(design, plan, boardAxis, first);
     board.style.display = "block";
-    const lv = drawLevers(levers, board.getAttribute("width"), W);
+    const lv = drawLevers(levers, board, W);
     lv.style.display = "block";
     document.getElementById("machine").append(board, lv);
     document.getElementById("machinenotes").textContent =
-      `${levers.length} switch levers, one 2 inch column each. The design has no signals yet, so the machine has no signal levers.`;
+      `Switch levers: ${levers.length}, one 2 inch column each. Signal levers are not built.`;
   }
   const pick = name => {
     for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === name);
@@ -963,9 +1058,16 @@ function show(design) {
   pick(["timetable", "plan", "machine"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "plan");
   const found = [];
   const derived = design.derived || {};
-  for (const f of derived.findings || []) found.push(typeof f === "string" ? f : JSON.stringify(f));
+  // Each finding: the thing that it is about, what the check says of it, and the check (File Form 6.4).
+  const say = (f, place) => {
+    const {at = place, line, in: used, ...rest} = f.item;
+    const what = Object.entries(rest).map(([kind, id]) => `${kind} ${id}`).join(", ") || (line === undefined ? "" : `line ${line}`);
+    return `${at === undefined ? "" : at + ": "}${what}${used ? ` in the ${used}` : ""}: ${f.text} (${f.check})`;
+  };
+  for (const f of derived.findings || []) found.push(say(f));
   for (const [place, rec] of Object.entries(derived.places || {}))
-    for (const f of rec.findings || []) found.push(`${place}: ${f}`);
+    for (const f of rec.findings || []) found.push(say(f, place));
+  if (found.length) document.getElementById("findingshead").textContent = `Findings (${found.length})`;
   const box = document.getElementById("findings");
   if (!design.derived) box.innerHTML = '<span class="none">The file has no derived part.</span>';
   else if (!found.length) box.innerHTML = '<span class="none">None.</span>';
