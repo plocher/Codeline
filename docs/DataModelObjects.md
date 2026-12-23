@@ -4532,8 +4532,8 @@ has an ID and a name, and a band that refers to one main track holds its ID (own
 `reverse` end of switch 797 adds none to the Coast (owner, 2026-12-22). That switch stands at Carnadero, in the double track
 from Luchessa to Corporal, and its `reverse` end leads to the Hollister Branch, whose main track is of the other line.
 
-**The current of traffic is stated in a band**, for each main track by its ID. Which of the lists holds it
-is open ([Roadmap](Roadmap.md) 6).
+**The current of traffic is stated in a band**, for each main track by its ID. *Proposed, and not yet ruled:* the
+`mains` band holds it ([Roadmap](Roadmap.md) 6, item 26).
 
 **An assignment is stated beside the bands, and it is not one.** It gives the stations
 of a line, from one station to another and both included, to an office or to a dispatcher
@@ -4557,9 +4557,11 @@ state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it (section 1). |
+| `name` | `string` | None | A label. |
 | `from`, `to` | A location, or a thing that is at one ([`Object:LOCATION`](#28-objectlocation)), as the kind of the band allows | None. Leaving one out is an error of form. | The stretch. The same station at both limits of a `method` band, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the list | None | Of `mains` and `method`. The value. |
 | `main tracks` | A list of `MainTrack`, in order | One for each main track of its kind, with the IDs that Studio assigns | Of `mains`. Its main tracks, from the top down. *Proposed, and not yet ruled:* the name of the field. |
+| `current of traffic` | For each of its main tracks, by its ID: `left`, `right` | None. Its absence is a finding where the band is `Double`. | *Proposed, and not yet ruled.* Of `mains`. The way that trains run on each main track. |
 | The track of each main track | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
 | `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind on every main track of the stretch, where the band lists no track ([Data Model](DataModel.md) 3.4, "Speed"). |
@@ -5449,14 +5451,15 @@ A layout is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `name` | `string` | None. Its absence is a finding. | A label. |
-| `railroad` | `string` | Not known | The prototype railroad. |
+| `railroad` | The ID of a railroad ([File Form](FileForm.md) 3.24) | Not known | The prototype railroad. |
 | `region` | `string` | Not known | The part of it that the layout follows. |
 | `era` | `string` | Not known | The year or years: `1992`, `1960+`. |
 | `rulebook` | The ID of a rulebook | That of the railroad in the era | It gives the aspects of the signals. |
-| `mast family` | `string` | The family that the railroad had in the era, where it had one | The family of the layout's masts ([`Object:SIGNAL`](#11-objectsignal)). |
+| `mast family` | An enumeration: `COLOR_LIGHT`, `POSITION_LIGHT` ([File Form](FileForm.md) 3.1) | The family that the railroad had in the era, where it had one | The family of the layout's masts ([`Object:SIGNAL`](#11-objectsignal)). |
 | `directions` | `Directions` | `left` and `right` | The timetable's words for the two directions. |
 | `car length` | `uint16` *(scale feet)* | `50` | The standard car of the era. The length of a section is read as a number of them ([`Object:SECTION`](#33-objectsection)). |
 | `preferences` | `Preferences` | The default of each | How a design tool fills in what the designer leaves to it. |
+| Its dispatchers | A list of dispatchers, each with an ID and a `name` | None. The layout has one dispatcher. | *Proposed, and not yet ruled.* The dispatchers of the timetable. |
 | Its tag table | A list of tags | The factory tags | *The form of the field is proposed, and not yet ruled.* The tags that an object of the layout can list ([`Object:TAG`](#35-objecttag)). |
 | Its layer table | A list of layers | None | *The form of the field is proposed, and not yet ruled.* The layers that an object of the layout can state ([`Object:LAYER`](#38-objectlayer)). |
 | Its recipes | A list of recipes | None | *Proposed, and not yet ruled.* What Studio saved to show again ([`Object:RECIPE`](#39-objectrecipe)). |
@@ -5490,7 +5493,7 @@ The features enter the gate when the type is built.
 | Field | Value |
 | :--- | :--- |
 | `name` | SPCoast |
-| `railroad`, `region`, `era` | Southern Pacific, Coast Line, 1992 |
+| `railroad`, `region`, `era` | `SP` ("Southern Pacific"), Coast Line, 1992 |
 | `directions` | `left` is West, `right` is East |
 | It contains | The subdivision Coast |
 
@@ -5515,9 +5518,10 @@ The types are those of [`Object:LAYOUT`](#25-objectlayout).
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it on the layout. |
+| `name` | `string` | None | A label. |
 | `method` | The word of a method of operation | None. Main track that no band covers either is a finding. | The method of operation where no band of a line states one ([`Object:BAND`](#18-objectband)). |
 | `office` | The ID of an office | The only office of the layout | The office that has every station of the subdivision, where no assignment of a line says otherwise. |
-| `dispatcher` | `string` | The layout has one dispatcher | The dispatcher who has every station of the subdivision, where no assignment of a line says otherwise. |
+| `dispatcher` | The ID of a dispatcher of the layout | The only dispatcher of the layout | The dispatcher who has every station of the subdivision, where no assignment of a line says otherwise. |
 | `railroad`, `region`, `era`, `rulebook`, `mast family`, `directions`, `car length` | As in the layout | The layout's, one by one | What differs in this subdivision. |
 | `preferences` | `Preferences` | The layout's, one by one | The preferences that differ in this subdivision. |
 
@@ -5589,11 +5593,12 @@ A line is a named type: it has no commands, no events and no operating state.
 | Type | Values or fields |
 | :--- | :--- |
 | `Equation` | `after`: the last station before the point. `left` and `right`: the distance of the point by the count on each side of it. |
-| `Assignment` | `from` and `to`, each a station, both included, and the office or the dispatcher that has them. |
+| `Assignment` | `from` and `to`, each a station, both included, and the ID of the office or of the dispatcher that has them. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it. |
+| `name` | `string` | None | A label. |
 | `begins at` | A track structure of this line, or an edge of the line that it leaves | None | Where the line begins. |
 | `ends at` | A track structure | None | Where the line ends. |
 | Its track | A list of track objects | None | The track that the line contains. |
@@ -5798,6 +5803,7 @@ A platform is a named type: it has no commands, no events and no operating state
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it (section 1). |
+| `name` | `string` | None | A label. |
 | Its sections | One or two sections | None | The sections that it serves. |
 | `length` | `uint16` *(scale feet)* | Not known | How long it is as built. The section is longer: the engine stands beyond the platform. |
 | `side` | `left`, `right` | None | The side of the section where it stands, looking toward rising distance. It is stated where the platform serves one section. |
@@ -5859,6 +5865,7 @@ A place is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it on the layout. |
+| `name` | `string` | None | A label. |
 | `location` | A line and the ID of one of its locations | The location of the station whose ID is that of the place, where exactly one line has one | Where the place is. |
 | `control point` | `bool` | `false` | The place is a control point of the timetable. A view draws its box and writes `CP` before its ID. |
 | `operator` | `DISPATCHER`, `TOWER` | `DISPATCHER` where the method is CTC, `TOWER` elsewhere | Who works the interlocking of the place. |
@@ -5985,7 +5992,7 @@ A section is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it (section 1). |
-| `a`, `b` | An end of a switch, a derail, a crossing or another section, or an end of track | None. Its absence is a finding. | What each end meets. |
+| `a`, `b` | A side of a joint, an end of a switch, a derail, a crossing or another section, or an end of track | None. Its absence is a finding. | What each end meets. |
 | `name` | `string` | None | A label: what people call it, "Tamien Siding". |
 | `length` | `uint32` *(scale feet)* | Not known | How long it is as built. It says how many cars fit. |
 | `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
@@ -6073,6 +6080,7 @@ None. Its attributes are listed here until the object is built.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it: `832T`. |
+| `name` | `string` | None | A label. |
 | Its track circuits | A list of track circuits, in order along the track | None. Its absence is a finding. | At least one. |
 | `occupied` | `bool`, volatile, `RO` | `true` | `true` while any of its track circuits is occupied. |
 
@@ -6346,6 +6354,7 @@ A finding is a named type: it has no commands, no events and no operating state.
 | :--- | :--- | :--- | :--- |
 | Its check | The ID of a validation check | Derived | The check that gives it ([`Object:VALIDATION_CHECK`](#36-objectvalidation_check)). |
 | Its item | The ID of an object | Derived | The one object that it is about. |
+| What it says | `string` | Derived | *Proposed, and not yet ruled.* What the check says of the item, for people. |
 | Ignored | `bool` | Derived | `true` where the layout lists the check and the item among its ignored findings. |
 | Its reason | `string` | Derived. None where the list states none. | Of an ignored finding. The reason that the layout's list states. |
 
@@ -6542,12 +6551,15 @@ The aspects, and how each head is driven, are the mast appliance's own ([`Object
 | `kind` | `CONTROLLED`, `ABSOLUTE`, `PERMISSIVE` | None. Its absence is a finding. | What a train does that meets it at stop. [`Object:SIGNAL`](#11-objectsignal) has the three kinds. |
 | `signal` | The ID of a signal | None. Its absence is a finding where the mast is `CONTROLLED`. | The signal that works it. The automatic signal of an `ABSOLUTE` or a `PERMISSIVE` mast is made by the loader, one for each such mast and with its ID ([File Form](FileForm.md) 3.14). |
 | `direction` | `left`, `right` | None. Its absence is a finding. | The way that a train moves past it. The mast governs the track on that side of its joint. |
-| `heads` | A list of IDs, from top to bottom | None. Its absence is a finding. | Its heads: `A`, `B`. |
+| `heads` | An unsigned integer, at least 1 | None. Its absence is a finding. | How many heads it has. At this point it seems correct that this is a count with no upper limit in the model (owner, 2026-12-23). The heads are known by their order from the top: `A`, `B`, `C` and on. |
 | `grade plate` | `bool` | `false` | Of a `PERMISSIVE` mast. It carries the "G" plate. |
-| `form` | The name of a form of its family | What the family and the number of heads give | What kind of mast its heads make. A mast states it where its heads do not say it, as with a marker lamp or a dwarf. |
-| `mast family` | `string` | That of the subdivision, and then of the layout | The family of this mast, where it differs. |
+| `form` | An enumeration: the forms of its family in the table of the rulebook, such as `1 head`, `2 heads` and `2 heads with lunar` ([File Form](FileForm.md) 3.15, 3.25) | What the family and the number of heads give | What kind of mast its heads make. A mast states it where its heads do not say it, as with a marker lamp or a dwarf. |
+| `mast family` | An enumeration, as in [`Object:LAYOUT`](#25-objectlayout) | That of the subdivision, and then of the layout | The family of this mast, where it differs. |
 | Its joint | An insulated joint | Derived | Where it stands. The joint lists it. |
 | Its routes | A list of routes | Derived | Every route that begins at it ([`Object:ROUTE`](#12-objectroute)). |
+
+At this point it seems correct that `form` and `mast family` are enumerations, as `kind` is, and no names of things (owner,
+2026-12-23).
 
 **The joint lists its masts**, and a mast does not say where it stands ([Data Model](DataModel.md) 3.4). A mast that no joint
 lists is a finding, and so is one that two joints list. The location of a mast is that of its joint.
@@ -6567,7 +6579,7 @@ Those of its appliance:
 Feature: A signal mast
 
   Background:
-    Given the mast 830WAB, CONTROLLED, of the signal 830, with the direction left and the heads A and B
+    Given the mast 830WAB, CONTROLLED, of the signal 830, with the direction left and 2 heads
     And the insulated joint J3 lists it
 
   Scenario: It is asked for an indication and reports it
@@ -6598,7 +6610,7 @@ The features enter the gate when the type is built.
 | `kind` | `CONTROLLED` |
 | `signal` | `830` |
 | `direction` | `left` |
-| `heads` | `A`, `B` |
+| `heads` | `2` |
 | Its joint | `J3` |
 
 ## `Cluster:TAGS`

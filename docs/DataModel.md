@@ -670,7 +670,7 @@ So a signal mast stands at an insulated joint, and that joint lists it. The sign
 not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
 **A place is a named collection of objects**, such as Corporal. It has an ID, everything at a place
-nests under it, and an ID is read within its place ([Layout File](FileForm.md#22-place-kind-name) 2.2). A place
+nests under it, and an ID is read within its place ([Layout File](FileForm.md#22-place-kind-id) 2.2). A place
 has at most one interlocking, which has its ID, and whose limits are derived from the masts of its
 absolute signals. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
@@ -1468,7 +1468,7 @@ same file. The office's panel and the crew's controls have no form yet
 | Part of the file | It holds |
 | :--- | :--- |
 | `version` | The version of the form, so that a program knows how to read the rest. |
-| `layout` | What belongs to no place: the lines, each with its stations, its bands and its annotations. |
+| `layout` | What belongs to no place: the subdivisions and their lines, each with its locations, its stations, its bands and its annotations, and the tags, the layers, the groups and the recipes. |
 | `places` | Everything else, by place, then kind, then ID. |
 | `derived` | What was worked out from the rest when the file was saved. |
 
@@ -1476,7 +1476,7 @@ The form keeps these promises to the data model:
 
 - **Each fact has one source** (R4). The file holds what the designer stated. What is
   absent has the default that the catalog states. An editor loads the stated part. A reader such as a view or the
-  simulation loads that and the derived part ([Layout File](FileForm.md#21-the-four-parts) 2.1).
+  simulation loads that and the derived part ([Layout File](FileForm.md#21-the-parts) 2.1).
 - **The attributes in the file are those of class `NV config`** (4.1), under their catalog
   names. Operating state is never written.
 - **A design is a valid file at every stage** (R3). Only a mistake of form makes a file

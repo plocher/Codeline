@@ -614,7 +614,7 @@ The field unit has the matching rule: at restart it reads each switch before it 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `mast.rulebook` | `string`, NV config, `VITAL` | `"SP-1990"` | Named rulebook table (e.g., `SPTCO-1960`, `SPTCO-1969`, `SP-1990`, `GCOR-1995`) mapping `(SignalIndication, mast.heads)` → per-head aspects. |
-| `mast.heads` | `uint8` (`1..3`), NV config, `VITAL` | `1` | Number of signal heads (`head.A`, `head.B`, `head.C`). Each head exposes its own composed clusters (`head.A.position.*`, `head.A.color.*`, `head.A.RED.onoff.*`, `head.A.dimming.*`). |
+| `mast.heads` | `uint8` (at least `1`), NV config, `VITAL` | `1` | Number of signal heads. They are named from the top: `head.A`, `head.B`, `head.C` and on. **Not built yet:** the schema and the generated tables limit it to 3 ([plocher/Codeline#77](https://github.com/plocher/Codeline/issues/77)). Each head exposes its own composed clusters (`head.A.position.*`, `head.A.color.*`, `head.A.RED.onoff.*`, `head.A.dimming.*`). |
 | `mast.flash_hz` | `hz`, NV config, `RW` | `1.0` | Flash cadence (`Hz`, 60 FPM default) for flashing aspects. Flashing masts within an interlocking should phase-lock to a shared plant flasher reference (e.g., wall-clock/NTP or periodic group sync) so adjacent heads stay in unison. |
 
 ### `SignalIndication` Permissiveness Ranking
