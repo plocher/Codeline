@@ -299,21 +299,35 @@ the tags. The rule is Studio's, and a tag that the designer states to break a ti
 kept apart is undecided.
 
 **Studio assigns an ID** to whatever the designer places without stating one
-([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1).
+([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). At this point it seems correct that an ID makes sense to
+the person who reads it, and that Studio uses no UUID (owner, 2026-12-23). Studio can propose IDs in the way that railroads
+number their things. These are examples of railroad practice:
 
-**Studio shows names and stores IDs.** The designer reads and types names, and Studio maps each to its ID. Every reference in
+| The things | How railroads number them |
+| :--- | :--- |
+| Switches | Odd numbers, such as `829`. |
+| Signals | Even numbers. The controlled signal of a switch usually has the number of the switch plus 1, such as `830`. |
+| Masts of automatic block signals, track circuits | Patterns of the particular railroad. The masts of automatic block signals may be split into even and odd by direction. |
+| Blocks that the dispatcher sees | Usually an ID based on mileage. |
+| Local track circuits, such as those of cut sections | An ID that starts with a leading zero. |
+
+The numbers are related to the distance from a reference point, usually milepost 0.00 of the line. The designer can change any
+ID that Studio proposes. An ID is read with its place before it ([Data Model](DataModel.md) 4.2).
+
+**Studio shows names and stores IDs.** The designer reads and types names, and Studio maps each to its ID and back. Every reference in
 the file holds an ID. A name may be filled from a template over the attributes of the object, such as
 `${signal}${direction}${heads}` for a mast, or typed as it is, such as `F.91EAB`. Whether every kind of object has a template
 is open.
 
-**The root view of a subdivision is its line, with each place collapsed to its box.** A place expands to its track work, and
-collapses again. A designer can ask for the main line of the Coast, expand Corporal, Sargent and the beet loader, hide them,
-and expand San Jose. Each subdivision is a root of its own, so Hollister has another. The layout is one data model and one
-file, and what Studio needs to show its views again is in both. An off-sheet arrow at a junction leads from the one root to
-the other.
+**The root view is the layout with its subdivisions.** At this point it seems correct that the layout is the root of the data
+model, and so of the view (owner, 2026-12-23). A subdivision has mainlines, industries, dispatchers and
+places. It opens to its lines and places, with each place collapsed to its box. A place expands to its track work, and collapses again. A designer can open the Coast, expand Corporal, Sargent and the
+beet loader, hide them, and expand San Jose, and can open Hollister beside it. The layout is one data model and one file, and
+what Studio needs to show its views again is in both. An off-sheet arrow at a junction leads from the one subdivision to the
+other.
 
-*Proposed, and not yet ruled:* no object stands for a sheet. The root and what it opens into are the subdivision, its line and
-its places. What is expanded and shown is saved as a recipe.
+*Proposed, and not yet ruled:* no object stands for a sheet. The root and what it opens into are the layout, its subdivisions
+and what they have. What is expanded and shown is saved as a recipe.
 
 **A group is moved, named, shown and hidden as one.** Groups nest, and ungrouping is easy. A place is an object of its own
 and is not the group.
@@ -344,7 +358,9 @@ before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and 
 **Undecided:**
 
 - How the file keeps apart a tag that Studio proposed and a tag that the designer stated to break a tie.
-- What a root view shows of a line that belongs to another root.
+- What the view of one open subdivision shows of the line of another.
+- What a subdivision opens to beside its lines and places, such as its industries and its dispatchers.
+- Where the template that a designer chose for names is kept.
 - What Studio does where two paths use the same number of diverging switches.
 - The form of a pattern's file, and where the library is kept.
 - Whether a pasted collection, which becomes a group, also makes a place (section 6).

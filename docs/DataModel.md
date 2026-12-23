@@ -102,6 +102,7 @@ gives the tests for both.
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
 | Gang | Switches that move together on one demand. The leader's ID stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
 | Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
+| Signal mast | A post beside the track that carries heads and governs movement in one direction: its kind, its signal, its direction and its heads. It stands at an insulated joint. | [`Object:MAST`](DataModelObjects.md#40-objectmast) |
 | Track circuit | One detector, and the track that it covers: everything between its insulated joints, or the spot of an optical detector. One that covers a switch and nothing else is an OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | Block | One track circuit or more, reported to the dispatcher as one: occupied or vacant (`829T1`). | [`Object:BLOCK`](DataModelObjects.md#34-objectblock) |
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
@@ -121,7 +122,8 @@ The list is the present one. A new kind of object is added by the tests of secti
 
 The Smart Appliances (turnout, sensor, signal mast, control, lamp) are not in this
 list. They are defined in the [Smart Appliance Catalog](appliances/README.Appliances.md),
-and an object of the data model is tied to the appliance that carries it.
+and an object of the data model is tied to the appliance that carries it. The signal mast of the list is the railroad's
+object, and `Appliance:SIGNALMAST` is its appliance.
 
 ## 3. The Relationships
 
@@ -342,9 +344,9 @@ A band states its stretch, by both of its limits. Each is a location, or a thing
 with that thing. The kind of the band says which things it may begin and end at
 ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
-A band of main tracks and a band of method hold for every main track of their stretch. A speed band holds for the main
+A band of main tracks and a band of method hold for every main track of their stretch. A speed band holds for the
 tracks that it lists, and where it lists none, for every main track of its stretch. Two bands of one list may meet at a
-point, and then they share no stretch. Where two share a stretch on one main track, each of the two has a finding (4.3).
+point, and then they share no stretch. Where two share a stretch on one track, each of the two has a finding (4.3).
 
 A band of method that ends at a station says nothing about the track inside that station. On a line that runs in a loop,
 it may name one station at both limits, and it then covers the whole loop.
@@ -381,8 +383,11 @@ Jose to Coyote can be `2MT` with the names `MT1` and `MT2`, or with the names `S
 
 ![A band of double track names its two main tracks at switch A, from the top down](datamodel/main-names.svg)
 
-A band that refers to one main track gives its order or the name that a band of main tracks gave it. A speed band does so,
-and the current of traffic is stated in a band in the same way.
+Each main track of the band has an ID as well as a name, and a band that refers to one main track holds the ID. A speed band
+does so, and the current of traffic is stated in a band in the same way.
+
+*A reading of the chart, and not yet ruled:* a speed band states a limit for each track that it lists, and it can also refer to the section
+of a track that is not main track, such as a siding ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
 **The count at the start has to fit the band.** Where the band before has two main tracks and the switch adds one, three
 enter. A band there that says two is a finding.
@@ -1323,16 +1328,18 @@ object.
 A change to one kind of object therefore stays inside that kind.
 
 **The name is what the user calls a thing, and the ID is what the data model calls it**
-([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). References hold the ID, and two things can have the
+([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). Every relationship holds an ID, and two things can have the
 same name. Neither has a defined structure, so no logic reads anything out of them. Studio shows names and stores IDs.
-One reference by name stands: a speed band can refer to a
-main track by the name that a `mains` band gave it ([`Object:BAND`](DataModelObjects.md#18-objectband)). Whether it stays is open
-([Roadmap](Roadmap.md) 6, item 26).
 
-**An ID that the designer states is unique within its place and kind.** At this point that seems correct, because
+**An ID has to be unique, and the model requires nothing else of it.** How it is spelled is for the designer and Studio to
+choose ([Studio](Studio.md) 7).
+
+**An ID is unique within its place and kind.** At this point that seems correct, because
 railroads use a number again: Corporal and Sargent each have a switch 1. The same ID can stand for
 two kinds at one place too, as Corporal has a block 832T and a track circuit 832T. So a thing is known by
-its place, its kind and its ID together, and a list that covers the whole layout shows all three.
+its place, its kind and its ID together, and a list that covers the whole layout shows all three. The place is written
+before the ID, as in `Carnadero:797`. Where a layout has several subdivisions, the subdivision can stand before the place, as
+in `Coast:Carnadero:797`.
 A thing that is at no place, such as a line, an office or a field unit, has an ID that is unique
 for its kind on the layout. The ID of a location is unique on its line, and a station has the ID of its location. An entry of
 the catalog states any other scope: that of a selector is its office or fascia, and that of a transport its processor.
@@ -1430,7 +1437,7 @@ list grows as the data model does:
 | A line | The distances of its stations fall along the line with no equation between them, or two stations have one name. |
 | An edge | It names a subdivision that the layout does not define. |
 | A location | A thing that needs one refers to none, and neither does its place. |
-| Bands | One runs backward. Two of one list share a stretch of the same main track. |
+| Bands | One runs backward. Two of one list share a stretch of the same track. |
 | The main tracks of a band | The count at its start differs from the count that its kind states. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |

@@ -68,7 +68,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Section | The rails between two joints: the edge of the track graph. A siding, a house track or an industry track is one section, and further joints can cut it into several, which make one run ([`Object:SECTION`](DataModelObjects.md#33-objectsection)). |
 | Selector | One control that asks for a set of switches at once, as the positions of a ladder ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Siding | Track beside a main track where trains meet and pass. The validation checks read it from the bands: a run with the tag `main track` that begins further inside a band of main tracks and returns to main track of its line, except the run of a crossover ([Data Model](DataModel.md) 3.3). |
-| Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
+| Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts ([`Object:MAST`](DataModelObjects.md#40-objectmast)). |
 | Station | One of two things. On the railroad, an item of the timetable and of the dispatcher, at a location ([`Object:STATION`](DataModelObjects.md#29-objectstation)). On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
@@ -98,12 +98,12 @@ one place in command and control ([Background](Background.md) 5.4).
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
 | Finding | What a validation check says of one object. It is information, and is derived ([`Object:FINDING`](DataModelObjects.md#37-objectfinding)). |
 | Group | A named set of objects that a designer handles as one. Groups nest, and no logic reads them ([`Object:GROUP`](DataModelObjects.md#32-objectgroup)). |
-| Name | What the user calls a thing. It is a label: nothing is read out of it, and two things can have the same one. JMRI has the user name for it. Nothing refers to a name, with one exception: a speed band can refer to a main track by the name that a `mains` band gave it ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
+| Name | What the user calls a thing. It is a label: nothing is read out of it, and two things can have the same one. JMRI has the user name for it. Nothing refers to a name: every relationship holds an ID. |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
 | Host | A computer that runs the design tool or a simulation, or that runs offices and field units as their processor. |
 | Pattern | A group kept in Studio's library, such as a complete passing siding. Placing it copies its objects ([Studio](Studio.md) 7). |
 | Processor | The computer that offices and field units run on: a microcontroller board, or a host ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). |
-| ID, key | An ID is what the data model calls an object, and what references hold: `829` is the ID of a switch at its place. Every object has one. The designer states it, or Studio assigns it. JMRI has the system name for it ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). A name is another thing. A key is JSON's word for the name of a member of an object. |
+| ID, key | An ID is what the data model calls an object, and what references hold: `829` is the ID of a switch at its place. Every object has one, and it is unique ([Data Model](DataModel.md) 4.2). The designer states it, or Studio assigns it. JMRI has the system name for it ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). A name is another thing. A key is JSON's word for the name of a member of an object. |
 | Layer | What an object is drawn on, for drawing and filtering ([`Object:LAYER`](DataModelObjects.md#38-objectlayer)). |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
@@ -115,7 +115,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Released to the crews | Of an interlocking: no office works it, the crews work its switches, and its signals give no authority ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
 | Simulated world | See [Codeline](Codeline.md) 7. |
-| Root view | What Studio shows of a subdivision first: its line, with each place collapsed to its box ([Studio](Studio.md) 7). |
+| Root view | What Studio shows first: the layout with its subdivisions. A subdivision has mainlines, industries, dispatchers and places, and it opens to its lines and places ([Studio](Studio.md) 7). |
 | Stretch | Two ends on a line, `from` and `to`. Every band states one ([Data Model](DataModel.md) 3.3). |
 | Studio | The design tool. |
 | Tag | A word that an object carries, defined in the layout's table of tags ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |

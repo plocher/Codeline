@@ -55,6 +55,7 @@
 - [37. `Object:FINDING`](#37-objectfinding)
 - [38. `Object:LAYER`](#38-objectlayer)
 - [39. `Object:RECIPE`](#39-objectrecipe)
+- [40. `Object:MAST`](#40-objectmast)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:TAGS`](#clustertags)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
@@ -78,10 +79,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Thirty-eight objects are written: the switch, the derail, five controls of a panel or a
+Thirty-nine objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, and the layer and the recipe thirty-eight. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, the layer and the recipe thirty-eight, and the signal mast thirty-nine. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -143,15 +144,15 @@ what the user calls a thing and the ID is what the data model calls it (owner, 2
 
 | | What it is | Who gives it | What reads it |
 | :--- | :--- | :--- | :--- |
-| ID | What identifies the object. | The designer states it, such as `833`, or Studio assigns it. | References hold it. [Data Model](DataModel.md) 4.2 says where it is unique. |
-| Name | A label: what the user calls the thing. | The designer, or a design tool. | A person. Nothing refers to it, with the exception below, and nothing is read out of it. |
+| ID | What identifies the object. | The designer states it, such as `833`, or Studio assigns it. | Every reference and every relationship holds it. [Data Model](DataModel.md) 4.2 says where it is unique. |
+| Name | A label: what the user calls the thing. | The designer, or a design tool. | A person. Nothing refers to it, and nothing is read out of it. |
 
-One reference by name stands: a speed band can refer to a
-main track by the name that a `mains` band gave it ([`Object:BAND`](#18-objectband)). Whether it stays is open
-([Roadmap](Roadmap.md) 6, item 26).
+At this point it seems correct that a person sees the name, and that every relationship between things holds an ID (owner,
+2026-12-23).
 
-An ID that Studio assigns is anonymous, it stays with the object, and a view need not show it. What it looks like, and where
-it is unique, is open ([Roadmap](Roadmap.md) 6, item 26).
+**The model requires of an ID that it is unique, and nothing else.** At this point it seems correct that how an ID is spelled
+is for the designer and Studio to choose (owner, 2026-12-23). Railroads and eras number their things in many ways.
+[Studio](Studio.md) 7 has the patterns that Studio proposes.
 
 **The attributes are the state.** The set of a cluster's attributes is, by definition,
 the complete functional state of the object. An attribute's classes say who writes it:
@@ -2537,8 +2538,7 @@ In the field unit's logic a signal has:
 | For each mast, its routes | Every route that can be reached from the mast. |
 | For each route, its equation | The vital logic of that route, evaluated once in each tick. |
 
-A signal mast is a Smart Appliance
-([`Cluster:MAST`](clusters/README.Clusters.md#clustermast)).
+A signal mast is an object of its own ([`Object:MAST`](#40-objectmast)).
 
 **There are two kinds of signal.** The signal does not know who asks, as a switch does
 not.
@@ -4308,7 +4308,7 @@ and the derivation follows the track from there:
 | Its switches | From the start, each dispatcher's switch that the track meets at its points, and both of its legs. Plain track between two such switches is passed. A leg ends where the track meets anything else. |
 | Its positions | One for each leg that ends. The position states every switch on the way to it, and its track is the first track of that leg. |
 | Their order | Across the yard, as the hands of the switches place the legs side by side. Position 1 is on the side of the track that is nearest the start: the one that is reached through the fewest switches. |
-| Two ladders that face each other | Where two ladders reach the same tracks from opposite ends, a track has one number on both. One ladder leads with its own order and the other takes the numbers of the tracks. The ladder that leads is the one on the normal leg of the switch where the two part. Where they part at no one switch, it is the first by name. |
+| Two ladders that face each other | Where two ladders reach the same tracks from opposite ends, a track has one number on both. One ladder leads with its own order and the other takes the numbers of the tracks. The ladder that leads is the one on the normal leg of the switch where the two part. Where they part at no one switch, it is the first by ID. |
 
 A switch on a ladder has no lever of its own in the office: the selector is its control.
 
@@ -4490,14 +4490,21 @@ seems correct that four things are stated so, each in a list of its own (owner, 
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
-| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | The names of its main tracks, in order. |
+| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Its main tracks, in order, each with its ID and its name. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | For DTC, the blocks that authority is granted in. |
-| `passenger speed` | The timetable's speed limit for passenger trains. | The main tracks that it holds for, where they differ. |
-| `freight speed` | The timetable's speed limit for freight trains. | The main tracks that it holds for, where they differ. |
+| `passenger speed` | The timetable's speed limit for passenger trains. | A limit for each track, where they differ. |
+| `freight speed` | The timetable's speed limit for freight trains. | A limit for each track, where they differ. |
 
-A `mains` band and a `method` band hold for every main track of their stretch. A speed band holds for the main tracks
+A `mains` band and a `method` band hold for every main track of their stretch. A speed band holds for the tracks
 that it lists, and where it lists none, for every main track of its stretch. Where two bands of one list share a
-stretch on one main track, each of the two has a finding. Bands that meet at a point share no stretch.
+stretch on one track, each of the two has a finding. Bands that meet at a point share no stretch.
+
+**A speed band refers to a track by its ID.** At this point it seems correct that this is a reference as any other (owner,
+2026-12-23). A main track is an entry of the list of main tracks of a `mains` band.
+
+*A reading of the chart, and not yet ruled:* a speed band states a limit for each track that it lists, and the track can also be one that is
+not main track, such as a siding. The band then refers to its section ([`Object:SECTION`](#33-objectsection)), such as that of
+Tamien Siding. The chart is that of the second example below.
 
 **The stretch is what every band has: two limits, both stated.** A limit is a location of the line
 ([`Object:LOCATION`](#28-objectlocation)), or a thing that is at one, and it moves with that thing. A limit has no
@@ -4518,14 +4525,14 @@ block limit sign stands at each of its limits, at a location of its own.
 
 **A `mains` band names the main tracks that enter it at its start.** They are the main tracks that continue from the
 band before, with the one that the starting switch adds or without the one that it removes. The band names them in
-order, from left to right and from top to bottom ([Data Model](DataModel.md) 3.3). A band that refers to one main track
-gives its order or its name, and whether it can give the name is open ([Roadmap](Roadmap.md) 6, item 26). Where the count at the start differs from the count that the kind states, that is a finding.
+order, from left to right and from top to bottom ([Data Model](DataModel.md) 3.3). At this point it seems correct that each
+has an ID and a name, and a band that refers to one main track holds its ID (owner, 2026-12-23). Where the count at the start differs from the count that the kind states, that is a finding.
 
 **A switch end whose track leads to another line adds no main track to this line.** At this point it seems correct that the
 `reverse` end of switch 797 adds none to the Coast (owner, 2026-12-22). That switch stands at Carnadero, in the double track
 from Luchessa to Corporal, and its `reverse` end leads to the Hollister Branch, whose main track is of the other line.
 
-**The current of traffic is stated in a band**, for each main track by its order or its name. Which of the lists holds it
+**The current of traffic is stated in a band**, for each main track by its ID. Which of the lists holds it
 is open ([Roadmap](Roadmap.md) 6).
 
 **An assignment is stated beside the bands, and it is not one.** It gives the stations
@@ -4544,18 +4551,19 @@ state.
 | :--- | :--- |
 | `DtcBlock` | `name`. `from` and `to`, each a location, or a thing other than a station that is at one. With no `to`, it ends where the next one begins, or where the band ends. |
 | `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each with a current of traffic. Automatic signals protect only the current, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
-| `MainTrack` | One main track of a `mains` band: its order, counted from `1` at the top, or the name that the band gives it. |
+| `MainTrack` | One main track of a `mains` band: its ID, which Studio assigns where none is stated, and its name, a label such as "MT1" or "Caltrain". *Proposed, and not yet ruled:* the name of the type, and the names `id` and `name` of its fields. |
+| `TrackLimit` | *A reading of the chart, and not yet ruled.* `track`: the ID of a main track of a `mains` band, or of a section. `limit`: a `uint16` *(mph)*. The limit `0` says that no train of that kind runs there. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it (section 1). |
 | `from`, `to` | A location, or a thing that is at one ([`Object:LOCATION`](#28-objectlocation)), as the kind of the band allows | None. Leaving one out is an error of form. | The stretch. The same station at both limits of a `method` band, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the list | None | Of `mains` and `method`. The value. |
-| `names` | A list of `string`, in order | None. The main tracks are known by their order. | Of `mains`. What the main tracks are called: `MT1`, `MT2`, or `SP`, `Caltrain`. |
-| Its main tracks | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start. |
+| `main tracks` | A list of `MainTrack`, in order | One for each main track of its kind, with the IDs that Studio assigns | Of `mains`. Its main tracks, from the top down. *Proposed, and not yet ruled:* the name of the field. |
+| The track of each main track | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
-| `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind ([Data Model](DataModel.md) 3.4, "Speed"). |
-| `tracks` | A list of `MainTrack` | Every main track of the stretch | Of `passenger speed` and `freight speed`. The main tracks that the band holds for. |
+| `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind on every main track of the stretch, where the band lists no track ([Data Model](DataModel.md) 3.4, "Speed"). |
+| `tracks` | A list of `TrackLimit` | None. The band holds for every main track of the stretch. | *A reading of the chart, and not yet ruled.* Of `passenger speed` and `freight speed`. The tracks that the band holds for, each with its limit. |
 
 ### BEHAVIOR
 
@@ -4579,11 +4587,11 @@ Feature: The bands of a line
     And a method band from D to D
     Then the band covers the whole loop
 
-  Scenario: A speed band that lists no main track holds for every one
-    Given a freight speed band of 35 from A to B that lists no main track
+  Scenario: A speed band that lists no track holds for every main track
+    Given a freight speed band of 35 from A to B that lists no track
     Then the limit of a freight train is 35 on every main track from A to B
 
-  Scenario: Two bands of one list that share a stretch on one main track are a finding
+  Scenario: Two bands of one list that share a stretch on one track are a finding
     Given a freight speed band of 35 from A to B
     And a freight speed band of 60 from A to C
     Then the file is valid
@@ -4594,17 +4602,24 @@ Feature: The main tracks of a band
 
   Background:
     Given a mains band MT that ends at the switch B
-    And a mains band 2MT that begins at B and names "MT1" and "MT2"
+    And a mains band 2MT that begins at B whose main tracks, in order, have the IDs T1 and T2 and the names "MT1" and "MT2"
     And B adds one main track, to the right of a train that runs toward rising distance
 
-  Scenario: The band names the main tracks in order
-    Then the main track that continues through B is "MT1"
-    And the main track that B adds is "MT2"
+  Scenario: The band has the main tracks in order
+    Then the main track that continues through B is T1
+    And the main track that B adds is T2
 
-  Scenario: Another band refers to a main track by its order or by its name
-    Given a freight speed band of 35 that lists the main track 2
-    And a passenger speed band of 60 that lists the main track "MT2"
-    Then both bands hold for the main track that B adds
+  Scenario: A change of a name disturbs no speed band
+    Given a passenger speed band from B that lists T2 with the limit 35
+    When the name of T2 is changed from "MT2" to "Caltrain"
+    Then the passenger limit is still 35 on the main track that B adds
+
+  # A reading of the chart, and not yet ruled.
+  Scenario: A speed band states a limit for each track that it lists
+    Given a siding with the section S1, which is not main track
+    And a passenger speed band from B that lists T1 and T2 with the limit 35 and S1 with the limit 20
+    Then the limit of a passenger train is 35 on T1 and on T2
+    And the limit of a passenger train is 20 on S1
 
 
 Feature: The count of the main tracks of a band
@@ -4632,14 +4647,28 @@ The features enter the gate when the type is built.
 
 ### EXAMPLE: The Coast Line at Corporal
 
-The names and the limits are illustrative. The names are those of the example of switch 829
+The IDs, the names and the limits are illustrative. The names are those of the example of switch 829
 ([`Object:SWITCH`](#2-objectswitch)).
 
-| Bands | From | To | The value | `names` |
-| :--- | :--- | :--- | :--- | :--- |
-| `mains` | Switch 783 at Luchessa | Switch 829 at Corporal | `Double` | `Main 1`, `Main 2` |
-| `mains` | Switch 829 at Corporal | Switch 895 at Logan | `MT` | None |
-| `method` | Corporal | Watsonville | `CTC` | |
+| Bands | From | To | The value | The IDs of its main tracks | Their names |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `mains` | Switch 783 at Luchessa | Switch 829 at Corporal | `Double` | `T1`, `T2` | "Main 1", "Main 2" |
+| `mains` | Switch 829 at Corporal | Switch 895 at Logan | `MT` | `T3` | None |
+| `method` | Corporal | Watsonville | `CTC` | | |
+
+### EXAMPLE: The speed limits at Tamien
+
+This example is illustrative. The figures are those of the prototype's track chart, which has two rows of speeds. Which row is
+for passenger trains and which for freight trains is not established. The chart has the figures at mileposts, and what stands
+at each of them is open ([Roadmap](Roadmap.md) 6, item 26). The IDs are illustrative.
+
+| The track | Its ID | One row, 48.43 to 48.67 | The other row, 48.43 to 48.67 |
+| :--- | :--- | :--- | :--- |
+| The main track "M1" | `T1` | 35 | 35 |
+| The main track "M2" | `T2` | 35 | 35 |
+| The siding "Tamien Siding" | `S1`, a section | 20 | 0 |
+
+From 48.67 the chart has 60 on "M1" and 35 on "M2", and from 49.00 it has 60 on "M1" and 50 on "M2".
 
 ## 19. `Object:CROSSING`
 *Two tracks that cross at grade and do not connect.*
@@ -5415,7 +5444,7 @@ A layout is a named type: it has no commands, no events and no operating state.
 | :--- | :--- |
 | `Directions` | `left` and `right`, each a word of the timetable: `West` and `East`. |
 | `IgnoredFinding` | `check`: the ID of a validation check. `item`: the ID of an object. `reason`: a `string`, optional. |
-| `Preferences` | `mast names`, `switch names`, `signal names`: how a design tool fills the `name` of a new thing. `main track numbers`: whether the names that a design tool gives to the main tracks of a band are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
+| `Preferences` | `switch names`, `signal names`: how a design tool spells the ID of a new switch and of a new signal. `main track numbers`: whether the names that a design tool gives to the main tracks of a band are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -5463,7 +5492,6 @@ The features enter the gate when the type is built.
 | `name` | SPCoast |
 | `railroad`, `region`, `era` | Southern Pacific, Coast Line, 1992 |
 | `directions` | `left` is West, `right` is East |
-| `preferences` | `mast names` is `${signal}${direction}${heads}` |
 | It contains | The subdivision Coast |
 
 ## 26. `Object:SUBDIVISION`
@@ -6436,7 +6464,8 @@ The layer is illustrative.
 ### ROLE
 
 `recipe`: what a view of Studio shows, saved so that Studio can show it again ([Studio](Studio.md) 7). *Proposed, and not yet
-ruled:* the layout contains its recipes, and what is expanded and shown of a root view is saved as one.
+ruled:* the layout contains its recipes, and what is expanded and shown of the root view is saved as one. The root view is the layout with its subdivisions, and a
+subdivision has mainlines, industries, dispatchers and places. What it opens to beside its lines and places is open.
 
 **A recipe has no meaning to the logic.** No equation, no route and no validation check reads it.
 
@@ -6456,7 +6485,7 @@ Every type and field is proposed, and not yet ruled.
 | `name` | `string` | None | *Proposed.* A label. |
 | `shows` | `Selection` | None | *Proposed.* What the view shows. |
 | `hides` | `Selection` | None | *Proposed.* What the view hides. |
-| `expands` | A list of IDs of places | None | *Proposed.* The places that are expanded. Every other place is collapsed to its box. |
+| `expands` | A list of IDs of subdivisions and places | None | *Proposed.* What is open in the root view: the subdivisions that are opened, and the places that are expanded. Every other subdivision is closed, and every other place is collapsed to its box. |
 
 ### BEHAVIOR
 
@@ -6464,12 +6493,15 @@ Every type and field is proposed, and not yet ruled.
 Feature: A recipe
 
   Background:
-    Given a recipe that hides the tag "beet trains" and expands the place Corporal
-    And a view of the Coast with every place collapsed
+    Given a layout with the subdivisions Coast and Hollister
+    And a recipe that hides the tag "beet trains" and expands the subdivision Coast and the place Corporal
+    And the root view of the layout with every subdivision closed
 
   Scenario: A view shows what the recipe says
     When the recipe is applied to the view
-    Then the place Corporal is expanded
+    Then the subdivision Coast is open
+    And the subdivision Hollister is closed
+    And the place Corporal is expanded
     And the place Sargent is collapsed
     And the view shows nothing that is tagged "beet trains"
 
@@ -6487,7 +6519,87 @@ The recipe is illustrative.
 | Field | Value |
 | :--- | :--- |
 | `name` | Corporal and Sargent |
-| `expands` | Corporal, Sargent |
+| `expands` | Coast, Corporal, Sargent |
+
+## 40. `Object:MAST`
+*A post beside the track that carries heads and governs movement in one direction.*
+
+### ROLE
+
+`mast`: one signal mast, such as `830WAB`. It stands at an insulated joint, and it governs the track on one side of that
+joint. A signal works one mast or more ([`Object:SIGNAL`](#11-objectsignal)).
+
+**A mast is asked for an Indication.** The field unit sends the indication, and the mast shows it as an aspect and reports it.
+The aspects, and how each head is driven, are the mast appliance's own ([`Object:SIGNAL`](#11-objectsignal),
+[`Appliance:SIGNALMAST`](appliances/README.Appliances.md#appliancesignalmast)).
+
+**The designer states what the mast is:**
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its ID | `string` | What Studio assigns | What identifies it (section 1). It is unique within its place and kind: `830WAB`. |
+| `name` | `string` | None | A label. |
+| `kind` | `CONTROLLED`, `ABSOLUTE`, `PERMISSIVE` | None. Its absence is a finding. | What a train does that meets it at stop. [`Object:SIGNAL`](#11-objectsignal) has the three kinds. |
+| `signal` | The ID of a signal | None. Its absence is a finding where the mast is `CONTROLLED`. | The signal that works it. The automatic signal of an `ABSOLUTE` or a `PERMISSIVE` mast is made by the loader, one for each such mast and with its ID ([File Form](FileForm.md) 3.14). |
+| `direction` | `left`, `right` | None. Its absence is a finding. | The way that a train moves past it. The mast governs the track on that side of its joint. |
+| `heads` | A list of IDs, from top to bottom | None. Its absence is a finding. | Its heads: `A`, `B`. |
+| `grade plate` | `bool` | `false` | Of a `PERMISSIVE` mast. It carries the "G" plate. |
+| `form` | The name of a form of its family | What the family and the number of heads give | What kind of mast its heads make. A mast states it where its heads do not say it, as with a marker lamp or a dwarf. |
+| `mast family` | `string` | That of the subdivision, and then of the layout | The family of this mast, where it differs. |
+| Its joint | An insulated joint | Derived | Where it stands. The joint lists it. |
+| Its routes | A list of routes | Derived | Every route that begins at it ([`Object:ROUTE`](#12-objectroute)). |
+
+**The joint lists its masts**, and a mast does not say where it stands ([Data Model](DataModel.md) 3.4). A mast that no joint
+lists is a finding, and so is one that two joints list. The location of a mast is that of its joint.
+
+### COMPOSED CLUSTERS
+
+Those of its appliance:
+
+- [`Cluster:MAST`](clusters/README.Clusters.md#clustermast) *(required)*
+- [`Cluster:MAINTENANCE`](clusters/README.Clusters.md#clustermaintenance) *(required)*
+- [`Cluster:GROUPS`](clusters/README.Clusters.md#clustergroups) *(optional)*
+- [`Cluster:APB`](clusters/README.Clusters.md#clusterapb) *(optional, on a mast that is `ABSOLUTE` or `PERMISSIVE`)*
+
+### BEHAVIOR
+
+```gherkin
+Feature: A signal mast
+
+  Background:
+    Given the mast 830WAB, CONTROLLED, of the signal 830, with the direction left and the heads A and B
+    And the insulated joint J3 lists it
+
+  Scenario: It is asked for an indication and reports it
+    When the field unit asks the mast for APPROACH
+    Then the mast reports APPROACH after every head shows its aspect
+
+  Scenario: A change of its name disturbs no reference
+    When the name of the mast is changed to "F.830WAB"
+    Then the joint J3 still lists the mast
+    And the mast is still of the signal 830
+
+  Scenario: A mast that no joint lists is a finding
+    When the mast is removed from the list of the joint J3
+    Then the design has a finding on the mast
+
+  Scenario: A mast that two joints list is a finding
+    When the insulated joint J6 lists the mast as well
+    Then the design has a finding on the mast
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: A mast of signal 830 at Corporal
+
+| Field | Value |
+| :--- | :--- |
+| Its ID | `830WAB` |
+| `kind` | `CONTROLLED` |
+| `signal` | `830` |
+| `direction` | `left` |
+| `heads` | `A`, `B` |
+| Its joint | `J3` |
 
 ## `Cluster:TAGS`
 *The tags that an object carries.*
