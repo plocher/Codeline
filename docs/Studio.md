@@ -298,6 +298,14 @@ that path out and proposes the tag `main track` ([`Object:TAG`](DataModelObjects
 the tags. The rule is Studio's, and a tag that the designer states to break a tie is separable from it. How the two are
 kept apart is undecided.
 
+**Studio assigns an ID** to whatever the designer places without stating one
+([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1).
+
+**A sheet is a way of showing a layout.** The Coast can have a sheet and the Hollister Branch another, both can fit on one,
+or one of them can need several. The layout is one data model and one file, however many sheets show it. At this
+point it seems correct that what Studio needs to show its sheets again is in the data model and in the file (owner,
+2026-12-22). An off-sheet arrow at a junction leads from the one line to the other.
+
 **A group is moved, named, shown and hidden as one.** Groups nest, and ungrouping is easy. A place is an object of its own
 and is not the group.
 
@@ -326,6 +334,7 @@ before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and 
 **Undecided:**
 
 - How the file keeps apart a tag that Studio proposed and a tag that the designer stated to break a tie.
+- The object that holds a sheet ([Roadmap](Roadmap.md) 6, item 26), and what a sheet shows of a line that is on another.
 - What Studio does where two paths use the same number of diverging switches.
 - The form of a pattern's file, and where the library is kept.
 - Whether a pasted collection, which becomes a group, also makes a place (section 6).
