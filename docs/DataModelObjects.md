@@ -47,10 +47,12 @@
 - [29. `Object:STATION`](#29-objectstation)
 - [30. `Object:PLATFORM`](#30-objectplatform)
 - [31. `Object:PLACE`](#31-objectplace)
-- [32. `Object:TRACK`](#32-objecttrack)
+- [32. `Object:GROUP`](#32-objectgroup)
 - [33. `Object:SECTION`](#33-objectsection)
 - [34. `Object:BLOCK`](#34-objectblock)
+- [35. `Object:TAG`](#35-objecttag)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
+- [`Cluster:TAGS`](#clustertags)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
 - [`Cluster:SIGNAL_CONTROL`](#clustersignal_control)
 - [`Cluster:LOCK_CONTROL`](#clusterlock_control)
@@ -72,10 +74,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Thirty-three objects are written: the switch, the derail, five controls of a panel or a
+Thirty-four objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the track, the section and the block make thirty-three. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -122,6 +124,9 @@ writes. A route is a named type, computed from objects and read by the logic. Su
 entry has TYPES in the place of COMPOSED CLUSTERS.
 
 Every part is present in every entry. A part with nothing in it says "None".
+
+**Every object composes [`Cluster:TAGS`](#clustertags)**, and a named type that a designer states has its attribute as a
+field. This paragraph states it for the whole catalog, and an entry does not list the cluster.
 
 **The attributes are the state.** The set of a cluster's attributes is, by definition,
 the complete functional state of the object. An attribute's classes say who writes it:
@@ -247,16 +252,6 @@ A switch has three ends and two paths:
 ### COMPOSED CLUSTERS
 
 - [`Cluster:SWITCH`](#clusterswitch) *(required)*
-
-### ATTRIBUTES
-
-One attribute is the switch's own, and no derail has it:
-
-| Attribute | Type, Persistence & Access | Default | Behavior |
-| :--- | :--- | :--- | :--- |
-| `beyond` | For each end (`common`, `normal`, `reverse`), a line or `other track`, NV config, `RW` | *(none)* | What begins beyond that end: the main track of another line, or track that is not main track. An end with none carries on the main track of the line that reaches the switch ([Data Model](DataModel.md) 3.3). |
-
-No equation reads it.
 
 ### BEHAVIOR
 
@@ -2221,12 +2216,11 @@ the office the normal lamp of lever 829 blinks. When the train has left, the lam
 still blinks: the control was not kept, and the dispatcher presses CODE again.
 
 ## 10. `Object:TRACK_CIRCUIT`
-*The detection of everything between insulated joints.*
+*One detector, and the track that it covers.*
 
 ### ROLE
 
-`track_circuit`: the detection of everything between insulated joints: one section or
-more, and any switch among them. On the
+`track_circuit`: one detector, and the track that it covers. On the
 prototype the two rails are the circuit: the wheels of a train shunt it, and the track
 relay drops. At this point it seems correct that this object is the single track circuit,
 and that [`Object:BLOCK`](#34-objectblock) groups one or more of them into what the
@@ -2239,19 +2233,35 @@ dispatcher sees (owner, 2026-12-22; [Data Model](DataModel.md) 3.4).
 
 The object has the name of its track relay's circuit, as `829T1` has on a drawing.
 
-**The designer places it.** It has one detector until the designer says otherwise. It
-runs out from the spot where it is placed to the insulated joints, in every direction,
-and **covers** what lies between them: whole switches and whole sections. A detector can be
+**A track circuit is one detector.** At this point it seems correct that its kind says what it **covers** (owner,
+2026-12-22):
+
+| The detector | It covers |
+| :--- | :--- |
+| Current-sensing | Everything between its insulated joints: whole switches and whole sections. It runs out from the spot where it is placed to those joints, in every direction. |
+| Optical | The spot where it stands. |
+
+**The designer places it.** These can stand between the same insulated joints:
+
+| Between the same insulated joints | The result |
+| :--- | :--- |
+| One current-sensing detector | One track circuit. It is the ordinary case. |
+| Two current-sensing detectors | A finding. |
+| A current-sensing detector and optical ones | Track circuits of one block. Each optical one has its normal hysteresis. |
+
+What optical detectors alone make there is open ([Roadmap](Roadmap.md) 6, item 25).
+
+A detector can be
 wired to two field units; each has it as a track circuit of its own, by its own name.
 
 **An OS section is a track circuit that covers a switch and nothing else.** The joints at
 all three ends of the switch are insulated.
 
-**A switch is covered by zero or one track circuit.** A switch in
+**A switch is covered by one current-sensing track circuit at most, and by any optical ones.** A switch in
 signaled territory usually has an OS section of its own. One track circuit can cover several
 switches: the switches of a yard lead share one group detector. The switch has no fact
-of its own about a train: what is asked of the switch is asked of the track circuit that
-covers it.
+of its own about a train: what is asked of the switch is asked of the track circuits that
+cover it.
 Detector locking does not know who asks, so a shared detector holds every switch that the
 track circuit covers, against the dispatcher and against a crew's lever alike, while a train is
 anywhere on it. A switch that no track circuit covers has no detector locking, and only a crew
@@ -4450,29 +4460,44 @@ seems correct that four things are stated so, each in a list of its own (owner, 
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
-| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Nothing. |
+| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | The names of its main tracks, in order. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | For DTC, the blocks that authority is granted in. |
 | `passenger speed` | The timetable's speed limit for passenger trains. | The main tracks that it holds for, where they differ. |
 | `freight speed` | The timetable's speed limit for freight trains. | The main tracks that it holds for, where they differ. |
 
 A `mains` band and a `method` band hold for every main track of their stretch. A speed band holds for the main tracks
-that it lists by ID, and where it lists none, for every main track of its stretch. Two bands of one list that share a
+that it lists, and where it lists none, for every main track of its stretch. Two bands of one list that share a
 stretch on one main track are a finding. Bands that meet at a point share no stretch.
 
 **The stretch is what every band has: two limits, both stated.** A limit is a location of the line
-([`Object:LOCATION`](#28-objectlocation)), or a thing that is at one: a station, a switch, a derail, a crossing, an
-insulated joint, a mast or an end of the line's track. It moves with that thing. A limit has no number of its own,
-so a correction of a distance disturbs no band. A band says nothing about
-the track inside the station at its limit. A DTC block has no limit at a station: a block
-limit sign stands at each of its limits, at a location of its own.
+([`Object:LOCATION`](#28-objectlocation)), or a thing that is at one, and it moves with that thing. A limit has no
+number of its own, so a correction of a distance disturbs no band. At this point it seems correct that bands of main
+tracks and speed bands have limits of their own kinds (owner, 2026-12-22):
+
+| The band | It begins and ends at |
+| :--- | :--- |
+| `mains` | A switch, where one track becomes two, or an end of track. |
+| `passenger speed`, `freight speed` | A track structure: an end of track, a switch or a mast. |
+| `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an end of track. |
+
+A `method` band says nothing about the track inside the station at its limit. A DTC block has no limit at a station: a
+block limit sign stands at each of its limits, at a location of its own.
+
+**A `mains` band names the main tracks that enter it at its start.** They are the main tracks that continue from the
+band before, with the one that the starting switch adds or without the one that it removes. The band names them in
+order, from left to right and from top to bottom ([Data Model](DataModel.md) 3.3). A band that refers to one main track
+gives its order or its name. Where the count at the start differs from the count that the kind states, that is a
+finding.
+
+**The current of traffic is stated in a band**, for each main track by its order or its name. Which of the lists holds it
+is open ([Roadmap](Roadmap.md) 6).
 
 **An assignment is stated beside the bands, and it is not one.** It gives the stations
 of a line, from one station to another and both included, to an office or to a dispatcher
 ([Data Model](DataModel.md) 3.3). Its limits are stations and nothing else.
 
-**A band does not say which track is main track.** That follows from the switches
-([Data Model](DataModel.md) 3.3). The ID of a main track, and its direction on `Double`,
-are on the track, and not on the band.
+**The tag `main track` says which track is main track** ([`Object:TAG`](#35-objecttag)), and the bands say how it is
+used. Which tagged track is a siding follows from the two ([Data Model](DataModel.md) 3.3).
 
 A band is a named type and not an object: it has no commands, no events and no operating
 state.
@@ -4483,14 +4508,17 @@ state.
 | :--- | :--- |
 | `DtcBlock` | `name`. `from` and `to`, each a location, or a thing other than a station that is at one. With no `to`, it ends where the next one begins, or where the band ends. |
 | `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each with a current of traffic. Automatic signals protect only the current, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
+| `MainTrack` | One main track of a `mains` band: its order, counted from `1` at the top, or the name that the band gives it. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `from`, `to` | A location, or a thing that is at one ([`Object:LOCATION`](#28-objectlocation)) | None. Leaving one out is an error of form. | The stretch. The same station at both, on a line that runs in a loop, is the whole loop. |
+| `from`, `to` | A location, or a thing that is at one ([`Object:LOCATION`](#28-objectlocation)), as the kind of the band allows | None. Leaving one out is an error of form. | The stretch. The same station at both limits of a `method` band, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the list | None | Of `mains` and `method`. The value. |
+| `names` | A list of `string`, in order | None. The main tracks are known by their order. | Of `mains`. What the main tracks are called: `MT1`, `MT2`, or `SP`, `Caltrain`. |
+| Its main tracks | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
 | `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind ([Data Model](DataModel.md) 3.4, "Speed"). |
-| `tracks` | A list of IDs of main tracks | Every main track of the stretch | Of `passenger speed` and `freight speed`. The main tracks that the band holds for. |
+| `tracks` | A list of `MainTrack` | Every main track of the stretch | Of `passenger speed` and `freight speed`. The main tracks that the band holds for. |
 
 ### BEHAVIOR
 
@@ -4498,10 +4526,10 @@ state.
 Feature: The bands of a line
 
   Background:
-    Given a line with the stations A, B and C in order
+    Given a line with the switches A, B and C in order
     And a mains band MT from A to B
 
-    Scenario: Correcting the distance of a location disturbs no band
+  Scenario: Correcting the distance of a location disturbs no band
     When the distance of the location of B is changed
     Then the band still ends at B
 
@@ -4519,22 +4547,51 @@ Feature: The bands of a line
     Then the limit of a freight train is 35 on every main track from A to B
 
   Scenario: Two bands of one list that share a stretch on one main track are a finding
-    Given a freight speed band of 35 from A to B on the main track 1
-    And a freight speed band of 60 from A to C on the main track 1
+    Given a freight speed band of 35 from A to B
+    And a freight speed band of 60 from A to C
     Then the file is valid
     And the design has a finding that names both bands
+
+
+Feature: The main tracks of a band
+
+  Background:
+    Given a mains band MT that ends at the switch B
+    And a mains band 2MT that begins at B and names "MT1" and "MT2"
+    And B adds one main track, to the right of a train that runs toward rising distance
+
+  Scenario: The band names the main tracks in order
+    Then the main track that continues through B is "MT1"
+    And the main track that B adds is "MT2"
+
+  Scenario: Another band refers to a main track by its order or by its name
+    Given a freight speed band of 35 that lists the main track 2
+    And a passenger speed band of 60 that lists the main track "MT2"
+    Then both bands hold for the main track that B adds
+
+
+Feature: The count of the main tracks of a band
+
+  Scenario: A count that does not fit the start of the band is a finding
+    Given a mains band 2MT that ends at the switch B
+    And B adds one main track
+    And another mains band 2MT that begins at B
+    Then the file is valid
+    And the design has a finding that names the band that begins at B
 ```
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: The Coast Line from Corporal to Watsonville
+### EXAMPLE: The Coast Line at Corporal
 
-| Bands | From | To | The value |
-| :--- | :--- | :--- | :--- |
-| `mains` | Corporal | Watsonville | `MT` |
-| `method` | Corporal | Watsonville | `CTC` |
+The names and the limits are illustrative. The names are those of the example of switch 829
+([`Object:SWITCH`](#2-objectswitch)).
 
-[The file](examples/corporal.design.json) states them. Its distances are illustrative.
+| Bands | From | To | The value | `names` |
+| :--- | :--- | :--- | :--- | :--- |
+| `mains` | Switch 783 at Luchessa | Switch 829 at Corporal | `Double` | `Main 1`, `Main 2` |
+| `mains` | Switch 829 at Corporal | Switch 895 at Logan | `MT` | None |
+| `method` | Corporal | Watsonville | `CTC` | |
 
 ## 19. `Object:CROSSING`
 *Two tracks that cross at grade and do not connect.*
@@ -5303,7 +5360,7 @@ A layout is a named type: it has no commands, no events and no operating state.
 | Type | Values or fields |
 | :--- | :--- |
 | `Directions` | `left` and `right`, each a word of the timetable: `West` and `East`. |
-| `Preferences` | `mast names`, `switch names`, `signal names`: how the ID of a new thing is made. `main track numbers`: whether main tracks are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
+| `Preferences` | `mast names`, `switch names`, `signal names`: how the ID of a new thing is made. `main track numbers`: whether the names that a design tool gives to the main tracks of a band are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -5314,8 +5371,9 @@ A layout is a named type: it has no commands, no events and no operating state.
 | `rulebook` | The ID of a rulebook | That of the railroad in the era | It gives the aspects of the signals. |
 | `mast family` | `string` | The family that the railroad had in the era, where it had one | The family of the layout's masts ([`Object:SIGNAL`](#11-objectsignal)). |
 | `directions` | `Directions` | `left` and `right` | The timetable's words for the two directions. |
-| `car length` | `uint16` *(scale feet)* | `50` | The standard car of the era. The length of a track is read as a number of them ([`Object:TRACK`](#32-objecttrack)). |
+| `car length` | `uint16` *(scale feet)* | `50` | The standard car of the era. The length of a section is read as a number of them ([`Object:SECTION`](#33-objectsection)). |
 | `preferences` | `Preferences` | The default of each | How a design tool fills in what the designer leaves to it. |
+| Its tag table | A list of tags | The factory tags | *The form of the field is proposed, and not yet ruled.* The tags that an object of the layout can list ([`Object:TAG`](#35-objecttag)). |
 | `defaults` | Settings | The catalog's, one by one | The settings that hold for every processor of the layout. |
 
 ### BEHAVIOR
@@ -5402,11 +5460,15 @@ The features enter the gate when the type is built.
 
 `line`: the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). A track is part of a line because the
 designer says so. The subdivision contains the line, and the line contains its locations, its stations, its equations,
-its bands, its assignments, its annotations and its main tracks.
+its bands, its assignments and its annotations.
 
-**Its main track follows from one known section and the tags on the switches** ([Data Model](DataModel.md) 3.3). The line
-states the section in `main track`, or a switch names the line in `beyond` ([`Object:SWITCH`](#2-objectswitch)). A line
-with neither has no main track, and all its track is other track.
+**A line states where it begins and where it ends.** At this point it seems correct that the Hollister branch begins at
+the `reverse` end of switch 799 (owner, 2026-12-22). The switch is part of the line that it stands on, and the branch is
+what lies beyond that end.
+
+**Its main track is the track between the two that carries the tag `main track`** ([`Object:TAG`](#35-objecttag);
+[Data Model](DataModel.md) 3.3). How a reader finds which track with the tag lies between them is open
+([Roadmap](Roadmap.md) 6, item 26). A line with no such track has no main track.
 
 A line is a named type: it has no commands, no events and no operating state.
 
@@ -5420,7 +5482,8 @@ A line is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | None | What identifies it. |
-| `main track` | A spot on the track, with its place | Main track begins where a switch names the line in `beyond` | One section of its main track. The rest follows from the switches. |
+| `begins at` | An end of a switch, or an end of track | None | Where the line begins. |
+| `ends at` | An end of a switch, or an end of track | None | Where the line ends. |
 | `distances rise to` | `left`, `right` | `right` | The side toward which the distances of this line increase. |
 | `track class` | `uint8`, 1 to 9 | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
 | `equations` | A list of `Equation`, in the order of the line | None | Where the count of distance steps. |
@@ -5429,7 +5492,7 @@ A line is a named type: it has no commands, no events and no operating state.
 | `passenger speed`, `freight speed` | A list of bands each | The limit of the track class | The timetable's speed limits, and where. |
 | `office`, `dispatcher` | A list of `Assignment` each | The subdivision's | Which stations each office has, and which each dispatcher has. |
 | `annotations` | A list of annotations | None | What a view draws along the line ([`Object:ANNOTATION`](#20-objectannotation)). |
-| Its main track | A list of sections and switches | Derived | Everything reached from the known section without passing a tagged end of a switch. |
+| Its main track | A list of track objects | Derived | Those tagged `main track` between where the line begins and where it ends. |
 
 ### BEHAVIOR
 
@@ -5437,20 +5500,23 @@ A line is a named type: it has no commands, no events and no operating state.
 Feature: The main track of a line
 
   Background:
-    Given a line that states one section of its main track
-    And a switch on that main track whose normal end leads to the section S1 and whose reverse end leads to S2
+    Given the line Coast with the switch 799, tagged "main track"
+    And the section S1 at the normal end of 799 and the section S2 at its reverse end, both tagged "main track"
+    And the line Hollister, which begins at the reverse end of 799
 
-  Scenario: Main track goes on through an end with no tag
-    Then S1 and S2 are main track
+  Scenario: The main track of a line goes on through the switch where a branch leaves
+    Then 799 and S1 are main track of Coast
 
-  Scenario: A tagged end takes track out of it
-    Given the reverse end of the switch is tagged "other track"
-    Then S1 is main track
-    And S2 is track that is not main track
+  Scenario: The branch begins at the end of the switch
+    Then S2 is main track of Hollister
+    And 799 is not main track of Hollister
 
-  Scenario: A line that states no section and that no switch names has no main track
-    Given a line that states no section of its main track
-    And no switch names that line
+  Scenario: Track with no tag is not main track
+    When the tag "main track" is taken from S1
+    Then S1 is not main track of Coast
+
+  Scenario: A line with no tagged track has no main track
+    Given a line on which nothing is tagged "main track"
     Then the line has no main track
 ```
 
@@ -5460,11 +5526,13 @@ The features enter the gate when the type is built.
 
 | Field | Value |
 | :--- | :--- |
-| `main track` | The section at the `common` end of switch 829 at Corporal |
+| `ends at` | The edge of the layout at Watsonville Junction, toward Castroville |
 | `equations` | After Lick: `left` 50.94, `right` 51.64 |
-| `mains`, from Corporal to Logan | `MT` |
+| `mains`, from switch 829 at Corporal to switch 895 at Logan | `MT` |
 | `method`, from Luchessa to Corporal | Current of traffic |
 | Its stations | San Jose to Watsonville Junction, eighteen of them |
+
+The Hollister branch states `begins at`: the `reverse` end of switch 799.
 
 ## 28. `Object:LOCATION`
 *A named point of a line.*
@@ -5535,7 +5603,7 @@ The features enter the gate when the type is built.
 
 `station`: a named stop, control point or interlocking that the timetable of a line lists
 ([Data Model](DataModel.md) 3.3). At this point it seems correct that a station is at a location and contains its
-platforms, and that each platform refers to its tracks (owner, 2026-12-22). The line contains the station.
+platforms, and that each platform refers to its sections (owner, 2026-12-22). The line contains the station.
 
 **The location identifies it.** The ID of a station is that of its location, and so are its name and its distance. A
 station on two lines is listed under each, at a location of each.
@@ -5579,12 +5647,12 @@ The features enter the gate when the type is built.
 | Corporal | Corporal, 83.0 | `false` |
 
 ## 30. `Object:PLATFORM`
-*Where passengers board, beside one track or between two.*
+*Where passengers board, beside one section or between two.*
 
 ### ROLE
 
-`platform`: a platform of a passenger station. Its station contains it, and it refers to the one or two tracks that it
-serves. At this point it seems correct that it has one location, its centerline, with half its length on each side (owner, 2026-12-22).
+`platform`: a platform of a passenger station. Its station contains it, and it refers to the one or two sections that it
+serves ([`Object:SECTION`](#33-objectsection)). Its station and those sections identify it. At this point it seems correct that it has one location, its centerline, with half its length on each side (owner, 2026-12-22).
 
 A platform is a named type: it has no commands, no events and no operating state.
 
@@ -5592,15 +5660,15 @@ A platform is a named type: it has no commands, no events and no operating state
 
 | Type | Values |
 | :--- | :--- |
-| `PlatformKind` (`side` \| `island` \| `bay`) | `side`: it serves one track. `island`: it serves two. `bay`: it serves a track that ends at a bumper. |
+| `PlatformKind` (`side` \| `island` \| `bay`) | `side`: it serves one section. `island`: it serves two. `bay`: it serves a section that ends at a bumper. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| Its tracks | One or two tracks | None | The tracks that it serves ([`Object:TRACK`](#32-objecttrack)). |
-| `length` | `uint16` *(scale feet)* | Not known | How long it is as built. The track is longer: the engine stands beyond the platform. |
-| `side` | `left`, `right` | None | The side of the track where it stands, looking toward rising distance. It is stated where the platform serves one track. |
+| Its sections | One or two sections | None | The sections that it serves. |
+| `length` | `uint16` *(scale feet)* | Not known | How long it is as built. The section is longer: the engine stands beyond the platform. |
+| `side` | `left`, `right` | None | The side of the section where it stands, looking toward rising distance. It is stated where the platform serves one section. |
 | Its location | The ID of a location | That of its station | Its centerline. |
-| Its kind | `PlatformKind` | Derived | From its tracks. |
+| Its kind | `PlatformKind` | Derived | From its sections. |
 | Its two ends | Two offsets from its centerline, in scale feet | Derived | Half its length to each side. |
 
 ### BEHAVIOR
@@ -5609,7 +5677,7 @@ A platform is a named type: it has no commands, no events and no operating state
 Feature: A platform
 
   Background:
-    Given a station with a platform of 600 feet that serves one track
+    Given a station with a platform of 600 feet that serves one section
 
   Scenario: It is at its station where it states no location
     Then the centerline of the platform is at the location of the station
@@ -5617,9 +5685,9 @@ Feature: A platform
   Scenario: Its ends lie on both sides of its centerline
     Then each end of the platform is 300 feet from its centerline
 
-  Scenario: The number of tracks gives its kind
+  Scenario: The number of sections gives its kind
     Then the platform is a side platform
-    When a second track is added to it
+    When a second section is added to it
     Then the platform is an island platform
 ```
 
@@ -5632,7 +5700,7 @@ one platform:
 
 | Field | Value |
 | :--- | :--- |
-| Its tracks | The main track and Tamien Siding |
+| Its sections | That of the main track beside it, and Tamien Siding |
 | `length` | 989 |
 | Its location | That of the station Tamien, 48.5 |
 | Its kind | `island` |
@@ -5644,7 +5712,7 @@ one platform:
 
 `place`: an ID that things belong to ([Data Model](DataModel.md) 3.4). It contains the switches, the joints, the masts
 and the other things that stand there. A place has at most one interlocking, which has its ID
-([`Object:INTERLOCKING`](#9-objectinterlocking)).
+([`Object:INTERLOCKING`](#9-objectinterlocking)). A group is another thing ([`Object:GROUP`](#32-objectgroup)).
 
 **It refers to a location, and gives it to what it contains.** At this point it seems correct that a thing in the place
 is at the location of the place unless it refers to one of its own (owner, 2026-12-22). The line of that location gives
@@ -5690,61 +5758,66 @@ The features enter the gate when the type is built.
 | Corporal | That of the station Corporal, 83.0 | `true` |
 | Gilroy Yard | A location at 77.46 | `false` |
 
-## 32. `Object:TRACK`
-*A designated track of the timetable: Main 1, the siding, the house track.*
+## 32. `Object:GROUP`
+*A named set of objects that a designer handles as one.*
 
 ### ROLE
 
-`track`: a path through the track graph that the railroad gives a designation ([Data Model](DataModel.md) 3.4). At this
-point it seems correct that this is the timetable's sense of the word (owner, 2026-12-22). The rails between two joints
-are a section ([`Object:SECTION`](#33-objectsection)), and the line on a drawing belongs to the view.
+`group`: objects of any type that a designer selects, moves, names, shows and hides together. At this point it seems
+correct that a grouping is a stated fact of the design, and that groups nest (owner, 2026-12-22).
 
-**A main track is a track of a line.** Its sections follow from the switches ([Data Model](DataModel.md) 3.3).
+**Groups form a tree.** A group can hold other groups. Taking a group apart leaves its members as they are. Where it sat
+in another group, they sit in that one.
 
-A track is a named type: it has no commands, no events and no operating state.
+**Proposed, and not yet ruled:** an object sits directly in one group at most.
+
+**A group has no meaning to the logic.** No equation and no route reads it.
+
+A place is an object of its own, which gives its things a location and a scope for their IDs
+([`Object:PLACE`](#31-objectplace)). [`Cluster:GROUPS`](clusters/README.Clusters.md#clustergroups) is another thing: it
+addresses several appliances with one command.
+
+A group is a named type: it has no commands, no events and no operating state.
 
 ### TYPES
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| Its ID | `string` | None | What identifies it. The ID of a main track identifies it on its line, and it is anonymous: `32` is as valid as `1`. |
-| `name` | `string` | None | A label: what people call it. |
-| `length` | `uint32` *(scale feet)* | Not known | How long it is as built. It says how many cars fit. |
-| `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
-| `direction` | `left`, `right` | None. On `Double` its absence is a finding. | The current of traffic of a main track. |
-| Its sections | A list of sections, in order along the track | Derived | The path. For a main track it follows from the switches. They form one run without a branch. |
-| The cars that it holds | `uint16` | Derived | Its length by the car length of the layout, rounded down. |
+| `name` | `string` | None | A label. |
+| Its members | A list of objects of any type and of groups | None | What sits directly in it. |
 
 ### BEHAVIOR
 
 ```gherkin
-Feature: A track
+Feature: A group
 
-  Scenario: It holds the cars that fit in its length
-    Given a track with the length 1200
-    And the car length 50
-    Then the track holds 24 cars
+  Background:
+    Given a group "Passing siding" that holds two switches and the group "West signals"
+    And the group "West signals" holds three masts
 
-  Scenario: Another name leaves it the same track
-    Given a freight speed band that lists the main track 1
-    When the name of the main track 1 is changed to "Westbound Main"
-    Then the band still holds for the main track 1
+  Scenario: A group holds what its inner groups hold
+    Then the masts are in the group "Passing siding"
+    And the masts sit directly in the group "West signals"
 
-  Scenario: Its sections form one run
-    Given a track whose sections form two runs that do not meet
-    Then the file is valid
-    And the design has a finding that names the track
+  Scenario: Taking a group apart leaves its members
+    When the group "West signals" is taken apart
+    Then the three masts sit directly in the group "Passing siding"
+
+  Scenario: No logic reads it
+    When the group "Passing siding" is taken apart
+    Then every route of the line is as it was
 ```
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: Three tracks of the Coast Line
+### EXAMPLE: The beet loader at CP Corporal
 
-| Track | `name` | `length` | `track class` |
-| :--- | :--- | ---: | :--- |
-| Main track `1`, at Delmas | Main 1 | Not known | The line's, 3 |
-| Main track `2`, at Delmas | Main 2 | Not known | The line's, 3 |
-| The siding at Morgan Hill | Morgan Hill Controlled Siding | 10529, which holds 210 cars | The line's, 3 |
+The groups are illustrative.
+
+| Group | Its members |
+| :--- | :--- |
+| Beet loader | Switch 827, derail `827D`, the section between them, the industry track, and the group Beet loader signals |
+| Beet loader signals | The masts of signal 828 |
 
 ## 33. `Object:SECTION`
 *The rails between two joints.*
@@ -5754,6 +5827,11 @@ The features enter the gate when the type is built.
 `section`: the edge of the track graph ([Data Model](DataModel.md) 3.4). A joint is where an end of a section meets an end
 of a switch, a crossing or another section, and it is insulated or not. At this point it seems correct that a section is
 the same on dark and on detected track (owner, 2026-12-22).
+
+**The things at its two ends identify it.** At this point it seems correct that a siding, a house track and an industry
+track is one section, and that what people call it is the `name` of that section (owner, 2026-12-22). Where its
+joints stand depends on the method of operation ([Data Model](DataModel.md) 3.4). Where the name and the length stand when
+further joints cut it into several sections is open ([Roadmap](Roadmap.md) 6, item 26).
 
 **A section has no location.** It lies between the locations of what stands at its two ends.
 
@@ -5767,9 +5845,12 @@ A section is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | `a`, `b` | An end of a switch, a derail, a crossing or another section, or an end of track | None. Its absence is a finding. | What each end meets. |
-| Its track | A track | Derived | The track whose path it is on, where there is one. |
-| Its track circuit | A track circuit | Derived | The one that covers it. With none, the section is dark. |
-| Main track | `bool` | Derived | `true` where it is reached as main track of a line ([`Object:LINE`](#27-objectline)). |
+| `name` | `string` | None | A label: what people call it, "Tamien Siding". |
+| `length` | `uint32` *(scale feet)* | Not known | How long it is as built. It says how many cars fit. |
+| `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
+| The cars that it holds | `uint16` | Derived | Its length by the car length of the layout, rounded down. |
+| Its track circuits | A list of track circuits | Derived | Those that cover it: one current-sensing one at most, and any optical ones. With none, the section is dark. Whether one with optical ones alone is dark is open ([Roadmap](Roadmap.md) 6, item 25). |
+| Siding | `bool` | Derived | `true` where it is tagged `main track` and begins further inside a band of main tracks ([Data Model](DataModel.md) 3.3). |
 
 ### BEHAVIOR
 
@@ -5790,16 +5871,47 @@ Feature: A section
     Given insulated joints at both ends of the section
     When a track circuit is placed between those joints
     Then the section is detected
+
+  Scenario: It holds the cars that fit in its length
+    Given the section has the length 1200
+    And the car length is 50
+    Then the section holds 24 cars
+
+  Scenario: Another name leaves it the same section
+    When the name of the section is changed to "House Track"
+    Then the same section joins the switches
+
+
+Feature: A siding
+
+  Background:
+    Given a mains band MT that runs past two switches
+    And a section, tagged "main track", that joins the reverse ends of those switches
+
+  Scenario: Main track that begins further inside a band is a siding
+    Then the section is a siding
+
+  Scenario: A band that begins at the first switch makes it a main track
+    When the band is cut at both switches into MT, 2MT and MT
+    Then the section is not a siding
+    And it is part of a main track of the band 2MT
+
+  Scenario: A dark siding under CTC is a finding
+    Given a method band CTC past both switches
+    And no track circuit covers the section
+    Then the file is valid
+    And the design has a finding that names the section
 ```
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: Two sections at CP Corporal
+### EXAMPLE: Two sections at CP Corporal, and a siding
 
-| Section | Its track circuit |
-| :--- | :--- |
-| From joint `J3` to joint `J6` | `832T` |
-| From joint `J4` to bumper `B1` | None. It is dark. |
+| Section | `name` | `length` | Its track circuit |
+| :--- | :--- | ---: | :--- |
+| From joint `J3` to joint `J6` | None | Not known | `832T` |
+| From joint `J4` to bumper `B1` | None | Not known | None. It is dark. |
+| The siding at Morgan Hill | Morgan Hill Controlled Siding | 10529, which holds 210 cars | One of its own |
 
 ## 34. `Object:BLOCK`
 *One track circuit or more, which the dispatcher sees as one.*
@@ -5813,9 +5925,12 @@ designer places insulated joints and track circuits, and then groups the track c
 **The blocks say which insulated joint is a boundary.** A joint with one block on both sides is inside that block. A
 joint with a block on each side is a boundary between them. The joint states neither.
 
-**An optical detector at an insulated joint belongs to the block on each side.** It is a track circuit that both blocks
-list. A current detector does not see every car. The optical detector holds the block behind a train occupied until the
-last car has passed the joint.
+**An optical detector at an insulated joint between two blocks belongs to both.** At this point it seems correct that both
+blocks list it, and that each is occupied while it is (owner, 2026-12-22). It stands mostly between two blocks of
+automatic block signals. A current-sensing detector does not see a car with plastic wheels, and the optical one holds the
+block behind a train occupied until the last car has passed the joint.
+
+**That is the one case of a track circuit in two blocks.** A current-sensing track circuit in two blocks is a finding.
 
 **One field unit reads every track circuit of a block.** A block whose track circuits are wired to two field units is a
 finding. Track that two field units read is two blocks or more, one for each field unit at the least, and the office
@@ -5861,6 +5976,29 @@ Feature: A block of two track circuits
     When 01832T becomes occupied
     Then the block 832T is occupied
     And the block reports nothing of 01832T
+
+
+Feature: The track circuits of two blocks
+
+  Background:
+    Given the blocks 832T and 834T on the two sides of the insulated joint J6
+
+  Scenario: An optical detector at the joint belongs to both blocks
+    Given the optical track circuit 833T at J6, in both blocks
+    And every other track circuit is vacant
+    When 833T becomes occupied
+    Then the block 832T is occupied
+    And the block 834T is occupied
+
+  Scenario: A current-sensing track circuit in two blocks is a finding
+    Given a current-sensing track circuit that both blocks list
+    Then the file is valid
+    And the design has a finding that names the track circuit
+
+  Scenario: Two current-sensing detectors between the same insulated joints are a finding
+    Given two current-sensing track circuits between the same insulated joints
+    Then the file is valid
+    And the design has a finding that names both
 ```
 
 The features enter the gate when the object is built.
@@ -5874,6 +6012,110 @@ The features enter the gate when the object is built.
 | `832T` | One, and the optical detector `833T` at joint `J6` | The section from `J3` to `J6` |
 | `834T` | One, and the optical detector `833T` at joint `J6` | The section from `J6` toward Sargent |
 
+## 35. `Object:TAG`
+*One row of the layout's table of tags: a word, and what it means.*
+
+### ROLE
+
+`tag`: a word that an object can carry, with its meaning. The layout contains one table of tags, and each row is a tag.
+An object lists the words that it carries ([`Cluster:TAGS`](#clustertags)). At this point it seems correct that all tags
+are of one kind and are read in one way, and that some of them are defined with Codeline (owner, 2026-12-22):
+
+| The tag | Who defines it | Who reads its meaning |
+| :--- | :--- | :--- |
+| A **factory tag** | Codeline. Its row is in the table of every layout. | The logic and the views. |
+| Any other | The designer. | The designer. A view can show or hide by it. |
+
+There is one factory tag:
+
+| The word | The object types that carry it | Its meaning |
+| :--- | :--- | :--- |
+| `main track` | The track objects: section, switch, crossing, end of track. | The object is part of main track, which trains occupy by authority ([Data Model](DataModel.md) 3.3). |
+
+A factory tag on an object of another type is a finding. Whether a derail and a joint carry `main track` is open
+([Roadmap](Roadmap.md) 6, item 26).
+
+A tag is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+The set of fields is proposed, and not yet ruled.
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its word | `string` | None | What an object lists. It identifies the tag on the layout. |
+| Factory tag | `bool` | `false` | `true` on the rows that come with Codeline. |
+| Its object types | A list of object types | Every type | Of a factory tag. The types that carry it. |
+| Its meaning | `string` | None | What the tag says of an object, for people. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: The tags of a layout
+
+  Background:
+    Given a layout with the factory tag "main track"
+    And the designer's tag "beet trains"
+
+  Scenario: A factory tag has its meaning
+    Given a section tagged "main track"
+    Then the section is main track
+
+  Scenario: An object carries several tags
+    Given a section tagged "main track" and "beet trains"
+    Then the section is main track
+    And a view that shows "beet trains" shows the section
+
+  Scenario: A factory tag on another type of object is a finding
+    Given a station tagged "main track"
+    Then the file is valid
+    And the design has a finding that names the station
+
+  Scenario: No logic reads a designer's tag
+    When the tag "beet trains" is taken from every object
+    Then every route of the line is as it was
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The tags at CP Corporal
+
+`beet trains` is a tag of the designer's, and is illustrative.
+
+| Object | Its tags |
+| :--- | :--- |
+| Switch 829 | `main track` |
+| Switch 827 | `main track`, `beet trains` |
+| Derail `827D` | `beet trains` |
+| The section from joint `J4` to bumper `B1` | `beet trains` |
+
+## `Cluster:TAGS`
+*The tags that an object carries.*
+
+### TYPES
+
+None.
+
+### COMMANDS
+
+None.
+
+### EVENTS
+
+None.
+
+### ATTRIBUTES
+
+The attribute is read under the name of its object: `switch.tags`.
+
+| Attribute | Type, Persistence & Access | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| `tags` | `list<string>`, NV config, `RW` | `[]` | The words that the object carries, each the word of a tag of the layout ([`Object:TAG`](#35-objecttag)). An object can carry any number of them. |
+
+**Proposed, and not yet ruled:** a tag says what an object belongs to or is counted among, and a fact with a value of its
+own on the object is an attribute.
+
+---
 
 ## `Cluster:SWITCH_CONTROL`
 *A rotary SPDT with the positions normal and reverse, and two lamps.*

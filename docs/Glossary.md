@@ -49,7 +49,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Joint | Where an end of a section meets an end of a switch, a crossing or another section. It is insulated or not ([Data Model](DataModel.md) 3.4). |
 | Location | A named point of a line, at a distance from its origin. Whatever needs a point refers to one ([`Object:LOCATION`](DataModelObjects.md#28-objectlocation)). |
 | Milepost | The sign: a post beside the track with a number on it. It stands at a location. |
-| Line, main line, main track | See [Background](Background.md) 5.1. Which track of a design is main track follows from the switches ([Data Model](DataModel.md) 3.3). |
+| Line, main line, main track | See [Background](Background.md) 5.1. Which track of a design is main track is stated with the tag `main track` ([Data Model](DataModel.md) 3.3). |
 | Ladder | The fan of switches that leads from one track to the several tracks of a yard. A selector lines it ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Lock | A device that holds the points of a switch against a crew until the dispatcher releases it. A switch that has one is a locked switch ([Background](Background.md) 5.3). A crew puts it back only with the switch normal. The prototype's point lock, which holds the points against the stock rail, is another thing and has no part on a layout. |
 | House | The bungalow at a control point, with a telephone and the prototype's relays. An interlocking can have one at each end ([`Object:HOUSE`](DataModelObjects.md#22-objecthouse)). |
@@ -57,19 +57,21 @@ one place in command and control ([Background](Background.md) 5.4).
 | Train order signal | A signal at a station with which its operator tells an approaching train whether there are train orders for it. It has a face for each direction. `STOP`: Form 31 orders, which the engineer signs for. `APPROACH`: Form 19 orders, taken on the move. `CLEAR`: none ([`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal)). |
 | Method of operation | See [Background](Background.md) 5.2. |
 | OS section | A track circuit that covers a switch and nothing else: the joints at all three ends of the switch are insulated ([Data Model](DataModel.md) 3.4). The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
-| Platform | Where passengers board. It belongs to a station and serves one track or two ([`Object:PLATFORM`](DataModelObjects.md#30-objectplatform)). |
+| Platform | Where passengers board. It belongs to a station and serves one section or two ([`Object:PLATFORM`](DataModelObjects.md#30-objectplatform)). |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
+| Reachable route | A path over the track from one endpoint to another, over detected and dark track alike. The routes between two endpoints are a set ([Data Model](DataModel.md) 3.4). |
 | Restricted speed | A speed at which a train can stop short of another train, a broken rail, an open switch or an obstruction. |
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
-| Section | The rails between two joints: the edge of the track graph ([`Object:SECTION`](DataModelObjects.md#33-objectsection)). |
+| Section | The rails between two joints: the edge of the track graph. A siding, a house track or an industry track is one section, and further joints can cut it into several ([`Object:SECTION`](DataModelObjects.md#33-objectsection)). |
 | Selector | One control that asks for a set of switches at once, as the positions of a ladder ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
+| Siding | Track beside a main track where trains meet and pass. In the data model it is derived: track with the tag `main track` that begins further inside a band of main tracks ([Data Model](DataModel.md) 3.3). |
 | Signal mast | A post beside the track that carries heads and governs movement in one direction. A signal works one or more signal masts. |
 | Station | One of two things. On the railroad, an item of the timetable and of the dispatcher, at a location ([`Object:STATION`](DataModelObjects.md#29-objectstation)). On a code line, the unit that one packet addresses and one CODE button sends: one column of a US&S machine, and an interlocking on the AAR encoding, where one CODE button can serve many columns ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)). |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching. In the data model it holds the railroad, the era, the rulebook, the direction words and what holds on its track where nothing else is stated ([Data Model](DataModel.md) 3.3). |
 | Timetable | The railroad's publication that names its stations, designates its main tracks and states the method of operation of each stretch. |
-| Track | A designated track of the timetable: Main 1, the siding, the house track. It is a path through the track graph ([`Object:TRACK`](DataModelObjects.md#32-objecttrack)). |
-| Track circuit | The detection of everything between insulated joints: one section or more, and any switch among them (`1T`, `2T`). It reports that track occupied or vacant ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)). "Detection" and "detector" refer to it. |
+| Track | The rails that trains run on. In the data model it is made of sections, switches, derails, crossings and ends of track ([Data Model](DataModel.md) 3.4). |
+| Track circuit | One detector, and the track that it covers (`1T`, `2T`). A current-sensing one covers everything between its insulated joints, and an optical one the spot where it stands. It reports that track occupied or vacant ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)). |
 | Track class | How well a track is built and kept, as a number from 1 to 9. A table gives the fastest that freight and passenger trains may go on each ([Data Model](DataModel.md#speed) 3.4). |
 | Vital logic | The prototype's name for the safety logic in the field ([Background](Background.md) 5.4). |
 | Yard, yard limits | See [Background](Background.md) 5.2. |
@@ -87,21 +89,26 @@ one place in command and control ([Background](Background.md) 5.4).
 | Cluster, attribute, command, event, contract | See [Data Model](DataModel.md) 4.1. |
 | Conflict, gap, finding, stand-in | See [Studio](Studio.md) 6. A stand-in is a thing that the design tool supplies in place of one the design lacks, such as an on-screen lever for a switch that has none. |
 | Encoder | What stands between an appliance and the pins: its kind names the driver and states the terminals that a binding puts on pins ([Building Appliances](BuildingAppliances.md) 2). |
+| Factory tag | A tag that comes with Codeline, and whose meaning the logic and the views read. `main track` is the one there is ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
 | Field unit, office, code line | See [Background](Background.md) 5.4. |
-| Name | A label on a thing, for people. The `name` of a track, "Tamien Siding", or of a location, "San Jose Diridon", identifies nothing, and nothing in the layout file refers to it ([Layout File](FileForm.md#37-track) 3.7). What identifies an object is its ID. |
+| Group | A named set of objects that a designer handles as one. Groups nest, and no logic reads them ([`Object:GROUP`](DataModelObjects.md#32-objectgroup)). |
+| Name | A label on a thing, for people. The `name` of a section, "Tamien Siding", or of a location, "San Jose Diridon", identifies nothing, and nothing refers to it. What identifies an object is its ID. The name that a band gives a main track is the exception: another band can refer to the main track by it ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
 | Packet | One station's complete control content, or its complete indication content, as one message on the code line. The control packet of a station and its control chart are the same thing. |
 | Host | A computer that runs the design tool or a simulation, or that runs offices and field units as their processor. |
+| Pattern | A group kept in Studio's library, such as a complete passing siding. Placing it copies its objects ([Studio](Studio.md) 7). |
 | Processor | The computer that offices and field units run on: a microcontroller board, or a host ([`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor)). |
-| ID, key | An ID is what identifies an object, and what a reference holds: `829` is the ID of a switch at its place, and `1` is the ID of a main track on its line ([Layout File](FileForm.md#37-track) 3.7). A main track's ID is anonymous: it is not a lane number or a name. A name is another thing. A key is JSON's word for the name of a member of an object. |
+| ID, key | An ID is what identifies an object, and what a reference holds: `829` is the ID of a switch at its place. A section has none: the things at its two ends identify it. A name is another thing. A key is JSON's word for the name of a member of an object. |
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |
 | Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.5). |
 | Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
+| Recipe | A saved show and hide of Studio, by object type, by tag and by group ([Studio](Studio.md) 7). |
 | Reference layout | The layout that measures the data model ([Data Model](DataModel.md) 5): SPCoast, a model of the Southern Pacific's Coast Line from Gilroy to Watsonville. |
 | Released to the crews | Of an interlocking: no office works it, the crews work its switches, and its signals give no authority ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
 | Simulated world | See [Codeline](Codeline.md) 7. |
 | Stretch | Two ends on a line, `from` and `to`. Every band states one ([Data Model](DataModel.md) 3.3). |
 | Studio | The design tool. |
+| Tag | A word that an object carries, defined in the layout's table of tags ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
 | View, controller | See [Data Model](DataModel.md) 4.3. |

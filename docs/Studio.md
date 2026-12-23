@@ -108,15 +108,14 @@ for each. The table is for a subdivision whose new track is detected:
 
 | The designer | What it means |
 | :--- | :--- |
-| Draws track and switches. | It is all main track. Studio places a track circuit on each stretch, as one block, with a signal where a train enters it. |
+| Draws track and switches. | Studio proposes the tag `main track` on the path that uses the fewest diverging switches (section 7). It places a track circuit on each stretch, as one block, with a signal where a train enters it. |
 | Puts an insulated joint in a block. | Studio asks which it is. By itself it makes two track circuits of the same block. With signal masts it makes two blocks, which are an automatic block, and Studio suggests names for it, its track circuits and its permissive masts. |
-| Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two distances or a tag on the track: they state the same thing. |
+| Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two distances or a mark on the track: they state the same thing. |
 | Answers "dark, or detected?" | Studio places the track circuits of that track, or places none. For a whole line the answer is also kept as a preference, and track that is placed later gets the same. Dark track has no track circuits and no block signals. |
-| Answers "what is this track?" with yard or industry. | The track is not main track. |
-| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track is main track under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
+| Answers "what is this track?" with yard or industry. | The track does not carry the tag `main track`. |
+| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track carries the tag `main track`, under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
-Studio writes [`beyond`](FileForm.md#38-switch) with `"other track"` on the end of a switch from which the designer draws
-track at level 2 that is not main track. The designer can state `beyond` on any switch at any level.
+The designer can add the tag `main track` to a track object, or take it away, at any level.
 
 The two answers are separate facts in the data model ([Data Model](DataModel.md) 3.3
 and 3.4). Studio asks them together because the designer has to decide both.
@@ -171,8 +170,8 @@ lays the plan out again. At this point these rules seem correct:
 - **Cut, move, copy and paste work on any selection.** Where the selection was joined to the rest,
   both sides are left open, and the designer joins it again, there or somewhere else. Track that is
   joined to nothing is a valid design, with findings that list its open ends. A pasted collection
-  becomes a place of its own, with a made-up name. When it is joined to the rest, the designer keeps
-  it as a place or merges it into another.
+  becomes a group, which the designer can take apart. Whether it also makes a place is undecided
+  (section 7).
 - **A copy is independent.** It is made of new records, and a later change to the original does not
   reach it.
 
@@ -198,7 +197,7 @@ Each fact is recorded in one place and everything else refers to it, so one edit
 a location that is wrong for it, a name that its new place already has, or a reference to
 something that stayed behind. Studio can work out the right value, remove it or ask the designer.
 Studio writes an open end as it is: unfinished work. Where an edit takes away the section
-that states the ID of a main track or the name of a siding, Studio moves it to a section that remains.
+that states the name of a siding, Studio moves the name to a section that remains.
 
 A move that changes nothing in the table changes only the picture. The data model does not hold it.
 Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.
@@ -247,9 +246,13 @@ Completeness is measured against a goal, and there are at least three:
 The count of gaps differs for each goal, and a designer sees all three. Each count
 says how far the design is from its goal.
 
-## 7. Design Notes: Dark, ABS and CTC
+## 7. Design Notes
 
-These are notes for the design of Studio. At this point it seems correct that Studio gives the designer the context of
+These are notes for the design of Studio.
+
+### Dark, ABS and CTC
+
+At this point it seems correct that Studio gives the designer the context of
 the work, so that where the designer places joints, track circuits and blocks gives a correct data model (owner,
 2026-12-22). The terms are those of the [Data Model](DataModel.md#34-level-2-the-track-work) 3.4.
 
@@ -268,8 +271,7 @@ Studio offers from the method of operation of the track that the designer works 
 
 | When | Studio |
 | :--- | :--- |
-| The first main track of a line is placed | Writes the line's [`main track`](FileForm.md#32-line). |
-| A switch is added later | Proposes `"other track"` in [`beyond`](FileForm.md#38-switch) on its new end. |
+| The first track of a line is placed | Writes where the line begins and where it ends ([`Object:LINE`](DataModelObjects.md#27-objectline)). |
 | Track is placed, and the preference `new track` says `detected` | Places a track circuit on it. |
 | A platform is placed | Takes its side from the side of the track where it is drawn. Its centerline is at the station until the designer moves it. |
 
@@ -280,3 +282,38 @@ Studio offers from the method of operation of the track that the designer works 
 - What Studio proposes when the designer draws a band.
 - How the designer groups track circuits into blocks on the screen.
 - What Studio does with the insulated joints of a siding when a line with ABS is made CTC.
+
+### Main track, groups, patterns and recipes
+
+At this point these seem correct, except where a note is marked as proposed (owner, 2026-12-22).
+
+**What Studio has to save is in the data model.** A schematic leaves out geometry: coordinates, lengths on the screen and
+colors are the view's. A grouping is a fact that the designer states, and the data model has it
+([`Object:GROUP`](DataModelObjects.md#32-objectgroup)).
+
+**Studio proposes main track by the least use of diverging switches.** The path from the left of the plan to the right, and
+back again, that takes the fewest switches by their diverging leg is the main line. As the designer draws, Studio works
+that path out and proposes the tag `main track` ([`Object:TAG`](DataModelObjects.md#35-objecttag)) on it. The file holds
+the tags. The rule is Studio's, and a tag that the designer states to break a tie is separable from it. How the two are
+kept apart is undecided.
+
+**A group is moved, named, shown and hidden as one.** Groups nest, and ungrouping is easy. A place is an object of its own
+and is not the group.
+
+**A pattern is a group in Studio's library.** The complete passing siding under CTC is one, and the one under ABS is
+another. Each is a small file in the form of the layout file. Placing one is a stamp: its objects are copied with IDs of
+their own, and are ordinary objects from then on. They stay grouped after they are placed.
+
+**A recipe is a saved show and hide.** It selects by object type, by tag and by group, and is stored with the preferences.
+A view "by use" can be a recipe.
+
+**Proposed, and not yet ruled:** an object sits directly in one group at most.
+
+**Layers have no job yet.** They are an idea that is set aside.
+
+**Undecided:**
+
+- How the file keeps apart a tag that Studio proposed and a tag that the designer stated to break a tie.
+- What Studio does where two paths use the same number of diverging switches.
+- The form of a pattern's file, and where the library is kept.
+- Whether a pasted collection, which becomes a group, also makes a place (section 6).
