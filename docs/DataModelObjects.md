@@ -53,6 +53,8 @@
 - [35. `Object:TAG`](#35-objecttag)
 - [36. `Object:VALIDATION_CHECK`](#36-objectvalidation_check)
 - [37. `Object:FINDING`](#37-objectfinding)
+- [38. `Object:LAYER`](#38-objectlayer)
+- [39. `Object:RECIPE`](#39-objectrecipe)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:TAGS`](#clustertags)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
@@ -76,10 +78,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Thirty-six objects are written: the switch, the derail, five controls of a panel or a
+Thirty-eight objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, and the validation check and the finding thirty-six. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, and the layer and the recipe thirty-eight. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -130,12 +132,26 @@ Every part is present in every entry. A part with nothing in it says "None".
 **Every object composes [`Cluster:TAGS`](#clustertags)**, and a named type that a designer states has its attribute as a
 field. This paragraph states it for the whole catalog, and an entry does not list the cluster.
 
+**Every object can state a `layer`**, and so can a named type that a designer states. It is a `string`,
+`NV config`, with no default: the ID of a layer of the layout ([`Object:LAYER`](#38-objectlayer)). A tag carries meaning, and
+a layer serves drawing and filtering. *Proposed, and not yet ruled:* an object states one layer at most. This paragraph
+states it for the whole catalog.
+
 **Every object has an ID**, and so has every named type with an entry of its own that a designer places, such as a section,
-a band, a platform or a group. A joint and an end of track have one too. At this point it seems correct that the ID is what identifies the
-thing, and that every reference to it holds that ID (owner, 2026-12-22). The designer states the ID where the railroad numbers the thing, such as switch `829` or mast
-`830WAB`. Studio assigns the ID of any other. An assigned ID is anonymous, it stays with the object, and a view need not
-show it. This paragraph states it for the whole catalog, and the entry of an object with clusters does not list its ID.
-What an assigned ID looks like, and where it is unique, is open ([Roadmap](Roadmap.md) 6, item 26).
+a band, a platform or a group. A joint and an end of track have one too. At this point it seems correct that the name is
+what the user calls a thing and the ID is what the data model calls it (owner, 2026-12-22):
+
+| | What it is | Who gives it | What reads it |
+| :--- | :--- | :--- | :--- |
+| ID | What identifies the object. | The designer states it, such as `833`, or Studio assigns it. | References hold it. [Data Model](DataModel.md) 4.2 says where it is unique. |
+| Name | A label: what the user calls the thing. | The designer, or a design tool. | A person. Nothing refers to it, with the exception below, and nothing is read out of it. |
+
+One reference by name stands: a speed band can refer to a
+main track by the name that a `mains` band gave it ([`Object:BAND`](#18-objectband)). Whether it stays is open
+([Roadmap](Roadmap.md) 6, item 26).
+
+An ID that Studio assigns is anonymous, it stays with the object, and a view need not show it. What it looks like, and where
+it is unique, is open ([Roadmap](Roadmap.md) 6, item 26).
 
 **The attributes are the state.** The set of a cluster's attributes is, by definition,
 the complete functional state of the object. An attribute's classes say who writes it:
@@ -437,7 +453,7 @@ Feature: A power switch that the dispatcher works
   Background:
     Given a switch created with:
       | attribute            | value      |
-      | switch.name          | 1          |
+      | switch.id            | 1          |
       | switch.authorization | DISPATCHER |
       | switch.operation     | POWER      |
     And enable()
@@ -501,7 +517,7 @@ Feature: A dual-control switch
   Background:
     Given a switch created with:
       | attribute            | value |
-      | switch.name          | 7     |
+      | switch.id            | 7     |
       | switch.authorization | DUAL  |
       | switch.operation     | POWER |
     And enable()
@@ -557,7 +573,7 @@ Feature: A hand-thrown switch
   Background:
     Given a switch created with:
       | attribute            | value  |
-      | switch.name          | 5      |
+      | switch.id            | 5      |
       | switch.authorization | CREW   |
       | switch.operation     | MANUAL |
 
@@ -599,7 +615,7 @@ reverse.
 
 | Attribute | Switch 829 | Switch 827 |
 | :--- | :--- | :--- |
-| `switch.name` | `829` | `827` |
+| `switch.id` | `829` | `827` |
 | `switch.authorization` | `DISPATCHER` | `LOCKED` |
 | `switch.operation` | `SPRING` | `POWER` |
 | `switch.location` | Corporal | Corporal |
@@ -982,7 +998,7 @@ and the lamp that shows the call. It is an appliance, backed by two devices:
 | Lamp | `call_lamp` | Output | The call lamp. |
 
 **Where the lamp stands.** The lamp is at a house, where the maintainer answers by telephone. The
-call names that house and has no location of its own ([`Object:HOUSE`](#22-objecthouse)). An
+call refers to that house and has no location of its own ([`Object:HOUSE`](#22-objecthouse)). An
 interlocking with a house at each end can have a call at each.
 
 ### COMPOSED CLUSTERS
@@ -1404,7 +1420,7 @@ is the move from the main track onto the beet loader track through switch 827.
 
 **A gang is treated as one switch, in everything.** A gang is a set of switches that
 move together on one demand: the two ends of a crossover, a switch and its derail. One
-of them is the leader only because its name stands for the whole set, on a lever and
+of them is the leader only because its ID stands for the whole set, on a lever and
 on the code line. Each of the others states that it follows the leader, whether it is a switch
 or a derail, and `switch.authorization` is the
 leader's for all of them. The leader has no other standing. Wherever this logic speaks of a switch, a
@@ -1843,7 +1859,7 @@ Feature: A switch that the dispatcher works
   Background:
     Given an interlocking with a switch created with:
       | attribute            | value      |
-      | switch.name          | 1          |
+      | switch.id            | 1          |
       | switch.authorization | DISPATCHER |
       | switch.operation     | POWER      |
     And a track circuit 1T that covers the switch
@@ -1885,7 +1901,7 @@ Feature: A dual-control switch
   Background:
     Given an interlocking with a switch created with:
       | attribute            | value |
-      | switch.name          | 7     |
+      | switch.id            | 7     |
       | switch.authorization | DUAL  |
       | switch.operation     | POWER |
     And a track circuit 7T that covers the switch
@@ -1947,7 +1963,7 @@ Feature: A switch that only a crew works
   Background:
     Given an interlocking with a switch created with:
       | attribute            | value |
-      | switch.name          | 5     |
+      | switch.id            | 5     |
       | switch.authorization | CREW  |
       | switch.operation     | POWER |
     And the points are reported NORMAL
@@ -2235,12 +2251,12 @@ relay drops. At this point it seems correct that this object is the single track
 and that [`Object:BLOCK`](#34-objectblock) groups one or more of them into what the
 dispatcher sees (owner, 2026-12-22; [Data Model](DataModel.md) 3.4).
 
-| What it is | Its name |
+| What it is | Its ID, as the railroad numbers it |
 | :--- | :--- |
 | The one track circuit of a block | That of the block: `XXXT`. |
-| One of several track circuits of a block | Two digits and the name of the block: `01XXXT`, `02XXXT`. |
+| One of several track circuits of a block | Two digits and the ID of the block: `01XXXT`, `02XXXT`. |
 
-The object has the name of its track relay's circuit, as `829T1` has on a drawing.
+The ID is that of its track relay's circuit, as `829T1` is on a drawing.
 
 **A track circuit is one detector.** At this point it seems correct that its kind says what it **covers** (owner,
 2026-12-22):
@@ -2261,7 +2277,7 @@ The object has the name of its track relay's circuit, as `829T1` has on a drawin
 What optical detectors alone make there is open ([Roadmap](Roadmap.md) 6, item 25).
 
 A detector can be
-wired to two field units; each has it as a track circuit of its own, by its own name.
+wired to two field units; each has it as a track circuit of its own, with an ID of its own.
 
 **An OS section is a track circuit that covers a switch and nothing else.** The joints at
 all three ends of the switch are insulated.
@@ -2371,7 +2387,7 @@ Feature: A track circuit
   Background:
     Given a track circuit created with:
       | attribute          | value |
-      | track_circuit.name | 1T    |
+      | track_circuit.id   | 1T    |
     And the track is reported vacant
     And interlocking.report_delay has passed
 
@@ -2604,7 +2620,7 @@ for one direction has the terms of that direction only:
 | `SR` | Computed | The directional stick, of an automatic block signal only: a train came from the approach and passed the signal while it showed better than stop, and is still in its block. |
 
 A signal owns its masts, as a switch owns its turnout, and it reads their reports. It
-knows the routes of each mast by name, and what each may show. It does not know which
+knows the routes of each mast, and what each may show. It does not know which
 switches a route runs over: the interlocking does.
 
 **`H` and `D` belong to a route, and how a mast expresses them is a separate matter.**
@@ -2912,7 +2928,7 @@ Feature: A signal about which nothing has been asked
   Background:
     Given a signal created with:
       | attribute   | value |
-      | signal.name | 2     |
+      | signal.id   | 2     |
     And a mast that governs movement to the left
     And a mast that governs movement to the right
 
@@ -2926,7 +2942,7 @@ Feature: A signal that the dispatcher works
   Background:
     Given a signal created with:
       | attribute   | value    |
-      | signal.name | 2        |
+      | signal.id   | 2        |
       | signal.kind | ABSOLUTE |
     And a mast that governs movement to the left
     And a mast that governs movement to the right
@@ -2954,7 +2970,7 @@ Feature: A signal clears with two consents
   Background:
     Given a signal created with:
       | attribute   | value    |
-      | signal.name | 2        |
+      | signal.id   | 2        |
       | signal.kind | ABSOLUTE |
     And a mast 2LA that governs movement to the left, with one route
     And a mast 2RA that governs movement to the right, with one route
@@ -3043,7 +3059,7 @@ Feature: A signal onto track whose H another place gives
   Background:
     Given a signal created with:
       | attribute   | value    |
-      | signal.name | 2        |
+      | signal.id   | 2        |
       | signal.kind | ABSOLUTE |
     And a mast 2LA that governs movement to the left, with one route
     And the wait of that route is twice interlocking.report_delay
@@ -3080,7 +3096,7 @@ Feature: An automatic block signal
   Background:
     Given a signal created with:
       | attribute   | value           |
-      | signal.name | 12              |
+      | signal.id   | 12              |
       | signal.kind | AUTOMATIC_BLOCK |
     And a mast that governs movement to the left
     And the track circuit of its block is vacant
@@ -3573,9 +3589,9 @@ things:
 | Optional | One stroke of a bell when an OS section becomes occupied. A lamp that shows activity on the code line. |
 
 **A lever position is wired to a control, and an indication to a lamp.** That wiring
-is the office's provisioning: each lever position names the control it states, or the several that a position of a
+is the office's provisioning: each lever position refers to the control it states, or the several that a position of a
 selector states ([`Object:SELECTOR`](#17-objectselector)), and
-each lamp names the indication it shows. The controls and the indications of a station
+each lamp refers to the indication it shows. The controls and the indications of a station
 follow by rule from what the field unit works
 ([Code Line Interface](codeline/README.CodeLine.md) 7), so a control with no lever is
 sent unasserted, and an indication with no lamp is not shown.
@@ -3603,7 +3619,7 @@ automatic block, the block follows from the track, and the designer can name it
 ([`Object:AUTOMATIC_BLOCK`](#16-objectautomatic_block)); a single block is shown the
 same way. The dispatcher needs to know
 whether a train is using the block, not which track circuit it is on, so the block has
-one lamp, and the lamp states the block: `<name>BK`. The model holds what the block is
+one lamp, and the lamp states the block: `<id>BK`. The model holds what the block is
 made of: its track circuits, and the interlocking that reads each. From that the
 office's logic for the lamp is made, as the OR of those track circuits' indications.
 The designer does not write the track circuits out, and no interlocking indicates the
@@ -3621,10 +3637,10 @@ vacant, so its lamp stays lit from train to train. The AAR drawing 8059A has thi
 relay at the control machine (`4-6RFSR`, lamp `4-6RFE`), held by the block
 indication (`4RBKR`).
 
-**`BK` is a name of the office.** It is the block's name with `BK`, and it is not an
+**`BK` is a name of the office.** It is the block's ID with `BK`, and it is not an
 indication on the code line. `832TK`, `834TK` and `836TK` are indications, and each is
-stated by its track circuit. The block between Corporal and Sargent is named `832` in
-this example; the name is the designer's.
+stated by its track circuit. The block between Corporal and Sargent has the ID `832` in
+this example; the ID is the designer's.
 
 ```
 track_lamp   := station.current AND 829T1K;                 (* an OS section *)
@@ -3921,7 +3937,7 @@ itself, for bindings that have none. It may be added later.
 reads the office's status. The office reads the status of each of its stations.
 
 **A status is announced, on one channel that every end of the code line hears.** The
-office announces under its own name, as a station does. There are four announcements:
+office announces under its own ID, as a station does. There are four announcements:
 
 | Announcement | Meaning |
 | :--- | :--- |
@@ -3929,6 +3945,8 @@ office announces under its own name, as a station does. There are four announcem
 | `OFFLINE` *name* *reason* | The end is present and deliberately not working, and why. |
 | `DOWN` *name* *name* ... | The ends are not heard from. A processor that runs several ends goes down with one announcement that names them all, so no end needs a channel of its own. |
 | `CENSUS` | A question to everyone: who is there? |
+
+Each *name* in an announcement is the ID of the end.
 
 **An announcement is not kept by the line.** An end that starts knows nobody: every
 other end is `DOWN` to it until it hears otherwise. So each end follows two rules:
@@ -4065,7 +4083,7 @@ objects. It does four things for what it holds:
 | :--- | :--- |
 | The tick | It gives every object it holds the same `now_ms` at each tick. That is why the lamps of one field unit blink together. |
 | The reach | It reaches every appliance through the Smart Appliance contract, whatever stands behind it ([Data Model](DataModel.md) 3.6): over MQTT, or in memory where the appliance is local to it or proxied by it. It gives H and D to another field unit over MQTT or over wires ([`Object:INTERLOCKING`](#9-objectinterlocking), "What carries a report"). |
-| The code line | It is one end of the code line for each of its stations. The connection is its processor's ([`Object:PROCESSOR`](#21-objectprocessor)), so when that is lost, one announcement on each code line names all its stations there ([`Object:CODE_LINE`](#14-objectcode_line)). |
+| The code line | It is one end of the code line for each of its stations. The connection is its processor's ([`Object:PROCESSOR`](#21-objectprocessor)), so when that is lost, one announcement on each code line has the IDs of all its stations there ([`Object:CODE_LINE`](#14-objectcode_line)). |
 | The layout's choices | It hands each interlocking what the layout states once for all of them, as that interlocking's own provisioning: `interlocking.without_office` and `interlocking.report_delay`. |
 
 **A field unit and an interlocking are different things.** An interlocking is never
@@ -4081,7 +4099,8 @@ works are released to the crews together, where the layout chooses that
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `field_unit.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `field_unit.id` | `string` | It identifies the object, and every reference holds it (section 1). It is unique on the layout. Studio assigns it where none is stated. |
+| `field_unit.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). It is empty where none is stated. |
 | Its interlockings | A relationship | One or more, each whole. |
 | Its controls | A relationship | The levers and lamps of a fascia or a local panel, read by its logic. |
 
@@ -4156,15 +4175,15 @@ of traffic: the signals for the reverse movement would show stop in all normal
 operation, and leaving them out is the saving. On two main tracks each is signaled in
 both directions ([Data Model](DataModel.md) 3.3).
 
-**Its name is the designer's.** A design tool suggests one where the designer gives
+**Its ID is the designer's.** A design tool suggests one where the designer gives
 none, from the first of these that applies:
 
-| Source | The name |
+| Source | The ID |
 | :--- | :--- |
-| The layout that is imported names it. | That name. |
-| Otherwise | The name of its first block, in the order of the line: `832T`. |
+| The layout that is imported identifies it. | That ID. |
+| Otherwise | The ID of its first block, in the order of the line: `832T`. |
 
-The name is unique within its place and kind (4.2), so the tool adds to a suggestion that is already
+The ID is unique within its place and kind (4.2), so the tool adds to a suggestion that is already
 in use there.
 
 **Permissive masts make it.** An insulated joint with the same block on both sides has
@@ -4176,12 +4195,12 @@ two. Which of the two a joint is follows from the blocks
 
 **It holds what the designer put there**: track circuits, the insulated joints between
 them, the permissive masts that cut it into blocks, and the switches that crews work
-within it. A design tool can suggest their names; the data model holds the result.
+within it. A design tool can suggest their IDs; the data model holds the result.
 
 **It groups what lies between its ends, as an interlocking groups its appliances.**
 Each track circuit of it is read by one interlocking, and the data model states which. That
 interlocking uses the track circuit for its signals, and indicates it by the track
-circuit's own name. The automatic block adds no indication and no logic at the
+circuit's own ID. The automatic block adds no indication and no logic at the
 interlocking.
 
 **A switch within it is an input to its signals.** A switch that a crew has unlocked,
@@ -4194,11 +4213,11 @@ Under DTC or track warrants the limits of authority are stated apart, and they n
 fall where a block signal stands. The authority block has no entry yet.
 
 **An office reads it as one piece, where it has a lamp.** A lamp of the model board
-states the automatic block, `<name>BK`. The office's logic for that name is made from
+states the automatic block, `<id>BK`. The office's logic for that term is made from
 the composition:
 
 ```
-<name>BK := TK of any track circuit of the automatic block;   (* asserted while any is occupied *)
+<id>BK := TK of any track circuit of the automatic block;   (* asserted while any is occupied *)
 ```
 
 Each `TK` is taken from the station of the interlocking that reads the track circuit,
@@ -4213,14 +4232,15 @@ events and no state that anyone writes.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `automatic_block.name` | `string` | A label, unique within its place and kind. The designer's, or a design tool's suggestion. Nothing is read out of it (4.2). |
+| `automatic_block.id` | `string` | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. The designer states it, or a design tool suggests it. Studio assigns it where none is stated. |
+| `automatic_block.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). It is empty where none is stated. |
 | `automatic_block.directions` | `ONE`, `BOTH` | `ONE`: a track of double track, signaled only for the current of traffic. `BOTH`: single track, and each track of two main tracks. A train that is cleared in at one end then puts the opposing signals to stop through to the other end. That tumble-down is the chain of H and D, and has no equation of its own ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 | Its ends | A relationship | Two, and they follow from the track. Each is an interlocking, by the absolute signal that leads into it, the edge of dark track, or the end of main track. |
 | Its main track | A relationship | One. |
 | Its track circuits | A relationship | In order along the track, each with the interlocking that reads it. At least one. |
 | Its permissive masts | A relationship | The masts between the ends. At least one place with masts. |
 | Its switches | A relationship | The switches within it that crews work. None is valid. |
-| `<name>BK` | `term` | Computed at the office, where a lamp states it. Any track circuit of the automatic block is indicated occupied. |
+| `<id>BK` | `term` | Computed at the office, where a lamp states it. Any track circuit of the automatic block is indicated occupied. |
 
 ### BEHAVIOR
 
@@ -4260,7 +4280,7 @@ The features enter the gate when the type is built.
 | Permissive masts | `831WA`, `832EA` | `833WA`, `834EA` |
 | Indications sent | `832TK`, `834TK` | `836TK` |
 
-The name `832` is an example. The beet loader tracks beside this track are not main
+The ID `832` is an example. The beet loader tracks beside this track are not main
 track, and they are not in the automatic block.
 
 ## 17. `Object:SELECTOR`
@@ -4350,7 +4370,8 @@ what was chosen.
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `selector.name` | `string` | A label, unique at its office or fascia. Nothing is read out of it (4.2). |
+| `selector.id` | `string` | It identifies the object, and every reference holds it (section 1). It is unique at its office or fascia. Studio assigns it where none is stated. |
+| `selector.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). It is empty where none is stated. |
 | Its positions | A table | For each position `1..N`: the track that it leads to, and the switches it states, each at `NORMAL` or `REVERSE`. It follows from the selector's ladder ([File Form](FileForm.md) 6.4). The label of a position is the name of its track. |
 
 ### COMPOSED CLUSTERS
@@ -4498,7 +4519,7 @@ block limit sign stands at each of its limits, at a location of its own.
 **A `mains` band names the main tracks that enter it at its start.** They are the main tracks that continue from the
 band before, with the one that the starting switch adds or without the one that it removes. The band names them in
 order, from left to right and from top to bottom ([Data Model](DataModel.md) 3.3). A band that refers to one main track
-gives its order or its name. Where the count at the start differs from the count that the kind states, that is a finding.
+gives its order or its name, and whether it can give the name is open ([Roadmap](Roadmap.md) 6, item 26). Where the count at the start differs from the count that the kind states, that is a finding.
 
 **A switch end whose track leads to another line adds no main track to this line.** At this point it seems correct that the
 `reverse` end of switch 797 adds none to the Coast (owner, 2026-12-22). That switch stands at Carnadero, in the double track
@@ -4512,7 +4533,7 @@ of a line, from one station to another and both included, to an office or to a d
 ([Data Model](DataModel.md) 3.3). Its limits are stations and nothing else.
 
 **The tag `main track` says which track is main track** ([`Object:TAG`](#35-objecttag)), and the bands say how it is
-used. Which tagged track is a siding follows from the two ([Data Model](DataModel.md) 3.3).
+used. The validation checks read a siding and a crossover from the two ([Data Model](DataModel.md) 3.3).
 
 A band is a named type and not an object: it has no commands, no events and no operating
 state.
@@ -4659,7 +4680,7 @@ and no state. Whether a train stands on it is asked of the track circuit that co
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
 | Its ID | `string` | What identifies it (section 1). Studio assigns it where none is stated. |
-| `crossing.name` | `string` | A label. Nothing is read out of it (4.2). |
+| `crossing.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | Its tracks | An ordered list of two | Each has a `left` end and a `right` end, and each end joins one thing. |
 
 ### BEHAVIOR
@@ -4764,7 +4785,7 @@ processor.** At one extreme every field unit has a board of its own beside its t
 the other, one host computer runs the office and every field unit
 ([Codeline](Codeline.md) 5).
 
-**The processor states what it runs.** An office and a field unit carry no name of a
+**The processor states what it runs.** An office and a field unit carry no reference to a
 processor. A field unit moves to another board with no change at level 3.
 
 **The processor owns its I/O.** The I2C expanders and the pins belong to it, and so do
@@ -4945,7 +4966,8 @@ A processor is a named type: it has no commands, no events and no state of its o
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `processor.name` | `string` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `processor.id` | `string` | It identifies the object, and every reference holds it (section 1). It is unique on the layout. Studio assigns it where none is stated. |
+| `processor.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). It is empty where none is stated. |
 | `processor.board` | `string` | The kind of board or computer, such as `cpNode-Xiao`. |
 | What it runs | A relationship | Its offices and its field units. |
 | Its chips | A relationship | Each with its type and where it is: an `MCP23017` at `0x20`, a pixel chain at `D2`. Chips that come as a board are stated under the board, with its type. |
@@ -5030,7 +5052,7 @@ a place and has a location on the line. At this point it seems correct that it i
 object of its own (owner, 2026-12-17), because a house can stand where no maintainer
 call does, as at Gilroy Caltrain and Watsonville.
 
-**A maintainer call names the house where its lamp stands**, and takes its location from
+**A maintainer call refers to the house where its lamp stands**, and takes its location from
 it ([`Object:MAINTAINER_CALL`](#7-objectmaintainer_call)).
 
 **An interlocking can have more than one house.** The ends of a siding can be a mile or
@@ -5052,7 +5074,8 @@ A house is a named type and not an object: it has no commands, no events and no 
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `house.name` | `string` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `house.id` | `string` | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. Studio assigns it where none is stated. |
+| `house.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). It is empty where none is stated. |
 | Its location | A location ([`Object:LOCATION`](#28-objectlocation)) | Where it stands on the line. Where it is not stated, it is that of its place. |
 
 ### BEHAVIOR
@@ -5064,12 +5087,12 @@ Feature: A house
     Given the place Christopher with the houses North and South
 
   Scenario: A maintainer call is at its house
-    Given a maintainer call that names the house South
-        When the house South is moved to a location at 81.7
+    Given a maintainer call that refers to the house South
+    When the house South is moved to a location at 81.7
     Then the maintainer call is at that location
 
   Scenario: A house needs no maintainer call
-    Given no maintainer call names the house North
+    Given no maintainer call refers to the house North
     Then the house North is still shown, and nothing is reported
 ```
 
@@ -5118,7 +5141,7 @@ bit for each term in an order that both ends are built with, and
 | `CMRI` | A C/MRI serial line. | The serial port and its baud rate | | | `CMRI`: the input and output bits of its nodes |
 
 An encoding on `MQTT` states the root of its topics. The topics of a station or of an
-appliance are formed under that root from its name.
+appliance are formed under that root from its ID.
 
 **`LOCAL` is the transport inside one program, and every processor has it.** Its reach is
 its own processor. Its one encoding is `DIRECT`: the values of the interface are handed
@@ -5190,7 +5213,8 @@ alike, and that `LOCAL` is a transport as the others are (owner, 2026-12-17).
 
 | Field | Type | Behavior |
 | :--- | :--- | :--- |
-| `transport.name` | `string` | A label, unique within its processor. Nothing is read out of it (4.2). |
+| `transport.id` | `string` | It identifies the object, and every reference holds it (section 1). It is unique within its processor. Studio assigns it where none is stated. |
+| `transport.name` | `string` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). It is empty where none is stated. |
 | `transport.kind` | `LOCAL` \| `MQTT` \| `TIMECODE` \| `CMRI` | The mechanism. |
 | Its settings | By kind, as above | Where it connects. |
 | Its encodings | A list | Each with its name and, on `MQTT`, the root of its topics. |
@@ -5294,7 +5318,8 @@ are train orders for it. It belongs to timetable and train order operation
 
 **A board and its faces.** One signal is one board at a place. It has a face for each direction that it
 speaks to, named by the direction letter of the layout: `E` and `W`, or `N` and `S`. A board with one face
-names that one. A face is named by its board and its letter, `Gilroy.E`.
+names that one. The board has an ID, unique within its place and kind, and a name that is a label (section 1). The ID of a
+face is that of its board with its letter, `Gilroy.E`.
 
 **A face shows one of three indications**, and each says what a crew does:
 
@@ -5390,7 +5415,7 @@ A layout is a named type: it has no commands, no events and no operating state.
 | :--- | :--- |
 | `Directions` | `left` and `right`, each a word of the timetable: `West` and `East`. |
 | `IgnoredFinding` | `check`: the ID of a validation check. `item`: the ID of an object. `reason`: a `string`, optional. |
-| `Preferences` | `mast names`, `switch names`, `signal names`: how the ID of a new thing is made. `main track numbers`: whether the names that a design tool gives to the main tracks of a band are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
+| `Preferences` | `mast names`, `switch names`, `signal names`: how a design tool fills the `name` of a new thing. `main track numbers`: whether the names that a design tool gives to the main tracks of a band are numbered `top down` or `bottom up`. `trains keep to`: the side that gives each track of `Double` its direction. `new track`: whether a design tool gives new track a track circuit (`detected`, the default) or leaves it `dark`. `speed limits`: which limits the logic uses. The unit of distance: miles, which is the default, kilometers, or miles and chains. [The Layout File](FileForm.md#31-layout-and-subdivision) 3.1 gives the values of each. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -5404,11 +5429,13 @@ A layout is a named type: it has no commands, no events and no operating state.
 | `car length` | `uint16` *(scale feet)* | `50` | The standard car of the era. The length of a section is read as a number of them ([`Object:SECTION`](#33-objectsection)). |
 | `preferences` | `Preferences` | The default of each | How a design tool fills in what the designer leaves to it. |
 | Its tag table | A list of tags | The factory tags | *The form of the field is proposed, and not yet ruled.* The tags that an object of the layout can list ([`Object:TAG`](#35-objecttag)). |
+| Its layer table | A list of layers | None | *The form of the field is proposed, and not yet ruled.* The layers that an object of the layout can state ([`Object:LAYER`](#38-objectlayer)). |
+| Its recipes | A list of recipes | None | *Proposed, and not yet ruled.* What Studio saved to show again ([`Object:RECIPE`](#39-objectrecipe)). |
 | `defaults` | Settings | The catalog's, one by one | The settings that hold for every processor of the layout. |
 | Its disabled checks | A list of IDs of validation checks | *Proposed:* none, so every check is enabled | The checks that are not run ([`Object:VALIDATION_CHECK`](#36-objectvalidation_check)). |
 | Its ignored findings | A list of `IgnoredFinding` | None | The findings that the designer has accepted as exceptions ([`Object:FINDING`](#37-objectfinding)). |
 
-*Proposed, and not yet ruled:* the layout has the last two lists, and a subdivision has none of its own.
+*Proposed, and not yet ruled:* the layout has the lists of disabled checks and of ignored findings, and a subdivision has none of its own.
 
 ### BEHAVIOR
 
@@ -5448,7 +5475,8 @@ The features enter the gate when the type is built.
 ([Data Model](DataModel.md) 3.3). The layout contains it, and it contains its lines.
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
-the Coast, and that the two meet where the line of the branch begins (owner, 2026-12-22; [`Object:LINE`](#27-objectline)).
+the Coast, and that the two meet where the line of the branch begins (owner, 2026-12-22). The edge there states the
+subdivision that it leads to, and one that the layout does not define is a finding ([`Object:LINE`](#27-objectline)).
 
 A subdivision is a named type: it has no commands, no events and no operating state.
 
@@ -5508,15 +5536,17 @@ its bands, its assignments, its annotations and its track.
 ([Glossary](Glossary.md)): an end of track, a switch, a derail, a crossing, a joint or a mast, for example (owner,
 2026-12-22). Where a line stops on the layout and goes on only on the prototype, it ends at the edge of the layout.
 
-**A branch begins at an edge of the line that it leaves.** An edge is an end of track that states what it leads to
-([Data Model](DataModel.md) 3.4). At this point it seems correct that switch 797 at Carnadero is wholly the Coast's, and that
-the Hollister Branch begins past the fouling point of its `reverse` leg, at a joint (owner, 2026-12-22). *A reading, and not
-yet ruled:* the edge is that joint. The Coast contains the switch and its track as far as the edge, and the branch
-contains the track past it. *Proposed, and not yet ruled:* the distance 0.0 of the branch is at the edge.
+**A branch begins at an edge of the line that it leaves.** At this point it seems correct that switch 797 at Carnadero is
+wholly the Coast's, and that the Hollister Branch begins past the fouling point of its `reverse` leg, at a joint, which is
+the edge there (owner, 2026-12-22; [Data Model](DataModel.md) 3.4). The Coast contains the switch and its track as far as
+the edge, and the branch contains the track past it.
 
-**The edge names what lies past it.** The Coast's edge leads to the Hollister Branch, and a view of the Coast shows that as
-an off-sheet arrow. At this point it seems correct that an edge that leads to a subdivision that the layout does not define
-is a finding (owner, 2026-12-22). The edge is its item.
+**The edge states the subdivision that it leads to**, in `leads to`, by its ID. A view of the Coast shows an off-sheet arrow
+there. At this point it seems correct that an edge that names a subdivision that the layout does not define is a finding
+(owner, 2026-12-22). The edge is its item. *Proposed, and not yet ruled:* `leads to` takes no value other than a subdivision.
+
+**Of a branch that is not defined, the design says that it exists and which switch leads to it.** At this point it seems
+correct that where the distances of the branch begin is stated when its subdivision is defined (owner, 2026-12-22).
 
 **The switch and the masts of the junction are the Coast's.** At this point it seems correct that nothing of one line's
 place stands on another line's track (owner, 2026-12-22). [Data Model](DataModel.md) 3.3 says what the branch contributes.
@@ -5674,8 +5704,8 @@ platforms, and that each platform refers to its sections (owner, 2026-12-22). Th
 **A station has the ID of its location**, and its name and its distance.
 
 **A junction station is in the timetable of each line.** At this point it seems correct that Carnadero is listed by the
-Coast and by the Hollister Branch (owner, 2026-12-22). *Proposed, and not yet ruled:* it is one station with a location on
-each of the two lines. The ID of a location is read on its line (4.2), and both can be `Carnadero`.
+Coast and by the Hollister Branch, and that it is one station with a location on each of the two lines (owner,
+2026-12-22). The ID of a location is read on its line (4.2), and both can be `Carnadero`.
 
 A station of the code line is another thing ([`Object:CODE_LINE`](#14-objectcode_line)).
 
@@ -5685,7 +5715,7 @@ A station is a named type: it has no commands, no events and no operating state.
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| Its location | The ID of a location of the line. *Proposed:* at a junction, one of each line | None | Where it is. It gives the station its ID, its name and its distance. |
+| Its location | The ID of a location of the line. At a junction, one of each line | None | Where it is. It gives the station its ID, its name and its distance. |
 | `passenger` | `bool` | `false` | Passenger trains stop here. |
 | Its platforms | A list of platforms | None | [`Object:PLATFORM`](#30-objectplatform). |
 
@@ -5909,11 +5939,10 @@ At this point it seems correct that a siding, a house track and an industry trac
 it is the `name` of that section (owner, 2026-12-22). Where its joints stand depends on the method of operation
 ([Data Model](DataModel.md) 3.4).
 
-**Main track, siding and crossover are read on a run**, which can be several sections ([Data Model](DataModel.md) 3.3).
+**A section is main track where the designer tagged it so** ([`Object:TAG`](#35-objecttag)). A siding and a crossover are
+readings of the validation checks ([Data Model](DataModel.md) 3.3), and a section states neither.
 
-*Proposed, and not yet ruled:* a siding that joints cut has one name and one length, for its run. Where clearance joints cut
-it, they are stated on the section between them, which holds the cars. Where they are stated when any other joint cuts such
-a track is open, and so is which of the two pieces keeps the ID, the name and the length when a joint is put into a section
+What becomes of the ID, the name and the length when a joint cuts a section is a question of level 2
 ([Roadmap](Roadmap.md) 6, item 26).
 
 **A section has no location.** It lies between the locations of what stands at its two ends.
@@ -5934,7 +5963,6 @@ A section is a named type: it has no commands, no events and no operating state.
 | `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
 | The cars that it holds | `uint16` | Derived | Its length by the car length of the layout, rounded down. |
 | Its track circuits | A list of track circuits | Derived | Those that cover it: one current-sensing one at most, and any optical ones. With none, the section is dark. Whether one with optical ones alone is dark is open ([Roadmap](Roadmap.md) 6, item 25). |
-| Siding | `bool` | Derived | `true` where it is part of a run that is a siding ([Data Model](DataModel.md) 3.3). |
 
 ### BEHAVIOR
 
@@ -5965,54 +5993,6 @@ Feature: A section
     When the name of the section is changed to "House Track"
     Then the same section joins the switches
     And its ID is as it was
-
-
-Feature: A siding
-
-  Background:
-    Given a mains band MT that runs past two switches
-    And a section, tagged "main track", that joins the reverse ends of those switches
-
-  Scenario: Main track that begins further inside a band is a siding
-    Then the section is a siding
-
-  Scenario: A band that begins at the first switch makes it a main track
-    When the band is cut at both switches into MT, 2MT and MT
-    Then the section is not a siding
-    And it is part of a main track of the band 2MT
-
-  Scenario: A siding that a joint cuts is a siding
-    When an insulated joint cuts the section into two, both tagged "main track"
-    Then each of the two sections is part of one siding
-
-  Scenario: A dark siding under CTC is a finding
-    Given a method band CTC past both switches
-    And no track circuit covers the section
-    Then the file is valid
-    And the design has a finding that names the section
-
-
-Feature: A crossover
-
-  Background:
-    Given a mains band 2MT
-    And a gang of two switches, one on each main track
-    And a section, tagged "main track", that joins their reverse ends
-
-  Scenario: The section of a crossover is main track and no siding
-    Then the section is main track
-    And the section is not a siding
-
-  Scenario: A crossover that a joint cuts is a crossover
-    When an insulated joint cuts the section into two, both tagged "main track"
-    Then the two sections are main track
-    And neither of them is a siding
-
-  Scenario: A crossover that no track circuit covers is a finding under CTC
-    Given a method band CTC past both switches
-    And no track circuit covers the section
-    Then the file is valid
-    And the design has a finding that names the section
 ```
 
 The features enter the gate when the type is built.
@@ -6213,6 +6193,9 @@ rule check of a CAD tool can (owner, 2026-12-22).
 **The layout lists the checks that are disabled** ([`Object:LAYOUT`](#25-objectlayout)). A disabled check is not run and
 gives no finding.
 
+**A check can read a siding or a crossover from the tags and the bands.** The [Data Model](DataModel.md) 3.3 states the
+reading. It is the check's own, and no object holds it.
+
 **An error of form is not a finding**, and no check stands for it ([Data Model](DataModel.md) 4.3).
 
 A validation check is a named type: it has no commands, no events and no operating state.
@@ -6248,11 +6231,52 @@ Feature: A validation check
     When the check is taken from that list
     And the checks are run
     Then the check gives one finding, whose item is switch 829
+
+
+Feature: The check that a siding under CTC is detected
+
+  Background:
+    Given a mains band MT and a method band CTC that run past two switches
+    And a section, tagged "main track", that joins the reverse ends of those switches
+    And no track circuit covers the section
+
+  Scenario: It reads main track that begins further inside a band and returns as a siding
+    When the check is run
+    Then the file is valid
+    And the check gives a finding whose item is the section
+
+  Scenario: A siding that a track circuit covers gives no finding
+    When a track circuit covers the section
+    And the check is run
+    Then the check gives no finding
+
+  Scenario: A band that begins at the first switch makes it a main track
+    When the mains band is cut at both switches into MT, 2MT and MT
+    And the check is run
+    Then the check gives no finding
+
+
+Feature: The check that a crossover under CTC is detected
+
+  Background:
+    Given a mains band 2MT and a method band CTC
+    And a gang of two switches, one on each main track
+    And a section, tagged "main track", that joins their reverse ends
+    And no track circuit covers the section
+
+  Scenario: It gives a finding for a dark crossover
+    When the check is run
+    Then the file is valid
+    And the check gives a finding whose item is the section
+
+  Scenario: The check on sidings does not read a crossover as a siding
+    When the check that a siding under CTC is detected is run
+    Then that check gives no finding
 ```
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: Two checks of a design
+### EXAMPLE: Four checks of a design
 
 The IDs are illustrative.
 
@@ -6260,6 +6284,8 @@ The IDs are illustrative.
 | :--- | :--- |
 | `crew switch on CTC main track` | A switch with two ends or more on main track under CTC is not `CREW`. |
 | `dark siding under CTC` | A track circuit covers each siding under CTC. |
+| `dark crossover under CTC` | A track circuit covers each crossover under CTC. |
+| `main track count` | The main tracks at the start of a band are as many as its kind states ([`Object:BAND`](#18-objectband)). |
 
 ## 37. `Object:FINDING`
 *What a validation check says of one object.*
@@ -6273,7 +6299,7 @@ information, and that a designer fixes it, dismisses it or ignores it (owner, 20
 **A finding is derived.** Running the checks gives the findings, and running them again gives them again.
 
 **A finding has one item.** Its check and its item identify it. A check that involves two objects gives two findings, one
-on each. What the item is of a finding on a run of several sections is open ([Roadmap](Roadmap.md) 6, item 26).
+on each.
 
 **The designer dismisses or ignores a finding in Studio.** These are actions of Studio, and no commands of the finding. A
 dismissed finding is cleared from what Studio shows, and running its check gives it again. An ignored finding is put on
@@ -6347,6 +6373,121 @@ The finding is illustrative.
 | Its item | Switch `829` at Corporal |
 | Ignored | `true` |
 | Its reason | A stand-in for now |
+
+## 38. `Object:LAYER`
+*One row of the layout's table of layers.*
+
+### ROLE
+
+`layer`: what an object is drawn on, so that a view can show it, hide it and draw it with others. The layout contains one
+table of layers, and each row is a layer. At this point it seems correct that a layout has both layers and tags, and that a
+layer is a means of drawing and filtering (owner, 2026-12-22). The tracks, the speed bands, the bands of method and the names
+could each be on one.
+
+What an object is, or belongs to, is a tag ([`Object:TAG`](#35-objecttag)).
+
+*Proposed, and not yet ruled:* an object states one layer at most, and one that states none is on no layer. No equation, no
+route and no validation check reads a layer.
+
+A layer is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+The set of fields is proposed, and not yet ruled.
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its ID | `string` | What Studio assigns | What identifies it on the layout. An object that is on the layer states it. |
+| `name` | `string` | None | A label. |
+| Its description | `string` | None | What is drawn on it, for people. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: The layers of a layout
+
+  Background:
+    Given a layout with the layer "notes"
+    And an annotation on the layer "notes"
+
+  Scenario: A view shows and hides by layer
+    When a view hides the layer "notes"
+    Then the view does not show the annotation
+
+  # Proposed, and not yet ruled.
+  Scenario: No logic reads a layer
+    When a switch is put on the layer "notes"
+    Then every route of the line is as it was
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: An annotation on a layer
+
+The layer is illustrative.
+
+| Object | Its layer |
+| :--- | :--- |
+| The annotation of the Highway 101 overpass at Corporal | `notes` |
+
+## 39. `Object:RECIPE`
+*A saved show and hide of Studio.*
+
+### ROLE
+
+`recipe`: what a view of Studio shows, saved so that Studio can show it again ([Studio](Studio.md) 7). *Proposed, and not yet
+ruled:* the layout contains its recipes, and what is expanded and shown of a root view is saved as one.
+
+**A recipe has no meaning to the logic.** No equation, no route and no validation check reads it.
+
+A recipe is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+Every type and field is proposed, and not yet ruled.
+
+| Type | Values or fields |
+| :--- | :--- |
+| `Selection` | `types`: a list of object types. `tags`: a list of tags. `layers`, `groups`, `places`: a list of IDs each. |
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its ID | `string` | What Studio assigns | *Proposed.* What identifies it on the layout. |
+| `name` | `string` | None | *Proposed.* A label. |
+| `shows` | `Selection` | None | *Proposed.* What the view shows. |
+| `hides` | `Selection` | None | *Proposed.* What the view hides. |
+| `expands` | A list of IDs of places | None | *Proposed.* The places that are expanded. Every other place is collapsed to its box. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A recipe
+
+  Background:
+    Given a recipe that hides the tag "beet trains" and expands the place Corporal
+    And a view of the Coast with every place collapsed
+
+  Scenario: A view shows what the recipe says
+    When the recipe is applied to the view
+    Then the place Corporal is expanded
+    And the place Sargent is collapsed
+    And the view shows nothing that is tagged "beet trains"
+
+  Scenario: No logic reads it
+    When the recipe is deleted
+    Then every route of the line is as it was
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: The Coast with Corporal and Sargent expanded
+
+The recipe is illustrative.
+
+| Field | Value |
+| :--- | :--- |
+| `name` | Corporal and Sargent |
+| `expands` | Corporal, Sargent |
 
 ## `Cluster:TAGS`
 *The tags that an object carries.*
@@ -6429,7 +6570,8 @@ takes the flasher from the tick clock.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `switch_control.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `switch_control.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `switch_control.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `switch_control.normal_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at normal. It follows the device. |
 | `switch_control.reverse_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at reverse. It follows the device. |
 | `switch_control.normal_lamp` | `OnOff`, volatile, `RW` | `OFF` | The normal lamp is lit. Written by `normal_lamp.on()` and `normal_lamp.off()`, or directly. |
@@ -6486,7 +6628,8 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `signal_control.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `signal_control.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `signal_control.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `signal_control.left_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at left. It follows the device. |
 | `signal_control.stop_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at stop. It follows the device. |
 | `signal_control.right_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at right. It follows the device. |
@@ -6529,7 +6672,8 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `lock_control.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `lock_control.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `lock_control.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `lock_control.release_lever` | `OnOff`, volatile, `RO` | `OFF` | The lever stands at release. It follows the device. |
 | `lock_control.released_lamp` | `OnOff`, volatile, `RW` | `OFF` | The released lamp is lit. Written by `released_lamp.on()` and `released_lamp.off()`, or directly. |
 | `lock_control.request_lamp` | `OnOff`, volatile, `RW` | `OFF` | The request lamp is lit. Written by `request_lamp.on()` and `request_lamp.off()`, or directly. |
@@ -6563,7 +6707,8 @@ The lever is a [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever).
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `maintainer_call.name` | `string`, NV config, `RW` | `""` | A label, such as `1`, unique within its place and kind. Nothing is read out of it (4.2). Its house is a relationship ([`Object:HOUSE`](#22-objecthouse)). |
+| `maintainer_call.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). An example is `1`. It is unique within its place and kind. |
+| `maintainer_call.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). Its house is a relationship ([`Object:HOUSE`](#22-objecthouse)). |
 | `maintainer_call.call_lever` | `OnOff`, volatile, `RO` | `OFF` | The call is asked for. It follows the device. |
 | `maintainer_call.call_lamp` | `OnOff`, volatile, `RW` | `OFF` | The call lamp is lit. Written by `call_lamp.on()` and `call_lamp.off()`, or directly. |
 
@@ -6588,7 +6733,8 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `code.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `code.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `code.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `code.button` | `OnOff`, volatile, `RO` | `OFF` | The button is pressed. It follows the device. |
 
 ---
@@ -6622,7 +6768,8 @@ the office.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `office.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `office.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique on the layout. |
+| `office.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `office.bell` | `bool`, NV config, `RW` | `false` | The bell is struck once when an OS section becomes occupied. |
 | `office.activity_ms` | `duration_ms`, NV config, `RW` | `0` | How long the activity lamp is lit after a packet is sent or received. `0`: there is no activity lamp. |
 | `office.online` | `bool`, volatile, `RO` | `true` | Written by `online()` and `offline()`. It is the office's status on its code line: `ONLINE` or `OFFLINE`. |
@@ -6668,7 +6815,8 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `code_line.name` | `string`, NV config, `RW` | `""` | A label, unique on the layout. Nothing is read out of it (4.2). |
+| `code_line.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique on the layout. |
+| `code_line.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `code_line.encoding` | `string`, derived, `RO` | `"AAR"` | The encoding of the binding that the office's processor states ([`Object:TRANSPORT`](#23-objecttransport)): how terms are spelled, and what a station is ([Code Line Interface](codeline/README.CodeLine.md) 7.1). |
 | `code_line.office_status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the office, as last announced. |
 | `code_line.office_note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
@@ -6679,7 +6827,8 @@ Of each station on the code line:
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `station.name` | `string`, NV config, `RW` | `""` | The station's name (`Corporal`). |
+| `station.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). An example is `Corporal`. |
+| `station.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `station.status` | `EndStatus`, volatile, `RO` | `DOWN` | The status of the station, as last announced. `OFFLINE` while its interlocking is out of service. |
 | `station.note` | `string`, volatile, `RO` | `""` | The health or the reason that came with it. |
 
@@ -6723,7 +6872,8 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `interlocking.name` | `string`, NV config, `RW` | The name of its place | A label. A place has at most one interlocking. Nothing is read out of it (4.2). |
+| `interlocking.id` | `string`, NV config, `RW` | The ID of its place | It identifies the object, and every reference holds it (section 1). A place has at most one interlocking. |
+| `interlocking.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself. Beside it the interlocking holds its provisioning, and no operating state about any object. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
 | `interlocking.report_delay` | `duration_ms`, NV config, `VITAL` | `100` | The layout's value, stated once and given to every interlocking. The longest time that a report may take to reach the logic, and a requirement on every binding in use. The track relay, the proofs of a switch and of a signal at stop, and `H` onto track whose H another place gives are slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
@@ -6756,7 +6906,8 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `track_circuit.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `track_circuit.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `track_circuit.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `track_circuit.SH` | `term`, volatile, `RO` | `UNASSERTED` | Input. The track is shunted. Written by `shunt()` and `unshunt()`. |
 | `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: every detector of the block has reported vacant for `interlocking.report_delay`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
 | `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is in the block. It follows the reports of its detectors, at once to occupied and after the report delay to vacant. `true` until a first report, and `true` while the report of any detector is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
@@ -6806,7 +6957,8 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `signal.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `signal.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `signal.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `signal.kind` | `SignalKind`, NV config, `VITAL` | `ABSOLUTE` | The kind of signal. |
 | `signal.time` | `duration_ms`, NV config, `VITAL` | *(none)* | The length of the time element. It is stated for each signal, and Studio suggests it. A signal that states none is a finding, and the time is never taken as zero. |
 
@@ -6888,7 +7040,8 @@ None.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `switch.name` | `string`, NV config, `RW` | `""` | A label, unique within its place and kind. Nothing is read out of it (4.2). |
+| `switch.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
+| `switch.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |

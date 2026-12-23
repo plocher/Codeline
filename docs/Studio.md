@@ -194,10 +194,10 @@ Each fact is recorded in one place and everything else refers to it, so one edit
 | Lets the dispatcher work a switch that has a motor. | One fact of the switch. | Its levers and lamps at the office. |
 
 **Studio cleans up after such an edit before it writes the file.** A copied or moved thing can carry
-a location that is wrong for it, a name that its new place already has, or a reference to
+a location that is wrong for it, an ID that its new place already has, or a reference to
 something that stayed behind. Studio can work out the right value, remove it or ask the designer.
 Studio writes an open end as it is: unfinished work. Where an edit takes away the section
-that states the name of a siding, Studio moves the name to a section that remains.
+that states the name of a siding, what becomes of the name is open ([Roadmap](Roadmap.md) 6, item 26).
 
 A move that changes nothing in the table changes only the picture. The data model does not hold it.
 Whether Studio lets a designer do it, and keeps it in a file of its own, is not decided.
@@ -301,10 +301,19 @@ kept apart is undecided.
 **Studio assigns an ID** to whatever the designer places without stating one
 ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1).
 
-**A sheet is a way of showing a layout.** The Coast can have a sheet and the Hollister Branch another, both can fit on one,
-or one of them can need several. The layout is one data model and one file, however many sheets show it. At this
-point it seems correct that what Studio needs to show its sheets again is in the data model and in the file (owner,
-2026-12-22). An off-sheet arrow at a junction leads from the one line to the other.
+**Studio shows names and stores IDs.** The designer reads and types names, and Studio maps each to its ID. Every reference in
+the file holds an ID. A name may be filled from a template over the attributes of the object, such as
+`${signal}${direction}${heads}` for a mast, or typed as it is, such as `F.91EAB`. Whether every kind of object has a template
+is open.
+
+**The root view of a subdivision is its line, with each place collapsed to its box.** A place expands to its track work, and
+collapses again. A designer can ask for the main line of the Coast, expand Corporal, Sargent and the beet loader, hide them,
+and expand San Jose. Each subdivision is a root of its own, so Hollister has another. The layout is one data model and one
+file, and what Studio needs to show its views again is in both. An off-sheet arrow at a junction leads from the one root to
+the other.
+
+*Proposed, and not yet ruled:* no object stands for a sheet. The root and what it opens into are the subdivision, its line and
+its places. What is expanded and shown is saved as a recipe.
 
 **A group is moved, named, shown and hidden as one.** Groups nest, and ungrouping is easy. A place is an object of its own
 and is not the group.
@@ -313,8 +322,8 @@ and is not the group.
 another. Each is a small file in the form of the layout file. Placing one is a stamp: its objects are copied with IDs of
 their own, and are ordinary objects from then on. They stay grouped after they are placed.
 
-**A recipe is a saved show and hide.** It selects by object type, by tag and by group, and is stored with the preferences.
-A view "by use" can be a recipe.
+**A recipe is a saved show and hide** ([`Object:RECIPE`](DataModelObjects.md#39-objectrecipe)). It selects by object type, tag,
+layer, group or place. A view "by use" can be a recipe.
 
 **Proposed, and not yet ruled:** an object sits directly in one group at most.
 
@@ -329,12 +338,13 @@ before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and 
 - Studio opens such a file for repair. What reads is loaded, and what does not is shown as it stands. The original stays
   untouched until the designer saves.
 
-**Layers have no job yet.** They are an idea that is set aside.
+**A layout has layers and tags.** A layer serves drawing and filtering, and a tag carries meaning
+([`Object:LAYER`](DataModelObjects.md#38-objectlayer), [`Object:TAG`](DataModelObjects.md#35-objecttag)).
 
 **Undecided:**
 
 - How the file keeps apart a tag that Studio proposed and a tag that the designer stated to break a tie.
-- The object that holds a sheet ([Roadmap](Roadmap.md) 6, item 26), and what a sheet shows of a line that is on another.
+- What a root view shows of a line that belongs to another root.
 - What Studio does where two paths use the same number of diverging switches.
 - The form of a pattern's file, and where the library is kept.
 - Whether a pasted collection, which becomes a group, also makes a place (section 6).

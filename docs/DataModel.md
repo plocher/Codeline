@@ -89,16 +89,18 @@ gives the tests for both.
 | Validation check | A rule that a design is checked by. It can be enabled or disabled (4.3). | [`Object:VALIDATION_CHECK`](DataModelObjects.md#36-objectvalidation_check) |
 | Finding | What a validation check says of one object. It is derived (4.3). | [`Object:FINDING`](DataModelObjects.md#37-objectfinding) |
 | Tag | A row of the layout's table of tags: a word that an object can carry, and what it means (3.3). | [`Object:TAG`](DataModelObjects.md#35-objecttag) |
+| Layer | A row of the layout's table of layers: what an object is drawn on. It serves drawing and filtering. | [`Object:LAYER`](DataModelObjects.md#38-objectlayer) |
+| Recipe | A saved show and hide of Studio. No logic reads it. | [`Object:RECIPE`](DataModelObjects.md#39-objectrecipe) |
 | Section | The rails between two joints: the track between two switches, a siding, an industry track. It is the edge of the track graph (3.4). | [`Object:SECTION`](DataModelObjects.md#33-objectsection) |
 | Equation | A point of a line where the count of distance steps from one figure to another. | Not written as an entry. It is a type of [`Object:LINE`](DataModelObjects.md#27-objectline). |
 | Insulated joint (IRJ) | A joint that is insulated. Track circuits end at it. It states what is installed at it: its masts, its detector, its location (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
-| End of track | Where a track stops, or an edge, where it goes on past what its line contains (3.4). | Not written. |
+| End of track | Where the track of a line ends (3.4). | Not written. |
 | Method of operation | The way authority is granted on a stretch of a line. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. It is independent, or it follows a switch. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
 | Switch lock | A lock that keeps a crew from the hand lever of a switch until the dispatcher unlocks it. | Not written. |
-| Gang | Switches that move together on one demand. The leader's name stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
+| Gang | Switches that move together on one demand. The leader's ID stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
 | Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
 | Track circuit | One detector, and the track that it covers: everything between its insulated joints, or the spot of an optical detector. One that covers a switch and nothing else is an OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | Block | One track circuit or more, reported to the dispatcher as one: occupied or vacant (`829T1`). | [`Object:BLOCK`](DataModelObjects.md#34-objectblock) |
@@ -309,7 +311,7 @@ point (owner, 2026-12-21). There is one rule for every distance:
   the main track.
 - Each line has an origin of its own. The switch where the Hollister Branch leaves the Coast Line at Carnadero is the Coast
   Line's, and is at 79.7 on it, measured from San Francisco by way of San Jose. The Hollister Branch counts from an origin
-  of its own. *Proposed, and not yet ruled:* its 0.0 is at the edge where it begins. A division point has a distance on each
+  of its own, which is stated when its subdivision is defined. A division point has a distance on each
   of the lines that meet there.
 
 **A milepost is the sign.** It is a post beside the track with a number on it, and like any other sign it stands at a
@@ -327,8 +329,8 @@ Distances are critical items of an engineering track plan. A design can state no
 some or all of them.
 
 **The list of a line's stations is its bare timetable.** It is the simplest view of a
-layout, and a design can hold nothing else. A junction station is listed under each of its lines. How it has a location on
-each is proposed, and not yet ruled ([`Object:STATION`](DataModelObjects.md#29-objectstation)).
+layout, and a design can hold nothing else. A junction station is listed under each of its lines, at a
+location of each ([`Object:STATION`](DataModelObjects.md#29-objectstation)).
 
 **What holds along a line is stated in bands.** A band is a value from one point of the
 line to another, as a railroad's track chart states it. At this point it seems correct
@@ -388,14 +390,16 @@ enter. A band there that says two is a finding.
 How a railroad numbers its main tracks, and whether trains keep to the right, are properties of the layout. Only Studio
 and the importers read them, and they write the names and the current of traffic into the bands.
 
-**Main track, siding and crossover are read on a run.** A **run** is the track of one line from a switch to the next switch,
-or to an end of track. The track of a line is the track that it contains, so a run ends where its line ends, as at the edge
-that leads to a branch. At this point it seems correct that a joint on the way makes no difference (owner, 2026-12-22): a
-crossover that an insulated joint cuts is still a crossover.
+**Siding and crossover are readings of the validation checks.** Main track is what the designer tagged `main track` (below).
+Two checks need more: whether a band has the count of main tracks that it states, and whether a track circuit covers a
+siding or a crossover under CTC (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an end of track. The track of a line
+is the track that it contains, so a run ends where its line ends, as at the edge where a branch begins. At this point it
+seems correct that a joint on the way makes no difference (owner, 2026-12-22): a crossover that an insulated joint cuts is
+still read as a crossover.
 
-**Which track is a siding follows from the bands.** At this point it seems correct that a run with the tag `main track`
-(below) that begins further inside a band is a siding, except the run of a crossover (owner, 2026-12-22). *A reading, and
-not yet ruled:* it also returns to main track of its line.
+**A check reads a siding from the bands.** At this point it seems correct that a run with the tag `main track` that begins
+further inside a band, and returns to main track of its line, is read as a siding, except the run of a crossover (owner,
+2026-12-22).
 
 | The bands | The track beside the main track |
 | :--- | :--- |
@@ -405,7 +409,7 @@ not yet ruled:* it also returns to main track of its line.
 | A band of two main tracks. It leaves one of them and comes back to the same one. | A siding. |
 
 **A crossover to another main track is main track.** Its two switches and the run between them carry the tag. *A
-reading, and not yet ruled:* what tells a crossover is that the two switches are of one gang, each on a different main
+reading, and not yet ruled:* what tells a check of a crossover is that the two switches are of one gang, each on a different main
 track, and that one run joins their `reverse` ends (3.4).
 
 **Authority is stated here.** A method of operation is on a stretch of a line, and it
@@ -482,7 +486,7 @@ nothing carries the tag has no main track. A switching layout or a diorama can b
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
 the Coast, that the junction is where the two join, and that the junction station is in the timetable of both (owner,
-2026-12-22). The Coast Line's track past the `reverse` end of switch 797 ends at an edge that leads to the branch, and the
+2026-12-22). The Coast Line's track past the `reverse` end of switch 797 ends at an edge, and the
 line of the branch begins there ([`Object:LINE`](DataModelObjects.md#27-objectline)).
 
 **The kind of a switch is the designer's choice.** `switch.authorization` states one of four kinds, and
@@ -551,8 +555,6 @@ A timetable says the same as a table. Both are views of one design:
 | Hollister | 0.0 | Carnadero | | One main track | DTC |
 | | 10.0 | Hollister | | | |
 
-*Proposed, and not yet ruled:* the location of Carnadero on the Hollister line is the edge where that line begins, at 0.0.
-
 ### 3.4 Level 2: the track work
 
 *Serves R1, R3.*
@@ -593,10 +595,10 @@ a class (owner, 2026-12-22). Under CTC its joints are at the switches. Under aut
 siding are at the clearance points, and the short fouling pieces between them and the switches belong to the track
 circuit of the main track (below).
 
-A siding that joints cut into several sections is one siding, read on its run (3.3). Where its name and its
-length are stated is proposed in [`Object:SECTION`](DataModelObjects.md#33-objectsection). This is a siding under automatic block signals:
+What becomes of the ID, the name and the length of a section when joints cut it is a question of level 2
+([Roadmap](Roadmap.md) 6, item 26). This is a siding under automatic block signals:
 
-![A siding under automatic block signals, which two clearance joints cut into three sections, with the length on the middle one](datamodel/segment.svg)
+![A siding under automatic block signals, which two clearance joints cut into three sections](datamodel/segment.svg)
 
 **A crossover is not an object.** It is two switches joined `reverse` to `reverse`, and
 a gang where one lever works both. At this point it seems correct that a crossover under CTC is a gang that the
@@ -604,10 +606,15 @@ dispatcher works, and that it lies inside the OS track circuit of its switches (
 
 ![Switches 3 and 3A, joined reverse to reverse, are one gang](datamodel/gang-crossover.svg)
 
-**An end of track** is one of two things: a bumper, where the track stops, or an **edge**, where the track goes on past what
-its line contains. An edge states what it leads to. One leads off the layout, to track that is only on the prototype, and
-no train can pass it. Another leads to the line of a branch, which begins there. How a path goes on from the one line to
-the other is open ([Roadmap](Roadmap.md) 6, item 26).
+**An end of track** is where the track of a line ends. At this point it seems correct that it may state nothing more, and
+that this is no finding (owner, 2026-12-22). It is a bumper where the track stops, and an **edge** where the track goes on
+past what its line contains. No train can pass it, except at an edge where the line of another subdivision begins. How a
+path goes on there from the one line to the other is open ([Roadmap](Roadmap.md) 6, item 26).
+
+**An edge where a branch leaves states the subdivision that it leads to**, in `leads to`. At this point it seems correct that
+an edge that names a subdivision that the layout does not define is a finding (owner, 2026-12-22;
+[`Object:LINE`](DataModelObjects.md#27-objectline)). *Proposed, and not yet ruled:* `leads to` takes no value other than a
+subdivision.
 
 #### Paths and routes
 
@@ -663,7 +670,7 @@ has at most one interlocking, which has its ID, and whose limits are derived fro
 absolute signals. Outside
 this paragraph and 4.4, "place" has its ordinary meaning in this document.
 
-**A place refers to a location**, and mostly that is the location of the station of the same name. At this point it
+**A place refers to a location**, and mostly that is the location of the station with the same ID. At this point it
 seems correct that a thing in the place is at that location unless it refers to one of its own, and that a thing with
 neither is a finding (owner, 2026-12-22). An industry can be a place of its own,
 and so can track that is not joined to anything yet. Track between two places belongs to the one that the designer
@@ -1160,9 +1167,10 @@ from one to the other there.
 
 **The authority on that track comes from the absolute signal that lets a train onto it.** One of the two dispatchers
 clears that signal, and its state reaches the other end as H. The other end then cannot clear a signal onto the
-same track against it. The authority ends at the home signal of the next interlocking. So while signal 784 at Luchessa
-is at `STOP` or at `LEFT`, a train can be given authority to leave Hollister for Luchessa. It stops at mast `784WD` if
-784 is at `STOP`, and waits there until the dispatcher of the Coast Line codes 784 to `LEFT`.
+same track against it. The authority ends at the home signal of the next interlocking. So with the subdivision of the
+Hollister Branch defined, a train that returns from the branch is governed by the mast of the Coast Line that protects
+switch 797 at Carnadero. It stops at that mast while the mast shows stop, and waits there until the dispatcher of the Coast
+Line clears the signal.
 
 ![Two interlockings worked by two offices, with automatic blocks between them](datamodel/two-offices.svg)
 
@@ -1314,26 +1322,25 @@ object.
 
 A change to one kind of object therefore stays inside that kind.
 
-**What identifies an object is its ID**, and a reference to the object holds that ID
-([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). A name is a label for people. Neither has a defined structure, so no logic
-reads anything out of them.
+**The name is what the user calls a thing, and the ID is what the data model calls it**
+([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1). References hold the ID, and two things can have the
+same name. Neither has a defined structure, so no logic reads anything out of them. Studio shows names and stores IDs.
+One reference by name stands: a speed band can refer to a
+main track by the name that a `mains` band gave it ([`Object:BAND`](DataModelObjects.md#18-objectband)). Whether it stays is open
+([Roadmap](Roadmap.md) 6, item 26).
 
 **An ID that the designer states is unique within its place and kind.** At this point that seems correct, because
 railroads use a number again: Corporal and Sargent each have a switch 1. The same ID can stand for
 two kinds at one place too, as Corporal has a block 832T and a track circuit 832T. So a thing is known by
 its place, its kind and its ID together, and a list that covers the whole layout shows all three.
 A thing that is at no place, such as a line, an office or a field unit, has an ID that is unique
-for its kind on the layout. The ID of a location is unique on its line, and a station has the ID of its location.
-
-**The `name` of an object with clusters is the ID that the designer states**, as the catalog has it today. So is the `name`
-of a named type whose entry has no row for an ID, such as a house. The row of that `name` in the catalog states its scope:
-its place and kind, the layout, or its office or processor. The `name` of any other thing, such as a section, is a label
-alone. Whether that `name` and the ID are one thing is open ([Roadmap](Roadmap.md) 6, item 26).
+for its kind on the layout. The ID of a location is unique on its line, and a station has the ID of its location. An entry of
+the catalog states any other scope: that of a selector is its office or fascia, and that of a transport its processor.
 
 Railroads name things in different ways: one calls a signal mast 124EAB, and another calls
 one M123.A. What such a name encodes (that the thing is a signal, its direction, its
-heads) is stated as attributes and relationships of the object. A label is optional and serves the documentation: a
-siding can have one.
+heads) is stated as attributes and relationships of the object. A name is optional. A design tool can fill it from a
+template over the attributes of the object ([Studio](Studio.md) 7), and the data model states no template.
 
 A railroad is free to keep a naming practice, such as 815 and 815A for two switches
 that move together. The data model states the fact itself: the two are members of a
@@ -1412,8 +1419,8 @@ ignore, and a tool that only reads the design leaves the list as it is.
 ignores it (owner, 2026-12-22). A tool that uses a design refuses the file. [Studio](Studio.md) 7 has the notes on
 repairing one.
 
-**The item of a finding is one object.** A siding or a crossover that joints cut is a run of several sections, and what the
-item of a finding on it is, is open ([Roadmap](Roadmap.md) 6, item 26).
+**The item of a finding is one object.** What it is on track that joints cut into several sections is a question of level 2
+([Roadmap](Roadmap.md) 6, item 26).
 
 **What a design of levels 1 and 2 is checked for.** Each of these is a finding, and the design simulates with it. The
 list grows as the data model does:
@@ -1421,7 +1428,7 @@ list grows as the data model does:
 | Subject | A finding |
 | :--- | :--- |
 | A line | The distances of its stations fall along the line with no equation between them, or two stations have one name. |
-| An edge | It leads to a subdivision that the layout does not define. |
+| An edge | It names a subdivision that the layout does not define. |
 | A location | A thing that needs one refers to none, and neither does its place. |
 | Bands | One runs backward. Two of one list share a stretch of the same main track. |
 | The main tracks of a band | The count at its start differs from the count that its kind states. |
