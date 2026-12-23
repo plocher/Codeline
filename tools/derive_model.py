@@ -2,21 +2,22 @@
 """The deriver of the Functional Data Model: a layout file's derived part from its stated part.
 
 It reads a layout file in the form of docs/FileForm.md and writes the file again with its
-derived part (File Form 6.4): the blocks with what each is made up of, the automatic signals,
-the signaled track between home signals, the routes of each controlled mast, the positions of
-each ladder, the code line bindings and the findings.
+derived part (File Form 6.4): the signaled track between home signals, the routes of each
+controlled mast, the automatic signals, what each current-sensing track circuit covers, the
+positions of each ladder, the code line bindings and the findings.
 
-It sorts each problem as File Form 5 does. A file with an error of form (5.2) is refused: each
-error is printed to stderr with its path in the file, nothing is written, and the exit status is 1.
-A warning (5.4) is printed to stderr, and the deriver goes on. A finding (5.3) is written into the
-derived part. The checks of levels 0 and 1 (check_givens) cover the preferences, the lines, a
-place's `control point` and `track`, and a switch's speeds and `beyond`; check_main_track follows
-each line's main track through the switches (Data Model 3.3); check_shape and connection_form cover
-the form of the places, their spots and their connections (4.1, 4.2). A file of a newer version
-than 0.1 is derived with a warning, and the deriver does not save over it (6.3).
+It sorts each problem as File Form 5 does:
 
-A piece of track has no record (File Form 3.7): two ends that name each other are one. A block
-names the spots that it covers, and track that no block covers is dark.
+  * An error of form (5.2) refuses the file. The tables of pass 2 are those of File Form 3: each record is
+    checked against its table, an unknown part, kind or field is an error, and every error of the file is
+    printed to stderr with its path. Nothing is written, and the exit status is 1.
+  * A warning (5.4) is printed to stderr, and the deriver goes on.
+  * A finding (5.3) is the result of a check, and has one item. CHECKS below lists the checks with their
+    IDs. The layout's `disabled checks` are not run. A finding that is among its `ignored findings` is in the
+    derived part as any other, since the layout's list alone says that it is ignored (6.4); the summary on
+    stderr counts it apart. What one check says twice of one item is one finding.
+
+A file of a newer version than 0.1 is derived with a warning, and the deriver does not save over it (6.3).
 
 Each rule is the documents' rule. Where a rule is missing or can be read two ways, took()
 records what was taken, and the list goes to stderr: each entry is a gap in the documents.
@@ -24,22 +25,33 @@ records what was taken, and the list goes to stderr: each entry is a gap in the 
     uv run python tools/derive_model.py FILE            # the file with its derived part, to stdout
     uv run python tools/derive_model.py FILE -o OUT     # to OUT, which may be FILE itself
 
-SPCoast in this form is tools/spcoast.design.json. Derive it again in place with every change
-to this program or to its stated part, and commit both: scenarios/model_derived_part.py fails
-while the file's derived part is not what this program gives.
+The design files are tools/coast.design.json and tools/spcoast.design.json. Derive each again in place
+with every change to this program or to its stated part, and commit both: scenarios/model_derived_part.py
+and scenarios/model_givens_checked.py fail while a derived part is not what this program gives.
 
-Not built: the line form and the order of File Form 6.1 (the output is indented JSON), the
-rest of the table of File Form 6.4 (which track is main track, which check_main_track follows for its
-findings and does not write; segments, track class, gangs, limits), the line
-number of a problem (File Form 5.1; a problem names its path, and only text that is not JSON its
-line), the track through a crossing (a connection to one is a finding, and main track is not followed
-past it), and the check of every field of every record against its table (an unknown field or kind,
-File Form 5.2): the deriver checks the fields that it reads, and names an unknown field of a band and
-the field `speed` of a line alone.
+Not built:
+  * the line form and the order of File Form 6.1 (the output is indented JSON, and the fingerprint is taken
+    over each list as the file has it), and the line number of an error (5.1);
+  * of the derived part (6.4): the track of each main track of a band, the members of a gang and the limits of
+    an interlocking are not written;
+  * of the findings (5.3): those of the wiring (a terminal, a chip, a channel, a sense, a board against its
+    type, a device whose sensor does not cover its switch, two elements that give one terminal), which need
+    docs/Parts.md as data; the track circuits of one block at two field units; two code line encodings on the
+    processor of one office; and an element that serves a control with no `in` on a processor that runs an office
+    and a field unit;
+  * the name and the type of a setting of an element, a device or a processor, such as `holdoff.dropout_ms` (3.22),
+    which need the clusters' attributes as data: any field with a dot is taken as it is;
+  * of the findings of Data Model 4.3: a dark siding, a dark crossover and a gap in the detection of main track
+    under CTC (plocher/Codeline#43), a track that leads into an interlocking with no home signal, a crossing
+    that no signal governs, a grade plate or a signal that does not agree with the kind of its mast, and the
+    `method` of a joint against the bands beside it;
+  * the main tracks of a band that begins where two or more main tracks go on: its current of traffic is
+    followed only in a band that begins at the switch where one track becomes two.
 """
 
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -48,9 +60,6 @@ SOURCE = Path(sys.argv[1])
 OWN_VERSION = (0, 1)        # the edition of the File Form that this program reads and writes (File Form 6.3)
 
 # ---------------------------------------------------------------- problems
-# File Form 5: an error of form (5.2) refuses the file, and nothing is written. A warning (5.4) is printed,
-# and the deriver goes on. A finding (5.3) is written into the derived part. Each error and warning names
-# its path in the file.
 
 ERRORS, WARNINGS = [], []
 
@@ -80,8 +89,22 @@ def refuse():
     sys.exit(1)
 
 
+_took = []
+
+
+def took(fact):
+    if fact not in _took:
+        _took.append(fact)
+
+
+def show(v):
+    return json.dumps(v, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------- pass 1: the text (File Form 5.1)
+
 class Record(dict):
-    """A JSON object, with the keys that its text writes twice (File Form 5.1)."""
+    """A JSON object, with the keys that its text writes twice."""
 
     def __init__(self, pairs):
         super().__init__()
@@ -103,15 +126,32 @@ def written_twice(v, path=()):
             written_twice(x, path + (i,))
 
 
+def check_values(v, path=()):
+    """What Python reads and JSON does not have (RFC 8259): NaN, an infinite number, half of a character."""
+    if isinstance(v, float) and not math.isfinite(v):
+        error(path, f"{v} is not a number")
+    elif isinstance(v, str) and re.search("[\ud800-\udfff]", v):
+        error(path, "the text holds half of a character")
+    elif isinstance(v, (dict, list)):
+        for k, x in v.items() if isinstance(v, dict) else enumerate(v):
+            check_values(k)
+            check_values(x, path + (k,))
+
+
 def load():
-    """Pass 1 (File Form 5.1): text that is not JSON, or a whole that is not an object, ends it."""
     try:
-        d = json.loads(SOURCE.read_text(), object_pairs_hook=Record)
+        d = json.loads(SOURCE.read_text(encoding="utf-8"), object_pairs_hook=Record)
     except json.JSONDecodeError as e:
         error((), f"line {e.lineno}, column {e.colno}: the text is not JSON: {e.msg}")
         refuse()
+    except (ValueError, RecursionError) as e:       # no UTF-8, a number of thousands of digits, endless brackets
+        error((), f"the text cannot be read: {e}")
+        refuse()
     if not isinstance(d, dict):
         error((), "the whole is not an object")
+        refuse()
+    check_values(d)
+    if ERRORS:
         refuse()
     written_twice(d)
     return d
@@ -125,7 +165,7 @@ def check_version():
         return None
     m = re.fullmatch(r"(\d+)\.(\d+)", v) if isinstance(v, str) else None
     if m is None:
-        error(("version",), f"{json.dumps(v)} is not a version: two whole numbers with a point between them")
+        error(("version",), f"{show(v)} is not a version: two whole numbers with a point between them")
         return None
     n = (int(m[1]), int(m[2]))
     if n > OWN_VERSION:
@@ -138,339 +178,457 @@ DESIGN = load()
 DESIGN.pop("derived", None)
 VERSION = check_version()
 
-# The kinds whose records the deriver reads, and the forms of a connection and of a spot (File Form 4.1, 4.2).
-CONNECTS = {"switch": ("common", "normal", "reverse"), "derail": ("common", "reverse"), "irj": ("left", "right"),
-            "crossing": ("left", "right"), "bumper": ("track",), "edge": ("track",)}
-SPOT_KINDS = tuple(CONNECTS) + ("block",)
-RECORDS = tuple(CONNECTS) + ("block", "mast", "ladder", "train order")
+# ---------------------------------------------------------------- pass 2: the form (File Form 3, 4)
+# A checker is called with the path and the value of a field, and reports the errors of form in it. A table is
+# {field: (checker, need)}, the need being R (required), E (expected) or O (optional), as File Form 3.0 says.
+# An expected field that is absent goes to EXPECTED, and is a finding once the form is known to be good.
+
+EXPECTED = []       # (place or None, item, what is missing)
+
+ENDS = {"section": ("a", "b"), "switch": ("common", "normal", "reverse"), "derail": ("common", "reverse"),
+        "irj": ("left", "right"), "joint": ("left", "right"), "bumper": ("track",), "edge": ("track",),
+        "crossing": ((1, "left"), (1, "right"), (2, "left"), (2, "right"))}
+TRACK = ("section", "switch", "derail", "crossing", "bumper", "edge")       # a thing of track (File Form 3.0)
+MEETS = {"section": ("irj", "joint", "switch", "derail", "crossing", "section", "bumper", "edge"),   # File Form 4.2
+         "switch": ("irj", "joint", "section"), "derail": ("irj", "joint", "section"),
+         "crossing": ("irj", "joint", "section"), "bumper": ("section",), "edge": ("section",),
+         "irj": ("section", "switch", "derail", "crossing"), "joint": ("section", "switch", "derail", "crossing")}
+AT_PLACE = ("section", "switch", "derail", "crossing", "irj", "joint", "bumper", "edge", "track circuit", "block",
+            "signal", "mast", "maintainer call", "train order", "ladder", "house")
+CONTROLS = {"switch control": ("switch", "derail"), "signal control": ("signal",), "lock control": ("switch",),
+            "maintainer call": ("maintainer call",), "train order control": ("train order",), "selector": ("ladder",),
+            "track lamp": ("track circuit",)}
+NO_PLACE = ("subdivision", "line", "band", "annotation", "platform", "group", "recipe", "office", "field unit",
+            "processor", "location", "station", "main track", "dispatcher", "railroad", "rulebook", "place")
+KINDS = AT_PLACE + NO_PLACE + tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")
+PLACE_BOUND = AT_PLACE + tuple(CONTROLS) + ("traffic lamp", "lamp", "lever")     # a reference to one can write `at`
+ON_LINE = ("location", "station", "main track")         # a reference to one writes `line`, where nothing else gives it
+IN_USE = tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")        # it is used in the office or in the field
+LOCATED = ("switch", "derail", "crossing", "irj", "joint", "bumper", "edge", "house")   # it can state a `location`
+
+METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
+MAINS = {"MT": 1, "2MT": 2, "Double": 2, "Staging": 0}      # the main tracks of each kind of band
+FAMILIES = ("COLOR_LIGHT", "POSITION_LIGHT")
+AUTHORIZATIONS = ("DISPATCHER", "DUAL", "LOCKED", "CREW")
+CEILINGS = ("CLEAR", "MEDIUM_CLEAR", "APPROACH", "RESTRICTING", "STOP")
+ENCODINGS = {"MQTT": ("AAR", "BITS", "Smart Appliance", "JMRI"), "TIMECODE": ("USS506", "BITS"), "CMRI": ("CMRI",),
+             "LOCAL": ("DIRECT",)}
 
 
-def check_spot(path, spot):
-    """A spot (File Form 4.2): an object that writes its kind."""
-    if not isinstance(spot, dict):
-        error(path, f"{json.dumps(spot)} is no spot")
-    elif not any(k in spot for k in SPOT_KINDS):
-        error(path, f"{json.dumps(spot)} is no spot: it writes no kind")
-    elif "at" in spot and not isinstance(spot["at"], str):
-        error(path + ("at",), f"{json.dumps(spot['at'])} is not the name of a place")
-    elif any(not isinstance(spot[k], str) for k in SPOT_KINDS if k in spot):
-        error(path, f"{json.dumps(spot)} is no spot: the name of its thing is not a string")
+def is_whole(v):
+    return isinstance(v, int) and not isinstance(v, bool)
 
 
-def check_shape():
-    """Pass 2 (File Form 5.1), what the track is built from: the places, their records, their spots. The
-    file is refused here when these do not have their form, for nothing more can be read of it."""
-    places = DESIGN.get("places", {})
-    if not isinstance(places, dict):
-        error(("places",), "it is not an object")
-        return
-    for p, rec in places.items():
-        if not isinstance(rec, dict):
-            error(("places", p), "the place is not an object")
-            continue
-        for kind in RECORDS:
-            if kind not in rec:
-                continue
-            if not isinstance(rec[kind], dict):
-                error(("places", p, kind), "it is not an object of records")
-                continue
-            for name, r in rec[kind].items():
-                if not isinstance(r, dict):
-                    error(("places", p, kind, name), "the record is not an object")
-        if not isinstance(rec.get("track", []), list):
-            error(("places", p, "track"), "it is not a list")
-        else:
-            for i, t in enumerate(rec.get("track", [])):
-                if not isinstance(t, dict):
-                    error(("places", p, "track", i), f"{json.dumps(t)} is not an entry of `track`")
-                elif "on" not in t:
-                    error(("places", p, "track", i), "it states no `on`")
-                else:
-                    check_spot(("places", p, "track", i, "on"), t["on"])
-        for name, b in rec.get("block", {}).items() if isinstance(rec.get("block"), dict) else []:
-            sections = b.get("sections", []) if isinstance(b, dict) else []
-            if not isinstance(sections, list):
-                error(("places", p, "block", name, "sections"), "it is not a list")
-                continue
-            for i, s in enumerate(sections):
-                check_spot(("places", p, "block", name, "sections", i), s)
-        for name, lad in rec.get("ladder", {}).items() if isinstance(rec.get("ladder"), dict) else []:
-            if isinstance(lad, dict):
-                if "start" not in lad:
-                    error(("places", p, "ladder", name), "it states no `start`")
-                else:
-                    check_spot(("places", p, "ladder", name, "start"), lad["start"])
+def is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-before = len(ERRORS)
-check_shape()
-if len(ERRORS) > before:
-    refuse()
-PLACES = DESIGN.get("places", {})
-for p_, rec_ in PLACES.items():         # File Form 3.9, 4.2: a derail has two ends
-    for name_, r_ in rec_.get("derail", {}).items():
-        if "normal" in r_:
-            error(("places", p_, "derail", name_, "normal"), "a derail has no `normal` end")
-
-_took = []
+def unknown_field(path, text):
+    """File Form 5.2, 6.3: an unknown field or kind is an error of form, and a file of a newer version keeps it."""
+    if VERSION is None or VERSION <= OWN_VERSION:
+        error(path, text)
 
 
-def took(fact):
-    if fact not in _took:
-        _took.append(fact)
+def a(article_and_word):
+    return ("an " if article_and_word[0] in "aeiou" else "a ") + article_and_word
 
 
-FINDINGS = {None: []}
-NO_ROUTE = {}
+def text(path, v):
+    if not isinstance(v, str):
+        error(path, f"{show(v)} is not a string")
 
 
-def finding(place, text):
-    FINDINGS.setdefault(place, [])
-    if text not in FINDINGS[place]:
-        FINDINGS[place].append(text)
+def an_id(path, v):
+    if not isinstance(v, str) or not v:
+        error(path, f"{show(v)} is not an ID")
 
 
-# --------------------------------------------------------------- the track
-# A port is (place, kind, name, end). A piece of track has no name: it is the net of the two ends
-# that name each other.
-
-ENDS = {"switch": ("common", "normal", "reverse"), "derail": ("common", "reverse"),
-        "irj": ("left", "right"), "bumper": ("track",), "edge": ("track",)}
-
-parent = {}
+def yes_no(path, v):
+    if not isinstance(v, bool):
+        error(path, f"{show(v)} is not true or false")
 
 
-def find(x):
-    parent.setdefault(x, x)
-    while parent[x] != x:
-        parent[x] = parent[parent[x]]
-        x = parent[x]
-    return x
+def number(what):
+    def check(path, v):
+        if not is_number(v):
+            error(path, f"{show(v)} is not {what}")
+    return check
 
 
-def union(a, b):
-    parent[find(a)] = find(b)
+def whole(what, lo=0, hi=None):
+    def check(path, v):
+        if not is_whole(v) or v < lo or (hi is not None and v > hi):
+            error(path, f"{show(v)} is not {what}")
+    return check
 
 
-def connection_form(place, port, value):
-    """File Form 4.1, 4.2: the kind and the end that a connection writes, or None with an error of form."""
-    path = ("places", place, port[1], port[2], port[3])
-    if not isinstance(value, dict):
-        error(path, f"{json.dumps(value)} is no connection")
+def word(*words):
+    def check(path, v):
+        if v not in words or isinstance(v, bool):
+            error(path, f"{show(v)} is not one of {', '.join(show(w) for w in words)}")
+    return check
+
+
+def method_word(path, v):
+    """File Form 3.4: a method that the reader does not know is kept, with a warning."""
+    if not isinstance(v, str):
+        error(path, f"{show(v)} is not a method of operation")
+    elif v not in METHODS:
+        warning(path, f"{show(v)} is a method that this deriver does not know; it is kept")
+
+
+def list_of(check, least=0, most=None):
+    def check_list(path, v):
+        if not isinstance(v, list):
+            error(path, "it is not a list")
+            return
+        if len(v) < least or (most is not None and len(v) > most):
+            error(path, f"it has {len(v)} entries, and not {least}" + (f" to {most}" if most != least else ""))
+        for i, x in enumerate(v):
+            check(path + (i,), x)
+    return check_list
+
+
+def map_of(check):
+    """An object whose keys are IDs or words."""
+    def check_map(path, v):
+        if not isinstance(v, dict):
+            error(path, "it is not an object")
+            return
+        for k, x in v.items():
+            an_id(path + (k,), k)
+            check(path + (k,), x)
+    return check_map
+
+
+def record(path, v, table, what, place=None, item=None, dotted=False):
+    """A record against its table. `item` says which object an expected field is missing of. True if it is an
+    object."""
+    if not isinstance(v, dict):
+        error(path, f"{show(v)} is no {what}: it is not an object")
+        return False
+    for f, x in v.items():
+        if f in table:
+            table[f][0](path + (f,), x)
+        elif not (dotted and "." in f):
+            unknown_field(path + (f,), f"{a(what)} has no field `{f}`")
+    for f, (_, need) in table.items():
+        if f not in v:
+            if need == "R":
+                error(path, f"the {what} states no `{f}`")
+            elif need == "E" and item is not None:
+                EXPECTED.append((place, item, f"states no `{f}`"))
+    return True
+
+
+def fields(table, what, dotted=False):
+    return lambda path, v: record(path, v, table, what, dotted=dotted)
+
+
+def kind_in(v, kinds=KINDS):
+    """The key of a reference that names a kind (File Form 4.1), or None. `line` and `subdivision` are the kind
+    where nothing else is."""
+    ks = [k for k in v if k in kinds]
+    if len(ks) > 1:
+        ks = [k for k in ks if k not in ("line", "subdivision")]
+    return ks[0] if len(ks) == 1 else None
+
+
+def a_reference(path, v, kinds, what, at=None, end=False, line=False, used=False):
+    """An object that refers to a thing of one of `kinds`, in the forms of File Form 4.1: only the keys that the form
+    has, each with a value that it allows. The kind, or None with an error.
+      at      True: written wherever the thing is at a place. False: never. None: either way.
+      end     True: an end of the thing is named. False: none is. None: either way.
+      line    True: written for a location, a station and a main track. False: what states the reference gives it.
+      used    whether it can say where a control or a lamp is used, with `in`, `face` and `direction`."""
+    if not isinstance(v, dict):
+        error(path, f"{show(v)} is no {what}")
         return None
-    kinds = [k for k in CONNECTS if k in value]
-    if len(kinds) != 1:
-        error(path, f"{json.dumps(value)} is no connection: it writes {'no kind' if not kinds else 'two kinds'}")
+    kind = kind_in(v)
+    if kind is None:
+        error(path, f"{show(v)} is no {what}: it writes {'two kinds' if sum(k in KINDS for k in v) > 1 else 'no kind'}")
         return None
-    kind = kinds[0]
-    if not isinstance(value[kind], str) or not isinstance(value.get("at", place), str):
-        error(path, f"{json.dumps(value)} is no connection: a name in it is not a string")
+    if kind not in kinds:
+        error(path, f"{show(v)} is no {what}: it names {a(kind)}")
         return None
-    end = value.get("end")
-    if kind in ("bumper", "edge"):
-        if port[1] in ("bumper", "edge"):
-            error(path, f"a {port[1]} meets {kind} {value[kind]}")
-            return None
-        if end not in (None, "track"):
-            error(path, f"{json.dumps(value)}: a {kind} has no end {json.dumps(end)}")
-            return None
-        return kind, "track"
-    if end is None:
-        error(path, f"{json.dumps(value)} names a {kind} without its `end`")
+
+    def wrong(says):
+        error(path, f"{show(v)} is no {what}: {says}")
+    stretch = kind == "traffic lamp" or kind == "track lamp" and "line" in v       # at the line, and at neither end
+    has_at = kind in PLACE_BOUND and not stretch and at is not False
+    has_end = kind in ENDS and kind not in ("bumper", "edge") and end is not False
+    allowed = {kind: None}
+    if has_at:
+        allowed |= {"at": None} | ({"subdivision": None} if "at" in v else {})
+    if stretch or line and kind in ON_LINE:
+        allowed["line"] = None
+    if has_end:
+        allowed["end"] = ("left", "right") if kind == "crossing" else ENDS[kind]
+        if kind == "crossing":
+            allowed["track"] = (1, 2)
+    if used and kind in ("train order", "train order control"):
+        allowed["face"] = None
+    if used and kind == "traffic lamp":
+        allowed["direction"] = ("left", "right")
+    if used and kind in IN_USE:
+        allowed["in"] = ("office", "field")
+    if "end" in v and not has_end and kind in ENDS:
+        return wrong(f"{a(kind)} has no end here")
+    for k, x in v.items():
+        if k not in allowed:
+            return wrong(f"{a(kind)} is at no place" if k == "at" and at is False else f"it writes {show(k)}")
+        if allowed[k] is None and not (isinstance(x, str) and x):
+            return wrong(f"its `{k}` {show(x)} is not {'the letter of a face' if k == 'face' else 'an ID'}")
+        if allowed[k] is not None and (type(x) not in (str, int) or x not in allowed[k]):
+            return wrong(f"{a(kind)} has no end {show(x)}" if k == "end" else
+                         f"its `{k}` {show(x)} is not one of {', '.join(map(show, allowed[k]))}")
+    needed = [k for k, need in (("at", has_at and at is True), ("line", "line" in allowed), ("direction", "direction" in allowed),
+                                ("end", has_end and (end is True or "track" in v)),
+                                ("track", kind == "crossing" and "end" in v)) if need and k not in v]
+    if needed:
+        error(path, f"{show(v)} names {kind} {v[kind]} and no `{needed[0]}`")
         return None
-    if end not in CONNECTS[kind]:
-        error(path, f"{json.dumps(value)}: a {kind} has no end {json.dumps(end)}")
-        return None
-    if kind == "crossing" and value.get("track") not in (1, 2):
-        error(path, f"{json.dumps(value)} names a crossing without its `track`, 1 or 2")
-        return None
-    return kind, end
+    return kind
 
 
-def target(place, port, value):
-    """The end that a stated end names."""
-    form = connection_form(place, port, value)
-    if form is None:
-        return None
-    at, kind = value.get("at", place), form[0]
-    if kind not in ENDS or value[kind] not in PLACES.get(at, {}).get(kind, {}):
-        finding(place, f"{port[1]} {port[2]}: its {port[3]} end names {json.dumps(value)}, which this file does not hold")
-        return None
-    return (at, kind, value[kind], value.get("end", "track"))
+def connection(owner):
+    """File Form 4.2: what an end of `owner` meets."""
+    def check(path, v):
+        kind = a_reference(path, v, MEETS["section"], "connection", end=True)
+        if kind is not None and kind not in MEETS[owner]:
+            error(path, f"{a(owner)} meets {kind} {v[kind]}, and it can meet only {a_list(MEETS[owner])}")
+    return check
 
 
-def spot_ports(place, spot):
-    """The ends that a spot stands for: the one it names, or every end of the thing."""
-    at = spot.get("at", place)
-    if "block" in spot:     # every end in the block
-        return sorted(n for rg, bs in BLOCKS.items() if (at, spot["block"]) in bs for n in MEMBERS[rg])
-    kind = next((k for k in ENDS if k in spot), None)
-    if kind is None or spot[kind] not in PLACES.get(at, {}).get(kind, {}):
-        return []
-    return [(at, kind, spot[kind], e) for e in ([spot["end"]] if "end" in spot else ENDS[kind])]
+def a_list(words):
+    words = [a(w) for w in words]
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " or " + words[-1]
 
 
-STATED = {}
-PORTS = []
-for place, rec in PLACES.items():
-    for kind, ends in ENDS.items():
-        for name, r in rec.get(kind, {}).items():
-            for end in ends:
-                port = (place, kind, name, end)
-                PORTS.append(port)
-                find(port)
-                if end not in r:
-                    if kind == "irj":
-                        finding(place, f"irj {name}: nothing on its {end}")
-                    continue
-                t = target(place, port, r[end])
-                if t is None:
-                    continue
-                STATED[port] = t
-                union(port, t)
-for port, t in STATED.items():
-    if STATED.get(t, port) != port:
-        finding(port[0], f"{port[1]} {port[2]}: its {port[3]} end names {t[1]} {t[2]} ({t[3]}), "
-                         f"and that end names another")
-
-NET = {}        # net -> its ports and tracks
-for node in list(parent):
-    NET.setdefault(find(node), []).append(node)
+def to(kind):
+    """A reference to a thing of the expected kind (File Form 4.1): its ID, or an object that writes the kind."""
+    def check(path, v):
+        if isinstance(v, str) and v:
+            return
+        a_reference(path, v, (kind,), f"reference to {a(kind)}", at=None if kind in AT_PLACE else False)
+    return check
 
 
-def others(port):
-    """The ports on the same net as this one."""
-    return [n for n in NET[find(port)] if n != port]
+def location_ref(path, v):
+    """File Form 4.4: the ID of a location on the line of the place, or an object with `line`."""
+    if not (isinstance(v, str) and v):
+        a_reference(path, v, ("location",), "reference to a location", at=False, line=True)
 
 
-# A region is the track that one train occupies as one: nets joined through switches and derails,
-# and cut by the insulated joints.
-rparent = {}
+def place_location(path, v):
+    if isinstance(v, str):
+        error(path, f"{show(v)} names a location and no `line`")
+    else:
+        location_ref(path, v)
 
 
-def rfind(x):
-    rparent.setdefault(x, x)
-    while rparent[x] != x:
-        rparent[x] = rparent[rparent[x]]
-        x = rparent[x]
-    return x
+def spot_on(path, v):
+    a_reference(path, v, ("section",), "spot on a section", end=None)
 
 
-for place, rec in PLACES.items():
-    for kind in ("switch", "derail"):
-        for name in rec.get(kind, {}):
-            ends = [find((place, kind, name, e)) for e in ENDS[kind]]
-            for e in ends[1:]:
-                rparent[rfind(e)] = rfind(ends[0])
+def spot_start(path, v):
+    a_reference(path, v, tuple(k for k in ENDS if k not in ("bumper", "edge")) + ("block",), "spot",
+                end=True if isinstance(v, dict) and ("irj" in v or "joint" in v) else None)
 
 
-def region(port):
-    return rfind(find(port))
+def a_point(ends=False, at_kinds=("switch", "derail", "crossing", "irj", "mast", "bumper", "edge")):
+    """File Form 4.4: a point of a line. `ends`: whether it can be where the line begins or ends."""
+    def check(path, v):
+        if isinstance(v, dict) and "end" in v and len(v) == 1:
+            if not ends:
+                error(path, f"{show(v)}: where the line begins or ends is a limit of a `mains` band alone")
+            elif v["end"] not in ("left", "right"):
+                error(path + ("end",), f"{show(v['end'])} is not `left` or `right`")
+            return
+        a_reference(path, v, ("station", "location") + at_kinds, "point", at=True)
+    return check
 
 
-MEMBERS = {}    # region -> everything in it
-for net, nodes in NET.items():
-    MEMBERS.setdefault(rfind(net), []).extend(nodes)
-
-BLOCKS = {}     # region -> [(place, block)]
-for place, rec in PLACES.items():
-    for bname, b in rec.get("block", {}).items():
-        regs = {region(spot_ports(place, s)[0]) for s in b.get("sections", []) if spot_ports(place, s)}
-        if not regs:
-            finding(place, f"block {bname}: no spot states where it is")
-            continue
-        for rg in regs:
-            BLOCKS.setdefault(rg, []).append((place, bname))
+def structure(path, v):
+    """File Form 3.2: where a line begins or ends."""
+    a_reference(path, v, ("bumper", "edge", "switch", "derail", "crossing", "irj", "joint", "mast"), "track structure",
+                at=True)
 
 
-def block_of(rg, place):
-    """The block of a region, for a reader at `place`. Two places may each state a block of one region."""
-    bs = BLOCKS.get(rg, [])
-    return next((b for b in bs if b[0] == place), bs[0] if bs else None)
+def a_thing(path, v):
+    """A reference that always writes its kind, and `at` where the thing is at a place."""
+    a_reference(path, v, KINDS, "reference", at=True, line=True, used=True)
 
 
-def ref(here, at, word, name):
-    return name if at == here else {"at": at, word: name}
+def serves(path, v):
+    """File Form 3.22, 4.1: the object, the control or the lamp that an element serves."""
+    kinds = ("switch", "derail", "track circuit", "mast", "train order", "traffic lamp", "code", "lamp", "lever") + tuple(CONTROLS)
+    for i, r in enumerate(v if isinstance(v, list) else [v]):
+        p = path + (i,) if isinstance(v, list) else path
+        kind = a_reference(p, r, kinds, "object that an element serves", at=True, used=True)
+        if kind in ("train order", "train order control") and "face" not in r:
+            error(p, f"{show(r)} names {kind} {r[kind]} and no `face`")
 
 
-# ----------------------------------------------------------------- blocks
+DISTANCE = number("a distance")
+MPH = whole("a whole number of mph")
+FEET = whole("a whole number of scale feet")
+CLASS = whole("a track class, a whole number from 1 to 9", 1, 9)
+SIDE = word("left", "right")
+NAMED = {"name": (text, "O"), "tags": (list_of(text), "O"), "layer": (an_id, "O")}     # every record with an ID (3.0)
 
-def derive_blocks(out):
-    for rg, nodes in MEMBERS.items():
-        things = sorted({(n[0], n[1], n[2]) for n in nodes if n[1] in ("switch", "derail")})
-        bs = BLOCKS.get(rg, [])
-        if not bs:
-            continue                # track that no block covers is dark
-        if len(bs) > 1:
-            took("Two blocks of one piece of track with no insulated joint between them (1T1 of Corporal and "
-                 "1T1 of Sargent, on the beet loader tracks). Each block was given the track of its own place.")
-            names = ", ".join(f"{p}:{b}" for p, b in bs)
-            for p, b in bs:
-                finding(p, f"block {b}: no insulated joint between it and the others on the same track ({names})")
-        for place, bname in bs:
-            mine = [t for t in things if len(bs) == 1 or t[0] == place]
-            covers = [({} if p == place else {"at": p}) | {k: n} for p, k, n in mine]
-            out[place].setdefault("block", {})[bname] = {"sections": [{"track circuit": bname, "covers": covers}]}
-    for place, rec in PLACES.items():       # a detector at a joint is a second detector of the block on each side
-        for jname, j in rec.get("irj", {}).items():
-            for det in j.get("track circuits", []):
-                for side in ENDS["irj"]:
-                    b = block_of(region((place, "irj", jname, side)), place)
-                    if b:
-                        d = out[b[0]]["block"][b[1]].setdefault("detectors", [])
-                        d.append(ref(b[0], place, "track circuit", det))
+MACHINE = {"follows": (to("switch"), "O"), "location": (location_ref, "O"),
+           "track circuits": (list_of(to("track circuit")), "O"),
+           "switch.authorization": (word(*AUTHORIZATIONS), "O"),
+           "switch.operation": (word("POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"), "O"),
+           "switch.retries": (whole("a whole number from 0 to 255", 0, 255), "O"),
+           "switch.hand": (word("LH", "RH", "EQ", "LHC", "RHC"), "O"), "switch.frog": (number("a frog number"), "O"),
+           **{f"switch.{s}.{e}": (MPH, "O") for s in ("speed", "freight") for e in ("normal", "reverse")},
+           **{f"switch.ceiling.{e}": (word(*CEILINGS), "O") for e in ("normal", "reverse")}}
 
 
-# ------------------------------------------------------- walking the track
-
-def masts_at(place, jname):
-    return {m: PLACES[place]["mast"][m] for m in PLACES[place]["irj"][jname].get("masts", [])}
+def joint_ends(owner):
+    return {e: (connection(owner), "E") for e in ENDS[owner]}
 
 
-def other_side(port):
-    return (port[0], "irj", port[2], "right" if port[3] == "left" else "left")
+CROSSED = fields({"left": (connection("crossing"), "E"), "right": (connection("crossing"), "E")}, "track of a crossing")
+PLACED = {       # the kinds of a place (File Form 3.7 to 3.17, 3.26 to 3.28)
+    "section": {**joint_ends("section"), "length": (FEET, "O"), "track class": (CLASS, "O")},
+    "switch": {**joint_ends("switch"), **MACHINE},
+    "derail": {**joint_ends("derail"), **MACHINE},
+    "crossing": {"tracks": (list_of(CROSSED, 2, 2), "E"), "location": (location_ref, "O")},
+    "irj": {**joint_ends("irj"), "location": (location_ref, "O"), "masts": (list_of(to("mast")), "O"),
+            "method": (fields({"left": (method_word, "O"), "right": (method_word, "O")}, "`method` of a joint"), "O"),
+            "track circuits": (list_of(to("track circuit")), "O")},
+    "joint": {**joint_ends("joint"), "location": (location_ref, "O")},
+    "bumper": {**joint_ends("bumper"), "location": (location_ref, "O")},
+    "edge": {**joint_ends("edge"), "location": (location_ref, "O"), "leads to": (to("subdivision"), "O")},
+    "track circuit": {"on": (spot_on, "O"), "detector": (word("current-sensing", "optical"), "E")},
+    "block": {"track circuits": (list_of(to("track circuit")), "O")},       # its absence: the check `empty block`
+    "signal": {"signal.time": (whole("a whole number of milliseconds"), "E")},
+    "mast": {"kind": (word("CONTROLLED", "ABSOLUTE", "PERMISSIVE"), "E"), "signal": (to("signal"), "O"),
+             "direction": (SIDE, "E"), "heads": (whole("a count of heads, a whole number of 1 or more", 1), "E"),
+             "mast family": (word(*FAMILIES), "O"), "form": (text, "O"), "grade plate": (yes_no, "O")},
+    "maintainer call": {"house": (to("house"), "E")},
+    "house": {"location": (location_ref, "O")},
+    "train order": {"faces": (list_of(text), "R")},
+    "ladder": {"start": (spot_start, "R")},
+}
 
 
-def joints_of(rg):
-    return [n for n in MEMBERS.get(rg, []) if n[1] == "irj"]
+def shown(path, v):
+    a_reference(path, v, ("track circuit", "block", "lever"), "fact that a lamp shows")
 
 
-def mast_joints():
-    for place, rec in PLACES.items():
-        for jname, j in rec.get("irj", {}).items():
-            for mname in j.get("masts", []):
-                m = rec["mast"][mname]
-                yield place, jname, mname, m, (place, "irj", jname, m["direction"])
+SETTINGS = {"sense": (word("LOW", "HIGH"), "O")}
+DEFAULTS = fields(SETTINGS, "`defaults`", dotted=True)
+PREFERENCES = fields({
+    "switch names": (word("milepost"), "O"), "signal names": (word("switch + 1"), "O"),
+    "main track numbers": (word("top down", "bottom up"), "O"), "trains keep to": (SIDE, "O"),
+    "new track": (word("detected", "dark"), "O"), "speed limits": (word("stated", "track class", "none"), "O")},
+    "`preferences`")
+DIRECTIONS = fields({"left": (text, "O"), "right": (text, "O")}, "`directions`")
+METHOD_OF = fields({"is": (method_word, "O")}, "`method`")
+WHOLE_RAILROAD = {"railroad": (to("railroad"), "O"), "region": (text, "O"), "era": (text, "O"),
+                  "rulebook": (to("rulebook"), "O"), "mast family": (word(*FAMILIES), "O"),
+                  "car length": (whole("a whole number of scale feet", 1), "O"), "directions": (DIRECTIONS, "O"),
+                  "preferences": (PREFERENCES, "O")}
+IGNORED = fields({"check": (an_id, "R"), "item": (a_thing, "R"), "reason": (text, "O")}, "ignored finding")
+TAG = fields({"factory tag": (yes_no, "O"), "object types": (list_of(text), "O"), "meaning": (text, "O")}, "tag")
+LAYER = fields({**NAMED, "description": (text, "O")}, "layer")
+GROUP = fields({**NAMED, "members": (list_of(a_thing), "O")}, "group")
+SELECTION = fields({k: (list_of(text), "O") for k in ("types", "tags", "layers", "groups", "places")}, "selection")
 
 
-def derive_automatic(out):
-    for place, jname, mname, m, ahead in mast_joints():
-        if m["kind"] != "PERMISSIVE":
-            continue
-        rear = block_of(region(other_side(ahead)), place)
-        r = {"protects": []}
-        if rear:
-            r["approach"] = ref(place, rear[0], "block", rear[1])
-        port = ahead
-        while True:
-            rg = region(port)
-            b = block_of(rg, port[0])
-            if b is None:
-                finding(place, f"mast {mname}: the track that it protects is in no block")
-                break
-            r["protects"].append(ref(place, b[0], "block", b[1]))
-            exits = [j for j in joints_of(rg) if j != port]
-            if len(exits) != 1:
-                if len(exits) > 1:
-                    took("An automatic signal whose block has a switch in it, and so more than one way out. "
-                         "Its `next` was left out.")
-                break
-            nxt = [n for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm["direction"] == m["direction"]]
-            if nxt:
-                r["next"] = ({} if exits[0][0] == place else {"at": exits[0][0]}) | {"mast": nxt[0]}
-                break
-            port = other_side(exits[0])
-        out[place].setdefault("automatic", {})[mname] = r
+def expanded(path, v):
+    a_reference(path, v, ("subdivision", "place"), "subdivision or place", at=False)
+
+
+RECIPE = fields({**NAMED, "shows": (SELECTION, "O"), "hides": (SELECTION, "O"), "expands": (list_of(expanded), "O")}, "recipe")
+
+
+def later(path, v):
+    """A field whose records are checked by check_form, which knows the item of each."""
+    if v is None:
+        error(path, "it is null")
+
+
+LAYOUT = {"name": (text, "E"), **WHOLE_RAILROAD, "defaults": (DEFAULTS, "O"),
+          "dispatchers": (map_of(fields({"name": (text, "O")}, "dispatcher")), "O"), "tag table": (map_of(TAG), "O"),
+          "layer table": (map_of(LAYER), "O"), "groups": (map_of(GROUP), "O"), "recipes": (map_of(RECIPE), "O"),
+          "disabled checks": (list_of(an_id), "O"), "ignored findings": (list_of(IGNORED), "O"), "subdivision": (later, "O")}
+SUBDIVISION = {**NAMED, **WHOLE_RAILROAD, "method": (METHOD_OF, "O"), "office": (to("office"), "O"),
+               "dispatcher": (to("dispatcher"), "O"), "line": (later, "O")}
+LISTS = ("mains", "method", "passenger speed", "freight speed")
+LINE = {**NAMED, "begins at": (structure, "O"), "ends at": (structure, "O"), "distances rise to": (SIDE, "O"),
+        "track class": (CLASS, "O"),
+        **{f: (later, "O") for f in ("locations", "stations", "equations", *LISTS, "office", "dispatcher", "annotations")}}
+LOCATION = {"id": (an_id, "R"), **NAMED, "distance": (DISTANCE, "O")}
+STATION = {"tags": NAMED["tags"], "layer": NAMED["layer"], "passenger": (yes_no, "O"), "platforms": (later, "O")}
+
+
+def platform_section(path, v):
+    a_reference(path, v, ("section",), "section of a platform", at=True)
+
+
+PLATFORM = {**NAMED, "sections": (list_of(platform_section), "E"), "length": (FEET, "O"), "side": (SIDE, "O"),
+            "location": (location_ref, "O")}
+EQUATION = {"after": (to("station"), "R"), "left": (DISTANCE, "R"), "right": (DISTANCE, "R")}
+MAIN_TRACK = fields({"id": (an_id, "O"), **NAMED}, "main track")
+
+
+def speed_track(path, v):
+    if not (isinstance(v, str) and v):
+        a_reference(path, v, ("section", "main track"), "track of a speed band", at=True)
+
+
+DTC_BLOCK = fields({"name": (text, "O"), "from": (a_point(), "R"), "to": (a_point(), "O")}, "DTC block")
+STRETCH = {**NAMED, "from": (a_point(), "R"), "to": (a_point(), "R")}
+SPEED_BAND = {**STRETCH, "limit": (MPH, "O"),
+              "tracks": (list_of(fields({"track": (speed_track, "R"), "limit": (MPH, "R")}, "track of a speed band")), "O")}
+BANDS = {"mains": {**NAMED, "from": (a_point(ends=True), "R"), "to": (a_point(ends=True), "R"), "is": (word(*MAINS), "E"),
+                   "main tracks": (list_of(MAIN_TRACK), "O"), "current of traffic": (map_of(SIDE), "O")},
+         "method": {**STRETCH, "is": (method_word, "E"), "DTC blocks": (list_of(DTC_BLOCK), "O")},
+         "passenger speed": SPEED_BAND, "freight speed": SPEED_BAND}
+ANNOTATION = {**NAMED, "kind": (text, "E"), "name": (text, "E"), "at": (a_point(), "O"), "from": (a_point(), "O"),
+              "to": (a_point(), "O")}
+RAILROAD = {**NAMED, "entries": (list_of(fields({"from": (whole("a year"), "R"), "rulebook": (to("rulebook"), "O"),
+                                                 "mast family": (word(*FAMILIES), "O")}, "entry of a railroad")), "E")}
+RULEBOOK = {**NAMED, "from": (whole("a year"), "R"), "masts": (map_of(map_of(map_of(list_of(text)))), "O")}
+OFFICE = {**NAMED}
+FIELD_UNIT = {**NAMED, "interlockings": (list_of(an_id), "E")}
+
+
+def runs_one(path, v):
+    a_reference(path, v, ("office", "field unit"), "office or field unit", at=False)
+
+
+def terminal(path, v):
+    if not isinstance(v, str):
+        record(path, v, {"bit": (text, "R"), "sense": (word("LOW", "HIGH"), "O")}, "channel")
+
+
+WIRED = {"serves": (serves, "O"), "wiring": (map_of(terminal), "O"), "note": (text, "O")}
+ELEMENT = fields({"type": (text, "R"), "head": (an_id, "O"), **WIRED}, "element", dotted=True)
+DEVICE = fields({"type": (text, "O"), **WIRED, "elements": (list_of(ELEMENT), "O")}, "device", dotted=True)
+CHIP = fields({"type": (text, "R"), "defaults": (DEFAULTS, "O")}, "chip")
+BOARD = fields({"type": (text, "R"), "chips": (map_of(CHIP), "O")}, "board")
+ENCODING = fields({"topic": (text, "O")}, "encoding")
+TRANSPORT = {**NAMED, "kind": (word(*ENCODINGS), "R"), "broker": (text, "O"), "port": (text, "O"),
+             "baud": (whole("a whole number"), "O"), "nodes": (map_of(text), "O"), "encodings": (map_of(ENCODING), "E")}
+
+
+def standing(path, v):
+    """An element that stands alone says what it serves (File Form 3.22)."""
+    ELEMENT(path, v)
+    if isinstance(v, dict) and "serves" not in v:
+        error(path, "the element stands alone and states no `serves`")
+
+
+PROCESSOR = {**NAMED, "board": (text, "E"), "runs": (list_of(runs_one), "O"), "boards": (list_of(BOARD), "O"),
+             "chips": (map_of(CHIP), "O"), "defaults": (DEFAULTS, "O"), "transports": (later, "O"),
+             "devices": (list_of(DEVICE), "O"), "elements": (list_of(standing), "O")}
+PARTS = ("version", "layout", "railroads", "rulebooks", "places", "offices", "field units", "processors")
 
 
 def obj(v):
@@ -481,44 +639,612 @@ def listed(v):
     return v if isinstance(v, list) else []
 
 
-def where(place):
-    """(subdivision, line, milepost) of a place: its `location`, or the station of its name (File Form 3.6)."""
+def records(path, v, table, what, item=None, place=None):
+    """An object of records by ID, each against one table."""
+    if v is None:
+        return
+    if not isinstance(v, dict):
+        error(path, "it is not an object of records")
+        return
+    for k, r in v.items():
+        if not k:
+            error(path + (k,), f"{show(k)} is not an ID")
+        record(path + (k,), r, table, what, place, item(k) if item else None)
+
+
+def check_line(sp, lname, rec):
+    lp = sp + ("line", lname)
+    if not record(lp, rec, LINE, "line"):
+        return
+    if not isinstance(rec.get("locations", []), list):
+        error(lp + ("locations",), "it is not a list")
+    for i, r in enumerate(listed(rec.get("locations"))):
+        record(lp + ("locations", i), r, LOCATION, "location")
+    records(lp + ("stations",), rec.get("stations"), STATION, "station")
+    for sid, s in obj(rec.get("stations")).items():
+        records(lp + ("stations", sid, "platforms"), obj(s).get("platforms"), PLATFORM, "platform", lambda k: {"platform": k})
+    if not isinstance(rec.get("equations", []), list):
+        error(lp + ("equations",), "it is not a list")
+    for i, e in enumerate(listed(rec.get("equations"))):
+        record(lp + ("equations", i), e, EQUATION, "equation")
+    for listname in LISTS:
+        records(lp + (listname,), rec.get(listname), BANDS[listname], f"band of `{listname}`", lambda k: {"band": k})
+    for listname, kind in (("office", "office"), ("dispatcher", "dispatcher")):
+        list_of(fields({"from": (to("station"), "R"), "to": (to("station"), "R"), "is": (to(kind), "R")},
+                       "assignment"))(lp + (listname,), rec.get(listname, []))
+    records(lp + ("annotations",), rec.get("annotations"), ANNOTATION, "annotation", lambda k: {"annotation": k})
+    for k, note in obj(rec.get("annotations")).items():         # File Form 3.5
+        ends = [f for f in ("from", "to") if f in obj(note)]
+        if "at" in obj(note) and ends:
+            error(lp + ("annotations", k), f"the annotation states `at` together with `{ends[0]}`")
+        elif len(ends) == 1:
+            error(lp + ("annotations", k), f"the annotation states `{ends[0]}` without the other end")
+
+
+def check_form():
+    """Pass 2 (File Form 5.1): the whole stated part against the tables of File Form 3."""
+    for k in DESIGN:
+        if k not in PARTS:
+            unknown_field((k,), f"the file has no part `{k}`")
+        elif k != "version":
+            later((k,), DESIGN[k])
+    layout = DESIGN.get("layout")
+    if layout is not None and record(("layout",), layout, LAYOUT, "layout", None, {"layout": obj(layout).get("name", "")}):
+        subs = layout.get("subdivision", {})
+        records(("layout", "subdivision"), subs, SUBDIVISION, "subdivision", lambda k: {"subdivision": k})
+        for sname, sub in obj(subs).items():
+            lines = obj(sub).get("line", {})
+            if not isinstance(lines, dict):
+                error(("layout", "subdivision", sname, "line"), "it is not an object of records")
+            for lname, rec in obj(lines).items():
+                check_line(("layout", "subdivision", sname), lname, rec)
+    places = DESIGN.get("places", {})
+    if not isinstance(places, dict):
+        error(("places",), "it is not an object of records")
+    for p, rec in obj(places).items():
+        pp = ("places", p)
+        head = {**NAMED, "location": (place_location, "O"), "control point": (yes_no, "O"),
+                "operator": (word("DISPATCHER", "TOWER"), "O"), "field": (later, "O"), "office": (later, "O"),
+                **{k: (later, "O") for k in PLACED}}
+        if not record(pp, rec, head, "place"):
+            continue
+        for kind, table in PLACED.items():
+            table = {**NAMED, **{f: (c, "O" if f in ENDS.get(kind, ()) else need) for f, (c, need) in table.items()}}
+            records(pp + (kind,), rec.get(kind), table, kind, lambda k, kind=kind: {kind: k}, p)
+        for name in obj(rec.get("derail")):
+            if "normal" in obj(rec["derail"][name]):        # said as File Form 3.9 says it
+                ERRORS[:] = [e for e in ERRORS if e[0] != pp + ("derail", name, "normal")]
+                error(pp + ("derail", name, "normal"), "a derail has no `normal` end")
+        for used in ("field", "office"):
+            section = rec.get(used)
+            if section is not None and record(pp + (used,), section, {"lever": (later, "O"), "lamp": (later, "O")}, f"`{used}` section"):
+                records(pp + (used, "lever"), section.get("lever"), NAMED, "lever")
+                records(pp + (used, "lamp"), section.get("lamp"), {**NAMED, "shows": (shown, "E")}, "lamp",
+                        lambda k, u=used: {"lamp": k, "in": u}, p)
+    records(("railroads",), DESIGN.get("railroads"), RAILROAD, "railroad", lambda k: {"railroad": k})
+    records(("rulebooks",), DESIGN.get("rulebooks"), RULEBOOK, "rulebook")
+    records(("offices",), DESIGN.get("offices"), OFFICE, "office")
+    records(("field units",), DESIGN.get("field units"), FIELD_UNIT, "field unit", lambda k: {"field unit": k})
+    records(("processors",), DESIGN.get("processors"), PROCESSOR, "processor", lambda k: {"processor": k})
+    for name, p in obj(DESIGN.get("processors")).items():
+        records(("processors", name, "transports"), obj(p).get("transports"), TRANSPORT, "transport",
+                lambda k, n=name: {"processor": n})
+
+
+check_form()
+if ERRORS:
+    refuse()
+
+# ---------------------------------------------------------------- the checks and their findings (File Form 5.3)
+
+CHECKS = {
+    "expected field": "An expected field is missing.",
+    "reference": "A reference names a thing that does not exist.",
+    "unique ID": "Two things of one kind have one ID where it has to be unique (File Form 2.2).",
+    "connection": "Two ends that meet name each other (File Form 4.2, 4.3).",
+    "location": "A thing of the track, or its place, refers to a location (File Form 4.4).",
+    "line tag": "A thing of track carries the tag of its line, and a section or a switch of one line only (3.0).",
+    "factory tag": "A factory tag is on a thing of a type that carries it (Object:TAG).",
+    "edge": "An edge leads to a subdivision that the layout defines (3.28).",
+    "distance order": "The distances of the locations of a line rise, except across an equation (3.3).",
+    "equation": "A distance is on one side of an equation (3.2).",
+    "station location": "A station has the ID of a location of its line (3.3).",
+    "station name": "No two stations of a line have one name (Data Model 4.3).",
+    "platform sections": "A platform serves one section or two (3.3).",
+    "band limit": "A band begins and ends at a thing of the kinds that its list allows (3.4).",
+    "point": "A point is somewhere along its line (4.4).",
+    "band backward": "The `from` of a band does not lie past its `to` (3.4).",
+    "band overlap": "Two bands of one list share no stretch on one track (3.4).",
+    "main track count": "The main tracks at the start of a band are as many as its kind states (3.4).",
+    "current of traffic": "Each main track of `Double` has a current of traffic of its own, and no other has one (3.4).",
+    "DTC block": "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
+                 "shares no stretch with another (Data Model 4.3).",
+    "assignment": "An assignment runs forward, and a station is in one of each kind (3.4).",
+    "station office": "A station with an interlocking has an office, where the layout has several (Data Model 4.3).",
+    "interlocking track": "The masts of one place cover the track of an interlocking (Data Model 4.3).",
+    "method of operation": "Main track has a method of operation (3.1).",
+    "crew switch on CTC main track": "A switch with two ends or more on main track under CTC is not CREW.",
+    "switch operation": "A switch that the dispatcher works has a motor (Data Model 4.3).",
+    "gang": "A follower follows a leader, and states no authorization of its own (3.8).",
+    "track circuit placement": "A track circuit is placed once (3.13).",
+    "track circuit overlap": "One current-sensing detector stands between the same insulated joints (3.13).",
+    "track circuit block": "A track circuit is in one block, or is an optical one at the joint between two (3.13).",
+    "empty block": "A block lists a track circuit (3.13).",
+    "mast placement": "One joint lists a mast (3.15).",
+    "mast aspects": "The rulebook of a mast has an entry for its family and its form (3.25).",
+    "mast family": "The family of the masts is one that the railroad has had by the era (3.1).",
+    "era": "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25).",
+    "route end": "Every way from a controlled mast ends at a signal.",
+    "route detection": "The track that a mast protects is in a block.",
+    "ladder start": "The track from the start of a ladder meets the points of one dispatcher's switch (3.27).",
+    "ladder overlap": "A switch is on one ladder (Object:SELECTOR).",
+    "ladder hand": "A switch on a ladder states its hand.",
+    "train order method": "A train order signal stands at a station under TT&TO.",
+    "train order face": "A face is a direction word of the layout, stated once (3.26).",
+    "interlocking field unit": "One field unit holds an interlocking (3.19).",
+    "processor": "An office or a field unit runs on one processor (3.20).",
+    "encoding": "An encoding is on its own kind of transport (3.21).",
+    "two processors": "The elements that serve one object are on one processor (3.22).",
+}
+LAYOUT_REC = DESIGN.get("layout", {})
+DISABLED = set(LAYOUT_REC.get("disabled checks", []))
+FINDINGS = {}       # (place or None, check, the item's text) -> (item, [what the check says of it])
+
+
+def finding(check, place, item, says):
+    assert check in CHECKS, check
+    if check in DISABLED:
+        return
+    _, said = FINDINGS.setdefault((place, check, show(item)), (item, []))
+    if says not in said:
+        said.append(says)
+
+
+def findings_of(place):
+    return sorted(({"check": check, "item": item, "text": "; ".join(said)}
+                   for (p, check, _), (item, said) in FINDINGS.items() if p == place), key=show)
+
+
+def item_key(item, place=None):
+    """A reference as one key, for matching an ignore to its finding: `at` is written, and `subdivision` beside
+    it left out."""
+    r = dict(item)
+    if place is not None:
+        r.setdefault("at", place)
+    if "at" in r:
+        r.pop("subdivision", None)
+    return tuple(sorted((k, str(v)) for k, v in r.items()))
+
+
+PLACES = DESIGN.get("places", {})
+SUBDIVISIONS = LAYOUT_REC.get("subdivision", {})
+for place_, item_, says_ in EXPECTED:
+    finding("expected field", place_, item_, says_)
+for listname_ in ("disabled checks", "ignored findings"):
+    for c_ in LAYOUT_REC.get(listname_, []):
+        c_ = c_ if isinstance(c_, str) else c_["check"]
+        if c_ not in CHECKS:
+            finding("reference", None, {"layout": LAYOUT_REC.get("name", "")}, f"its `{listname_}` name check {show(c_)}, "
+                                                                              f"which does not exist")
+
+# ---------------------------------------------------------------- pass 3: resolving references (File Form 4.1)
+
+
+def has(place, kind, name):
+    return name in PLACES.get(place, {}).get(kind, {})
+
+
+def split(here, value, kind=None):
+    """(place, kind, ID) of a reference that is found at the place `here`."""
+    if isinstance(value, str):
+        return here, kind, value
+    k = kind_in(value)
+    return value.get("at", here), k, value[k]
+
+
+def refers(here, value, kind, owner, name, field):
+    """The (place, ID) that a field of a thing at `here` refers to, or None with a finding on that thing."""
+    at, k, n = split(here, value, kind)
+    if has(at, k, n):
+        return at, n
+    finding("reference", here, {owner: name}, f"its `{field}` names {k} {n}{'' if at == here else f' of {at}'}, "
+                                              f"which does not exist")
+    return None
+
+
+def things(*kinds):
+    """(place, kind, ID, record) of each thing of these kinds."""
+    for place, rec in PLACES.items():
+        for kind in kinds:
+            for name, r in rec.get(kind, {}).items():
+                yield place, kind, name, r
+
+
+# ---------------------------------------------------------------- the lines and their locations
+
+class Line:
+    """One line: its locations are in order, and a position along it is an index in that list (File Form 3.3)."""
+
+    def __init__(self, sub, name, rec):
+        self.sub, self.name, self.rec = sub, name, rec
+        self.locations = [loc["id"] for loc in rec.get("locations", [])]
+        self.index = {loc: i for i, loc in reversed(list(enumerate(self.locations)))}
+        self.stations = rec.get("stations", {})
+        self.item = {"line": name}
+        self.methods = []       # ((from, to), method) of each band of `method` that has a position
+        self.method = SUBDIVISIONS[sub].get("method", {}).get("is")
+
+    def low(self):
+        return "left" if self.rec.get("distances rise to", "right") == "right" else "right"
+
+
+LINES = {}
+for sname_, sub_ in SUBDIVISIONS.items():
+    for lname_, line_ in sub_.get("line", {}).items():
+        if lname_ in LINES:
+            finding("unique ID", None, {"line": lname_}, f"two lines have the ID {lname_}")
+        LINES[lname_] = Line(sname_, lname_, line_)
+
+
+def place_location_of(place):
+    """(line, ID of the location) of a place: its `location`, or that of the station with its ID where exactly
+    one line has one (File Form 3.6). None where it has neither."""
     loc = PLACES[place].get("location")
-    loc = loc if isinstance(loc, dict) else None
-    for sub in obj(obj(DESIGN.get("layout")).get("subdivision")).values():
-        for lname, line in obj(obj(sub).get("line")).items():
-            if not isinstance(line, dict):
+    if loc is not None:
+        return loc["line"], loc["location"]
+    of = [ln.name for ln in LINES.values() if place in ln.stations]
+    return (of[0], place) if len(of) == 1 else None
+
+
+def location_of(place, kind, name):
+    """(line, ID of the location) of a thing of a place (File Form 4.4). A mast has that of its joint."""
+    if kind == "mast":
+        kind, name = next((("irj", j) for j, r in PLACES[place].get("irj", {}).items() if name in names_of(place, r, "masts")),
+                          (kind, name))
+    loc = PLACES[place].get(kind, {}).get(name, {}).get("location")
+    if isinstance(loc, dict):
+        return loc["line"], loc["location"]
+    home = place_location_of(place)
+    if loc is not None:
+        return (home[0], loc) if home else None
+    return home
+
+
+def names_of(place, rec, field):
+    """The IDs in a list of references that are of the same place."""
+    return [n for at, _, n in (split(place, v) for v in rec.get(field, [])) if at == place]
+
+
+def position_of(ln, place, kind, name):
+    loc = location_of(place, kind, name)
+    return ln.index.get(loc[1]) if loc and loc[0] == ln.name else None
+
+
+def line_of_place(place):
+    loc = place_location_of(place)
+    return LINES.get(loc[0]) if loc else None
+
+
+def tags_of(place, kind, name):
+    return PLACES[place][kind][name].get("tags", [])
+
+
+def is_main(node):
+    return "main track" in tags_of(*node[:3])
+
+
+def lines_of(node):
+    return [LINES[t] for t in tags_of(*node[:3]) if t in LINES]
+
+
+# ---------------------------------------------------------------- the track graph
+# A port is (place, kind, ID, end). CONNECTED joins two ports that name each other, and an end that is not named
+# back is open (File Form 4.3). A node is a thing of the graph, and each of the two tracks of a crossing is one.
+
+STATED, CONNECTED = {}, {}
+
+
+def said(port):
+    kind, end = port[1], port[3]
+    return f"end {end[1]} of its track {end[0]}" if kind == "crossing" else \
+        "its track" if kind in ("bumper", "edge") else f"its {end}" if kind in ("irj", "joint") else f"its {end} end"
+
+
+def port_text(port):
+    return f"{port[1]} {port[2]}" + ("" if port[1] in ("bumper", "edge") else f" ({port[3] if port[1] != 'crossing' else ' '.join(map(str, port[3]))})")
+
+
+def read_track():
+    for place, kind, name, r in things(*ENDS):
+        for end in ENDS[kind]:
+            port = (place, kind, name, end)
+            if kind == "crossing":
+                value = r["tracks"][end[0] - 1].get(end[1]) if "tracks" in r else None
+                if "tracks" not in r:
+                    continue
+            else:
+                value = r.get(end)
+            if value is None:
+                finding("expected field", place, {kind: name}, f"nothing on {said(port)}" if kind in ("irj", "joint")
+                        else f"nothing at {said(port)}")
                 continue
-            stations = {s["name"]: s.get("milepost") for s in listed(line.get("stations"))
-                        if isinstance(s, dict) and isinstance(s.get("name"), str)}
-            if loc and loc.get("line") == lname:
-                return sub, line, loc.get("milepost", stations.get(loc.get("station")))
-            if not loc and place in stations:
-                return sub, line, stations[place]
-    return None, None, None
+            at, k, n = split(place, value)
+            if not has(at, k, n):
+                finding("reference", place, {kind: name}, f"{said(port)} names {k} {n}{'' if at == place else f' of {at}'}, "
+                                                          f"which does not exist")
+                continue
+            STATED[port] = (at, k, n, (value["track"], value["end"]) if k == "crossing" else value.get("end", "track"))
+    for port, other in STATED.items():
+        if STATED.get(other) == port:
+            CONNECTED[port] = other
+            continue
+        place, kind, name, _ = port
+        back = STATED.get(other)
+        finding("connection", place, {kind: name}, f"{said(port)} names {port_text(other)} of {other[0]}, which "
+                + (f"names {port_text(back)} of {back[0]}" if back else "names nothing back"))
+        if back:
+            finding("connection", other[0], {other[1]: other[2]}, f"{said(other)} is named by {port_text(port)} of {place}, "
+                                                                  f"and names {port_text(back)} of {back[0]}")
+
+
+read_track()
+
+
+def across(port):
+    """The port at the other end of plain track: a section, a joint that is not insulated, a track of a crossing."""
+    place, kind, name, end = port
+    if kind in ("section", "joint"):
+        return place, kind, name, next(e for e in ENDS[kind] if e != end)
+    if kind == "crossing":
+        return place, kind, name, (end[0], "left" if end[1] == "right" else "right")
+    return None
+
+
+def onward(port, passed=None):
+    """From a port, along the track that it meets, the port of the next switch, derail, insulated joint or end of
+    track; None where the track is open. `passed` collects the things between."""
+    seen = set()
+    q = CONNECTED.get(port)
+    while q is not None and q not in seen:
+        seen.add(q)
+        far = across(q)
+        if far is None:
+            return q
+        if passed is not None:
+            passed.append(node_of(q))
+        q = CONNECTED.get(far)
+    return None
+
+
+def node_of(port):
+    return port[:3] + ((port[3][0],) if port[1] == "crossing" else ())
+
+
+def other_side(port):
+    return port[0], "irj", port[2], "right" if port[3] == "left" else "left"
+
+
+# A region is the track that one train occupies as one: sections, switches, derails, crossings and joints that
+# are joined, cut by the insulated joints. A side of an insulated joint is a boundary of the region that it meets,
+# and one that meets nothing is a region of its own.
+
+_root = {}
+
+
+def region_root(x):
+    _root.setdefault(x, x)
+    while _root[x] != x:
+        _root[x] = _root[_root[x]]
+        x = _root[x]
+    return x
+
+
+for port_, other_ in CONNECTED.items():
+    if port_[1] != "irj" and other_[1] != "irj":
+        _root[region_root(node_of(port_))] = region_root(node_of(other_))
+
+MEMBERS, JOINTS = {}, {}        # region -> the things in it; -> the sides of the insulated joints around it
+for place_, kind_, name_, _ in things(*ENDS):
+    for node_ in sorted({node_of((place_, kind_, name_, e)) for e in ENDS[kind_]} if kind_ != "irj" else ()):
+        MEMBERS.setdefault(region_root(node_), []).append(node_)
+
+
+def region(port):
+    if port[1] != "irj":
+        return region_root(node_of(port))
+    other = CONNECTED.get(port)
+    return ("open", port) if other is None or other[1] == "irj" else region_root(node_of(other))
+
+
+for place_, _, name_, _ in things("irj"):
+    for side_ in ENDS["irj"]:
+        JOINTS.setdefault(region((place_, "irj", name_, side_)), []).append((place_, "irj", name_, side_))
+
+
+def joints_of(rg):
+    return JOINTS.get(rg, [])
+
+
+# ---------------------------------------------------------------- detection (File Form 3.13)
+
+PLACED_AT = {}      # (place, track circuit) -> the things where it stands
+CIRCUIT = {(p, n): r for p, _, n, r in things("track circuit")}
+IN_BLOCKS = {}      # (place, track circuit) -> [(place, block)]
+CIRCUITS_IN = {}    # region -> its current-sensing track circuits
+BLOCKS = {}         # region -> [(place, block)], by the current-sensing track circuits that cover it
+
+
+def read_detection():
+    for place, _, name, r in things("track circuit"):
+        if "on" in r:
+            at, _, n = split(place, r["on"])
+            if has(at, "section", n):
+                PLACED_AT.setdefault((place, name), []).append((at, "section", n))
+            else:
+                finding("reference", place, {"track circuit": name}, f"its `on` names section {n}, which does not exist")
+    for place, kind, name, r in things("switch", "derail", "irj"):
+        for v in r.get("track circuits", []):
+            tc = refers(place, v, "track circuit", kind, name, "track circuits")
+            if tc:
+                PLACED_AT.setdefault(tc, []).append((place, kind, name))
+    for place, _, name, r in things("block"):
+        if not r.get("track circuits"):
+            finding("empty block", place, {"block": name}, "it lists no track circuit")
+        for v in r.get("track circuits", []):
+            tc = refers(place, v, "track circuit", "block", name, "track circuits")
+            if tc:
+                IN_BLOCKS.setdefault(tc, []).append((place, name))
+    for tc, r in CIRCUIT.items():
+        at, item = PLACED_AT.get(tc, []), {"track circuit": tc[1]}
+        if not at and "on" not in r:
+            finding("track circuit placement", tc[0], item, "it is placed nowhere: it states no `on`, and no switch, derail or "
+                                                            "insulated joint lists it")
+        if len(at) > 1:
+            finding("track circuit placement", tc[0], item, "it is placed twice: at " + " and at ".join(f"{k} {n} of {p}" for p, k, n in at))
+        if r.get("detector") == "current-sensing" and at:
+            if at[0][1] == "irj":
+                took("What a current-sensing detector covers that stands at an insulated joint, between two stretches: nothing.")
+            else:
+                CIRCUITS_IN.setdefault(region_root(at[0]), []).append(tc)
+    for rg, tcs in CIRCUITS_IN.items():
+        for tc in tcs:
+            if len(tcs) > 1:
+                others = ", ".join(f"{n} of {p}" for p, n in tcs if (p, n) != tc)
+                finding("track circuit overlap", tc[0], {"track circuit": tc[1]},
+                        f"it is current-sensing, and so is {others}, between the same insulated joints")
+            for b in IN_BLOCKS.get(tc, []):
+                if b not in BLOCKS.setdefault(rg, []):
+                    BLOCKS[rg].append(b)
+    order = {(p, n): i for i, (p, _, n, _) in enumerate(things("block"))}
+    for bs in BLOCKS.values():
+        bs.sort(key=order.get)
+    for tc, r in CIRCUIT.items():
+        bs, at, item = IN_BLOCKS.get(tc, []), PLACED_AT.get(tc, []), {"track circuit": tc[1]}
+        if not bs:
+            finding("track circuit block", tc[0], item, "it is in no block")
+        elif len(bs) > 1:
+            between = len(bs) == 2 and r.get("detector") == "optical" and at and at[0][1] == "irj" and all(
+                any(b in BLOCKS.get(region((at[0][0], "irj", at[0][2], side)), []) for side in ENDS["irj"]) for b in bs)
+            if not between:
+                finding("track circuit block", tc[0], item, f"it is in the blocks {' and '.join(n for _, n in bs)}, and is no optical "
+                                                            f"detector at the insulated joint between them")
+
+
+read_detection()
+
+
+def block_of(rg, place):
+    """The block of a region, for a reader at `place`. Two places may each state a block of one region."""
+    bs = BLOCKS.get(rg, [])
+    return next((b for b in bs if b[0] == place), bs[0] if bs else None)
+
+
+def ref(here, at, kind, name):
+    return name if at == here else {"at": at, kind: name}
+
+
+# ---------------------------------------------------------------- the masts
+
+MASTS_AT = {}       # (place, joint) -> {mast: its record}
+SIGNAL_OF = {}      # (place, mast) -> its signal
+
+
+def read_masts():
+    joints = {}
+    for place, _, name, r in things("irj"):
+        for v in r.get("masts", []):
+            mast = refers(place, v, "mast", "irj", name, "masts")
+            if mast:
+                joints.setdefault(mast, []).append((place, name))
+                if mast[0] == place:
+                    MASTS_AT.setdefault((place, name), {})[mast[1]] = PLACES[place]["mast"][mast[1]]
+    for place, _, name, r in things("mast"):
+        at = joints.get((place, name), [])
+        if len(at) != 1:
+            finding("mast placement", place, {"mast": name}, "no joint lists it" if not at else
+                    "two joints list it: " + " and ".join(f"{j} of {p}" for p, j in at))
+        if r.get("kind") == "CONTROLLED" and "signal" not in r:
+            finding("expected field", place, {"mast": name}, "states no `signal`")
+        if "signal" in r:
+            sig = refers(place, r["signal"], "signal", "mast", name, "signal")
+            if sig:
+                SIGNAL_OF[(place, name)] = sig[1]
+
+
+read_masts()
+
+
+def masts_at(place, jname):
+    return MASTS_AT.get((place, jname), {})
+
+
+def mast_joints(*kinds):
+    """(place, joint, mast, its record, the side of the joint ahead of it) of each mast of these kinds."""
+    for (place, jname), masts in MASTS_AT.items():
+        for mname, m in masts.items():
+            if m.get("kind") in kinds and "direction" in m:
+                yield place, jname, mname, m, (place, "irj", jname, m["direction"])
+
+
+# ---------------------------------------------------------------- derived: track circuits, automatic signals, between
+
+def derive_track_circuits(out):
+    """File Form 6.4: what each current-sensing track circuit covers."""
+    for rg, tcs in CIRCUITS_IN.items():
+        for place, name in tcs:
+            covers = {n[:3] for n in MEMBERS[rg] if n[1] in ("section", "switch", "derail", "crossing")}
+            out[place].setdefault("track circuit", {})[name] = {"covers": sorted(
+                (({} if p == place else {"at": p}) | {k: n} for p, k, n in covers), key=show)}
+
+
+def derive_automatic(out):
+    for place, _, mname, m, ahead in mast_joints("PERMISSIVE", "ABSOLUTE"):
+        rear = block_of(region(other_side(ahead)), place)
+        r = {"protects": []}
+        if rear:
+            r["approach"] = ref(place, rear[0], "block", rear[1])
+        port, seen = ahead, set()
+        while port not in seen:
+            seen.add(port)
+            if port not in CONNECTED:
+                break
+            rg = region(port)
+            b = block_of(rg, port[0])
+            if b is None:
+                finding("route detection", place, {"mast": mname}, "the track that it protects is in no block")
+                break
+            r["protects"].append(ref(place, b[0], "block", b[1]))
+            exits = [j for j in joints_of(rg) if j != port]
+            if len(exits) != 1:
+                if len(exits) > 1:
+                    took("An automatic signal whose block has a switch in it, and so more than one way out. "
+                         "Its `next` was left out.")
+                break
+            nxt = [n for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm.get("direction") == m["direction"]]
+            if nxt:
+                r["next"] = ({} if exits[0][0] == place else {"at": exits[0][0]}) | {"mast": nxt[0]}
+                break
+            port = other_side(exits[0])
+        out[place].setdefault("automatic", {})[mname] = r
 
 
 def derive_between(lines):
     seen = set()
-    names = [ln for sub in obj(DESIGN.get("layout")).get("subdivision", {}).values() for ln in sub.get("line", {})]
-    lname = names[0] if names else None
-    if len(names) > 1:
-        took("Which line a stretch between two home signals belongs to, where the layout has several lines.")
-    for place, jname, mname, m, ahead in mast_joints():
-        if m["kind"] != "CONTROLLED":
-            continue
-        port, blocks, far = other_side(ahead), [], None
-        while True:
+    for place, _, mname, m, ahead in mast_joints("CONTROLLED"):
+        port, blocks, far, on, passed = other_side(ahead), [], None, set(), set()
+        while port not in passed:
+            passed.add(port)
             rg = region(port)
             b = block_of(rg, port[0])
             exits = [j for j in joints_of(rg) if j != port]
             if b is None or len(exits) != 1 or any(n[1] in ("switch", "derail", "bumper", "edge") for n in MEMBERS[rg]):
                 break
             blocks.append(b)
-            ms = {n: mm for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm["kind"] == "CONTROLLED"}
+            on.update(ln.name for n in MEMBERS[rg] for ln in lines_of(n))
+            ms = {n: mm for n, mm in masts_at(exits[0][0], exits[0][2]).items() if mm.get("kind") == "CONTROLLED"}
             if ms:
                 # the home signal that faces the stretch governs the way this walk goes
-                facing = [n for n, mm in ms.items() if exits[0][3] != mm["direction"]]
+                facing = [n for n, mm in ms.items() if exits[0][3] != mm.get("direction")]
                 if not facing:
                     took("A stretch that ends at a joint whose controlled mast faces away from it. "
                          "No stretch was written.")
@@ -526,66 +1252,670 @@ def derive_between(lines):
                 far = (exits[0][0], facing[0])
                 break
             port = other_side(exits[0])
-        if far is None or not blocks:
+        if far is None or not blocks or not on:
             continue
         key = frozenset(blocks)
         if key in seen:
             continue
         seen.add(key)
-        ends = [(place, mname), far]
+        ends, lname = [(place, mname), far], sorted(on)[0]
 
-        def rank(e):         # along the line, by the milepost of the place
-            mp = where(e[0])[2]
-            return mp if mp is not None else float("inf")
+        def rank(e):         # along the line
+            at = position_of(LINES[lname], e[0], "mast", e[1])
+            return at if at is not None else float("inf")
         if rank(ends[0]) > rank(ends[1]) or (rank(ends[0]) == rank(ends[1]) and m["direction"] == "right"):
             ends, blocks = ends[::-1], blocks[::-1]
-        lines.setdefault(lname, {}).setdefault("between", {})[blocks[0][1]] = {
-            "ends": [{"at": p, "mast": n} for p, n in ends],
-            "blocks": [{"at": p, "block": n} for p, n in blocks]}
+        between = lines.setdefault(lname, {}).setdefault("between", {})
+        if blocks[0][1] in between:
+            took(f"Two stretches of one line whose first blocks have one ID (`{blocks[0][1]}` of "
+                 f"{between[blocks[0][1]]['blocks'][0]['at']} and of {blocks[0][0]}): `between` is by that ID alone, and the last one "
+                 f"was written.")
+        between[blocks[0][1]] = {"ends": [{"at": p, "mast": n} for p, n in ends],
+                                 "blocks": [{"at": p, "block": n} for p, n in blocks]}
 
 
-# ------------------------------------------------------------------ routes
+# ---------------------------------------------------------------- the gangs (File Form 3.8)
 
-TRAFFIC = {}    # region -> its current of traffic
-for place, rec in PLACES.items():
-    for t in rec.get("track", []):
-        for port in spot_ports(place, t["on"])[:1] if "direction" in t else []:
-            TRAFFIC[region(port)] = t["direction"]
+LEADER = {}         # (place, kind, ID) of a follower -> (place, ID) of the switch that it follows
+
+
+def read_gangs():
+    for place, kind, name, r in things("switch", "derail"):
+        lead = refers(place, r["follows"], "switch", kind, name, "follows") if "follows" in r else None
+        if lead is not None:
+            LEADER[(place, kind, name)] = lead
+            if (place, "switch", name) == (lead[0], "switch", lead[1]) and kind == "switch":
+                finding("gang", place, {kind: name}, "it follows itself")
+            elif "follows" in PLACES[lead[0]]["switch"][lead[1]]:
+                finding("gang", place, {kind: name}, f"it follows switch {lead[1]}, which is a follower")
+            if "switch.authorization" in r:
+                finding("gang", place, {kind: name}, f"it states `switch.authorization`, which its leader {lead[1]} states")
+        auth = r.get("switch.authorization", "CREW")
+        if auth in ("DISPATCHER", "DUAL") and r.get("switch.operation", "MANUAL") == "MANUAL":
+            finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
+
+
+read_gangs()
 
 
 def leader(place, kind, name):
-    """A gang is written as its leader (File Form 6.4): the switch that it follows, or XXX for XXX[A-Z]."""
-    r = PLACES[place][kind][name]
-    if "follows" in r:
-        return r["follows"].get("switch") if isinstance(r["follows"], dict) else r["follows"]
-    m = re.fullmatch(r"(.*\d)[A-Z]", name)
-    if m and m.group(1) in PLACES[place].get("switch", {}):
-        return m.group(1)
-    return name
+    """A gang is written as its leader (File Form 6.4)."""
+    return LEADER.get((place, kind, name), (place, name))[1]
 
+
+def authorization(place, kind, name):
+    at, lead = LEADER.get((place, kind, name), (place, None))
+    r = PLACES[at]["switch"][lead] if lead else PLACES[place][kind][name]
+    return r.get("switch.authorization", "CREW")
+
+
+# ---------------------------------------------------------------- levels 0 and 1: the lines and their bands
+
+SPEED_LISTS = ("passenger speed", "freight speed")
+# What a band of each list begins and ends at (File Form 3.4).
+LIMITS = {"mains": ("switch", "bumper", "edge", "end"), **{s: ("bumper", "edge", "switch", "mast") for s in SPEED_LISTS},
+          "method": ("station", "location", "switch", "derail", "crossing", "irj", "mast", "bumper", "edge")}
+SPANS = {}          # band -> (from, to), positions along its line
+TRAFFIC = {}        # region -> the current of traffic of the main track that it is on, or None where two are on it
+
+
+def point_text(p):
+    if "station" in p:
+        return f"station {p['station']}"
+    if "location" in p:
+        return f"location {p['location']}"
+    if "end" in p and len(p) == 1:
+        return f"the {p['end']} end"
+    kind = kind_in(p)
+    return f"{kind} {p[kind]} of {p['at']}"
+
+
+def point_position(ln, p, item, what):
+    """The position of a point along its line, or None with a finding."""
+    if "end" in p and len(p) == 1:
+        return -1 if p["end"] == ln.low() else len(ln.locations)
+    kind = kind_in(p)
+    if kind in ("station", "location"):
+        if p[kind] not in (ln.stations if kind == "station" else ln.index):
+            finding("reference", None, item, f"{what} names {kind} {p[kind]}, which line {ln.name} does not have")
+            return None
+        at, on = ln.index.get(p[kind]), None
+    elif not has(p["at"], kind, p[kind]):
+        finding("reference", None, item, f"{what} names {kind} {p[kind]} of {p['at']}, which does not exist")
+        return None
+    elif p == ln.rec.get("begins at"):      # a branch begins at an edge of another line (File Form 3.2)
+        return -1
+    elif p == ln.rec.get("ends at"):
+        return len(ln.locations)
+    else:
+        at, on = position_of(ln, p["at"], kind, p[kind]), location_of(p["at"], kind, p[kind])
+    if at is None:
+        finding("point", None, item, f"{what} is {point_text(p)}, which is " +
+                (f"on line {on[0]}, and not on line {ln.name}" if on and on[0] != ln.name else
+                 f"at no location of line {ln.name}, so its order along the line is unknown"))
+    return at
+
+
+def check_station_names(ln):
+    labels = {loc["id"]: loc.get("name", loc["id"]) for loc in ln.rec.get("locations", []) if loc["id"] in ln.stations}
+    for sid, label in labels.items():
+        same = [i for i, other in labels.items() if other == label and i != sid]
+        if same:
+            finding("station name", None, {"line": ln.name, "station": sid}, f"station {' and '.join(same)} has its name, {label}")
+
+
+def check_locations(ln):
+    seen = set()
+    for loc in ln.locations:
+        if loc in seen:
+            finding("unique ID", None, {"line": ln.name, "location": loc}, f"two locations of line {ln.name} have the ID {loc}")
+        seen.add(loc)
+    crossed = []        # the locations that begin a new count
+    equations = {}
+    for e in ln.rec.get("equations", []):
+        after = split(None, e["after"], "station")[2]
+        if after not in ln.stations or after not in ln.index:
+            finding("reference", None, ln.item, f"the equation after {after} is after no station of the line")
+        else:
+            equations[ln.index[after]] = e
+    equation, prev = None, None
+    for i, loc in enumerate(ln.rec.get("locations", [])):
+        d = loc.get("distance")
+        item = {"line": ln.name, "location": loc["id"]}
+        if d is not None:
+            if equation:
+                left, right = equation["left"], equation["right"]
+                on_left = d <= left and (prev is None or d >= prev[1])
+                if not on_left and d < right:
+                    finding("equation", None, item, f"its distance {d} falls on neither side of the equation after "
+                                                    f"{split(None, equation['after'], 'station')[2]}, {left} = {right}")
+                elif not on_left:
+                    crossed.append(loc["id"])
+                    equation, prev = None, None
+            if prev and d < prev[1]:
+                finding("distance order", None, item, f"its distance {d} is less than {prev[1]}, that of {prev[0]} before it")
+            if not equation or d <= equation["left"]:
+                prev = (loc["id"], d)
+        if i in equations:
+            equation = equations[i]
+    for sid, s in ln.stations.items():
+        if sid not in ln.index:
+            finding("station location", None, {"line": ln.name, "station": sid}, f"line {ln.name} has no location {sid}")
+        for pid, p in s.get("platforms", {}).items():
+            item = {"platform": pid}
+            sections = p.get("sections", [])
+            if "sections" in p and len(sections) not in (1, 2):
+                finding("platform sections", None, item, f"it serves {len(sections)} sections")
+            if len(sections) == 1 and "side" not in p:
+                finding("expected field", None, item, "serves one section, and states no `side`")
+            for v in sections:
+                if not has(v["at"], "section", v["section"]):
+                    finding("reference", None, item, f"its `sections` name section {v['section']} of {v['at']}, which does not exist")
+            check_location_ref(p.get("location"), ln.name, None, item)
+
+
+def check_location_ref(loc, lname, place, item):
+    """A reference to a location (File Form 4.4) names one that exists."""
+    if loc is None:
+        return
+    line, name = (lname, loc) if isinstance(loc, str) else (loc["line"], loc["location"])
+    if line is not None and (line not in LINES or name not in LINES[line].index):
+        finding("reference", place, item, f"its `location` names {name} of line {line}, which does not exist")
+
+
+def speed_track_of(t):
+    """What an entry of `tracks` is for: the ID of a main track, or (place, ID) of a section."""
+    v = t["track"]
+    return v if isinstance(v, str) else v["main track"] if "main track" in v else (v["at"], v["section"])
+
+
+def tracks_of(ln, band):
+    """The tracks that a speed band lists, or None where it holds for every main track of its stretch."""
+    if "tracks" not in band:
+        return None
+    return {speed_track_of(t) for t in band["tracks"]}
+
+
+def share(ta, tb):
+    """The tracks that two bands of one list both hold for: None for every main track, or a set."""
+    def on_main_track(ts):
+        return {t for t in ts if isinstance(t, str) or (has(t[0], "section", t[1]) and is_main((t[0], "section", t[1])))}
+    if ta is None and tb is None:
+        return None
+    return on_main_track(tb) if ta is None else on_main_track(ta) if tb is None else ta & tb
+
+
+def track_text(t):
+    return f"main track {t}" if isinstance(t, str) else f"section {t[1]} of {t[0]}"
+
+
+def check_bands(ln):
+    mains = {t["id"] for b in ln.rec.get("mains", {}).values() for t in b.get("main tracks", []) if "id" in t}
+    for listname in LISTS:
+        bands = ln.rec.get(listname, {})
+        for bid, band in bands.items():
+            item, pos, wrong = {"band": bid}, [], []
+            for end in ("from", "to"):
+                p = band[end]
+                kind = "end" if "end" in p and len(p) == 1 else kind_in(p)
+                if kind not in LIMITS[listname]:
+                    wrong.append(f"`{end}` {point_text(p)}")
+                pos.append(point_position(ln, p, item, f"its `{end}`"))
+            if wrong:
+                finding("band limit", None, item, f"{' and '.join(wrong)}: a band of `{listname}` begins and ends at "
+                        + ("a switch or an end of track, or where its line does" if listname == "mains" else
+                           "an end of track, a switch or a mast"))
+            if None not in pos:
+                SPANS[bid] = tuple(pos)
+                if pos[0] > pos[1]:
+                    finding("band backward", None, item, f"its `from`, {point_text(band['from'])}, lies past its `to`, {point_text(band['to'])}")
+            if listname == "method":
+                check_dtc(ln, band, item)
+                if bid in SPANS and "is" in band:
+                    ln.methods.append((SPANS[bid], band["is"]))
+            for t in map(speed_track_of, band.get("tracks", [])):
+                if isinstance(t, str) and t not in mains:
+                    finding("reference", None, item, f"its `tracks` name main track {t}, which no `mains` band of line {ln.name} has")
+                elif not isinstance(t, str) and not has(t[0], "section", t[1]):
+                    finding("reference", None, item, f"its `tracks` name section {t[1]} of {t[0]}, which does not exist")
+        placed = [(b, r) for b, r in bands.items() if b in SPANS]
+        for i, (x, rx) in enumerate(placed):
+            for y, ry in placed[i + 1:]:
+                px, py = SPANS[x], SPANS[y]
+                if not (px[0] < py[1] and py[0] < px[1]):
+                    continue                # bands that meet at a point share no stretch
+                both = share(tracks_of(ln, rx), tracks_of(ln, ry))
+                if both is not None and not both:
+                    continue
+                on = "every main track" if both is None else " and ".join(sorted(map(track_text, both)))
+                for one, other in ((x, y), (y, x)):
+                    finding("band overlap", None, {"band": one}, f"it shares a stretch with band {other} of `{listname}` on {on}")
+    for bid, band in ln.rec.get("mains", {}).items():
+        check_mains(ln, bid, band)
+
+
+def check_dtc(ln, band, item):
+    if band.get("is") == "DTC" and "DTC blocks" not in band:
+        finding("expected field", None, item, "is DTC, and lists no `DTC blocks`")
+    blocks, ends = band.get("DTC blocks", []), []
+    for blk in blocks:
+        what = f"DTC block {blk.get('name', '?')}"
+        if "name" not in blk:
+            finding("expected field", None, item, "a DTC block of it states no `name`")
+        for end in ("from", "to"):
+            if end in blk and "station" in blk[end]:
+                finding("DTC block", None, item, f"{what}: its `{end}` is station {blk[end]['station']}")
+        ends.append([point_position(ln, blk[e], item, f"the `{e}` of {what}") if e in blk else None for e in ("from", "to")])
+    span = SPANS.get(item["band"])
+    if span is None or any(e in blk and at is None for blk, pos in zip(blocks, ends) for e, at in zip(("from", "to"), pos)):
+        return
+    starts = sorted(lo for lo, _ in ends)
+    spans = [(blk.get("name", "?"), lo, hi if hi is not None else next((x for x in starts if x > lo), max(lo, span[1])))
+             for blk, (lo, hi) in zip(blocks, ends)]
+    for i, (name, lo, hi) in enumerate(spans):
+        if lo > hi:
+            finding("DTC block", None, item, f"DTC block {name}: its `from` lies past its `to`")
+        elif lo < span[0] or hi > span[1]:
+            finding("DTC block", None, item, f"DTC block {name} reaches outside the band")
+        for other, lo2, hi2 in spans[i + 1:]:
+            if lo < hi2 and lo2 < hi:
+                finding("DTC block", None, item, f"DTC blocks {name} and {other} share a stretch")
+
+
+def leads_to_side(ln, port):
+    """The side to which the track leaves a switch at this end, "left" or "right": from the first insulated joint,
+    or the first thing at another location of the line, that the track meets there. None where neither says."""
+    place, kind, name, _ = port
+    here = position_of(ln, place, kind, name)
+    todo, seen = [port], {(place, kind, name)}
+    while todo:
+        q = CONNECTED.get(todo.pop(0))
+        if q is None or q[:3] in seen:
+            continue
+        seen.add(q[:3])
+        if q[1] == "irj":
+            return "right" if q[3] == "left" else "left"
+        at = position_of(ln, q[0], q[1], q[2]) if q[1] != "section" else None
+        if None not in (at, here) and at != here:
+            return ln.low() if at < here else ("right" if ln.low() == "left" else "left")
+        todo += [q[:3] + (e,) for e in ENDS[q[1]] if e != q[3]]
+    return None
+
+
+def leg_is_main(ln, port):
+    """Whether the track that an end of a switch leads to is main track of the line."""
+    return port in CONNECTED and meets_main(ln, port)
+
+
+def meets_main(ln, port):
+    q = CONNECTED.get(port)
+    while q is not None and q[1] in ("irj", "joint"):
+        q = CONNECTED.get(q[:3] + (("right" if q[3] == "left" else "left"),))
+    return q is not None and is_main(q) and ln in lines_of(q)
+
+
+def main_tracks_added(ln, at, name):
+    """How many main tracks a switch adds, for one that goes toward rising distance: 1, -1 or 0; None if unknown."""
+    side = leads_to_side(ln, (at, "switch", name, "common"))
+    if side is None or not is_main((at, "switch", name)):
+        return None
+    if not all(leg_is_main(ln, (at, "switch", name, leg)) for leg in ("normal", "reverse")):
+        return 0
+    return 1 if side == ln.low() else -1
+
+
+def check_mains(ln, bid, band):
+    item, kind = {"band": bid}, band.get("is")
+    ids = [t["id"] for t in band.get("main tracks", []) if "id" in t]
+    current = band.get("current of traffic", {})
+    for t in current:
+        if t not in ids:
+            finding("reference", None, item, f"its `current of traffic` names main track {t}, which the band does not list")
+    if kind == "Double":
+        if not current:
+            finding("expected field", None, item, "is `Double`, and states no `current of traffic`")
+        elif len(set(current.values())) < len(current):
+            finding("current of traffic", None, item, "its two main tracks state the same current of traffic")
+        elif any(i not in current for i in ids):
+            finding("current of traffic", None, item, "a main track of it states no current of traffic")
+    elif current:
+        finding("current of traffic", None, item, f"it is `{kind}`, and states a current of traffic")
+    if kind is None:
+        return
+    if "main tracks" in band and len(band["main tracks"]) != MAINS[kind]:
+        finding("main track count", None, item, f"it lists {len(band['main tracks'])} main tracks, and `{kind}` has {MAINS[kind]}")
+    # The main tracks that enter at its start (File Form 3.4, Object:BAND).
+    start = band["from"]
+    if start == {"end": ln.low()} and "begins at" in ln.rec:
+        start = ln.rec["begins at"]
+    count = None
+    if kind_in(start) in ("bumper", "edge"):
+        count = 1
+    elif "switch" in start and has(start["at"], "switch", start["switch"]):
+        before = next((b for b in ln.rec["mains"].values() if b is not band and b["to"] == start and "is" in b), None)
+        added = main_tracks_added(ln, start["at"], start["switch"])
+        if before and added is not None:
+            count = MAINS[before["is"]] + added
+    if count is not None and count != MAINS[kind]:
+        finding("main track count", None, item, f"{count} main track{'s enter' if count != 1 else ' enters'} it at {point_text(start)}, "
+                                                f"and `{kind}` has {MAINS[kind]}")
+    follow_mains(ln, band, ids, current)
+
+
+def follow_mains(ln, band, ids, current):
+    """The track of each main track of a `Double` that begins where one track becomes two, for its current of
+    traffic. The legs are in order from the top by the hand of the switch (Data Model 3.3), and a main track goes on
+    through each switch to its normal end, as far as the end of the band."""
+    start = band["from"]
+    if not current or "switch" not in start or len(ids) != 2 or not has(start["at"], "switch", start["switch"]):
+        return
+    place, name = start["at"], start["switch"]
+    hand = PLACES[place]["switch"][name].get("switch.hand")
+    if main_tracks_added(ln, place, name) != 1 or hand not in ("LH", "LHC", "RH", "RHC"):
+        return
+    took("Which way a main track of a band goes on at a switch inside the band: to the normal end.")
+    for t, leg in zip(ids, ("reverse", "normal") if hand in ("LH", "LHC") else ("normal", "reverse")):
+        port, seen = (place, "switch", name, leg), set()
+        while port is not None and port not in seen:
+            seen.add(port)
+            passed = []
+            q = onward(port, passed)
+            for n in passed:
+                rg = region_root(n)
+                TRAFFIC[rg] = current.get(t) if TRAFFIC.get(rg, current.get(t)) == current.get(t) else None
+            if q is None or q[1] in ("bumper", "edge") or (q[1] == "switch" and band["to"] == {"at": q[0], "switch": q[2]}):
+                break
+            if q[1] == "irj":
+                port = other_side(q)
+            elif q[1] == "derail":
+                port = q[:3] + ("reverse" if q[3] == "common" else "common",)
+            else:
+                port = q[:3] + ("normal" if q[3] == "common" else "common",)
+
+
+def check_assignments(ln):
+    for field in ("office", "dispatcher"):
+        known = DESIGN.get("offices", {}) if field == "office" else LAYOUT_REC.get("dispatchers", {})
+        taken = {}
+        for one in ln.rec.get(field, []):
+            who = split(None, one["is"], field)[2]
+            if who not in known:
+                finding("reference", None, ln.item, f"an assignment names {field} {who}, which does not exist")
+            ends = [split(None, one[e], "station")[2] for e in ("from", "to")]
+            missing = [s for s in ends if s not in ln.stations]
+            for s in missing:
+                finding("reference", None, ln.item, f"an assignment of `{field}` names station {s}, which the line does not have")
+            if missing or any(s not in ln.index for s in ends):
+                continue
+            lo, hi = (ln.index[s] for s in ends)
+            if lo > hi:
+                finding("assignment", None, ln.item, f"the assignment of `{field}` from {ends[0]} to {ends[1]} runs backward")
+            for s in ln.stations:
+                if lo <= ln.index.get(s, -1) <= hi:
+                    if s in taken:
+                        finding("assignment", None, ln.item, f"station {s} is in two assignments of `{field}`")
+                    taken[s] = who
+        if field == "office" and len(known) > 1 and "office" not in SUBDIVISIONS[ln.sub]:
+            for place in PLACES:
+                at = place_location_of(place)
+                if at and at[0] == ln.name and at[1] in ln.stations and at[1] not in taken and has_interlocking(place):
+                    finding("station office", None, {"line": ln.name, "station": at[1]}, f"its interlocking {place} has no office: "
+                            f"no assignment gives it one, and subdivision {ln.sub} states none")
+
+
+def span_of(ln, place, kind, name):
+    """The positions between which a thing of track lies: that of the thing, or those of what stands at the ends of a
+    section. None where none is known."""
+    if kind != "section":
+        at = position_of(ln, place, kind, name)
+        return None if at is None else (at, at)
+    found = []
+    for end in ENDS["section"]:
+        q = CONNECTED.get((place, kind, name, end))
+        if q and q[1] != "section":
+            found.append(position_of(ln, q[0], q[1], q[2]))
+    found = [f for f in found if f is not None]
+    return (min(found), max(found)) if found else None
+
+
+def methods_at(ln, at):
+    """The methods of operation that can hold at a position: those of the bands that reach it, and the
+    subdivision's where no band covers the line on one side of it. None where its position decides it and is
+    not known."""
+    if at is None:
+        every = {method for _, method in ln.methods} | {ln.method}
+        return every if len({m == "CTC" for m in every}) == 1 else None
+    here = [(lo, hi, method) for (lo, hi), method in ln.methods if lo <= at <= hi]
+    before = at > 0 and not any(lo < at for lo, _, _ in here)
+    after = at < len(ln.locations) - 1 and not any(hi > at for _, hi, _ in here)
+    return {m for *_, m in here} | ({ln.method} if before or after or not here else set())
+
+
+def check_methods(ln):
+    """Main track with no method of operation: no band of the line covers it, and the subdivision states none."""
+    if ln.method is not None:
+        return
+    none = f"no `method` band of line {ln.name} covers it, and subdivision {ln.sub} states no method"
+    main = [(p, k, n) for p, k, n, _ in things("section", "switch") if is_main((p, k, n)) and ln in lines_of((p, k, n))]
+    if main and not ln.methods:
+        finding("method of operation", None, ln.item, "its main track has no method of operation: the line has no `method` band, "
+                                                      f"and subdivision {ln.sub} states no method")
+        return
+    for place, kind, name in main:
+        span = span_of(ln, place, kind, name)
+        if span is None:
+            continue
+        lo, hi = span
+        covered = False
+        for begin, end in sorted(s for s, _ in ln.methods):
+            if begin <= lo <= end:
+                covered, lo = covered or end >= hi, end
+        if not covered:
+            finding("method of operation", place, {kind: name}, f"it is main track with no method of operation: {none}")
+
+
+def check_crew_switches():
+    for place, _, name, _ in things("switch"):
+        node = (place, "switch", name)
+        if authorization(*node) != "CREW":
+            continue
+        for ln in lines_of(node):
+            if not is_main(node):
+                continue
+            ends = [e for e in ENDS["switch"] if meets_main(ln, node + (e,))]
+            if len(ends) >= 2 and "CTC" in (methods_at(ln, position_of(ln, *node)) or ()):
+                finding("crew switch on CTC main track", place, {"switch": name},
+                        f"it is CREW, and its {', '.join(ends[:-1])} and {ends[-1]} ends are on main track under CTC")
+
+
+def check_lines():
+    seen = {}
+    for ln in LINES.values():
+        for field in ("begins at", "ends at"):
+            p = ln.rec.get(field)
+            if p and not has(p["at"], kind_in(p), p[kind_in(p)]):
+                finding("reference", None, ln.item, f"its `{field}` names {point_text(p)}, which does not exist")
+        for kind, ids in (("band", [b for listname in LISTS for b in ln.rec.get(listname, {})]),
+                          ("annotation", ln.rec.get("annotations", {})),
+                          ("platform", [p for s in ln.stations.values() for p in s.get("platforms", {})])):
+            for i in ids:
+                if (kind, i) in seen:
+                    finding("unique ID", None, {kind: i}, f"two {kind}s have the ID {i}")
+                seen[(kind, i)] = ln
+        check_locations(ln)
+        check_station_names(ln)
+        check_bands(ln)
+        check_assignments(ln)
+        check_methods(ln)
+        for nid, note in ln.rec.get("annotations", {}).items():
+            item = {"annotation": nid}
+            if not any(f in note for f in ("at", "from")):
+                finding("expected field", None, item, "states neither `at` nor `from` and `to`")
+            for f in ("at", "from", "to"):
+                if f in note:
+                    point_position(ln, note[f], item, f"its `{f}`")
+    check_crew_switches()
+
+
+# ---------------------------------------------------------------- the things of a place
+
+def check_things():
+    """The tags, the locations and the layers of the things of each place (File Form 3.0, 4.4)."""
+    layers = LAYOUT_REC.get("layer table", {})
+    for place, rec in PLACES.items():
+        check_location_ref(rec.get("location"), None, None, {"place": place})
+    for place, kind, name, r in things(*AT_PLACE):
+        item, tags = {kind: name}, r.get("tags", [])
+        if kind in TRACK:
+            of = [t for t in dict.fromkeys(tags) if t in LINES]
+            if not of:
+                finding("line tag", place, item, "it carries no line's tag")
+            elif len(of) > 1 and kind in ("section", "switch"):
+                finding("line tag", place, item, f"it carries the tags of {len(of)} lines: {' and '.join(of)}")
+        elif "main track" in tags and kind not in ("joint", "irj"):
+            finding("factory tag", place, item, f"it carries the factory tag `main track`, and {a(kind)} is no track")
+        if "layer" in r and r["layer"] not in layers:
+            finding("reference", place, item, f"its `layer` names {r['layer']}, which the layout does not have")
+        if kind in LOCATED:
+            loc = r.get("location")
+            if location_of(place, kind, name) is None:
+                finding("location", place, item, "it refers to no location, and neither does its place")
+            else:
+                check_location_ref(loc, (place_location_of(place) or (None,))[0], place, item)
+    for place, _, name, r in things("edge"):
+        if "leads to" in r:
+            sub = split(None, r["leads to"], "subdivision")[2]
+            if sub not in SUBDIVISIONS:
+                finding("edge", place, {"edge": name}, f"it leads to subdivision {show(sub)}, which the layout does not define")
+    for place, _, name, r in things("maintainer call"):
+        if "house" in r:
+            refers(place, r["house"], "house", "maintainer call", name, "house")
+    for place, rec in PLACES.items():
+        for used in ("field", "office"):
+            for name, r in rec.get(used, {}).get("lamp", {}).items():
+                if "shows" in r:
+                    at, kind, n = split(place, r["shows"])
+                    if not (n in rec[used].get("lever", {}) if kind == "lever" else has(at, kind, n)):
+                        finding("reference", place, {"lamp": name, "in": used}, f"its `shows` names {kind} {n}, which does not exist")
+
+
+def exists(r):
+    """Whether the thing of a reference that writes its kind exists; True for a kind that is not looked up."""
+    kind = kind_in(r)
+    tables = {"subdivision": SUBDIVISIONS, "line": LINES, "group": LAYOUT_REC.get("groups", {}), "place": PLACES,
+              "office": DESIGN.get("offices", {}), "field unit": DESIGN.get("field units", {}),
+              "processor": DESIGN.get("processors", {})}
+    if kind in tables:
+        return r[kind] in tables[kind]
+    return has(r["at"], kind, r[kind]) if kind in AT_PLACE else True
+
+
+def check_layout():
+    layers = LAYOUT_REC.get("layer table", {})
+    for gid, g in LAYOUT_REC.get("groups", {}).items():
+        for m in g.get("members", []):
+            if not exists(m):
+                finding("reference", None, {"group": gid}, f"its `members` name {show(m)}, which does not exist")
+    for rid, r in LAYOUT_REC.get("recipes", {}).items():
+        for m in r.get("expands", []):
+            if not exists(m):
+                finding("reference", None, {"recipe": rid}, f"its `expands` name {show(m)}, which does not exist")
+        for field in ("shows", "hides"):
+            for key, table in (("layers", layers), ("groups", LAYOUT_REC.get("groups", {})), ("places", PLACES)):
+                for x in r.get(field, {}).get(key, []):
+                    if x not in table:
+                        finding("reference", None, {"recipe": rid}, f"its `{field}` name {x} in `{key}`, which does not exist")
+    for sname, sub in SUBDIVISIONS.items():
+        for field, table in (("office", DESIGN.get("offices", {})), ("dispatcher", LAYOUT_REC.get("dispatchers", {}))):
+            if field in sub and split(None, sub[field], field)[2] not in table:
+                finding("reference", None, {"subdivision": sname}, f"its `{field}` names {show(sub[field])}, which does not exist")
+
+
+# ---------------------------------------------------------------- the railroad, its rulebook, its masts (3.24, 3.25)
+
+class Practice:
+    """The rulebook and the family of mast that hold in the layout, or in one of its subdivisions."""
+
+    def __init__(self, rec, item):
+        self.item = item
+        railroads, rulebooks = DESIGN.get("railroads", {}), DESIGN.get("rulebooks", {})
+        rail = rec.get("railroad")
+        rail = None if rail is None else split(None, rail, "railroad")[2]
+        year = re.search(r"\d{4}", rec.get("era", ""))
+        year = int(year[0]) if year else None
+        self.rulebook = rec.get("rulebook")
+        self.rulebook = None if self.rulebook is None else split(None, self.rulebook, "rulebook")[2]
+        self.family = rec.get("mast family")
+        entries = []
+        if rail is not None and rail not in railroads:
+            finding("reference", None, item, f"its `railroad` names {rail}, which does not exist")
+        elif rail is not None and year is not None:
+            entries = [e for e in railroads[rail].get("entries", []) if e["from"] <= year]
+            if not entries and railroads[rail].get("entries"):
+                finding("era", None, item, f"its era {year} is earlier than the first entry of railroad {rail}")
+        if entries and self.rulebook is None and "rulebook" in entries[-1]:
+            self.rulebook = split(None, entries[-1]["rulebook"], "rulebook")[2]
+        families = {e["mast family"] for e in entries if "mast family" in e}
+        if self.family is not None and families and self.family not in families:
+            finding("mast family", None, item, f"its `mast family` is {self.family}, which railroad {rail} has not had by {year}")
+        if self.family is None and len(families) > 1:
+            finding("mast family", None, item, f"railroad {rail} has had {' and '.join(sorted(families))} by {year}, and none is stated")
+        if self.family is None and len(families) == 1:
+            self.family = next(iter(families))
+        if self.rulebook is not None and self.rulebook not in rulebooks:
+            finding("reference", None, item, f"its rulebook is {self.rulebook}, which does not exist")
+            self.rulebook = None
+        elif self.rulebook is not None and year is not None and rulebooks[self.rulebook]["from"] > year:
+            finding("era", None, item, f"its era {year} is earlier than rulebook {self.rulebook}, of {rulebooks[self.rulebook]['from']}")
+        self.table = None if self.rulebook is None else rulebooks[self.rulebook].get("masts", {})
+
+
+def check_practice():
+    for rid, r in DESIGN.get("railroads", {}).items():
+        for e in r.get("entries", []):
+            for f in ("rulebook", "mast family"):
+                if f not in e:
+                    finding("expected field", None, {"railroad": rid}, f"its entry from {e['from']} states no `{f}`")
+    layout = Practice(LAYOUT_REC, {"layout": LAYOUT_REC.get("name", "")})
+    own = {}
+    for sname, sub in SUBDIVISIONS.items():
+        if any(f in sub for f in ("railroad", "era", "rulebook", "mast family")):
+            own[sname] = Practice({**LAYOUT_REC, **sub}, {"subdivision": sname})
+    for place, _, name, m in things("mast"):
+        ln = line_of_place(place)
+        practice = own.get(ln.sub, layout) if ln else layout
+        family = m.get("mast family", practice.family)
+        n = m.get("heads")
+        form = m.get("form", None if n is None else "1 head" if n == 1 else f"{n} heads")
+        if practice.table is not None and family and form and form not in practice.table.get(family, {}):
+            finding("mast aspects", place, {"mast": name}, f"rulebook {practice.rulebook} has no entry for {family}, {form}")
+
+
+# ---------------------------------------------------------------- derived: the routes (Object:ROUTE)
 
 def signals_into(rg):
-    """The signals with a mast whose insulated joint leads into this track (Object:ROUTE): the mast
-    stands at a joint of it and faces it."""
-    return sorted({mm["signal"] for j in joints_of(rg) for mm in masts_at(j[0], j[2]).values()
-                   if "signal" in mm and mm["direction"] == j[3]})
+    """The signals with a mast whose insulated joint leads into this track: the mast stands at a joint of it and
+    faces it."""
+    return sorted({SIGNAL_OF[(j[0], n)] for j in joints_of(rg) for n, mm in masts_at(j[0], j[2]).items()
+                   if (j[0], n) in SIGNAL_OF and mm.get("direction") == j[3]})
 
 
 def derive_routes(out):
-    for place, jname, mname, m, ahead in mast_joints():
-        if m["kind"] != "CONTROLLED":
-            continue
+    for place, _, mname, m, ahead in mast_joints("CONTROLLED"):
+        item = {"mast": mname}
         rear = block_of(region(other_side(ahead)), place)
         routes = []
 
         def walk(port, switches, blocks, seen):
-            """`port` is where the route stands, having just come onto its net."""
+            """`port` is where the route stands, having just come onto the track that it meets."""
+            if port not in CONNECTED:
+                return                  # the joint has nothing there, which is a finding on the joint
             rg = region(port)
             b = block_of(rg, port[0])
             if b is None:
-                finding(place, f"mast {mname}: a route of it runs over track that is in no block")
+                finding("route detection", place, item, "a route of it runs over track that is in no block")
             elif not blocks or blocks[-1][0] != b:
-                sigs, last = signals_into(rg), blocks[-1][1] if blocks else m.get("signal")
+                sigs, last = signals_into(rg), blocks[-1][1] if blocks else SIGNAL_OF.get((place, mname))
                 if not blocks or last in sigs:
                     sig = last                  # the mast's own signal, or the section runs on
                 elif not sigs:
@@ -594,42 +1924,34 @@ def derive_routes(out):
                 else:
                     if len(sigs) > 1:
                         took("The section of a block of a route that masts of several signals lead into: "
-                             "the first signal by name.")
+                             "the first signal by ID.")
                     sig = sigs[0]
                 blocks = blocks + [(b, sig)]
-            nxt = others(port)
-            if len(nxt) != 1:
-                if len(nxt) > 1:
-                    finding(place, f"mast {mname}: a route of it meets {len(nxt) + 1} ends joined as one")
-                return
-            q = nxt[0]
-            if q in seen:
+            q = onward(port)
+            if q is None or q in seen:
                 return
             seen = seen | {q}
             if q[1] == "bumper":
-                finding(place, f"mast {mname}: a way from it ends at bumper {q[2]} and at no signal; no route")
+                finding("route end", place, item, f"a way from it ends at bumper {q[2]} and at no signal; no route")
             elif q[1] == "edge":
-                finding(place, f"mast {mname}: a way from it leaves the layout at edge {q[2]} and at no signal; "
-                               f"no route")
+                finding("route end", place, item, f"a way from it leaves the layout at edge {q[2]} and at no signal; no route")
             elif q[1] == "irj":
                 if masts_at(q[0], q[2]):        # the next signal, or the limit of the interlocking
                     way = "right" if q[3] == "left" else "left"
-                    rg2 = region(other_side(q))
-                    b2 = block_of(rg2, place)
-                    beyond = [b2[1] if b2 else None] if TRAFFIC.get(rg2, way) != way else []
+                    beyond = region(other_side(q))
+                    b2 = block_of(beyond, place)
+                    against = [b2[1] if b2 else None] if (TRAFFIC.get(beyond) or way) != way else []
                     # A way that leaves against a track's current of traffic is a route (the owner): the
                     # dispatcher has more to do before he authorizes it. The route says which track.
-                    routes.append((switches, blocks, beyond))
-                elif len(NET[find(other_side(q))]) == 1:
-                    finding(place, f"mast {mname}: a way from it leaves the file at irj {q[2]} and at no signal; "
-                                   f"no route")
+                    routes.append((switches, blocks, against))
+                elif other_side(q) not in CONNECTED:
+                    finding("route end", place, item, f"a way from it leaves the file at irj {q[2]} and at no signal; no route")
                 else:
                     walk(other_side(q), switches, blocks, seen)
             else:
-                lead = leader(q[0], q[1], q[2])
+                lead = leader(*q[:3])
                 if q[3] == "common":
-                    ways = [("normal", "NORMAL"), ("reverse", "REVERSE")] if q[1] == "switch" \
-                        else [("reverse", "REVERSE")]
+                    ways = [("normal", "NORMAL"), ("reverse", "REVERSE")] if q[1] == "switch" else [("reverse", "REVERSE")]
                 else:
                     ways = [("common", q[3].upper())]
                 if q[1] == "derail" and lead == q[2]:
@@ -638,14 +1960,12 @@ def derive_routes(out):
                 for end, position in ways:
                     if switches.get(lead, position) != position:
                         continue                # a gang cannot be at both positions
-                    if q[3] == "common" and end == "reverse" \
-                            and PLACES[q[0]][q[1]][q[2]].get("switch.authorization") == "LOCKED":
+                    if q[3] == "common" and end == "reverse" and q[1] == "switch" and authorization(*q[:3]) == "LOCKED":
                         continue                # locked only at normal: this way can never hold (File Form 6.4)
-                    walk((q[0], q[1], q[2], end), {**switches, lead: position}, blocks, seen)
+                    walk(q[:3] + (end,), {**switches, lead: position}, blocks, seen)
 
         took("A way from a controlled mast is a route only where it ends at a joint with a mast. One that ends "
              "at a bumper is no route.")
-
         walk(ahead, {}, [], {ahead})
         written = []
         for switches, blocks, against in routes:
@@ -675,89 +1995,189 @@ def derive_routes(out):
 
 def covers_gang(place, bref, lead):
     at, bname = (place, bref) if isinstance(bref, str) else (bref["at"], bref["block"])
-    for rg, bs in BLOCKS.items():
-        if (at, bname) in bs:
-            return any(n[1] in ("switch", "derail") and n[0] == at and leader(n[0], n[1], n[2]) == lead
-                       for n in MEMBERS[rg])
-    return False
+    return any(n[1] in ("switch", "derail") and n[0] == at and leader(*n[:3]) == lead
+               for rg, bs in BLOCKS.items() if (at, bname) in bs for n in MEMBERS[rg])
 
 
-# ---------------------------------------------------------------- bindings
+# ---------------------------------------------------------------- levels 3 and 4
 
 def derive_bindings():
     offices = list(DESIGN.get("offices", {}))
     runs = {}
     for pname, p in DESIGN.get("processors", {}).items():
         for r in p.get("runs", []):
-            for k, v in r.items():
-                runs[(k, v)] = pname
+            kind = kind_in(r)
+            if r[kind] not in DESIGN.get(f"{kind}s", {}):
+                finding("reference", None, {"processor": pname}, f"its `runs` name {kind} {r[kind]}, which does not exist")
+            runs.setdefault((kind, r[kind]), []).append(pname)
+        for tname, t in p.get("transports", {}).items():
+            for enc in t.get("encodings", {}):
+                if enc not in ENCODINGS[t["kind"]]:
+                    finding("encoding", None, {"processor": pname}, f"encoding {enc} is on transport {tname}, of the kind {t['kind']}")
+            for f, kind in (("broker", "MQTT"), ("port", "CMRI"), ("baud", "CMRI"), ("nodes", "CMRI")):
+                if t["kind"] == kind and f not in t:
+                    finding("expected field", None, {"processor": pname}, f"its transport {tname} states no `{f}`")
+            if t["kind"] == "MQTT":
+                for enc, e in t.get("encodings", {}).items():
+                    if "topic" not in e:
+                        finding("expected field", None, {"processor": pname}, f"encoding {enc} of its transport {tname} states no `topic`")
     out = {}
     took("The office of a field unit, for its code line: the only office of the file. Assignments were not read.")
+    for kind in ("office", "field unit"):
+        for name in DESIGN.get(f"{kind}s", {}):
+            on = runs.get((kind, name), [])
+            if len(on) != 1:
+                finding("processor", None, {kind: name}, "it runs on no processor" if not on else
+                        f"it runs on {len(on)} processors: {' and '.join(on)}")
     for fu in DESIGN.get("field units", {}):
         if ("field unit", fu) not in runs:
-            finding(None, f"field unit {fu}: runs on no processor")
             continue
         for o in offices[:1]:
-            op = runs.get(("office", o))
-            for tname, t in DESIGN["processors"].get(op, {}).get("transports", {}).items():
-                for enc in t.get("encodings", {}):
-                    out[fu] = {"code lines": {o: {"processor": op, "transport": tname, "encoding": enc}}}
+            for op in runs.get(("office", o), [])[:1]:
+                for tname, t in DESIGN["processors"][op].get("transports", {}).items():
+                    for enc in t.get("encodings", {}):
+                        out[fu] = {"code lines": {o: {"processor": op, "transport": tname, "encoding": enc}}}
     return out
 
 
-# ----------------------------------------------------------------- ladders
-
-def onward(port):
-    """From a port, the ports that the track leads on to: across the port's own joint, the other
-    side's net. For a switch end, the ports on its net."""
-    return [n for n in NET[find(port)] if n != port]
+def has_interlocking(place):
+    return any(m.get("kind") == "CONTROLLED" for m in PLACES[place].get("mast", {}).values())
 
 
-def tracks_on(port):
-    """The name of the plain track that a port is on: its block's. Dark track has none."""
-    if any(n[1] in ("switch", "derail") for n in NET[find(port)]):
-        return []
-    b = block_of(region(port), port[0])
-    return [b[1]] if b else []
+def check_limits():
+    """Object:INTERLOCKING: from each controlled mast, by every path, to a joint with a controlled or an absolute mast."""
+    covered = {}        # a thing of track -> the places whose masts cover it
+    for place, _, _, _, ahead in mast_joints("CONTROLLED"):
+        todo, seen = [ahead], set()
+        while todo:
+            port = todo.pop()
+            if port in seen:
+                continue
+            seen.add(port)
+            passed = []
+            q = onward(port, passed)
+            if q is not None and q[1] in ("switch", "derail"):
+                passed.append(q[:3])
+                todo += [q[:3] + (e,) for e in ENDS[q[1]] if e != q[3] and (q[1] == "derail" or "common" in (e, q[3]))]
+            elif q is not None and q[1] == "irj" and not any(m.get("kind") in ("CONTROLLED", "ABSOLUTE")
+                                                             for m in masts_at(q[0], q[2]).values()):
+                todo.append(other_side(q))
+            for n in passed:
+                covered.setdefault(n, set()).add(place)
+    both = {}
+    for n, places in covered.items():
+        for p in places:
+            for other in places - {p}:
+                both.setdefault((p, other), set()).add(f"{n[1]} {n[2]} of {n[0]}")
+    for (p, other), track in sorted(both.items()):
+        finding("interlocking track", None, {"place": p}, f"its masts and those of {other} cover the same track: {', '.join(sorted(track))}")
 
+
+def check_interlockings():
+    """File Form 3.19: each interlocking, a place with a controlled mast, is held by one field unit."""
+    held = {}
+    for fu, r in DESIGN.get("field units", {}).items():
+        for i in r.get("interlockings", []):
+            held.setdefault(i, []).append(fu)
+            if i not in PLACES:
+                finding("reference", None, {"field unit": fu}, f"its `interlockings` name {i}, which does not exist")
+    for place in PLACES:
+        on = held.get(place, [])
+        if has_interlocking(place) and len(on) != 1:
+            finding("interlocking field unit", None, {"place": place}, "no field unit holds its interlocking" if not on else
+                    f"{len(on)} field units hold its interlocking: {' and '.join(on)}")
+
+
+def check_served(lines):
+    """What the elements serve exists, and one processor serves each object (File Form 3.22)."""
+    served = {}
+    for pname, p in DESIGN.get("processors", {}).items():
+        def of(part):
+            s = part.get("serves", [])
+            return (s if isinstance(s, list) else [s]) + [r for e in part.get("elements", []) for r in of(e)]
+        for r in (r for part in p.get("devices", []) + p.get("elements", []) for r in of(part)):
+            kind = kind_in(r)
+            if "line" in r and "at" not in r:
+                there = r[kind] in lines.get(r["line"], {}).get("between", {})
+            elif kind == "code":
+                there = r[kind] in PLACES
+            elif kind in ("lamp", "lever"):
+                there = any(r[kind] in PLACES.get(r["at"], {}).get(u, {}).get(kind, {}) for u in ("field", "office"))
+            else:
+                there = any(has(r["at"], k, r[kind]) for k in CONTROLS.get(kind, (kind,)))
+            if not there:
+                finding("reference", None, {"processor": pname}, f"an element serves {show(r)}, which does not exist")
+            if kind in ("switch", "derail", "track circuit", "mast") and there:
+                on = served.setdefault((r["at"], kind, r[kind]), [])
+                if pname not in on:
+                    on.append(pname)
+    for (place, kind, name), on in served.items():
+        if len(on) > 1:
+            finding("two processors", place, {kind: name}, f"elements of processors {' and '.join(on)} serve it")
+
+
+# ---------------------------------------------------------------- derived: the ladders (Object:SELECTOR)
 
 def dispatchers_points(port):
     return (port[1] == "switch" and port[3] == "common"
             and PLACES[port[0]]["switch"][port[2]].get("switch.authorization") == "DISPATCHER")
 
 
+def tracks_on(port, far):
+    """The plain track between two ports, by its block. Dark track has none, and a switch is no plain track."""
+    if any(p is not None and p[1] in ("switch", "derail") for p in (port, far)):
+        return []
+    b = block_of(region(port), port[0])
+    return [b[1]] if b else []
+
+
 def plain_track(port):
-    """From a port that the walk arrives at, along plain track: (the tracks passed, the port that ends it).
-    The end is a switch end, a bumper, or None where the track parts or stops."""
-    tracks = []
-    while True:
-        tracks += [t for t in tracks_on(port) if t not in tracks]
-        nxt = onward(port)
-        if len(nxt) != 1:
-            return tracks, None
-        if nxt[0][1] != "irj":
-            return tracks, nxt[0]
-        port = other_side(nxt[0])
-        if port[1] != "irj":
-            return tracks, port
+    """From a port, along plain track: (the tracks passed, the port that ends it). The end is a switch end, a
+    bumper, or None where the track stops."""
+    tracks, seen = [], set()
+    while port not in seen:
+        seen.add(port)
+        far = onward(port)
+        tracks += [t for t in tracks_on(port, far) if t not in tracks]
+        if far is None or far[1] != "irj":
+            return tracks, far
+        port = other_side(far)
+    return tracks, None
 
 
 def ladder_legs(port, path, legs):
     """Every dispatcher's switch that is met at its points, both legs, left leg first by its hand."""
     place, _, name, _ = port
-    sw = PLACES[place]["switch"][name]
-    hand = sw.get("switch.hand")
+    hand = PLACES[place]["switch"][name].get("switch.hand")
     if hand not in ("LH", "RH"):
-        finding(place, f"switch {name}: it is on a ladder and states no hand, so its legs are taken normal first")
+        finding("ladder hand", place, {"switch": name}, "it is on a ladder and states no hand, so its legs are taken normal first")
     order = (("reverse", "REVERSE"), ("normal", "NORMAL")) if hand == "LH" else \
         (("normal", "NORMAL"), ("reverse", "REVERSE"))
     for end, position in order:
         here = {**path, name: position}
         tracks, stop = plain_track((place, "switch", name, end))
-        if stop and dispatchers_points(stop):
+        if stop and dispatchers_points(stop) and stop[2] not in here:
             ladder_legs(stop, here, legs)
         else:
             legs.append({"track": tracks[0] if tracks else None, "tracks": tracks, "switches": here})
+
+
+def start_ports(place, start):
+    """The switch ends and the joints that the start of a ladder meets, on each side of it; None where it names
+    nothing."""
+    if "block" in start:
+        at = start.get("at", place)
+        regions = [rg for rg, bs in BLOCKS.items() if (at, start["block"]) in bs]
+        return sorted(p for rg in regions for p in
+                      joints_of(rg) + [n[:3] + (e,) for n in MEMBERS[rg] if n[1] == "switch" for e in ENDS["switch"]]) or None
+    at, kind, name = split(place, start)
+    if not has(at, kind, name):
+        return None
+    ends = [(start["track"], start["end"]) if kind == "crossing" else start["end"]] if "end" in start else ENDS[kind]
+    found = set()
+    for port in ((at, kind, name, e) for e in ends):
+        found |= {port, onward(port)} if kind in ("irj", "switch", "derail") else {onward(port), onward(across(port))}
+    return sorted(p for p in found if p is not None)
 
 
 def derive_ladders(out):
@@ -765,22 +2185,22 @@ def derive_ladders(out):
     for place, rec in PLACES.items():
         ladders, behind, on = {}, {}, {}
         for name, lad in rec.get("ladder", {}).items():
-            starts = spot_ports(place, lad["start"])
-            if not starts:
-                finding(place, f"ladder {name}: its start {json.dumps(lad['start'])} is nothing of this file")
+            item = {"ladder": name}
+            starts = start_ports(place, lad["start"])
+            if starts is None:
+                finding("reference", place, item, f"its `start` {show(lad['start'])} is nothing of this file")
                 continue
             first = None
-            for port in sorted({n for st in starts for n in NET[find(st)]}):
-                tracks, stop = plain_track(other_side(port)) if port[1] == "irj" else ([], port)
+            for port in starts:
+                stop = plain_track(other_side(port))[1] if port[1] == "irj" else port
                 if stop and dispatchers_points(stop):
                     if first is not None and first != stop:
-                        finding(place, f"ladder {name}: from its start the track meets the points of "
-                                       f"{first[2]} and of {stop[2]}")
+                        finding("ladder start", place, item, f"from its start the track meets the points of {first[2]} and of {stop[2]}")
                     first = stop
                 elif stop and stop[1] == "switch":
                     behind[name] = (stop[2], stop[3])
             if first is None:
-                finding(place, f"ladder {name}: from its start the track meets no dispatcher's switch at its points")
+                finding("ladder start", place, item, "from its start the track meets no dispatcher's switch at its points")
                 continue
             legs = []
             ladder_legs(first, {}, legs)
@@ -791,649 +2211,104 @@ def derive_ladders(out):
                 on.setdefault(sw, []).append(name)
         for sw, names in sorted(on.items()):
             if len(names) > 1:
-                finding(place, f"switch {sw}: it is on the ladders {' and '.join(sorted(names))}")
+                finding("ladder overlap", place, {"switch": sw}, f"it is on the ladders {' and '.join(sorted(names))}")
         # Two ladders that reach the same tracks from opposite ends give a track one number.
         names = sorted(ladders)
-        for i, a in enumerate(names):
-            for b in names[i + 1:]:
-                reach = {leg["track"]: set(leg["tracks"]) for leg in ladders[b]}
+        for i, x in enumerate(names):
+            for y in names[i + 1:]:
+                reach = {leg["track"]: set(leg["tracks"]) for leg in ladders[y]}
                 pair = {}
-                for n, leg in enumerate(ladders[a]):
+                for n, leg in enumerate(ladders[x]):
                     far = [t for t, along in reach.items() if along & set(leg["tracks"])]
                     if len(far) == 1:
                         pair[n] = far[0]
-                if len(pair) != len(ladders[a]) or len(set(pair.values())) != len(ladders[b]):
+                if len(pair) != len(ladders[x]) or len(set(pair.values())) != len(ladders[y]):
                     continue
-                sa, sb = behind.get(a), behind.get(b)
-                parted = sa and sb and sa[0] == sb[0] and {sa[1], sb[1]} == {"normal", "reverse"}
-                if parted and sb[1] == "normal":       # the ladder on the normal leg leads
-                    order = {t: n for n, t in enumerate(leg["track"] for leg in ladders[b])}
-                    ladders[a].sort(key=lambda leg, o=order, pr={l2["track"]: pair[n] for n, l2 in
-                                                                 enumerate(ladders[a])}: o[pr[leg["track"]]])
+                sx, sy = behind.get(x), behind.get(y)
+                parted = sx and sy and sx[0] == sy[0] and {sx[1], sy[1]} == {"normal", "reverse"}
+                if parted and sy[1] == "normal":       # the ladder on the normal leg leads
+                    order = {t: n for n, t in enumerate(leg["track"] for leg in ladders[y])}
+                    ladders[x].sort(key=lambda leg, o=order, pr={l2["track"]: pair[n] for n, l2 in
+                                                                 enumerate(ladders[x])}: o[pr[leg["track"]]])
                 else:
                     if not parted:
                         took("Which of two ladders that face each other leads, where they do not part at one "
-                             "switch; the first by name was taken.")
+                             "switch; the first by ID was taken.")
                     order = {pair[n]: n for n in pair}
-                    ladders[b].sort(key=lambda leg, o=order: o[leg["track"]])
+                    ladders[y].sort(key=lambda leg, o=order: o[leg["track"]])
         for name, legs in ladders.items():
             out[place].setdefault("ladder", {})[name] = {"positions": {
                 str(n): ({"block": leg["track"]} if leg["track"] else {}) | {"switches": leg["switches"]}
                 for n, leg in enumerate(legs, 1)}}
 
 
-def derive_train_orders():
+def check_train_orders():
     """File Form 5.3: a train order signal at a station whose method of operation is other than TT&TO."""
-    for place, rec in PLACES.items():
-        sub, line, _ = where(place)
-        method = sub.get("method", {}).get("is") if sub else None
-        if line and line.get("method"):
-            took("The method of operation of a place where the line has `method` bands; the subdivision's was used.")
-        for name in rec.get("train order", {}):
-            if method != "TT&TO":
-                finding(place, f"train order {name}: its station is under {method}, and a train order "
-                               f"signal belongs to TT&TO")
+    words = {**LAYOUT_REC.get("directions", {})}
+    for place, _, name, r in things("train order"):
+        ln, item = line_of_place(place), {"train order": name}
+        loc = place_location_of(place)
+        methods = methods_at(ln, ln.index.get(loc[1])) or {ln.method} if ln else {None}
+        if "TT&TO" not in methods:
+            finding("train order method", place, item, f"its station is under {' and '.join(sorted(map(str, methods)))}, and a train "
+                                                       f"order signal belongs to TT&TO")
+        letters = {w[:1] for w in {**words, **(SUBDIVISIONS[ln.sub].get("directions", {}) if ln else {})}.values()}
+        for face in dict.fromkeys(r["faces"]):
+            if letters and face not in letters:
+                finding("train order face", place, item, f"its face {face} is the letter of no direction word")
+            if r["faces"].count(face) > 1:
+                finding("train order face", place, item, f"its face {face} is stated twice")
 
 
-# ------------------------------------------------- levels 0 and 1: what is stated of the line
-# The words of each closed list (File Form 3.1, 3.4), and the checks of the fields of the layout, the
-# subdivisions, the lines, a place's `control point` and `track`, and a switch's speeds.
-
-SPEED_LIMITS = ("stated", "track class", "none")
-MAINS = ("MT", "2MT", "Double", "Staging")
-# The fields of a band of each list (File Form 3.4): the stretch, and what the list states.
-SPEED_LISTS = ("passenger speed", "freight speed")
-BAND_FIELDS = {"mains": ("from", "to", "is"), "method": ("from", "to", "is", "DTC blocks")}
-BAND_FIELDS |= {name: ("from", "to", "limit", "tracks") for name in SPEED_LISTS}
-METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
-LOCATED = ("switch", "derail", "crossing", "irj", "mast")
-SPEEDS = ("switch.speed.normal", "switch.speed.reverse", "switch.freight.normal", "switch.freight.reverse")
-INF = float("inf")
-
-
-def whole(v):
-    return isinstance(v, int) and not isinstance(v, bool)
-
-
-def milepost_of(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
-
-
-def words(ws):
-    return ", ".join(json.dumps(w) for w in ws)
-
-
-def check_preferences(path, prefs):
-    if prefs is None:
-        return
-    if not isinstance(prefs, dict):
-        error(path, f"{json.dumps(prefs)} is not an object")
-        return
-    v = prefs.get("speed limits", "stated")
-    if v not in SPEED_LIMITS:
-        error(path + ("speed limits",), f"{json.dumps(v)} is not one of {words(SPEED_LIMITS)}")
-
-
-def loc_text(loc):
-    if not isinstance(loc, dict):
-        return json.dumps(loc)
-    if "station" in loc:
-        return f"station {loc['station']}"
-    kind = next((k for k in LOCATED if k in loc), None)
-    if kind:
-        return f"{kind} {loc[kind]} of {loc.get('at', '?')}"
-    if "milepost" in loc:
-        return f"milepost {loc['milepost']}"
-    if "end" in loc:
-        return f"the {loc['end']} end"
-    return json.dumps(loc)
-
-
-class Line:
-    """One line of the layout, for placing its locations in order (File Form 3.2, 4.4)."""
-
-    def __init__(self, name, rec, path):
-        self.name, self.rec, self.path = name, rec, path
-        self.methods = []       # the bands of `method` that have a place on the line: ((from, to), the method)
-        self.main = set()       # the nets of its main track
-        self.stations = [s for s in listed(rec.get("stations")) if isinstance(s, dict) and isinstance(s.get("name"), str)]
-        self.equations = [e for e in listed(rec.get("equations")) if isinstance(e, dict)]
-        names = [s.get("name") for s in self.stations]
-        # the count of each station: the equations whose station comes before it in the list
-        afters = [names.index(e.get("after")) if e.get("after") in names else None for e in self.equations]
-        self.count = {n: sum(1 for a in afters if a is not None and a < i) for i, n in enumerate(names)}
-        self.milepost = {s.get("name"): s.get("milepost") for s in self.stations}
-        self.places = [p for p in PLACES if where(p)[1] is rec]
-
-    def counts_of(self, mp):
-        """The counts of mileposts (between the equations) that hold this milepost."""
-        ks = []
-        for k in range(len(self.equations) + 1):
-            lo = self.equations[k - 1].get("right", -INF) if k > 0 else -INF
-            hi = self.equations[k].get("left", INF) if k < len(self.equations) else INF
-            if milepost_of(lo) and milepost_of(hi) and lo <= mp <= hi:
-                ks.append(k)
-        return ks
-
-    def position(self, loc, what, path):
-        """(count, milepost) of a location along the line, for its order; None where it has none. A location
-        of no form that File Form 4.4 gives is an error of form at `path`; one that it cannot place is a
-        finding."""
-        if not isinstance(loc, dict):
-            error(path, f"{json.dumps(loc)} is no location")
-            return None
-        kind = next((k for k in LOCATED if k in loc), None)
-        if "station" in loc:
-            if not isinstance(loc["station"], str):
-                error(path + ("station",), f"{json.dumps(loc['station'])} is not the name of a station")
-                return None
-        elif kind:
-            if "at" not in loc:
-                error(path, f"{json.dumps(loc)} names {kind} {loc[kind]} and no `at`")
-                return None
-            if not isinstance(loc["at"], str) or not isinstance(loc[kind], str):
-                error(path, f"{json.dumps(loc)}: a name in it is not a string")
-                return None
-        elif "milepost" in loc:
-            if not milepost_of(loc["milepost"]):
-                error(path + ("milepost",), f"{json.dumps(loc['milepost'])} is not a milepost")
-                return None
-        elif "end" in loc:
-            if loc["end"] not in ("left", "right"):
-                error(path + ("end",), f"{json.dumps(loc['end'])} is not `left` or `right`")
-                return None
-        else:
-            error(path, f"{json.dumps(loc)} is no location")
-            return None
-        if "station" in loc:
-            s = loc["station"]
-            if s not in self.milepost:
-                finding(None, f"line {self.name}: {what} names station {s}, which the line does not list")
-                return None
-            mp = self.milepost[s]
-            return (self.count[s], mp) if milepost_of(mp) else None
-        if kind:
-            at = loc["at"]
-            rec = PLACES.get(at, {}).get(kind, {}).get(loc[kind])
-            if rec is None:
-                finding(None, f"line {self.name}: {what} names {kind} {loc[kind]} of {at}, which this file "
-                              f"does not hold")
-                return None
-            mp = rec.get("milepost")
-            if kind == "mast":          # a mast has the milepost of its joint
-                mp = next((j.get("milepost") for j in PLACES[at].get("irj", {}).values()
-                           if loc[kind] in j.get("masts", [])), None)
-            if not milepost_of(mp):
-                finding(None, f"line {self.name}: {what} is {kind} {loc[kind]} of {at}, which states no "
-                              f"milepost, so its order along the line is unknown")
-                return None
-            return self.on_count(mp, what)
-        if "milepost" in loc:
-            return self.on_count(loc["milepost"], what)
-        high = loc["end"] == self.rec.get("mileposts rise to", "right")
-        return (len(self.equations) + 1, INF) if high else (-1, -INF)
-
-    def on_count(self, mp, what):
-        ks = self.counts_of(mp)
-        if len(ks) == 1:
-            return (ks[0], mp)
-        side = "neither side" if not ks else "both sides"
-        finding(None, f"line {self.name}: {what} is at milepost {mp}, which falls on {side} of an equation")
-        return None
-
-
-def check_band(ln, listname, i, band, mains):
-    """One band of a list of BAND_FIELDS (File Form 3.4). Its (from, to) positions, or None. `mains` are the
-    IDs of the main tracks that the track of the line states."""
-    bp = ln.path + (listname, i)
-    if not isinstance(band, dict):
-        error(bp, f"{json.dumps(band)} is no band")
-        return None
-    what = " ".join([f"{listname} band"] + [f"{end} {loc_text(band[end])}" for end in ("from", "to") if end in band])
-    pos = []
-    for end in ("from", "to"):
-        if end not in band:
-            error(bp, f"the {what} states no `{end}`")
-            pos.append(None)
-        else:
-            pos.append(ln.position(band[end], f"the `{end}` of a {listname} band", bp + (end,)))
-    if None not in pos and pos[0] > pos[1]:
-        finding(None, f"line {ln.name}: {what}: its `from` is past its `to`")
-    for field in band:
-        if field not in BAND_FIELDS[listname]:
-            unknown_field(bp + (field,), f"a band of `{listname}` has no field `{field}`")
-    if listname == "mains":
-        if "is" not in band:
-            finding(None, f"line {ln.name}: {what} states no `is`")
-        elif band["is"] not in MAINS:
-            error(bp + ("is",), f"{json.dumps(band['is'])} is not one of {words(MAINS)}")
-    elif listname == "method":
-        if "is" not in band:
-            finding(None, f"line {ln.name}: {what} states no `is`")
-        elif band["is"] not in METHODS:
-            warning(bp + ("is",), f"{json.dumps(band['is'])} is a method that this deriver does not know; it is kept")
-        if band.get("is") == "DTC" and "DTC blocks" not in band:
-            finding(None, f"line {ln.name}: {what} is DTC and lists no `DTC blocks`")
-        if "DTC blocks" in band and not isinstance(band["DTC blocks"], list):
-            error(bp + ("DTC blocks",), "it is not a list")
-        for k, blk in enumerate(listed(band.get("DTC blocks"))):
-            kp = bp + ("DTC blocks", k)
-            if not isinstance(blk, dict):
-                error(kp, f"{json.dumps(blk)} is no DTC block")
-                continue
-            if "from" not in blk:
-                error(kp, f"DTC block {blk.get('name', '?')} states no `from`")
-            else:
-                ln.position(blk["from"], f"the `from` of DTC block {blk.get('name', '?')}", kp + ("from",))
-            if "to" in blk:
-                ln.position(blk["to"], f"the `to` of DTC block {blk.get('name', '?')}", kp + ("to",))
-            if "name" not in blk:
-                finding(None, f"line {ln.name}: {what}: a DTC block states no `name`")
-    else:
-        if "limit" not in band:
-            finding(None, f"line {ln.name}: {what} states no `limit`")
-        elif not whole(band["limit"]):
-            error(bp + ("limit",), f"{json.dumps(band['limit'])} is not a whole number of mph")
-        if "tracks" in band and not isinstance(band["tracks"], list):
-            error(bp + ("tracks",), "it is not a list")
-        for k, t in enumerate(listed(band.get("tracks"))):
-            if not isinstance(t, str):
-                error(bp + ("tracks", k), f"{json.dumps(t)} is not the ID of a main track")
-            elif t not in mains:
-                finding(None, f"line {ln.name}: {what} is for main track {json.dumps(t)}, which no track of the "
-                              f"line states")
-    return tuple(pos) if None not in pos else None
-
-
-def unknown_field(path, text):
-    """File Form 5.2, 6.3: an unknown field is an error of form, and a file of a newer version keeps it."""
-    if VERSION is None or VERSION <= OWN_VERSION:
-        error(path, text)
-
-
-def tracks_of(band):
-    """The IDs that a band lists, or None where it holds for every main track of its stretch (File Form 3.4)."""
-    return {t for t in band["tracks"] if isinstance(t, str)} if isinstance(band.get("tracks"), list) else None
-
-
-def check_line(ln):
-    rec, lp = ln.rec, ln.path
-    names = [s.get("name") for s in ln.stations]
-    if "speed" in rec:
-        unknown_field(lp + ("speed",), "a line has no field `speed`; its limits are in `passenger speed` and "
-                                       "`freight speed`")
-    for field in ("stations", "equations", *BAND_FIELDS, "annotations"):
-        if field in rec and not isinstance(rec[field], list):
-            error(lp + (field,), "it is not a list")
-    for i, s in enumerate(listed(rec.get("stations"))):
-        sp = lp + ("stations", i)
-        if not isinstance(s, dict):
-            error(sp, f"{json.dumps(s)} is no station")
-            continue
-        if "name" not in s:
-            error(sp, "the station states no `name`")
-        elif not isinstance(s["name"], str):
-            error(sp + ("name",), f"{json.dumps(s['name'])} is not a name")
-        if "milepost" in s and not milepost_of(s["milepost"]):
-            error(sp + ("milepost",), f"{json.dumps(s['milepost'])} is not a milepost")
-        if "passenger" in s and not isinstance(s["passenger"], bool):
-            error(sp + ("passenger",), f"{json.dumps(s['passenger'])} is not true or false")
-    for i, e in enumerate(listed(rec.get("equations"))):
-        ep = lp + ("equations", i)
-        if not isinstance(e, dict):
-            error(ep, f"{json.dumps(e)} is no equation")
-            continue
-        for field in ("after", "left", "right"):
-            if field not in e:
-                error(ep, f"the equation states no `{field}`")
-        if "after" in e and not isinstance(e["after"], str):
-            error(ep + ("after",), f"{json.dumps(e['after'])} is not the name of a station")
-        elif "after" in e and e["after"] not in names:
-            finding(None, f"line {ln.name}: the equation after {e['after']} is after no station of the line")
-        for field in ("left", "right"):
-            if field in e and not milepost_of(e[field]):
-                error(ep + (field,), f"{json.dumps(e[field])} is not a milepost")
-    # The mileposts rise along the list of stations, except across an equation (File Form 3.3).
-    prev = None
-    for s in ln.stations:
-        mp = s.get("milepost")
-        if not milepost_of(mp) or s.get("name") not in ln.count:
-            continue
-        here = (ln.count[s["name"]], mp)
-        if prev and here[0] == prev[1][0] and here[1] < prev[1][1]:
-            finding(None, f"line {ln.name}: station {s['name']}, at milepost {mp}, is listed after "
-                          f"{prev[0]}, at milepost {prev[1][1]}")
-        prev = (s["name"], here)
-
-    spot = rec.get("main track")        # a line that states none, and that no tag names, has no main track
-    if spot is not None:
-        before = len(ERRORS)
-        check_spot(lp + ("main track",), spot)
-        if len(ERRORS) == before and "at" not in spot:
-            error(lp + ("main track",), f"{json.dumps(spot)} states no `at`")
-        if len(ERRORS) == before and not spot_ports(spot["at"], spot):
-            finding(None, f"line {ln.name}: its `main track` {json.dumps(spot)} is nothing of this file")
-
-    mains = {t.get("main") for p in ln.places for t in listed(PLACES[p].get("track"))
-             if isinstance(t, dict) and isinstance(t.get("main"), str)}
-    for listname in BAND_FIELDS:
-        spans = [(b, check_band(ln, listname, i, b, mains)) for i, b in enumerate(listed(rec.get(listname)))]
-        if listname == "method":
-            ln.methods = [(at, b["is"]) for b, at in spans if at is not None and isinstance(b.get("is"), str)]
-        # Two bands of one list that share a stretch on one main track are a finding (File Form 3.4). Bands
-        # that meet at a point, one's `to` the other's `from`, share no stretch.
-        for i, (a, pa) in enumerate(spans):
-            for b, pb in spans[i + 1:]:
-                if pa is None or pb is None or not (pa[0] < pb[1] and pb[0] < pa[1]):
-                    continue
-                ta, tb = tracks_of(a), tracks_of(b)
-                both = tb if ta is None else ta if tb is None else ta & tb
-                if both is not None and not both:
-                    continue
-                on = "every main track" if both is None else "main track " + ", ".join(sorted(both))
-                finding(None, f"line {ln.name}: the {listname} band from {loc_text(b['from'])} to {loc_text(b['to'])} "
-                              f"and the one from {loc_text(a['from'])} to {loc_text(a['to'])} ({listname}, {i}) "
-                              f"share a stretch on {on}")
-
-    for i, note in enumerate(listed(rec.get("annotations"))):
-        np_ = lp + ("annotations", i)
-        if not isinstance(note, dict):
-            error(np_, f"{json.dumps(note)} is no annotation")
-            continue
-        label = f"annotation {note.get('name', json.dumps(note))}"
-        for field in ("kind", "name"):
-            if field not in note:
-                finding(None, f"line {ln.name}: {label} states no `{field}`")
-        ends = [f for f in ("from", "to") if f in note]
-        if "at" in note and ends:
-            error(np_, f"the {label} states `at` together with `{ends[0]}`")
-        elif len(ends) == 1:
-            error(np_, f"the {label} states `{ends[0]}` without the other end")
-        elif "at" not in note and not ends:
-            finding(None, f"line {ln.name}: {label} states neither `at` nor `from` and `to`")
-        for f in ("at", "from", "to"):
-            if f in note:
-                ln.position(note[f], f"the `{f}` of {label}", np_ + (f,))
-
-
-OTHER_TRACK = "other track"
-
-
-def check_beyond(path, kind, beyond, lines):
-    """What begins beyond the ends of a switch (File Form 3.8)."""
-    if kind != "switch":
-        unknown_field(path, f"a {kind} has no field `beyond`")
-        return
-    if not isinstance(beyond, dict):
-        error(path, f"{json.dumps(beyond)} is not an object")
-        return
-    for end, tag in beyond.items():
-        if end not in ENDS["switch"]:
-            error(path + (end,), f"a switch has no end {json.dumps(end)}")
-        elif isinstance(tag, dict) and list(tag) == ["line"] and isinstance(tag["line"], str):
-            if tag["line"] not in lines:
-                error(path + (end,), f"it names line {tag['line']}, which this file does not have")
-        elif tag != OTHER_TRACK:
-            error(path + (end,), f"{json.dumps(tag)} is neither {{\"line\": ID}} nor {json.dumps(OTHER_TRACK)}")
-
-
-def tagged_ends():
-    """Each switch end that states what begins beyond it: (port, tag)."""
-    return [((place, "switch", name, end), tag) for place, rec in PLACES.items()
-            for name, sw in rec.get("switch", {}).items() for end, tag in obj(sw.get("beyond")).items()]
-
-
-def check_main_track(lines):
-    """Data Model 3.3: a line's main track goes on through every joint, every derail and every switch end that
-    has no tag, and stops at a tagged end and at an end of track. Its findings are those of Data Model 4.3."""
-    tags = dict(tagged_ends())
-    ways = {}       # net -> the nets that main track goes on to
-    for place, rec in PLACES.items():
-        for kind in ("switch", "derail", "irj"):
-            for name in rec.get(kind, {}):
-                nets = {find((place, kind, name, e)) for e in ENDS[kind] if (place, kind, name, e) not in tags}
-                for n in nets:
-                    ways.setdefault(n, set()).update(nets)
-
-    def reach(ports):
-        """The nets that main track goes on to from these ports or nets."""
-        found, todo = set(), [find(p) for p in ports]
-        while todo:
-            n = todo.pop()
-            if n not in found:
-                found.add(n)
-                todo += ways.get(n, ())
-        return found
-
-    # A spot that names a whole thing or a block starts main track on its pieces of track that are not beyond a
-    # tagged end. Where all of them are, a piece that meets no tagged end starts it, and shows the two readings.
-    at_tag, beyond_tag = {find(p) for p in tags}, reach(tags)
-    for ln in lines:
-        spot = ln.rec.get("main track")
-        stated = {find(p) for p in spot_ports(spot["at"], spot)} if spot else set()
-        starts = stated if spot and "end" in spot else stated - beyond_tag or stated - at_tag
-        ln.main = reach(starts | {find(p) for p, tag in tags.items() if tag == {"line": ln.name}})
-        if stated and not ln.main:
-            finding(None, f"line {ln.name}: its `main track` {json.dumps(spot)} is all beyond tagged ends, so the line "
-                          f"has no main track")
-
-    def on_main(port):
-        return [ln for ln in lines if find(port) in ln.main]
-
-    # A switch that main track reaches and that has a tag on each of its ends.
-    closed = set()
-    for place, rec in PLACES.items():
-        for name in rec.get("switch", {}):
-            ends = [(place, "switch", name, e) for e in ENDS["switch"]]
-            if all(e in tags for e in ends):
-                closed.add((place, name))
-                if any(on_main(e) for e in ends):
-                    finding(place, f"switch {name}: main track reaches it, and `beyond` tags all three of its ends")
-
-    for port, tag in tags.items():
-        place, _, name, end = port
-        if tag != OTHER_TRACK:      # another line begins there, and not the one that reaches the switch
-            for ln in lines:
-                if tag == {"line": ln.name} and any(find((place, "switch", name, e)) in ln.main for e in ENDS["switch"]
-                                                    if tags.get((place, "switch", name, e)) != tag):
-                    finding(place, f"switch {name}: beyond its {end} end begins line {ln.name}, and the main track of "
-                                   f"line {ln.name} already reaches the switch at another end")
-        elif (place, name) not in closed:       # track that is main track, and is beyond an `other track` end
-            beyond = reach([port])
-            for ln in lines:
-                if beyond & ln.main:
-                    finding(place, f"switch {name}: beyond its {end} end is {OTHER_TRACK}, and the main track "
-                                   f"of line {ln.name} reaches that track another way")
-
-    def position(ln, port):
-        """Where a thing is along the line, by its place and else by its own milepost; None where neither says.
-        The two sides of an equation are one point."""
-        _, line, mp = where(port[0])
-        if line is not ln.rec:
-            return None
-        if not milepost_of(mp):
-            mp = PLACES[port[0]][port[1]][port[2]].get("milepost")
-        ks = ln.counts_of(mp) if milepost_of(mp) else []
-        return point(ln, (ks[0], mp)) if len(ks) == 1 else None
-
-    def point(ln, at):
-        k, mp = at
-        if 0 < k <= len(ln.equations) and mp == ln.equations[k - 1].get("right"):
-            return k - 1, ln.equations[k - 1].get("left")
-        return at
-
-    def bands(ln):
-        return sorted((point(ln, lo), point(ln, hi), method) for (lo, hi), method in ln.methods)
-
-    # Main track with no method of operation: no band of the line covers it, and the subdivision states none.
-    for ln in lines:
-        if ln.method is not None or not ln.main:
-            continue
-        none = f"no `method` band of the line covers it, and subdivision {ln.sub} states none"
-        if not ln.methods:
-            finding(None, f"line {ln.name}: its main track has no method of operation: {none}")
-            continue
-        for net in sorted(ln.main):
-            spots = sorted((at, p[0]) for p in NET[net] if (at := position(ln, p)) is not None)
-            if not spots:
-                continue
-            (lo, first), (hi, last) = spots[0], spots[-1]
-            covered = False
-            for begin, end, _ in bands(ln):
-                if begin <= lo <= end:
-                    covered, lo = covered or end >= hi, end
-            if not covered:
-                stretch = f"at {first}" if first == last else f"between {first} and {last}"
-                finding(None, f"line {ln.name}: its main track {stretch} has no method of operation: {none}")
-
-    def methods_at(ln, port):
-        """The methods of operation that can hold at a thing: those of the bands that reach it, and the
-        subdivision's where no band covers the line on one side of it. None where its position decides it and is
-        not known."""
-        at = position(ln, port)
-        if at is None:
-            every = {method for *_, method in bands(ln)} | {ln.method}
-            return every if len({m == "CTC" for m in every}) == 1 else None
-        here = [(lo, hi, method) for lo, hi, method in bands(ln) if lo <= at <= hi]
-        known = [point(ln, (ln.count[n], mp)) for n, mp in ln.milepost.items() if milepost_of(mp)]
-        before = bool(known) and known[0] < at and not any(lo < at for lo, _, _ in here)
-        after = bool(known) and known[-1] > at and not any(hi > at for _, hi, _ in here)
-        return {m for *_, m in here} | ({ln.method} if before or after or not here else set())
-
-    # Under CTC, a crew's switch with two or more of its ends on main track.
-    for place, rec in PLACES.items():
-        for kind in ("switch", "derail"):
-            for name, sw in rec.get(kind, {}).items():
-                follows = sw.get("follows", {"switch": leader(place, kind, name)} if kind == "switch" else None)
-                if follows is None:
-                    continue
-                lead = spot_ports(place, follows if isinstance(follows, dict) else {"switch": follows})
-                if not lead:
-                    finding(place, f"{kind} {name}: it follows {json.dumps(follows)}, which this file does not hold")
-                    continue
-                at, _, leads, _ = lead[0]
-                ends = [e for e in ENDS["switch"] if kind == "switch" and on_main((place, kind, name, e))]
-                if len(ends) < 2 or PLACES[at]["switch"][leads].get("switch.authorization", "CREW") != "CREW":
-                    continue
-                here = on_main((place, kind, name, ends[0]))
-                ln = next((n for n in here if n.rec is where(place)[1]), here[0])
-                if "CTC" in (methods_at(ln, (place, kind, name, ends[0])) or ()):
-                    finding(place, f"switch {name}: it is CREW, and its {', '.join(ends[:-1])} and {ends[-1]} ends are "
-                                   f"on main track under CTC")
-
-
-def check_givens():
-    """Levels 0 and 1 (File Form 3.1 to 3.8): the preferences, the subdivisions' methods, each line's
-    stations, main track, bands and annotations, and what a place states of them. Each value of a form that
-    the File Form rules out is an error of form; each that is missing or names nothing is a finding."""
-    layout = DESIGN.get("layout", {})
-    if not isinstance(layout, dict):
-        error(("layout",), "it is not an object")
-        layout = {}
-    check_preferences(("layout", "preferences"), layout.get("preferences"))
-    lines = {}
-    subs = layout.get("subdivision", {})
-    if not isinstance(subs, dict):
-        error(("layout", "subdivision"), "it is not an object")
-        subs = {}
-    for sname, sub in subs.items():
-        sp = ("layout", "subdivision", sname)
-        if not isinstance(sub, dict):
-            error(sp, "the subdivision is not an object")
-            continue
-        check_preferences(sp + ("preferences",), sub.get("preferences"))
-        method = sub.get("method")
-        if method is None:
-            finding(None, f"subdivision {sname}: it states no `method`")
-        elif not isinstance(method, dict):
-            error(sp + ("method",), f"{json.dumps(method)} is not an object")
-        elif "is" not in method:
-            finding(None, f"subdivision {sname}: its `method` states no `is`")
-        elif method["is"] not in METHODS:
-            warning(sp + ("method", "is"), f"{json.dumps(method['is'])} is a method that this deriver does not "
-                                           f"know; it is kept")
-        if not isinstance(sub.get("line", {}), dict):
-            error(sp + ("line",), "it is not an object")
-            continue
-        for lname, rec in sub.get("line", {}).items():
-            if not isinstance(rec, dict):
-                error(sp + ("line", lname), "the line is not an object")
-                continue
-            ln = lines[id(rec)] = Line(lname, rec, sp + ("line", lname))
-            ln.sub, ln.method = sname, obj(method).get("is")
-            check_line(ln)
-    for place, rec in PLACES.items():
-        pp = ("places", place)
-        if "location" in rec and not isinstance(rec["location"], dict):
-            error(pp + ("location",), f"{json.dumps(rec['location'])} is no location")
-        if "control point" in rec and not isinstance(rec["control point"], bool):
-            error(pp + ("control point",), f"{json.dumps(rec['control point'])} is not true or false")
-        _, line, _ = where(place)
-        ln = lines.get(id(line))
-        for i, t in enumerate(listed(rec.get("track"))):
-            if not isinstance(t, dict):
-                continue
-            tp = pp + ("track", i)
-            on = json.dumps(t.get("on"))
-            if "main" in t and not isinstance(t["main"], str):
-                error(tp + ("main",), f"{json.dumps(t['main'])} is not the ID of a main track")
-            if "direction" in t and t["direction"] not in ("left", "right"):
-                error(tp + ("direction",), f"{json.dumps(t['direction'])} is not `left` or `right`")
-            if "station" in t:
-                if not isinstance(t["station"], str):
-                    error(tp + ("station",), f"{json.dumps(t['station'])} is not the name of a station")
-                elif ln is None:
-                    finding(place, f"track at {on}: it states station {t['station']}, and the place is on no line")
-                elif t["station"] not in ln.milepost:
-                    finding(place, f"track at {on}: it states station {t['station']}, which line {ln.name} "
-                                   f"does not list")
-            if "platform" in t:
-                if "station" not in t:
-                    finding(place, f"track at {on}: it states a platform and no station")
-                if not whole(t["platform"]):
-                    error(tp + ("platform",), f"{json.dumps(t['platform'])} is not a whole number of scale feet")
-        for kind in ("switch", "derail"):
-            for name, sw in rec.get(kind, {}).items():
-                for field in SPEEDS:
-                    if field in sw and not whole(sw[field]):
-                        error(pp + (kind, name, field), f"{json.dumps(sw[field])} is not a whole number of mph")
-                if "beyond" in sw:
-                    check_beyond(pp + (kind, name, "beyond"), kind, sw["beyond"], {l.name for l in lines.values()})
-    if not ERRORS:
-        check_main_track(list(lines.values()))
-
+# ---------------------------------------------------------------- pass 4 and 5
 
 def fingerprint():
-    text = json.dumps(DESIGN, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()[:16]
+    text_ = json.dumps(DESIGN, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(text_.encode()).hexdigest()[:16]
 
 
 def derive():
-    check_givens()
-    if ERRORS:
-        refuse()
+    check_layout()
+    check_things()
+    check_practice()
+    check_lines()
     places = {p: {} for p in PLACES}
     lines = {}
-    derive_blocks(places)
+    derive_track_circuits(places)
     derive_between(lines)
     derive_routes(places)
     derive_automatic(places)
     bindings = derive_bindings()
-    derive_train_orders()
+    check_interlockings()
+    check_limits()
+    check_served(lines)
+    check_train_orders()
     derive_ladders(places)
     for place, rec in places.items():
-        ordered = {k: dict(sorted(rec[k].items())) for k in ("route", "automatic", "block") if k in rec}
+        ordered = {k: dict(sorted(rec[k].items())) for k in ("route", "automatic", "track circuit") if k in rec}
         if "ladder" in rec:
             ordered["ladder"] = rec["ladder"]
-        if FINDINGS.get(place):
-            ordered["findings"] = FINDINGS[place]
+        if findings_of(place):
+            ordered["findings"] = findings_of(place)
         places[place] = ordered
     d = {"of": fingerprint(), "lines": lines, "places": {p: r for p, r in places.items() if r}}
     if bindings:
         d["field units"] = bindings
-    if FINDINGS[None]:
-        d["findings"] = FINDINGS[None]
+    if findings_of(None):
+        d["findings"] = findings_of(None)
     return d
+
+
+def summary():
+    """How many findings there are, and how many of them the layout ignores. An ignore whose finding does not arise is
+    for Studio to delete (File Form 5.3), and this program leaves the stated part as it is."""
+    ignores = {(i["check"], item_key(i["item"])) for i in LAYOUT_REC.get("ignored findings", [])}
+    found = {(check, item_key(item, place)) for (place, check, _), (item, _) in FINDINGS.items()}
+    print(f"{SOURCE}: {len(found)} finding{'' if len(found) == 1 else 's'}, {len(found & ignores)} of them ignored by the layout",
+          file=sys.stderr)
+    for check, item in sorted(ignores - found):
+        if check not in DISABLED:
+            print(f"{SOURCE}: an ignore whose finding does not arise: {check}: {dict(item)}", file=sys.stderr)
 
 
 if __name__ == "__main__":
@@ -1441,16 +2316,17 @@ if __name__ == "__main__":
         DESIGN["version"] = ".".join(map(str, OWN_VERSION))
     derived = derive()
     report("warning", WARNINGS)
-    out = Path(sys.argv[sys.argv.index("-o") + 1]) if "-o" in sys.argv else None
-    if out is not None and VERSION is not None and VERSION > OWN_VERSION and out.resolve() == SOURCE.resolve():
+    out_ = Path(sys.argv[sys.argv.index("-o") + 1]) if "-o" in sys.argv else None
+    if out_ is not None and VERSION is not None and VERSION > OWN_VERSION and out_.resolve() == SOURCE.resolve():
         print(f"{SOURCE}: the file is newer than this deriver, which does not save over it; nothing was written",
               file=sys.stderr)
         sys.exit(1)
-    text = json.dumps({**DESIGN, "derived": derived}, indent=1, ensure_ascii=False) + "\n"
-    if out is not None:
-        out.write_text(text)
+    whole_ = json.dumps({**DESIGN, "derived": derived}, indent=1, ensure_ascii=False) + "\n"
+    if out_ is not None:
+        out_.write_text(whole_)
     else:
-        sys.stdout.write(text)
+        sys.stdout.write(whole_)
+    summary()
     print("\nWhat the deriver could not take from the documents' rules:", file=sys.stderr)
     for fact in _took:
         print(f"  - {fact}", file=sys.stderr)

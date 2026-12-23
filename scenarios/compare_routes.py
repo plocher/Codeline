@@ -36,8 +36,9 @@ AS_BUILT = ROOT / "tools" / "spcoast.layout.json"
 DESIGN = json.loads((ROOT / "tools" / "spcoast.design.json").read_text())
 PLACES = ["Christopher", "Corporal", "GCaltrain", "Gilroy", "Luchessa", "Sargent", "Watsonville"]
 
-AGAINST = ("improvement", "A way that leaves against a track's current of traffic is a route, and says which "
-           "track (docs/FileForm.md 3.7). The as-built chain drops it: issue 65.")
+AGAINST = ("improvement", "A way that leaves against a track's current of traffic is a route: trains can run against it "
+           "(docs/DataModel.md 3.3, `Double`). The derived part names the block in `against`, for which "
+           "docs/FileForm.md has no field. The as-built chain drops the route: issue 65.")
 LOCKED = ("improvement", "A locked switch is locked only at normal, so a way over it from its common end to its "
           "reverse end can never hold and is no route (docs/FileForm.md 6.4, issue 67). The as-built chain "
           "writes the route.")

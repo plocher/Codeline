@@ -6,10 +6,13 @@ Each case runs the public command, `derive_model.py FILE -o FILE`, on a small de
 thing changed:
 
   * both design files, tools/coast.design.json and tools/spcoast.design.json, derive, and each is what
-    the deriver writes from it; the small design and the Coast design derive with no finding;
+    the deriver writes from it, with the findings listed here and no other; the example file of CP Corporal
+    holds what the deriver gives for it; the small design derives with no finding;
   * a file with an error of form (File Form 5.2, and where sections 2 to 4 name one) is refused: the
-    deriver exits with an error, prints the error with its path in the file, and writes nothing;
-  * a file with only a finding (File Form 5.3) derives, and its derived part holds that one finding;
+    deriver exits with an error, prints every error with its path in the file, and writes nothing;
+  * a file with only a finding (File Form 5.3) derives, and its derived part holds that finding and no
+    other, on each of the objects that it is about;
+  * a disabled check gives no finding, and an ignored finding is told apart in the deriver's summary;
   * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
 
 Run from the repository root: uv run python scenarios/model_givens_checked.py
@@ -45,18 +48,26 @@ def run(text: str):
 
 
 def derived(design: dict):
-    """(exit status, findings, errors of form, warnings) of a design."""
+    """(exit status, findings, errors of form, warnings, whether the file is as it was) of a design. A finding is
+    written as `place: check: item: text`, with the place left out where it has none."""
     text = json.dumps(design)
     code, after, err = run(text)
     errors = [e for e in err if ": error of form: " in e]
     warnings = [e for e in err if ": warning: " in e]
     if code != 0:
         return code, None, errors, warnings, after == text
-    d = json.loads(after)["derived"]
-    found = d.get("findings", []) + [f"{p}: {t}" for p, r in d["places"].items() for t in r.get("findings", [])]
-    return code, found, errors, warnings, after == text
+    return code, findings(json.loads(after)["derived"]), errors, warnings, after == text
 
 
+def findings(d: dict):
+    def said(f):
+        item = " ".join(str(v) for v in f["item"].values())
+        return f"{f['check']}: {item}: {f['text']}"
+    return [said(f) for f in d.get("findings", [])] + [f"{p}: {said(f)}" for p, r in d["places"].items()
+                                                       for f in r.get("findings", [])]
+
+
+MAIN = ["L", "main track"]
 GOOD = {
     "version": "0.1",
     "layout": {
@@ -66,43 +77,56 @@ GOOD = {
             "method": {"is": "CTC"},
             "preferences": {"speed limits": "stated"},
             "line": {"L": {
-                "stations": [{"name": "A", "milepost": 1.0, "passenger": True},
-                             {"name": "B", "milepost": 3.0},
-                             {"name": "C", "milepost": 12.0}],
-                "main track": {"at": "A", "switch": "1", "end": "common"},
+                "begins at": {"at": "A", "bumper": "B1"},
+                "locations": [{"id": "A", "distance": 1.0}, {"id": "Points", "distance": 1.5},
+                              {"id": "Yard limit", "distance": 2.0}, {"id": "Creek", "distance": 2.5},
+                              {"id": "B", "distance": 3.0}, {"id": "Tunnel west", "distance": 10.5},
+                              {"id": "Limit 1", "distance": 11.0}, {"id": "Tunnel east", "distance": 11.5},
+                              {"id": "C", "distance": 12.0}],
+                "stations": {"A": {"passenger": True,
+                                   "platforms": {"P1": {"sections": [{"at": "A", "section": "S2"}], "length": 600,
+                                                        "side": "left"}}},
+                             "B": {}, "C": {}},
                 "equations": [{"after": "B", "left": 4.0, "right": 10.0}],
-                "mains": [{"from": {"station": "A"}, "to": {"station": "C"}, "is": "MT"}],
-                "method": [{"from": {"station": "A"}, "to": {"milepost": 2.0}, "is": "Yard Limits"},
-                           {"from": {"milepost": 11.0}, "to": {"end": "right"}, "is": "DTC",
-                            "DTC blocks": [{"name": "C", "from": {"milepost": 11.0}}]}],
-                "passenger speed": [{"from": {"end": "left"}, "to": {"milepost": 1.0}, "limit": 30},
-                                    {"from": {"milepost": 2.0}, "to": {"station": "C"}, "limit": 60}],
-                "freight speed": [{"from": {"end": "left"}, "to": {"milepost": 1.0}, "limit": 25},
-                                  {"from": {"milepost": 2.0}, "to": {"milepost": 11.0}, "limit": 40, "tracks": ["1"]},
-                                  {"from": {"at": "A", "switch": "1"}, "to": {"milepost": 11.0}, "limit": 30,
-                                   "tracks": ["2"]},
-                                  {"from": {"milepost": 11.0}, "to": {"end": "right"}, "limit": 40,
-                                   "tracks": ["1", "2"]}],
-                "annotations": [{"kind": "river", "name": "Creek", "at": {"milepost": 2.5}},
-                                {"kind": "tunnel", "name": "Tunnel", "from": {"milepost": 10.5},
-                                 "to": {"milepost": 11.5}}]}}}}},
+                "mains": {"M1": {"from": {"end": "left"}, "to": {"at": "A", "switch": "1"}, "is": "MT",
+                                 "main tracks": [{"id": "T1"}]},
+                          "M2": {"from": {"at": "A", "switch": "1"}, "to": {"end": "right"}, "is": "2MT",
+                                 "main tracks": [{"id": "T2", "name": "Main 1"}, {"id": "T3", "name": "Main 2"}]}},
+                "method": {"A1": {"from": {"station": "A"}, "to": {"location": "Yard limit"}, "is": "Yard Limits"},
+                           "A2": {"from": {"location": "Limit 1"}, "to": {"station": "C"}, "is": "DTC",
+                                  "DTC blocks": [{"name": "C", "from": {"location": "Limit 1"}}]}},
+                "passenger speed": {"V1": {"from": {"at": "A", "bumper": "B1"}, "to": {"at": "A", "switch": "1"}, "limit": 30},
+                                    "V2": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E1"}, "limit": 60}},
+                "freight speed": {"V3": {"from": {"at": "A", "bumper": "B1"}, "to": {"at": "A", "switch": "1"}, "limit": 25},
+                                  "V4": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E1"},
+                                         "tracks": [{"track": "T2", "limit": 40}]},
+                                  "V5": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E2"},
+                                         "tracks": [{"track": "T3", "limit": 30}]}},
+                "annotations": {"N1": {"kind": "river", "name": "Creek", "at": {"location": "Creek"}},
+                                "N2": {"kind": "tunnel", "name": "Tunnel", "from": {"location": "Tunnel west"},
+                                       "to": {"location": "Tunnel east"}}}}}}}},
     "places": {"A": {
         "control point": True,
-        "bumper": {"B1": {"track": {"irj": "J1", "end": "left"}}},
-        "irj": {"J1": {"left": {"bumper": "B1", "end": "track"}, "right": {"switch": "1", "end": "common"}}},
-        "switch": {"1": {"common": {"irj": "J1", "end": "right"},
-                         "normal": {"edge": "E1", "end": "track"},
-                         "reverse": {"edge": "E2", "end": "track"},
-                         "milepost": 1.0,
-                         "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20}},
-        "edge": {"E1": {"track": {"switch": "1", "end": "normal"}},
-                 "E2": {"track": {"switch": "1", "end": "reverse"}}},
-        "track": [{"on": {"switch": "1", "end": "normal"}, "main": "1", "station": "A", "platform": 600},
-                  {"on": {"switch": "1", "end": "reverse"}, "main": "2"}]}},
+        "bumper": {"B1": {"track": {"section": "S1", "end": "a"}, "tags": MAIN}},
+        "section": {"S1": {"a": {"bumper": "B1"}, "b": {"irj": "J1", "end": "left"}, "tags": MAIN},
+                    "S2": {"a": {"switch": "1", "end": "normal"}, "b": {"edge": "E1"}, "length": 900, "tags": MAIN},
+                    "S3": {"a": {"switch": "1", "end": "reverse"}, "b": {"edge": "E2"}, "tags": MAIN}},
+        "irj": {"J1": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "1", "end": "common"}, "location": "Points"}},
+        "switch": {"1": {"common": {"irj": "J1", "end": "right"}, "normal": {"section": "S2", "end": "a"},
+                         "reverse": {"section": "S3", "end": "a"}, "location": "Points",
+                         "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20,
+                         "tags": MAIN}},
+        "edge": {"E1": {"track": {"section": "S2", "end": "b"}, "location": "C", "tags": MAIN},
+                 "E2": {"track": {"section": "S3", "end": "b"}, "location": "C", "tags": MAIN}}}},
 }
 
+LAYOUT = ("layout",)
 LINE = ("layout", "subdivision", "S", "line", "L")
-SWITCH = ("places", "A", "switch", "1")
+A = ("places", "A")
+SWITCH = A + ("switch", "1")
+STAND_IN = json.loads((ROOT / "tools" / "spcoast.design.json").read_text())
+COAST = json.loads((ROOT / "tools" / "coast.design.json").read_text())
+EXAMPLE = json.loads((ROOT / "docs" / "examples" / "corporal.design.json").read_text())
 
 
 def at(d, path):
@@ -111,9 +135,9 @@ def at(d, path):
     return d
 
 
-def broken(path, change):
-    """GOOD with one change at `path`: change(record) edits the record in place."""
-    d = copy.deepcopy(GOOD)
+def broken(path, change, design=GOOD):
+    """A design with one change at `path`: change(record) edits the record in place."""
+    d = copy.deepcopy(design)
     change(at(d, path))
     return d
 
@@ -130,78 +154,182 @@ def band(listname, i, change):
     return broken(LINE + (listname, i), change)
 
 
-def siding(change):
-    """GOOD with a second switch at A, whose normal and reverse ends meet those of switch 1: change(places' A)."""
-    d = copy.deepcopy(GOOD)
-    a = d["places"]["A"]
-    for end in ("normal", "reverse"):
-        a["switch"]["1"][end] = {"switch": "2", "end": end}
-    a["switch"]["2"] = {"common": {"edge": "E1", "end": "track"}, "normal": {"switch": "1", "end": "normal"},
-                        "reverse": {"switch": "1", "end": "reverse"}}
-    a["edge"] = {"E1": {"track": {"switch": "2", "end": "common"}}}
-    change(a["switch"])
-    return d
-
-
-def branch(change=lambda d: None):
-    """GOOD with a line M of its own subdivision T, whose place D has the track beyond the reverse end of switch 1.
-    `beyond` names the line there, and M states no `main track`. change(design) edits it."""
-    d = broken(SWITCH, lambda r: r.update({"beyond": {"reverse": {"line": "M"}}, "reverse": {"at": "D", "irj": "J9", "end": "left"}}))
-    d["layout"]["subdivision"]["T"] = {"method": {"is": "DTC"}, "line": {"M": {"stations": [{"name": "D", "milepost": 0.0}]}}}
-    d["places"]["A"]["edge"].pop("E2")
-    d["places"]["D"] = {"irj": {"J9": {"left": {"at": "A", "switch": "1", "end": "reverse"}, "right": {"edge": "E9", "end": "track"}}},
-                        "edge": {"E9": {"track": {"irj": "J9", "end": "right"}}}}
-    change(d)
-    return d
-
-
 def under_ctc(sw, change=lambda d: None):
     """GOOD with no band of method at A, so that the subdivision's CTC holds there, and with these fields of switch 1."""
-    d = broken(LINE + ("method",), lambda r: r.pop(0))
+    d = broken(LINE + ("method",), dropper("A1"))
     at(d, SWITCH).update(sw)
     change(d)
     return d
 
 
-def gang(follows):
+def one_main(d):
+    """The track beyond the normal end of switch 1 is no main track, and one main track goes on by its reverse end."""
+    for thing in (at(d, A + ("section", "S2")), at(d, A + ("edge", "E1"))):
+        thing["tags"] = ["L"]
+    at(d, LINE + ("mains", "M2")).update({"is": "MT", "main tracks": [{"id": "T3"}]})
+    at(d, LINE + ("freight speed",)).pop("V4")
+
+
+def gang(follows, **own):
     """Under CTC, switch 1 is the dispatcher's, and switch 5 at the far end of its normal leg follows it."""
     def change(d):
         a = d["places"]["A"]
-        a["switch"]["1"]["normal"] = {"switch": "5", "end": "normal"}
-        a["switch"]["5"] = {"normal": {"switch": "1", "end": "normal"}, "common": {"edge": "E1", "end": "track"},
-                            "reverse": {"edge": "E5", "end": "track"}, "follows": follows}
-        a["edge"]["E1"] = {"track": {"switch": "5", "end": "common"}}
-        a["edge"]["E5"] = {"track": {"switch": "5", "end": "reverse"}}
-    return under_ctc({"switch.authorization": "DISPATCHER"}, change)
+        a["section"]["S2"]["b"] = {"switch": "5", "end": "normal"}
+        a["switch"]["5"] = {"normal": {"section": "S2", "end": "b"}, "common": {"section": "S4", "end": "a"},
+                            "reverse": {"section": "S5", "end": "a"}, "follows": follows, "tags": MAIN, **own}
+        a["section"]["S4"] = {"a": {"switch": "5", "end": "common"}, "b": {"edge": "E1"}, "tags": MAIN}
+        a["section"]["S5"] = {"a": {"switch": "5", "end": "reverse"}, "b": {"edge": "E5"}, "tags": MAIN}
+        a["edge"]["E1"]["track"] = {"section": "S4", "end": "b"}
+        a["edge"]["E5"] = {"track": {"section": "S5", "end": "b"}, "tags": MAIN}
+    return under_ctc({"switch.authorization": "DISPATCHER", "switch.operation": "POWER"}, change)
 
 
 def methods(*bands):
     """GOOD with switch 1 at B, in the middle of the line, and with these bands of method: (from, to, method)."""
-    d = broken(LINE, setter("method", [{"from": {"station": f}, "to": {"station": t}, "is": m} |
-                                       ({"DTC blocks": [{"name": "X", "from": {"milepost": 2.0}}]} if m == "DTC" else {})
-                                       for f, t, m in bands]))
-    d["places"]["A"]["location"] = {"line": "L", "milepost": 3.0}
+    d = broken(LINE, setter("method", {f"A{i}": {"from": {"station": f}, "to": {"station": t}, "is": m} |
+                                       ({"DTC blocks": [{"name": "X", "from": {"location": f}}]} if m == "DTC" else {})
+                                       for i, (f, t, m) in enumerate(bands, 1)}))
+    at(d, SWITCH)["location"] = "B"
     return d
 
 
-def in_block(d):
-    """The main track of line L is stated by a block that lies on both sides of the tagged end of switch 1."""
-    d["places"]["A"]["block"] = {"1T": {"sections": [{"switch": "1"}]}}
-    at(d, LINE)["main track"] = {"at": "A", "block": "1T"}
+def detected(change=lambda a: None):
+    """GOOD with a track circuit on S1, one at switch 1, and a block for each: change(places' A) edits it."""
+    d = copy.deepcopy(GOOD)
+    a = d["places"]["A"]
+    a["track circuit"] = {"1T": {"on": {"section": "S1"}, "detector": "current-sensing"}, "2T": {"detector": "current-sensing"}}
+    a["switch"]["1"]["track circuits"] = ["2T"]
+    a["block"] = {"1T": {"track circuits": ["1T"]}, "2T": {"track circuits": ["2T"]}}
+    change(a)
+    return d
+
+
+def signaled(change=lambda a: None):
+    """detected() with a permissive mast at joint J1 that faces the bumper."""
+    def add(a):
+        a["mast"] = {"1W": {"kind": "PERMISSIVE", "direction": "left", "heads": 1}}
+        a["irj"]["J1"]["masts"] = ["1W"]
+        change(a)
+    return detected(add)
+
+
+def second_line(change=lambda d: None):
+    """GOOD with a second line M in its subdivision: change(design) edits it."""
+    d = broken(LINE[:-1], setter("M", {}))
+    change(d)
+    return d
+
+
+def prototype(era, *entries, **layout):
+    """GOOD of a railroad R in an era, with these entries of R: (from, rulebook, mast family)."""
+    d = broken(LAYOUT, lambda r: r.update({"railroad": "R", "era": era, **layout}))
+    d["railroads"] = {"R": {"entries": [{"from": f, "rulebook": b, "mast family": m} for f, b, m in entries]}}
+    d["rulebooks"] = {"Book 1": {"from": 1950}, "Book 2": {"from": 1985}}
+    return d
 
 
 # ------------------------------------------------------------ the design files
-for name in ("coast.design.json", "spcoast.design.json"):
-    path = ROOT / "tools" / name
-    text = path.read_text()
+KNOWN = {
+    # What the Coast of 1992 does not say yet, and what its timetable says at a milepost where nothing stands.
+    "coast.design.json": [
+        *(f"expected field: P{n}: serves one section, and states no `side`" for n in range(1, 17)),
+        "equation: Coast MP 51.63: its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64",
+        "expected field: M3: is `Double`, and states no `current of traffic`",
+        "expected field: M5: is `Double`, and states no `current of traffic`",
+        "Shark: edge: E1: it leads to subdivision \"Santa Clara\", which the layout does not define",
+        "Shark: edge: E2: it leads to subdivision \"Santa Clara\", which the layout does not define",
+        "Shark: edge: E3: it leads to subdivision \"Santa Clara\", which the layout does not define",
+        "Bird: edge: E1: it leads to subdivision \"Vasona Industrial Lead\", which the layout does not define",
+        "Michael: edge: E1: it leads to subdivision \"Yard storage lead\", which the layout does not define",
+        "Carnadero: edge: E1: it leads to subdivision \"Hollister Subdivision\", which the layout does not define",
+        "Watsonville Yard: edge: E1: it leads to subdivision \"Watsonville Yard\", which the layout does not define",
+        "Watsonville Yard: edge: E2: it leads to subdivision \"Watsonville Yard\", which the layout does not define",
+        "Watsonville Junction: edge: E1: it leads to subdivision \"Castroville\", which the layout does not define",
+        *(f"band limit: {band_}: {limits}: a band of `{who} speed` begins and ends at an end of track, a switch or a mast"
+          for who, bands in {
+              "passenger": {
+                  "V1": "`from` location San Jose and `to` location MP 47.1",
+                  "V2": "`from` location MP 47.1 and `to` location MP 48.7",
+                  "V3": "`from` location MP 48.7",
+                  "V4": "`to` location MP 70.5",
+                  "V5": "`from` location MP 70.5 and `to` location MP 76.2",
+                  "V6": "`from` location MP 76.2 and `to` location MP 78.6",
+                  "V7": "`from` location MP 78.6 and `to` location MP 79.6",
+                  "V8": "`from` location MP 79.6 and `to` location MP 80.2",
+                  "V9": "`from` location MP 80.2 and `to` location MP 82.5",
+                  "V10": "`from` location MP 82.5",
+                  "V11": "`to` location MP 84.5",
+                  "V12": "`from` location MP 84.5 and `to` location MP 88.6",
+                  "V13": "`from` location MP 88.6",
+                  "V14": "`to` location MP 91.2",
+                  "V15": "`from` location MP 91.2 and `to` location MP 96.6",
+                  "V16": "`from` location MP 96.6 and `to` location Watsonville Junction",
+              },
+              "freight": {
+                  "V17": "`from` location San Jose and `to` location MP 47.1",
+                  "V18": "`from` location MP 47.1 and `to` location MP 48.7",
+                  "V19": "`from` location MP 48.7 and `to` location MP 49.0",
+                  "V20": "`from` location MP 48.7 and `to` location MP 49.0",
+                  "V21": "`from` location MP 49.0 and `to` location Lick",
+                  "V22": "`from` location MP 49.0 and `to` location Lick",
+                  "V23": "`from` location Lick",
+                  "V24": "`to` location MP 70.5",
+                  "V25": "`from` location MP 70.5 and `to` location MP 76.2",
+                  "V26": "`from` location MP 76.2 and `to` location MP 78.6",
+                  "V27": "`from` location MP 78.6 and `to` location MP 80.2",
+                  "V28": "`from` location MP 80.2 and `to` location MP 82.5",
+                  "V29": "`from` location MP 82.5 and `to` location MP 84.5",
+                  "V30": "`from` location MP 84.5 and `to` location MP 85.2",
+                  "V31": "`from` location MP 85.2 and `to` location MP 88.6",
+                  "V32": "`from` location MP 88.6",
+                  "V33": "`to` location MP 96.6",
+                  "V34": "`from` location MP 96.6 and `to` location Watsonville Junction",
+              },
+          }.items() for band_, limits in bands.items())],
+    # What SPCoast as built has.
+    "spcoast.design.json": [
+        "reference: SouthCTC: " + "; ".join(f"an element serves {lamp}, which does not exist" for lamp in (
+            '{"line": "Coast", "track lamp": "771T"}',
+            '{"line": "Coast", "track lamp": "772AT"}',
+            '{"line": "Coast", "track lamp": "772BT"}',
+            '{"line": "Coast", "track lamp": "772CT"}',
+            '{"at": "GCaltrain", "track lamp": "773T1K | GCaltrain:775T1"}',
+            '{"line": "Coast", "track lamp": "780T"}',
+            '{"at": "Luchessa", "track lamp": "795T1K | Luchessa:793TK | Luchessa:799T1"}',
+            '{"line": "Coast", "track lamp": "839BT"}',
+            '{"line": "Coast", "track lamp": "841T"}',
+            '{"line": "Coast", "track lamp": "843T"}',
+        )),
+        "Gilroy: expected field: EFLK office: states no `shows`",
+        "Gilroy: expected field: WFLK office: states no `shows`",
+        "Gilroy: train order method: Gilroy: its station is under CTC, and a train order signal belongs to TT&TO",
+        "Christopher: mast aspects: 814EABC: rulebook SP-1990 has no entry for COLOR_LIGHT, 3 heads",
+        "Corporal: expected field: EFLK office: states no `shows`",
+        "Corporal: expected field: WFLK office: states no `shows`",
+        "Corporal: track circuit overlap: 1T1: it is current-sensing, and so is 1T1 of Sargent, between the same insulated joints",
+        "Sargent: expected field: 837T1K office: states no `shows`",
+        "Sargent: expected field: HBAK office: states no `shows`",
+        "Sargent: track circuit overlap: 1T1: it is current-sensing, and so is 1T1 of Corporal, between the same insulated joints",
+        "Watsonville: track circuit placement: 841T: it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it",
+        "Watsonville: track circuit placement: 843T: it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it",
+    ]}
+for name, design in (("coast.design.json", COAST), ("spcoast.design.json", STAND_IN)):
+    text = (ROOT / "tools" / name).read_text()
     code, after, err = run(text)
     check(code == 0 and after == text and not any(": error of form: " in e for e in err),
           f"tools/{name} derives, with no error of form, and holds what the deriver writes from it")
-code, found, *_ = derived(json.loads((ROOT / "tools" / "coast.design.json").read_text()))
-check(code == 0 and found == [], "tools/coast.design.json, which states every field of levels 0 and 1, has no finding")
+    got = findings(design["derived"])
+    odd = sorted(set(got) ^ set(KNOWN[name]))
+    check(not odd and len(got) == len(KNOWN[name]),
+          f"tools/{name} has the findings that are listed, word for word, and no other{f'; they differ in {odd}' if odd else ''}")
+code, after, err = run(json.dumps(EXAMPLE))
+check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
+check(findings(EXAMPLE["derived"]) == ["processor: Sargent: it runs on no processor", "Corporal: expected field: J1: nothing on its left",
+                                       "Corporal: expected field: J2: nothing on its left", "Sargent: expected field: J2: nothing on its right"],
+      "the example ends at three joints with nothing beyond them, and builds one of its two field units")
 code, found, errors, warnings, _ = derived(GOOD)
 check(code == 0 and found == [] and not warnings,
-      "a small design that states each field of levels 0 and 1 well derives with no finding and no warning")
+      f"a small design that states levels 0 and 1 well derives with no finding and no warning{found or errors or ''}")
 
 # ------------------------------------------------------------ errors of form (File Form 5.2)
 ERRORS = [
@@ -217,91 +345,118 @@ ERRORS = [
     (broken(("layout", "subdivision", "S", "preferences"), setter("speed limits", "Stated")),
      "layout, subdivision, S, preferences, speed limits: \"Stated\"",
      "a subdivision's preference `speed limits` whose word is in the wrong case"),
-    # File Form 3.2, 3.3: stations, equations, main track
-    (broken(LINE + ("stations", 0), setter("passenger", "yes")),
-     "stations, 0, passenger: \"yes\" is not true or false", "a station's `passenger` that is not true or false"),
-    (broken(LINE + ("stations", 1), dropper("name")), "stations, 1: the station states no `name`",
-     "a station with no name"),
-    (broken(LINE + ("stations", 1), setter("milepost", "3.0")), "stations, 1, milepost: \"3.0\" is not a milepost",
-     "a station's milepost written as a string"),
+    (broken(LAYOUT, setter("ignored findings", [{"check": "edge"}])), "layout, ignored findings, 0: the ignored finding states no `item`",
+     "an ignored finding with no item"),
+    (broken(LAYOUT, setter("ignored findings", [{"check": "edge", "item": {"edge": "E1"}}])),
+     "ignored findings, 0, item: {\"edge\": \"E1\"} names edge E1 and no `at`", "an ignored finding on a thing of a place, without `at`"),
+    # File Form 3.2, 3.3: locations, stations, equations, where the line begins
+    (broken(LINE + ("stations", "A"), setter("passenger", "yes")),
+     "stations, A, passenger: \"yes\" is not true or false", "a station's `passenger` that is not true or false"),
+    (broken(LINE + ("locations", 1), dropper("id")), "locations, 1: the location states no `id`", "a location with no ID"),
+    (broken(LINE + ("stations", "B"), setter("name", "Bee")), "stations, B, name: a station has no field `name`",
+     "a station that states a name of its own"),
+    (broken(LINE + ("locations", 1), setter("distance", "1.5")), "locations, 1, distance: \"1.5\" is not a distance",
+     "a distance written as a string"),
     (broken(LINE + ("equations", 0), dropper("right")), "equations, 0: the equation states no `right`",
      "an equation with no `right`"),
-    (broken(LINE, setter("main track", {"switch": "1", "end": "common"})),
-     "main track: {\"switch\": \"1\", \"end\": \"common\"} states no `at`", "a line's `main track` without `at`"),
+    (broken(LINE, setter("begins at", {"bumper": "B1"})), "begins at: {\"bumper\": \"B1\"} names bumper B1 and no `at`",
+     "a line's `begins at` without `at`"),
+    (broken(LINE, setter("main track", {"at": "A", "switch": "1"})), "line, L, main track: a line has no field `main track`",
+     "a line that states its main track as a spot"),
     # File Form 3.4: bands
-    (band("mains", 0, setter("is", "3MT")), "mains, 0, is: \"3MT\" is not one of",
+    (broken(LINE, setter("mains", [])), "line, L, mains: it is not an object of records", "bands in a list, with no IDs"),
+    (band("mains", "M1", setter("is", "3MT")), "mains, M1, is: \"3MT\" is not one of",
      "a band of `mains` whose `is` is no value of mains"),
-    (band("mains", 0, setter("tracks", ["1"])), "mains, 0, tracks: a band of `mains` has no field `tracks`",
-     "a band of `mains` that lists main tracks"),
-    (band("method", 0, setter("tracks", ["1"])), "method, 0, tracks: a band of `method` has no field `tracks`",
+    (band("mains", "M1", setter("tracks", [])), "mains, M1, tracks: a band of `mains` has no field `tracks`",
+     "a band of `mains` that lists `tracks`"),
+    (band("method", "A1", setter("tracks", [])), "method, A1, tracks: a band of `method` has no field `tracks`",
      "a band of `method` that lists main tracks"),
-    (band("method", 0, setter("main", "1")), "method, 0, main: a band of `method` has no field `main`",
-     "a band of `method` that states `main`"),
-    (band("mains", 0, dropper("to")), "mains, 0: the mains band from station A states no `to`",
-     "a band with no `to`"),
-    (band("freight speed", 0, setter("DTC blocks", [])),
-     "freight speed, 0, DTC blocks: a band of `freight speed` has no field `DTC blocks`", "a speed band that states `DTC blocks`"),
-    (band("passenger speed", 1, setter("is", "fast")),
-     "passenger speed, 1, is: a band of `passenger speed` has no field `is`", "a speed band that states `is`"),
-    (band("passenger speed", 1, setter("freight", 40)),
-     "passenger speed, 1, freight: a band of `passenger speed` has no field `freight`",
+    (band("method", "A1", setter("main tracks", [])), "method, A1, main tracks: a band of `method` has no field `main tracks`",
+     "a band of `method` that states `main tracks`"),
+    (band("mains", "M1", dropper("to")), "mains, M1: the band of `mains` states no `to`", "a band with no `to`"),
+    (band("freight speed", "V3", setter("DTC blocks", [])),
+     "freight speed, V3, DTC blocks: a band of `freight speed` has no field `DTC blocks`", "a speed band that states `DTC blocks`"),
+    (band("passenger speed", "V2", setter("is", "fast")),
+     "passenger speed, V2, is: a band of `passenger speed` has no field `is`", "a speed band that states `is`"),
+    (band("passenger speed", "V2", setter("freight", 40)),
+     "passenger speed, V2, freight: a band of `passenger speed` has no field `freight`",
      "a band of `passenger speed` that states a freight limit"),
-    (band("passenger speed", 1, setter("limit", 60.5)), "passenger speed, 1, limit: 60.5 is not a whole number of mph",
+    (band("passenger speed", "V2", setter("limit", 60.5)), "passenger speed, V2, limit: 60.5 is not a whole number of mph",
      "a speed limit that is not a whole number"),
-    (band("freight speed", 1, setter("tracks", "1")), "freight speed, 1, tracks: it is not a list",
+    (band("freight speed", "V4", setter("tracks", "T2")), "freight speed, V4, tracks: it is not a list",
      "a speed band whose `tracks` is not a list"),
-    (band("freight speed", 1, setter("tracks", [1])), "freight speed, 1, tracks, 0: 1 is not the ID of a main track",
+    (band("freight speed", "V4", setter("tracks", [{"track": 2, "limit": 40}])), "freight speed, V4, tracks, 0, track: 2 is no track",
      "a speed band that lists a main track by a number"),
-    (broken(LINE, setter("speed", [])), "line, L, speed: a line has no field `speed`",
+    (broken(LINE, setter("speed", {})), "line, L, speed: a line has no field `speed`",
      "a line with one list `speed` for both kinds of train"),
-    # File Form 4.4: locations
-    (band("freight speed", 2, setter("from", {"switch": "1"})), "freight speed, 2, from: {\"switch\": \"1\"} names switch 1 and no `at`",
-     "a location of a thing without `at`"),
-    (band("freight speed", 0, setter("from", {"end": "west"})), "freight speed, 0, from, end: \"west\" is not `left` or `right`",
-     "a location at an end that is not left or right"),
-    (band("passenger speed", 1, setter("to", {"place": "C"})), "passenger speed, 1, to: {\"place\": \"C\"} is no location",
-     "a location of no form that the File Form gives"),
+    # File Form 4.4: points
+    (band("freight speed", "V4", setter("from", {"switch": "1"})), "freight speed, V4, from: {\"switch\": \"1\"} names switch 1 and no `at`",
+     "a point at a thing without `at`"),
+    (band("mains", "M1", setter("from", {"end": "west"})), "mains, M1, from, end: \"west\" is not `left` or `right`",
+     "a point at an end that is not left or right"),
+    (band("freight speed", "V3", setter("from", {"end": "left"})), "freight speed, V3, from: {\"end\": \"left\"}: where the line begins",
+     "a speed band that begins where the line begins"),
+    (band("passenger speed", "V2", setter("to", {"milepost": 3.0})), "passenger speed, V2, to: {\"milepost\": 3.0} is no point",
+     "a point given by a milepost"),
     # File Form 3.5: annotations
-    (broken(LINE + ("annotations", 0), setter("from", {"milepost": 2.0})),
-     "annotations, 0: the annotation Creek states `at` together with `from`", "an annotation with `at` and `from`"),
-    (broken(LINE + ("annotations", 1), dropper("to")),
-     "annotations, 1: the annotation Tunnel states `from` without the other end", "an annotation with `from` and no `to`"),
-    # File Form 3.6 to 3.9: a place
-    (broken(("places", "A"), setter("control point", "yes")),
+    (broken(LINE + ("annotations", "N1"), lambda r: r.update({"from": {"station": "A"}, "to": {"station": "B"}})),
+     "annotations, N1: the annotation states `at` together with `from`", "an annotation with `at` and `from`"),
+    (broken(LINE + ("annotations", "N2"), dropper("to")),
+     "annotations, N2: the annotation states `from` without the other end", "an annotation with `from` and no `to`"),
+    # File Form 3.6 to 3.15: a place and its things
+    (broken(A, setter("control point", "yes")),
      "places, A, control point: \"yes\" is not true or false", "a `control point` that is not true or false"),
-    (broken(("places", "A", "track", 0), setter("platform", "long")),
-     "places, A, track, 0, platform: \"long\" is not a whole number of scale feet", "a platform that is not a whole number"),
-    (broken(("places", "A", "track", 0), setter("main", 1)), "places, A, track, 0, main: 1 is not the ID of a main track",
-     "a main track's ID written as a number"),
-    (broken(("places", "A", "track", 0), dropper("on")), "places, A, track, 0: it states no `on`",
-     "an entry of `track` with no `on`"),
-    (broken(("places", "A", "switch", "1"), setter("switch.speed.reverse", "25")),
+    (broken(LINE + ("stations", "A", "platforms", "P1"), setter("length", "long")),
+     "platforms, P1, length: \"long\" is not a whole number of scale feet", "a platform's length that is not a whole number"),
+    (broken(A + ("section", "S1"), setter("length", 10.5)), "places, A, section, S1, length: 10.5 is not a whole number of scale feet",
+     "a section's length that is not a whole number"),
+    (broken(A, setter("track", [])), "places, A, track: a place has no field `track`", "a place with a list of facts at spots of its track"),
+    (broken(A, setter("swich", {})), "places, A, swich: a place has no field `swich`", "a kind that the form does not have"),
+    (broken(SWITCH, setter("switch.authorisation", "CREW")), "switch, 1, switch.authorisation: a switch has no field",
+     "an attribute that the form does not have"),
+    (broken(SWITCH, setter("switch.speed.reverse", "25")),
      "places, A, switch, 1, switch.speed.reverse: \"25\" is not a whole number of mph",
      "a switch speed that is not a whole number"),
-    (broken(("places", "A", "switch", "1"), setter("switch.freight.normal", 45.5)),
+    (broken(SWITCH, setter("switch.freight.normal", 45.5)),
      "places, A, switch, 1, switch.freight.normal: 45.5", "a switch's freight speed that is not a whole number"),
-    (broken(("places", "A"), setter("derail", {"D": {"normal": {"edge": "E9"}}})),
+    (broken(SWITCH, setter("beyond", {"reverse": "other track"})), "places, A, switch, 1, beyond: a switch has no field `beyond`",
+     "a switch that states what is beyond its ends"),
+    (broken(SWITCH, setter("tags", "L")), "places, A, switch, 1, tags: it is not a list", "`tags` that is not a list"),
+    (broken(A, setter("derail", {"D": {"normal": {"section": "S1", "end": "a"}}})),
      "places, A, derail, D, normal: a derail has no `normal` end", "a derail that states a `normal` end"),
-    # File Form 3.8: what begins beyond an end of a switch
-    (broken(SWITCH, setter("beyond", "other track")), "places, A, switch, 1, beyond: \"other track\" is not an object",
-     "a `beyond` that is not an object"),
-    (broken(SWITCH, setter("beyond", {"left": "other track"})),
-     "places, A, switch, 1, beyond, left: a switch has no end \"left\"", "a `beyond` with a key that is no end of a switch"),
-    (broken(SWITCH, setter("beyond", {"reverse": "yard"})),
-     "places, A, switch, 1, beyond, reverse: \"yard\" is neither {\"line\": ID} nor \"other track\"",
-     "a `beyond` whose value is neither a line nor other track"),
-    (broken(SWITCH, setter("beyond", {"reverse": {"line": "Nowhere"}})),
-     "places, A, switch, 1, beyond, reverse: it names line Nowhere, which this file does not have",
-     "a `beyond` that names a line that the file does not have"),
-    (broken(("places", "A"), setter("derail", {"D": {"beyond": {"reverse": "other track"}}})),
-     "places, A, derail, D, beyond: a derail has no field `beyond`", "a derail that states `beyond`"),
+    (signaled(lambda a: a["mast"]["1W"].update(heads=["A"])), "mast, 1W, heads: [\"A\"] is not a count of heads",
+     "a mast whose `heads` is a list"),
+    (signaled(lambda a: a["mast"]["1W"].update(direction="west")), "mast, 1W, direction: \"west\" is not one of",
+     "a mast whose direction is not left or right"),
+    (detected(lambda a: a["block"]["1T"].update(sections=[])), "block, 1T, sections: a block has no field `sections`",
+     "a block that states spots on the track"),
+    (detected(lambda a: a["track circuit"]["1T"].update(on={"switch": "1"})), "track circuit, 1T, on: {\"switch\": \"1\"} is no spot",
+     "a track circuit that is `on` a switch"),
+    # File Form 4.1: the forms of a reference
+    (broken(A, setter("ladder", {"Y": {"start": {"switch": "1", "end": "zz"}}})), "ladder, Y, start: {\"switch\": \"1\", \"end\": \"zz\"} is no spot: "
+     "a switch has no end \"zz\"", "a ladder that starts at an end that a switch does not have"),
+    (broken(A, setter("ladder", {"Y": {"start": {"switch": "1", "end": []}}})), "ladder, Y, start: {\"switch\": \"1\", \"end\": []} is no spot: "
+     "a switch has no end []", "a ladder that starts at an end that is a list"),
+    (band("passenger speed", "V2", setter("from", {"at": "A", "switch": "1", "end": "zz", "direction": 7, "face": [1]})),
+     "passenger speed, V2, from: {\"at\": \"A\", \"switch\": \"1\", \"end\": \"zz\", \"direction\": 7, \"face\": [1]} is no point: ",
+     "a limit of a band with an end, a direction and a face"),
+    (band("passenger speed", "V2", setter("from", {"at": "A", "switch": "1", "in": "field"})), "is no point: it writes \"in\"",
+     "a limit of a band that says where it is used"),
+    (band("method", "A1", setter("from", {"line": "L", "station": "A"})), "is no point: it writes \"line\"",
+     "a limit of a band that names its line"),
+    (broken(LAYOUT, setter("ignored findings", [{"check": "x", "item": {"location": "B"}}])), "names location B and no `line`",
+     "an ignored finding on a location, without its line"),
     # File Form 4.2: what may join what
-    (broken(("places", "A", "irj", "J1"), setter("right", {"switch": "1"})),
-     "places, A, irj, J1, right: {\"switch\": \"1\"} names a switch without its `end`",
+    (broken(A + ("irj", "J1"), setter("right", {"switch": "1"})),
+     "places, A, irj, J1, right: {\"switch\": \"1\"} names switch 1 and no `end`",
      "a connection to a switch without its `end`"),
-    (broken(("places", "A", "bumper", "B1"), setter("track", {"edge": "E1"})),
+    (broken(A + ("bumper", "B1"), setter("track", {"edge": "E1"})),
      "places, A, bumper, B1, track: a bumper meets edge E1", "a bumper whose track meets an edge"),
-    (broken(("places", "A", "irj", "J1"), setter("left", {"name": "B1"})),
+    (broken(SWITCH, setter("normal", {"switch": "2", "end": "normal"})),
+     "places, A, switch, 1, normal: a switch meets switch 2", "a switch that meets another with no section between them"),
+    (broken(A + ("irj", "J1"), setter("left", {"irj": "J2", "end": "right"})),
+     "places, A, irj, J1, left: an irj meets irj J2", "a joint that meets another with no section between them"),
+    (broken(A + ("irj", "J1"), setter("left", {"name": "B1"})),
      "places, A, irj, J1, left: {\"name\": \"B1\"} is no connection: it writes no kind",
      "a connection that writes no kind"),
 ]
@@ -317,171 +472,393 @@ check(code != 0 and after == '{"version": "0.1", "places": {}, }' and any("the t
 code, after, err = run('[1, 2]')
 check(code != 0 and after == "[1, 2]" and any("the whole is not an object" in e for e in err),
       "a file whose whole is not an object: refused, and nothing is written")
-twice = json.dumps(GOOD).replace('"bumper": {"B1"', '"bumper": {"B1": {"track": {"irj": "J1", "end": "left"}}, "B1"')
+twice = json.dumps(GOOD).replace('"bumper": {"B1"', '"bumper": {"B1": {"track": {"section": "S1", "end": "a"}}, "B1"')
 code, after, err = run(twice)
 check(code != 0 and after == twice and any("places, A, bumper, B1: the key is written twice" in e for e in err),
       "a key written twice in one object: refused, and nothing is written")
-d = broken(LINE + ("stations", 0), setter("passenger", "yes"))
+d = broken(LINE + ("stations", "A"), setter("passenger", "yes"))
 d["places"]["A"]["control point"] = "yes"
+d["places"]["A"]["irj"]["J1"]["right"] = {"switch": "1"}
+d["layout"]["subdivision"]["S"]["line"]["L"]["mains"]["M1"].pop("to")
+d.pop("version")
 code, found, errors, warnings, unchanged = derived(d)
-check(code != 0 and unchanged and len(errors) == 2, "two errors of form: the deriver reports both, and writes nothing")
+check(code != 0 and unchanged and len(errors) == 5,
+      "five errors of form, in the version, the line and the places: the deriver reports each, and writes nothing")
+
+TEXTS = json.dumps(GOOD)
+for number_ in ("NaN", "Infinity", "-Infinity", "1e999"):
+    text = TEXTS.replace('"distance": 1.5', f'"distance": {number_}')
+    code, after, err = run(text)
+    check(code != 0 and after == text and any("locations, 1, distance: " in e and "is not a number" in e for e in err),
+          f"a distance of {number_}: refused, and nothing is written")
 
 # ------------------------------------------------------------ findings (File Form 5.3)
+S1, S2 = A + ("section", "S1"), A + ("section", "S2")
 FINDINGS = [
-    # File Form 3.4: two bands of one list that share a stretch on one main track
-    (band("freight speed", 2, setter("tracks", ["1", "2"])), "(freight speed, 1) share a stretch on main track 1",
+    # File Form 3.4: two bands of one list that share a stretch on one track. The finding is on each.
+    (band("freight speed", "V5", setter("tracks", [{"track": "T2", "limit": 30}, {"track": "T3", "limit": 30}])),
+     ["band overlap: V4: it shares a stretch with band V5 of `freight speed` on main track T2",
+      "band overlap: V5: it shares a stretch with band V4 of `freight speed` on main track T2"],
      "two bands of `freight speed` that share a stretch and list one main track in common"),
-    (band("freight speed", 1, dropper("tracks")), "(freight speed, 1) share a stretch on main track 2",
+    (band("freight speed", "V4", lambda r: (r.pop("tracks"), r.update(limit=40))),
+     ["band overlap: V4: it shares a stretch with band V5 of `freight speed` on main track T3",
+      "band overlap: V5: it shares a stretch with band V4 of `freight speed` on main track T3"],
      "a speed band for every main track that shares a stretch with one for a single main track"),
-    (band("passenger speed", 1, setter("from", {"milepost": 0.5})),
-     "(passenger speed, 0) share a stretch on every main track", "two speed bands for every main track that share a stretch"),
-    (broken(LINE + ("mains",), lambda r: r.append({"from": {"station": "B"}, "to": {"station": "C"}, "is": "2MT"})),
-     "(mains, 0) share a stretch on every main track", "two bands of `mains` that share a stretch"),
-    (band("method", 0, setter("to", {"milepost": 11.5})),
-     "(method, 0) share a stretch on every main track", "two bands of `method` that share a stretch"),
-    (broken(("layout", "subdivision", "S"), dropper("method")),
-     "subdivision S: it states no `method`", "a subdivision that states no method"),
-    (broken(LINE + ("stations", 1), setter("milepost", 0.5)),
-     "line L: station B, at milepost 0.5, is listed after A, at milepost 1.0", "stations whose mileposts fall along the list"),
+    (band("passenger speed", "V2", setter("from", {"at": "A", "bumper": "B1"})),
+     ["band overlap: V1: it shares a stretch with band V2 of `passenger speed` on every main track",
+      "band overlap: V2: it shares a stretch with band V1 of `passenger speed` on every main track"],
+     "two speed bands for every main track that share a stretch"),
+    (band("mains", "M1", setter("to", {"end": "right"})),
+     ["band overlap: M1: it shares a stretch with band M2 of `mains` on every main track",
+      "band overlap: M2: it shares a stretch with band M1 of `mains` on every main track"],
+     "two bands of `mains` that share a stretch"),
+    (band("method", "A1", setter("to", {"location": "Tunnel east"})),
+     ["band overlap: A1: it shares a stretch with band A2 of `method` on every main track",
+      "band overlap: A2: it shares a stretch with band A1 of `method` on every main track"],
+     "two bands of `method` that share a stretch"),
+    # File Form 3.2, 3.3
+    (broken(LINE + ("locations", 3), setter("distance", 0.5)),
+     ["distance order: L Creek: its distance 0.5 is less than 2.0, that of Yard limit before it"],
+     "locations whose distances fall along the list"),
+    (broken(LINE + ("locations", 5), setter("distance", 7.0)),
+     ["equation: L Tunnel west: its distance 7.0 falls on neither side of the equation after B, 4.0 = 10.0"],
+     "a location whose distance falls between the two counts of an equation"),
     (broken(LINE + ("equations", 0), setter("after", "Z")),
-     "line L: the equation after Z is after no station of the line", "an equation after a station that the line does not list"),
-    (broken(LINE, setter("main track", {"at": "A", "switch": "9", "end": "common"})),
-     "is nothing of this file", "a line's `main track` that names nothing of the file"),
-    (band("mains", 0, dropper("is")),
-     "line L: mains band from station A to station C states no `is`", "a band of `mains` with no `is`"),
-    (band("mains", 0, lambda r: r.update({"from": {"station": "C"}, "to": {"station": "A"}})),
-     "line L: mains band from station C to station A: its `from` is past its `to`", "a band whose `from` is past its `to`"),
-    (band("mains", 0, setter("to", {"station": "Q"})),
-     "names station Q, which the line does not list", "a band that ends at a station that the line does not list"),
-    (band("method", 1, dropper("DTC blocks")), "is DTC and lists no `DTC blocks`", "a DTC band that lists no blocks"),
-    (band("passenger speed", 1, dropper("limit")), "states no `limit`", "a speed band that states no limit"),
-    (band("freight speed", 1, setter("tracks", ["9"])),
-     "is for main track \"9\", which no track of the line states", "a speed band for a main track that no track states"),
-    (band("freight speed", 1, setter("to", {"milepost": 7.0})),
-     "is at milepost 7.0, which falls on neither side of an equation", "a milepost that falls between the two counts of an equation"),
-    (band("freight speed", 2, setter("from", {"at": "A", "switch": "7"})),
-     "names switch 7 of A, which this file does not hold", "a location of a thing that the file does not hold"),
-    (broken(("places", "A", "switch", "1"), dropper("milepost")),
-     "is switch 1 of A, which states no milepost, so its order along the line is unknown",
-     "a location of a thing that states no milepost"),
-    (broken(LINE + ("annotations", 0), dropper("kind")), "annotation Creek states no `kind`", "an annotation with no kind"),
-    (broken(LINE + ("annotations", 0), dropper("at")),
-     "annotation Creek states neither `at` nor `from` and `to`", "an annotation with no position"),
-    (broken(LINE + ("annotations", 0), setter("at", {"station": "Q"})),
-     "names station Q, which the line does not list", "an annotation at a station that the line does not list"),
-    (broken(("places", "A", "track", 0), setter("station", "Q")),
-     "it states station Q, which line L does not list", "a track that states a station that the line does not list"),
-    (broken(("places", "A", "track", 0), dropper("station")),
-     "it states a platform and no station", "a platform without a station"),
-    (broken(("places", "A", "irj", "J1"), dropper("left")), "A: irj J1: nothing on its left",
-     "a joint with nothing on its left"),
-    # Data Model 3.3, 4.3: where main track goes
-    (siding(lambda sw: sw["1"].update(beyond={"reverse": "other track"})),
-     "A: switch 1: beyond its reverse end is other track, and the main track of line L reaches that track another way",
-     "a siding that is other track beyond the switch at one end, and main track by the switch at the other"),
-    (under_ctc({}), "A: switch 1: it is CREW, and its common, normal and reverse ends are on main track under CTC",
+     ["reference: L: the equation after Z is after no station of the line"], "an equation after a station that the line does not list"),
+    (broken(LINE, setter("begins at", {"at": "A", "bumper": "B7"})),
+     ["reference: L: its `begins at` names bumper B7 of A, which does not exist"], "a line that begins at nothing of the file"),
+    (broken(LINE + ("stations",), setter("Q", {})), ["station location: L Q: line L has no location Q"],
+     "a station with the ID of no location"),
+    (broken(LINE + ("stations", "A", "platforms", "P1"), dropper("sections")), ["expected field: P1: states no `sections`"],
+     "a platform that states no section"),
+    (broken(LINE + ("stations", "A", "platforms", "P1"), setter("sections", [{"at": "A", "section": s} for s in ("S1", "S2", "S3")])),
+     ["platform sections: P1: it serves 3 sections"], "a platform that serves three sections"),
+    (broken(LINE + ("stations", "A", "platforms", "P1"), setter("sections", [{"at": "A", "section": "S9"}])),
+     ["reference: P1: its `sections` name section S9 of A, which does not exist"], "a platform at a section that the file does not hold"),
+    (broken(LINE + ("stations", "A", "platforms", "P1"), dropper("side")), ["expected field: P1: serves one section, and states no `side`"],
+     "a platform at one section that states no side"),
+    # File Form 3.4
+    (band("mains", "M1", dropper("is")), ["expected field: M1: states no `is`"], "a band of `mains` with no `is`"),
+    (band("mains", "M1", lambda r: r.update({"from": r["to"], "to": {"end": "left"}})),
+     ["band backward: M1: its `from`, switch 1 of A, lies past its `to`, the left end"], "a band whose `from` is past its `to`"),
+    (band("method", "A2", setter("to", {"station": "Q"})),
+     ["reference: A2: its `to` names station Q, which line L does not have"], "a band that ends at a station that the line does not list"),
+    (band("passenger speed", "V2", setter("to", {"station": "C"})),
+     ["band limit: V2: `to` station C: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"],
+     "a speed band that ends at a station"),
+    (band("method", "A2", dropper("DTC blocks")), ["expected field: A2: is DTC, and lists no `DTC blocks`"], "a DTC band that lists no blocks"),
+    (band("freight speed", "V5", setter("tracks", [{"track": "T9", "limit": 30}])),
+     ["reference: V5: its `tracks` name main track T9, which no `mains` band of line L has"],
+     "a speed band for a main track that no band of `mains` has"),
+    (band("freight speed", "V4", setter("from", {"at": "A", "switch": "7"})),
+     ["reference: V4: its `from` names switch 7 of A, which does not exist"], "a point at a thing that the file does not hold"),
+    (band("mains", "M2", lambda r: r.update({"is": "MT", "main tracks": [{"id": "T2"}]})),
+     ["main track count: M2: 2 main tracks enter it at switch 1 of A, and `MT` has 1",
+      "reference: V5: its `tracks` name main track T3, which no `mains` band of line L has"],
+     "a band of one main track that begins where two main tracks enter, with a speed band for the one that is not there"),
+    (band("mains", "M2", setter("main tracks", [{"id": i} for i in ("T2", "T3", "T4")])),
+     ["main track count: M2: it lists 3 main tracks, and `2MT` has 2"], "a band that lists more main tracks than its kind has"),
+    (band("mains", "M2", setter("is", "Double")), ["expected field: M2: is `Double`, and states no `current of traffic`"],
+     "a band of `Double` that states no current of traffic"),
+    (band("mains", "M2", lambda r: r.update({"is": "Double", "current of traffic": {"T2": "left", "T3": "left"}})),
+     ["current of traffic: M2: its two main tracks state the same current of traffic"], "a band of `Double` whose two main tracks run the same way"),
+    # File Form 4.4: a point is somewhere along its line
+    (second_line(lambda d: (at(d, LINE[:-1])["M"].update(locations=[{"id": "Away", "distance": 0.0}]),
+                            at(d, A + ("edge", "E2")).update(location={"line": "M", "location": "Away"}))),
+     ["point: V5: its `to` is edge E2 of A, which is on line M, and not on line L"], "a band that ends at a thing on another line"),
+    (broken(A + ("edge", "E2"), setter("location", "Nowhere")),
+     ["point: V5: its `to` is edge E2 of A, which is at no location of line L, so its order along the line is unknown",
+      "A: reference: E2: its `location` names Nowhere of line L, which does not exist"],
+     "a band that ends at a thing whose location the line does not have"),
+    # Data Model 4.3: a DTC block, a station
+    (band("method", "A2", setter("DTC blocks", [{"name": "C", "from": {"location": "Creek"}}])),
+     ["DTC block: A2: DTC block C reaches outside the band"], "a DTC block that begins before its band"),
+    (band("method", "A2", setter("DTC blocks", [{"name": "C", "from": {"location": "Limit 1"}, "to": {"location": "C"}},
+                                                {"name": "D", "from": {"location": "Tunnel east"}}])),
+     ["DTC block: A2: DTC blocks C and D share a stretch"], "two DTC blocks that share a stretch"),
+    (broken(LINE + ("locations", 4), setter("name", "A")),
+     ["station name: L A: station B has its name, A", "station name: L B: station A has its name, A"], "two stations with one name"),
+    # File Form 3.5
+    (broken(LINE + ("annotations", "N1"), dropper("kind")), ["expected field: N1: states no `kind`"], "an annotation with no kind"),
+    (broken(LINE + ("annotations", "N1"), dropper("at")),
+     ["expected field: N1: states neither `at` nor `from` and `to`"], "an annotation with no position"),
+    (broken(LINE + ("annotations", "N1"), setter("at", {"station": "Q"})),
+     ["reference: N1: its `at` names station Q, which line L does not have"], "an annotation at a station that the line does not list"),
+    # File Form 4.2 to 4.4: connections and locations
+    (broken(A + ("irj", "J1"), dropper("left")),
+     ["A: expected field: J1: nothing on its left", "A: connection: S1: its b end names irj J1 (left) of A, which names nothing back"],
+     "a joint with nothing on its left, which a section names"),
+    (broken(A + ("edge", "E1"), setter("track", {"section": "S3", "end": "b"})),
+     ["A: connection: E1: its track is named by section S2 (b) of A, and names section S3 (b) of A; its track names section S3 (b) of A, which names edge E2 of A",
+      "A: connection: S2: its b end names edge E1 of A, which names section S3 (b) of A",
+      "A: connection: S3: its b end is named by edge E1 of A, and names edge E2 of A"],
+     "an edge that names a section which ends at another edge, and is named by a third: on each of the three"),
+    (broken(S1, setter("a", {"bumper": "B9"})),
+     ["A: reference: S1: its a end names bumper B9, which does not exist",
+      "A: connection: B1: its track names section S1 (a) of A, which names nothing back"],
+     "a section that names a bumper that the file does not hold, where the bumper beside it names the section"),
+    (broken(("places",), setter("X", {"house": {"H": {}}})),
+     ["X: location: H: it refers to no location, and neither does its place"], "a thing with no location, at a place with none"),
+    (broken(A + ("irj", "J1"), setter("location", "Nowhere")),
+     ["A: reference: J1: its `location` names Nowhere of line L, which does not exist"], "a thing at a location that the line does not have"),
+    (broken(A + ("edge", "E1"), setter("leads to", "Yard")),
+     ["A: edge: E1: it leads to subdivision \"Yard\", which the layout does not define"], "an edge that leads to no subdivision of the layout"),
+    # File Form 3.0: the tags of a thing of track
+    (broken(S1, dropper("tags")), ["A: line tag: S1: it carries no line's tag"], "a section with no tag"),
+    (broken(S1, setter("tags", ["main track"])), ["A: line tag: S1: it carries no line's tag"],
+     "a section with the tag `main track` and no line's tag"),
+    (broken(A + ("bumper", "B1"), setter("tags", ["main track", "Yard"])), ["A: line tag: B1: it carries no line's tag"],
+     "an end of track with a tag that is no line's"),
+    (second_line(lambda d: at(d, S1).update(tags=["L", "M", "main track"])), ["A: line tag: S1: it carries the tags of 2 lines: L and M"],
+     "a section with the tags of two lines"),
+    (second_line(lambda d: at(d, SWITCH).update({"tags": ["L", "M", "main track"], "switch.authorization": "LOCKED"})),
+     ["A: line tag: 1: it carries the tags of 2 lines: L and M"], "a switch with the tags of two lines"),
+    (broken(A, setter("house", {"H": {"tags": ["main track"]}})), ["A: factory tag: H: it carries the factory tag `main track`, and a house is no track"], "a house with the tag `main track`"),
+    # File Form 3.8: a gang
+    (broken(SWITCH, setter("follows", "9")),
+     ["A: reference: 1: its `follows` names switch 9, which does not exist"], "a switch that follows one that the file does not hold"),
+    (gang("5"), ["A: gang: 5: it follows itself",
+      "A: crew switch on CTC main track: 5: it is CREW, and its common, normal and reverse ends are on main track under CTC"], "a switch that follows itself"),
+    (gang("1", **{"switch.authorization": "LOCKED"}), ["A: gang: 5: it states `switch.authorization`, which its leader 1 states"],
+     "a follower that states an authorization of its own"),
+    (broken(SWITCH, setter("switch.authorization", "DISPATCHER")), ["A: switch operation: 1: it is DISPATCHER, and MANUAL: it has no motor"],
+     "a dispatcher's switch with no motor"),
+    (broken(SWITCH, lambda r: r.update({"follows": "9", "switch.authorization": "DUAL"})),
+     ["A: reference: 1: its `follows` names switch 9, which does not exist",
+      "A: switch operation: 1: it is DUAL, and MANUAL: it has no motor"],
+     "a dual switch with no motor, which follows one that the file does not hold"),
+    # File Form 3.13: track circuits and blocks
+    (detected(lambda a: a["block"]["1T"].pop("track circuits")),
+     ["A: empty block: 1T: it lists no track circuit", "A: track circuit block: 1T: it is in no block"],
+     "a block that lists no track circuit, and a track circuit in no block"),
+    (detected(lambda a: a["block"]["2T"]["track circuits"].append("1T")), ["A: track circuit block: 1T: it is in the blocks 1T and 2T, and is no optical detector at the insulated joint between them"],
+     "a track circuit in two blocks"),
+    (detected(lambda a: a["track circuit"]["1T"].pop("on")), ["A: track circuit placement: 1T: it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it"],
+     "a track circuit that is placed nowhere"),
+    (detected(lambda a: a["track circuit"]["2T"].update(on={"section": "S2"})), ["A: track circuit placement: 2T: it is placed twice: at section S2 of A and at switch 1 of A"],
+     "a track circuit that a switch lists and that states a section"),
+    (detected(lambda a: (a["track circuit"].update({"3T": {"on": {"section": "S2"}, "detector": "current-sensing"}}),
+                         a["block"].update({"3T": {"track circuits": ["3T"]}}))),
+     ["A: track circuit overlap: 2T: it is current-sensing, and so is 3T of A, between the same insulated joints",
+      "A: track circuit overlap: 3T: it is current-sensing, and so is 2T of A, between the same insulated joints"],
+     "two current-sensing track circuits with no insulated joint between them: on each"),
+    (detected(lambda a: a["block"]["1T"]["track circuits"].append("9T")),
+     ["A: reference: 1T: its `track circuits` names track circuit 9T, which does not exist"],
+     "a block that lists a track circuit that the file does not hold"),
+    # File Form 3.15: masts
+    (signaled(lambda a: a["irj"]["J1"].pop("masts")), ["A: mast placement: 1W: no joint lists it"], "a mast that no joint lists"),
+    (signaled(lambda a: a["mast"]["1W"].update(signal="2")), ["A: reference: 1W: its `signal` names signal 2, which does not exist"],
+     "a mast whose signal has no record"),
+    (signaled(lambda a: a["mast"]["1W"].pop("heads")), ["A: expected field: 1W: states no `heads`"], "a mast that states no heads"),
+    # File Form 3.1, 3.24, 3.25: the railroad and its era
+    (prototype("1902", (1990, "Book 1", "COLOR_LIGHT")), ["era: Small: its era 1902 is earlier than the first entry of railroad R"],
+     "an era earlier than the first entry of the railroad"),
+    (prototype("1960", (1950, "Book 2", "COLOR_LIGHT")), ["era: Small: its era 1960 is earlier than rulebook Book 2, of 1985"],
+     "an era earlier than the rulebook"),
+    (prototype("1990", (1950, "Book 1", "POSITION_LIGHT"), (1985, "Book 2", "COLOR_LIGHT")),
+     ["mast family: Small: railroad R has had COLOR_LIGHT and POSITION_LIGHT by 1990, and none is stated"],
+     "a railroad that has had two families of mast, and a layout that states neither"),
+    (prototype("1960", (1950, "Book 1", "POSITION_LIGHT"), (1985, "Book 2", "COLOR_LIGHT"), **{"mast family": "COLOR_LIGHT"}),
+     ["mast family: Small: its `mast family` is COLOR_LIGHT, which railroad R has not had by 1960"],
+     "a family of mast that the railroad has not had by the era"),
+    (broken(LAYOUT, setter("railroad", "Q")), ["reference: Small: its `railroad` names Q, which does not exist"],
+     "a railroad that the file does not hold"),
+    (broken(LAYOUT, setter("disabled checks", ["no such check"])), ["reference: Small: its `disabled checks` name check \"no such check\", which does not exist"],
+     "a disabled check that does not exist"),
+    # Data Model 4.3: a crew's switch on main track
+    (under_ctc({}), ["A: crew switch on CTC main track: 1: it is CREW, and its common, normal and reverse ends are on main track under CTC"],
      "a crew's switch on main track under CTC"),
-    (under_ctc({"beyond": {"normal": "other track"}}),
-     "A: switch 1: it is CREW, and its common and reverse ends are on main track under CTC",
+    (under_ctc({}, one_main), ["A: crew switch on CTC main track: 1: it is CREW, and its common and reverse ends are on main track under CTC"],
      "a crew's switch under CTC with two of its ends on main track"),
-    (methods(("A", "B", "CTC"), ("B", "C", "DTC")), "A: switch 1: it is CREW",
+    (methods(("A", "B", "CTC"), ("B", "C", "DTC")), ["A: crew switch on CTC main track: 1: it is CREW, and its common, normal and reverse ends are on main track under CTC"],
      "a crew's switch on main track where a CTC band and a DTC band meet"),
-    (methods(("A", "B", "DTC")), "A: switch 1: it is CREW",
+    (methods(("A", "B", "DTC")), ["A: crew switch on CTC main track: 1: it is CREW, and its common, normal and reverse ends are on main track under CTC"],
      "a crew's switch on main track where a DTC band ends and the subdivision's CTC goes on"),
-    (broken(SWITCH, setter("beyond", {"reverse": {"line": "L"}})),
-     "A: switch 1: beyond its reverse end begins line L, and the main track of line L already reaches the switch",
-     "a switch that names the line that reaches it"),
-    (broken((), lambda d: (at(d, LINE).update({"main track": {"at": "A", "switch": "1"}}),
-                           at(d, SWITCH).update(beyond={e: "other track" for e in ("common", "normal", "reverse")}))),
-     "is all beyond tagged ends, so the line has no main track",
-     "a line whose `main track` is a switch with a tag on each of its ends"),
-    (under_ctc({}, lambda d: (at(d, SWITCH).update({"follows": "9"}))),
-     "A: switch 1: it follows \"9\", which this file does not hold", "a switch that follows one that the file does not hold"),
-    (broken(SWITCH, setter("beyond", {"common": "other track", "normal": "other track", "reverse": "other track"})),
-     "A: switch 1: main track reaches it, and `beyond` tags all three of its ends",
-     "a switch that main track reaches and whose three ends are tagged"),
 ]
 
 for design, expected, rule in FINDINGS:
     code, found, errors, warnings, _ = derived(design)
-    ok = code == 0 and not errors and found is not None and len(found) == 1 and expected in found[0]
-    check(ok, f"{rule}: derives, with one finding{'' if ok else f'; got {code}, {errors or found}'}")
+    ok = code == 0 and not errors and found is not None and sorted(found) == sorted(expected)
+    n = "one finding" if len(expected) == 1 else f"{len(expected)} findings"
+    check(ok, f"{rule}: derives, with {n}{'' if ok else f'; got {code}, {errors or found}'}")
 
-# Main track with no method of operation. A subdivision that states none is a finding by itself.
+
+def new_findings(change):
+    """What the stand-in finds after a change, beside what it finds without."""
+    d = copy.deepcopy(STAND_IN)
+    d.pop("derived")
+    change(d)
+    code, found, *_ = derived(d)
+    return sorted(set(found or [f"exit {code}"]) - set(findings(STAND_IN["derived"])))
+
+
+STAND_IN_CASES = [
+    (lambda d: d["field units"]["Gilroy"]["interlockings"].append("Sargent"),
+     ["interlocking field unit: Sargent: 2 field units hold its interlocking: Gilroy and Sargent"], "an interlocking that two field units hold"),
+    (lambda d: d["field units"]["Gilroy"]["interlockings"].clear(),
+     ["interlocking field unit: Gilroy: no field unit holds its interlocking"], "an interlocking that no field unit holds"),
+    (lambda d: d["processors"]["Gilroy"]["runs"].append({"office": "SouthCTC"}),
+     ["processor: SouthCTC: it runs on 2 processors: Gilroy and SouthCTC"], "an office that two processors run"),
+    (lambda d: d["processors"]["SouthCTC"]["transports"]["MQTT"]["encodings"].update(USS506={"topic": "/x"}),
+     ["encoding: SouthCTC: encoding USS506 is on transport MQTT, of the kind MQTT"], "an encoding on another kind of transport than its own"),
+    (lambda d: d["places"]["Gilroy"]["train order"]["Gilroy"].update(faces=["E", "W", "N"]),
+     ["Gilroy: train order face: Gilroy: its face N is the letter of no direction word"],
+     "a face of a train order signal that is no direction word of the layout"),
+    (lambda d: d["places"]["Watsonville"]["switch"]["5"].pop("switch.hand"),
+     ["Watsonville: ladder hand: 5: it is on a ladder and states no hand, so its legs are taken normal first"], "a switch on a ladder that states no hand"),
+    (lambda d: d["places"]["Watsonville"]["ladder"].update(Second={"start": {"switch": "3", "end": "common"}}),
+     ["Watsonville: ladder overlap: 11: it is on the ladders Departure and Second",
+      "Watsonville: ladder overlap: 13: it is on the ladders Departure and Second",
+      "Watsonville: ladder overlap: 3: it is on the ladders Departure and Second",
+      "Watsonville: ladder overlap: 5: it is on the ladders Departure and Second",
+      "Watsonville: ladder overlap: 7: it is on the ladders Departure and Second",
+      "Watsonville: ladder overlap: 9: it is on the ladders Departure and Second"], "two ladders with the same switches"),
+    (lambda d: d["places"]["Watsonville"]["ladder"]["Arrival"].update(start={"irj": "J17", "end": "right"}),
+     ["Watsonville: ladder start: Arrival: from its start the track meets no dispatcher's switch at its points"],
+     "a ladder whose start leads to no points"),
+    (lambda d: d["processors"]["Gilroy"]["elements"].append({"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "832T"}}),
+     ["Corporal: two processors: 832T: elements of processors Gilroy and Corporal serve it"], "a track circuit that elements of two processors serve"),
+    (lambda d: d["places"]["Gilroy"]["mast"]["778EC"].update(form="dwarf"),
+     ["Gilroy: mast aspects: 778EC: rulebook SP-1990 has no entry for COLOR_LIGHT, dwarf"], "a form of mast that the rulebook does not have"),
+    (lambda d: d["places"]["Corporal"]["irj"]["J2"]["masts"].append("830EAB"),
+     ["Corporal: mast placement: 830EAB: two joints list it: J2 of Corporal and J1 of Corporal"], "a mast that two joints list"),
+    (lambda d: d["places"]["Christopher"]["switch"]["815A"].update({"switch.authorization": "DISPATCHER"}),
+     ["Christopher: gang: 815A: it states `switch.authorization`, which its leader 815 states"],
+     "a crossover whose second switch states the authorization that its leader states"),
+    (lambda d: (d["offices"].update(NorthCTC={}), d["processors"]["SouthCTC"]["runs"].append({"office": "NorthCTC"}),
+                at(d, ("layout", "subdivision", "Coast", "line", "Coast")).update(
+                    office=[{"from": "San Jose", "to": "Luchessa", "is": "NorthCTC"},
+                            {"from": "Carnadero", "to": "Corporal", "is": "SouthCTC"},
+                            {"from": "Logan", "to": "Watsonville Junction", "is": "SouthCTC"}])),
+     ["station office: Coast Sargent: its interlocking Sargent has no office: no assignment gives it one, and subdivision Coast states none"],
+     "two offices, and a station with an interlocking that is assigned to neither"),
+    (lambda d: (d["processors"]["SouthCTC"]["elements"].clear(), d["places"]["Corporal"]["irj"]["J2"]["masts"].clear(),
+                d["places"]["Christopher"]["irj"]["J8"]["masts"].clear()),
+     ["Christopher: mast placement: 816WAB: no joint lists it",
+      "Corporal: mast placement: 828EA: no joint lists it",
+      "interlocking track: Christopher: its masts and those of Corporal cover the same track: derail 827D of Corporal, section S1 of Corporal, section S2 of Christopher, switch 813 of Christopher, switch 815 of Christopher, switch 815A of Christopher, switch 827 of Corporal, switch 829 of Corporal",
+      "interlocking track: Corporal: its masts and those of Christopher cover the same track: derail 827D of Corporal, section S1 of Corporal, section S2 of Christopher, switch 813 of Christopher, switch 815 of Christopher, switch 815A of Christopher, switch 827 of Corporal, switch 829 of Corporal"],
+     "two interlockings whose home signals on the track between them stand at no joint: a finding on each of the two, and on each mast"),
+]
+for change, expected, rule in STAND_IN_CASES:
+    found = new_findings(change)
+    ok = found == sorted(expected)
+    check(ok, f"SPCoast with {rule}: a finding{'' if ok else f'; got {found}'}")
+
+# Main track with no method of operation.
 d = broken(("layout", "subdivision", "S"), dropper("method"))
-at(d, LINE)["method"].pop(0)
+at(d, LINE)["method"].pop("A1")
 code, found, *_ = derived(d)
-check(code == 0 and any("line L: its main track at A has no method of operation" in g for g in found or []) and len(found) == 2,
-      "main track that no band of `method` covers, in a subdivision that states no method: derives, with a finding")
-
-# Bands that cover all the main track leave nothing to find but the subdivision's own silence.
+check(code == 0 and sorted(found) == sorted(f"A: method of operation: {name}: it is main track with no method of operation: no `method` band of line L "
+                                           "covers it, and subdivision S states no method" for name in ("S1", "S2", "S3", "1")),
+      f"main track that no band of `method` covers, in a subdivision that states no method: a finding on each piece of it")
 d = broken(("layout", "subdivision", "S"), dropper("method"))
-at(d, LINE)["method"] = [{"from": {"end": "left"}, "to": {"end": "right"}, "is": "TWC"}]
+at(d, LINE).pop("method")
 code, found, *_ = derived(d)
-check(code == 0 and found == ["subdivision S: it states no `method`"],
-      "bands that cover all the main track of a subdivision that states no method: no finding about main track")
-
-d = branch(lambda d: d["layout"]["subdivision"]["T"].pop("method"))
+check(code == 0 and found == ["method of operation: L: its main track has no method of operation: the line has no `method` band, "
+                              "and subdivision S states no method"],
+      "a line with main track and no band of `method`, in a subdivision that states no method: one finding, on the line")
+for path in (A + (k, n) for k in ("section", "switch", "bumper", "edge") for n in GOOD["places"]["A"][k]):
+    at(d, path)["tags"] = ["L"]
+at(d, LINE).update(mains={}, **{"freight speed": {}})
 code, found, *_ = derived(d)
-check(code == 0 and sorted(g.split(":")[0] for g in found or []) == ["line M", "subdivision T"]
-      and any("line M: its main track has no method of operation" in g for g in found),
-      "a branch that begins at a tag, in a subdivision that states no method: its main track gives a finding")
+check(code == 0 and found == [], "the same line with no track that is tagged `main track`: it has no main track, and no finding")
 
-d["places"]["A"]["switch"]["1"]["beyond"] = {"reverse": "other track"}
+def branch(**subdivision):
+    """GOOD with a line M of its own subdivision T, which begins at edge E2 and has main track of its own at D."""
+    d = copy.deepcopy(GOOD)
+    d["layout"]["subdivision"]["T"] = {**subdivision, "line": {"M": {
+        "begins at": {"at": "A", "edge": "E2"}, "locations": [{"id": "D", "distance": 0.5}], "stations": {"D": {}}}}}
+    main = ["M", "main track"]
+    d["places"]["D"] = {"section": {"S1": {"a": {"edge": "E1"}, "b": {"bumper": "B1"}, "tags": main}},
+                        "edge": {"E1": {"track": {"section": "S1", "end": "a"}, "tags": main}},
+                        "bumper": {"B1": {"track": {"section": "S1", "end": "b"}, "tags": main}}}
+    return d
+
+
+code, found, *_ = derived(branch())
+check(code == 0 and found == ["method of operation: M: its main track has no method of operation: the line has no `method` band, "
+                              "and subdivision T states no method"],
+      f"a branch with main track, in a subdivision that states no method: one finding, on the branch{'' if found and len(found) == 1 else found}")
+code, found, *_ = derived(branch(method={"is": "DTC"}))
+check(code == 0 and found == [], "the same branch in a subdivision that states its method: no finding")
+d = branch()
+for things in d["places"]["D"].values():
+    for thing in things.values():
+        thing["tags"] = ["M"]
 code, found, *_ = derived(d)
-check(code == 0 and len(found or []) == 1 and found[0].startswith("subdivision T:"),
-      "the same line where no tag names it: it has no main track, and no finding about its method")
+check(code == 0 and found == [], "the same branch with no track that is tagged `main track`: no finding about its method")
+d = second_line(lambda d: (at(d, LINE[:-2]).pop("method"), at(d, S1).update(tags=["M", "main track"]),
+                           at(d, LINE)["method"].update(A1={"from": {"station": "A"}, "to": {"location": "Limit 1"}, "is": "TWC"})))
+code, found, *_ = derived(d)
+check(code == 0 and found == ["method of operation: M: its main track has no method of operation: the line has no `method` band, "
+                              "and subdivision S states no method"],
+      f"a second line of a subdivision that states no method, where bands cover the first: one finding, on the second line{'' if found and len(found) == 1 else found}")
 
-# Data Model 3.3: designs whose main track is well stated.
+# A check that is disabled, and a finding that is ignored (File Form 3.1, 5.3).
+nowhere = broken(A + ("edge", "E1"), setter("leads to", "Yard"))
+at(nowhere, S1)["tags"] = ["main track"]
+code, found, *_ = derived(broken(LAYOUT, setter("disabled checks", ["edge"]), nowhere))
+check(code == 0 and found == ["A: line tag: S1: it carries no line's tag"],
+      "a disabled check gives no finding, and every other check runs")
+ignored = broken(LAYOUT, setter("ignored findings", [{"check": "edge", "item": {"at": "A", "edge": "E1"}, "reason": "Later"}]), nowhere)
+code, after, err = run(json.dumps(ignored))
+after = json.loads(after)
+check(code == 0 and after["layout"]["ignored findings"] == ignored["layout"]["ignored findings"]
+      and any("2 findings, 1 of them ignored by the layout" in e for e in err) and len(findings(after["derived"])) == 2,
+      "an ignored finding: the layout keeps the ignore, and the deriver counts the finding as ignored")
+code, after, err = run(json.dumps(broken(A + ("edge", "E1"), dropper("leads to"), ignored)))
+check(code == 0 and len(json.loads(after)["layout"]["ignored findings"]) == 1 and any("an ignore whose finding does not arise: edge" in e for e in err),
+      "an ignore whose finding does not arise: the deriver says so, and leaves the list to the designer")
+
+# Designs that are well stated.
 for design, rule in [
-    (siding(lambda sw: [sw[n].update(beyond={"reverse": "other track"}) for n in ("1", "2")]),
-     "a track that is other track beyond the switch at each end"),
-    (broken(LINE, dropper("main track")), "a line with no main track"),
-    (under_ctc({}, lambda d: at(d, LINE).pop("main track")), "a crew's switch under CTC on a line with no main track"),
-    (branch(), "a line with track and no `main track`, whose main track begins beyond an end of a switch of another line"),
-    (broken((), lambda d: (at(d, SWITCH).update(beyond={"reverse": "other track"}), in_block(d))),
-     "a line whose `main track` is a block that lies on both sides of a tagged end"),
+    (under_ctc({"switch.authorization": "LOCKED"}, one_main),
+     "a track that is not tagged `main track`, past a locked switch that is"),
+    (broken(LINE, lambda r: (r.pop("mains"), r.pop("freight speed"))), "a line that states no band of main tracks"),
+    (band("passenger speed", "V2", dropper("limit")), "a speed band that states no limit, which the track class gives"),
     (broken(("layout", "subdivision", "S"), lambda r: r.update({"method": {"is": "TWC"}})),
      "a crew's switch on main track under track warrants"),
-    (broken(SWITCH, setter("beyond", {"normal": "other track", "reverse": "other track"})),
-     "a switch where main track begins at the common end"),
-    (under_ctc({"beyond": {"normal": "other track", "reverse": "other track"}}),
-     "a crew's switch under CTC whose normal end is not on main track"),
-    (under_ctc({"switch.authorization": "DISPATCHER"}), "a dispatcher's switch on main track under CTC"),
-    (under_ctc({"switch.authorization": "DUAL"}), "a dual switch on main track under CTC"),
+    (broken(("layout", "subdivision", "S"), lambda r: (r.pop("method"), at({"S": r}, ("S", "line", "L")).update(
+        method={"A1": {"from": {"station": "A"}, "to": {"station": "C"}, "is": "TWC"}}))),
+     "bands that cover all the main track of a subdivision that states no method"),
+    (under_ctc({"switch.authorization": "DISPATCHER", "switch.operation": "POWER"}), "a dispatcher's switch on main track under CTC"),
+    (under_ctc({"switch.authorization": "DUAL", "switch.operation": "POWER"}), "a dual switch on main track under CTC"),
     (under_ctc({"switch.authorization": "LOCKED"}), "a locked switch on main track under CTC"),
     (gang("1"), "a switch on main track under CTC that follows a dispatcher's switch"),
     (gang({"at": "A", "switch": "1"}), "a switch that names the dispatcher's switch that it follows with its place"),
+    (second_line(lambda d: at(d, A + ("bumper", "B1")).update(tags=["L", "M", "main track"])), "an end of track with the tags of two lines"),
+    (detected(), "a design with a track circuit and a block on each side of a joint"),
+    (detected(lambda a: (a["track circuit"].update(OPT={"detector": "optical"}), a["irj"]["J1"].update({"track circuits": ["OPT"]}),
+                         a["block"]["1T"]["track circuits"].append("OPT"), a["block"]["2T"]["track circuits"].insert(0, "OPT"))),
+     "an optical detector at the joint between two blocks, in both"),
+    (signaled(), "a permissive mast that a joint lists"),
+    (broken(A + ("edge", "E1"), setter("leads to", "S")), "an edge that leads to a subdivision of the layout"),
+    (broken(LAYOUT, setter("tag table", {"beet trains": {"meaning": "x"}})), "a layout with a tag of the designer's"),
 ]:
     code, found, errors, warnings, _ = derived(design)
     ok = code == 0 and found == [] and not warnings
     check(ok, f"{rule}: derives with no finding{'' if ok else f'; got {code}, {errors or found}'}")
-
-# A place on no line that states a station: the design is GOOD with the place's location on another line.
-d = copy.deepcopy(GOOD)
-d["places"]["A2"] = {"location": {"line": "Nowhere", "milepost": 1.0},
-                     "track": [{"on": {"bumper": "B9"}, "station": "A"}]}
-code, found, *_ = derived(d)
-check(code == 0 and any("A2: track at" in g and "the place is on no line" in g for g in found or []),
-      "a track of a place that is on no line, which states a station: derives, with a finding")
 
 # ------------------------------------------------------------ warnings (File Form 5.4)
 WARNINGS = [
     (broken(("layout", "subdivision", "S", "method"), setter("is", "ABS")),
      "layout, subdivision, S, method, is: \"ABS\" is a method that this deriver does not know",
      "a subdivision's method that is no known method"),
-    (band("method", 0, setter("is", "ABS")),
-     "method, 0, is: \"ABS\" is a method that this deriver does not know", "a band of `method` whose method is not known"),
+    (band("method", "A1", setter("is", "ABS")),
+     "method, A1, is: \"ABS\" is a method that this deriver does not know", "a band of `method` whose method is not known"),
 ]
 for design, expected, rule in WARNINGS:
     code, found, errors, warnings, _ = derived(design)
     ok = code == 0 and found == [] and len(warnings) == 1 and expected in warnings[0]
     check(ok, f"{rule}: derives with no finding, and the deriver prints a warning{'' if ok else f'; got {code}, {found}, {warnings}'}")
 
-newer = json.dumps(broken((), setter("version", "0.10")))
+newer = json.dumps(broken((), lambda r: r.update({"version": "0.10", "signal bridges": {}})))
 code, after, err = run(newer)
-check(code != 0 and after == newer and any(": warning: version: the file is of version 0.10" in e for e in err),
-      "a file of a newer version (0.10 is newer than 0.9): a warning, and the deriver does not save over it")
+check(code != 0 and after == newer and any(": warning: version: the file is of version 0.10" in e for e in err)
+      and not any(": error of form: " in e for e in err),
+      "a file of a newer version (0.10 is newer than 0.9), with a part that the deriver does not know: a warning, no error, "
+      "and the deriver does not save over it")
 
 print("PASS" if not failures else f"FAIL ({failures})")
 sys.exit(1 if failures else 0)

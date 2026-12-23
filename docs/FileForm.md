@@ -8,9 +8,9 @@
 The [Data Model](DataModel.md) defines the Layout Data Model. This document defines its JSON representation: the parts of
 the file, the fields of each record, how one record refers to another, and how a program reads and writes the file.
 
-> **Not built yet.** The deriver `tools/derive_model.py`, the expander `tools/expand_layout.py`, the viewer `web/viewer.html`,
-> the two design files `tools/coast.design.json` and `tools/spcoast.design.json`, and the example file of 2.3 state an
-> earlier form of the file ([Roadmap](Roadmap.md) 6, item 26).
+> **Not built yet.** The viewer `web/viewer.html` reads an earlier form of the file, and so it does not draw the design files,
+> which are in this form. [Track Plan Method](TrackPlanMethod.md) and three figures of this document show the earlier form too. The deriver
+> `tools/derive_model.py` does not write all of the derived part, nor the text of 6.1 ([Roadmap](Roadmap.md) 6, item 26).
 
 The model rests on these documents:
 

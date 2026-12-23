@@ -15,7 +15,6 @@ and that list goes to stderr too: each entry is a gap in the documents.
 """
 
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -57,20 +56,20 @@ def appliance_id(place, where, ref):
 def office_of(place):
     """The office that the station of a place is assigned to (File Form 3.4)."""
     offices = list(DESIGN.get("offices", {}))
-    loc = DESIGN["places"][place].get("location")
-    for sub in DESIGN["layout"].get("subdivision", {}).values():
-        for lname, line in sub.get("line", {}).items():
-            stations = {s["name"]: s.get("milepost") for s in line.get("stations", [])}
-            if loc and loc.get("line") == lname:        # where the place is (File Form 3.6)
-                milepost = loc.get("milepost", stations.get(loc.get("station")))
-            elif not loc and place in stations:
-                milepost = stations[place]
-            else:
-                continue
-            for a in line.get("office", []):
-                if milepost is not None and stations[a["from"]] <= milepost <= stations[a["to"]]:
-                    return a["is"]
-            return sub.get("office") or (offices[0] if len(offices) == 1 else None)
+    stated = DESIGN["places"][place].get("location")
+    lines = [(sub, name, line) for sub in DESIGN["layout"].get("subdivision", {}).values()
+             for name, line in sub.get("line", {}).items()]
+    if stated is None:          # that of the station with its ID, where exactly one line has one (File Form 3.6)
+        at = [(sub, line, place) for sub, _, line in lines if place in line.get("stations", {})]
+        at = at if len(at) == 1 else []
+    else:
+        at = [(sub, line, stated["location"]) for sub, name, line in lines if name == stated["line"]]
+    for sub, line, location in at:
+        order = {loc["id"]: i for i, loc in enumerate(line.get("locations", []))}      # along the line
+        for a in line.get("office", []):
+            if location in order and order[a["from"]] <= order[location] <= order[a["to"]]:
+                return a["is"]
+        return sub.get("office") or (offices[0] if len(offices) == 1 else None)
     return None
 
 
@@ -81,25 +80,17 @@ def has_interlocking(record):
 def expand_place(place, record, derived):
     """(where, reference) for each appliance of a place."""
     out = []
-    blocks = derived.get("block", {})
-    circuits = sorted({s["track circuit"] for b in blocks.values() for s in b["sections"]}
-                      | {d for b in blocks.values() for d in b.get("detectors", [])})
-
     for kind in ("switch", "derail", "mast"):
         for name in record.get(kind, {}):
             out.append(("plant", {kind: name}))
-    for name in circuits:
+    for name in sorted(record.get("track circuit", {})):
         out.append(("plant", {"track circuit": name}))
     for name, board in record.get("train order", {}).items():      # File Form 3.26: a face and its lever
         for face in board["faces"]:
             out.append(("plant", {"train order": name, "face": face}))
             out.append(("field", {"train order control": name, "face": face}))
 
-    def follower(n, r):        # it states the switch that it follows, or it is XXX[A-Z] beside XXX
-        m = re.fullmatch(r"(.*\d)[A-Z]", n)
-        return "follows" in r or bool(m and m.group(1) in record.get("switch", {}))
-    points = [(n, r) for kind in ("switch", "derail") for n, r in record.get(kind, {}).items()
-              if not follower(n, r)]
+    points = [(n, r) for kind in ("switch", "derail") for n, r in record.get(kind, {}).items() if "follows" not in r]
     locked = [n for n, r in record.get("switch", {}).items() if r.get("switch.authorization") == "LOCKED"]
 
     if office_of(place) and has_interlocking(record):
@@ -117,10 +108,11 @@ def expand_place(place, record, derived):
             out.append(("office", {"signal control": name}))
         for name in record.get("maintainer call", {}):
             out.append(("office", {"maintainer call": name}))
-        for block in blocks.values():
-            for section in block["sections"]:
-                if any(kind_of(c) == "switch" for c in section["covers"]):
-                    out.append(("office", {"track lamp": section["track circuit"]}))
+        for name, circuit in derived.get("track circuit", {}).items():
+            if any(kind_of(c) == "switch" for c in circuit["covers"]):
+                took("Which track circuit is an OS section: each that covers a switch. File Form 6.4 says one that "
+                     "covers a switch and nothing else, and 827T1 of Corporal covers a derail and a section too.")
+                out.append(("office", {"track lamp": name}))
 
     if has_interlocking(record):  # File Form 3.19
         for name, sw in points:

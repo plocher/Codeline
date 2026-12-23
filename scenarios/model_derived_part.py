@@ -11,7 +11,8 @@ part. This scenario states what the deriver gives for it:
   * a way that leaves against a track's current of traffic is a route, and says which track;
   * a way over a locked switch from its common end to its reverse end is no route; the way
     back, from its reverse end, is one;
-  * a ladder's positions are numbered by the yard's tracks (Object:SELECTOR).
+  * a ladder's positions are numbered by the yard's tracks (Object:SELECTOR);
+  * a current-sensing track circuit covers everything between its insulated joints (Object:TRACK_CIRCUIT).
 
 Run from the repository root: uv run python scenarios/model_derived_part.py
 """
@@ -77,6 +78,13 @@ check(bool(ladders) and all(list(lad["positions"]) == [str(n) for n in range(1, 
 pairs = [{p: v["block"][:1] for p, v in lad["positions"].items()} for lad in ladders.values()]
 check(len(pairs) == 2 and all(pairs[0].get(p) == t for p, t in pairs[1].items() if p in pairs[0]),
       "two ladders that face each other give a yard track one number")
+
+covers = {name: r["covers"] for name, r in DERIVED["places"]["Corporal"]["track circuit"].items()}
+kinds = {name: sorted(k for c in cs for k in c if k != "at") for name, cs in covers.items()}
+check(kinds.get("829T1") == ["switch"] and kinds.get("827T1") == ["derail", "section", "switch"] and kinds.get("832T") == ["section"],
+      "Corporal: 829T1 covers its switch alone, 827T1 the derail and the track between as well, and 832T a section")
+check({"at": "Sargent", "switch": "1"} in covers.get("1T1", []) and "833T" not in covers,
+      "Corporal 1T1 runs on through both switches of the siding to Sargent; optical 833T covers a spot, and is left out")
 
 print("PASS" if not failures else f"FAIL ({failures})")
 sys.exit(1 if failures else 0)

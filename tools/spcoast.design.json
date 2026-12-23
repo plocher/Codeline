@@ -2,7 +2,7 @@
  "version": "0.1",
  "layout": {
   "name": "SPCoast",
-  "railroad": "Southern Pacific",
+  "railroad": "SP",
   "region": "Coast Line",
   "era": "1992",
   "directions": {
@@ -16,132 +16,209 @@
     },
     "line": {
      "Coast": {
-      "stations": [
+      "locations": [
        {
-        "name": "San Jose",
-        "milepost": 46.9
+        "id": "San Jose",
+        "distance": 46.9
        },
        {
-        "name": "Tamien",
-        "milepost": 48.5
+        "id": "Tamien",
+        "distance": 48.5
        },
        {
-        "name": "Lick",
-        "milepost": 50.9
+        "id": "Lick",
+        "distance": 50.9
        },
        {
-        "name": "Capitol",
-        "milepost": 52.4
+        "id": "Capitol",
+        "distance": 52.4
        },
        {
-        "name": "Blossom Hill",
-        "milepost": 55.7
+        "id": "Blossom Hill",
+        "distance": 55.7
        },
        {
-        "name": "Coyote",
-        "milepost": 59.9
+        "id": "Coyote",
+        "distance": 59.9
        },
        {
-        "name": "Perry",
-        "milepost": 64.5
+        "id": "Perry",
+        "distance": 64.5
        },
        {
-        "name": "Morgan Hill",
-        "milepost": 67.5
+        "id": "Morgan Hill",
+        "distance": 67.5
        },
        {
-        "name": "San Martin",
-        "milepost": 71.2
+        "id": "San Martin",
+        "distance": 71.2
        },
        {
-        "name": "Rucker",
-        "milepost": 75.1
+        "id": "Rucker",
+        "distance": 75.1
        },
        {
-        "name": "Gilroy",
-        "milepost": 77.0
+        "id": "Gilroy",
+        "distance": 77.0
        },
        {
-        "name": "Luchessa",
-        "milepost": 78.4
+        "id": "MP 77.3",
+        "distance": 77.3
        },
        {
-        "name": "Carnadero",
-        "milepost": 79.7
+        "id": "Luchessa",
+        "distance": 78.4
        },
        {
-        "name": "Corporal",
-        "milepost": 83.0
+        "id": "Carnadero",
+        "distance": 79.7
        },
        {
-        "name": "Sargent",
-        "milepost": 83.6
+        "id": "Christopher",
+        "distance": 81.3
        },
        {
-        "name": "Logan",
-        "milepost": 89.7
+        "id": "Corporal",
+        "distance": 83.0
        },
        {
-        "name": "Aromas",
-        "milepost": 91.5
+        "id": "Sargent",
+        "distance": 83.6
        },
        {
-        "name": "Watsonville Junction",
-        "milepost": 97.3
+        "id": "Logan",
+        "distance": 89.7
+       },
+       {
+        "id": "Aromas",
+        "distance": 91.5
+       },
+       {
+        "id": "Watsonville Junction",
+        "distance": 97.3
        }
       ],
-      "main track": {
-       "at": "GCaltrain",
-       "irj": "J3",
-       "end": "right"
+      "stations": {
+       "San Jose": {},
+       "Tamien": {},
+       "Lick": {},
+       "Capitol": {},
+       "Blossom Hill": {},
+       "Coyote": {},
+       "Perry": {},
+       "Morgan Hill": {},
+       "San Martin": {},
+       "Rucker": {},
+       "Gilroy": {},
+       "Luchessa": {},
+       "Carnadero": {},
+       "Corporal": {},
+       "Sargent": {},
+       "Logan": {},
+       "Aromas": {},
+       "Watsonville Junction": {}
       },
-      "mains": [
-       {
+      "mains": {
+       "M1": {
         "from": {
-         "station": "Gilroy"
+         "at": "GCaltrain",
+         "edge": "E1"
         },
         "to": {
-         "station": "Luchessa"
+         "at": "Luchessa",
+         "switch": "783"
         },
-        "is": "MT"
+        "is": "MT",
+        "main tracks": [
+         {
+          "id": "T1"
+         }
+        ]
        },
-       {
+       "M2": {
         "from": {
-         "station": "Luchessa"
+         "at": "Luchessa",
+         "switch": "783"
         },
         "to": {
-         "station": "Corporal"
+         "at": "Corporal",
+         "switch": "829"
         },
-        "is": "Double"
+        "is": "Double",
+        "main tracks": [
+         {
+          "id": "T2"
+         },
+         {
+          "id": "T3"
+         }
+        ],
+        "current of traffic": {
+         "T2": "left",
+         "T3": "right"
+        }
        },
-       {
+       "M3": {
         "from": {
-         "station": "Corporal"
+         "at": "Corporal",
+         "switch": "829"
         },
         "to": {
-         "station": "Watsonville Junction"
+         "at": "Watsonville",
+         "switch": "837"
         },
-        "is": "MT"
+        "is": "MT",
+        "main tracks": [
+         {
+          "id": "T4"
+         }
+        ]
+       },
+       "M4": {
+        "from": {
+         "at": "Watsonville",
+         "switch": "837"
+        },
+        "to": {
+         "at": "Watsonville",
+         "switch": "3"
+        },
+        "is": "Double",
+        "main tracks": [
+         {
+          "id": "T5"
+         },
+         {
+          "id": "T6"
+         }
+        ],
+        "current of traffic": {
+         "T5": "left",
+         "T6": "right"
+        }
        }
-      ]
+      }
      }
     }
    }
   }
  },
  "railroads": {
-  "Southern Pacific": [
-   {
-    "from": 1990,
-    "rulebook": "SP-1990",
-    "mast family": "COLOR_LIGHT"
-   },
-   {
-    "from": 1996,
-    "rulebook": "GCOR",
-    "mast family": "COLOR_LIGHT"
-   }
-  ]
+  "SP": {
+   "name": "Southern Pacific",
+   "entries": [
+    {
+     "from": 1990,
+     "rulebook": "SP-1990",
+     "mast family": "COLOR_LIGHT"
+    },
+    {
+     "from": 1996,
+     "rulebook": "GCOR",
+     "mast family": "COLOR_LIGHT"
+    }
+   ]
+  }
  },
  "rulebooks": {
   "GCOR": {
@@ -199,89 +276,92 @@
   "GCaltrain": {
    "location": {
     "line": "Coast",
-    "station": "Gilroy"
+    "location": "Gilroy"
    },
    "block": {
     "771T1": {
-     "sections": [
-      {
-       "switch": "771"
-      }
+     "track circuits": [
+      "771T1"
      ]
     },
     "771T": {
-     "sections": [
-      {
-       "irj": "J1",
-       "end": "left"
-      }
+     "track circuits": [
+      "771T"
      ]
     },
     "772AT": {
-     "sections": [
-      {
-       "irj": "J5",
-       "end": "right"
-      }
+     "track circuits": [
+      "772AT"
      ]
     },
     "772BT": {
-     "sections": [
-      {
-       "irj": "J6",
-       "end": "right"
-      }
+     "track circuits": [
+      "772BT"
      ]
     },
     "772CT": {
-     "sections": [
-      {
-       "irj": "J7",
-       "end": "right"
-      }
+     "track circuits": [
+      "772CT"
      ]
     },
     "773T1": {
-     "sections": [
-      {
-       "switch": "773"
-      }
+     "track circuits": [
+      "773T1"
      ]
     },
     "775T1": {
-     "sections": [
-      {
-       "switch": "775"
-      }
+     "track circuits": [
+      "775T1"
      ]
     },
     "776T": {
-     "sections": [
-      {
-       "irj": "J3",
-       "end": "right"
-      }
+     "track circuits": [
+      "776T"
      ]
     }
    },
    "bumper": {
     "772AT": {
      "track": {
-      "irj": "J5",
-      "end": "right"
-     }
+      "section": "S1",
+      "end": "b"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "772BT": {
      "track": {
-      "irj": "J6",
-      "end": "right"
-     }
+      "section": "S2",
+      "end": "b"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "772CT": {
      "track": {
-      "irj": "J7",
-      "end": "right"
-     }
+      "section": "S3",
+      "end": "b"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "edge": {
+    "E1": {
+     "track": {
+      "section": "S4",
+      "end": "a"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "house": {
@@ -310,7 +390,8 @@
     },
     "J1": {
      "left": {
-      "edge": "E1"
+      "section": "S4",
+      "end": "b"
      },
      "right": {
       "switch": "771",
@@ -326,7 +407,8 @@
       "end": "reverse"
      },
      "right": {
-      "bumper": "772AT"
+      "section": "S1",
+      "end": "a"
      },
      "masts": [
       "774WE"
@@ -338,7 +420,8 @@
       "end": "normal"
      },
      "right": {
-      "bumper": "772BT"
+      "section": "S2",
+      "end": "a"
      },
      "masts": [
       "774WD"
@@ -350,7 +433,8 @@
       "end": "reverse"
      },
      "right": {
-      "bumper": "772CT"
+      "section": "S3",
+      "end": "a"
      },
      "masts": [
       "774WC"
@@ -362,9 +446,8 @@
       "end": "normal"
      },
      "right": {
-      "at": "Gilroy",
-      "irj": "J1",
-      "end": "left"
+      "section": "S5",
+      "end": "a"
      },
      "masts": [
       "774WAB"
@@ -376,42 +459,99 @@
      "kind": "CONTROLLED",
      "signal": "774",
      "direction": "right",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "774WAB": {
      "kind": "CONTROLLED",
      "signal": "774",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "774WC": {
      "kind": "CONTROLLED",
      "signal": "774",
      "direction": "left",
-     "heads": [
-      "C"
-     ]
+     "heads": 1
     },
     "774WD": {
      "kind": "CONTROLLED",
      "signal": "774",
      "direction": "left",
-     "heads": [
-      "D"
-     ]
+     "heads": 1
     },
     "774WE": {
      "kind": "CONTROLLED",
      "signal": "774",
      "direction": "left",
-     "heads": [
-      "E"
+     "heads": 1
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "b": {
+      "bumper": "772AT"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "b": {
+      "bumper": "772BT"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J7",
+      "end": "right"
+     },
+     "b": {
+      "bumper": "772CT"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "irj": "J3",
+      "end": "right"
+     },
+     "b": {
+      "at": "Gilroy",
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
      ]
     }
    },
@@ -434,9 +574,16 @@
       "irj": "J2",
       "end": "left"
      },
+     "track circuits": [
+      "771T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "773": {
      "common": {
@@ -451,9 +598,16 @@
       "irj": "J5",
       "end": "left"
      },
+     "track circuits": [
+      "773T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "775": {
      "common": {
@@ -468,62 +622,95 @@
       "irj": "J7",
       "end": "left"
      },
+     "track circuits": [
+      "775T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "edge": {
-    "E1": {
-     "track": {
-      "irj": "J1",
-      "end": "left"
-     }
+   "track circuit": {
+    "771T1": {
+     "detector": "current-sensing"
+    },
+    "771T": {
+     "on": {
+      "section": "S4"
+     },
+     "detector": "current-sensing"
+    },
+    "772AT": {
+     "on": {
+      "section": "S1"
+     },
+     "detector": "current-sensing"
+    },
+    "772BT": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
+    },
+    "772CT": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
+    },
+    "773T1": {
+     "detector": "current-sensing"
+    },
+    "775T1": {
+     "detector": "current-sensing"
+    },
+    "776T": {
+     "on": {
+      "section": "S5"
+     },
+     "detector": "current-sensing"
     }
    }
   },
   "Gilroy": {
    "location": {
     "line": "Coast",
-    "milepost": 77.3
+    "location": "MP 77.3"
+   },
+   "office": {
+    "lamp": {
+     "EFLK": {},
+     "WFLK": {}
+    }
    },
    "block": {
     "01T": {
-     "sections": [
-      {
-       "irj": "J2",
-       "end": "right"
-      }
+     "track circuits": [
+      "01T"
      ]
     },
     "777T1": {
-     "sections": [
-      {
-       "switch": "777"
-      }
+     "track circuits": [
+      "777T1"
      ]
     },
     "779T": {
-     "sections": [
-      {
-       "irj": "J6",
-       "end": "right"
-      }
+     "track circuits": [
+      "779T"
      ]
     },
     "780T": {
-     "sections": [
-      {
-       "irj": "J3",
-       "end": "right"
-      }
+     "track circuits": [
+      "780T"
      ]
     },
     "781T1": {
-     "sections": [
-      {
-       "switch": "781"
-      }
+     "track circuits": [
+      "781T1"
      ]
     }
    },
@@ -538,14 +725,14 @@
       "end": "normal"
      },
      "right": {
-      "irj": "J4",
-      "end": "left"
+      "section": "S1",
+      "end": "a"
      }
     },
     "J4": {
      "left": {
-      "irj": "J3",
-      "end": "right"
+      "section": "S1",
+      "end": "b"
      },
      "right": {
       "switch": "781",
@@ -555,8 +742,8 @@
     "J1": {
      "left": {
       "at": "GCaltrain",
-      "irj": "J3",
-      "end": "right"
+      "section": "S5",
+      "end": "b"
      },
      "right": {
       "switch": "777",
@@ -572,8 +759,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J5",
-      "end": "left"
+      "section": "S2",
+      "end": "a"
      },
      "masts": [
       "778WC"
@@ -581,8 +768,8 @@
     },
     "J5": {
      "left": {
-      "irj": "J2",
-      "end": "right"
+      "section": "S2",
+      "end": "b"
      },
      "right": {
       "switch": "781",
@@ -598,9 +785,8 @@
       "end": "common"
      },
      "right": {
-      "at": "Luchessa",
-      "irj": "J2",
-      "end": "left"
+      "section": "S3",
+      "end": "a"
      },
      "masts": [
       "778WAB"
@@ -620,34 +806,69 @@
      "kind": "CONTROLLED",
      "signal": "778",
      "direction": "right",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "778EC": {
      "kind": "CONTROLLED",
      "signal": "778",
      "direction": "right",
-     "heads": [
-      "C"
-     ]
+     "heads": 1
     },
     "778WAB": {
      "kind": "CONTROLLED",
      "signal": "778",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "778WC": {
      "kind": "CONTROLLED",
      "signal": "778",
      "direction": "left",
-     "heads": [
-      "C"
+     "heads": 1
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "irj": "J3",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J2",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J5",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "b": {
+      "at": "Luchessa",
+      "irj": "J2",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
      ]
     }
    },
@@ -670,11 +891,18 @@
       "irj": "J2",
       "end": "left"
      },
+     "track circuits": [
+      "777T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.ceiling.normal": "CLEAR",
-     "switch.ceiling.reverse": "RESTRICTING"
+     "switch.ceiling.reverse": "RESTRICTING",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "781": {
      "common": {
@@ -689,11 +917,44 @@
       "irj": "J5",
       "end": "right"
      },
+     "track circuits": [
+      "781T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.ceiling.normal": "CLEAR",
-     "switch.ceiling.reverse": "RESTRICTING"
+     "switch.ceiling.reverse": "RESTRICTING",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "track circuit": {
+    "01T": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
+    },
+    "777T1": {
+     "detector": "current-sensing"
+    },
+    "779T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
+    },
+    "780T": {
+     "on": {
+      "section": "S1"
+     },
+     "detector": "current-sensing"
+    },
+    "781T1": {
+     "detector": "current-sensing"
     }
    },
    "train order": {
@@ -703,84 +964,61 @@
       "W"
      ]
     }
-   },
-   "office": {
-    "lamp": {
-     "EFLK": {},
-     "WFLK": {}
-    }
    }
   },
   "Luchessa": {
    "block": {
     "03T": {
-     "sections": [
-      {
-       "irj": "J9",
-       "end": "right"
-      }
+     "track circuits": [
+      "03T"
      ]
     },
     "783T1": {
-     "sections": [
-      {
-       "switch": "783"
-      }
+     "track circuits": [
+      "783T1"
      ]
     },
     "785T": {
-     "sections": [
-      {
-       "irj": "J8",
-       "end": "right"
-      }
+     "track circuits": [
+      "785T"
      ]
     },
     "786T": {
-     "sections": [
-      {
-       "irj": "J6",
-       "end": "right"
-      }
+     "track circuits": [
+      "786T"
      ]
     },
     "793T": {
-     "sections": [
-      {
-       "irj": "J3",
-       "end": "left"
-      }
+     "track circuits": [
+      "793T"
      ]
     },
     "795T1": {
-     "sections": [
-      {
-       "switch": "795"
-      }
+     "track circuits": [
+      "795T1"
      ]
     },
     "797T": {
-     "sections": [
-      {
-       "irj": "J5",
-       "end": "right"
-      }
+     "track circuits": [
+      "797T"
      ]
     },
     "799T1": {
-     "sections": [
-      {
-       "switch": "799"
-      }
+     "track circuits": [
+      "799T1"
      ]
     }
    },
    "bumper": {
     "Gilroy Industry": {
      "track": {
-      "irj": "J1",
-      "end": "left"
-     }
+      "section": "S1",
+      "end": "a"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "derail": {
@@ -790,13 +1028,28 @@
       "end": "right"
      },
      "reverse": {
-      "switch": "795",
-      "end": "reverse"
+      "section": "S2",
+      "end": "a"
      },
      "follows": "795",
      "switch.operation": "POWER",
      "switch.ceiling.normal": "STOP",
-     "switch.ceiling.reverse": "RESTRICTING"
+     "switch.ceiling.reverse": "RESTRICTING",
+     "tags": [
+      "Coast"
+     ]
+    }
+   },
+   "edge": {
+    "E1": {
+     "track": {
+      "section": "S4",
+      "end": "b"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "house": {
@@ -819,14 +1072,14 @@
       "end": "common"
      },
      "right": {
-      "irj": "J7",
-      "end": "left"
+      "section": "S3",
+      "end": "a"
      }
     },
     "J7": {
      "left": {
-      "irj": "J5",
-      "end": "right"
+      "section": "S3",
+      "end": "b"
      },
      "right": {
       "switch": "799",
@@ -836,8 +1089,8 @@
     "J2": {
      "left": {
       "at": "Gilroy",
-      "irj": "J6",
-      "end": "right"
+      "section": "S3",
+      "end": "b"
      },
      "right": {
       "switch": "783",
@@ -853,7 +1106,8 @@
       "end": "reverse"
      },
      "right": {
-      "edge": "E1"
+      "section": "S4",
+      "end": "a"
      },
      "masts": [
       "784WD"
@@ -865,9 +1119,8 @@
       "end": "normal"
      },
      "right": {
-      "at": "Christopher",
-      "irj": "J1",
-      "end": "left"
+      "section": "S5",
+      "end": "a"
      },
      "masts": [
       "784WBC"
@@ -879,9 +1132,8 @@
       "end": "reverse"
      },
      "right": {
-      "at": "Christopher",
-      "irj": "J2",
-      "end": "left"
+      "section": "S6",
+      "end": "a"
      },
      "masts": [
       "784WA"
@@ -889,8 +1141,8 @@
     },
     "J3": {
      "left": {
-      "irj": "J1",
-      "end": "right"
+      "section": "S7",
+      "end": "b"
      },
      "right": {
       "derail": "795D",
@@ -902,11 +1154,12 @@
     },
     "J1": {
      "left": {
-      "bumper": "Gilroy Industry"
+      "section": "S1",
+      "end": "b"
      },
      "right": {
-      "irj": "J3",
-      "end": "left"
+      "section": "S7",
+      "end": "a"
      }
     }
    },
@@ -920,42 +1173,130 @@
      "kind": "CONTROLLED",
      "signal": "784",
      "direction": "right",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "784EC": {
      "kind": "CONTROLLED",
      "signal": "784",
      "direction": "right",
-     "heads": [
-      "C"
-     ]
+     "heads": 1
     },
     "784WA": {
      "kind": "CONTROLLED",
      "signal": "784",
      "direction": "left",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "784WBC": {
      "kind": "CONTROLLED",
      "signal": "784",
      "direction": "left",
-     "heads": [
-      "B",
-      "C"
-     ]
+     "heads": 2
     },
     "784WD": {
      "kind": "CONTROLLED",
      "signal": "784",
      "direction": "left",
-     "heads": [
-      "D"
+     "heads": 1
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "bumper": "Gilroy Industry"
+     },
+     "b": {
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "derail": "795D",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "795",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J7",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "irj": "J9",
+      "end": "right"
+     },
+     "b": {
+      "edge": "E1"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "irj": "J8",
+      "end": "right"
+     },
+     "b": {
+      "at": "Christopher",
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "b": {
+      "at": "Christopher",
+      "irj": "J2",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "a": {
+      "irj": "J1",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J3",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
      ]
     }
    },
@@ -978,9 +1319,16 @@
       "irj": "J6",
       "end": "left"
      },
+     "track circuits": [
+      "783T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "795": {
      "common": {
@@ -992,12 +1340,19 @@
       "end": "right"
      },
      "reverse": {
-      "derail": "795D",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
+     "track circuits": [
+      "795T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "799": {
      "common": {
@@ -1012,92 +1367,99 @@
       "irj": "J9",
       "end": "left"
      },
+     "track circuits": [
+      "799T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "edge": {
-    "E1": {
-     "track": {
-      "irj": "J9",
-      "end": "right"
-     }
-    }
-   },
-   "track": [
-    {
+   "track circuit": {
+    "03T": {
      "on": {
-      "irj": "J8",
-      "end": "right"
+      "section": "S4"
      },
-     "direction": "left"
+     "detector": "current-sensing"
     },
-    {
+    "783T1": {
+     "detector": "current-sensing"
+    },
+    "785T": {
      "on": {
-      "irj": "J6",
-      "end": "right"
+      "section": "S5"
      },
-     "direction": "right"
+     "detector": "current-sensing"
+    },
+    "786T": {
+     "on": {
+      "section": "S6"
+     },
+     "detector": "current-sensing"
+    },
+    "793T": {
+     "on": {
+      "section": "S7"
+     },
+     "detector": "current-sensing"
+    },
+    "795T1": {
+     "detector": "current-sensing"
+    },
+    "797T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
+    },
+    "799T1": {
+     "detector": "current-sensing"
     }
-   ]
+   }
   },
   "Christopher": {
    "location": {
     "line": "Coast",
-    "milepost": 81.3
+    "location": "Christopher"
    },
    "block": {
     "01T": {
-     "sections": [
-      {
-       "irj": "J3",
-       "end": "right"
-      }
+     "track circuits": [
+      "01T"
      ]
     },
     "813T1": {
-     "sections": [
-      {
-       "switch": "813"
-      }
+     "track circuits": [
+      "813T1"
      ]
     },
     "815T1": {
-     "sections": [
-      {
-       "switch": "815"
-      }
+     "track circuits": [
+      "815T1"
      ]
     },
     "815AT1": {
-     "sections": [
-      {
-       "switch": "815A"
-      }
+     "track circuits": [
+      "815AT1"
      ]
     },
     "817T1": {
-     "sections": [
-      {
-       "switch": "817"
-      }
+     "track circuits": [
+      "817T1"
      ]
     },
     "819T": {
-     "sections": [
-      {
-       "irj": "J8",
-       "end": "right"
-      }
+     "track circuits": [
+      "819T"
      ]
     },
     "820T": {
-     "sections": [
-      {
-       "irj": "J9",
-       "end": "right"
-      }
+     "track circuits": [
+      "820T"
      ]
     }
    },
@@ -1142,8 +1504,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J7",
-      "end": "left"
+      "section": "S1",
+      "end": "a"
      },
      "masts": [
       "814WA"
@@ -1151,8 +1513,8 @@
     },
     "J7": {
      "left": {
-      "irj": "J3",
-      "end": "right"
+      "section": "S1",
+      "end": "b"
      },
      "right": {
       "switch": "817",
@@ -1168,9 +1530,8 @@
       "end": "common"
      },
      "right": {
-      "at": "Corporal",
-      "irj": "J2",
-      "end": "left"
+      "section": "S2",
+      "end": "a"
      },
      "masts": [
       "816WAB"
@@ -1182,9 +1543,8 @@
       "end": "common"
      },
      "right": {
-      "at": "Corporal",
-      "irj": "J1",
-      "end": "left"
+      "section": "S3",
+      "end": "a"
      },
      "masts": [
       "818WAB"
@@ -1193,8 +1553,8 @@
     "J1": {
      "left": {
       "at": "Luchessa",
-      "irj": "J8",
-      "end": "right"
+      "section": "S5",
+      "end": "b"
      },
      "right": {
       "switch": "815A",
@@ -1207,8 +1567,8 @@
     "J2": {
      "left": {
       "at": "Luchessa",
-      "irj": "J6",
-      "end": "right"
+      "section": "S6",
+      "end": "b"
      },
      "right": {
       "switch": "813",
@@ -1232,52 +1592,82 @@
      "kind": "CONTROLLED",
      "signal": "814",
      "direction": "right",
-     "heads": [
-      "A",
-      "B",
-      "C"
-     ]
+     "heads": 3
     },
     "814WA": {
      "kind": "CONTROLLED",
      "signal": "814",
      "direction": "left",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "816EA": {
      "kind": "CONTROLLED",
      "signal": "816",
      "direction": "right",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "816WAB": {
      "kind": "CONTROLLED",
      "signal": "816",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "818EA": {
      "kind": "CONTROLLED",
      "signal": "818",
      "direction": "right",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "818WAB": {
      "kind": "CONTROLLED",
      "signal": "818",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
+     "heads": 2
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "irj": "J3",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J7",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J8",
+      "end": "right"
+     },
+     "b": {
+      "at": "Corporal",
+      "irj": "J2",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J9",
+      "end": "right"
+     },
+     "b": {
+      "at": "Corporal",
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
      ]
     }
    },
@@ -1306,9 +1696,16 @@
       "irj": "J3",
       "end": "left"
      },
+     "track circuits": [
+      "813T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "815": {
      "common": {
@@ -1323,9 +1720,16 @@
       "irj": "J5",
       "end": "left"
      },
+     "track circuits": [
+      "815T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "815A": {
      "common": {
@@ -1340,9 +1744,16 @@
       "irj": "J5",
       "end": "right"
      },
-     "switch.authorization": "DISPATCHER",
+     "follows": "815",
+     "track circuits": [
+      "815AT1"
+     ],
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "817": {
      "common": {
@@ -1357,27 +1768,50 @@
       "irj": "J7",
       "end": "right"
      },
+     "track circuits": [
+      "817T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "track": [
-    {
+   "track circuit": {
+    "01T": {
      "on": {
-      "irj": "J8",
-      "end": "right"
+      "section": "S1"
      },
-     "direction": "left"
+     "detector": "current-sensing"
     },
-    {
+    "813T1": {
+     "detector": "current-sensing"
+    },
+    "815T1": {
+     "detector": "current-sensing"
+    },
+    "815AT1": {
+     "detector": "current-sensing"
+    },
+    "817T1": {
+     "detector": "current-sensing"
+    },
+    "819T": {
      "on": {
-      "irj": "J9",
-      "end": "right"
+      "section": "S2"
      },
-     "direction": "right"
+     "detector": "current-sensing"
+    },
+    "820T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
     }
-   ]
+   }
   },
   "Corporal": {
    "field": {
@@ -1389,50 +1823,43 @@
      }
     }
    },
+   "office": {
+    "lamp": {
+     "EFLK": {},
+     "WFLK": {}
+    }
+   },
    "block": {
     "01T": {
-     "sections": [
-      {
-       "irj": "J6",
-       "end": "left"
-      }
+     "track circuits": [
+      "01T"
      ]
     },
     "1T1": {
-     "sections": [
-      {
-       "switch": "1"
-      }
+     "track circuits": [
+      "1T1"
      ]
     },
     "827T1": {
-     "sections": [
-      {
-       "switch": "827"
-      }
+     "track circuits": [
+      "827T1"
      ]
     },
     "829T1": {
-     "sections": [
-      {
-       "switch": "829"
-      }
+     "track circuits": [
+      "829T1"
      ]
     },
     "832T": {
-     "sections": [
-      {
-       "irj": "J7",
-       "end": "left"
-      }
+     "track circuits": [
+      "832T",
+      "833T"
      ]
     },
     "834T": {
-     "sections": [
-      {
-       "irj": "J7",
-       "end": "right"
-      }
+     "track circuits": [
+      "833T",
+      "834T"
      ]
     }
    },
@@ -1443,13 +1870,16 @@
       "end": "left"
      },
      "reverse": {
-      "switch": "827",
-      "end": "reverse"
+      "section": "S1",
+      "end": "a"
      },
      "follows": "827",
      "switch.operation": "POWER",
      "switch.ceiling.normal": "STOP",
-     "switch.ceiling.reverse": "RESTRICTING"
+     "switch.ceiling.reverse": "RESTRICTING",
+     "tags": [
+      "Coast"
+     ]
     }
    },
    "house": {
@@ -1458,8 +1888,8 @@
    "irj": {
     "J6": {
      "left": {
-      "irj": "J4",
-      "end": "right"
+      "section": "S2",
+      "end": "b"
      },
      "right": {
       "switch": "1",
@@ -1478,13 +1908,12 @@
     },
     "J7": {
      "left": {
-      "irj": "J5",
-      "end": "right"
+      "section": "S3",
+      "end": "b"
      },
      "right": {
-      "at": "Sargent",
-      "irj": "J1",
-      "end": "left"
+      "section": "S4",
+      "end": "a"
      },
      "masts": [
       "831WA",
@@ -1497,8 +1926,8 @@
     "J2": {
      "left": {
       "at": "Christopher",
-      "irj": "J8",
-      "end": "right"
+      "section": "S2",
+      "end": "b"
      },
      "right": {
       "switch": "827",
@@ -1511,8 +1940,8 @@
     "J1": {
      "left": {
       "at": "Christopher",
-      "irj": "J9",
-      "end": "right"
+      "section": "S3",
+      "end": "b"
      },
      "right": {
       "switch": "829",
@@ -1528,8 +1957,8 @@
       "end": "common"
      },
      "right": {
-      "irj": "J6",
-      "end": "left"
+      "section": "S2",
+      "end": "a"
      },
      "masts": [
       "828WA"
@@ -1541,8 +1970,8 @@
       "end": "common"
      },
      "right": {
-      "irj": "J7",
-      "end": "left"
+      "section": "S3",
+      "end": "a"
      },
      "masts": [
       "830WAB"
@@ -1559,48 +1988,119 @@
      "kind": "CONTROLLED",
      "signal": "828",
      "direction": "right",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "828WA": {
      "kind": "CONTROLLED",
      "signal": "828",
      "direction": "left",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "830EAB": {
      "kind": "CONTROLLED",
      "signal": "830",
      "direction": "right",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "830WAB": {
      "kind": "CONTROLLED",
      "signal": "830",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "831WA": {
      "kind": "PERMISSIVE",
      "direction": "left",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "832EA": {
      "kind": "PERMISSIVE",
      "direction": "right",
-     "heads": [
-      "A"
+     "heads": 1
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "derail": "827D",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "827",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J6",
+      "end": "left"
+     },
+     "tags": [
+      "Coast"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J7",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "irj": "J7",
+      "end": "right"
+     },
+     "b": {
+      "at": "Sargent",
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Sargent",
+      "switch": "1",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast"
+     ]
+    },
+    "S6": {
+     "a": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Sargent",
+      "switch": "1",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast"
      ]
     }
    },
@@ -1619,25 +2119,26 @@
       "end": "right"
      },
      "normal": {
-      "at": "Sargent",
-      "switch": "1",
-      "end": "normal"
+      "section": "S5",
+      "end": "a"
      },
      "reverse": {
-      "at": "Sargent",
-      "switch": "1",
-      "end": "reverse"
+      "section": "S6",
+      "end": "a"
      },
+     "track circuits": [
+      "1T1"
+     ],
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.ceiling.normal": "RESTRICTING",
-     "switch.ceiling.reverse": "RESTRICTING"
+     "switch.ceiling.reverse": "RESTRICTING",
+     "tags": [
+      "Coast"
+     ]
     },
     "827": {
-     "beyond": {
-      "reverse": "other track"
-     },
      "common": {
       "irj": "J2",
       "end": "right"
@@ -1647,12 +2148,19 @@
       "end": "left"
      },
      "reverse": {
-      "derail": "827D",
-      "end": "reverse"
+      "section": "S1",
+      "end": "b"
      },
+     "track circuits": [
+      "827T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "829": {
      "common": {
@@ -1667,15 +2175,48 @@
       "irj": "J1",
       "end": "right"
      },
+     "track circuits": [
+      "829T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "SPRING",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "office": {
-    "lamp": {
-     "EFLK": {},
-     "WFLK": {}
+   "track circuit": {
+    "01T": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
+    },
+    "1T1": {
+     "detector": "current-sensing"
+    },
+    "827T1": {
+     "detector": "current-sensing"
+    },
+    "829T1": {
+     "detector": "current-sensing"
+    },
+    "832T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
+    },
+    "834T": {
+     "on": {
+      "section": "S4"
+     },
+     "detector": "current-sensing"
+    },
+    "833T": {
+     "detector": "optical"
     }
    }
   },
@@ -1692,43 +2233,36 @@
      }
     }
    },
+   "office": {
+    "lamp": {
+     "HBAK": {},
+     "837T1K": {}
+    }
+   },
    "block": {
     "01T": {
-     "sections": [
-      {
-       "irj": "J2",
-       "end": "right"
-      }
+     "track circuits": [
+      "01T"
      ]
     },
     "1T1": {
-     "sections": [
-      {
-       "switch": "1"
-      }
+     "track circuits": [
+      "1T1"
      ]
     },
     "835T1": {
-     "sections": [
-      {
-       "switch": "835"
-      }
+     "track circuits": [
+      "835T1"
      ]
     },
     "836T": {
-     "sections": [
-      {
-       "irj": "J1",
-       "end": "right"
-      }
+     "track circuits": [
+      "836T"
      ]
     },
     "838T": {
-     "sections": [
-      {
-       "irj": "J5",
-       "end": "right"
-      }
+     "track circuits": [
+      "838T"
      ]
     }
    },
@@ -1739,12 +2273,12 @@
     "J1": {
      "left": {
       "at": "Corporal",
-      "irj": "J7",
-      "end": "right"
+      "section": "S4",
+      "end": "b"
      },
      "right": {
-      "irj": "J3",
-      "end": "left"
+      "section": "S1",
+      "end": "a"
      },
      "masts": [
       "833WA",
@@ -1757,14 +2291,14 @@
       "end": "common"
      },
      "right": {
-      "irj": "J4",
-      "end": "left"
+      "section": "S2",
+      "end": "a"
      }
     },
     "J4": {
      "left": {
-      "irj": "J2",
-      "end": "right"
+      "section": "S2",
+      "end": "b"
      },
      "right": {
       "switch": "835",
@@ -1776,8 +2310,8 @@
     },
     "J3": {
      "left": {
-      "irj": "J1",
-      "end": "right"
+      "section": "S1",
+      "end": "b"
      },
      "right": {
       "switch": "835",
@@ -1793,9 +2327,8 @@
       "end": "common"
      },
      "right": {
-      "at": "Watsonville",
-      "irj": "J1",
-      "end": "left"
+      "section": "S3",
+      "end": "a"
      },
      "masts": [
       "836WAB"
@@ -1811,40 +2344,73 @@
     "833WA": {
      "kind": "PERMISSIVE",
      "direction": "left",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "834EA": {
      "kind": "PERMISSIVE",
      "direction": "right",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "836EA": {
      "kind": "CONTROLLED",
      "signal": "836",
      "direction": "right",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "836EB": {
      "kind": "CONTROLLED",
      "signal": "836",
      "direction": "right",
-     "heads": [
-      "B"
-     ]
+     "heads": 1
     },
     "836WAB": {
      "kind": "CONTROLLED",
      "signal": "836",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
+     "heads": 2
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "irj": "J1",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J3",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J2",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "tags": [
+      "Coast"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "b": {
+      "at": "Watsonville",
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
      ]
     }
    },
@@ -1861,24 +2427,27 @@
      },
      "normal": {
       "at": "Corporal",
-      "switch": "1",
-      "end": "normal"
+      "section": "S5",
+      "end": "b"
      },
      "reverse": {
       "at": "Corporal",
-      "switch": "1",
-      "end": "reverse"
+      "section": "S6",
+      "end": "b"
      },
+     "track circuits": [
+      "1T1"
+     ],
      "switch.authorization": "CREW",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.ceiling.normal": "RESTRICTING",
-     "switch.ceiling.reverse": "RESTRICTING"
+     "switch.ceiling.reverse": "RESTRICTING",
+     "tags": [
+      "Coast"
+     ]
     },
     "835": {
-     "beyond": {
-      "reverse": "other track"
-     },
      "common": {
       "irj": "J5",
       "end": "left"
@@ -1891,375 +2460,284 @@
       "irj": "J4",
       "end": "right"
      },
+     "track circuits": [
+      "835T1"
+     ],
      "switch.authorization": "LOCKED",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "office": {
-    "lamp": {
-     "HBAK": {},
-     "837T1K": {}
+   "track circuit": {
+    "01T": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
+    },
+    "1T1": {
+     "detector": "current-sensing"
+    },
+    "835T1": {
+     "detector": "current-sensing"
+    },
+    "836T": {
+     "on": {
+      "section": "S1"
+     },
+     "detector": "current-sensing"
+    },
+    "838T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
     }
    }
   },
   "Watsonville": {
    "location": {
     "line": "Coast",
-    "station": "Watsonville Junction"
+    "location": "Watsonville Junction"
    },
    "block": {
     "03T": {
-     "sections": [
-      {
-       "irj": "J4",
-       "end": "left"
-      }
+     "track circuits": [
+      "03T"
      ]
     },
     "11T1": {
-     "sections": [
-      {
-       "switch": "11"
-      }
+     "track circuits": [
+      "11T1"
      ]
     },
     "13T1": {
-     "sections": [
-      {
-       "switch": "13"
-      }
+     "track circuits": [
+      "13T1"
      ]
     },
     "15T1": {
-     "sections": [
-      {
-       "switch": "15"
-      }
+     "track circuits": [
+      "15T1"
      ]
     },
     "17T1": {
-     "sections": [
-      {
-       "switch": "17"
-      }
+     "track circuits": [
+      "17T1"
      ]
     },
     "19T1": {
-     "sections": [
-      {
-       "switch": "19"
-      }
+     "track circuits": [
+      "19T1"
      ]
     },
     "1BT": {
-     "sections": [
-      {
-       "irj": "J42",
-       "end": "left"
-      }
+     "track circuits": [
+      "1BT"
      ]
     },
     "1CT": {
-     "sections": [
-      {
-       "irj": "J36",
-       "end": "left"
-      }
+     "track circuits": [
+      "1CT"
      ]
     },
     "1DT": {
-     "sections": [
-      {
-       "irj": "J29",
-       "end": "left"
-      }
+     "track circuits": [
+      "1DT"
      ]
     },
     "1ET": {
-     "sections": [
-      {
-       "irj": "J19",
-       "end": "left"
-      }
+     "track circuits": [
+      "1ET"
      ]
     },
     "21T1": {
-     "sections": [
-      {
-       "switch": "21"
-      }
+     "track circuits": [
+      "21T1"
      ]
     },
     "23T1": {
-     "sections": [
-      {
-       "switch": "23"
-      }
+     "track circuits": [
+      "23T1"
      ]
     },
     "25T1": {
-     "sections": [
-      {
-       "switch": "25"
-      }
+     "track circuits": [
+      "25T1"
      ]
     },
     "2AT": {
-     "sections": [
-      {
-       "irj": "J47",
-       "end": "left"
-      }
+     "track circuits": [
+      "2AT"
      ]
     },
     "2BT": {
-     "sections": [
-      {
-       "irj": "J43",
-       "end": "left"
-      }
+     "track circuits": [
+      "2BT"
      ]
     },
     "2CT": {
-     "sections": [
-      {
-       "irj": "J34",
-       "end": "left"
-      }
+     "track circuits": [
+      "2CT"
      ]
     },
     "2DT": {
-     "sections": [
-      {
-       "irj": "J28",
-       "end": "left"
-      }
+     "track circuits": [
+      "2DT"
      ]
     },
     "2ET": {
-     "sections": [
-      {
-       "irj": "J23",
-       "end": "left"
-      }
+     "track circuits": [
+      "2ET"
      ]
     },
     "3T1": {
-     "sections": [
-      {
-       "switch": "3"
-      }
+     "track circuits": [
+      "3T1"
      ]
     },
     "3BT": {
-     "sections": [
-      {
-       "irj": "J45",
-       "end": "left"
-      }
+     "track circuits": [
+      "3BT"
      ]
     },
     "3CT": {
-     "sections": [
-      {
-       "irj": "J33",
-       "end": "left"
-      }
+     "track circuits": [
+      "3CT"
      ]
     },
     "3DT": {
-     "sections": [
-      {
-       "irj": "J25",
-       "end": "left"
-      }
+     "track circuits": [
+      "3DT"
      ]
     },
     "3ET": {
-     "sections": [
-      {
-       "irj": "J21",
-       "end": "left"
-      }
+     "track circuits": [
+      "3ET"
      ]
     },
     "4BT": {
-     "sections": [
-      {
-       "irj": "J40",
-       "end": "left"
-      }
+     "track circuits": [
+      "4BT"
      ]
     },
     "4CT": {
-     "sections": [
-      {
-       "irj": "J35",
-       "end": "left"
-      }
+     "track circuits": [
+      "4CT"
      ]
     },
     "4DT": {
-     "sections": [
-      {
-       "irj": "J31",
-       "end": "left"
-      }
+     "track circuits": [
+      "4DT"
      ]
     },
     "4ET": {
-     "sections": [
-      {
-       "irj": "J24",
-       "end": "left"
-      }
+     "track circuits": [
+      "4ET"
      ]
     },
     "5T1": {
-     "sections": [
-      {
-       "switch": "5"
-      }
+     "track circuits": [
+      "5T1"
      ]
     },
     "5BT": {
-     "sections": [
-      {
-       "irj": "J39",
-       "end": "left"
-      }
+     "track circuits": [
+      "5BT"
      ]
     },
     "5CT": {
-     "sections": [
-      {
-       "irj": "J38",
-       "end": "left"
-      }
+     "track circuits": [
+      "5CT"
      ]
     },
     "5DT": {
-     "sections": [
-      {
-       "irj": "J30",
-       "end": "left"
-      }
+     "track circuits": [
+      "5DT"
      ]
     },
     "5ET": {
-     "sections": [
-      {
-       "irj": "J18",
-       "end": "left"
-      }
+     "track circuits": [
+      "5ET"
      ]
     },
     "6BT": {
-     "sections": [
-      {
-       "irj": "J41",
-       "end": "left"
-      }
+     "track circuits": [
+      "6BT"
      ]
     },
     "6CT": {
-     "sections": [
-      {
-       "irj": "J37",
-       "end": "left"
-      }
+     "track circuits": [
+      "6CT"
      ]
     },
     "6DT": {
-     "sections": [
-      {
-       "irj": "J27",
-       "end": "left"
-      }
+     "track circuits": [
+      "6DT"
      ]
     },
     "6ET": {
-     "sections": [
-      {
-       "irj": "J20",
-       "end": "left"
-      }
+     "track circuits": [
+      "6ET"
      ]
     },
     "7T1": {
-     "sections": [
-      {
-       "switch": "7"
-      }
+     "track circuits": [
+      "7T1"
      ]
     },
     "7BT": {
-     "sections": [
-      {
-       "irj": "J44",
-       "end": "left"
-      }
+     "track circuits": [
+      "7BT"
      ]
     },
     "7CT": {
-     "sections": [
-      {
-       "irj": "J32",
-       "end": "left"
-      }
+     "track circuits": [
+      "7CT"
      ]
     },
     "7DT": {
-     "sections": [
-      {
-       "irj": "J26",
-       "end": "left"
-      }
+     "track circuits": [
+      "7DT"
      ]
     },
     "7ET": {
-     "sections": [
-      {
-       "irj": "J22",
-       "end": "left"
-      }
+     "track circuits": [
+      "7ET"
      ]
     },
     "837T1": {
-     "sections": [
-      {
-       "switch": "837"
-      }
+     "track circuits": [
+      "837T1"
      ]
     },
     "839AT": {
-     "sections": [
-      {
-       "irj": "J14",
-       "end": "left"
-      }
+     "track circuits": [
+      "839AT"
      ]
     },
     "839BT": {
-     "sections": [
-      {
-       "irj": "J14",
-       "end": "right"
-      }
+     "track circuits": [
+      "839BT"
      ]
     },
     "841T": {
-     "sections": []
+     "track circuits": [
+      "841T"
+     ]
     },
     "843T": {
-     "sections": []
+     "track circuits": [
+      "843T"
+     ]
     },
     "9T1": {
-     "sections": [
-      {
-       "switch": "9"
-      }
+     "track circuits": [
+      "9T1"
      ]
     }
    },
@@ -2269,8 +2747,8 @@
    "irj": {
     "J42": {
      "left": {
-      "irj": "J36",
-      "end": "right"
+      "section": "S1",
+      "end": "b"
      },
      "right": {
       "switch": "25",
@@ -2279,38 +2757,38 @@
     },
     "J36": {
      "left": {
-      "irj": "J29",
-      "end": "right"
+      "section": "S2",
+      "end": "b"
      },
      "right": {
-      "irj": "J42",
-      "end": "left"
+      "section": "S1",
+      "end": "a"
      }
     },
     "J29": {
      "left": {
-      "irj": "J19",
-      "end": "right"
+      "section": "S3",
+      "end": "b"
      },
      "right": {
-      "irj": "J36",
-      "end": "left"
+      "section": "S2",
+      "end": "a"
      }
     },
     "J19": {
      "left": {
-      "irj": "J6",
-      "end": "right"
+      "section": "S4",
+      "end": "b"
      },
      "right": {
-      "irj": "J29",
-      "end": "left"
+      "section": "S3",
+      "end": "a"
      }
     },
     "J47": {
      "left": {
-      "irj": "J46",
-      "end": "right"
+      "section": "S5",
+      "end": "b"
      },
      "right": {
       "switch": "23",
@@ -2319,8 +2797,8 @@
     },
     "J43": {
      "left": {
-      "irj": "J34",
-      "end": "right"
+      "section": "S6",
+      "end": "b"
      },
      "right": {
       "switch": "25",
@@ -2329,38 +2807,38 @@
     },
     "J34": {
      "left": {
-      "irj": "J28",
-      "end": "right"
+      "section": "S7",
+      "end": "b"
      },
      "right": {
-      "irj": "J43",
-      "end": "left"
+      "section": "S6",
+      "end": "a"
      }
     },
     "J28": {
      "left": {
-      "irj": "J23",
-      "end": "right"
+      "section": "S8",
+      "end": "b"
      },
      "right": {
-      "irj": "J34",
-      "end": "left"
+      "section": "S7",
+      "end": "a"
      }
     },
     "J23": {
      "left": {
-      "irj": "J8",
-      "end": "right"
+      "section": "S9",
+      "end": "b"
      },
      "right": {
-      "irj": "J28",
-      "end": "left"
+      "section": "S8",
+      "end": "a"
      }
     },
     "J45": {
      "left": {
-      "irj": "J33",
-      "end": "right"
+      "section": "S10",
+      "end": "b"
      },
      "right": {
       "switch": "23",
@@ -2369,32 +2847,32 @@
     },
     "J33": {
      "left": {
-      "irj": "J25",
-      "end": "right"
+      "section": "S11",
+      "end": "b"
      },
      "right": {
-      "irj": "J45",
-      "end": "left"
+      "section": "S10",
+      "end": "a"
      }
     },
     "J25": {
      "left": {
-      "irj": "J21",
-      "end": "right"
+      "section": "S12",
+      "end": "b"
      },
      "right": {
-      "irj": "J33",
-      "end": "left"
+      "section": "S11",
+      "end": "a"
      }
     },
     "J21": {
      "left": {
-      "irj": "J10",
-      "end": "right"
+      "section": "S13",
+      "end": "b"
      },
      "right": {
-      "irj": "J25",
-      "end": "left"
+      "section": "S12",
+      "end": "a"
      }
     },
     "J5": {
@@ -2409,8 +2887,8 @@
     },
     "J4": {
      "left": {
-      "irj": "J2",
-      "end": "right"
+      "section": "S14",
+      "end": "b"
      },
      "right": {
       "switch": "3",
@@ -2419,8 +2897,8 @@
     },
     "J40": {
      "left": {
-      "irj": "J35",
-      "end": "right"
+      "section": "S15",
+      "end": "b"
      },
      "right": {
       "switch": "21",
@@ -2429,38 +2907,38 @@
     },
     "J35": {
      "left": {
-      "irj": "J31",
-      "end": "right"
+      "section": "S16",
+      "end": "b"
      },
      "right": {
-      "irj": "J40",
-      "end": "left"
+      "section": "S15",
+      "end": "a"
      }
     },
     "J31": {
      "left": {
-      "irj": "J24",
-      "end": "right"
+      "section": "S17",
+      "end": "b"
      },
      "right": {
-      "irj": "J35",
-      "end": "left"
+      "section": "S16",
+      "end": "a"
      }
     },
     "J24": {
      "left": {
-      "irj": "J12",
-      "end": "right"
+      "section": "S18",
+      "end": "b"
      },
      "right": {
-      "irj": "J31",
-      "end": "left"
+      "section": "S17",
+      "end": "a"
      }
     },
     "J39": {
      "left": {
-      "irj": "J38",
-      "end": "right"
+      "section": "S19",
+      "end": "b"
      },
      "right": {
       "switch": "19",
@@ -2469,32 +2947,32 @@
     },
     "J38": {
      "left": {
-      "irj": "J30",
-      "end": "right"
+      "section": "S20",
+      "end": "b"
      },
      "right": {
-      "irj": "J39",
-      "end": "left"
+      "section": "S19",
+      "end": "a"
      }
     },
     "J30": {
      "left": {
-      "irj": "J18",
-      "end": "right"
+      "section": "S21",
+      "end": "b"
      },
      "right": {
-      "irj": "J38",
-      "end": "left"
+      "section": "S20",
+      "end": "a"
      }
     },
     "J18": {
      "left": {
-      "irj": "J15",
-      "end": "right"
+      "section": "S22",
+      "end": "b"
      },
      "right": {
-      "irj": "J30",
-      "end": "left"
+      "section": "S21",
+      "end": "a"
      }
     },
     "J7": {
@@ -2509,8 +2987,8 @@
     },
     "J41": {
      "left": {
-      "irj": "J37",
-      "end": "right"
+      "section": "S23",
+      "end": "b"
      },
      "right": {
       "switch": "17",
@@ -2519,38 +2997,38 @@
     },
     "J37": {
      "left": {
-      "irj": "J27",
-      "end": "right"
+      "section": "S24",
+      "end": "b"
      },
      "right": {
-      "irj": "J41",
-      "end": "left"
+      "section": "S23",
+      "end": "a"
      }
     },
     "J27": {
      "left": {
-      "irj": "J20",
-      "end": "right"
+      "section": "S25",
+      "end": "b"
      },
      "right": {
-      "irj": "J37",
-      "end": "left"
+      "section": "S24",
+      "end": "a"
      }
     },
     "J20": {
      "left": {
-      "irj": "J16",
-      "end": "right"
+      "section": "S26",
+      "end": "b"
      },
      "right": {
-      "irj": "J27",
-      "end": "left"
+      "section": "S25",
+      "end": "a"
      }
     },
     "J44": {
      "left": {
-      "irj": "J32",
-      "end": "right"
+      "section": "S27",
+      "end": "b"
      },
      "right": {
       "switch": "15",
@@ -2559,32 +3037,32 @@
     },
     "J32": {
      "left": {
-      "irj": "J26",
-      "end": "right"
+      "section": "S28",
+      "end": "b"
      },
      "right": {
-      "irj": "J44",
-      "end": "left"
+      "section": "S27",
+      "end": "a"
      }
     },
     "J26": {
      "left": {
-      "irj": "J22",
-      "end": "right"
+      "section": "S29",
+      "end": "b"
      },
      "right": {
-      "irj": "J32",
-      "end": "left"
+      "section": "S28",
+      "end": "a"
      }
     },
     "J22": {
      "left": {
-      "irj": "J17",
-      "end": "right"
+      "section": "S30",
+      "end": "b"
      },
      "right": {
-      "irj": "J26",
-      "end": "left"
+      "section": "S29",
+      "end": "a"
      }
     },
     "J9": {
@@ -2663,25 +3141,25 @@
       "end": "common"
      },
      "right": {
-      "irj": "J47",
-      "end": "left"
+      "section": "S5",
+      "end": "a"
      }
     },
     "J14": {
      "left": {
-      "irj": "J3",
-      "end": "right"
+      "section": "S31",
+      "end": "b"
      },
      "right": {
-      "irj": "J51",
-      "end": "left"
+      "section": "S32",
+      "end": "a"
      }
     },
     "J1": {
      "left": {
       "at": "Sargent",
-      "irj": "J5",
-      "end": "right"
+      "section": "S3",
+      "end": "b"
      },
      "right": {
       "switch": "837",
@@ -2697,8 +3175,8 @@
       "end": "normal"
      },
      "right": {
-      "irj": "J19",
-      "end": "left"
+      "section": "S4",
+      "end": "a"
      },
      "masts": [
       "840WA"
@@ -2710,8 +3188,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J23",
-      "end": "left"
+      "section": "S9",
+      "end": "a"
      },
      "masts": [
       "840WB"
@@ -2723,8 +3201,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J21",
-      "end": "left"
+      "section": "S13",
+      "end": "a"
      },
      "masts": [
       "840WC"
@@ -2736,8 +3214,8 @@
       "end": "normal"
      },
      "right": {
-      "irj": "J4",
-      "end": "left"
+      "section": "S14",
+      "end": "a"
      },
      "masts": [
       "838WAB"
@@ -2749,8 +3227,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J24",
-      "end": "left"
+      "section": "S18",
+      "end": "a"
      },
      "masts": [
       "840WD"
@@ -2762,8 +3240,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J18",
-      "end": "left"
+      "section": "S22",
+      "end": "a"
      },
      "masts": [
       "840WE"
@@ -2775,8 +3253,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J20",
-      "end": "left"
+      "section": "S26",
+      "end": "a"
      },
      "masts": [
       "840WF"
@@ -2788,8 +3266,8 @@
       "end": "normal"
      },
      "right": {
-      "irj": "J22",
-      "end": "left"
+      "section": "S30",
+      "end": "a"
      },
      "masts": [
       "840WG"
@@ -2801,8 +3279,8 @@
       "end": "reverse"
      },
      "right": {
-      "irj": "J14",
-      "end": "left"
+      "section": "S31",
+      "end": "a"
      },
      "masts": [
       "838WCD"
@@ -2810,8 +3288,8 @@
     },
     "J51": {
      "left": {
-      "irj": "J14",
-      "end": "right"
+      "section": "S32",
+      "end": "b"
      },
      "right": {
       "switch": "15",
@@ -2822,96 +3300,535 @@
      ]
     }
    },
+   "ladder": {
+    "Departure": {
+     "start": {
+      "irj": "J4",
+      "end": "left"
+     }
+    },
+    "Arrival": {
+     "start": {
+      "irj": "J14",
+      "end": "left"
+     }
+    }
+   },
    "mast": {
     "838EAB": {
      "kind": "CONTROLLED",
      "signal": "838",
      "direction": "right",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "838WAB": {
      "kind": "CONTROLLED",
      "signal": "838",
      "direction": "left",
-     "heads": [
-      "A",
-      "B"
-     ]
+     "heads": 2
     },
     "838WCD": {
      "kind": "CONTROLLED",
      "signal": "838",
      "direction": "left",
-     "heads": [
-      "C",
-      "D"
-     ]
+     "heads": 2
     },
     "840EA": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "right",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "840WA": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "A"
-     ]
+     "heads": 1
     },
     "840WB": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "B"
-     ]
+     "heads": 1
     },
     "840WC": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "C"
-     ]
+     "heads": 1
     },
     "840WD": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "D"
-     ]
+     "heads": 1
     },
     "840WE": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "E"
-     ]
+     "heads": 1
     },
     "840WF": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "F"
-     ]
+     "heads": 1
     },
     "840WG": {
      "kind": "CONTROLLED",
      "signal": "840",
      "direction": "left",
-     "heads": [
-      "G"
+     "heads": 1
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "irj": "J36",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J42",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J29",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J36",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J19",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J29",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J19",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "irj": "J46",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J47",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "irj": "J34",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J43",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "a": {
+      "irj": "J28",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J34",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S8": {
+     "a": {
+      "irj": "J23",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J28",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S9": {
+     "a": {
+      "irj": "J8",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J23",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S10": {
+     "a": {
+      "irj": "J33",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J45",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S11": {
+     "a": {
+      "irj": "J25",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J33",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S12": {
+     "a": {
+      "irj": "J21",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J25",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S13": {
+     "a": {
+      "irj": "J10",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J21",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S14": {
+     "a": {
+      "irj": "J2",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S15": {
+     "a": {
+      "irj": "J35",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J40",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S16": {
+     "a": {
+      "irj": "J31",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J35",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S17": {
+     "a": {
+      "irj": "J24",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J31",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S18": {
+     "a": {
+      "irj": "J12",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J24",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S19": {
+     "a": {
+      "irj": "J38",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J39",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S20": {
+     "a": {
+      "irj": "J30",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J38",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S21": {
+     "a": {
+      "irj": "J18",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J30",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S22": {
+     "a": {
+      "irj": "J15",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J18",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S23": {
+     "a": {
+      "irj": "J37",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J41",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S24": {
+     "a": {
+      "irj": "J27",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J37",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S25": {
+     "a": {
+      "irj": "J20",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J27",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S26": {
+     "a": {
+      "irj": "J16",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J20",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S27": {
+     "a": {
+      "irj": "J32",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J44",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S28": {
+     "a": {
+      "irj": "J26",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J32",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S29": {
+     "a": {
+      "irj": "J22",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J26",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S30": {
+     "a": {
+      "irj": "J17",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J22",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S31": {
+     "a": {
+      "irj": "J3",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J14",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S32": {
+     "a": {
+      "irj": "J14",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J51",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
      ]
     }
    },
@@ -2937,9 +3854,16 @@
       "irj": "J15",
       "end": "left"
      },
+     "track circuits": [
+      "11T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "13": {
      "common": {
@@ -2954,9 +3878,16 @@
       "irj": "J16",
       "end": "left"
      },
+     "track circuits": [
+      "13T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "15": {
      "common": {
@@ -2971,9 +3902,16 @@
       "irj": "J44",
       "end": "right"
      },
+     "track circuits": [
+      "15T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "17": {
      "common": {
@@ -2988,9 +3926,16 @@
       "irj": "J41",
       "end": "right"
      },
+     "track circuits": [
+      "17T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "19": {
      "common": {
@@ -3005,9 +3950,16 @@
       "irj": "J39",
       "end": "right"
      },
+     "track circuits": [
+      "19T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "21": {
      "common": {
@@ -3022,9 +3974,16 @@
       "irj": "J40",
       "end": "right"
      },
+     "track circuits": [
+      "21T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "23": {
      "common": {
@@ -3039,9 +3998,16 @@
       "irj": "J45",
       "end": "right"
      },
+     "track circuits": [
+      "23T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "25": {
      "common": {
@@ -3056,9 +4022,16 @@
       "irj": "J42",
       "end": "right"
      },
+     "track circuits": [
+      "25T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "3": {
      "common": {
@@ -3073,9 +4046,16 @@
       "irj": "J5",
       "end": "left"
      },
+     "track circuits": [
+      "3T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "5": {
      "common": {
@@ -3090,9 +4070,16 @@
       "irj": "J8",
       "end": "left"
      },
+     "track circuits": [
+      "5T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "7": {
      "common": {
@@ -3107,9 +4094,16 @@
       "irj": "J10",
       "end": "left"
      },
+     "track circuits": [
+      "7T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "837": {
      "common": {
@@ -3124,9 +4118,16 @@
       "irj": "J3",
       "end": "left"
      },
+     "track circuits": [
+      "837T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "9": {
      "common": {
@@ -3141,41 +4142,257 @@
       "irj": "J12",
       "end": "left"
      },
+     "track circuits": [
+      "9T1"
+     ],
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "ladder": {
-    "Departure": {
-     "start": {
-      "irj": "J4",
-      "end": "left"
-     }
-    },
-    "Arrival": {
-     "start": {
-      "irj": "J14",
-      "end": "left"
-     }
-    }
-   },
-   "track": [
-    {
+   "track circuit": {
+    "03T": {
      "on": {
-      "irj": "J4",
-      "end": "left"
+      "section": "S14"
      },
-     "direction": "left"
+     "detector": "current-sensing"
     },
-    {
+    "11T1": {
+     "detector": "current-sensing"
+    },
+    "13T1": {
+     "detector": "current-sensing"
+    },
+    "15T1": {
+     "detector": "current-sensing"
+    },
+    "17T1": {
+     "detector": "current-sensing"
+    },
+    "19T1": {
+     "detector": "current-sensing"
+    },
+    "1BT": {
      "on": {
-      "irj": "J14",
-      "end": "left"
+      "section": "S1"
      },
-     "direction": "right"
+     "detector": "current-sensing"
+    },
+    "1CT": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
+    },
+    "1DT": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
+    },
+    "1ET": {
+     "on": {
+      "section": "S4"
+     },
+     "detector": "current-sensing"
+    },
+    "21T1": {
+     "detector": "current-sensing"
+    },
+    "23T1": {
+     "detector": "current-sensing"
+    },
+    "25T1": {
+     "detector": "current-sensing"
+    },
+    "2AT": {
+     "on": {
+      "section": "S5"
+     },
+     "detector": "current-sensing"
+    },
+    "2BT": {
+     "on": {
+      "section": "S6"
+     },
+     "detector": "current-sensing"
+    },
+    "2CT": {
+     "on": {
+      "section": "S7"
+     },
+     "detector": "current-sensing"
+    },
+    "2DT": {
+     "on": {
+      "section": "S8"
+     },
+     "detector": "current-sensing"
+    },
+    "2ET": {
+     "on": {
+      "section": "S9"
+     },
+     "detector": "current-sensing"
+    },
+    "3T1": {
+     "detector": "current-sensing"
+    },
+    "3BT": {
+     "on": {
+      "section": "S10"
+     },
+     "detector": "current-sensing"
+    },
+    "3CT": {
+     "on": {
+      "section": "S11"
+     },
+     "detector": "current-sensing"
+    },
+    "3DT": {
+     "on": {
+      "section": "S12"
+     },
+     "detector": "current-sensing"
+    },
+    "3ET": {
+     "on": {
+      "section": "S13"
+     },
+     "detector": "current-sensing"
+    },
+    "4BT": {
+     "on": {
+      "section": "S15"
+     },
+     "detector": "current-sensing"
+    },
+    "4CT": {
+     "on": {
+      "section": "S16"
+     },
+     "detector": "current-sensing"
+    },
+    "4DT": {
+     "on": {
+      "section": "S17"
+     },
+     "detector": "current-sensing"
+    },
+    "4ET": {
+     "on": {
+      "section": "S18"
+     },
+     "detector": "current-sensing"
+    },
+    "5T1": {
+     "detector": "current-sensing"
+    },
+    "5BT": {
+     "on": {
+      "section": "S19"
+     },
+     "detector": "current-sensing"
+    },
+    "5CT": {
+     "on": {
+      "section": "S20"
+     },
+     "detector": "current-sensing"
+    },
+    "5DT": {
+     "on": {
+      "section": "S21"
+     },
+     "detector": "current-sensing"
+    },
+    "5ET": {
+     "on": {
+      "section": "S22"
+     },
+     "detector": "current-sensing"
+    },
+    "6BT": {
+     "on": {
+      "section": "S23"
+     },
+     "detector": "current-sensing"
+    },
+    "6CT": {
+     "on": {
+      "section": "S24"
+     },
+     "detector": "current-sensing"
+    },
+    "6DT": {
+     "on": {
+      "section": "S25"
+     },
+     "detector": "current-sensing"
+    },
+    "6ET": {
+     "on": {
+      "section": "S26"
+     },
+     "detector": "current-sensing"
+    },
+    "7T1": {
+     "detector": "current-sensing"
+    },
+    "7BT": {
+     "on": {
+      "section": "S27"
+     },
+     "detector": "current-sensing"
+    },
+    "7CT": {
+     "on": {
+      "section": "S28"
+     },
+     "detector": "current-sensing"
+    },
+    "7DT": {
+     "on": {
+      "section": "S29"
+     },
+     "detector": "current-sensing"
+    },
+    "7ET": {
+     "on": {
+      "section": "S30"
+     },
+     "detector": "current-sensing"
+    },
+    "837T1": {
+     "detector": "current-sensing"
+    },
+    "839AT": {
+     "on": {
+      "section": "S31"
+     },
+     "detector": "current-sensing"
+    },
+    "839BT": {
+     "on": {
+      "section": "S32"
+     },
+     "detector": "current-sensing"
+    },
+    "841T": {
+     "detector": "current-sensing"
+    },
+    "843T": {
+     "detector": "current-sensing"
+    },
+    "9T1": {
+     "detector": "current-sensing"
     }
-   ]
+   }
   }
  },
  "offices": {
@@ -3304,7 +4521,7 @@
      "elements": [
       {
        "type": "HEAD_RYG",
-       "head": "C",
+       "head": "A",
        "wiring": {
         "G": "0x50/12",
         "R": "0x50/14",
@@ -3322,7 +4539,7 @@
      "elements": [
       {
        "type": "HEAD_RYG",
-       "head": "D",
+       "head": "A",
        "wiring": {
         "G": "0x50/15",
         "R": "0x51/1",
@@ -3340,7 +4557,7 @@
      "elements": [
       {
        "type": "HEAD_RYG",
-       "head": "E",
+       "head": "A",
        "wiring": {
         "G": "0x51/2",
         "R": "0x51/4",
@@ -3364,7 +4581,7 @@
      "wiring": {
       "M": {
        "bit": "0x20/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x20/1",
       "OCC": "0x20/3",
@@ -3386,7 +4603,7 @@
      "wiring": {
       "M": {
        "bit": "0x20/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x20/5",
       "OCC": "0x20/7",
@@ -3408,7 +4625,7 @@
      "wiring": {
       "M": {
        "bit": "0x20/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x20/9",
       "OCC": "0x20/11",
@@ -3535,7 +4752,7 @@
      "elements": [
       {
        "type": "HEAD_RGB",
-       "head": "C",
+       "head": "A",
        "wiring": {
         "B": "0x50/6",
         "G": "0x50/7",
@@ -3580,7 +4797,7 @@
      "elements": [
       {
        "type": "HEAD_RGB",
-       "head": "C",
+       "head": "A",
        "wiring": {
         "B": "0x50/15",
         "G": "0x51/0",
@@ -3598,7 +4815,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x51/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x21/0",
       "WLQK": "0x51/5"
@@ -3632,7 +4849,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/9",
       "OCC": "0x21/11",
@@ -3648,7 +4865,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x51/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x21/3",
       "WLQK": "0x51/9"
@@ -3682,7 +4899,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/13",
       "OCC": "0x21/15",
@@ -3843,11 +5060,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/0",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/1",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -3857,11 +5074,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/2",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/3",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -3876,15 +5093,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "C",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x20/4",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/5",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -3903,11 +5120,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/6",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/7",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -3922,29 +5139,29 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "B",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x20/8",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/9",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
       {
        "type": "HEAD_3MUX2A",
-       "head": "C",
+       "head": "B",
        "wiring": {
         "S0": {
          "bit": "0x20/10",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/11",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -3959,15 +5176,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "D",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x20/12",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/13",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -3988,7 +5205,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/1",
       "OCC": "0x21/3",
@@ -4004,7 +5221,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x21/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x21/6",
       "WLQK": "0x21/5"
@@ -4038,7 +5255,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/11",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/12",
       "OCC": "0x21/14",
@@ -4054,7 +5271,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/9",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/10",
       "R": "0x22/11"
@@ -4075,7 +5292,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/1",
       "OCC": "0x22/3",
@@ -4186,11 +5403,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/0",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/1",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -4200,11 +5417,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/2",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/3",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -4214,11 +5431,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/4",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/5",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4237,11 +5454,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/6",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/7",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4260,11 +5477,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/8",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/9",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4283,11 +5500,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/10",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/11",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -4297,11 +5514,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/12",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/13",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4320,11 +5537,11 @@
        "wiring": {
         "S0": {
          "bit": "0x21/2",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x21/3",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4343,11 +5560,11 @@
        "wiring": {
         "S0": {
          "bit": "0x21/0",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x21/1",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -4357,11 +5574,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/14",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/15",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4376,7 +5593,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x21/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x21/6",
       "WLQK": "0x21/5"
@@ -4410,7 +5627,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/5",
       "OCC": "0x22/7",
@@ -4432,7 +5649,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/9",
       "OCC": "0x22/11",
@@ -4454,7 +5671,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/13",
       "OCC": "0x22/15",
@@ -4470,7 +5687,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x21/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x21/14",
       "WLQK": "0x21/13"
@@ -4504,7 +5721,7 @@
      "wiring": {
       "M": {
        "bit": "0x23/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x23/1",
       "OCC": "0x23/3",
@@ -4600,11 +5817,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/0",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/1",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4623,11 +5840,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/2",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/3",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4646,11 +5863,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/4",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/5",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -4660,11 +5877,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/6",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/7",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4683,11 +5900,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/8",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/9",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -4697,11 +5914,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/10",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/11",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4720,11 +5937,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/12",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/13",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4743,11 +5960,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/14",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/15",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -4775,7 +5992,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/13",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/14",
       "R": "0x22/15"
@@ -4790,7 +6007,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x21/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x21/2",
       "WLQK": "0x21/1"
@@ -4824,7 +6041,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/9",
       "OCC": "0x21/11",
@@ -4840,7 +6057,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/5",
       "R": "0x22/6"
@@ -4861,7 +6078,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/13",
       "OCC": "0x21/15",
@@ -5021,7 +6238,7 @@
      "elements": [
       {
        "type": "HEAD_RGB",
-       "head": "B",
+       "head": "A",
        "wiring": {
         "B": "0x26/0",
         "G": "0x26/1",
@@ -5030,7 +6247,7 @@
       },
       {
        "type": "HEAD_SERVO",
-       "head": "B",
+       "head": "A",
        "wiring": {
         "ARM": "0x27/1"
        }
@@ -5057,11 +6274,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/14",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/15",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5089,7 +6306,7 @@
      "wiring": {
       "M": {
        "bit": "0x27/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x20/11",
       "R": "0x20/12"
@@ -5104,7 +6321,7 @@
      "wiring": {
       "WLK": {
        "bit": "0x20/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "WLQ": "0x20/2",
       "WLQK": "0x20/1"
@@ -5138,7 +6355,7 @@
      "wiring": {
       "M": {
        "bit": "0x20/7",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x20/8",
       "OCC": "0x20/10",
@@ -5256,11 +6473,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/0",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/1",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -5270,11 +6487,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/2",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/3",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5293,11 +6510,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/4",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/5",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
@@ -5307,11 +6524,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/6",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/7",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5326,29 +6543,29 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "C",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x20/8",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/9",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       },
       {
        "type": "HEAD_3MUX2A",
-       "head": "D",
+       "head": "B",
        "wiring": {
         "S0": {
          "bit": "0x20/10",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/11",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5367,11 +6584,11 @@
        "wiring": {
         "S0": {
          "bit": "0x26/10",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x26/11",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5390,11 +6607,11 @@
        "wiring": {
         "S0": {
          "bit": "0x20/12",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/13",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5409,15 +6626,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "B",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x20/14",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x20/15",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5432,15 +6649,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "C",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x26/0",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x26/1",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5455,15 +6672,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "D",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x26/2",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x26/3",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5478,15 +6695,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "E",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x26/4",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x26/5",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5501,15 +6718,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "F",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x26/6",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x26/7",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5524,15 +6741,15 @@
      "elements": [
       {
        "type": "HEAD_3MUX2A",
-       "head": "G",
+       "head": "A",
        "wiring": {
         "S0": {
          "bit": "0x26/8",
-         "sense": "high"
+         "sense": "HIGH"
         },
         "S1": {
          "bit": "0x26/9",
-         "sense": "high"
+         "sense": "HIGH"
         }
        }
       }
@@ -5553,7 +6770,7 @@
      "wiring": {
       "M": {
        "bit": "0x26/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x26/13",
       "OCC": "0x26/15",
@@ -5575,7 +6792,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/1",
       "OCC": "0x21/3",
@@ -5597,7 +6814,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/5",
       "OCC": "0x21/7",
@@ -5619,7 +6836,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/9",
       "OCC": "0x21/11",
@@ -5641,7 +6858,7 @@
      "wiring": {
       "M": {
        "bit": "0x21/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x21/13",
       "OCC": "0x21/15",
@@ -5663,7 +6880,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/1",
       "OCC": "0x22/3",
@@ -5685,7 +6902,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/5",
       "OCC": "0x22/7",
@@ -5707,7 +6924,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/9",
       "OCC": "0x22/11",
@@ -5729,7 +6946,7 @@
      "wiring": {
       "M": {
        "bit": "0x22/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x22/13",
       "OCC": "0x22/15",
@@ -5751,7 +6968,7 @@
      "wiring": {
       "M": {
        "bit": "0x23/0",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x23/1",
       "OCC": "0x23/3",
@@ -5773,7 +6990,7 @@
      "wiring": {
       "M": {
        "bit": "0x23/4",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x23/5",
       "OCC": "0x23/7",
@@ -5795,7 +7012,7 @@
      "wiring": {
       "M": {
        "bit": "0x23/8",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x23/9",
       "OCC": "0x23/11",
@@ -5817,7 +7034,7 @@
      "wiring": {
       "M": {
        "bit": "0x23/12",
-       "sense": "high"
+       "sense": "HIGH"
       },
       "N": "0x23/13",
       "OCC": "0x23/15",
@@ -7161,7 +8378,7 @@
   }
  },
  "derived": {
-  "of": "sha256:decb0add798b56cf",
+  "of": "sha256:440ecf757a94cf32",
   "lines": {
    "Coast": {
     "between": {
@@ -7506,80 +8723,60 @@
       }
      ]
     },
-    "block": {
+    "track circuit": {
      "771T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "771T",
-        "covers": []
+        "section": "S4"
        }
       ]
      },
      "771T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "771T1",
-        "covers": [
-         {
-          "switch": "771"
-         }
-        ]
+        "switch": "771"
        }
       ]
      },
      "772AT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "772AT",
-        "covers": []
+        "section": "S1"
        }
       ]
      },
      "772BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "772BT",
-        "covers": []
+        "section": "S2"
        }
       ]
      },
      "772CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "772CT",
-        "covers": []
+        "section": "S3"
        }
       ]
      },
      "773T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "773T1",
-        "covers": [
-         {
-          "switch": "773"
-         }
-        ]
+        "switch": "773"
        }
       ]
      },
      "775T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "775T1",
-        "covers": [
-         {
-          "switch": "775"
-         }
-        ]
+        "switch": "775"
        }
       ]
      },
      "776T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "776T",
-        "covers": []
+        "section": "S5"
        }
       ]
      }
@@ -7661,58 +8858,67 @@
       }
      ]
     },
-    "block": {
+    "track circuit": {
      "01T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "01T",
-        "covers": []
+        "section": "S2"
        }
       ]
      },
      "777T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "777T1",
-        "covers": [
-         {
-          "switch": "777"
-         }
-        ]
+        "switch": "777"
        }
       ]
      },
      "779T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "779T",
-        "covers": []
+        "section": "S3"
        }
       ]
      },
      "780T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "780T",
-        "covers": []
+        "section": "S1"
        }
       ]
      },
      "781T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "781T1",
-        "covers": [
-         {
-          "switch": "781"
-         }
-        ]
+        "switch": "781"
        }
       ]
      }
     },
     "findings": [
-     "train order Gilroy: its station is under CTC, and a train order signal belongs to TT&TO"
+     {
+      "check": "expected field",
+      "item": {
+       "lamp": "EFLK",
+       "in": "office"
+      },
+      "text": "states no `shows`"
+     },
+     {
+      "check": "expected field",
+      "item": {
+       "lamp": "WFLK",
+       "in": "office"
+      },
+      "text": "states no `shows`"
+     },
+     {
+      "check": "train order method",
+      "item": {
+       "train order": "Gilroy"
+      },
+      "text": "its station is under CTC, and a train order signal belongs to TT&TO"
+     }
     ]
    },
    "Luchessa": {
@@ -7877,83 +9083,66 @@
       }
      ]
     },
-    "block": {
+    "track circuit": {
      "03T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "03T",
-        "covers": []
+        "section": "S4"
        }
       ]
      },
      "783T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "783T1",
-        "covers": [
-         {
-          "switch": "783"
-         }
-        ]
+        "switch": "783"
        }
       ]
      },
      "785T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "785T",
-        "covers": []
+        "section": "S5"
        }
       ]
      },
      "786T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "786T",
-        "covers": []
+        "section": "S6"
        }
       ]
      },
      "793T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "793T",
-        "covers": []
+        "section": "S7"
        }
       ]
      },
      "795T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "795T1",
-        "covers": [
-         {
-          "derail": "795D"
-         },
-         {
-          "switch": "795"
-         }
-        ]
+        "derail": "795D"
+       },
+       {
+        "section": "S2"
+       },
+       {
+        "switch": "795"
        }
       ]
      },
      "797T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "797T",
-        "covers": []
+        "section": "S3"
        }
       ]
      },
      "799T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "799T1",
-        "covers": [
-         {
-          "switch": "799"
-         }
-        ]
+        "switch": "799"
        }
       ]
      }
@@ -8141,80 +9330,66 @@
       }
      ]
     },
-    "block": {
+    "track circuit": {
      "01T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "01T",
-        "covers": []
+        "section": "S1"
        }
       ]
      },
      "813T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "813T1",
-        "covers": [
-         {
-          "switch": "813"
-         }
-        ]
+        "switch": "813"
        }
       ]
      },
      "815AT1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "815AT1",
-        "covers": [
-         {
-          "switch": "815A"
-         }
-        ]
+        "switch": "815A"
        }
       ]
      },
      "815T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "815T1",
-        "covers": [
-         {
-          "switch": "815"
-         }
-        ]
+        "switch": "815"
        }
       ]
      },
      "817T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "817T1",
-        "covers": [
-         {
-          "switch": "817"
-         }
-        ]
+        "switch": "817"
        }
       ]
      },
      "819T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "819T",
-        "covers": []
+        "section": "S2"
        }
       ]
      },
      "820T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "820T",
-        "covers": []
+        "section": "S3"
        }
       ]
      }
-    }
+    },
+    "findings": [
+     {
+      "check": "mast aspects",
+      "item": {
+       "mast": "814EABC"
+      },
+      "text": "rulebook SP-1990 has no entry for COLOR_LIGHT, 3 heads"
+     }
+    ]
    },
    "Corporal": {
     "route": {
@@ -8343,79 +9518,90 @@
       }
      }
     },
-    "block": {
+    "track circuit": {
      "01T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "01T",
-        "covers": []
+        "section": "S2"
        }
       ]
      },
      "1T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "1T1",
-        "covers": [
-         {
-          "switch": "1"
-         }
-        ]
+        "at": "Sargent",
+        "switch": "1"
+       },
+       {
+        "section": "S5"
+       },
+       {
+        "section": "S6"
+       },
+       {
+        "switch": "1"
        }
       ]
      },
      "827T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "827T1",
-        "covers": [
-         {
-          "derail": "827D"
-         },
-         {
-          "switch": "827"
-         }
-        ]
+        "derail": "827D"
+       },
+       {
+        "section": "S1"
+       },
+       {
+        "switch": "827"
        }
       ]
      },
      "829T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "829T1",
-        "covers": [
-         {
-          "switch": "829"
-         }
-        ]
+        "switch": "829"
        }
       ]
      },
      "832T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "832T",
-        "covers": []
+        "section": "S3"
        }
-      ],
-      "detectors": [
-       "833T"
       ]
      },
      "834T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "834T",
-        "covers": []
+        "section": "S4"
        }
-      ],
-      "detectors": [
-       "833T"
       ]
      }
     },
     "findings": [
-     "block 1T1: no insulated joint between it and the others on the same track (Corporal:1T1, Sargent:1T1)"
+     {
+      "check": "expected field",
+      "item": {
+       "lamp": "EFLK",
+       "in": "office"
+      },
+      "text": "states no `shows`"
+     },
+     {
+      "check": "expected field",
+      "item": {
+       "lamp": "WFLK",
+       "in": "office"
+      },
+      "text": "states no `shows`"
+     },
+     {
+      "check": "track circuit overlap",
+      "item": {
+       "track circuit": "1T1"
+      },
+      "text": "it is current-sensing, and so is 1T1 of Sargent, between the same insulated joints"
+     }
     ]
    },
    "Sargent": {
@@ -8496,58 +9682,79 @@
       }
      }
     },
-    "block": {
+    "track circuit": {
      "01T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "01T",
-        "covers": []
+        "section": "S2"
        }
       ]
      },
      "1T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "1T1",
-        "covers": [
-         {
-          "switch": "1"
-         }
-        ]
+        "at": "Corporal",
+        "section": "S5"
+       },
+       {
+        "at": "Corporal",
+        "section": "S6"
+       },
+       {
+        "at": "Corporal",
+        "switch": "1"
+       },
+       {
+        "switch": "1"
        }
       ]
      },
      "835T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "835T1",
-        "covers": [
-         {
-          "switch": "835"
-         }
-        ]
+        "switch": "835"
        }
       ]
      },
      "836T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "836T",
-        "covers": []
+        "section": "S1"
        }
       ]
      },
      "838T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "838T",
-        "covers": []
+        "section": "S3"
        }
       ]
      }
     },
     "findings": [
-     "block 1T1: no insulated joint between it and the others on the same track (Corporal:1T1, Sargent:1T1)"
+     {
+      "check": "expected field",
+      "item": {
+       "lamp": "837T1K",
+       "in": "office"
+      },
+      "text": "states no `shows`"
+     },
+     {
+      "check": "expected field",
+      "item": {
+       "lamp": "HBAK",
+       "in": "office"
+      },
+      "text": "states no `shows`"
+     },
+     {
+      "check": "track circuit overlap",
+      "item": {
+       "track circuit": "1T1"
+      },
+      "text": "it is current-sensing, and so is 1T1 of Corporal, between the same insulated joints"
+     }
     ]
    },
    "Watsonville": {
@@ -8951,416 +10158,319 @@
       }
      ]
     },
-    "block": {
+    "track circuit": {
      "03T": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "03T",
-        "covers": []
+        "section": "S14"
        }
       ]
      },
      "11T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "11T1",
-        "covers": [
-         {
-          "switch": "11"
-         }
-        ]
+        "switch": "11"
        }
       ]
      },
      "13T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "13T1",
-        "covers": [
-         {
-          "switch": "13"
-         }
-        ]
+        "switch": "13"
        }
       ]
      },
      "15T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "15T1",
-        "covers": [
-         {
-          "switch": "15"
-         }
-        ]
+        "switch": "15"
        }
       ]
      },
      "17T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "17T1",
-        "covers": [
-         {
-          "switch": "17"
-         }
-        ]
+        "switch": "17"
        }
       ]
      },
      "19T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "19T1",
-        "covers": [
-         {
-          "switch": "19"
-         }
-        ]
+        "switch": "19"
        }
       ]
      },
      "1BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "1BT",
-        "covers": []
+        "section": "S1"
        }
       ]
      },
      "1CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "1CT",
-        "covers": []
+        "section": "S2"
        }
       ]
      },
      "1DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "1DT",
-        "covers": []
+        "section": "S3"
        }
       ]
      },
      "1ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "1ET",
-        "covers": []
+        "section": "S4"
        }
       ]
      },
      "21T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "21T1",
-        "covers": [
-         {
-          "switch": "21"
-         }
-        ]
+        "switch": "21"
        }
       ]
      },
      "23T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "23T1",
-        "covers": [
-         {
-          "switch": "23"
-         }
-        ]
+        "switch": "23"
        }
       ]
      },
      "25T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "25T1",
-        "covers": [
-         {
-          "switch": "25"
-         }
-        ]
+        "switch": "25"
        }
       ]
      },
      "2AT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "2AT",
-        "covers": []
+        "section": "S5"
        }
       ]
      },
      "2BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "2BT",
-        "covers": []
+        "section": "S6"
        }
       ]
      },
      "2CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "2CT",
-        "covers": []
+        "section": "S7"
        }
       ]
      },
      "2DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "2DT",
-        "covers": []
+        "section": "S8"
        }
       ]
      },
      "2ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "2ET",
-        "covers": []
+        "section": "S9"
        }
       ]
      },
      "3BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "3BT",
-        "covers": []
+        "section": "S10"
        }
       ]
      },
      "3CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "3CT",
-        "covers": []
+        "section": "S11"
        }
       ]
      },
      "3DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "3DT",
-        "covers": []
+        "section": "S12"
        }
       ]
      },
      "3ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "3ET",
-        "covers": []
+        "section": "S13"
        }
       ]
      },
      "3T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "3T1",
-        "covers": [
-         {
-          "switch": "3"
-         }
-        ]
+        "switch": "3"
        }
       ]
      },
      "4BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "4BT",
-        "covers": []
+        "section": "S15"
        }
       ]
      },
      "4CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "4CT",
-        "covers": []
+        "section": "S16"
        }
       ]
      },
      "4DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "4DT",
-        "covers": []
+        "section": "S17"
        }
       ]
      },
      "4ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "4ET",
-        "covers": []
+        "section": "S18"
        }
       ]
      },
      "5BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "5BT",
-        "covers": []
+        "section": "S19"
        }
       ]
      },
      "5CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "5CT",
-        "covers": []
+        "section": "S20"
        }
       ]
      },
      "5DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "5DT",
-        "covers": []
+        "section": "S21"
        }
       ]
      },
      "5ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "5ET",
-        "covers": []
+        "section": "S22"
        }
       ]
      },
      "5T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "5T1",
-        "covers": [
-         {
-          "switch": "5"
-         }
-        ]
+        "switch": "5"
        }
       ]
      },
      "6BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "6BT",
-        "covers": []
+        "section": "S23"
        }
       ]
      },
      "6CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "6CT",
-        "covers": []
+        "section": "S24"
        }
       ]
      },
      "6DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "6DT",
-        "covers": []
+        "section": "S25"
        }
       ]
      },
      "6ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "6ET",
-        "covers": []
+        "section": "S26"
        }
       ]
      },
      "7BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "7BT",
-        "covers": []
+        "section": "S27"
        }
       ]
      },
      "7CT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "7CT",
-        "covers": []
+        "section": "S28"
        }
       ]
      },
      "7DT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "7DT",
-        "covers": []
+        "section": "S29"
        }
       ]
      },
      "7ET": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "7ET",
-        "covers": []
+        "section": "S30"
        }
       ]
      },
      "7T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "7T1",
-        "covers": [
-         {
-          "switch": "7"
-         }
-        ]
+        "switch": "7"
        }
       ]
      },
      "837T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "837T1",
-        "covers": [
-         {
-          "switch": "837"
-         }
-        ]
+        "switch": "837"
        }
       ]
      },
      "839AT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "839AT",
-        "covers": []
+        "section": "S31"
        }
       ]
      },
      "839BT": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "839BT",
-        "covers": []
+        "section": "S32"
        }
       ]
      },
      "9T1": {
-      "sections": [
+      "covers": [
        {
-        "track circuit": "9T1",
-        "covers": [
-         {
-          "switch": "9"
-         }
-        ]
+        "switch": "9"
        }
       ]
      }
@@ -9500,8 +10610,20 @@
      }
     },
     "findings": [
-     "block 841T: no spot states where it is",
-     "block 843T: no spot states where it is"
+     {
+      "check": "track circuit placement",
+      "item": {
+       "track circuit": "841T"
+      },
+      "text": "it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it"
+     },
+     {
+      "check": "track circuit placement",
+      "item": {
+       "track circuit": "843T"
+      },
+      "text": "it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it"
+     }
     ]
    }
   },
@@ -9569,6 +10691,15 @@
      }
     }
    }
-  }
+  },
+  "findings": [
+   {
+    "check": "reference",
+    "item": {
+     "processor": "SouthCTC"
+    },
+    "text": "an element serves {\"line\": \"Coast\", \"track lamp\": \"771T\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"772AT\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"772BT\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"772CT\"}, which does not exist; an element serves {\"at\": \"GCaltrain\", \"track lamp\": \"773T1K | GCaltrain:775T1\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"780T\"}, which does not exist; an element serves {\"at\": \"Luchessa\", \"track lamp\": \"795T1K | Luchessa:793TK | Luchessa:799T1\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"839BT\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"841T\"}, which does not exist; an element serves {\"line\": \"Coast\", \"track lamp\": \"843T\"}, which does not exist"
+   }
+  ]
  }
 }

@@ -2,7 +2,7 @@
  "version": "0.1",
  "layout": {
   "name": "Coast",
-  "railroad": "Southern Pacific",
+  "railroad": "SP",
   "region": "Coast Line",
   "era": "1992",
   "directions": {
@@ -16,92 +16,396 @@
     },
     "line": {
      "Coast": {
-      "main track": {
-       "at": "Corporal",
-       "switch": "829",
-       "end": "common"
-      },
-      "stations": [
+      "locations": [
        {
-        "name": "San Jose",
-        "milepost": 46.9,
-        "passenger": true
+        "id": "Shark",
+        "distance": 46.34
        },
        {
-        "name": "Tamien",
-        "milepost": 48.5,
-        "passenger": true
+        "id": "Alameda",
+        "distance": 46.59
        },
        {
-        "name": "Lick",
-        "milepost": 50.9
+        "id": "Bird",
+        "distance": 46.88
        },
        {
-        "name": "Capitol",
-        "milepost": 52.4,
-        "passenger": true
+        "id": "San Jose",
+        "distance": 46.9
        },
        {
-        "name": "Blossom Hill",
-        "milepost": 55.7,
-        "passenger": true
+        "id": "MP 47.1",
+        "distance": 47.1
        },
        {
-        "name": "Coyote",
-        "milepost": 59.9
+        "id": "Delmas",
+        "distance": 47.85
        },
        {
-        "name": "Perry",
-        "milepost": 64.5
+        "id": "MP 48.0",
+        "distance": 48.0
        },
        {
-        "name": "Morgan Hill",
-        "milepost": 67.5,
-        "passenger": true
+        "id": "MP 48.1",
+        "distance": 48.1
        },
        {
-        "name": "San Martin",
-        "milepost": 71.2,
-        "passenger": true
+        "id": "Mack",
+        "distance": 48.26
        },
        {
-        "name": "Rucker",
-        "milepost": 75.1
+        "id": "Tamien",
+        "distance": 48.5
        },
        {
-        "name": "Gilroy",
-        "milepost": 77.0,
-        "passenger": true
+        "id": "Michael",
+        "distance": 48.64
        },
        {
-        "name": "Luchessa",
-        "milepost": 78.4
+        "id": "MP 48.7",
+        "distance": 48.7
        },
        {
-        "name": "Carnadero",
-        "milepost": 79.7
+        "id": "MP 49.0",
+        "distance": 49.0
        },
        {
-        "name": "Corporal",
-        "milepost": 83.0
+        "id": "Lick",
+        "distance": 50.9
        },
        {
-        "name": "Sargent",
-        "milepost": 83.6
+        "id": "MP 51.63",
+        "distance": 51.63
        },
        {
-        "name": "Logan",
-        "milepost": 89.7
+        "id": "Capitol",
+        "distance": 52.4
        },
        {
-        "name": "Aromas",
-        "milepost": 91.5
+        "id": "Blossom Hill",
+        "distance": 55.7
        },
        {
-        "name": "Watsonville Junction",
-        "milepost": 97.3
+        "id": "Coyote",
+        "distance": 59.9
+       },
+       {
+        "id": "Perry",
+        "distance": 64.5
+       },
+       {
+        "id": "Morgan Hill",
+        "distance": 67.5
+       },
+       {
+        "id": "Morgan Hill North",
+        "distance": 68.13
+       },
+       {
+        "id": "Morgan Hill South",
+        "distance": 70.1
+       },
+       {
+        "id": "MP 70.5",
+        "distance": 70.5
+       },
+       {
+        "id": "San Martin",
+        "distance": 71.2
+       },
+       {
+        "id": "Rucker",
+        "distance": 75.1
+       },
+       {
+        "id": "MP 76.2",
+        "distance": 76.2
+       },
+       {
+        "id": "Gilroy",
+        "distance": 77.0
+       },
+       {
+        "id": "Gilroy Yard",
+        "distance": 77.46
+       },
+       {
+        "id": "Luchessa",
+        "distance": 78.4
+       },
+       {
+        "id": "MP 78.6",
+        "distance": 78.6
+       },
+       {
+        "id": "MP 79.6",
+        "distance": 79.6
+       },
+       {
+        "id": "Carnadero",
+        "distance": 79.7
+       },
+       {
+        "id": "MP 80.2",
+        "distance": 80.2
+       },
+       {
+        "id": "MP 82.5",
+        "distance": 82.5
+       },
+       {
+        "id": "Corporal",
+        "distance": 83.0
+       },
+       {
+        "id": "MP 83.1",
+        "distance": 83.1
+       },
+       {
+        "id": "Sargent",
+        "distance": 83.6
+       },
+       {
+        "id": "MP 84.5",
+        "distance": 84.5
+       },
+       {
+        "id": "MP 85.2",
+        "distance": 85.2
+       },
+       {
+        "id": "MP 88.6",
+        "distance": 88.6
+       },
+       {
+        "id": "MP 89.6",
+        "distance": 89.6
+       },
+       {
+        "id": "Logan",
+        "distance": 89.7
+       },
+       {
+        "id": "MP 90.64",
+        "distance": 90.64
+       },
+       {
+        "id": "MP 91.2",
+        "distance": 91.2
+       },
+       {
+        "id": "Aromas",
+        "distance": 91.5
+       },
+       {
+        "id": "Watsonville Yard",
+        "distance": 95.3
+       },
+       {
+        "id": "MP 96.6",
+        "distance": 96.6
+       },
+       {
+        "id": "Watsonville Junction",
+        "distance": 97.3
+       },
+       {
+        "id": "MP 97.4",
+        "distance": 97.4
        }
       ],
+      "stations": {
+       "San Jose": {
+        "passenger": true,
+        "platforms": {
+         "P1": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S16"
+           }
+          ],
+          "length": 740
+         },
+         "P2": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S15"
+           }
+          ],
+          "length": 740
+         },
+         "P3": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S9"
+           }
+          ],
+          "length": 1200
+         },
+         "P4": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S10"
+           }
+          ],
+          "length": 1200
+         },
+         "P5": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S14"
+           }
+          ],
+          "length": 1255
+         },
+         "P6": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S13"
+           }
+          ],
+          "length": 1255
+         },
+         "P7": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S17"
+           }
+          ],
+          "length": 1255
+         },
+         "P8": {
+          "sections": [
+           {
+            "at": "Alameda",
+            "section": "S18"
+           }
+          ],
+          "length": 1255
+         },
+         "P9": {
+          "sections": [
+           {
+            "at": "Bird",
+            "section": "S1"
+           }
+          ],
+          "length": 1150
+         }
+        }
+       },
+       "Tamien": {
+        "passenger": true,
+        "platforms": {
+         "P10": {
+          "sections": [
+           {
+            "at": "Mack",
+            "section": "S5"
+           }
+          ],
+          "length": 989
+         },
+         "P11": {
+          "sections": [
+           {
+            "at": "Mack",
+            "section": "S4"
+           }
+          ],
+          "length": 989
+         }
+        }
+       },
+       "Lick": {},
+       "Capitol": {
+        "passenger": true,
+        "platforms": {
+         "P12": {
+          "sections": [
+           {
+            "at": "Lick",
+            "section": "S5"
+           }
+          ],
+          "length": 600
+         }
+        }
+       },
+       "Blossom Hill": {
+        "passenger": true,
+        "platforms": {
+         "P13": {
+          "sections": [
+           {
+            "at": "Lick",
+            "section": "S5"
+           }
+          ],
+          "length": 600
+         }
+        }
+       },
+       "Coyote": {},
+       "Perry": {},
+       "Morgan Hill": {
+        "passenger": true,
+        "platforms": {
+         "P14": {
+          "sections": [
+           {
+            "at": "Coyote",
+            "section": "S1"
+           }
+          ],
+          "length": 600
+         }
+        }
+       },
+       "San Martin": {
+        "passenger": true,
+        "platforms": {
+         "P15": {
+          "sections": [
+           {
+            "at": "Morgan Hill South",
+            "section": "S1"
+           }
+          ],
+          "length": 600
+         }
+        }
+       },
+       "Rucker": {},
+       "Gilroy": {
+        "passenger": true,
+        "platforms": {
+         "P16": {
+          "sections": [
+           {
+            "at": "Gilroy Yard",
+            "section": "S4"
+           }
+          ],
+          "length": 600
+         }
+        }
+       },
+       "Luchessa": {},
+       "Carnadero": {},
+       "Corporal": {},
+       "Sargent": {},
+       "Logan": {},
+       "Aromas": {},
+       "Watsonville Junction": {}
+      },
       "equations": [
        {
         "after": "Lick",
@@ -109,55 +413,103 @@
         "right": 51.64
        }
       ],
-      "mains": [
-       {
+      "mains": {
+       "M1": {
         "from": {
-         "station": "San Jose"
+         "end": "left"
         },
         "to": {
-         "station": "Coyote"
+         "at": "Coyote",
+         "switch": "599"
         },
-        "is": "2MT"
+        "is": "2MT",
+        "main tracks": [
+         {
+          "id": "T1",
+          "name": "Main 1"
+         },
+         {
+          "id": "T2",
+          "name": "Main 2"
+         }
+        ]
        },
-       {
+       "M2": {
         "from": {
-         "station": "Coyote"
+         "at": "Coyote",
+         "switch": "599"
         },
         "to": {
-         "station": "Luchessa"
+         "at": "Luchessa",
+         "switch": "783"
         },
-        "is": "MT"
+        "is": "MT",
+        "main tracks": [
+         {
+          "id": "T3"
+         }
+        ]
        },
-       {
+       "M3": {
         "from": {
-         "station": "Luchessa"
+         "at": "Luchessa",
+         "switch": "783"
         },
         "to": {
-         "station": "Corporal"
+         "at": "Corporal",
+         "switch": "829"
         },
-        "is": "Double"
+        "is": "Double",
+        "main tracks": [
+         {
+          "id": "T4",
+          "name": "Main 2"
+         },
+         {
+          "id": "T5",
+          "name": "Main 1"
+         }
+        ]
        },
-       {
+       "M4": {
         "from": {
-         "station": "Corporal"
+         "at": "Corporal",
+         "switch": "829"
         },
         "to": {
-         "station": "Logan"
+         "at": "Logan",
+         "switch": "895"
         },
-        "is": "MT"
+        "is": "MT",
+        "main tracks": [
+         {
+          "id": "T6"
+         }
+        ]
        },
-       {
+       "M5": {
         "from": {
-         "station": "Logan"
+         "at": "Logan",
+         "switch": "895"
         },
         "to": {
-         "station": "Watsonville Junction"
+         "end": "right"
         },
-        "is": "Double"
+        "is": "Double",
+        "main tracks": [
+         {
+          "id": "T7",
+          "name": "Main 2"
+         },
+         {
+          "id": "T8",
+          "name": "Main 1"
+         }
+        ]
        }
-      ],
-      "method": [
-       {
+      },
+      "method": {
+       "A1": {
         "from": {
          "station": "Luchessa"
         },
@@ -166,7 +518,7 @@
         },
         "is": "Current of Traffic"
        },
-       {
+       "A2": {
         "from": {
          "station": "Logan"
         },
@@ -175,377 +527,398 @@
         },
         "is": "Current of Traffic"
        }
-      ],
-      "passenger speed": [
-       {
+      },
+      "passenger speed": {
+       "V1": {
         "from": {
-         "milepost": 46.9
+         "location": "San Jose"
         },
         "to": {
-         "milepost": 47.1
+         "location": "MP 47.1"
         },
         "limit": 15
        },
-       {
+       "V2": {
         "from": {
-         "milepost": 47.1
+         "location": "MP 47.1"
         },
         "to": {
-         "milepost": 48.7
+         "location": "MP 48.7"
         },
         "limit": 35
        },
-       {
+       "V3": {
         "from": {
-         "milepost": 48.7
+         "location": "MP 48.7"
         },
         "to": {
-         "milepost": 70.1
+         "at": "Morgan Hill South",
+         "switch": "701"
         },
         "limit": 79
        },
-       {
+       "V4": {
         "from": {
-         "milepost": 70.1
+         "at": "Morgan Hill South",
+         "switch": "701"
         },
         "to": {
-         "milepost": 70.5
+         "location": "MP 70.5"
         },
         "limit": 55
        },
-       {
+       "V5": {
         "from": {
-         "milepost": 70.5
+         "location": "MP 70.5"
         },
         "to": {
-         "milepost": 76.2
+         "location": "MP 76.2"
         },
         "limit": 79
        },
-       {
+       "V6": {
         "from": {
-         "milepost": 76.2
+         "location": "MP 76.2"
         },
         "to": {
-         "milepost": 78.6
+         "location": "MP 78.6"
         },
         "limit": 35
        },
-       {
+       "V7": {
         "from": {
-         "milepost": 78.6
+         "location": "MP 78.6"
         },
         "to": {
-         "milepost": 79.6
+         "location": "MP 79.6"
         },
         "limit": 60
        },
-       {
+       "V8": {
         "from": {
-         "milepost": 79.6
+         "location": "MP 79.6"
         },
         "to": {
-         "milepost": 80.2
+         "location": "MP 80.2"
         },
         "limit": 55
        },
-       {
+       "V9": {
         "from": {
-         "milepost": 80.2
+         "location": "MP 80.2"
         },
         "to": {
-         "milepost": 82.5
+         "location": "MP 82.5"
         },
         "limit": 70
        },
-       {
+       "V10": {
         "from": {
-         "milepost": 82.5
+         "location": "MP 82.5"
         },
         "to": {
-         "milepost": 83.1
+         "at": "Corporal",
+         "switch": "829"
         },
         "limit": 60
        },
-       {
+       "V11": {
         "from": {
-         "milepost": 83.1
+         "at": "Corporal",
+         "switch": "829"
         },
         "to": {
-         "milepost": 84.5
+         "location": "MP 84.5"
         },
         "limit": 50
        },
-       {
+       "V12": {
         "from": {
-         "milepost": 84.5
+         "location": "MP 84.5"
         },
         "to": {
-         "milepost": 88.6
+         "location": "MP 88.6"
         },
         "limit": 35
        },
-       {
+       "V13": {
         "from": {
-         "milepost": 88.6
+         "location": "MP 88.6"
         },
         "to": {
-         "milepost": 89.6
+         "at": "Logan",
+         "switch": "895"
         },
         "limit": 30
        },
-       {
+       "V14": {
         "from": {
-         "milepost": 89.6
+         "at": "Logan",
+         "switch": "895"
         },
         "to": {
-         "milepost": 91.2
+         "location": "MP 91.2"
         },
         "limit": 50
        },
-       {
+       "V15": {
         "from": {
-         "milepost": 91.2
+         "location": "MP 91.2"
         },
         "to": {
-         "milepost": 96.6
+         "location": "MP 96.6"
         },
         "limit": 60
        },
-       {
+       "V16": {
         "from": {
-         "milepost": 96.6
+         "location": "MP 96.6"
         },
         "to": {
-         "milepost": 97.3
+         "location": "Watsonville Junction"
         },
         "limit": 25
        }
-      ],
-      "freight speed": [
-       {
+      },
+      "freight speed": {
+       "V17": {
         "from": {
-         "milepost": 46.9
+         "location": "San Jose"
         },
         "to": {
-         "milepost": 47.1
+         "location": "MP 47.1"
         },
         "limit": 15
        },
-       {
+       "V18": {
         "from": {
-         "milepost": 47.1
+         "location": "MP 47.1"
         },
         "to": {
-         "milepost": 48.7
+         "location": "MP 48.7"
         },
         "limit": 35
        },
-       {
+       "V19": {
         "from": {
-         "milepost": 48.7
+         "location": "MP 48.7"
         },
         "to": {
-         "milepost": 49.0
+         "location": "MP 49.0"
         },
-        "limit": 60,
         "tracks": [
-         "1"
+         {
+          "track": "T1",
+          "limit": 60
+         }
         ]
        },
-       {
+       "V20": {
         "from": {
-         "milepost": 48.7
+         "location": "MP 48.7"
         },
         "to": {
-         "milepost": 49.0
+         "location": "MP 49.0"
         },
-        "limit": 35,
         "tracks": [
-         "2"
+         {
+          "track": "T2",
+          "limit": 35
+         }
         ]
        },
-       {
+       "V21": {
         "from": {
-         "milepost": 49.0
+         "location": "MP 49.0"
         },
         "to": {
-         "milepost": 50.9
+         "location": "Lick"
         },
-        "limit": 60,
         "tracks": [
-         "1"
+         {
+          "track": "T1",
+          "limit": 60
+         }
         ]
        },
-       {
+       "V22": {
         "from": {
-         "milepost": 49.0
+         "location": "MP 49.0"
         },
         "to": {
-         "milepost": 50.9
+         "location": "Lick"
         },
-        "limit": 50,
         "tracks": [
-         "2"
+         {
+          "track": "T2",
+          "limit": 50
+         }
         ]
        },
-       {
+       "V23": {
         "from": {
-         "milepost": 50.9
+         "location": "Lick"
         },
         "to": {
-         "milepost": 70.1
+         "at": "Morgan Hill South",
+         "switch": "701"
         },
         "limit": 60
        },
-       {
+       "V24": {
         "from": {
-         "milepost": 70.1
+         "at": "Morgan Hill South",
+         "switch": "701"
         },
         "to": {
-         "milepost": 70.5
+         "location": "MP 70.5"
         },
         "limit": 50
        },
-       {
+       "V25": {
         "from": {
-         "milepost": 70.5
+         "location": "MP 70.5"
         },
         "to": {
-         "milepost": 76.2
+         "location": "MP 76.2"
         },
         "limit": 60
        },
-       {
+       "V26": {
         "from": {
-         "milepost": 76.2
+         "location": "MP 76.2"
         },
         "to": {
-         "milepost": 78.6
+         "location": "MP 78.6"
         },
         "limit": 35
        },
-       {
+       "V27": {
         "from": {
-         "milepost": 78.6
+         "location": "MP 78.6"
         },
         "to": {
-         "milepost": 80.2
+         "location": "MP 80.2"
         },
         "limit": 40
        },
-       {
+       "V28": {
         "from": {
-         "milepost": 80.2
+         "location": "MP 80.2"
         },
         "to": {
-         "milepost": 82.5
+         "location": "MP 82.5"
         },
         "limit": 60
        },
-       {
+       "V29": {
         "from": {
-         "milepost": 82.5
+         "location": "MP 82.5"
         },
         "to": {
-         "milepost": 84.5
+         "location": "MP 84.5"
         },
         "limit": 40
        },
-       {
+       "V30": {
         "from": {
-         "milepost": 84.5
+         "location": "MP 84.5"
         },
         "to": {
-         "milepost": 85.2
+         "location": "MP 85.2"
         },
         "limit": 35
        },
-       {
+       "V31": {
         "from": {
-         "milepost": 85.2
+         "location": "MP 85.2"
         },
         "to": {
-         "milepost": 88.6
+         "location": "MP 88.6"
         },
         "limit": 30
        },
-       {
+       "V32": {
         "from": {
-         "milepost": 88.6
+         "location": "MP 88.6"
         },
         "to": {
-         "milepost": 89.6
+         "at": "Logan",
+         "switch": "895"
         },
         "limit": 25
        },
-       {
+       "V33": {
         "from": {
-         "milepost": 89.6
+         "at": "Logan",
+         "switch": "895"
         },
         "to": {
-         "milepost": 96.6
+         "location": "MP 96.6"
         },
         "limit": 40
        },
-       {
+       "V34": {
         "from": {
-         "milepost": 96.6
+         "location": "MP 96.6"
         },
         "to": {
-         "milepost": 97.3
+         "location": "Watsonville Junction"
         },
         "limit": 25
        }
-      ],
-      "annotations": [
-       {
+      },
+      "annotations": {
+       "N1": {
         "kind": "highway",
         "name": "Highway 87",
         "at": {
-         "milepost": 48.0
+         "location": "MP 48.0"
         }
        },
-       {
+       "N2": {
         "kind": "river",
         "name": "Guadalupe River",
         "at": {
-         "milepost": 48.1
+         "location": "MP 48.1"
         }
        },
-       {
+       "N3": {
         "kind": "highway",
         "name": "Highway 101",
         "at": {
          "station": "Luchessa"
         }
        },
-       {
+       "N4": {
         "kind": "highway",
         "name": "Highway 101",
         "at": {
          "station": "Corporal"
         }
        }
-      ]
+      }
      }
     }
    }
   }
  },
  "railroads": {
-  "Southern Pacific": [
-   {
-    "from": 1990,
-    "rulebook": "SP-1990",
-    "mast family": "COLOR_LIGHT"
-   },
-   {
-    "from": 1996,
-    "rulebook": "GCOR",
-    "mast family": "COLOR_LIGHT"
-   }
-  ]
+  "SP": {
+   "name": "Southern Pacific",
+   "entries": [
+    {
+     "from": 1990,
+     "rulebook": "SP-1990",
+     "mast family": "COLOR_LIGHT"
+    },
+    {
+     "from": 1996,
+     "rulebook": "GCOR",
+     "mast family": "COLOR_LIGHT"
+    }
+   ]
+  }
  },
  "rulebooks": {
   "GCOR": {
@@ -601,1451 +974,2734 @@
  },
  "places": {
   "Shark": {
-   "control point": true,
    "location": {
     "line": "Coast",
-    "milepost": 46.34
+    "location": "Shark"
    },
+   "control point": true,
    "edge": {
     "E1": {
      "track": {
-      "switch": "1",
-      "end": "common"
+      "section": "S1",
+      "end": "a"
      },
-     "leads to": "Santa Clara"
+     "leads to": "Santa Clara",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "E2": {
      "track": {
-      "switch": "2",
-      "end": "normal"
+      "section": "S2",
+      "end": "a"
      },
-     "leads to": "Santa Clara"
+     "leads to": "Santa Clara",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "E3": {
      "track": {
+      "section": "S3",
+      "end": "a"
+     },
+     "leads to": "Santa Clara",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
+      "switch": "1",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "edge": "E2"
+     },
+     "b": {
+      "switch": "2",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "edge": "E3"
+     },
+     "b": {
       "switch": "4",
       "end": "normal"
      },
-     "leads to": "Santa Clara"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "switch": "2",
+      "end": "common"
+     },
+     "b": {
+      "switch": "3",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Alameda",
+      "switch": "2",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "a": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S8": {
+     "a": {
+      "switch": "4",
+      "end": "common"
+     },
+     "b": {
+      "at": "Alameda",
+      "switch": "1",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
     "1": {
      "common": {
-      "edge": "E1"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
       "at": "Bird",
-      "switch": "1",
-      "end": "common"
+      "section": "S1",
+      "end": "a"
      },
      "reverse": {
-      "switch": "2",
-      "end": "reverse"
+      "section": "S4",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "2": {
      "common": {
-      "switch": "3",
-      "end": "common"
+      "section": "S5",
+      "end": "a"
      },
      "normal": {
-      "edge": "E2"
+      "section": "S2",
+      "end": "b"
      },
      "reverse": {
-      "switch": "1",
-      "end": "reverse"
+      "section": "S4",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "3": {
      "common": {
-      "switch": "2",
-      "end": "common"
+      "section": "S5",
+      "end": "b"
      },
      "normal": {
-      "at": "Alameda",
-      "switch": "2",
-      "end": "normal"
+      "section": "S6",
+      "end": "a"
      },
      "reverse": {
-      "switch": "4",
-      "end": "reverse"
+      "section": "S7",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "4": {
      "common": {
-      "at": "Alameda",
-      "switch": "1",
-      "end": "common"
+      "section": "S8",
+      "end": "a"
      },
      "normal": {
-      "edge": "E3"
+      "section": "S3",
+      "end": "b"
      },
      "reverse": {
-      "switch": "3",
-      "end": "reverse"
+      "section": "S7",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Alameda": {
-   "control point": true,
    "location": {
     "line": "Coast",
-    "milepost": 46.59
+    "location": "Alameda"
+   },
+   "control point": true,
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "4",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "2",
+      "end": "common"
+     },
+     "b": {
+      "switch": "3",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "5",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "9",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "7",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "a": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "10",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S8": {
+     "a": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S9": {
+     "name": "Track 4",
+     "a": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "5",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S10": {
+     "name": "Track 5",
+     "a": {
+      "switch": "6",
+      "end": "common"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "5",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S11": {
+     "a": {
+      "switch": "6",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S12": {
+     "a": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "8",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S13": {
+     "name": "Track 7",
+     "a": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "6",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S14": {
+     "name": "Track 6",
+     "a": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "6",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S15": {
+     "name": "Track 3",
+     "a": {
+      "switch": "9",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "3",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S16": {
+     "name": "Track 2",
+     "a": {
+      "switch": "9",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "3",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S17": {
+     "name": "Track 8",
+     "a": {
+      "switch": "10",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "11",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S18": {
+     "name": "Track 9",
+     "a": {
+      "switch": "10",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Bird",
+      "switch": "11",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
    },
    "switch": {
     "1": {
      "common": {
       "at": "Shark",
-      "switch": "4",
-      "end": "common"
+      "section": "S8",
+      "end": "b"
      },
      "normal": {
-      "switch": "4",
-      "end": "common"
+      "section": "S1",
+      "end": "a"
      },
      "reverse": {
-      "switch": "2",
-      "end": "reverse"
+      "section": "S2",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "2": {
      "common": {
-      "switch": "3",
-      "end": "common"
+      "section": "S3",
+      "end": "a"
      },
      "normal": {
       "at": "Shark",
-      "switch": "3",
-      "end": "normal"
+      "section": "S6",
+      "end": "b"
      },
      "reverse": {
-      "switch": "1",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "3": {
      "common": {
-      "switch": "2",
-      "end": "common"
+      "section": "S3",
+      "end": "b"
      },
      "normal": {
-      "switch": "5",
-      "end": "common"
+      "section": "S4",
+      "end": "a"
      },
      "reverse": {
-      "switch": "9",
-      "end": "common"
+      "section": "S5",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "4": {
      "common": {
-      "switch": "1",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "switch": "7",
-      "end": "common"
+      "section": "S6",
+      "end": "a"
      },
      "reverse": {
-      "switch": "10",
-      "end": "common"
+      "section": "S7",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "5": {
      "common": {
-      "switch": "3",
-      "end": "normal"
+      "section": "S4",
+      "end": "b"
      },
      "normal": {
-      "switch": "6",
-      "end": "normal"
+      "section": "S8",
+      "end": "a"
      },
      "reverse": {
-      "at": "Bird",
-      "switch": "5",
-      "end": "reverse"
+      "section": "S9",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "6": {
      "common": {
-      "at": "Bird",
-      "switch": "5",
-      "end": "normal"
+      "section": "S10",
+      "end": "a"
      },
      "normal": {
-      "switch": "5",
-      "end": "normal"
+      "section": "S8",
+      "end": "b"
      },
      "reverse": {
-      "switch": "8",
-      "end": "reverse"
+      "section": "S11",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "7": {
      "common": {
-      "switch": "4",
-      "end": "normal"
+      "section": "S6",
+      "end": "b"
      },
      "normal": {
-      "switch": "8",
-      "end": "common"
+      "section": "S12",
+      "end": "a"
      },
      "reverse": {
-      "at": "Bird",
-      "switch": "6",
-      "end": "reverse"
+      "section": "S13",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "8": {
      "common": {
-      "switch": "7",
-      "end": "normal"
+      "section": "S12",
+      "end": "b"
      },
      "normal": {
-      "at": "Bird",
-      "switch": "6",
-      "end": "normal"
+      "section": "S14",
+      "end": "a"
      },
      "reverse": {
-      "switch": "6",
-      "end": "reverse"
+      "section": "S11",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "9": {
      "common": {
-      "switch": "3",
-      "end": "reverse"
+      "section": "S5",
+      "end": "b"
      },
      "normal": {
-      "at": "Bird",
-      "switch": "3",
-      "end": "normal"
+      "section": "S15",
+      "end": "a"
      },
      "reverse": {
-      "at": "Bird",
-      "switch": "3",
-      "end": "reverse"
+      "section": "S16",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "10": {
      "common": {
-      "switch": "4",
-      "end": "reverse"
+      "section": "S7",
+      "end": "b"
      },
      "normal": {
-      "at": "Bird",
-      "switch": "11",
-      "end": "normal"
+      "section": "S17",
+      "end": "a"
      },
      "reverse": {
-      "at": "Bird",
-      "switch": "11",
-      "end": "reverse"
+      "section": "S18",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "9",
-      "end": "reverse"
-     },
-     "name": "Track 2",
-     "station": "San Jose",
-     "platform": 740
-    },
-    {
-     "on": {
-      "switch": "9",
-      "end": "normal"
-     },
-     "name": "Track 3",
-     "station": "San Jose",
-     "platform": 740
-    },
-    {
-     "on": {
-      "switch": "5",
-      "end": "reverse"
-     },
-     "name": "Track 4",
-     "station": "San Jose",
-     "platform": 1200
-    },
-    {
-     "on": {
-      "switch": "6",
-      "end": "common"
-     },
-     "name": "Track 5",
-     "station": "San Jose",
-     "platform": 1200
-    },
-    {
-     "on": {
-      "switch": "8",
-      "end": "normal"
-     },
-     "name": "Track 6",
-     "station": "San Jose",
-     "platform": 1255
-    },
-    {
-     "on": {
-      "switch": "7",
-      "end": "reverse"
-     },
-     "name": "Track 7",
-     "station": "San Jose",
-     "platform": 1255
-    },
-    {
-     "on": {
-      "switch": "10",
-      "end": "normal"
-     },
-     "name": "Track 8",
-     "station": "San Jose",
-     "platform": 1255
-    },
-    {
-     "on": {
-      "switch": "10",
-      "end": "reverse"
-     },
-     "name": "Track 9",
-     "station": "San Jose",
-     "platform": 1255
-    }
-   ]
+   }
   },
   "Bird": {
-   "control point": true,
    "location": {
     "line": "Coast",
-    "milepost": 46.88
+    "location": "Bird"
    },
+   "control point": true,
    "edge": {
     "E1": {
      "track": {
-      "switch": "12",
-      "end": "reverse"
+      "section": "S2",
+      "end": "a"
      },
-     "leads to": "Vasona Industrial Lead"
+     "leads to": "Vasona Industrial Lead",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
-   "switch": {
-    "1": {
-     "common": {
+   "section": {
+    "S1": {
+     "name": "Track 1",
+     "a": {
       "at": "Shark",
       "switch": "1",
       "end": "normal"
      },
-     "normal": {
+     "b": {
+      "switch": "1",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
+      "switch": "12",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "b": {
       "switch": "2",
       "end": "normal"
      },
-     "reverse": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "b": {
       "switch": "4",
       "end": "reverse"
      },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 15
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "2": {
-     "common": {
+    "S5": {
+     "a": {
+      "switch": "2",
+      "end": "common"
+     },
+     "b": {
       "switch": "13",
       "end": "normal"
      },
-     "normal": {
-      "switch": "1",
-      "end": "normal"
-     },
-     "reverse": {
-      "switch": "8",
-      "end": "reverse"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "3": {
-     "common": {
-      "switch": "4",
-      "end": "normal"
-     },
-     "normal": {
-      "at": "Alameda",
-      "switch": "9",
-      "end": "normal"
-     },
-     "reverse": {
-      "at": "Alameda",
-      "switch": "9",
-      "end": "reverse"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 15
-    },
-    "4": {
-     "common": {
-      "switch": "8",
-      "end": "common"
-     },
-     "normal": {
-      "switch": "3",
-      "end": "common"
-     },
-     "reverse": {
-      "switch": "1",
-      "end": "reverse"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 15
-    },
-    "5": {
-     "common": {
-      "switch": "7",
-      "end": "normal"
-     },
-     "normal": {
-      "at": "Alameda",
-      "switch": "6",
-      "end": "common"
-     },
-     "reverse": {
-      "at": "Alameda",
-      "switch": "5",
-      "end": "reverse"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 15
-    },
-    "6": {
-     "common": {
-      "switch": "7",
-      "end": "reverse"
-     },
-     "normal": {
-      "at": "Alameda",
-      "switch": "8",
-      "end": "normal"
-     },
-     "reverse": {
-      "at": "Alameda",
-      "switch": "7",
-      "end": "reverse"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 15
-    },
-    "7": {
-     "common": {
-      "switch": "9",
-      "end": "normal"
-     },
-     "normal": {
-      "switch": "5",
-      "end": "common"
-     },
-     "reverse": {
-      "switch": "6",
-      "end": "common"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 15
-    },
-    "8": {
-     "common": {
-      "switch": "4",
-      "end": "common"
-     },
-     "normal": {
-      "switch": "9",
-      "end": "reverse"
-     },
-     "reverse": {
+    "S6": {
+     "a": {
       "switch": "2",
       "end": "reverse"
      },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 15
+     "b": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "9": {
-     "common": {
-      "switch": "10",
+    "S7": {
+     "a": {
+      "switch": "3",
+      "end": "common"
+     },
+     "b": {
+      "switch": "4",
       "end": "normal"
      },
-     "normal": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S8": {
+     "a": {
+      "switch": "4",
+      "end": "common"
+     },
+     "b": {
+      "switch": "8",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S9": {
+     "a": {
+      "switch": "5",
+      "end": "common"
+     },
+     "b": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S10": {
+     "a": {
+      "switch": "6",
+      "end": "common"
+     },
+     "b": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S11": {
+     "a": {
       "switch": "7",
       "end": "common"
      },
-     "reverse": {
+     "b": {
+      "switch": "9",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S12": {
+     "a": {
       "switch": "8",
       "end": "normal"
      },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 15
-    },
-    "10": {
-     "common": {
-      "switch": "12",
-      "end": "common"
+     "b": {
+      "switch": "9",
+      "end": "reverse"
      },
-     "normal": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S13": {
+     "a": {
       "switch": "9",
       "end": "common"
      },
-     "reverse": {
-      "switch": "11",
-      "end": "common"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 15
-    },
-    "11": {
-     "common": {
-      "switch": "10",
-      "end": "reverse"
-     },
-     "normal": {
-      "at": "Alameda",
+     "b": {
       "switch": "10",
       "end": "normal"
      },
-     "reverse": {
-      "at": "Alameda",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S14": {
+     "a": {
+      "switch": "10",
+      "end": "common"
+     },
+     "b": {
+      "switch": "12",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S15": {
+     "a": {
       "switch": "10",
       "end": "reverse"
      },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 15
-    },
-    "12": {
-     "common": {
-      "switch": "10",
+     "b": {
+      "switch": "11",
       "end": "common"
      },
-     "normal": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S16": {
+     "a": {
+      "switch": "12",
+      "end": "normal"
+     },
+     "b": {
       "switch": "14",
       "end": "common"
      },
-     "reverse": {
-      "edge": "E1"
-     },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 10
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "13": {
-     "common": {
+    "S17": {
+     "a": {
+      "switch": "13",
+      "end": "common"
+     },
+     "b": {
       "at": "Delmas",
       "switch": "477",
       "end": "normal"
      },
-     "normal": {
-      "switch": "2",
-      "end": "common"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S18": {
+     "a": {
+      "switch": "13",
+      "end": "reverse"
      },
-     "reverse": {
+     "b": {
       "switch": "14",
       "end": "reverse"
      },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 20,
-     "switch.freight.reverse": 15
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "14": {
-     "common": {
-      "switch": "12",
+    "S19": {
+     "a": {
+      "switch": "14",
       "end": "normal"
      },
-     "normal": {
+     "b": {
       "at": "Delmas",
       "switch": "475",
       "end": "common"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "1": {
+     "common": {
+      "section": "S1",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S3",
+      "end": "a"
+     },
      "reverse": {
-      "switch": "13",
-      "end": "reverse"
+      "section": "S4",
+      "end": "a"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "2": {
+     "common": {
+      "section": "S5",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S3",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S6",
+      "end": "a"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "3": {
+     "common": {
+      "section": "S7",
+      "end": "a"
+     },
+     "normal": {
+      "at": "Alameda",
+      "section": "S15",
+      "end": "b"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "section": "S16",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "4": {
+     "common": {
+      "section": "S8",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S7",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S4",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "5": {
+     "common": {
+      "section": "S9",
+      "end": "a"
+     },
+     "normal": {
+      "at": "Alameda",
+      "section": "S10",
+      "end": "b"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "section": "S9",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "6": {
+     "common": {
+      "section": "S10",
+      "end": "a"
+     },
+     "normal": {
+      "at": "Alameda",
+      "section": "S14",
+      "end": "b"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "section": "S13",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "7": {
+     "common": {
+      "section": "S11",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S9",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S10",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "8": {
+     "common": {
+      "section": "S8",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S12",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S6",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "9": {
+     "common": {
+      "section": "S13",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S11",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S12",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "10": {
+     "common": {
+      "section": "S14",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S13",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S15",
+      "end": "a"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "11": {
+     "common": {
+      "section": "S15",
+      "end": "b"
+     },
+     "normal": {
+      "at": "Alameda",
+      "section": "S17",
+      "end": "b"
+     },
+     "reverse": {
+      "at": "Alameda",
+      "section": "S18",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "12": {
+     "common": {
+      "section": "S14",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S16",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S2",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "13": {
+     "common": {
+      "section": "S17",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S5",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S18",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.speed.reverse": 20,
-     "switch.freight.reverse": 15
-    }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "1",
-      "end": "common"
+     "switch.freight.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "14": {
+     "common": {
+      "section": "S16",
+      "end": "b"
      },
-     "name": "Track 1",
-     "station": "San Jose",
-     "platform": 1150
+     "normal": {
+      "section": "S19",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S18",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 20,
+     "switch.freight.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   ]
+   }
   },
   "Delmas": {
    "location": {
     "line": "Coast",
-    "milepost": 47.85
+    "location": "Delmas"
    },
    "control point": true,
-   "switch": {
-    "477": {
-     "common": {
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "477",
+      "end": "common"
+     },
+     "b": {
       "at": "Mack",
       "switch": "481",
       "end": "common"
      },
-     "normal": {
-      "at": "Bird",
-      "switch": "13",
-      "end": "common"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "477",
+      "end": "reverse"
      },
-     "reverse": {
+     "b": {
       "switch": "475",
       "end": "reverse"
      },
-     "milepost": 47.85,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "475",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Mack",
+      "switch": "479",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "477": {
+     "common": {
+      "section": "S1",
+      "end": "a"
+     },
+     "normal": {
+      "at": "Bird",
+      "section": "S17",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S2",
+      "end": "a"
+     },
+     "location": "Delmas",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.speed.reverse": 20,
-     "switch.freight.reverse": 10
+     "switch.freight.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "475": {
      "common": {
       "at": "Bird",
-      "switch": "14",
-      "end": "normal"
+      "section": "S19",
+      "end": "b"
      },
      "normal": {
-      "at": "Mack",
-      "switch": "479",
-      "end": "normal"
+      "section": "S3",
+      "end": "a"
      },
      "reverse": {
-      "switch": "477",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.speed.reverse": 20,
-     "switch.freight.reverse": 10
+     "switch.freight.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "477",
-      "end": "common"
-     },
-     "main": "1",
-     "name": "Main 1"
-    },
-    {
-     "on": {
-      "switch": "475",
-      "end": "normal"
-     },
-     "main": "2",
-     "name": "Main 2"
-    }
-   ]
+   }
   },
   "Mack": {
    "location": {
     "line": "Coast",
-    "milepost": 48.26
+    "location": "Mack"
    },
    "control point": true,
-   "switch": {
-    "481": {
-     "common": {
-      "at": "Delmas",
-      "switch": "477",
-      "end": "common"
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "481",
+      "end": "normal"
      },
-     "normal": {
+     "b": {
       "at": "Michael",
       "switch": "485",
       "end": "normal"
      },
-     "reverse": {
-      "switch": "479",
-      "end": "reverse"
-     },
-     "milepost": 48.26,
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 20,
-     "switch.freight.reverse": 15
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "479": {
-     "common": {
-      "switch": "477",
-      "end": "common"
-     },
-     "normal": {
-      "at": "Delmas",
-      "switch": "475",
-      "end": "normal"
-     },
-     "reverse": {
+    "S2": {
+     "a": {
       "switch": "481",
       "end": "reverse"
      },
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 20,
-     "switch.freight.reverse": 15
+     "b": {
+      "switch": "479",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    "477": {
-     "common": {
+    "S3": {
+     "a": {
       "switch": "479",
       "end": "common"
      },
-     "normal": {
+     "b": {
+      "switch": "477",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "477",
+      "end": "normal"
+     },
+     "b": {
       "at": "Michael",
       "switch": "481",
       "end": "normal"
      },
-     "reverse": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "name": "Tamien Siding",
+     "a": {
+      "switch": "477",
+      "end": "reverse"
+     },
+     "b": {
       "at": "Michael",
       "switch": "3",
       "end": "common"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "481": {
+     "common": {
+      "at": "Delmas",
+      "section": "S1",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S1",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S2",
+      "end": "a"
+     },
+     "location": "Mack",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.speed.reverse": 20,
-     "switch.freight.reverse": 15
-    }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "477",
-      "end": "reverse"
-     },
-     "name": "Tamien Siding",
-     "station": "Tamien",
-     "platform": 989
+     "switch.freight.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
-    {
-     "on": {
-      "switch": "477",
-      "end": "normal"
+    "479": {
+     "common": {
+      "section": "S3",
+      "end": "a"
      },
-     "station": "Tamien",
-     "platform": 989
+     "normal": {
+      "at": "Delmas",
+      "section": "S3",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S2",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 20,
+     "switch.freight.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "477": {
+     "common": {
+      "section": "S3",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S4",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S5",
+      "end": "a"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 20,
+     "switch.freight.reverse": 15,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   ]
+   }
   },
   "Michael": {
    "location": {
     "line": "Coast",
-    "milepost": 48.64
+    "location": "Michael"
    },
    "control point": true,
    "bumper": {
     "B1": {
      "track": {
-      "switch": "3",
-      "end": "normal"
-     }
+      "section": "S1",
+      "end": "a"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "edge": {
     "E1": {
      "track": {
+      "section": "S2",
+      "end": "a"
+     },
+     "leads to": "Yard storage lead",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "bumper": "B1"
+     },
+     "b": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
       "switch": "1",
       "end": "reverse"
      },
-     "leads to": "Yard storage lead"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "485",
+      "end": "common"
+     },
+     "b": {
+      "at": "Lick",
+      "switch": "509",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "485",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "483",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "switch": "483",
+      "end": "common"
+     },
+     "b": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "switch": "483",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Lick",
+      "switch": "511",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "a": {
+      "switch": "481",
+      "end": "common"
+     },
+     "b": {
+      "switch": "1",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S8": {
+     "a": {
+      "switch": "481",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
     "485": {
      "common": {
-      "at": "Lick",
-      "switch": "509",
-      "end": "common"
+      "section": "S3",
+      "end": "a"
      },
      "normal": {
       "at": "Mack",
-      "switch": "481",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "reverse": {
-      "switch": "483",
-      "end": "reverse"
+      "section": "S4",
+      "end": "a"
      },
-     "milepost": 48.64,
+     "location": "Michael",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.speed.reverse": 35,
-     "switch.freight.reverse": 25
+     "switch.freight.reverse": 25,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "483": {
      "common": {
-      "switch": "1",
-      "end": "normal"
+      "section": "S5",
+      "end": "a"
      },
      "normal": {
-      "at": "Lick",
-      "switch": "511",
-      "end": "normal"
+      "section": "S6",
+      "end": "a"
      },
      "reverse": {
-      "switch": "485",
-      "end": "reverse"
+      "section": "S4",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.speed.reverse": 35,
-     "switch.freight.reverse": 25
+     "switch.freight.reverse": 25,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "481": {
      "common": {
-      "switch": "1",
-      "end": "common"
+      "section": "S7",
+      "end": "a"
      },
      "normal": {
       "at": "Mack",
-      "switch": "477",
-      "end": "normal"
+      "section": "S4",
+      "end": "b"
      },
      "reverse": {
-      "switch": "3",
-      "end": "reverse"
+      "section": "S8",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "1": {
      "common": {
-      "switch": "481",
-      "end": "common"
+      "section": "S7",
+      "end": "b"
      },
      "normal": {
-      "switch": "483",
-      "end": "common"
+      "section": "S5",
+      "end": "b"
      },
      "reverse": {
-      "edge": "E1"
+      "section": "S2",
+      "end": "b"
      },
      "switch.hand": "RH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "3": {
      "common": {
       "at": "Mack",
-      "switch": "477",
-      "end": "reverse"
+      "section": "S5",
+      "end": "b"
      },
      "normal": {
-      "bumper": "B1"
+      "section": "S1",
+      "end": "b"
      },
      "reverse": {
-      "switch": "481",
-      "end": "reverse"
+      "section": "S8",
+      "end": "b"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Lick": {
    "control point": true,
-   "switch": {
-    "515": {
-     "common": {
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "515",
+      "end": "common"
+     },
+     "b": {
       "at": "Coyote",
       "switch": "599",
       "end": "normal"
      },
-     "normal": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
       "switch": "509",
       "end": "normal"
      },
-     "reverse": {
+     "b": {
+      "switch": "515",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
       "switch": "513",
       "end": "reverse"
      },
-     "milepost": 51.63,
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "LH",
-     "switch.speed.reverse": 50,
-     "switch.freight.reverse": 40
-    },
-    "513": {
-     "common": {
-      "switch": "511",
-      "end": "common"
-     },
-     "normal": {
-      "at": "Coyote",
-      "switch": "599",
-      "end": "reverse"
-     },
-     "reverse": {
+     "b": {
       "switch": "515",
       "end": "reverse"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "513",
+      "end": "common"
+     },
+     "b": {
+      "switch": "511",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "switch": "513",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Coyote",
+      "switch": "599",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "switch": "511",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "509",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "515": {
+     "common": {
+      "section": "S1",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S2",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S3",
+      "end": "b"
+     },
+     "location": "MP 51.63",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
      "switch.speed.reverse": 50,
-     "switch.freight.reverse": 40
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "513": {
+     "common": {
+      "section": "S4",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S5",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S3",
+      "end": "a"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 50,
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "511": {
      "common": {
-      "switch": "513",
-      "end": "common"
+      "section": "S4",
+      "end": "b"
      },
      "normal": {
       "at": "Michael",
-      "switch": "483",
-      "end": "normal"
+      "section": "S6",
+      "end": "b"
      },
      "reverse": {
-      "switch": "509",
-      "end": "reverse"
+      "section": "S6",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.speed.reverse": 50,
-     "switch.freight.reverse": 40
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "509": {
      "common": {
       "at": "Michael",
-      "switch": "485",
-      "end": "common"
+      "section": "S3",
+      "end": "b"
      },
      "normal": {
-      "switch": "515",
-      "end": "normal"
+      "section": "S2",
+      "end": "a"
      },
      "reverse": {
-      "switch": "511",
-      "end": "reverse"
+      "section": "S6",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.speed.reverse": 50,
-     "switch.freight.reverse": 40
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "513",
-      "end": "normal"
-     },
-     "station": "Capitol",
-     "platform": 600
-    },
-    {
-     "on": {
-      "switch": "513",
-      "end": "normal"
-     },
-     "station": "Blossom Hill",
-     "platform": 600
-    }
-   ]
+   }
   },
   "Coyote": {
    "control point": true,
-   "switch": {
-    "599": {
-     "common": {
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "599",
+      "end": "common"
+     },
+     "b": {
       "at": "Morgan Hill North",
       "switch": "681",
       "end": "common"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "599": {
+     "common": {
+      "section": "S1",
+      "end": "a"
+     },
      "normal": {
       "at": "Lick",
-      "switch": "515",
-      "end": "common"
+      "section": "S1",
+      "end": "b"
      },
      "reverse": {
       "at": "Lick",
-      "switch": "513",
-      "end": "normal"
+      "section": "S5",
+      "end": "b"
      },
-     "milepost": 59.9,
+     "location": "Coyote",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 35
+     "switch.speed.reverse": 35,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "599",
-      "end": "common"
-     },
-     "station": "Morgan Hill",
-     "platform": 600
-    }
-   ]
+   }
   },
   "Morgan Hill North": {
    "location": {
     "line": "Coast",
-    "milepost": 68.13
+    "location": "Morgan Hill North"
    },
    "control point": true,
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "681",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Morgan Hill South",
+      "switch": "701",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "name": "Morgan Hill Controlled Siding",
+     "a": {
+      "switch": "681",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Morgan Hill South",
+      "switch": "701",
+      "end": "reverse"
+     },
+     "length": 10529,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
    "switch": {
     "681": {
      "common": {
       "at": "Coyote",
-      "switch": "599",
-      "end": "common"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "at": "Morgan Hill South",
-      "switch": "701",
-      "end": "normal"
+      "section": "S1",
+      "end": "a"
      },
      "reverse": {
-      "at": "Morgan Hill South",
-      "switch": "701",
-      "end": "reverse"
+      "section": "S2",
+      "end": "a"
      },
-     "milepost": 68.13,
+     "location": "Morgan Hill North",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 35
+     "switch.speed.reverse": 35,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "681",
-      "end": "reverse"
-     },
-     "name": "Morgan Hill Controlled Siding",
-     "length": 10529
-    }
-   ]
+   }
   },
   "Morgan Hill South": {
    "location": {
     "line": "Coast",
-    "milepost": 70.1
+    "location": "Morgan Hill South"
    },
    "control point": true,
-   "switch": {
-    "701": {
-     "common": {
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "701",
+      "end": "common"
+     },
+     "b": {
       "at": "Gilroy",
       "switch": "769",
       "end": "common"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "701": {
+     "common": {
+      "section": "S1",
+      "end": "a"
+     },
      "normal": {
       "at": "Morgan Hill North",
-      "switch": "681",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "reverse": {
       "at": "Morgan Hill North",
-      "switch": "681",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
-     "milepost": 70.1,
+     "location": "Morgan Hill South",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 35
+     "switch.speed.reverse": 35,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "701",
-      "end": "common"
-     },
-     "station": "San Martin",
-     "platform": 600
-    }
-   ]
+   }
   },
   "Gilroy": {
    "control point": true,
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "769",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Gilroy Yard",
+      "switch": "7",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "769",
+      "end": "reverse"
+     },
+     "b": {
+      "at": "Gilroy Yard",
+      "switch": "1",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
    "switch": {
     "769": {
      "common": {
       "at": "Morgan Hill South",
-      "switch": "701",
-      "end": "common"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "switch": "7",
-      "end": "common",
-      "at": "Gilroy Yard"
+      "section": "S1",
+      "end": "a"
      },
      "reverse": {
-      "switch": "1",
-      "end": "common",
-      "at": "Gilroy Yard"
+      "section": "S2",
+      "end": "a"
      },
-     "milepost": 77.0,
+     "location": "Gilroy",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.speed.reverse": 45,
-     "switch.freight.reverse": 40
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Gilroy Yard": {
    "location": {
     "line": "Coast",
-    "milepost": 77.46
+    "location": "Gilroy Yard"
    },
    "bumper": {
     "B1": {
      "track": {
+      "section": "S1",
+      "end": "a"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "section": {
+    "S1": {
+     "name": "TK5",
+     "a": {
+      "bumper": "B1"
+     },
+     "b": {
       "switch": "6",
       "end": "common"
-     }
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "1",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "2",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "3",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "name": "TK1",
+     "a": {
+      "switch": "2",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "6",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "name": "TK2",
+     "a": {
+      "switch": "2",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "4",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "name": "TK3",
+     "a": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "4",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "name": "TK4",
+     "a": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S8": {
+     "a": {
+      "switch": "4",
+      "end": "common"
+     },
+     "b": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S9": {
+     "a": {
+      "switch": "5",
+      "end": "common"
+     },
+     "b": {
+      "switch": "6",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S10": {
+     "a": {
+      "switch": "7",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "8",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S11": {
+     "a": {
+      "switch": "7",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "8",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S12": {
+     "a": {
+      "switch": "8",
+      "end": "common"
+     },
+     "b": {
+      "at": "Luchessa",
+      "switch": "783",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
     "1": {
      "common": {
       "at": "Gilroy",
-      "switch": "769",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
      "normal": {
-      "switch": "2",
-      "end": "common"
+      "section": "S2",
+      "end": "a"
      },
      "reverse": {
-      "switch": "3",
-      "end": "common"
+      "section": "S3",
+      "end": "a"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "2": {
      "common": {
-      "switch": "1",
-      "end": "normal"
+      "section": "S2",
+      "end": "b"
      },
      "normal": {
-      "switch": "6",
-      "end": "normal"
+      "section": "S4",
+      "end": "a"
      },
      "reverse": {
-      "switch": "4",
-      "end": "reverse"
+      "section": "S5",
+      "end": "a"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "3": {
      "common": {
-      "switch": "1",
-      "end": "reverse"
+      "section": "S3",
+      "end": "b"
      },
      "normal": {
-      "switch": "4",
-      "end": "normal"
+      "section": "S6",
+      "end": "a"
      },
      "reverse": {
-      "switch": "5",
-      "end": "normal"
+      "section": "S7",
+      "end": "a"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "4": {
      "common": {
-      "switch": "5",
-      "end": "reverse"
+      "section": "S8",
+      "end": "a"
      },
      "normal": {
-      "switch": "3",
-      "end": "normal"
+      "section": "S6",
+      "end": "b"
      },
      "reverse": {
-      "switch": "2",
-      "end": "reverse"
+      "section": "S5",
+      "end": "b"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "5": {
      "common": {
-      "switch": "6",
-      "end": "reverse"
+      "section": "S9",
+      "end": "a"
      },
      "normal": {
-      "switch": "3",
-      "end": "reverse"
+      "section": "S7",
+      "end": "b"
      },
      "reverse": {
-      "switch": "4",
-      "end": "common"
+      "section": "S8",
+      "end": "b"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "6": {
      "common": {
-      "bumper": "B1"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "switch": "2",
-      "end": "normal"
+      "section": "S4",
+      "end": "b"
      },
      "reverse": {
-      "switch": "5",
-      "end": "common"
+      "section": "S9",
+      "end": "b"
      },
      "switch.hand": "RH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "7": {
      "common": {
       "at": "Gilroy",
-      "switch": "769",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "switch": "8",
-      "end": "normal"
+      "section": "S10",
+      "end": "a"
      },
      "reverse": {
-      "switch": "8",
-      "end": "reverse"
+      "section": "S11",
+      "end": "a"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.speed.reverse": 10
+     "switch.speed.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "8": {
      "common": {
-      "at": "Luchessa",
-      "switch": "783",
-      "end": "common"
+      "section": "S12",
+      "end": "a"
      },
      "normal": {
-      "switch": "7",
-      "end": "normal"
+      "section": "S10",
+      "end": "b"
      },
      "reverse": {
-      "switch": "7",
-      "end": "reverse"
+      "section": "S11",
+      "end": "b"
      },
      "switch.hand": "RH",
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
-   },
-   "track": [
-    {
-     "on": {
-      "switch": "2",
-      "end": "normal"
-     },
-     "name": "TK1",
-     "station": "Gilroy",
-     "platform": 600
-    },
-    {
-     "on": {
-      "switch": "2",
-      "end": "reverse"
-     },
-     "name": "TK2"
-    },
-    {
-     "on": {
-      "switch": "3",
-      "end": "normal"
-     },
-     "name": "TK3"
-    },
-    {
-     "on": {
-      "switch": "3",
-      "end": "reverse"
-     },
-     "name": "TK4"
-    },
-    {
-     "on": {
-      "bumper": "B1"
-     },
-     "name": "TK5"
-    }
-   ]
+   }
   },
   "Luchessa": {
    "control point": true,
-   "track": [
-    {
-     "on": {
+   "section": {
+    "S1": {
+     "a": {
       "switch": "783",
       "end": "normal"
      },
-     "main": "2",
-     "name": "Main 2"
-    },
-    {
-     "on": {
-      "switch": "783",
-      "end": "reverse"
-     },
-     "main": "1",
-     "name": "Main 1"
-    }
-   ],
-   "switch": {
-    "783": {
-     "common": {
-      "at": "Gilroy Yard",
-      "switch": "8",
-      "end": "common"
-     },
-     "normal": {
+     "b": {
       "at": "Carnadero",
       "switch": "797",
       "end": "common"
      },
-     "reverse": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "783",
+      "end": "reverse"
+     },
+     "b": {
       "at": "Corporal",
       "switch": "829",
       "end": "reverse"
      },
-     "milepost": 78.4,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "783": {
+     "common": {
+      "at": "Gilroy Yard",
+      "section": "S12",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S1",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S2",
+      "end": "a"
+     },
+     "location": "Luchessa",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
      "switch.speed.reverse": 45,
-     "switch.freight.reverse": 40
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
@@ -2053,243 +3709,493 @@
    "edge": {
     "E1": {
      "track": {
+      "section": "S1",
+      "end": "a"
+     },
+     "leads to": "Hollister Subdivision",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
       "switch": "797",
       "end": "reverse"
      },
-     "leads to": "Hollister Subdivision"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "797",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Corporal",
+      "switch": "829",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
     "797": {
      "common": {
       "at": "Luchessa",
-      "switch": "783",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "at": "Corporal",
-      "switch": "829",
-      "end": "normal"
+      "section": "S2",
+      "end": "a"
      },
      "reverse": {
-      "edge": "E1"
+      "section": "S1",
+      "end": "b"
      },
-     "milepost": 79.7,
+     "location": "Carnadero",
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER"
+     "switch.operation": "POWER",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Corporal": {
    "control point": true,
-   "switch": {
-    "829": {
-     "common": {
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "829",
+      "end": "common"
+     },
+     "b": {
       "at": "Logan",
       "switch": "895",
       "end": "common"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "829": {
+     "common": {
+      "section": "S1",
+      "end": "a"
+     },
      "normal": {
       "at": "Carnadero",
-      "switch": "797",
-      "end": "normal"
+      "section": "S2",
+      "end": "b"
      },
      "reverse": {
       "at": "Luchessa",
-      "switch": "783",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
-     "milepost": 83.1,
+     "location": "MP 83.1",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 25
+     "switch.speed.reverse": 25,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Logan": {
    "control point": true,
-   "track": [
-    {
-     "on": {
+   "section": {
+    "S1": {
+     "a": {
       "switch": "895",
       "end": "normal"
      },
-     "main": "2",
-     "name": "Main 2"
-    },
-    {
-     "on": {
-      "switch": "895",
-      "end": "reverse"
-     },
-     "main": "1",
-     "name": "Main 1"
-    }
-   ],
-   "switch": {
-    "895": {
-     "common": {
-      "at": "Corporal",
-      "switch": "829",
-      "end": "common"
-     },
-     "normal": {
+     "b": {
       "at": "Aromas",
       "switch": "905",
       "end": "common"
      },
-     "reverse": {
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "895",
+      "end": "reverse"
+     },
+     "b": {
       "at": "Aromas",
       "switch": "903",
       "end": "normal"
      },
-     "milepost": 89.6,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "895": {
+     "common": {
+      "at": "Corporal",
+      "section": "S1",
+      "end": "b"
+     },
+     "normal": {
+      "section": "S1",
+      "end": "a"
+     },
+     "reverse": {
+      "section": "S2",
+      "end": "a"
+     },
+     "location": "MP 89.6",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "RH",
-     "switch.speed.reverse": 25
+     "switch.speed.reverse": 25,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Aromas": {
    "location": {
     "line": "Coast",
-    "milepost": 90.64
+    "location": "MP 90.64"
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "switch": "905",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Watsonville Yard",
+      "switch": "951",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "switch": "905",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "903",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "903",
+      "end": "common"
+     },
+     "b": {
+      "at": "Watsonville Yard",
+      "switch": "949",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
    },
    "switch": {
     "905": {
      "common": {
       "at": "Logan",
-      "switch": "895",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "at": "Watsonville Yard",
-      "switch": "951",
-      "end": "common"
+      "section": "S1",
+      "end": "a"
      },
      "reverse": {
-      "switch": "903",
-      "end": "reverse"
+      "section": "S2",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "903": {
      "common": {
-      "at": "Watsonville Yard",
-      "switch": "949",
-      "end": "normal"
+      "section": "S3",
+      "end": "a"
      },
      "normal": {
       "at": "Logan",
-      "switch": "895",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
      "reverse": {
-      "switch": "905",
-      "end": "reverse"
+      "section": "S2",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
   "Watsonville Yard": {
    "location": {
     "line": "Coast",
-    "milepost": 95.3
+    "location": "Watsonville Yard"
    },
    "edge": {
     "E1": {
      "track": {
-      "switch": "953",
-      "end": "reverse"
+      "section": "S1",
+      "end": "a"
      },
-     "leads to": "Watsonville Yard"
+     "leads to": "Watsonville Yard",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "E2": {
      "track": {
+      "section": "S2",
+      "end": "a"
+     },
+     "leads to": "Watsonville Yard",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
+      "switch": "953",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "edge": "E2"
+     },
+     "b": {
       "switch": "973",
       "end": "reverse"
      },
-     "leads to": "Watsonville Yard"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "switch": "951",
+      "end": "normal"
+     },
+     "b": {
+      "at": "Watsonville Junction",
+      "switch": "973",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "switch": "951",
+      "end": "reverse"
+     },
+     "b": {
+      "switch": "949",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S5": {
+     "a": {
+      "switch": "949",
+      "end": "common"
+     },
+     "b": {
+      "switch": "953",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S6": {
+     "a": {
+      "switch": "953",
+      "end": "normal"
+     },
+     "b": {
+      "switch": "973",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S7": {
+     "a": {
+      "switch": "973",
+      "end": "common"
+     },
+     "b": {
+      "at": "Watsonville Junction",
+      "switch": "973",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
     "951": {
      "common": {
       "at": "Aromas",
-      "switch": "905",
-      "end": "normal"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
-      "at": "Watsonville Junction",
-      "switch": "973",
-      "end": "normal"
+      "section": "S3",
+      "end": "a"
      },
      "reverse": {
-      "switch": "949",
-      "end": "reverse"
+      "section": "S4",
+      "end": "a"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "949": {
      "common": {
-      "switch": "953",
-      "end": "common"
+      "section": "S5",
+      "end": "a"
      },
      "normal": {
       "at": "Aromas",
-      "switch": "903",
-      "end": "common"
+      "section": "S3",
+      "end": "b"
      },
      "reverse": {
-      "switch": "951",
-      "end": "reverse"
+      "section": "S4",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "953": {
      "common": {
-      "switch": "949",
-      "end": "common"
+      "section": "S5",
+      "end": "b"
      },
      "normal": {
-      "switch": "973",
-      "end": "normal"
+      "section": "S6",
+      "end": "a"
      },
      "reverse": {
-      "edge": "E1"
+      "section": "S1",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "RH"
+     "switch.hand": "RH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     },
     "973": {
      "common": {
-      "at": "Watsonville Junction",
-      "switch": "973",
-      "end": "reverse"
+      "section": "S7",
+      "end": "a"
      },
      "normal": {
-      "switch": "953",
-      "end": "normal"
+      "section": "S6",
+      "end": "b"
      },
      "reverse": {
-      "edge": "E2"
+      "section": "S2",
+      "end": "b"
      },
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
-     "switch.hand": "LH"
+     "switch.hand": "LH",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   },
@@ -2298,39 +4204,525 @@
    "edge": {
     "E1": {
      "track": {
+      "section": "S1",
+      "end": "a"
+     },
+     "leads to": "Castroville",
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "section": {
+    "S1": {
+     "a": {
+      "edge": "E1"
+     },
+     "b": {
       "switch": "973",
       "end": "common"
      },
-     "leads to": "Castroville"
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
     "973": {
      "common": {
-      "edge": "E1"
+      "section": "S1",
+      "end": "b"
      },
      "normal": {
       "at": "Watsonville Yard",
-      "switch": "951",
-      "end": "normal"
+      "section": "S3",
+      "end": "b"
      },
      "reverse": {
       "at": "Watsonville Yard",
-      "switch": "973",
-      "end": "common"
+      "section": "S7",
+      "end": "b"
      },
-     "milepost": 97.4,
+     "location": "MP 97.4",
      "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "switch.hand": "LH",
-     "switch.speed.reverse": 25
+     "switch.speed.reverse": 25,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    }
   }
  },
  "derived": {
-  "of": "sha256:87441e52f0ba4388",
+  "of": "sha256:c9e1b6d4b8ecc7cb",
   "lines": {},
-  "places": {}
+  "places": {
+   "Shark": {
+    "findings": [
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E1"
+      },
+      "text": "it leads to subdivision \"Santa Clara\", which the layout does not define"
+     },
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E2"
+      },
+      "text": "it leads to subdivision \"Santa Clara\", which the layout does not define"
+     },
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E3"
+      },
+      "text": "it leads to subdivision \"Santa Clara\", which the layout does not define"
+     }
+    ]
+   },
+   "Bird": {
+    "findings": [
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E1"
+      },
+      "text": "it leads to subdivision \"Vasona Industrial Lead\", which the layout does not define"
+     }
+    ]
+   },
+   "Michael": {
+    "findings": [
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E1"
+      },
+      "text": "it leads to subdivision \"Yard storage lead\", which the layout does not define"
+     }
+    ]
+   },
+   "Carnadero": {
+    "findings": [
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E1"
+      },
+      "text": "it leads to subdivision \"Hollister Subdivision\", which the layout does not define"
+     }
+    ]
+   },
+   "Watsonville Yard": {
+    "findings": [
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E1"
+      },
+      "text": "it leads to subdivision \"Watsonville Yard\", which the layout does not define"
+     },
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E2"
+      },
+      "text": "it leads to subdivision \"Watsonville Yard\", which the layout does not define"
+     }
+    ]
+   },
+   "Watsonville Junction": {
+    "findings": [
+     {
+      "check": "edge",
+      "item": {
+       "edge": "E1"
+      },
+      "text": "it leads to subdivision \"Castroville\", which the layout does not define"
+     }
+    ]
+   }
+  },
+  "findings": [
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V1"
+    },
+    "text": "`from` location San Jose and `to` location MP 47.1: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V10"
+    },
+    "text": "`from` location MP 82.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V11"
+    },
+    "text": "`to` location MP 84.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V12"
+    },
+    "text": "`from` location MP 84.5 and `to` location MP 88.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V13"
+    },
+    "text": "`from` location MP 88.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V14"
+    },
+    "text": "`to` location MP 91.2: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V15"
+    },
+    "text": "`from` location MP 91.2 and `to` location MP 96.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V16"
+    },
+    "text": "`from` location MP 96.6 and `to` location Watsonville Junction: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V17"
+    },
+    "text": "`from` location San Jose and `to` location MP 47.1: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V18"
+    },
+    "text": "`from` location MP 47.1 and `to` location MP 48.7: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V19"
+    },
+    "text": "`from` location MP 48.7 and `to` location MP 49.0: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V2"
+    },
+    "text": "`from` location MP 47.1 and `to` location MP 48.7: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V20"
+    },
+    "text": "`from` location MP 48.7 and `to` location MP 49.0: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V21"
+    },
+    "text": "`from` location MP 49.0 and `to` location Lick: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V22"
+    },
+    "text": "`from` location MP 49.0 and `to` location Lick: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V23"
+    },
+    "text": "`from` location Lick: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V24"
+    },
+    "text": "`to` location MP 70.5: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V25"
+    },
+    "text": "`from` location MP 70.5 and `to` location MP 76.2: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V26"
+    },
+    "text": "`from` location MP 76.2 and `to` location MP 78.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V27"
+    },
+    "text": "`from` location MP 78.6 and `to` location MP 80.2: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V28"
+    },
+    "text": "`from` location MP 80.2 and `to` location MP 82.5: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V29"
+    },
+    "text": "`from` location MP 82.5 and `to` location MP 84.5: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V3"
+    },
+    "text": "`from` location MP 48.7: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V30"
+    },
+    "text": "`from` location MP 84.5 and `to` location MP 85.2: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V31"
+    },
+    "text": "`from` location MP 85.2 and `to` location MP 88.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V32"
+    },
+    "text": "`from` location MP 88.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V33"
+    },
+    "text": "`to` location MP 96.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V34"
+    },
+    "text": "`from` location MP 96.6 and `to` location Watsonville Junction: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V4"
+    },
+    "text": "`to` location MP 70.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V5"
+    },
+    "text": "`from` location MP 70.5 and `to` location MP 76.2: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V6"
+    },
+    "text": "`from` location MP 76.2 and `to` location MP 78.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V7"
+    },
+    "text": "`from` location MP 78.6 and `to` location MP 79.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V8"
+    },
+    "text": "`from` location MP 79.6 and `to` location MP 80.2: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "band limit",
+    "item": {
+     "band": "V9"
+    },
+    "text": "`from` location MP 80.2 and `to` location MP 82.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
+   },
+   {
+    "check": "equation",
+    "item": {
+     "line": "Coast",
+     "location": "MP 51.63"
+    },
+    "text": "its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "band": "M3"
+    },
+    "text": "is `Double`, and states no `current of traffic`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "band": "M5"
+    },
+    "text": "is `Double`, and states no `current of traffic`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P1"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P10"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P11"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P12"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P13"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P14"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P15"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P16"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P2"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P3"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P4"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P5"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P6"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P7"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P8"
+    },
+    "text": "serves one section, and states no `side`"
+   },
+   {
+    "check": "expected field",
+    "item": {
+     "platform": "P9"
+    },
+    "text": "serves one section, and states no `side`"
+   }
+  ]
  }
 }
