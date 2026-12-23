@@ -77,7 +77,7 @@ gives the tests for both.
 | Object | What it is | Entry |
 | :--- | :--- | :--- |
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | [`Object:LAYOUT`](DataModelObjects.md#25-objectlayout) |
-| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch is a subdivision of its own. | [`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision) |
+| Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch, a yard or an industrial lead can be a subdivision of its own. | [`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision) |
 | Line | A line of a subdivision: where it begins and ends, its locations in order, its stations, its equations, its bands and its annotations. | [`Object:LINE`](DataModelObjects.md#27-objectline) |
 | Band | A value from one point of a line to another: the main tracks, the method of operation, the passenger speed or the freight speed of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
@@ -103,7 +103,7 @@ gives the tests for both.
 | Gang | Switches that move together on one demand. The leader's ID stands for the set; the safety logic treats the set as one switch ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). | Not written as an entry. |
 | Signal | The signal masts of one place that are asked for together: a demand of left, right or stop, a time element, and its masts. A dispatcher asks an absolute signal. An automatic block signal has one route with no switches for each mast, and follows the H and D of the block in front. | [`Object:SIGNAL`](DataModelObjects.md#11-objectsignal) |
 | Signal mast | A post beside the track that carries heads and governs movement in one direction: its kind, its signal, its direction and its heads. It stands at an insulated joint. | [`Object:MAST`](DataModelObjects.md#40-objectmast) |
-| Track circuit | One detector, and the track that it covers: everything between its insulated joints, or the spot of an optical detector. One that covers a switch and nothing else is an OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
+| Track circuit | One detector, and the track that it covers: everything between its insulated joints, or the spot of an optical detector. One that covers a switch, at least to its fouling points, is an OS section. | [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | Block | One track circuit or more, reported to the dispatcher as one: occupied or vacant (`829T1`). | [`Object:BLOCK`](DataModelObjects.md#34-objectblock) |
 | Authority block | The unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. | Not written. |
 | Automatic block | Two or more blocks of signaled main track between two ends, as one named unit: its ends, track circuits, permissive masts and switches. It grants no authority. | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block) |
@@ -115,6 +115,7 @@ gives the tests for both.
 | Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Processor | The computer that offices and field units run on, with its I/O. | [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) |
 | House | The bungalow at a control point, with its location on the line. | [`Object:HOUSE`](DataModelObjects.md#22-objecthouse) |
+| Sign | A post beside the track with something for a train to read, such as a speed limit. It stands at a location, for one direction of travel. | [`Object:SIGN`](DataModelObjects.md#41-objectsign) |
 | Transport | What carries messages to and from a processor, and the encodings that bind the code line and the appliance API to it. | [`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport) |
 | Lever, lamp | What a dispatcher or a crew works and sees, in the office or on the fascia. | Five controls are written, from [`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control) to [`Object:CODE`](DataModelObjects.md#8-objectcode). A lamp alone is [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp). A contact alone, or a lever that belongs to no control, is [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever). |
 
@@ -163,9 +164,14 @@ Aromas and make it Christopher, as part of the work of level 2.
 | Level | What it is | It holds |
 | :--- | :--- | :--- |
 | 1. The main line schematic | A timetable of stations and locations, joined in a basically linear way, and the main line track plan. | Subdivisions, lines, locations, distances, annotations, and the bands: main tracks and methods of operation. Main track (3.3): the main tracks, their crossovers and the sidings. |
-| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | The rest of the track and its switches, signal masts, insulated joints, track circuits, blocks, houses. |
+| 2. The track work | The detailed graph that a dispatcher or a tower operator needs. | The rest of the track and its switches, signal masts, signs, insulated joints, track circuits, blocks, houses. The bands of passenger speed and of freight speed. |
 | 3. The office and the field | The connections between the optional office and the field or the tower, and the logic that manages the appliances. | Levers, lamps, the code line, field units, the safety logic. |
 | 4. The implementation | The appliances, their proxies and their wiring, and the processors that the logic runs on. | Processors, and the implementation model, below the Smart Appliance contract. |
+
+**Speed bands are of level 2.** At this point it seems correct that they depend on where the track appliances of level 2
+stand, and so belong to that level (owner, 2026-12-23). A limit changes where a train meets something: a switch, a signal
+mast, an end of track or a speed sign ([`Object:BAND`](DataModelObjects.md#18-objectband),
+[`Object:SIGN`](DataModelObjects.md#41-objectsign)). A design of levels 0 and 1 states no speed band.
 
 **Before the first level come the givens and druthers: level 0.** They are what a designer knows before any track is
 laid. The givens are the layout's facts: its name, its railroad, region and era, its rulebook, and the timetable, which
@@ -337,7 +343,7 @@ location of each ([`Object:STATION`](DataModelObjects.md#29-objectstation)).
 **What holds along a line is stated in bands.** A band is a value from one point of the
 line to another, as a railroad's track chart states it. At this point it seems correct
 that four things are bands, each with a list of its own (owner, 2026-12-21): the main tracks, the method of operation,
-the passenger speed and the freight speed ([Speed](#speed), 3.4). So a change from one main track to two does not cut
+the passenger speed and the freight speed ([Speed](#speed), 3.4). The first two are stated at level 1, and the two speeds at level 2 (3.2). So a change from one main track to two does not cut
 a method of operation in two ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
 A band states its stretch, by both of its limits. Each is a location, or a thing that is at one, and the limit moves
@@ -620,8 +626,8 @@ path goes on there from the one line to the other is open ([Roadmap](Roadmap.md)
 
 **An edge where a branch leaves states the subdivision that it leads to**, in `leads to`. At this point it seems correct that
 an edge that names a subdivision that the layout does not define is a finding (owner, 2026-12-22;
-[`Object:LINE`](DataModelObjects.md#27-objectline)). *Proposed, and not yet ruled:* `leads to` takes no value other than a
-subdivision.
+[`Object:LINE`](DataModelObjects.md#27-objectline)), and that `leads to` takes no value other than a subdivision (owner, 2026-12-23). A branch,
+an industrial lead and a yard are each a subdivision there ([`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision)).
 
 #### Paths and routes
 
@@ -719,7 +725,7 @@ circuits, and then groups the track circuits into blocks (owner, 2026-12-22):
 | :--- | :--- |
 | Track circuit | One detector, and the track that it covers ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)). |
 | Block | One track circuit or more, reported to the dispatcher as one, `XXXT`. It is occupied while any of its track circuits is ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)). |
-| OS section | A track circuit that covers a switch and nothing else. The joints at all three ends of the switch are insulated. |
+| OS section | A track circuit that covers a switch, at least to its fouling points. It can cover more, as `827T1` at Corporal covers derail `827D` and the track between. |
 
 In this drawing `][` is an insulated joint where a block ends, and `||` is one inside a block:
 
@@ -852,7 +858,7 @@ section states a class only where it differs. The class is a limit and no target
 switch or a signal can ask for less.
 
 A timetable states **speed limits** by distance, one for passenger trains and one, usually lower, for freight
-trains. A line holds them as two lists of bands, one for each ([File Form](FileForm.md#34-a-band) 3.4). They are facts of the prototype, and a
+trains. A line holds them as two lists of bands, one for each, from level 2 on (3.2; [File Form](FileForm.md#34-a-band) 3.4). They are facts of the prototype, and a
 designer chooses whether the layout runs by them: the preference `speed limits` says whether the generated logic and
 the simulation use the stated limits, the track class alone, or no limit ([File Form](FileForm.md#31-layout-and-subdivision) 3.1)
 (owner, 2026-12-21).

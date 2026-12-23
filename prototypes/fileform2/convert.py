@@ -11,11 +11,15 @@ deriver then writes the derived part:
 
 The IDs that it gives:
   S1, S2, ...   the sections of a place, in the order in which the file states their ends
-  M1, ...       the bands of `mains`; A1, ... of `method`; V1, ... of `passenger speed`, then `freight speed`
+  M1, ...       the bands of `mains`; A1, ... of `method`
   T1, ...       the main tracks, over the bands in order, each from the top down
   N1, ...       the annotations; P1, ... the platforms, over the stations
   a location    that of its station or place; else MP and its distance, as `MP 83.1`
   a track circuit   that of the block that it was derived from
+
+Speed bands are of level 2 (docs/DataModel.md 3.2), and the Coast is a design of levels 0 and 1. Its 34 speed bands
+are left out, with the locations that only they refer to. Commit 3dce197 has them in tools/coast.design.json.
+The stand-in states none.
 """
 
 import json
@@ -69,7 +73,6 @@ def location_table():
             ids[place] = mp
     more = [r["location"]["milepost"] for r in PLACES.values() if "milepost" in r.get("location", {})]
     more += [t["milepost"] for r in PLACES.values() for k in ENDS for t in r.get(k, {}).values() if "milepost" in t]
-    more += [b[e]["milepost"] for k in ("passenger speed", "freight speed") for b in line.get(k, []) for e in ("from", "to")]
     more += [n["at"]["milepost"] for n in line.get("annotations", []) if "milepost" in n["at"]]
     for mp in more:
         if mp not in ids.values():
@@ -268,32 +271,15 @@ def convert_place(place, rec):
 # ---------------------------------------------------------------- the layout
 
 def convert_line():
-    track_id, mains = {}, {}
+    count, mains = 0, {}
     for i, (start, end, kind, names, current) in enumerate(MAINS[NAME], 1):
-        ids = [f"T{len(track_id) + n}" for n in range(1, len(names) + 1)]
-        track_id |= {t: (i, n) for t, n in zip(ids, names)}
+        ids = [f"T{count + n}" for n in range(1, len(names) + 1)]
+        count += len(names)
         mains[f"M{i}"] = {"from": start, "to": end, "is": kind,
                           "main tracks": [{"id": t} | ({"name": n} if n else {}) for t, n in zip(ids, names)]}
         if current:
             mains[f"M{i}"]["current of traffic"] = dict(zip(ids, current))
     assert [b["is"] for b in line["mains"]] == [m["is"] for m in mains.values()][:len(line["mains"])]
-
-    def limit(mp):
-        """A speed band ends at a switch where one stands at the milepost, and else at the location."""
-        there = [{"at": p, "switch": n} for p, r in PLACES.items() for n, s in r.get("switch", {}).items() if s.get("milepost") == mp]
-        return there[0] if len(there) == 1 else {"location": AT_MP[mp]}
-
-    speeds, count = {}, 0
-    for listname in ("passenger speed", "freight speed"):
-        for b in line.get(listname, []):
-            count += 1
-            r = {"from": limit(b["from"]["milepost"]), "to": limit(b["to"]["milepost"])}
-            if "tracks" in b:           # by its name in the band that holds the stretch, which is the first of the Coast
-                r["tracks"] = [{"track": next(t for t, (i, n) in track_id.items() if i == 1 and n == f"Main {x}"),
-                                "limit": b["limit"]} for x in b["tracks"]]
-            else:
-                r["limit"] = b["limit"]
-            speeds.setdefault(listname, {})[f"V{count}"] = r
 
     stations, platforms = {}, 0
     for s in line["stations"]:
@@ -312,12 +298,12 @@ def convert_line():
     out["mains"] = mains
     if "method" in line:
         out["method"] = {f"A{i}": b for i, b in enumerate(line["method"], 1)}
-    out |= speeds
     if "annotations" in line:
         out["annotations"] = {f"N{i}": n | {"at": {"location": AT_MP[n["at"]["milepost"]]} if "milepost" in n["at"] else n["at"]}
                               for i, n in enumerate(line["annotations"], 1)}
     known = {"main track", "stations", "equations", "mains", "method", "passenger speed", "freight speed", "annotations"}
     assert set(line) <= known, set(line) - known
+    assert NAME == "tools/coast.design.json" or not {"passenger speed", "freight speed"} & set(line)
     return out
 
 

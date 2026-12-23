@@ -213,6 +213,14 @@ def signaled(change=lambda a: None):
     return detected(add)
 
 
+def sign(fields, name="L1"):
+    """GOOD with a speed sign L1 at location C, with these fields changed or left out, and band V2 of passenger speed that ends at `name`."""
+    d = band("passenger speed", "V2", setter("to", {"at": "A", "sign": name}))
+    r = {"kind": "SPEED_LIMIT", "direction": "right", "location": "C", **fields}
+    d["places"]["A"]["sign"] = {"L1": {k: v for k, v in r.items() if v is not None}}
+    return d
+
+
 def second_line(change=lambda d: None):
     """GOOD with a second line M in its subdivision: change(design) edits it."""
     d = broken(LINE[:-1], setter("M", {}))
@@ -230,62 +238,22 @@ def prototype(era, *entries, **layout):
 
 # ------------------------------------------------------------ the design files
 KNOWN = {
-    # What the Coast of 1992 does not say yet, and what its timetable says at a milepost where nothing stands.
+    # What the Coast of 1992 does not say yet. The subdivisions that its edges name are not designed.
     "coast.design.json": [
         *(f"expected field: P{n}: serves one section, and states no `side`" for n in range(1, 17)),
         "equation: Coast MP 51.63: its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64",
         "expected field: M3: is `Double`, and states no `current of traffic`",
         "expected field: M5: is `Double`, and states no `current of traffic`",
-        "Shark: edge: E1: it leads to subdivision \"Santa Clara\", which the layout does not define",
-        "Shark: edge: E2: it leads to subdivision \"Santa Clara\", which the layout does not define",
-        "Shark: edge: E3: it leads to subdivision \"Santa Clara\", which the layout does not define",
-        "Bird: edge: E1: it leads to subdivision \"Vasona Industrial Lead\", which the layout does not define",
-        "Michael: edge: E1: it leads to subdivision \"Yard storage lead\", which the layout does not define",
-        "Carnadero: edge: E1: it leads to subdivision \"Hollister Subdivision\", which the layout does not define",
-        "Watsonville Yard: edge: E1: it leads to subdivision \"Watsonville Yard\", which the layout does not define",
-        "Watsonville Yard: edge: E2: it leads to subdivision \"Watsonville Yard\", which the layout does not define",
-        "Watsonville Junction: edge: E1: it leads to subdivision \"Castroville\", which the layout does not define",
-        *(f"band limit: {band_}: {limits}: a band of `{who} speed` begins and ends at an end of track, a switch or a mast"
-          for who, bands in {
-              "passenger": {
-                  "V1": "`from` location San Jose and `to` location MP 47.1",
-                  "V2": "`from` location MP 47.1 and `to` location MP 48.7",
-                  "V3": "`from` location MP 48.7",
-                  "V4": "`to` location MP 70.5",
-                  "V5": "`from` location MP 70.5 and `to` location MP 76.2",
-                  "V6": "`from` location MP 76.2 and `to` location MP 78.6",
-                  "V7": "`from` location MP 78.6 and `to` location MP 79.6",
-                  "V8": "`from` location MP 79.6 and `to` location MP 80.2",
-                  "V9": "`from` location MP 80.2 and `to` location MP 82.5",
-                  "V10": "`from` location MP 82.5",
-                  "V11": "`to` location MP 84.5",
-                  "V12": "`from` location MP 84.5 and `to` location MP 88.6",
-                  "V13": "`from` location MP 88.6",
-                  "V14": "`to` location MP 91.2",
-                  "V15": "`from` location MP 91.2 and `to` location MP 96.6",
-                  "V16": "`from` location MP 96.6 and `to` location Watsonville Junction",
-              },
-              "freight": {
-                  "V17": "`from` location San Jose and `to` location MP 47.1",
-                  "V18": "`from` location MP 47.1 and `to` location MP 48.7",
-                  "V19": "`from` location MP 48.7 and `to` location MP 49.0",
-                  "V20": "`from` location MP 48.7 and `to` location MP 49.0",
-                  "V21": "`from` location MP 49.0 and `to` location Lick",
-                  "V22": "`from` location MP 49.0 and `to` location Lick",
-                  "V23": "`from` location Lick",
-                  "V24": "`to` location MP 70.5",
-                  "V25": "`from` location MP 70.5 and `to` location MP 76.2",
-                  "V26": "`from` location MP 76.2 and `to` location MP 78.6",
-                  "V27": "`from` location MP 78.6 and `to` location MP 80.2",
-                  "V28": "`from` location MP 80.2 and `to` location MP 82.5",
-                  "V29": "`from` location MP 82.5 and `to` location MP 84.5",
-                  "V30": "`from` location MP 84.5 and `to` location MP 85.2",
-                  "V31": "`from` location MP 85.2 and `to` location MP 88.6",
-                  "V32": "`from` location MP 88.6",
-                  "V33": "`to` location MP 96.6",
-                  "V34": "`from` location MP 96.6 and `to` location Watsonville Junction",
-              },
-          }.items() for band_, limits in bands.items())],
+        "Shark: edge: E1: it names the subdivision \"Santa Clara\", which the layout does not define",
+        "Shark: edge: E2: it names the subdivision \"Santa Clara\", which the layout does not define",
+        "Shark: edge: E3: it names the subdivision \"Santa Clara\", which the layout does not define",
+        "Bird: edge: E1: it names the subdivision \"Vasona Industrial Lead\", which the layout does not define",
+        "Michael: edge: E1: it names the subdivision \"Yard storage lead\", which the layout does not define",
+        "Carnadero: edge: E1: it names the subdivision \"Hollister Subdivision\", which the layout does not define",
+        "Watsonville Yard: edge: E1: it names the subdivision \"Watsonville Yard\", which the layout does not define",
+        "Watsonville Yard: edge: E2: it names the subdivision \"Watsonville Yard\", which the layout does not define",
+        "Watsonville Junction: edge: E1: it names the subdivision \"Castroville\", which the layout does not define",
+    ],
     # What SPCoast as built has.
     "spcoast.design.json": [
         "reference: SouthCTC: " + "; ".join(f"an element serves {lamp}, which does not exist" for lamp in (
@@ -432,6 +400,8 @@ ERRORS = [
      "a block that states spots on the track"),
     (detected(lambda a: a["track circuit"]["1T"].update(on={"switch": "1"})), "track circuit, 1T, on: {\"switch\": \"1\"} is no spot",
      "a track circuit that is `on` a switch"),
+    # File Form 3.30
+    (sign({"kind": "MILEPOST"}), "A, sign, L1, kind: \"MILEPOST\" is not", "a sign of a kind that the form does not have"),
     # File Form 4.1: the forms of a reference
     (broken(A, setter("ladder", {"Y": {"start": {"switch": "1", "end": "zz"}}})), "ladder, Y, start: {\"switch\": \"1\", \"end\": \"zz\"} is no spot: "
      "a switch has no end \"zz\"", "a ladder that starts at an end that a switch does not have"),
@@ -544,8 +514,16 @@ FINDINGS = [
     (band("method", "A2", setter("to", {"station": "Q"})),
      ["reference: A2: its `to` names station Q, which line L does not have"], "a band that ends at a station that the line does not list"),
     (band("passenger speed", "V2", setter("to", {"station": "C"})),
-     ["band limit: V2: `to` station C: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"],
+     ["band limit: V2: `to` station C: a band of `passenger speed` begins and ends at an end of track, a switch, a mast or a sign"],
      "a speed band that ends at a station"),
+    (band("freight speed", "V5", setter("to", {"location": "C"})),
+     ["band limit: V5: `to` location C: a band of `freight speed` begins and ends at an end of track, a switch, a mast or a sign"],
+     "a speed band that ends at a milepost where nothing stands"),
+    (sign({}, "L9"), ["reference: V2: its `to` names sign L9 of A, which does not exist"], "a speed band that ends at a sign that the place does not have"),
+    (sign({"kind": None}), ["A: expected field: L1: states no `kind`"], "a sign that does not say what it is for"),
+    (broken(LINE + ("mains", "M1"), setter("to", {"at": "A", "sign": "L1"}), sign({"location": "Points"})),
+     ["band limit: M1: `to` sign L1 of A: a band of `mains` begins and ends at a switch or an end of track, or where its line does"],
+     "a band of main tracks that ends at a sign"),
     (band("method", "A2", dropper("DTC blocks")), ["expected field: A2: is DTC, and lists no `DTC blocks`"], "a DTC band that lists no blocks"),
     (band("freight speed", "V5", setter("tracks", [{"track": "T9", "limit": 30}])),
      ["reference: V5: its `tracks` name main track T9, which no `mains` band of line L has"],
@@ -602,7 +580,7 @@ FINDINGS = [
     (broken(A + ("irj", "J1"), setter("location", "Nowhere")),
      ["A: reference: J1: its `location` names Nowhere of line L, which does not exist"], "a thing at a location that the line does not have"),
     (broken(A + ("edge", "E1"), setter("leads to", "Yard")),
-     ["A: edge: E1: it leads to subdivision \"Yard\", which the layout does not define"], "an edge that leads to no subdivision of the layout"),
+     ["A: edge: E1: it names the subdivision \"Yard\", which the layout does not define"], "an edge that leads to no subdivision of the layout"),
     # File Form 3.0: the tags of a thing of track
     (broken(S1, dropper("tags")), ["A: line tag: S1: it carries no line's tag"], "a section with no tag"),
     (broken(S1, setter("tags", ["main track"])), ["A: line tag: S1: it carries no line's tag"],
@@ -833,6 +811,8 @@ for design, rule in [
                          a["block"]["1T"]["track circuits"].append("OPT"), a["block"]["2T"]["track circuits"].insert(0, "OPT"))),
      "an optical detector at the joint between two blocks, in both"),
     (signaled(), "a permissive mast that a joint lists"),
+    (sign({}), "a speed band that ends at a speed sign"),
+    (broken(("layout", "subdivision", "S"), setter("kind", "branch")), "a subdivision with a label that says what the railroad calls it"),
     (broken(A + ("edge", "E1"), setter("leads to", "S")), "an edge that leads to a subdivision of the layout"),
     (broken(LAYOUT, setter("tag table", {"beet trains": {"meaning": "x"}})), "a layout with a tag of the designer's"),
 ]:

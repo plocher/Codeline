@@ -275,6 +275,7 @@ Studio offers from the method of operation of the track that the designer works 
 | The first track of a line is placed | Writes where the line begins and where it ends ([`Object:LINE`](DataModelObjects.md#27-objectline)). |
 | Track is drawn on a line | Puts the tag of that line on each thing of track that is drawn ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
 | Track is placed, and the preference `new track` says `detected` | Places a track circuit on it. |
+| Masts and signs are placed on a line that has speed bands | Can move the limits of those bands to the masts and the signs that stand there, and delete each location that nothing refers to any more ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
 | A platform is placed | Takes its side from the side of the track where it is drawn. Its centerline is at the station until the designer moves it. |
 
 **Undecided:**

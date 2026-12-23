@@ -34,10 +34,6 @@
         "distance": 46.9
        },
        {
-        "id": "MP 47.1",
-        "distance": 47.1
-       },
-       {
         "id": "Delmas",
         "distance": 47.85
        },
@@ -60,14 +56,6 @@
        {
         "id": "Michael",
         "distance": 48.64
-       },
-       {
-        "id": "MP 48.7",
-        "distance": 48.7
-       },
-       {
-        "id": "MP 49.0",
-        "distance": 49.0
        },
        {
         "id": "Lick",
@@ -106,20 +94,12 @@
         "distance": 70.1
        },
        {
-        "id": "MP 70.5",
-        "distance": 70.5
-       },
-       {
         "id": "San Martin",
         "distance": 71.2
        },
        {
         "id": "Rucker",
         "distance": 75.1
-       },
-       {
-        "id": "MP 76.2",
-        "distance": 76.2
        },
        {
         "id": "Gilroy",
@@ -134,24 +114,8 @@
         "distance": 78.4
        },
        {
-        "id": "MP 78.6",
-        "distance": 78.6
-       },
-       {
-        "id": "MP 79.6",
-        "distance": 79.6
-       },
-       {
         "id": "Carnadero",
         "distance": 79.7
-       },
-       {
-        "id": "MP 80.2",
-        "distance": 80.2
-       },
-       {
-        "id": "MP 82.5",
-        "distance": 82.5
        },
        {
         "id": "Corporal",
@@ -166,18 +130,6 @@
         "distance": 83.6
        },
        {
-        "id": "MP 84.5",
-        "distance": 84.5
-       },
-       {
-        "id": "MP 85.2",
-        "distance": 85.2
-       },
-       {
-        "id": "MP 88.6",
-        "distance": 88.6
-       },
-       {
         "id": "MP 89.6",
         "distance": 89.6
        },
@@ -190,20 +142,12 @@
         "distance": 90.64
        },
        {
-        "id": "MP 91.2",
-        "distance": 91.2
-       },
-       {
         "id": "Aromas",
         "distance": 91.5
        },
        {
         "id": "Watsonville Yard",
         "distance": 95.3
-       },
-       {
-        "id": "MP 96.6",
-        "distance": 96.6
        },
        {
         "id": "Watsonville Junction",
@@ -526,346 +470,6 @@
          "station": "Watsonville Junction"
         },
         "is": "Current of Traffic"
-       }
-      },
-      "passenger speed": {
-       "V1": {
-        "from": {
-         "location": "San Jose"
-        },
-        "to": {
-         "location": "MP 47.1"
-        },
-        "limit": 15
-       },
-       "V2": {
-        "from": {
-         "location": "MP 47.1"
-        },
-        "to": {
-         "location": "MP 48.7"
-        },
-        "limit": 35
-       },
-       "V3": {
-        "from": {
-         "location": "MP 48.7"
-        },
-        "to": {
-         "at": "Morgan Hill South",
-         "switch": "701"
-        },
-        "limit": 79
-       },
-       "V4": {
-        "from": {
-         "at": "Morgan Hill South",
-         "switch": "701"
-        },
-        "to": {
-         "location": "MP 70.5"
-        },
-        "limit": 55
-       },
-       "V5": {
-        "from": {
-         "location": "MP 70.5"
-        },
-        "to": {
-         "location": "MP 76.2"
-        },
-        "limit": 79
-       },
-       "V6": {
-        "from": {
-         "location": "MP 76.2"
-        },
-        "to": {
-         "location": "MP 78.6"
-        },
-        "limit": 35
-       },
-       "V7": {
-        "from": {
-         "location": "MP 78.6"
-        },
-        "to": {
-         "location": "MP 79.6"
-        },
-        "limit": 60
-       },
-       "V8": {
-        "from": {
-         "location": "MP 79.6"
-        },
-        "to": {
-         "location": "MP 80.2"
-        },
-        "limit": 55
-       },
-       "V9": {
-        "from": {
-         "location": "MP 80.2"
-        },
-        "to": {
-         "location": "MP 82.5"
-        },
-        "limit": 70
-       },
-       "V10": {
-        "from": {
-         "location": "MP 82.5"
-        },
-        "to": {
-         "at": "Corporal",
-         "switch": "829"
-        },
-        "limit": 60
-       },
-       "V11": {
-        "from": {
-         "at": "Corporal",
-         "switch": "829"
-        },
-        "to": {
-         "location": "MP 84.5"
-        },
-        "limit": 50
-       },
-       "V12": {
-        "from": {
-         "location": "MP 84.5"
-        },
-        "to": {
-         "location": "MP 88.6"
-        },
-        "limit": 35
-       },
-       "V13": {
-        "from": {
-         "location": "MP 88.6"
-        },
-        "to": {
-         "at": "Logan",
-         "switch": "895"
-        },
-        "limit": 30
-       },
-       "V14": {
-        "from": {
-         "at": "Logan",
-         "switch": "895"
-        },
-        "to": {
-         "location": "MP 91.2"
-        },
-        "limit": 50
-       },
-       "V15": {
-        "from": {
-         "location": "MP 91.2"
-        },
-        "to": {
-         "location": "MP 96.6"
-        },
-        "limit": 60
-       },
-       "V16": {
-        "from": {
-         "location": "MP 96.6"
-        },
-        "to": {
-         "location": "Watsonville Junction"
-        },
-        "limit": 25
-       }
-      },
-      "freight speed": {
-       "V17": {
-        "from": {
-         "location": "San Jose"
-        },
-        "to": {
-         "location": "MP 47.1"
-        },
-        "limit": 15
-       },
-       "V18": {
-        "from": {
-         "location": "MP 47.1"
-        },
-        "to": {
-         "location": "MP 48.7"
-        },
-        "limit": 35
-       },
-       "V19": {
-        "from": {
-         "location": "MP 48.7"
-        },
-        "to": {
-         "location": "MP 49.0"
-        },
-        "tracks": [
-         {
-          "track": "T1",
-          "limit": 60
-         }
-        ]
-       },
-       "V20": {
-        "from": {
-         "location": "MP 48.7"
-        },
-        "to": {
-         "location": "MP 49.0"
-        },
-        "tracks": [
-         {
-          "track": "T2",
-          "limit": 35
-         }
-        ]
-       },
-       "V21": {
-        "from": {
-         "location": "MP 49.0"
-        },
-        "to": {
-         "location": "Lick"
-        },
-        "tracks": [
-         {
-          "track": "T1",
-          "limit": 60
-         }
-        ]
-       },
-       "V22": {
-        "from": {
-         "location": "MP 49.0"
-        },
-        "to": {
-         "location": "Lick"
-        },
-        "tracks": [
-         {
-          "track": "T2",
-          "limit": 50
-         }
-        ]
-       },
-       "V23": {
-        "from": {
-         "location": "Lick"
-        },
-        "to": {
-         "at": "Morgan Hill South",
-         "switch": "701"
-        },
-        "limit": 60
-       },
-       "V24": {
-        "from": {
-         "at": "Morgan Hill South",
-         "switch": "701"
-        },
-        "to": {
-         "location": "MP 70.5"
-        },
-        "limit": 50
-       },
-       "V25": {
-        "from": {
-         "location": "MP 70.5"
-        },
-        "to": {
-         "location": "MP 76.2"
-        },
-        "limit": 60
-       },
-       "V26": {
-        "from": {
-         "location": "MP 76.2"
-        },
-        "to": {
-         "location": "MP 78.6"
-        },
-        "limit": 35
-       },
-       "V27": {
-        "from": {
-         "location": "MP 78.6"
-        },
-        "to": {
-         "location": "MP 80.2"
-        },
-        "limit": 40
-       },
-       "V28": {
-        "from": {
-         "location": "MP 80.2"
-        },
-        "to": {
-         "location": "MP 82.5"
-        },
-        "limit": 60
-       },
-       "V29": {
-        "from": {
-         "location": "MP 82.5"
-        },
-        "to": {
-         "location": "MP 84.5"
-        },
-        "limit": 40
-       },
-       "V30": {
-        "from": {
-         "location": "MP 84.5"
-        },
-        "to": {
-         "location": "MP 85.2"
-        },
-        "limit": 35
-       },
-       "V31": {
-        "from": {
-         "location": "MP 85.2"
-        },
-        "to": {
-         "location": "MP 88.6"
-        },
-        "limit": 30
-       },
-       "V32": {
-        "from": {
-         "location": "MP 88.6"
-        },
-        "to": {
-         "at": "Logan",
-         "switch": "895"
-        },
-        "limit": 25
-       },
-       "V33": {
-        "from": {
-         "at": "Logan",
-         "switch": "895"
-        },
-        "to": {
-         "location": "MP 96.6"
-        },
-        "limit": 40
-       },
-       "V34": {
-        "from": {
-         "location": "MP 96.6"
-        },
-        "to": {
-         "location": "Watsonville Junction"
-        },
-        "limit": 25
        }
       },
       "annotations": {
@@ -4259,7 +3863,7 @@
   }
  },
  "derived": {
-  "of": "sha256:c9e1b6d4b8ecc7cb",
+  "of": "sha256:edfef1b88cf48d6f",
   "lines": {},
   "places": {
    "Shark": {
@@ -4269,21 +3873,21 @@
       "item": {
        "edge": "E1"
       },
-      "text": "it leads to subdivision \"Santa Clara\", which the layout does not define"
+      "text": "it names the subdivision \"Santa Clara\", which the layout does not define"
      },
      {
       "check": "edge",
       "item": {
        "edge": "E2"
       },
-      "text": "it leads to subdivision \"Santa Clara\", which the layout does not define"
+      "text": "it names the subdivision \"Santa Clara\", which the layout does not define"
      },
      {
       "check": "edge",
       "item": {
        "edge": "E3"
       },
-      "text": "it leads to subdivision \"Santa Clara\", which the layout does not define"
+      "text": "it names the subdivision \"Santa Clara\", which the layout does not define"
      }
     ]
    },
@@ -4294,7 +3898,7 @@
       "item": {
        "edge": "E1"
       },
-      "text": "it leads to subdivision \"Vasona Industrial Lead\", which the layout does not define"
+      "text": "it names the subdivision \"Vasona Industrial Lead\", which the layout does not define"
      }
     ]
    },
@@ -4305,7 +3909,7 @@
       "item": {
        "edge": "E1"
       },
-      "text": "it leads to subdivision \"Yard storage lead\", which the layout does not define"
+      "text": "it names the subdivision \"Yard storage lead\", which the layout does not define"
      }
     ]
    },
@@ -4316,7 +3920,7 @@
       "item": {
        "edge": "E1"
       },
-      "text": "it leads to subdivision \"Hollister Subdivision\", which the layout does not define"
+      "text": "it names the subdivision \"Hollister Subdivision\", which the layout does not define"
      }
     ]
    },
@@ -4327,14 +3931,14 @@
       "item": {
        "edge": "E1"
       },
-      "text": "it leads to subdivision \"Watsonville Yard\", which the layout does not define"
+      "text": "it names the subdivision \"Watsonville Yard\", which the layout does not define"
      },
      {
       "check": "edge",
       "item": {
        "edge": "E2"
       },
-      "text": "it leads to subdivision \"Watsonville Yard\", which the layout does not define"
+      "text": "it names the subdivision \"Watsonville Yard\", which the layout does not define"
      }
     ]
    },
@@ -4345,250 +3949,12 @@
       "item": {
        "edge": "E1"
       },
-      "text": "it leads to subdivision \"Castroville\", which the layout does not define"
+      "text": "it names the subdivision \"Castroville\", which the layout does not define"
      }
     ]
    }
   },
   "findings": [
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V1"
-    },
-    "text": "`from` location San Jose and `to` location MP 47.1: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V10"
-    },
-    "text": "`from` location MP 82.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V11"
-    },
-    "text": "`to` location MP 84.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V12"
-    },
-    "text": "`from` location MP 84.5 and `to` location MP 88.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V13"
-    },
-    "text": "`from` location MP 88.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V14"
-    },
-    "text": "`to` location MP 91.2: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V15"
-    },
-    "text": "`from` location MP 91.2 and `to` location MP 96.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V16"
-    },
-    "text": "`from` location MP 96.6 and `to` location Watsonville Junction: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V17"
-    },
-    "text": "`from` location San Jose and `to` location MP 47.1: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V18"
-    },
-    "text": "`from` location MP 47.1 and `to` location MP 48.7: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V19"
-    },
-    "text": "`from` location MP 48.7 and `to` location MP 49.0: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V2"
-    },
-    "text": "`from` location MP 47.1 and `to` location MP 48.7: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V20"
-    },
-    "text": "`from` location MP 48.7 and `to` location MP 49.0: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V21"
-    },
-    "text": "`from` location MP 49.0 and `to` location Lick: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V22"
-    },
-    "text": "`from` location MP 49.0 and `to` location Lick: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V23"
-    },
-    "text": "`from` location Lick: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V24"
-    },
-    "text": "`to` location MP 70.5: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V25"
-    },
-    "text": "`from` location MP 70.5 and `to` location MP 76.2: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V26"
-    },
-    "text": "`from` location MP 76.2 and `to` location MP 78.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V27"
-    },
-    "text": "`from` location MP 78.6 and `to` location MP 80.2: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V28"
-    },
-    "text": "`from` location MP 80.2 and `to` location MP 82.5: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V29"
-    },
-    "text": "`from` location MP 82.5 and `to` location MP 84.5: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V3"
-    },
-    "text": "`from` location MP 48.7: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V30"
-    },
-    "text": "`from` location MP 84.5 and `to` location MP 85.2: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V31"
-    },
-    "text": "`from` location MP 85.2 and `to` location MP 88.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V32"
-    },
-    "text": "`from` location MP 88.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V33"
-    },
-    "text": "`to` location MP 96.6: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V34"
-    },
-    "text": "`from` location MP 96.6 and `to` location Watsonville Junction: a band of `freight speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V4"
-    },
-    "text": "`to` location MP 70.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V5"
-    },
-    "text": "`from` location MP 70.5 and `to` location MP 76.2: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V6"
-    },
-    "text": "`from` location MP 76.2 and `to` location MP 78.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V7"
-    },
-    "text": "`from` location MP 78.6 and `to` location MP 79.6: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V8"
-    },
-    "text": "`from` location MP 79.6 and `to` location MP 80.2: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
-   {
-    "check": "band limit",
-    "item": {
-     "band": "V9"
-    },
-    "text": "`from` location MP 80.2 and `to` location MP 82.5: a band of `passenger speed` begins and ends at an end of track, a switch or a mast"
-   },
    {
     "check": "equation",
     "item": {

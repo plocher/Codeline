@@ -56,6 +56,7 @@
 - [38. `Object:LAYER`](#38-objectlayer)
 - [39. `Object:RECIPE`](#39-objectrecipe)
 - [40. `Object:MAST`](#40-objectmast)
+- [41. `Object:SIGN`](#41-objectsign)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:TAGS`](#clustertags)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
@@ -79,10 +80,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Thirty-nine objects are written: the switch, the derail, five controls of a panel or a
+Forty objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, the layer and the recipe thirty-eight, and the signal mast thirty-nine. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, the layer and the recipe thirty-eight, the signal mast thirty-nine, and the sign forty. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -2280,8 +2281,10 @@ What optical detectors alone make there is open ([Roadmap](Roadmap.md) 6, item 2
 A detector can be
 wired to two field units; each has it as a track circuit of its own, with an ID of its own.
 
-**An OS section is a track circuit that covers a switch and nothing else.** The joints at
-all three ends of the switch are insulated.
+**An OS section is a track circuit that covers a switch, at least to its fouling points.** At this point it seems correct
+that it can cover more (owner, 2026-12-23). It tells the dispatcher of a train or a car wherever a move over the switch would do damage or
+put a train off the rails. At Corporal `827T1` covers switch 827, derail `827D` and the track between them, and is the OS section of 827. Three
+track circuits in one block, one each for the switch, the track and the derail, would tell the dispatcher the same.
 
 **A switch is covered by one current-sensing track circuit at most, and by any optical ones.** A switch in
 signaled territory usually has an OS section of its own. One track circuit can cover several
@@ -2500,7 +2503,7 @@ The features are in the gate: `scenarios/model_track_circuit.cpp` runs them agai
 
 ### EXAMPLE: The OS section of switch 829 at CP Corporal
 
-Track circuit `829T1` is an OS section: it covers switch 829 and nothing else. It is the one track circuit of the block
+Track circuit `829T1` is an OS section: it covers switch 829 to its fouling points. It is the one track circuit of the block
 `829T1`. Its insulated joints are at masts `830WAB`
 and `830EAB`, and on main track 1 where `827T1` begins. A sensor appliance reports it.
 
@@ -4495,6 +4498,10 @@ seems correct that four things are stated so, each in a list of its own (owner, 
 | `passenger speed` | The timetable's speed limit for passenger trains. | A limit for each track, where they differ. |
 | `freight speed` | The timetable's speed limit for freight trains. | A limit for each track, where they differ. |
 
+**The two speeds are of level 2**, and `mains` and `method` of level 1 ([Data Model](DataModel.md) 3.2). At this point it seems
+correct that speed bands depend on where the track appliances of level 2 stand, and that a design of levels 0 and 1 states
+none (owner, 2026-12-23).
+
 A `mains` band and a `method` band hold for every main track of their stretch. A speed band holds for the tracks
 that it lists, and where it lists none, for every main track of its stretch. Where two bands of one list share a
 stretch on one track, each of the two has a finding. Bands that meet at a point share no stretch.
@@ -4509,12 +4516,12 @@ Tamien Siding. The chart is that of the second example below.
 **The stretch is what every band has: two limits, both stated.** A limit is a location of the line
 ([`Object:LOCATION`](#28-objectlocation)), or a thing that is at one, and it moves with that thing. A limit has no
 number of its own, so a correction of a distance disturbs no band. At this point it seems correct that bands of main
-tracks and speed bands have limits of their own kinds (owner, 2026-12-22):
+tracks and speed bands have limits of their own kinds (owner, 2026-12-22 and 2026-12-23):
 
 | The band | It begins and ends at |
 | :--- | :--- |
 | `mains` | A switch, where one track becomes two, or an end of track, or where its line begins or ends. |
-| `passenger speed`, `freight speed` | One of these track structures: an end of track, a switch, a mast. |
+| `passenger speed`, `freight speed` | An end of track, a switch, a mast or a sign. Where a limit changes and no switch and no mast stands, a speed sign stands ([`Object:SIGN`](#41-objectsign)). |
 | `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an end of track. |
 
 The first `mains` band of the Hollister Branch begins at the edge where that line begins ([`Object:LINE`](#27-objectline)),
@@ -4526,7 +4533,18 @@ block limit sign stands at each of its limits, at a location of its own.
 **A `mains` band names the main tracks that enter it at its start.** They are the main tracks that continue from the
 band before, with the one that the starting switch adds or without the one that it removes. The band names them in
 order, from left to right and from top to bottom ([Data Model](DataModel.md) 3.3). At this point it seems correct that each
-has an ID and a name, and a band that refers to one main track holds its ID (owner, 2026-12-23). Where the count at the start differs from the count that the kind states, that is a finding.
+has an ID and a name, and a band that refers to one main track holds its ID (owner, 2026-12-23).
+
+**The ID of a main track belongs to its band.** At this point it seems correct that the main tracks of two bands are different
+things with different IDs, and that the two can have one name (owner, 2026-12-23). "Main 1" from San Jose to Coyote and "Main 1"
+from Luchessa to Corporal are two main tracks.
+
+**Inside its band a main track goes on by the normal end of each switch.** At this point it seems correct that the normal
+route is the main line (owner, 2026-12-23). A main track that comes to the points leaves by the `normal` end. One that comes in at
+the `normal` or the `reverse` end leaves by the `common` end. The tag `main track` and the names of the main tracks at the start of the band are
+all that the designer states, and the track of each main track follows.
+
+Where the count at the start differs from the count that the kind states, that is a finding.
 
 **A switch end whose track leads to another line adds no main track to this line.** At this point it seems correct that the
 `reverse` end of switch 797 adds none to the Coast (owner, 2026-12-22). That switch stands at Carnadero, in the double track
@@ -4562,7 +4580,7 @@ state.
 | `is` | `Mains` or the word of a method, by the list | None | Of `mains` and `method`. The value. |
 | `main tracks` | A list of `MainTrack`, in order | One for each main track of its kind, with the IDs that Studio assigns | Of `mains`. Its main tracks, from the top down. *Proposed, and not yet ruled:* the name of the field. |
 | `current of traffic` | For each of its main tracks, by its ID: `left`, `right` | None. Its absence is a finding where the band is `Double`. | *Proposed, and not yet ruled.* Of `mains`. The way that trains run on each main track. |
-| The track of each main track | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start. |
+| The track of each main track | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start, and go on by the normal end of each switch inside the band. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
 | `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind on every main track of the stretch, where the band lists no track ([Data Model](DataModel.md) 3.4, "Speed"). |
 | `tracks` | A list of `TrackLimit` | None. The band holds for every main track of the stretch. | *A reading of the chart, and not yet ruled.* Of `passenger speed` and `freight speed`. The tracks that the band holds for, each with its limit. |
@@ -4593,6 +4611,12 @@ Feature: The bands of a line
     Given a freight speed band of 35 from A to B that lists no track
     Then the limit of a freight train is 35 on every main track from A to B
 
+  Scenario: A speed band ends at a sign and moves with it
+    Given a sign at the location of 85.2
+    And a freight speed band of 35 from A to the sign
+    When the sign is moved to the location of 85.4
+    Then the band ends at 85.4
+
   Scenario: Two bands of one list that share a stretch on one track are a finding
     Given a freight speed band of 35 from A to B
     And a freight speed band of 60 from A to C
@@ -4610,6 +4634,15 @@ Feature: The main tracks of a band
   Scenario: The band has the main tracks in order
     Then the main track that continues through B is T1
     And the main track that B adds is T2
+
+  Scenario: A main track goes on by the normal end of a switch inside its band
+    Given the switch D on T2, inside the band, with T2 at its common end
+    Then T2 goes on by the normal end of D
+
+  Scenario: Two bands can give their main tracks one name
+    Given another mains band 2MT whose main tracks have the IDs T3 and T4 and the names "MT1" and "MT2"
+    Then the file is valid
+    And T1 and T3 are two main tracks
 
   Scenario: A change of a name disturbs no speed band
     Given a passenger speed band from B that lists T2 with the limit 35
@@ -4661,8 +4694,8 @@ The IDs, the names and the limits are illustrative. The names are those of the e
 ### EXAMPLE: The speed limits at Tamien
 
 This example is illustrative. The figures are those of the prototype's track chart, which has two rows of speeds. Which row is
-for passenger trains and which for freight trains is not established. The chart has the figures at mileposts, and what stands
-at each of them is open ([Roadmap](Roadmap.md) 6, item 26). The IDs are illustrative.
+for passenger trains and which for freight trains is not established. The chart has the figures at mileposts. A switch,
+a mast or a speed sign stands at each of them, and which it is at each is not established. The IDs are illustrative.
 
 | The track | Its ID | One row, 48.43 to 48.67 | The other row, 48.43 to 48.67 |
 | :--- | :--- | :--- | :--- |
@@ -5512,6 +5545,10 @@ The features enter the gate when the type is built.
 the Coast, and that the two meet where the line of the branch begins (owner, 2026-12-22). The edge there states the
 subdivision that it leads to, and one that the layout does not define is a finding ([`Object:LINE`](#27-objectline)).
 
+**One type stands for every such territory.** At this point it seems correct that a branch, a division, a subdivision and an industrial plant with
+track work of its own are each a subdivision (owner, 2026-12-23). So Santa Clara, a yard storage lead and the Vasona Industrial Lead are
+subdivisions, and an edge can lead to each. *Proposed, and not yet ruled:* a subdivision can state its `kind`, a label for people.
+
 A subdivision is a named type: it has no commands, no events and no operating state.
 
 ### TYPES
@@ -5522,6 +5559,7 @@ The types are those of [`Object:LAYOUT`](#25-objectlayout).
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it on the layout. |
 | `name` | `string` | None | A label. |
+| `kind` | `string` | None | *Proposed, and not yet ruled.* A label that says what the railroad calls it, such as `branch`, `industrial lead` or `yard`. No logic reads it. |
 | `method` | The word of a method of operation | None. Main track that no band covers either is a finding. | The method of operation where no band of a line states one ([`Object:BAND`](#18-objectband)). |
 | `office` | The ID of an office | The only office of the layout | The office that has every station of the subdivision, where no assignment of a line says otherwise. |
 | `dispatcher` | The ID of a dispatcher of the layout | The only dispatcher of the layout | The dispatcher who has every station of the subdivision, where no assignment of a line says otherwise. |
@@ -5540,6 +5578,11 @@ Feature: A subdivision
 
   Scenario: What it states holds in place of the layout's
     Then the direction words of the line are South and North
+
+  # Proposed, and not yet ruled.
+  Scenario: No logic reads its kind
+    When the kind of the subdivision is changed from "branch" to "industrial lead"
+    Then every route of the line is as it was
 
   Scenario: Its method holds where no band of the line states one
     Given a method band CTC from the station A to the station B
@@ -5577,7 +5620,7 @@ the Coast's, and the track past it is the branch's.
 
 **The edge states the subdivision that it leads to**, in `leads to`, by its ID. A view of the Coast shows an off-sheet arrow
 there. At this point it seems correct that an edge that names a subdivision that the layout does not define is a finding
-(owner, 2026-12-22). The edge is its item. *Proposed, and not yet ruled:* `leads to` takes no value other than a subdivision.
+(owner, 2026-12-22), and that `leads to` takes no value other than a subdivision (owner, 2026-12-23). The edge is the item of the finding.
 
 **Of a branch that is not defined, the design says that it exists and which switch leads to it.** At this point it seems
 correct that where the distances of the branch begin is stated when its subdivision is defined (owner, 2026-12-22).
@@ -6155,8 +6198,8 @@ The features enter the gate when the object is built.
 
 | Block | Its track circuits | They cover |
 | :--- | :--- | :--- |
-| `829T1` | One | Switch 829 and nothing else: an OS section |
-| `827T1` | One | Switch 827, derail `827D` and the section between them |
+| `829T1` | One | Switch 829: an OS section |
+| `827T1` | One | Switch 827, derail `827D` and the section between them: an OS section |
 | `832T` | One, and the optical detector `833T` at joint `J6` | The section from `J3` to `J6` |
 | `834T` | One, and the optical detector `833T` at joint `J6` | The section from `J6` toward Sargent |
 
@@ -6643,6 +6686,73 @@ The features enter the gate when the type is built.
 | `direction` | `left` |
 | `heads` | `2` |
 | Its joint | `J3` |
+
+## 41. `Object:SIGN`
+*A post beside the track with something for a train to read.*
+
+### ROLE
+
+`sign`: one sign beside the track, such as the speed sign where a limit changes. It is at level 2
+([Data Model](DataModel.md) 3.2): it belongs to a place, and stands at a location of the line. At this point it seems correct that a
+speed sign stands where a speed limit changes and no switch and no mast stands (owner, 2026-12-23).
+
+**A speed band can begin or end at a sign** ([`Object:BAND`](#18-objectband)). The band states the limit, and the sign says
+where it changes. What the sign shows follows from the bands that begin and end at it.
+
+**A sign faces one direction of travel.** Trains the other way read another sign, which can stand at the same location. A band can begin or end at either.
+
+A milepost and a block limit sign are signs of the prototype too. Whether each is a kind of this object is open
+([Roadmap](Roadmap.md) 6, item 24). An annotation is another thing: a view draws it, and it serves no train ([`Object:ANNOTATION`](#20-objectannotation)).
+
+A sign is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+Every field is proposed, and not yet ruled.
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its ID | `string` | What Studio assigns | *Proposed.* What identifies it (section 1). It is unique within its place and kind. |
+| `name` | `string` | None | *Proposed.* A label. |
+| `kind` | `SPEED_LIMIT` | None. Its absence is a finding. | *Proposed.* What the sign is for. `SPEED_LIMIT`: a speed limit changes here. |
+| `direction` | `left`, `right` | None. Its absence is a finding. | *Proposed.* The way that a train moves that reads it. |
+| Its location | A location ([`Object:LOCATION`](#28-objectlocation)) | That of its place | *Proposed.* Where it stands on the line. |
+| What it shows | The limits | Derived | *Proposed.* From the speed bands that begin and end at it. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: A sign
+
+  Background:
+    Given a place at 85.0 with the sign L1, of the kind SPEED_LIMIT for the direction right
+    And L1 refers to a location at 85.2
+
+  Scenario: It is at its own location
+    Then the sign is at 85.2
+
+  Scenario: With no location of its own it is at that of its place
+    When L1 refers to no location
+    Then the sign is at 85.0
+
+  Scenario: A speed band ends where the sign stands
+    Given a passenger speed band that ends at L1
+    When L1 is moved to a location at 85.4
+    Then the band ends at 85.4
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: A speed sign
+
+The sign is illustrative.
+
+| Field | Value |
+| :--- | :--- |
+| Its ID | `L1` |
+| `kind` | `SPEED_LIMIT` |
+| `direction` | `right` |
+| Its location | `MP 85.2` |
 
 ## `Cluster:TAGS`
 *The tags that an object carries.*

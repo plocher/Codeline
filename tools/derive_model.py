@@ -194,7 +194,7 @@ MEETS = {"section": ("irj", "joint", "switch", "derail", "crossing", "section", 
          "crossing": ("irj", "joint", "section"), "bumper": ("section",), "edge": ("section",),
          "irj": ("section", "switch", "derail", "crossing"), "joint": ("section", "switch", "derail", "crossing")}
 AT_PLACE = ("section", "switch", "derail", "crossing", "irj", "joint", "bumper", "edge", "track circuit", "block",
-            "signal", "mast", "maintainer call", "train order", "ladder", "house")
+            "signal", "mast", "maintainer call", "train order", "ladder", "house", "sign")
 CONTROLS = {"switch control": ("switch", "derail"), "signal control": ("signal",), "lock control": ("switch",),
             "maintainer call": ("maintainer call",), "train order control": ("train order",), "selector": ("ladder",),
             "track lamp": ("track circuit",)}
@@ -204,7 +204,7 @@ KINDS = AT_PLACE + NO_PLACE + tuple(CONTROLS) + ("traffic lamp", "code", "lamp",
 PLACE_BOUND = AT_PLACE + tuple(CONTROLS) + ("traffic lamp", "lamp", "lever")     # a reference to one can write `at`
 ON_LINE = ("location", "station", "main track")         # a reference to one writes `line`, where nothing else gives it
 IN_USE = tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")        # it is used in the office or in the field
-LOCATED = ("switch", "derail", "crossing", "irj", "joint", "bumper", "edge", "house")   # it can state a `location`
+LOCATED = ("switch", "derail", "crossing", "irj", "joint", "bumper", "edge", "house", "sign")   # it can state a `location`
 
 METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
 MAINS = {"MT": 1, "2MT": 2, "Double": 2, "Staging": 0}      # the main tracks of each kind of band
@@ -436,7 +436,7 @@ def spot_start(path, v):
                 end=True if isinstance(v, dict) and ("irj" in v or "joint" in v) else None)
 
 
-def a_point(ends=False, at_kinds=("switch", "derail", "crossing", "irj", "mast", "bumper", "edge")):
+def a_point(ends=False, at_kinds=("switch", "derail", "crossing", "irj", "mast", "sign", "bumper", "edge")):
     """File Form 4.4: a point of a line. `ends`: whether it can be where the line begins or ends."""
     def check(path, v):
         if isinstance(v, dict) and "end" in v and len(v) == 1:
@@ -492,7 +492,7 @@ def joint_ends(owner):
 
 
 CROSSED = fields({"left": (connection("crossing"), "E"), "right": (connection("crossing"), "E")}, "track of a crossing")
-PLACED = {       # the kinds of a place (File Form 3.7 to 3.17, 3.26 to 3.28)
+PLACED = {       # the kinds of a place (File Form 3.7 to 3.17, 3.26 to 3.28, 3.30)
     "section": {**joint_ends("section"), "length": (FEET, "O"), "track class": (CLASS, "O")},
     "switch": {**joint_ends("switch"), **MACHINE},
     "derail": {**joint_ends("derail"), **MACHINE},
@@ -511,6 +511,7 @@ PLACED = {       # the kinds of a place (File Form 3.7 to 3.17, 3.26 to 3.28)
              "mast family": (word(*FAMILIES), "O"), "form": (text, "O"), "grade plate": (yes_no, "O")},
     "maintainer call": {"house": (to("house"), "E")},
     "house": {"location": (location_ref, "O")},
+    "sign": {"kind": (word("SPEED_LIMIT"), "E"), "direction": (SIDE, "E"), "location": (location_ref, "O")},
     "train order": {"faces": (list_of(text), "R")},
     "ladder": {"start": (spot_start, "R")},
 }
@@ -557,7 +558,7 @@ LAYOUT = {"name": (text, "E"), **WHOLE_RAILROAD, "defaults": (DEFAULTS, "O"),
           "dispatchers": (map_of(fields({"name": (text, "O")}, "dispatcher")), "O"), "tag table": (map_of(TAG), "O"),
           "layer table": (map_of(LAYER), "O"), "groups": (map_of(GROUP), "O"), "recipes": (map_of(RECIPE), "O"),
           "disabled checks": (list_of(an_id), "O"), "ignored findings": (list_of(IGNORED), "O"), "subdivision": (later, "O")}
-SUBDIVISION = {**NAMED, **WHOLE_RAILROAD, "method": (METHOD_OF, "O"), "office": (to("office"), "O"),
+SUBDIVISION = {**NAMED, "kind": (text, "O"), **WHOLE_RAILROAD, "method": (METHOD_OF, "O"), "office": (to("office"), "O"),
                "dispatcher": (to("dispatcher"), "O"), "line": (later, "O")}
 LISTS = ("mains", "method", "passenger speed", "freight speed")
 LINE = {**NAMED, "begins at": (structure, "O"), "ends at": (structure, "O"), "distances rise to": (SIDE, "O"),
@@ -745,7 +746,7 @@ CHECKS = {
     "location": "A thing of the track, or its place, refers to a location (File Form 4.4).",
     "line tag": "A thing of track carries the tag of its line, and a section or a switch of one line only (3.0).",
     "factory tag": "A factory tag is on a thing of a type that carries it (Object:TAG).",
-    "edge": "An edge leads to a subdivision that the layout defines (3.28).",
+    "edge": "An edge names a subdivision that the layout defines (3.28).",
     "distance order": "The distances of the locations of a line rise, except across an equation (3.3).",
     "equation": "A distance is on one side of an equation (3.2).",
     "station location": "A station has the ID of a location of its line (3.3).",
@@ -1313,7 +1314,7 @@ def authorization(place, kind, name):
 
 SPEED_LISTS = ("passenger speed", "freight speed")
 # What a band of each list begins and ends at (File Form 3.4).
-LIMITS = {"mains": ("switch", "bumper", "edge", "end"), **{s: ("bumper", "edge", "switch", "mast") for s in SPEED_LISTS},
+LIMITS = {"mains": ("switch", "bumper", "edge", "end"), **{s: ("bumper", "edge", "switch", "mast", "sign") for s in SPEED_LISTS},
           "method": ("station", "location", "switch", "derail", "crossing", "irj", "mast", "bumper", "edge")}
 SPANS = {}          # band -> (from, to), positions along its line
 TRAFFIC = {}        # region -> the current of traffic of the main track that it is on, or None where two are on it
@@ -1464,7 +1465,7 @@ def check_bands(ln):
             if wrong:
                 finding("band limit", None, item, f"{' and '.join(wrong)}: a band of `{listname}` begins and ends at "
                         + ("a switch or an end of track, or where its line does" if listname == "mains" else
-                           "an end of track, a switch or a mast"))
+                           "an end of track, a switch, a mast or a sign"))
             if None not in pos:
                 SPANS[bid] = tuple(pos)
                 if pos[0] > pos[1]:
@@ -1605,7 +1606,7 @@ def check_mains(ln, bid, band):
 def follow_mains(ln, band, ids, current):
     """The track of each main track of a `Double` that begins where one track becomes two, for its current of
     traffic. The legs are in order from the top by the hand of the switch (Data Model 3.3), and a main track goes on
-    through each switch to its normal end, as far as the end of the band."""
+    by the normal end of each switch inside the band (File Form 3.4), as far as the end of the band."""
     start = band["from"]
     if not current or "switch" not in start or len(ids) != 2 or not has(start["at"], "switch", start["switch"]):
         return
@@ -1613,7 +1614,6 @@ def follow_mains(ln, band, ids, current):
     hand = PLACES[place]["switch"][name].get("switch.hand")
     if main_tracks_added(ln, place, name) != 1 or hand not in ("LH", "LHC", "RH", "RHC"):
         return
-    took("Which way a main track of a band goes on at a switch inside the band: to the normal end.")
     for t, leg in zip(ids, ("reverse", "normal") if hand in ("LH", "LHC") else ("normal", "reverse")):
         port, seen = (place, "switch", name, leg), set()
         while port is not None and port not in seen:
@@ -1786,7 +1786,7 @@ def check_things():
         if "leads to" in r:
             sub = split(None, r["leads to"], "subdivision")[2]
             if sub not in SUBDIVISIONS:
-                finding("edge", place, {"edge": name}, f"it leads to subdivision {show(sub)}, which the layout does not define")
+                finding("edge", place, {"edge": name}, f"it names the subdivision {show(sub)}, which the layout does not define")
     for place, _, name, r in things("maintainer call"):
         if "house" in r:
             refers(place, r["house"], "house", "maintainer call", name, "house")

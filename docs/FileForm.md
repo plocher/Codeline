@@ -76,7 +76,7 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5), and its tags, layers and recipes (3.29). *Proposed, and not yet ruled:* its groups. | The design has no lines yet. |
 | `railroads` | What each prototype railroad chose, year by year (3.24). | No railroad gives the layout a rulebook or a family of mast. |
 | `rulebooks` | Each rulebook, with its table from indication to aspect (3.25). | No mast has a table. |
-| `places` | The track, the track circuits, the blocks and the signals, one place at a time (3.6 to 3.17, 3.26 to 3.28). | The design has no track yet. |
+| `places` | The track, the track circuits, the blocks and the signals, one place at a time (3.6 to 3.17, 3.26 to 3.28, 3.30). | The design has no track yet. |
 | `offices` | Each office, by ID (3.18). | The design has no office yet. |
 | `field units` | Each field unit, by ID, with its interlockings (3.19). | The design has no field unit yet. |
 | `processors` | Each processor, by ID, with what it runs, its chips, its transports and its elements (3.20 to 3.23). | Nothing is built yet. |
@@ -266,6 +266,7 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
 | `train order` | The faces of a train order signal | 3.26 |
 | `ladder` | Where a ladder starts | 3.27 |
 | `house` | Where a bungalow stands | 3.17 |
+| `sign` | What a sign is for, the direction that it faces, and where it stands | 3.30 |
 | A tag, a layer, a group, a recipe | What the designer sorts and shows the design by | 3.29 |
 | `office` | Its ID | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
@@ -638,12 +639,16 @@ Its lines.
 <tr valign="top"><td>
 
 ```js
+"kind": "branch",
 "region": "Division B",
 "directions":
  {"left": "South", "right": "North"},
 ```
 
 </td><td>
+
+**`kind`** · text · Optional · Default: none<br>
+*Proposed, and not yet ruled.* A label that says what the railroad calls this subdivision, such as `"branch"`, `"industrial lead"` or `"yard"`. No logic reads it.
 
 **`railroad`**, **`region`**, **`era`**, **`rulebook`**, **`mast family`**, **`car length`**, **`directions`** · as in the layout · Optional · Default: the layout's, one by one<br>
 What differs in this subdivision.
@@ -993,6 +998,8 @@ function has a list of its own (owner, 2026-12-21), and in the file each list is
 | `passenger speed` | The stretch, and the limit for passenger trains (`limit`). *A reading of the chart, and not yet ruled:* or a limit for each track (`tracks`). |
 | `freight speed` | The stretch, and the limit for freight trains (`limit`). *A reading of the chart, and not yet ruled:* or a limit for each track (`tracks`). |
 
+A design states `mains` and `method` from level 1 on, and the two speeds from level 2 on ([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2).
+
 **The stretch is what every band states**: two limits on the line.
 
 <table width="100%">
@@ -1024,7 +1031,7 @@ The kind of the band says what a limit can be. Each is written as 4.4 shows:
 | The band | It begins and ends at |
 | :--- | :--- |
 | `mains` | A switch, where one track becomes two, or an end of track, or where its line begins or ends. |
-| `passenger speed`, `freight speed` | An end of track, a switch or a mast. |
+| `passenger speed`, `freight speed` | An end of track, a switch, a mast or a sign (3.30). |
 | `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an end of track. |
 
 Whether a limit at another kind of thing is a finding or an error of form is open ([Roadmap](Roadmap.md) 6, item 26).
@@ -1063,7 +1070,7 @@ The main tracks that enter the band at its start. The top is on the left of a tr
 that differs from that of the kind is a finding.
 
 **`id`** of a main track · ID · Optional · Default: Studio assigns it<br>
-What a reference to the main track holds.
+What a reference to the main track holds. It belongs to this band: a main track of another band has another ID, and can have the same name.
 
 **`name`** of a main track · text · Optional · Default: none<br>
 Its label.
@@ -1092,6 +1099,10 @@ The method of operation of a stretch.
 
 </td></tr>
 </table>
+
+**A main track goes on by the normal end of each switch inside its band** ([`Object:BAND`](DataModelObjects.md#18-objectband)). A reader starts
+with the main tracks that the band lists at its start. One that comes to the points leaves by the `normal` end, and one that comes in at the `normal`
+or the `reverse` end leaves by the `common` end. The file states nothing more for it than the tag `main track` (3.0) and the list.
 
 | In the list | `is` |
 | :--- | :--- |
@@ -1478,7 +1489,7 @@ train, the fact that the office's lamp shows.
 
 </td><td>
 
-Each kind, with its things by ID (3.7 to 3.17, 3.26 to 3.28).
+Each kind, with its things by ID (3.7 to 3.17, 3.26 to 3.28, 3.30).
 
 </td></tr>
 </table>
@@ -1983,6 +1994,9 @@ on a section is stated the other way, in `on`. A track circuit is placed once. O
 | `current-sensing` | Everything between its insulated joints. From where it stands it runs out, in every direction, to the nearest insulated joints or ends of track. |
 | `optical` | The spot where it stands. |
 
+**An OS section is a track circuit that covers a switch**, at least to its fouling points. It can cover more, as `827T1` at Corporal covers
+derail `827D` and the track between ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
+
 Two current-sensing detectors between the same insulated joints are a finding on each. An optical detector can stand there
 beside a current-sensing one, and the two are track circuits of one block.
 
@@ -2218,7 +2232,7 @@ has one office. Its code line follows from them ([`Object:CODE_LINE`](DataModelO
 | A lock control | Locked switch |
 | A maintainer call | `maintainer call` (3.16) |
 | A CODE button | Station |
-| A track lamp | OS section, and stretch of signaled track between two interlockings (`between`, 6.4) |
+| A track lamp | OS section (3.13), and stretch of signaled track between two interlockings (`between`, 6.4) |
 | A traffic lamp | Direction of each such stretch |
 
 The rules are those of [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) and of the control objects. An element of a machine
@@ -3020,8 +3034,8 @@ The end that the rail from the edge reaches.
 Where it stands.
 
 **`leads to`** · ID of a subdivision · Optional · Default: none<br>
-The subdivision that the track goes on to. One that the layout does not define is a finding on the edge. *Proposed, and not yet
-ruled:* `leads to` takes no value other than a subdivision.
+The subdivision that the track goes on to. A branch, an industrial lead and a yard are each a
+subdivision ([`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision)). One that the layout does not define is a finding on the edge.
 
 </td></tr>
 </table>
@@ -3147,6 +3161,39 @@ The subdivisions that are opened, and the places that are expanded.
 
 No equation and no route reads a group or a recipe. What a word is that no row of the tag table defines, and that is the ID of no line, is open
 ([Roadmap](Roadmap.md) 6, item 26).
+
+### 3.30 `sign`
+
+A sign beside the track ([`Object:SIGN`](DataModelObjects.md#41-objectsign)). A speed band can begin or end at one (3.4). The record and
+its fields are *proposed, and not yet ruled*.
+
+<table width="100%">
+<tr><th width="45%">JSON</th><th>Definition</th></tr>
+<tr valign="top"><td>
+
+```js
+"sign": {
+ "L1": {"kind": "SPEED_LIMIT",
+  "direction": "right",
+  "location": "MP 85.2"}
+}
+```
+
+</td><td>
+
+**`kind`** · `SPEED_LIMIT` · Expected<br>
+What the sign is for. `SPEED_LIMIT`: a speed limit changes here. The bands state the limit, and the sign states none.
+
+**`direction`** · side · Expected<br>
+The way that a train moves that reads it.
+
+**`location`** · reference to a location (4.4) · Optional · Default: that of its place<br>
+Where it stands.
+
+</td></tr>
+</table>
+
+A speed band that ends at the sign writes it as a point: `"to": {"at": "Aromas", "sign": "L1"}`.
 
 ## 4. References and Connections
 
@@ -3305,7 +3352,7 @@ section has none.
 | :--- | :--- |
 | `station` | A station of the line. |
 | `location` | A location of the line. |
-| `at` and a kind: `switch`, `derail`, `crossing`, `irj`, `mast`, `bumper` or `edge` | That thing. `at` is always written. |
+| `at` and a kind: `switch`, `derail`, `crossing`, `irj`, `mast`, `sign`, `bumper` or `edge` | That thing. `at` is always written. |
 | `end` | Where the line begins or ends, on that side. It is a limit of a `mains` band alone. |
 
 ```json
@@ -3402,7 +3449,7 @@ those about the railroad.
 | A thing has no location, and neither has its place. | 4.4 |
 | A thing of track carries no line's tag. | A section with `"tags": ["main track"]` alone. |
 | A section or a switch carries the tags of two lines. | 3.0 |
-| An edge leads to a subdivision that the layout does not define. | 3.28 |
+| An edge names a subdivision that the layout does not define. | 3.28 |
 | A mast is listed by no joint, or by two. | |
 | A location of a line has a lesser distance than the one before it, on the same side of every equation. | 3.3 |
 | A station has the ID of no location of its line. | 3.3 |
@@ -3476,7 +3523,7 @@ The order of the fields:
 | Every record | `name` first, unless its row below places it, and `tags` and `layer` last. An entry with an `id` has it before its `name`. |
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `dispatchers`, `tag table`, `layer table`, `groups`, `recipes`, `disabled checks`, `ignored findings`, `subdivision` |
 | `preferences` | `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
-| A subdivision | `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
+| A subdivision | `kind`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
 | A line | `begins at`, `ends at`, `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A location | `distance` |
@@ -3501,6 +3548,7 @@ The order of the fields:
 | `joint` | `left`, `right`, `location` |
 | `bumper` | `track`, `location` |
 | `edge` | `track`, `location`, `leads to` |
+| `sign` | `kind`, `direction`, `location` |
 | `track circuit` | `on`, `detector` |
 | `mast` | `kind`, `signal`, `direction`, `heads`, `mast family`, `form`, `grade plate` |
 | A railroad | `entries` |
@@ -3741,7 +3789,7 @@ Each current-sensing track circuit of that place. An optical one covers the spot
 
 **`covers`** · list of references, unordered<br>
 Each section, switch, derail and crossing from where the detector stands out to the nearest insulated joints or ends of track.
-A track circuit that covers a switch and nothing else is its OS section, as `829T1` is. Derail `827D` lies in `827T1`, since no
+A track circuit that covers a switch is an OS section (3.13), as `829T1` and `827T1` are. Derail `827D` lies in `827T1`, since no
 insulated joint stands between it and switch 827.
 
 A block is occupied while any of its track circuits is (3.13).

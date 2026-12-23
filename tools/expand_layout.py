@@ -109,9 +109,7 @@ def expand_place(place, record, derived):
         for name in record.get("maintainer call", {}):
             out.append(("office", {"maintainer call": name}))
         for name, circuit in derived.get("track circuit", {}).items():
-            if any(kind_of(c) == "switch" for c in circuit["covers"]):
-                took("Which track circuit is an OS section: each that covers a switch. File Form 6.4 says one that "
-                     "covers a switch and nothing else, and 827T1 of Corporal covers a derail and a section too.")
+            if any(kind_of(c) == "switch" for c in circuit["covers"]):      # an OS section (File Form 3.13)
                 out.append(("office", {"track lamp": name}))
 
     if has_interlocking(record):  # File Form 3.19
