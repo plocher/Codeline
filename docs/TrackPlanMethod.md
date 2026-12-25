@@ -12,8 +12,8 @@ the straight main track route, sizes. This document states the order of work tha
 
 | Term | Meaning |
 | :--- | :--- |
-| thing | A switch, a derail, a joint (an `irj` or a `joint`), a bumper or an edge: what stands on the track. |
-| end | One of a thing's ends: `common`, `normal` and `reverse` of a switch or a derail; `left` and `right` of a joint; the one end, `track`, of a bumper or an edge. The first end of a thing is `common`, `left` or `track`. |
+| thing | A switch, a derail, a joint (an `irj` or a `joint`) or an edge: what stands on the track. |
+| end | One of a thing's ends: `common`, `normal` and `reverse` of a switch or a derail; `left` and `right` of a joint; the one end, `track`, of an edge. The first end of a thing is `common`, `left` or `track`. |
 | piece | The track between two ends of things: the sections from the one to the other, or none where the two ends name each other. |
 | lane | A level of the plan. Lane 0 is the lane of the seed. A lane number rises down the page. |
 | column | A position across the plan, in units. One unit is the width of a 45 degree leg from one lane to the next. |
@@ -30,7 +30,9 @@ the straight main track route, sizes. This document states the order of work tha
 | seed | The thing where the plan starts (3.1). |
 | pushed thing | A thing whose lane came over a crossover, or along track that turns nowhere from such a thing (3.4). |
 | pushed piece | A cut piece (3.6), or a piece whose two things are both pushed. |
-| the file's order | Places as the file lists them; in a place, switches, derails, insulated joints, other joints, bumpers, edges; in each, as listed. |
+| bumper | An edge whose `leads to` is `null`. |
+| label | What an edge says of the track beyond it: "to " and the name of the subdivision that it leads to, or that subdivision's ID where it has no name; the edge's own `name` where it states no `leads to`; nothing at a bumper. |
+| the file's order | Places as the file lists them; in a place, switches, derails, insulated joints, other joints, edges; in each, as listed. |
 
 ## 2. Order of work
 
@@ -73,13 +75,11 @@ position: it gives no vote here and has no turn in 3.5.
 
 **The seed** is the first of these that names a thing:
 
-1. The line's `begins at`.
-2. The limits of its `mains` bands, `from` and then `to`, band by band in the file's order. The limit `{"end": "left"}` or
-   `{"end": "right"}` names none.
-3. The line's `ends at`.
-4. The first thing, in the file's order, that carries the tag `main track`, and where none does, the first thing.
+1. The limits of its `mains` bands that are switches, `from` and then `to`, band by band in the file's order.
+2. The limits of its `mains` bands that are edges, in the same order.
+3. The first thing, in the file's order, that carries the tag `main track`, and where none does, the first thing.
 
-On the Coast the seed is switch 599 at Coyote, where the two main tracks become one.
+A limit at a location names no thing. On the Coast the seed is switch 599 at Coyote, where the two main tracks become one.
 
 **Groups.** Start at the seed with its first end on the left. A far end faces the end that
 names it, so each thing reached takes its side from the thing before it. The things reached
@@ -155,11 +155,11 @@ to the right of the first by at least:
 
 Level track is 2 units, or 1 where either thing is half size.
 
-**Facing ends.** Two bumpers or edges in one lane face each other where the first has its
+**Facing ends.** Two edges in one lane face each other where the first has its
 track on its left, the second has its track on its right, and the thing at the second's track
 lies to the right of the thing at the first's track, along the track. The second stands to the
-right of the first by the room of both and 1 unit. An edge's room is its stub and its name:
-34 and 5.5 for each character of "to " and the name of the subdivision that it leads to, over 26. A bumper's room is 6 over 26.
+right of the first by the room of both and 1 unit. An edge's room is its arrow and its label:
+34 and 5.5 for each character of the label, over 26. A bumper's room is 6 over 26.
 
 **Place by place**, in the order of the line, for each place that has a position and a thing:
 
@@ -197,7 +197,7 @@ the later piece first, then the earlier one, and the first pair found is the fau
 
 **A track**, for what follows, is a piece with the track that runs on from each of its ends
 through ends that do not turn, until it enters a switch by a turning end. Those two switches
-are its tips. A track that ends at a bumper or an edge has no tip there.
+are its tips. A track that ends at an edge has no tip there.
 
 Which of the two makes room:
 
@@ -267,15 +267,16 @@ this comes first where the two differ.
 The name of the track stands over the level part at the inner thing, three tenths of the way
 along it from the leg.
 
-### 3.10 Names, platforms and bands
+### 3.10 Names, edges, platforms and bands
+
+**An edge** is drawn where it stands: a bumper as a post across the track, and any other as an arrow away from the track, with its label.
 
 **The name of a section** stands over the piece that the section is in.
 
 **The names of the main tracks** of a `mains` band stand where the band begins: on the pieces that leave the thing of its
 `from` to the right, from the top down, in the order of the band's list. Where the number of those pieces differs from the number of
-main tracks in the list, or `from` names no thing, the names stand on the pieces that come to the thing of `to` from the left. The limit
-`{"end": "left"}` is the thing of the line's `begins at`, and `{"end": "right"}` that of `ends at`. On the Coast the first band begins at no stated thing, so
-Main 1 and Main 2 are named at switch 599, where the band ends.
+main tracks in the list, the names stand on the pieces that come to the thing of `to` from the left. A limit at a location has no
+pieces. On the Coast the first band begins at the location Shark, so Main 1 and Main 2 are named at switch 599, where the band ends.
 
 **A platform** stands under the piece of the section that it serves, and under the upper one of two. The platforms of one station stand in line:
 at the station's place on the axis, or as near to it as the level part of every one of their pieces allows.
@@ -287,6 +288,16 @@ the plan is where that thing is drawn, and any other point is at its position on
 **The bands** lie under the axis, from the first station or place to the last: the method of operation, then the speed limit for passenger trains and for freight
 trains. A limit of a band of method is at the position of its place or its station. Where no band of method holds, the method is that of the subdivision. A line that
 states no speed band for a kind of train has the limit of its track class there.
+
+**The band at a position** is the one that begins there or before and ends past it. So where two bands meet, the one that begins there holds,
+whether they meet at a switch, an edge or a location. At the last station or place of the line, where no band goes on, it is the one that
+ends there.
+
+**The timetable** has a row for each station and for each place that is at no station, and draws one line down the page for one main track and two
+for `2MT` and `Double`. The row of a station names the kind of the band of main tracks and the method of operation at its position. In the row of a
+place and in the last row both are blank. Every row draws the lines of the band at its position, and the lines above it are those of the row before. A slanted
+line joins the two where the number changes. In the first row, a band of two main tracks that begins at a switch has the slanted line, and one that begins
+at an edge or a location starts as two.
 
 ## 4. What the view reports
 

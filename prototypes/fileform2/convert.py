@@ -1,12 +1,14 @@
 """The converter to the form of docs/FileForm.md that is a serialization of the catalog. Throwaway.
 
 It reads a design file of the earlier form (that of docs/FileForm.md at 50eac5a) as commit 057c71f has it,
-and writes its stated part in the form that replaced it. It is run once for each of the two files, and the
-deriver then writes the derived part:
+and writes its stated part in the form that replaced it. That form has a `bumper` and a band limit at an end of the
+line. edges.py brings the file on to the present form, and the deriver then writes the derived part:
 
     uv run python prototypes/fileform2/convert.py tools/coast.design.json
+    uv run python prototypes/fileform2/edges.py tools/coast.design.json
     uv run python tools/derive_model.py tools/coast.design.json -o tools/coast.design.json
     uv run python prototypes/fileform2/convert.py tools/spcoast.design.json
+    uv run python prototypes/fileform2/edges.py tools/spcoast.design.json
     uv run python tools/derive_model.py tools/spcoast.design.json -o tools/spcoast.design.json
 
 The IDs that it gives:

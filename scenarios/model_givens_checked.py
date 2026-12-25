@@ -77,7 +77,6 @@ GOOD = {
             "method": {"is": "CTC"},
             "preferences": {"speed limits": "stated"},
             "line": {"L": {
-                "begins at": {"at": "A", "bumper": "B1"},
                 "locations": [{"id": "A", "distance": 1.0}, {"id": "Points", "distance": 1.5},
                               {"id": "Yard limit", "distance": 2.0}, {"id": "Creek", "distance": 2.5},
                               {"id": "B", "distance": 3.0}, {"id": "Tunnel west", "distance": 10.5},
@@ -88,16 +87,16 @@ GOOD = {
                                                         "side": "left"}}},
                              "B": {}, "C": {}},
                 "equations": [{"after": "B", "left": 4.0, "right": 10.0}],
-                "mains": {"M1": {"from": {"end": "left"}, "to": {"at": "A", "switch": "1"}, "is": "MT",
+                "mains": {"M1": {"from": {"at": "A", "edge": "B1"}, "to": {"at": "A", "switch": "1"}, "is": "MT",
                                  "main tracks": [{"id": "T1"}]},
-                          "M2": {"from": {"at": "A", "switch": "1"}, "to": {"end": "right"}, "is": "2MT",
+                          "M2": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E1"}, "is": "2MT",
                                  "main tracks": [{"id": "T2", "name": "Main 1"}, {"id": "T3", "name": "Main 2"}]}},
                 "method": {"A1": {"from": {"station": "A"}, "to": {"location": "Yard limit"}, "is": "Yard Limits"},
                            "A2": {"from": {"location": "Limit 1"}, "to": {"station": "C"}, "is": "DTC",
                                   "DTC blocks": [{"name": "C", "from": {"location": "Limit 1"}}]}},
-                "passenger speed": {"V1": {"from": {"at": "A", "bumper": "B1"}, "to": {"at": "A", "switch": "1"}, "limit": 30},
+                "passenger speed": {"V1": {"from": {"at": "A", "edge": "B1"}, "to": {"at": "A", "switch": "1"}, "limit": 30},
                                     "V2": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E1"}, "limit": 60}},
-                "freight speed": {"V3": {"from": {"at": "A", "bumper": "B1"}, "to": {"at": "A", "switch": "1"}, "limit": 25},
+                "freight speed": {"V3": {"from": {"at": "A", "edge": "B1"}, "to": {"at": "A", "switch": "1"}, "limit": 25},
                                   "V4": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E1"},
                                          "tracks": [{"track": "T2", "limit": 40}]},
                                   "V5": {"from": {"at": "A", "switch": "1"}, "to": {"at": "A", "edge": "E2"},
@@ -107,8 +106,7 @@ GOOD = {
                                        "to": {"location": "Tunnel east"}}}}}}}},
     "places": {"A": {
         "control point": True,
-        "bumper": {"B1": {"track": {"section": "S1", "end": "a"}, "tags": MAIN}},
-        "section": {"S1": {"a": {"bumper": "B1"}, "b": {"irj": "J1", "end": "left"}, "tags": MAIN},
+        "section": {"S1": {"a": {"edge": "B1"}, "b": {"irj": "J1", "end": "left"}, "tags": MAIN},
                     "S2": {"a": {"switch": "1", "end": "normal"}, "b": {"edge": "E1"}, "length": 900, "tags": MAIN},
                     "S3": {"a": {"switch": "1", "end": "reverse"}, "b": {"edge": "E2"}, "tags": MAIN}},
         "irj": {"J1": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "1", "end": "common"}, "location": "Points"}},
@@ -116,7 +114,8 @@ GOOD = {
                          "reverse": {"section": "S3", "end": "a"}, "location": "Points",
                          "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20,
                          "tags": MAIN}},
-        "edge": {"E1": {"track": {"section": "S2", "end": "b"}, "location": "C", "tags": MAIN},
+        "edge": {"B1": {"track": {"section": "S1", "end": "a"}, "leads to": None, "tags": MAIN},
+                 "E1": {"track": {"section": "S2", "end": "b"}, "location": "C", "tags": MAIN},
                  "E2": {"track": {"section": "S3", "end": "b"}, "location": "C", "tags": MAIN}}}},
 }
 
@@ -124,6 +123,7 @@ LAYOUT = ("layout",)
 LINE = ("layout", "subdivision", "S", "line", "L")
 A = ("places", "A")
 SWITCH = A + ("switch", "1")
+S1 = A + ("section", "S1")
 STAND_IN = json.loads((ROOT / "tools" / "spcoast.design.json").read_text())
 COAST = json.loads((ROOT / "tools" / "coast.design.json").read_text())
 EXAMPLE = json.loads((ROOT / "docs" / "examples" / "corporal.design.json").read_text())
@@ -205,7 +205,7 @@ def detected(change=lambda a: None):
 
 
 def signaled(change=lambda a: None):
-    """detected() with a permissive mast at joint J1 that faces the bumper."""
+    """detected() with a permissive mast at joint J1 that faces edge B1."""
     def add(a):
         a["mast"] = {"1W": {"kind": "PERMISSIVE", "direction": "left", "heads": 1}}
         a["irj"]["J1"]["masts"] = ["1W"]
@@ -236,23 +236,48 @@ def prototype(era, *entries, **layout):
     return d
 
 
+def branch(**subdivision):
+    """GOOD with a line M of its own subdivision T, which has main track of its own at D."""
+    d = copy.deepcopy(GOOD)
+    d["layout"]["subdivision"]["T"] = {**subdivision, "line": {"M": {"locations": [{"id": "D", "distance": 0.5}], "stations": {"D": {}}}}}
+    main = ["M", "main track"]
+    d["places"]["D"] = {"section": {"S1": {"a": {"edge": "E1"}, "b": {"edge": "B1"}, "tags": main}},
+                        "edge": {"E1": {"track": {"section": "S1", "end": "a"}, "tags": main},
+                                 "B1": {"track": {"section": "S1", "end": "b"}, "leads to": None, "tags": main}}}
+    return d
+
+
+def one_point(first_ends, second_begins, second_ends="Creek"):
+    """GOOD with a location Post at the distance of Yard limit, after it in the list. Band A1 of `method` ends at one of the two,
+    and band A3 begins at `second_begins`."""
+    d = copy.deepcopy(GOOD)
+    at(d, LINE)["locations"].insert(3, {"id": "Post", "distance": 2.0})
+    m = at(d, LINE)["method"]
+    m["A1"]["to"] = {"location": first_ends}
+    m["A3"] = {"from": {"location": second_begins}, "to": {"location": second_ends}, "is": "TWC"}
+    return d
+
+
+def joined(start, change=lambda d: None):
+    """The branch under DTC, with a band of main tracks from `start` to its edge B1. Edge E2 of A, on line L, leads to it."""
+    d = branch(method={"is": "DTC"})
+    d["places"]["A"]["edge"]["E2"]["leads to"] = "T"
+    at(d, ("layout", "subdivision", "T", "line", "M"))["mains"] = {
+        "M3": {"from": start, "to": {"at": "D", "edge": "B1"}, "is": "MT", "main tracks": [{"id": "T4"}]}}
+    change(d)
+    return d
+
+
 # ------------------------------------------------------------ the design files
 KNOWN = {
-    # What the Coast of 1992 does not say yet. The subdivisions that its edges name are not designed.
+    # What the Coast of 1992 does not say yet. The subdivisions that two of its edges lead to are not designed.
     "coast.design.json": [
         *(f"expected field: P{n}: serves one section, and states no `side`" for n in range(1, 17)),
         "equation: Coast MP 51.63: its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64",
         "expected field: M3: is `Double`, and states no `current of traffic`",
         "expected field: M5: is `Double`, and states no `current of traffic`",
-        "Shark: edge: E1: it names the subdivision \"Santa Clara\", which the layout does not define",
-        "Shark: edge: E2: it names the subdivision \"Santa Clara\", which the layout does not define",
-        "Shark: edge: E3: it names the subdivision \"Santa Clara\", which the layout does not define",
         "Bird: edge: E1: it names the subdivision \"Vasona Industrial Lead\", which the layout does not define",
-        "Michael: edge: E1: it names the subdivision \"Yard storage lead\", which the layout does not define",
         "Carnadero: edge: E1: it names the subdivision \"Hollister Subdivision\", which the layout does not define",
-        "Watsonville Yard: edge: E1: it names the subdivision \"Watsonville Yard\", which the layout does not define",
-        "Watsonville Yard: edge: E2: it names the subdivision \"Watsonville Yard\", which the layout does not define",
-        "Watsonville Junction: edge: E1: it names the subdivision \"Castroville\", which the layout does not define",
     ],
     # What SPCoast as built has.
     "spcoast.design.json": [
@@ -293,7 +318,8 @@ for name, design in (("coast.design.json", COAST), ("spcoast.design.json", STAND
 code, after, err = run(json.dumps(EXAMPLE))
 check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
 check(findings(EXAMPLE["derived"]) == ["processor: Sargent: it runs on no processor", "Corporal: expected field: J1: nothing on its left",
-                                       "Corporal: expected field: J2: nothing on its left", "Sargent: expected field: J2: nothing on its right"],
+                                       "Corporal: expected field: J2: nothing on its left",
+                                       "Sargent: expected field: J2: nothing on its right"],
       "the example ends at three joints with nothing beyond them, and builds one of its two field units")
 code, found, errors, warnings, _ = derived(GOOD)
 check(code == 0 and found == [] and not warnings,
@@ -317,7 +343,7 @@ ERRORS = [
      "an ignored finding with no item"),
     (broken(LAYOUT, setter("ignored findings", [{"check": "edge", "item": {"edge": "E1"}}])),
      "ignored findings, 0, item: {\"edge\": \"E1\"} names edge E1 and no `at`", "an ignored finding on a thing of a place, without `at`"),
-    # File Form 3.2, 3.3: locations, stations, equations, where the line begins
+    # File Form 3.2, 3.3: locations, stations, equations
     (broken(LINE + ("stations", "A"), setter("passenger", "yes")),
      "stations, A, passenger: \"yes\" is not true or false", "a station's `passenger` that is not true or false"),
     (broken(LINE + ("locations", 1), dropper("id")), "locations, 1: the location states no `id`", "a location with no ID"),
@@ -327,8 +353,10 @@ ERRORS = [
      "a distance written as a string"),
     (broken(LINE + ("equations", 0), dropper("right")), "equations, 0: the equation states no `right`",
      "an equation with no `right`"),
-    (broken(LINE, setter("begins at", {"bumper": "B1"})), "begins at: {\"bumper\": \"B1\"} names bumper B1 and no `at`",
-     "a line's `begins at` without `at`"),
+    (broken(LINE, setter("begins at", {"at": "A", "edge": "B1"})), "line, L, begins at: a line has no field `begins at`",
+     "a line that states where it begins"),
+    (broken(LINE, setter("ends at", {"at": "A", "edge": "E1"})), "line, L, ends at: a line has no field `ends at`",
+     "a line that states where it ends"),
     (broken(LINE, setter("main track", {"at": "A", "switch": "1"})), "line, L, main track: a line has no field `main track`",
      "a line that states its main track as a spot"),
     # File Form 3.4: bands
@@ -342,6 +370,7 @@ ERRORS = [
     (band("method", "A1", setter("main tracks", [])), "method, A1, main tracks: a band of `method` has no field `main tracks`",
      "a band of `method` that states `main tracks`"),
     (band("mains", "M1", dropper("to")), "mains, M1: the band of `mains` states no `to`", "a band with no `to`"),
+    (band("mains", "M1", dropper("from")), "mains, M1: the band of `mains` states no `from`", "a band with no `from`"),
     (band("freight speed", "V3", setter("DTC blocks", [])),
      "freight speed, V3, DTC blocks: a band of `freight speed` has no field `DTC blocks`", "a speed band that states `DTC blocks`"),
     (band("passenger speed", "V2", setter("is", "fast")),
@@ -360,10 +389,10 @@ ERRORS = [
     # File Form 4.4: points
     (band("freight speed", "V4", setter("from", {"switch": "1"})), "freight speed, V4, from: {\"switch\": \"1\"} names switch 1 and no `at`",
      "a point at a thing without `at`"),
-    (band("mains", "M1", setter("from", {"end": "west"})), "mains, M1, from, end: \"west\" is not `left` or `right`",
-     "a point at an end that is not left or right"),
-    (band("freight speed", "V3", setter("from", {"end": "left"})), "freight speed, V3, from: {\"end\": \"left\"}: where the line begins",
-     "a speed band that begins where the line begins"),
+    (band("mains", "M1", setter("from", {"end": "left"})), "mains, M1, from: {\"end\": \"left\"} is no point: it writes no kind",
+     "a band of `mains` that begins at an end of the line, and names no thing there"),
+    (band("freight speed", "V3", setter("from", {"end": "left"})), "freight speed, V3, from: {\"end\": \"left\"} is no point: it writes no kind",
+     "a speed band that begins at an end of the line, and names no thing there"),
     (band("passenger speed", "V2", setter("to", {"milepost": 3.0})), "passenger speed, V2, to: {\"milepost\": 3.0} is no point",
      "a point given by a milepost"),
     # File Form 3.5: annotations
@@ -400,7 +429,17 @@ ERRORS = [
      "a block that states spots on the track"),
     (detected(lambda a: a["track circuit"]["1T"].update(on={"switch": "1"})), "track circuit, 1T, on: {\"switch\": \"1\"} is no spot",
      "a track circuit that is `on` a switch"),
-    # File Form 3.30
+    # File Form 3.12: an edge
+    *((broken(A + ("edge", "E1"), setter("leads to", v)),
+       f"places, A, edge, E1, leads to: {json.dumps(v)} is not the ID of a subdivision, and is not null",
+       f"an edge whose `leads to` is {what}")
+      for v, what in ((2, "a number"), (["S"], "a list"), ("", "an empty string"), (False, "false"),
+                      ({"subdivision": "S"}, "an object that names a subdivision"))),
+    (broken(A, setter("bumper", {"B2": {"track": {"section": "S1", "end": "a"}, "tags": MAIN}})),
+     "places, A, bumper: a place has no field `bumper`", "a place with a list `bumper`"),
+    (broken(S1, setter("a", {"bumper": "B1"})), "places, A, section, S1, a: {\"bumper\": \"B1\"} is no connection: it writes no kind",
+     "a section that meets a bumper"),
+    # File Form 3.29
     (sign({"kind": "MILEPOST"}), "A, sign, L1, kind: \"MILEPOST\" is not", "a sign of a kind that the form does not have"),
     # File Form 4.1: the forms of a reference
     (broken(A, setter("ladder", {"Y": {"start": {"switch": "1", "end": "zz"}}})), "ladder, Y, start: {\"switch\": \"1\", \"end\": \"zz\"} is no spot: "
@@ -420,8 +459,8 @@ ERRORS = [
     (broken(A + ("irj", "J1"), setter("right", {"switch": "1"})),
      "places, A, irj, J1, right: {\"switch\": \"1\"} names switch 1 and no `end`",
      "a connection to a switch without its `end`"),
-    (broken(A + ("bumper", "B1"), setter("track", {"edge": "E1"})),
-     "places, A, bumper, B1, track: a bumper meets edge E1", "a bumper whose track meets an edge"),
+    (broken(A + ("edge", "B1"), setter("track", {"edge": "E1"})),
+     "places, A, edge, B1, track: an edge meets edge E1", "an edge whose track meets an edge"),
     (broken(SWITCH, setter("normal", {"switch": "2", "end": "normal"})),
      "places, A, switch, 1, normal: a switch meets switch 2", "a switch that meets another with no section between them"),
     (broken(A + ("irj", "J1"), setter("left", {"irj": "J2", "end": "right"})),
@@ -442,9 +481,9 @@ check(code != 0 and after == '{"version": "0.1", "places": {}, }' and any("the t
 code, after, err = run('[1, 2]')
 check(code != 0 and after == "[1, 2]" and any("the whole is not an object" in e for e in err),
       "a file whose whole is not an object: refused, and nothing is written")
-twice = json.dumps(GOOD).replace('"bumper": {"B1"', '"bumper": {"B1": {"track": {"section": "S1", "end": "a"}}, "B1"')
+twice = json.dumps(GOOD).replace('"edge": {"B1"', '"edge": {"B1": {"track": {"section": "S1", "end": "a"}}, "B1"')
 code, after, err = run(twice)
-check(code != 0 and after == twice and any("places, A, bumper, B1: the key is written twice" in e for e in err),
+check(code != 0 and after == twice and any("places, A, edge, B1: the key is written twice" in e for e in err),
       "a key written twice in one object: refused, and nothing is written")
 d = broken(LINE + ("stations", "A"), setter("passenger", "yes"))
 d["places"]["A"]["control point"] = "yes"
@@ -463,7 +502,6 @@ for number_ in ("NaN", "Infinity", "-Infinity", "1e999"):
           f"a distance of {number_}: refused, and nothing is written")
 
 # ------------------------------------------------------------ findings (File Form 5.3)
-S1, S2 = A + ("section", "S1"), A + ("section", "S2")
 FINDINGS = [
     # File Form 3.4: two bands of one list that share a stretch on one track. The finding is on each.
     (band("freight speed", "V5", setter("tracks", [{"track": "T2", "limit": 30}, {"track": "T3", "limit": 30}])),
@@ -474,11 +512,11 @@ FINDINGS = [
      ["band overlap: V4: it shares a stretch with band V5 of `freight speed` on main track T3",
       "band overlap: V5: it shares a stretch with band V4 of `freight speed` on main track T3"],
      "a speed band for every main track that shares a stretch with one for a single main track"),
-    (band("passenger speed", "V2", setter("from", {"at": "A", "bumper": "B1"})),
+    (band("passenger speed", "V2", setter("from", {"at": "A", "edge": "B1"})),
      ["band overlap: V1: it shares a stretch with band V2 of `passenger speed` on every main track",
       "band overlap: V2: it shares a stretch with band V1 of `passenger speed` on every main track"],
      "two speed bands for every main track that share a stretch"),
-    (band("mains", "M1", setter("to", {"end": "right"})),
+    (band("mains", "M1", setter("to", {"at": "A", "edge": "E1"})),
      ["band overlap: M1: it shares a stretch with band M2 of `mains` on every main track",
       "band overlap: M2: it shares a stretch with band M1 of `mains` on every main track"],
      "two bands of `mains` that share a stretch"),
@@ -495,8 +533,6 @@ FINDINGS = [
      "a location whose distance falls between the two counts of an equation"),
     (broken(LINE + ("equations", 0), setter("after", "Z")),
      ["reference: L: the equation after Z is after no station of the line"], "an equation after a station that the line does not list"),
-    (broken(LINE, setter("begins at", {"at": "A", "bumper": "B7"})),
-     ["reference: L: its `begins at` names bumper B7 of A, which does not exist"], "a line that begins at nothing of the file"),
     (broken(LINE + ("stations",), setter("Q", {})), ["station location: L Q: line L has no location Q"],
      "a station with the ID of no location"),
     (broken(LINE + ("stations", "A", "platforms", "P1"), dropper("sections")), ["expected field: P1: states no `sections`"],
@@ -509,20 +545,23 @@ FINDINGS = [
      "a platform at one section that states no side"),
     # File Form 3.4
     (band("mains", "M1", dropper("is")), ["expected field: M1: states no `is`"], "a band of `mains` with no `is`"),
-    (band("mains", "M1", lambda r: r.update({"from": r["to"], "to": {"end": "left"}})),
-     ["band backward: M1: its `from`, switch 1 of A, lies past its `to`, the left end"], "a band whose `from` is past its `to`"),
+    (band("mains", "M1", lambda r: r.update({"from": r["to"], "to": {"at": "A", "edge": "B1"}})),
+     ["band backward: M1: its `from`, switch 1 of A, lies past its `to`, edge B1 of A"], "a band whose `from` is past its `to`"),
     (band("method", "A2", setter("to", {"station": "Q"})),
      ["reference: A2: its `to` names station Q, which line L does not have"], "a band that ends at a station that the line does not list"),
     (band("passenger speed", "V2", setter("to", {"station": "C"})),
-     ["band limit: V2: `to` station C: a band of `passenger speed` begins and ends at an end of track, a switch, a mast or a sign"],
+     ["band limit: V2: `to` station C: a band of `passenger speed` begins and ends at a switch, an edge, a location, a mast or a sign"],
      "a speed band that ends at a station"),
-    (band("freight speed", "V5", setter("to", {"location": "C"})),
-     ["band limit: V5: `to` location C: a band of `freight speed` begins and ends at an end of track, a switch, a mast or a sign"],
-     "a speed band that ends at a milepost where nothing stands"),
+    *((band(ls, i, setter("to", {"location": "Nowhere"})), [f"reference: {i}: its `to` names location Nowhere, which line L does not have"],
+       f"a band of `{ls}` that ends at a location that the line does not have")
+      for ls, i in (("mains", "M2"), ("method", "A2"), ("freight speed", "V5"))),
+    *((band(ls, i, setter("to", {"at": "A", "edge": "E9"})), [f"reference: {i}: its `to` names edge E9 of A, which does not exist"],
+       f"a band of `{ls}` that ends at an edge that the file does not hold")
+      for ls, i in (("mains", "M2"), ("method", "A2"), ("freight speed", "V5"))),
     (sign({}, "L9"), ["reference: V2: its `to` names sign L9 of A, which does not exist"], "a speed band that ends at a sign that the place does not have"),
     (sign({"kind": None}), ["A: expected field: L1: states no `kind`"], "a sign that does not say what it is for"),
     (broken(LINE + ("mains", "M1"), setter("to", {"at": "A", "sign": "L1"}), sign({"location": "Points"})),
-     ["band limit: M1: `to` sign L1 of A: a band of `mains` begins and ends at a switch or an end of track, or where its line does"],
+     ["band limit: M1: `to` sign L1 of A: a band of `mains` begins and ends at a switch, an edge or a location"],
      "a band of main tracks that ends at a sign"),
     (band("method", "A2", dropper("DTC blocks")), ["expected field: A2: is DTC, and lists no `DTC blocks`"], "a DTC band that lists no blocks"),
     (band("freight speed", "V5", setter("tracks", [{"track": "T9", "limit": 30}])),
@@ -543,7 +582,14 @@ FINDINGS = [
     # File Form 4.4: a point is somewhere along its line
     (second_line(lambda d: (at(d, LINE[:-1])["M"].update(locations=[{"id": "Away", "distance": 0.0}]),
                             at(d, A + ("edge", "E2")).update(location={"line": "M", "location": "Away"}))),
-     ["point: V5: its `to` is edge E2 of A, which is on line M, and not on line L"], "a band that ends at a thing on another line"),
+     ["reference: V5: its `to` names edge E2 of A, which is on line M, and not on line L"], "a band that ends at a thing on another line"),
+    (joined({"at": "A", "edge": "E2"}), ["reference: M3: its `from` names edge E2 of A, which is on line L, and not on line M"],
+     "a band of a branch that begins at the edge of the other line that leads to its subdivision"),
+    (joined({"location": "Creek"}), ["reference: M3: its `from` names location Creek, which line M does not have"],
+     "a band that begins at a location of another line"),
+    (joined({"location": "D"}, lambda d: at(d, ("layout", "subdivision", "T", "line", "M")).update(
+        annotations={"N3": {"kind": "river", "name": "River", "at": {"at": "A", "edge": "E2"}}})),
+     ["reference: N3: its `at` names edge E2 of A, which is on line L, and not on line M"], "an annotation at a thing of another line"),
     (broken(A + ("edge", "E2"), setter("location", "Nowhere")),
      ["point: V5: its `to` is edge E2 of A, which is at no location of line L, so its order along the line is unknown",
       "A: reference: E2: its `location` names Nowhere of line L, which does not exist"],
@@ -571,10 +617,10 @@ FINDINGS = [
       "A: connection: S2: its b end names edge E1 of A, which names section S3 (b) of A",
       "A: connection: S3: its b end is named by edge E1 of A, and names edge E2 of A"],
      "an edge that names a section which ends at another edge, and is named by a third: on each of the three"),
-    (broken(S1, setter("a", {"bumper": "B9"})),
-     ["A: reference: S1: its a end names bumper B9, which does not exist",
+    (broken(S1, setter("a", {"edge": "B9"})),
+     ["A: reference: S1: its a end names edge B9, which does not exist",
       "A: connection: B1: its track names section S1 (a) of A, which names nothing back"],
-     "a section that names a bumper that the file does not hold, where the bumper beside it names the section"),
+     "a section that names an edge that the file does not hold, where another edge names the section"),
     (broken(("places",), setter("X", {"house": {"H": {}}})),
      ["X: location: H: it refers to no location, and neither does its place"], "a thing with no location, at a place with none"),
     (broken(A + ("irj", "J1"), setter("location", "Nowhere")),
@@ -585,8 +631,8 @@ FINDINGS = [
     (broken(S1, dropper("tags")), ["A: line tag: S1: it carries no line's tag"], "a section with no tag"),
     (broken(S1, setter("tags", ["main track"])), ["A: line tag: S1: it carries no line's tag"],
      "a section with the tag `main track` and no line's tag"),
-    (broken(A + ("bumper", "B1"), setter("tags", ["main track", "Yard"])), ["A: line tag: B1: it carries no line's tag"],
-     "an end of track with a tag that is no line's"),
+    (broken(A + ("edge", "B1"), setter("tags", ["main track", "Yard"])), ["A: line tag: B1: it carries no line's tag"],
+     "an edge with a tag that is no line's"),
     (second_line(lambda d: at(d, S1).update(tags=["L", "M", "main track"])), ["A: line tag: S1: it carries the tags of 2 lines: L and M"],
      "a section with the tags of two lines"),
     (second_line(lambda d: at(d, SWITCH).update({"tags": ["L", "M", "main track"], "switch.authorization": "LOCKED"})),
@@ -736,23 +782,11 @@ code, found, *_ = derived(d)
 check(code == 0 and found == ["method of operation: L: its main track has no method of operation: the line has no `method` band, "
                               "and subdivision S states no method"],
       "a line with main track and no band of `method`, in a subdivision that states no method: one finding, on the line")
-for path in (A + (k, n) for k in ("section", "switch", "bumper", "edge") for n in GOOD["places"]["A"][k]):
+for path in (A + (k, n) for k in ("section", "switch", "edge") for n in GOOD["places"]["A"][k]):
     at(d, path)["tags"] = ["L"]
 at(d, LINE).update(mains={}, **{"freight speed": {}})
 code, found, *_ = derived(d)
 check(code == 0 and found == [], "the same line with no track that is tagged `main track`: it has no main track, and no finding")
-
-def branch(**subdivision):
-    """GOOD with a line M of its own subdivision T, which begins at edge E2 and has main track of its own at D."""
-    d = copy.deepcopy(GOOD)
-    d["layout"]["subdivision"]["T"] = {**subdivision, "line": {"M": {
-        "begins at": {"at": "A", "edge": "E2"}, "locations": [{"id": "D", "distance": 0.5}], "stations": {"D": {}}}}}
-    main = ["M", "main track"]
-    d["places"]["D"] = {"section": {"S1": {"a": {"edge": "E1"}, "b": {"bumper": "B1"}, "tags": main}},
-                        "edge": {"E1": {"track": {"section": "S1", "end": "a"}, "tags": main}},
-                        "bumper": {"B1": {"track": {"section": "S1", "end": "b"}, "tags": main}}}
-    return d
-
 
 code, found, *_ = derived(branch())
 check(code == 0 and found == ["method of operation: M: its main track has no method of operation: the line has no `method` band, "
@@ -805,7 +839,7 @@ for design, rule in [
     (under_ctc({"switch.authorization": "LOCKED"}), "a locked switch on main track under CTC"),
     (gang("1"), "a switch on main track under CTC that follows a dispatcher's switch"),
     (gang({"at": "A", "switch": "1"}), "a switch that names the dispatcher's switch that it follows with its place"),
-    (second_line(lambda d: at(d, A + ("bumper", "B1")).update(tags=["L", "M", "main track"])), "an end of track with the tags of two lines"),
+    (second_line(lambda d: at(d, A + ("edge", "B1")).update(tags=["L", "M", "main track"])), "an edge with the tags of two lines"),
     (detected(), "a design with a track circuit and a block on each side of a joint"),
     (detected(lambda a: (a["track circuit"].update(OPT={"detector": "optical"}), a["irj"]["J1"].update({"track circuits": ["OPT"]}),
                          a["block"]["1T"]["track circuits"].append("OPT"), a["block"]["2T"]["track circuits"].insert(0, "OPT"))),
@@ -814,6 +848,14 @@ for design, rule in [
     (sign({}), "a speed band that ends at a speed sign"),
     (broken(("layout", "subdivision", "S"), setter("kind", "branch")), "a subdivision with a label that says what the railroad calls it"),
     (broken(A + ("edge", "E1"), setter("leads to", "S")), "an edge that leads to a subdivision of the layout"),
+    (broken(A + ("edge", "E1"), setter("leads to", None)), "an edge whose `leads to` is null, where the track ends"),
+    (broken(A + ("edge", "E1"), setter("name", "Santa Clara")), "an edge with a name that states no `leads to`"),
+    (joined({"location": "D"}), "a band of a branch that begins at a location of its own line, where the edge of the other line leads to it"),
+    *((one_point(*names), f"two bands of `method` that meet at two locations of one distance, where the first ends at the {which}")
+      for names, which in ((("Yard limit", "Post"), "earlier of the two in the list"), (("Post", "Yard limit"), "later"))),
+    (one_point("Yard limit", "Post", "Yard limit"), "a band whose `from` is the later in the list of two locations of one distance, and its `to` the earlier"),
+    *((band(ls, i, setter("to", {"location": "C"})), f"a band of `{ls}` that ends at a location of the line")
+      for ls, i in (("mains", "M2"), ("method", "A2"), ("passenger speed", "V2"), ("freight speed", "V5"))),
     (broken(LAYOUT, setter("tag table", {"beet trains": {"meaning": "x"}})), "a layout with a tag of the designer's"),
 ]:
     code, found, errors, warnings, _ = derived(design)

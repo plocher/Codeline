@@ -360,7 +360,7 @@
       "mains": {
        "M1": {
         "from": {
-         "end": "left"
+         "location": "Shark"
         },
         "to": {
          "at": "Coyote",
@@ -437,7 +437,8 @@
          "switch": "895"
         },
         "to": {
-         "end": "right"
+         "at": "Watsonville Junction",
+         "edge": "E1"
         },
         "is": "Double",
         "main tracks": [
@@ -585,33 +586,33 @@
    "control point": true,
    "edge": {
     "E1": {
+     "name": "Santa Clara",
      "track": {
       "section": "S1",
       "end": "a"
      },
-     "leads to": "Santa Clara",
      "tags": [
       "Coast",
       "main track"
      ]
     },
     "E2": {
+     "name": "Santa Clara",
      "track": {
       "section": "S2",
       "end": "a"
      },
-     "leads to": "Santa Clara",
      "tags": [
       "Coast",
       "main track"
      ]
     },
     "E3": {
+     "name": "Santa Clara",
      "track": {
       "section": "S3",
       "end": "a"
      },
-     "leads to": "Santa Clara",
      "tags": [
       "Coast",
       "main track"
@@ -2202,25 +2203,24 @@
     "location": "Michael"
    },
    "control point": true,
-   "bumper": {
+   "edge": {
     "B1": {
      "track": {
       "section": "S1",
       "end": "a"
      },
+     "leads to": null,
      "tags": [
       "Coast",
       "main track"
      ]
-    }
-   },
-   "edge": {
+    },
     "E1": {
+     "name": "Yard storage lead",
      "track": {
       "section": "S2",
       "end": "a"
      },
-     "leads to": "Yard storage lead",
      "tags": [
       "Coast",
       "main track"
@@ -2230,7 +2230,7 @@
    "section": {
     "S1": {
      "a": {
-      "bumper": "B1"
+      "edge": "B1"
      },
      "b": {
       "switch": "3",
@@ -2880,12 +2880,13 @@
     "line": "Coast",
     "location": "Gilroy Yard"
    },
-   "bumper": {
+   "edge": {
     "B1": {
      "track": {
       "section": "S1",
       "end": "a"
      },
+     "leads to": null,
      "tags": [
       "Coast",
       "main track"
@@ -2896,7 +2897,7 @@
     "S1": {
      "name": "TK5",
      "a": {
-      "bumper": "B1"
+      "edge": "B1"
      },
      "b": {
       "switch": "6",
@@ -3592,22 +3593,22 @@
    },
    "edge": {
     "E1": {
+     "name": "Watsonville Yard",
      "track": {
       "section": "S1",
       "end": "a"
      },
-     "leads to": "Watsonville Yard",
      "tags": [
       "Coast",
       "main track"
      ]
     },
     "E2": {
+     "name": "Watsonville Yard",
      "track": {
       "section": "S2",
       "end": "a"
      },
-     "leads to": "Watsonville Yard",
      "tags": [
       "Coast",
       "main track"
@@ -3807,11 +3808,11 @@
    "control point": true,
    "edge": {
     "E1": {
+     "name": "Castroville",
      "track": {
       "section": "S1",
       "end": "a"
      },
-     "leads to": "Castroville",
      "tags": [
       "Coast",
       "main track"
@@ -3863,34 +3864,9 @@
   }
  },
  "derived": {
-  "of": "sha256:edfef1b88cf48d6f",
+  "of": "sha256:b3012bd77a9d2d52",
   "lines": {},
   "places": {
-   "Shark": {
-    "findings": [
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E1"
-      },
-      "text": "it names the subdivision \"Santa Clara\", which the layout does not define"
-     },
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E2"
-      },
-      "text": "it names the subdivision \"Santa Clara\", which the layout does not define"
-     },
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E3"
-      },
-      "text": "it names the subdivision \"Santa Clara\", which the layout does not define"
-     }
-    ]
-   },
    "Bird": {
     "findings": [
      {
@@ -3902,17 +3878,6 @@
      }
     ]
    },
-   "Michael": {
-    "findings": [
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E1"
-      },
-      "text": "it names the subdivision \"Yard storage lead\", which the layout does not define"
-     }
-    ]
-   },
    "Carnadero": {
     "findings": [
      {
@@ -3921,35 +3886,6 @@
        "edge": "E1"
       },
       "text": "it names the subdivision \"Hollister Subdivision\", which the layout does not define"
-     }
-    ]
-   },
-   "Watsonville Yard": {
-    "findings": [
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E1"
-      },
-      "text": "it names the subdivision \"Watsonville Yard\", which the layout does not define"
-     },
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E2"
-      },
-      "text": "it names the subdivision \"Watsonville Yard\", which the layout does not define"
-     }
-    ]
-   },
-   "Watsonville Junction": {
-    "findings": [
-     {
-      "check": "edge",
-      "item": {
-       "edge": "E1"
-      },
-      "text": "it names the subdivision \"Castroville\", which the layout does not define"
      }
     ]
    }

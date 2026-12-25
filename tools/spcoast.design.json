@@ -320,12 +320,13 @@
      ]
     }
    },
-   "bumper": {
+   "edge": {
     "772AT": {
      "track": {
       "section": "S1",
       "end": "b"
      },
+     "leads to": null,
      "tags": [
       "Coast",
       "main track"
@@ -336,6 +337,7 @@
       "section": "S2",
       "end": "b"
      },
+     "leads to": null,
      "tags": [
       "Coast",
       "main track"
@@ -346,13 +348,12 @@
       "section": "S3",
       "end": "b"
      },
+     "leads to": null,
      "tags": [
       "Coast",
       "main track"
      ]
-    }
-   },
-   "edge": {
+    },
     "E1": {
      "track": {
       "section": "S4",
@@ -493,7 +494,7 @@
       "end": "right"
      },
      "b": {
-      "bumper": "772AT"
+      "edge": "772AT"
      },
      "tags": [
       "Coast",
@@ -506,7 +507,7 @@
       "end": "right"
      },
      "b": {
-      "bumper": "772BT"
+      "edge": "772BT"
      },
      "tags": [
       "Coast",
@@ -519,7 +520,7 @@
       "end": "right"
      },
      "b": {
-      "bumper": "772CT"
+      "edge": "772CT"
      },
      "tags": [
       "Coast",
@@ -1009,18 +1010,6 @@
      ]
     }
    },
-   "bumper": {
-    "Gilroy Industry": {
-     "track": {
-      "section": "S1",
-      "end": "a"
-     },
-     "tags": [
-      "Coast",
-      "main track"
-     ]
-    }
-   },
    "derail": {
     "795D": {
      "common": {
@@ -1046,6 +1035,17 @@
       "section": "S4",
       "end": "b"
      },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "Gilroy Industry": {
+     "track": {
+      "section": "S1",
+      "end": "a"
+     },
+     "leads to": null,
      "tags": [
       "Coast",
       "main track"
@@ -1203,7 +1203,7 @@
    "section": {
     "S1": {
      "a": {
-      "bumper": "Gilroy Industry"
+      "edge": "Gilroy Industry"
      },
      "b": {
       "irj": "J1",
@@ -8378,7 +8378,7 @@
   }
  },
  "derived": {
-  "of": "sha256:440ecf757a94cf32",
+  "of": "sha256:5f0b71b99217eaa0",
   "lines": {
    "Coast": {
     "between": {

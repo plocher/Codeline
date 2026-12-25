@@ -14,7 +14,6 @@
     "method": {"is": "CTC"},
     "line": {
      "Coast": {
-      "ends at": {"at": "Sargent", "irj": "J2"},
       "locations": [
        {"id": "Corporal", "distance": 83.0},
        {"id": "Sargent", "distance": 83.6}
@@ -24,7 +23,7 @@
        "Sargent": {}
       },
       "mains": {
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"end": "right"}, "is": "MT", "main tracks": [{"id": "T3"}]}
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "is": "MT", "main tracks": [{"id": "T3"}]}
       }
      }
     }
@@ -56,11 +55,11 @@
     "832T": {"track circuits": ["832T", "833T"]},
     "834T": {"track circuits": ["833T", "834T"]}
    },
-   "bumper": {
-    "B1": {"track": {"section": "S3", "end": "b"}, "tags": ["Coast"]}
-   },
    "derail": {
     "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["Coast", "beet trains"]}
+   },
+   "edge": {
+    "B1": {"track": {"section": "S3", "end": "b"}, "leads to": null, "tags": ["Coast"]}
    },
    "irj": {
     "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
@@ -81,7 +80,7 @@
    "section": {
     "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track"]},
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
-    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"bumper": "B1"}, "tags": ["Coast", "beet trains"]},
+    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"edge": "B1"}, "tags": ["Coast", "beet trains"]},
     "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]}
    },
    "signal": {
@@ -179,7 +178,7 @@
   }
  },
  "derived": {
-  "of": "sha256:d21f8882a8af8fb6",
+  "of": "sha256:f7f8c89679550329",
   "lines": {
    "Coast": {
     "between": {

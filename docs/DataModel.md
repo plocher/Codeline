@@ -78,7 +78,7 @@ gives the tests for both.
 | :--- | :--- | :--- |
 | Layout | The whole model railroad: its name, its railroad, region, era and rulebook, the direction words of its timetable, and its subdivisions. | [`Object:LAYOUT`](DataModelObjects.md#25-objectlayout) |
 | Subdivision | A route of a railroad with a timetable of its own, used for dispatching: what holds on its track where nothing else is stated, and whatever differs from the layout. A branch, a yard or an industrial lead can be a subdivision of its own. | [`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision) |
-| Line | A line of a subdivision: where it begins and ends, its locations in order, its stations, its equations, its bands and its annotations. | [`Object:LINE`](DataModelObjects.md#27-objectline) |
+| Line | A line of a subdivision: its locations in order, its stations, its equations, its bands and its annotations. | [`Object:LINE`](DataModelObjects.md#27-objectline) |
 | Band | A value from one point of a line to another: the main tracks, the method of operation, the passenger speed or the freight speed of that stretch (3.3). | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Annotation | A named thing along a line that a view draws and no logic reads: a tunnel, a river, a highway. | [`Object:ANNOTATION`](DataModelObjects.md#20-objectannotation) |
 | Location | A named point of a line, at a distance from the line's origin. Whatever needs a point refers to one (3.3). | [`Object:LOCATION`](DataModelObjects.md#28-objectlocation) |
@@ -95,7 +95,7 @@ gives the tests for both.
 | Equation | A point of a line where the count of distance steps from one figure to another. | Not written as an entry. It is a type of [`Object:LINE`](DataModelObjects.md#27-objectline). |
 | Insulated joint (IRJ) | A joint that is insulated. Track circuits end at it. It states what is installed at it: its masts, its detector, its location (3.4). | Not written. |
 | Crossing | Two tracks that cross at grade and do not connect. | [`Object:CROSSING`](DataModelObjects.md#19-objectcrossing) |
-| End of track | Where the track of a line ends (3.4). | Not written. |
+| Edge | Where the layout's track stops, and what is beyond: nothing, a subdivision of the layout, or what the designer has not stated (3.4). | [`Object:EDGE`](DataModelObjects.md#42-objectedge) |
 | Method of operation | The way authority is granted on a stretch of a line. It is a band. The subdivision states what holds where no band does. | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | Switch | A railroad track switch. | [`Object:SWITCH`](DataModelObjects.md#2-objectswitch) |
 | Derail | A device that puts a car off the rails before it can foul another track. It is independent, or it follows a switch. | [`Object:DERAIL`](DataModelObjects.md#3-objectderail) |
@@ -170,8 +170,9 @@ Aromas and make it Christopher, as part of the work of level 2.
 
 **Speed bands are of level 2.** At this point it seems correct that they depend on where the track appliances of level 2
 stand, and so belong to that level (owner, 2026-12-23). A limit changes where a train meets something: a switch, a signal
-mast, an end of track or a speed sign ([`Object:BAND`](DataModelObjects.md#18-objectband),
-[`Object:SIGN`](DataModelObjects.md#41-objectsign)). A design of levels 0 and 1 states no speed band.
+mast, an edge or a speed sign (owner, 2026-12-23; [`Object:BAND`](DataModelObjects.md#18-objectband),
+[`Object:SIGN`](DataModelObjects.md#41-objectsign)). The limit of a band is a switch, an edge or a location of its line (owner, 2026-12-24; 3.3), and
+whether a speed band can end at a bare location is open ([Roadmap](Roadmap.md) 6, item 26). A design of levels 0 and 1 states no speed band.
 
 **Before the first level come the givens and druthers: level 0.** They are what a designer knows before any track is
 laid. The givens are the layout's facts: its name, its railroad, region and era, its rulebook, and the timetable, which
@@ -244,7 +245,7 @@ thin, and neither is a special case.
 | :--- | :--- |
 | Layout | Its name, its railroad, region, era and rulebook; the direction words of its timetable (west and east, north and south); and its subdivisions. |
 | Subdivision | What differs from the layout: another railroad, era or rulebook, or other direction words. Its preferences, its method of operation and its lines. |
-| Line | Where it begins and where it ends; its locations in order, each with its distance on that line; its stations, each at one of them; its equations; the class of its main track; its bands and its annotations. |
+| Line | Its locations in order, each with its distance on that line; its stations, each at one of them; its equations; the class of its main track; its bands and its annotations. |
 
 **Subdivisions meet at a place, and one of them works it.** The Coast Line and the
 Hollister Branch meet at Carnadero, in the double track that runs from Luchessa to Corporal. At this point it seems correct
@@ -296,7 +297,7 @@ location, and the station refers to it. Two things at one point refer to one loc
 
 | The thing | Its location |
 | :--- | :--- |
-| A node of the track graph: a switch, a derail, a crossing, a joint, a bumper, an edge of the layout | It refers to one. |
+| A node of the track graph: a switch, a derail, a crossing, a joint, an edge | It refers to one. |
 | A thing beside the track: a station, a platform, a house, a train order signal, a sign | It refers to one. |
 | A stretch: a band, an assignment | It has one at each of its two limits. |
 | A signal mast | That of the joint where it stands. |
@@ -312,10 +313,10 @@ A timetable shows tenths, and the name of a switch
 or a mast takes the miles and tenths, which is a number for the name and no surveyed
 point (owner, 2026-12-21). There is one rule for every distance:
 
-- A place on a track that is not a line continues the count from the switch where that
+- A location on a track that is not a line continues the count from the switch where that
   track leaves the main track.
-- Where a place can be reached along a main track and along another track, the main
-  track's distance prevails. The switch at each end of a siding has its distance along
+- Where a location can be reached along a main track and along another track, the main
+  track's distance prevails. The location of the switch at each end of a siding has its distance along
   the main track.
 - Each line has an origin of its own. The switch where the Hollister Branch leaves the Coast Line at Carnadero is the Coast
   Line's, and is at 79.7 on it, measured from San Francisco by way of San Jose. The Hollister Branch counts from an origin
@@ -373,12 +374,12 @@ direction. **Two main tracks**, or more, are main tracks that are each signaled 
 traffic in both directions.
 
 **A band of main tracks names them, in order.** At this point it seems correct that the band carries the names of the
-main tracks (owner, 2026-12-22). It begins and ends at a switch, where one track becomes two, or at an end of
-track, or where its line begins or ends. Its main tracks are those that enter it at its start:
+main tracks (owner, 2026-12-22). It begins and ends at a switch, where one track becomes two, at an
+edge (3.4), or at a location of the line. Its main tracks are those that enter it at its start:
 
 | At the start of the band | Its main tracks |
 | :--- | :--- |
-| An end of track, or where the line begins | Those that begin there. |
+| An edge, or a location | The main tracks of the line there. |
 | A switch that adds one | Those of the band before, and the one that the switch adds. |
 | A switch that removes one | Those of the band before, less the one that the switch removes. |
 | A switch with an end whose track leads to another line | That end adds none ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
@@ -395,16 +396,22 @@ does so, and the current of traffic is stated in a band in the same way.
 *A reading of the chart, and not yet ruled:* a speed band states a limit for each track that it lists, and it can also refer to the section
 of a track that is not main track, such as a siding ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
+**A band covers every track of its line between its two limits.** At this point it seems correct that a limit is a switch, an edge or a location of the line, and that
+naming one of several edges at one location chooses no track (owner, 2026-12-24). Where no thing of track stands at the beginning or the end of the
+line, or several do, the designer states a location there, and the band names it. A band stays as it is stated, and the designer moves its limits as
+the layout grows ([`Object:BAND`](DataModelObjects.md#18-objectband)).
+
 **The count at the start has to fit the band.** Where the band before has two main tracks and the switch adds one, three
-enter. A band there that says two is a finding.
+enter. A band there that says two is a finding. The number is checked where a band begins at a switch. It is not checked
+where a band begins at an edge or a location, nor at the end of a band ([Roadmap](Roadmap.md) 6, item 26).
 
 How a railroad numbers its main tracks, and whether trains keep to the right, are properties of the layout. Only Studio
 and the importers read them, and they write the names and the current of traffic into the bands.
 
 **Siding and crossover are readings of the validation checks.** Main track is what the designer tagged `main track` (below).
 Two checks need more: whether a band has the count of main tracks that it states, and whether a track circuit covers a
-siding or a crossover under CTC (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an end of track. The track of a line
-is every thing of track that carries its tag (below), so a run ends where its line ends, as at the edge where a branch begins. At this point it
+siding or a crossover under CTC (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an edge. The track of a line
+is every thing of track that carries its tag (below), so a run ends where the track of its line ends, as at the edge that joins a branch to it. At this point it
 seems correct that a joint on the way makes no difference (owner, 2026-12-22): a crossover that an insulated joint cuts is
 still read as a crossover.
 
@@ -486,21 +493,21 @@ interlocking covers it.
 
 **Main track carries a tag.** Main track is the track that trains occupy by authority, under any method of operation. At
 this point it seems correct that the factory tag `main track` says which track that is (owner, 2026-12-22;
-[`Object:TAG`](DataModelObjects.md#35-objecttag)). A section, a switch, a crossing and an end of track can carry it. The
+[`Object:TAG`](DataModelObjects.md#35-objecttag)). A section, a switch, a crossing and an edge can carry it. The
 two main tracks of double track carry it, and so do a crossover between them and a passing siding. The designer states
 it, and Studio proposes it ([Studio](Studio.md) 7).
 
 Level 1 is the view of the track that carries the tag. The file records no level. Level 2 shows all the track.
 
 **The track of a line carries the tag of that line.** Each line gives one tag, whose word is the ID of the line, and a section, a switch, a
-derail, a crossing and an end of track each state their line by carrying it ([`Object:LINE`](DataModelObjects.md#27-objectline)). The track of a line is every
+derail, a crossing and an edge each state their line by carrying it ([`Object:LINE`](DataModelObjects.md#27-objectline)). The track of a line is every
 thing of track that carries its tag, and `main track` beside that tag says whose main track the thing is. A line on which
 nothing carries `main track` has no main track. A switching layout or a diorama can be such a line.
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
 the Coast, that the junction is where the two join, and that the junction station is in the timetable of both (owner,
-2026-12-22). The Coast Line's track past the `reverse` end of switch 797 ends at an edge, and the
-line of the branch begins there ([`Object:LINE`](DataModelObjects.md#27-objectline)).
+2026-12-22). The Coast Line's track past the `reverse` end of switch 797 ends at an edge, which leads to
+the subdivision of the branch, and the track of the branch goes on past it ([`Object:EDGE`](DataModelObjects.md#42-objectedge)).
 
 **The kind of a switch is the designer's choice.** `switch.authorization` states one of four kinds, and
 [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 says who may ask for the points of each and who
@@ -584,7 +591,7 @@ and their joints.
 | Switch | `common`, `normal`, `reverse` | Two. The points say which one a train can take. |
 | Derail | `common`, `normal`, `reverse` | The same two. Nothing is joined to `normal`: at `NORMAL` a car leaves the rails, and at `REVERSE` it passes between `common` and `reverse`. |
 | Crossing | Four | Two, which do not connect. |
-| End of track | One | None. |
+| Edge | One | None. |
 
 Each of them has an ID, and so has every joint ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry) 1).
 
@@ -619,15 +626,11 @@ dispatcher works, and that it lies inside the OS track circuit of its switches (
 
 ![Switches 3 and 3A, joined reverse to reverse, are one gang](datamodel/gang-crossover.svg)
 
-**An end of track** is where the track of a line ends. At this point it seems correct that it may state nothing more, and
-that this is no finding (owner, 2026-12-22). It is a bumper where the track stops, and an **edge** where the track goes on
-past the track of its line. No train can pass it, except at an edge where the line of another subdivision begins. How a
+**An edge** is where the layout's track stops ([`Object:EDGE`](DataModelObjects.md#42-objectedge)). At this point it seems correct that one
+object stands there in every case, and that its `leads to` says what is beyond (owner, 2026-12-24): nothing, and the edge is a bumper; a
+subdivision of the layout, and the edge is the junction with it; or it is not stated, and the track goes on to where the designer has not said.
+An edge that states no `leads to` is complete. No train can pass an edge, except one that is a junction. How a
 path goes on there from the one line to the other is open ([Roadmap](Roadmap.md) 6, item 26).
-
-**An edge where a branch leaves states the subdivision that it leads to**, in `leads to`. At this point it seems correct that
-an edge that names a subdivision that the layout does not define is a finding (owner, 2026-12-22;
-[`Object:LINE`](DataModelObjects.md#27-objectline)), and that `leads to` takes no value other than a subdivision (owner, 2026-12-23). A branch,
-an industrial lead and a yard are each a subdivision there ([`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision)).
 
 #### Paths and routes
 
@@ -672,7 +675,7 @@ where it is (owner, 2026-12-15).
 | :--- | :--- |
 | An insulated joint | Its masts, its detector, its location, and the method of operation on each side where it changes there. |
 | A switch or a derail | Its detector, its location. |
-| A crossing, a bumper or an edge of the layout | Its location. |
+| A crossing or an edge | Its location. |
 
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
 not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
@@ -898,7 +901,8 @@ lane until a switch changes it, and that the diverging leg leads to the next lan
 | A switch from `common` to `reverse` | Changes by one, to the side that the hand gives for a train that meets the points first. For one that moves to the right, `LH` is up and `RH` is down. For one that moves to the left, it is the other way around. `LHC` and `RHC` count as `LH` and `RH`. |
 | A switch from `reverse` to `common` | Changes back. |
 
-The view starts in lane 0, at the main track where the line begins.
+The view starts in lane 0, at the first switch where a band of main tracks begins or ends. Where none does, it starts at the first edge
+where one does, and otherwise at the first thing with the tag `main track` ([Track Plan Method](TrackPlanMethod.md) 3.1).
 
 **One main track route runs straight across the plan.** It need not be the same track all the way, and it need not
 be perfect. A main track stays in its lane until a switch changes it, or until the tracks of a station or a yard,

@@ -57,6 +57,7 @@
 - [39. `Object:RECIPE`](#39-objectrecipe)
 - [40. `Object:MAST`](#40-objectmast)
 - [41. `Object:SIGN`](#41-objectsign)
+- [42. `Object:EDGE`](#42-objectedge)
 - [`Cluster:ON/OFF`](clusters/README.Clusters.md#clusteronoff), [`Cluster:LAMP`](clusters/README.Clusters.md#clusterlamp) and [`Cluster:LEVER`](clusters/README.Clusters.md#clusterlever), in the Cluster Reference
 - [`Cluster:TAGS`](#clustertags)
 - [`Cluster:SWITCH_CONTROL`](#clusterswitch_control)
@@ -80,10 +81,10 @@
 This document is the catalog of the objects in the [Functional Data Model](DataModel.md).
 Section numbers and test numbers such as 4.2 and T1 refer to that document.
 
-Forty objects are written: the switch, the derail, five controls of a panel or a
+Forty-one objects are written: the switch, the derail, five controls of a panel or a
 fascia (the switch control, the signal control, the lock control, the maintainer call
 and the CODE button), and the interlocking with its safety logic, as far as a switch
-alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, the layer and the recipe thirty-eight, the signal mast thirty-nine, and the sign forty. The others follow their form.
+alone allows. The track circuit, the signal and the route make eleven, and the office, the code line and the field unit fourteen. The automatic block and the selector make sixteen, and the band, the crossing and the annotation nineteen. The processor, the house, the transport and the train order signal make twenty-three. The layout, the subdivision, the line, the location, the station, the platform, the place, the group, the section, the block and the tag make thirty-four, the validation check and the finding thirty-six, the layer and the recipe thirty-eight, the signal mast thirty-nine, the sign forty, and the edge forty-one. The others follow their form.
 
 A crew uses the fascia's versions of the switch plate and the lock plate.
 
@@ -140,7 +141,7 @@ a layer serves drawing and filtering. *Proposed, and not yet ruled:* an object s
 states it for the whole catalog.
 
 **Every object has an ID**, and so has every named type with an entry of its own that a designer places, such as a section,
-a band, a platform or a group. A joint and an end of track have one too. At this point it seems correct that the name is
+an edge, a band, a platform or a group. A joint has one too. At this point it seems correct that the name is
 what the user calls a thing and the ID is what the data model calls it (owner, 2026-12-22):
 
 | | What it is | Who gives it | What reads it |
@@ -4513,19 +4514,29 @@ stretch on one track, each of the two has a finding. Bands that meet at a point 
 not main track, such as a siding. The band then refers to its section ([`Object:SECTION`](#33-objectsection)), such as that of
 Tamien Siding. The chart is that of the second example below.
 
-**The stretch is what every band has: two limits, both stated.** A limit is a location of the line
-([`Object:LOCATION`](#28-objectlocation)), or a thing that is at one, and it moves with that thing. A limit has no
-number of its own, so a correction of a distance disturbs no band. At this point it seems correct that bands of main
-tracks and speed bands have limits of their own kinds (owner, 2026-12-22 and 2026-12-23):
+**The stretch is what every band has: two limits, both stated.** A limit names a location of the
+line ([`Object:LOCATION`](#28-objectlocation)), or a thing of the line that is at one, and it moves with that thing. A limit has no
+number of its own, so a correction of a distance disturbs no band. At this point it seems correct that a band covers every track of its line between its two
+limits, and that edges at one location are all in it: naming one of them chooses no track (owner, 2026-12-24).
+
+**A band stays as it is stated.** At this point it seems correct that the designer adjusts the bands as the layout grows (owner, 2026-12-24). Where no
+thing of track stands at the beginning or the end of the line, several edges do, or the track there is not drawn yet, the designer states a location there, with its
+distance, and the band names it.
+
+At this point it seems correct that bands of main tracks and speed bands have limits of their own kinds (owner, 2026-12-22 to 2026-12-24):
 
 | The band | It begins and ends at |
 | :--- | :--- |
-| `mains` | A switch, where one track becomes two, or an end of track, or where its line begins or ends. |
-| `passenger speed`, `freight speed` | An end of track, a switch, a mast or a sign. Where a limit changes and no switch and no mast stands, a speed sign stands ([`Object:SIGN`](#41-objectsign)). |
-| `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an end of track. |
+| `mains` | A switch, where one track becomes two, an edge ([`Object:EDGE`](#42-objectedge)), or a location. |
+| `passenger speed`, `freight speed` | A switch, an edge, a mast or a sign. Where a limit changes and no switch and no mast stands, a speed sign stands ([`Object:SIGN`](#41-objectsign)). *Open:* a location where none of them stands. |
+| `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an edge. |
 
-The first `mains` band of the Hollister Branch begins at the edge where that line begins ([`Object:LINE`](#27-objectline)),
-and its main tracks are those that begin there.
+**Two rulings hold for the limits of a speed band.** At this point it seems correct that it begins and ends at a switch, a mast, an edge or a speed
+sign (owner, 2026-12-23), and that the limit of a band is a switch, an edge or a location of its line (owner, 2026-12-24). So a speed band can also
+end at a mast or a sign, which a band of main tracks cannot. Whether a speed band can end at a bare location is open ([Roadmap](Roadmap.md) 6, item 26).
+
+A limit that names a location or a thing of another line is a finding. The edge that joins the Hollister Branch to the Coast is the Coast's,
+so the first `mains` band of the branch begins at the location Carnadero of the branch's own line.
 
 A `method` band says nothing about the track inside the station at its limit. A DTC block has no limit at a station: a
 block limit sign stands at each of its limits, at a location of its own.
@@ -4544,7 +4555,8 @@ route is the main line (owner, 2026-12-23). A main track that comes to the point
 the `normal` or the `reverse` end leaves by the `common` end. The tag `main track` and the names of the main tracks at the start of the band are
 all that the designer states, and the track of each main track follows.
 
-Where the count at the start differs from the count that the kind states, that is a finding.
+Where a band begins at a switch, and the count there differs from the count that the kind states, that is a finding. The number of main
+tracks is not checked where a band begins at an edge or a location, nor at the end of a band ([Roadmap](Roadmap.md) 6, item 26).
 
 **A switch end whose track leads to another line adds no main track to this line.** At this point it seems correct that the
 `reverse` end of switch 797 adds none to the Coast (owner, 2026-12-22). That switch stands at Carnadero, in the double track
@@ -4672,10 +4684,10 @@ Feature: The count of the main tracks of a band
     And the reverse end of 797 leads to the line of the Hollister Branch
     Then the band has two main tracks on both sides of 797
 
-  Scenario: The first band of a branch begins where its line begins
-    Given the line of the Hollister Branch begins at the edge E1
-    And a mains band MT of that line that begins at E1
-    Then the main track of the band is the one that begins at E1
+  Scenario: A limit of another line is a finding
+    Given the edge E1 of the Coast leads to the subdivision Hollister
+    And a mains band of the line of the Hollister Branch that begins at E1
+    Then the design has a finding that names the band
 ```
 
 The features enter the gate when the type is built.
@@ -5542,12 +5554,11 @@ The features enter the gate when the type is built.
 ([Data Model](DataModel.md) 3.3). The layout contains it, and it contains its lines.
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
-the Coast, and that the two meet where the line of the branch begins (owner, 2026-12-22). The edge there states the
-subdivision that it leads to, and one that the layout does not define is a finding ([`Object:LINE`](#27-objectline)).
+the Coast (owner, 2026-12-22). The two meet at an edge ([`Object:EDGE`](#42-objectedge)).
 
 **One type stands for every such territory.** At this point it seems correct that a branch, a division, a subdivision and an industrial plant with
-track work of its own are each a subdivision (owner, 2026-12-23). So Santa Clara, a yard storage lead and the Vasona Industrial Lead are
-subdivisions, and an edge can lead to each. *Proposed, and not yet ruled:* a subdivision can state its `kind`, a label for people.
+track work of its own are each a subdivision (owner, 2026-12-23). So the Hollister Branch and the
+Vasona Industrial Lead are each one. *Open:* whether Santa Clara and a yard storage lead are subdivisions too ([Roadmap](Roadmap.md) 6, item 26). *Proposed, and not yet ruled:* a subdivision can state its `kind`, a label for people.
 
 A subdivision is a named type: it has no commands, no events and no operating state.
 
@@ -5597,7 +5608,7 @@ The features enter the gate when the type is built.
 | Subdivision | `method` | It contains |
 | :--- | :--- | :--- |
 | `Coast` | `CTC` | The line `Coast` |
-| `Hollister` | `DTC` | The line `Hollister`, which begins at the edge past the `reverse` end of the Coast's switch 797 |
+| `Hollister` | `DTC` | The line `Hollister`, whose track goes from the edge past the `reverse` end of the Coast's switch 797 |
 
 Everything else is the layout's.
 
@@ -5609,18 +5620,14 @@ Everything else is the layout's.
 `line`: the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). The subdivision contains the line, and
 the line contains its locations, its stations, its equations, its bands, its assignments and its annotations.
 
-**A line states where it begins and where it ends.** At this point it seems correct that each is any track structure
-([Glossary](Glossary.md)): an end of track, a switch, a derail, a crossing, a joint or a mast, for example (owner,
-2026-12-22). Where a line stops on the layout and goes on only on the prototype, it ends at the edge of the layout.
+**A line is where its track is.** Its track is every thing of track that carries its tag (below), and it runs to its edges
+([`Object:EDGE`](#42-objectedge)). At this point it seems correct that a line states neither where it begins nor where it ends (owner,
+2026-12-24). Which end a view draws first follows from the locations of the line.
 
-**A branch begins at an edge of the line that it leaves.** At this point it seems correct that switch 797 at Carnadero is
-wholly the Coast's, and that the Hollister Branch begins past the fouling point of its `reverse` leg, at a joint, which is
+**A branch meets the line that it leaves at an edge.** At this point it seems correct that switch 797 at Carnadero is
+wholly the Coast's, and that the Hollister Branch goes on past the fouling point of its `reverse` leg, at a joint, which is
 the edge there (owner, 2026-12-22; [Data Model](DataModel.md) 3.4). The switch and the track as far as the edge are
 the Coast's, and the track past it is the branch's.
-
-**The edge states the subdivision that it leads to**, in `leads to`, by its ID. A view of the Coast shows an off-sheet arrow
-there. At this point it seems correct that an edge that names a subdivision that the layout does not define is a finding
-(owner, 2026-12-22), and that `leads to` takes no value other than a subdivision (owner, 2026-12-23). The edge is the item of the finding.
 
 **Of a branch that is not defined, the design says that it exists and which switch leads to it.** At this point it seems
 correct that where the distances of the branch begin is stated when its subdivision is defined (owner, 2026-12-22).
@@ -5629,11 +5636,11 @@ correct that where the distances of the branch begin is stated when its subdivis
 place stands on another line's track (owner, 2026-12-22). [Data Model](DataModel.md) 3.3 says what the branch contributes.
 
 **A thing of track states its line by carrying the tag of that line.** A thing of track is a section, a switch, a derail, a
-crossing or an end of track. At this point it seems correct that each line gives one tag, whose word is the ID of the line, that
+crossing or an edge. At this point it seems correct that each line gives one tag, whose word is the ID of the line, that
 each thing of track carries the tag of its line, and that a line does not list its track (owner, 2026-12-23;
 [`Object:TAG`](#35-objecttag)). A thing of track that carries no line's tag is a finding, and so is a section or a switch that carries
 the tags of two lines. A crossing where two lines cross carries both ([`Object:CROSSING`](#19-objectcrossing)). Whether a derail or an
-end of track can carry two is open ([Roadmap](Roadmap.md) 6, item 26).
+edge can carry two is open ([Roadmap](Roadmap.md) 6, item 26).
 
 **The track of a line is every thing of track that carries its tag.** The tag `main track` beside the tag of a line says whose main
 track the thing is ([Data Model](DataModel.md) 3.3). A line with no such track has no main track.
@@ -5651,8 +5658,6 @@ A line is a named type: it has no commands, no events and no operating state.
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it. |
 | `name` | `string` | None | A label. |
-| `begins at` | A track structure of this line, or an edge of the line that it leaves | None | Where the line begins. |
-| `ends at` | A track structure | None | Where the line ends. |
 | `distances rise to` | `left`, `right` | `right` | The side toward which the distances of this line increase. |
 | `track class` | `uint8`, 1 to 9 | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
 | `equations` | A list of `Equation`, in the order of the line | None | Where the count of distance steps. |
@@ -5674,23 +5679,15 @@ Feature: The main track of a line
     Given the subdivision Coast with the line Coast, and the switch 797 and the section S1 at its normal end, both tagged "Coast"
     And 797 stands in a mains band Double from Luchessa to Corporal
     And the track past the reverse end of 797 ends at the edge E1, which leads to the subdivision Hollister
-    And the subdivision Hollister, whose line Hollister begins at E1, and the section S2, tagged "Hollister"
+    And the subdivision Hollister with the line Hollister, and the section S2 past E1, tagged "Hollister"
     And 797, S1 and S2 are tagged "main track"
 
   Scenario: The main track of a line goes on through the switch where a branch leaves
     Then 797 and S1 are main track of Coast
 
-  Scenario: The branch begins at the edge
+  Scenario: The track of the branch goes on past the edge
     Then S2 is main track of Hollister
     And 797 is not main track of Hollister
-
-  Scenario: A view of one line shows where the other begins
-    Then a view of Coast shows an off-sheet arrow to Hollister at E1
-
-  Scenario: A branch that the layout does not define is a finding
-    When the subdivision Hollister is taken from the layout
-    Then the file is valid
-    And the design has a finding whose item is E1
 
   Scenario: Track with no tag is not main track
     When the tag "main track" is taken from S1
@@ -5715,14 +5712,10 @@ The features enter the gate when the type is built.
 
 | Field | Value |
 | :--- | :--- |
-| `ends at` | The edge of the layout at Watsonville Junction. The line goes on beyond the layout, toward Castroville. |
 | `equations` | After Lick: `left` 50.94, `right` 51.64 |
 | `mains`, from switch 829 at Corporal to switch 895 at Logan | `MT` |
 | `method`, from Luchessa to Corporal | Current of traffic |
 | Its stations | San Jose to Watsonville Junction, eighteen of them |
-
-The line of the Hollister Branch states `begins at`: the edge past the `reverse` end of the Coast's switch 797 at
-Carnadero.
 
 ## 28. `Object:LOCATION`
 *A named point of a line.*
@@ -5730,12 +5723,17 @@ Carnadero.
 ### ROLE
 
 `location`: a point of the linear picture that the timetable draws ([Data Model](DataModel.md) 3.3). Its line contains it.
-Anything that needs a point refers to a location: a switch, a joint, a station, a house, a sign, the limit of a band.
+Anything that needs a point refers to a location: a switch, a joint, a station, a house, a sign, the limit of a band ([`Object:BAND`](#18-objectband)).
 At this point it seems correct that the location knows nothing of what is there, and that two things at one point refer
 to one location (owner, 2026-12-22).
 
+**The location is the one object that records position on the track plan.** At this point it seems correct that a thing names its location and has no
+distance of its own, and that many things share one: two opposing masts and the joint where they stand, and the same again on a second main track.
+Things at one location have the order in which the track connects them. A model layout is selectively compressed, and a check assumes no
+finer position than the locations give (owner, 2026-12-25).
+
 **Its place in the order is what the data model uses.** The numbers of the distances give the order, and nothing on the
-layout is measured by them.
+layout is measured by them. Two locations with one distance are one point.
 
 **A thing in a place is at the location of its place** unless it refers to one of its own
 ([`Object:PLACE`](#31-objectplace)). A thing with neither is a finding.
@@ -5859,7 +5857,7 @@ A platform is a named type: it has no commands, no events and no operating state
 
 | Type | Values |
 | :--- | :--- |
-| `PlatformKind` (`side` \| `island` \| `bay`) | `side`: it serves one section. `island`: it serves two. `bay`: it serves a section that ends at a bumper. |
+| `PlatformKind` (`side` \| `island` \| `bay`) | `side`: it serves one section. `island`: it serves two. `bay`: it serves a section that ends at an edge whose `leads to` is none ([`Object:EDGE`](#42-objectedge)). |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -6055,7 +6053,7 @@ A section is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | What Studio assigns | What identifies it (section 1). |
-| `a`, `b` | A side of a joint, an end of a switch, a derail, a crossing or another section, or an end of track | None. Its absence is a finding. | What each end meets. |
+| `a`, `b` | A side of a joint, an end of a switch, a derail, a crossing or another section, or an edge | None. Its absence is a finding. | What each end meets. |
 | `name` | `string` | None | A label: what people call it, "Tamien Siding". |
 | `length` | `uint32` *(scale feet)* | Not known | How long it is as built. It says how many cars fit. |
 | `track class` | `uint8`, 1 to 9 | The line's on main track, and `1` on any other | How well it is built and kept ([Data Model](DataModel.md#speed) 3.4). |
@@ -6100,7 +6098,7 @@ The features enter the gate when the type is built.
 | Section | `name` | `length` | Its track circuit |
 | :--- | :--- | ---: | :--- |
 | From joint `J3` to joint `J6` | None | Not known | `832T` |
-| From joint `J4` to bumper `B1` | None | Not known | None. It is dark. |
+| From joint `J4` to edge `B1` | None | Not known | None. It is dark. |
 | The siding at Morgan Hill | Morgan Hill Controlled Siding | 10529, which holds 210 cars | One of its own |
 
 ## 34. `Object:BLOCK`
@@ -6222,13 +6220,13 @@ There is one factory tag:
 
 | The word | The object types that carry it | Its meaning |
 | :--- | :--- | :--- |
-| `main track` | The track objects: section, switch, crossing, end of track. | The object is part of main track, which trains occupy by authority ([Data Model](DataModel.md) 3.3). |
+| `main track` | The track objects: section, switch, crossing, edge. | The object is part of main track, which trains occupy by authority ([Data Model](DataModel.md) 3.3). |
 
 **Each line gives one tag**, as the factory gives `main track` ([`Object:LINE`](#27-objectline)). A reader knows by that which word is a line:
 
 | The word | The object types that carry it | Its meaning |
 | :--- | :--- | :--- |
-| The ID of a line | The things of track: section, switch, derail, crossing, end of track. | The object is track of that line. |
+| The ID of a line | The things of track: section, switch, derail, crossing, edge. | The object is track of that line. |
 
 *Proposed, and not yet ruled:* the tag of a line follows from the line, and has no row of its own in the table of the layout. An object lists
 words, so one word that is the ID of a line and also a word of the designer's, or `main track`, says two things. What
@@ -6289,7 +6287,7 @@ The features enter the gate when the type is built.
 | Switch 829 | `Coast`, `main track` |
 | Switch 827 | `Coast`, `main track`, `beet trains` |
 | Derail `827D` | `Coast`, `beet trains` |
-| The section from joint `J4` to bumper `B1` | `Coast`, `beet trains` |
+| The section from joint `J4` to edge `B1` | `Coast`, `beet trains` |
 
 ## 36. `Object:VALIDATION_CHECK`
 *One rule that a design is checked by.*
@@ -6753,6 +6751,95 @@ The sign is illustrative.
 | `kind` | `SPEED_LIMIT` |
 | `direction` | `right` |
 | Its location | `MP 85.2` |
+
+## 42. `Object:EDGE`
+*Where the layout's track stops.*
+
+### ROLE
+
+`edge`: the end of the last section, and what is beyond it. It belongs to a place, and it is a thing of track: it carries the tag of its line
+([`Object:LINE`](#27-objectline)). At this point it seems correct that one object stands wherever the layout's track stops, and that `leads to`
+says which case it is (owner, 2026-12-24):
+
+| `leads to` | What is beyond | What it is |
+| :--- | :--- | :--- |
+| None | Nothing. The track ends there. | A bumper. |
+| Not stated | The track goes on, and the designer has not said where, or does not know yet. | The edge of the layout. |
+| A subdivision of the layout | That subdivision ([`Object:SUBDIVISION`](#26-objectsubdivision)). | A junction: where the two subdivisions connect. |
+
+"None" is a value that the designer states, and the file writes it as `null` ([File Form](FileForm.md) 3.12).
+
+**An edge that states no `leads to` is complete.** At this point it seems correct that what is not drawn can stay ambiguous, and that the edge
+has no finding (owner, 2026-12-24). Its `name` is a label for what is beyond: "Santa Clara", "Yard storage lead". Nothing refers to it.
+
+**An edge that leads to a subdivision that the layout does not define has a finding.** At this point it seems correct that the finding says
+that the design is not finished (owner, 2026-12-22 and 2026-12-24), and that `leads to` is a subdivision or none (owner,
+2026-12-23 and 2026-12-24). Whether the file can write it as an object is open ([Roadmap](Roadmap.md) 6, item 26).
+
+**One edge joins two subdivisions.** It is of the line that it carries the tag of, and the track of the other line goes on past it. A band of
+its own line can begin or end at it, and a band of the other line names a location of that line ([`Object:BAND`](#18-objectband)). How a path goes on through it is open
+([Roadmap](Roadmap.md) 6, item 26).
+
+**A view draws what the edge states**: a bumper post where `leads to` is none, an off-sheet arrow with the name of the edge where it is not
+stated, and an off-sheet arrow with the name of the subdivision where it is one.
+
+An edge is a named type: it has no commands, no events and no operating state.
+
+### TYPES
+
+| Field | Type | Default | Behavior |
+| :--- | :--- | :--- | :--- |
+| Its ID | `string` | What Studio assigns | What identifies it (section 1). It is unique within its place and kind. |
+| `name` | `string` | None | A label. |
+| `track` | An end of a section ([`Object:SECTION`](#33-objectsection)) | None. Its absence is a finding. | The section end that it stands on. |
+| `leads to` | The ID of a subdivision, or none | Not stated | What is beyond the edge. |
+| Its location | A location ([`Object:LOCATION`](#28-objectlocation)) | That of its place | Where it stands on the line. |
+
+### BEHAVIOR
+
+```gherkin
+Feature: An edge
+
+  Background:
+    Given the subdivision Coast, and the edge E1 past the reverse end of its switch 797
+    And the subdivision Hollister
+
+  Scenario: An edge that leads to none ends the track
+    When E1 leads to none
+    Then the design has no finding on E1
+    And a view shows a bumper post at E1
+
+  Scenario: An edge that does not say where it leads is complete
+    When E1 has the name "Hollister Branch" and states no leads to
+    Then the design has no finding on E1
+    And a view shows an off-sheet arrow at E1 with "Hollister Branch"
+
+  Scenario: An edge that leads to a subdivision is a junction with it
+    When E1 leads to Hollister
+    Then the design has no finding on E1
+    And a view of the Coast shows an off-sheet arrow to Hollister at E1
+
+  Scenario: An edge that leads to a subdivision that the layout does not define is a finding
+    When E1 leads to Hollister
+    And the subdivision Hollister is taken from the layout
+    Then the file is valid
+    And the design has a finding whose item is E1
+
+  Scenario: No logic reads its name
+    When the name of E1 is changed
+    Then every route of the line is as it was
+```
+
+The features enter the gate when the type is built.
+
+### EXAMPLE: Four edges
+
+| The edge | `name` | `leads to` |
+| :--- | :--- | :--- |
+| `B1` at Corporal, at the end of the Beet Loader | Not stated | None, stated: a bumper |
+| `E1` at Shark | Santa Clara | Not stated |
+| `E1` at Michael | Yard storage lead | Not stated |
+| `E1` at Carnadero, past the `reverse` end of switch 797 | Not stated | `Hollister`: a junction |
 
 ## `Cluster:TAGS`
 *The tags that an object carries.*

@@ -18,7 +18,8 @@
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
   away, the lead goes on down through the normal end and the reverse end runs level), and each thing stands to
-  the right of what its left ends meet. Joints, masts, bumpers and edges are drawn where they stand.
+  the right of what its left ends meet. Joints, masts and edges are drawn where they stand: an edge
+  that ends the track as a bumper post, and any other as an arrow with the name of what lies beyond.
   The unit of the plan is the width of a 45 degree leg between two lanes: level track between two
   things is two units, a place stands five from the next, and a power switch is a filled triangle.
   Three tabs: the timetable (a row for each station and place, the main track down the page), the
@@ -111,7 +112,7 @@ function el(name, attrs, text) {
   return e;
 }
 
-const KINDS = ["switch", "derail", "crossing", "irj", "joint", "mast", "sign", "bumper", "edge", "section"];
+const KINDS = ["switch", "derail", "crossing", "irj", "joint", "mast", "sign", "edge", "section"];
 const kindIn = ref => KINDS.find(k => k in ref);
 const isTheirs = v => ["DISPATCHER", "DUAL"].includes(v["switch.authorization"]);
 const isMain = v => (v.tags || []).includes("main track");
@@ -164,30 +165,38 @@ function lineOf(design) {
   const posOf = ref => {
     if (!ref) return undefined;
     if (ref.at !== undefined) return at[ref.at];
-    if (ref.end !== undefined) return ref.end === "left" ? -Infinity : Infinity;
     const spot = byId.get(ref.station !== undefined ? ref.station : ref.location);
     return spot && spot.pos;
   };
-  return {id, line, sub, subName, stops, at, spotOf, posOf};
+  const lastPos = Math.max(...stops.map(s => s.pos), ...Object.values(at));     // the last station or place of the line
+  return {id, line, sub, subName, stops, at, spotOf, posOf, lastPos};
 }
 
-// The band of a list that holds just past a position.
+// The band of a list that holds just past a position: of two that meet there, the one that begins. At the last station
+// or place of the line it is the one that ends there. (Track Plan Method 3.10)
 function bandPast(L, bands, pos) {
-  return Object.values(bands || {}).find(b => { const a = L.posOf(b.from), z = L.posOf(b.to); return a !== undefined && z !== undefined && a <= pos && pos < z; }) || {};
+  const spans = Object.values(bands || {}).map(b => [b, L.posOf(b.from), L.posOf(b.to)]);
+  const past = spans.find(([, a, z]) => a <= pos && pos < z) || (pos === L.lastPos && spans.find(([, a, z]) => a <= pos && pos === z));
+  return past ? past[0] : {};
 }
 
 // ---- Level 2: the track, by the lanes of Data Model 3.4 --------------------------------------
-// One walk over every place. The things are switches, derails, joints, bumpers and edges; a piece is the track
+// One walk over every place. The things are switches, derails, joints and edges; a piece is the track
 // between two of them, through the sections that lie there. A track stays in its lane; the reverse leg of a switch leads one lane
 // up or down, by the hand; where a leg would lie on another track, the leg that led away from it
 // moves one lane further out. Columns follow the connections from left to right.
 const THROUGH = {switch: ["common", "normal", "reverse"], derail: ["common", "normal", "reverse"],
-                 irj: ["left", "right"], joint: ["left", "right"], bumper: ["track"], edge: ["track"]};
+                 irj: ["left", "right"], joint: ["left", "right"], edge: ["track"]};
 
-// What an edge says of the track beyond it: the name of the subdivision, or its ID where it has no name.
-function leadsTo(design, edge) {
+// Whether the track ends at a thing: an edge whose `leads to` is null.
+const isBumper = n => n.kind === "edge" && n.value["leads to"] === null;
+
+// What an edge says of the track beyond it: the name of the subdivision that it leads to, or its ID where it has no
+// name; else the edge's own name. Nothing is beyond a bumper.
+function beyond(design, edge) {
   const id = edge["leads to"];
-  return id === undefined ? "" : ((design.layout.subdivision || {})[id] || {}).name || id;
+  if (id === null) return "";
+  return id === undefined ? edge.name || "" : "to " + (((design.layout.subdivision || {})[id] || {}).name || id);
 }
 
 function trackPlan(design, L) {
@@ -237,12 +246,12 @@ function trackPlan(design, L) {
   };
 
   const all = [...nodes.values()];
-  // Lane 0 is the lane of the main track where the line begins, where the file says where that is.
+  // Lane 0 is the lane of the main track at the first switch where a band of it begins or ends, or else at an edge.
   let seed = null;
   if (L) {
     const limits = Object.values(L.line.mains || {}).flatMap(b => [b.from, b.to]);
-    for (const ref of [L.line["begins at"], ...limits, L.line["ends at"]])
-      seed = seed || (ref && ref.at !== undefined && nodes.get((target(ref) || {}).id)) || null;
+    for (const ref of [...limits.filter(r => "switch" in r), ...limits.filter(r => "edge" in r)])
+      seed = seed || nodes.get((target(ref) || {}).id) || null;
   }
   seed = seed || all.find(n => isMain(n.value)) || null;
   const order = seed ? [seed, ...all.filter(n => n !== seed)] : all;
@@ -308,7 +317,7 @@ function trackPlan(design, L) {
     }
     return ahead.get(n.id);
   };
-  const stub = n => (n.kind === "edge" ? 34 + 5.5 * ("to " + leadsTo(design, n.value)).length : 6) / COL;
+  const stub = n => (n.kind === "edge" && !isBumper(n) ? 34 + 5.5 * beyond(design, n.value).length : 6) / COL;
   const loose = all.filter(n => THROUGH[n.kind].length === 1 && far(n, THROUGH[n.kind][0]));
   const facing = () => {
     const pairs = [];
@@ -613,7 +622,7 @@ function trackPlan(design, L) {
   for (const [place, rec] of Object.entries(places))
     for (const id of Object.keys(rec.section || {}))
       if (!drawn.has(`${place}|section|${id}`))
-        notes.push(`${place} section ${id} is not drawn: it joins no two of the switches, derails, joints and ends of track.`);
+        notes.push(`${place} section ${id} is not drawn: it joins no two of the switches, derails, joints and edges.`);
   return {all, nodes, pieces, notes, laneOf, side, primary, far, size};
 }
 
@@ -627,8 +636,7 @@ function mainNames(L, plan) {
     const mains = band["main tracks"] || [];
     if (!mains.some(m => m.name)) continue;
     const ends = (ref, way) => {
-      const stated = ref.at ? ref : L.line[ref.end === "left" ? "begins at" : "ends at"];
-      const n = stated && stated.at && plan.nodes.get(`${stated.at}|${kindIn(stated)}|${stated[kindIn(stated)]}`);
+      const n = plan.nodes.get(`${ref.at}|${kindIn(ref)}|${ref[kindIn(ref)]}`);
       return !n ? [] : THROUGH[n.kind].filter(end => plan.side(n, end) === way && plan.far(n, end))
         .sort((a, b) => plan.laneOf(n, a) - plan.laneOf(n, b))
         .map(end => plan.pieces.find(p => (p.n === n && p.end === end) || (p.q === n && p.qe === end)));
@@ -666,7 +674,8 @@ function drawTimetable(design, L) {
     const y0 = k * H, y1 = y0 + H, cy = y0 + H / 2, last = k === all.length - 1;
     svg.append(el("line", {x1: 24, y1: k ? y0 : cy, x2: 24, y2: last ? cy : y1, class: "rail"}));
     if (two && !last) svg.append(el("line", {x1: 38, y1: cy, x2: 38, y2: y1, class: "rail"}));
-    const before = isTwo(k ? all[k - 1].pos : r.pos - 1e-6);
+    // The first row has one track become two only where the band begins at a switch. (Track Plan Method 3.10)
+    const before = k ? isTwo(all[k - 1].pos) : isTwo(r.pos - 1e-6) || (two && !("switch" in bandPast(L, line.mains, r.pos).from));
     if (before && k) svg.append(el("line", {x1: 38, y1: y0, x2: 38, y2: cy, class: "rail"}));
     if (before !== two) svg.append(el("line", {x1: 24, y1: cy + (two ? -7 : 7), x2: 38, y2: cy + (two ? 7 : -7), class: "rail"}));
     const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
@@ -787,7 +796,7 @@ function drawTrack(design, plan, axis, L) {
   const bandY = bottom + 14 + Math.max(1, lastIn.length) * rowH + 8;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   // Room on the left for what stands left of the first thing: its name, or the name of where an edge leads.
-  const left = Math.max(0, ...plan.all.map(n => 40 - x(n) + (n.kind === "edge" && plan.side(n, "track") === 1 ? 6.5 * ("to " + leadsTo(design, n.value)).length : 0)));
+  const left = Math.max(0, ...plan.all.map(n => 40 - x(n) + (n.kind === "edge" && plan.side(n, "track") === 1 ? 6.5 * beyond(design, n.value).length : 0)));
   const svg = el("svg", {width: width + left, height, viewBox: `${-left} 0 ${width + left} ${height}`});
 
   // Each platform stands beside the sections that it serves, and each name over its track.
@@ -984,11 +993,11 @@ function drawTrack(design, plan, axis, L) {
       }
     } else {
       const out = -plan.side(n, "track");             // the side with no track
-      if (n.kind === "bumper") svg.append(el("line", {x1: cx, y1: cy - 8, x2: cx, y2: cy + 8, stroke: "#1b1f24", "stroke-width": 4}));
+      if (isBumper(n)) svg.append(el("line", {x1: cx, y1: cy - 8, x2: cx, y2: cy + 8, stroke: "#1b1f24", "stroke-width": 4}));
       else {
         svg.append(el("line", {x1: cx, y1: cy, x2: cx + out * 30, y2: cy, class: "beyond"}));
         svg.append(el("text", {x: cx + out * 34, y: cy + 4, "text-anchor": out > 0 ? "start" : "end", class: "name"},
-                      n.value["leads to"] ? "to " + leadsTo(design, n.value) : ""));
+                      beyond(design, n.value)));
       }
     }
   }

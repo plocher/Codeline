@@ -1,4 +1,4 @@
-"""It writes docs/examples/corporal.design.json. Throwaway, beside convert.py.
+"""It writes docs/examples/corporal.design.json. Throwaway, beside convert.py and edges.py.
 
 The layout and the places are the JSON of docs/FileForm.md 2.3. The railroads, the rulebooks, the offices, the
 field units and the processors are those of the example of the earlier form, at commit 057c71f. The derived part is

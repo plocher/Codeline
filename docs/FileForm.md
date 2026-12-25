@@ -46,10 +46,10 @@ the thing that it names:
 
 | Relationship | Stated by |
 | :--- | :--- |
-| What a section, a switch, a derail, a crossing, an end of track or a joint connects to | That thing, at each of its ends. |
+| What a section, a switch, a derail, a crossing, an edge or a joint connects to | That thing, at each of its ends. |
 | Two of these that meet | Both of them (4.3). |
 | Which line a thing of track is of | That thing, by a tag (3.0). |
-| Where a line begins and ends | The line. |
+| Where the track of a line stops, and what is beyond | The edge there (3.12). |
 | Which masts stand at a joint | The joint. |
 | Which detector stands at a joint, a switch or a derail | That thing (3.13). |
 | Which signal works a mast | The mast. |
@@ -73,10 +73,10 @@ The file is one JSON object. It has what the designer decided, and beside it wha
 | Part | What it holds | If it is absent |
 | :--- | :--- | :--- |
 | `version` | The edition of this form that the file follows: `"0.1"` (6.3). | An error of form. |
-| `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5), and its tags, layers and recipes (3.29). *Proposed, and not yet ruled:* its groups. | The design has no lines yet. |
+| `layout` | Which railroad this is, its subdivisions and their lines (3.1 to 3.5), and its tags, layers and recipes (3.28). *Proposed, and not yet ruled:* its groups. | The design has no lines yet. |
 | `railroads` | What each prototype railroad chose, year by year (3.24). | No railroad gives the layout a rulebook or a family of mast. |
 | `rulebooks` | Each rulebook, with its table from indication to aspect (3.25). | No mast has a table. |
-| `places` | The track, the track circuits, the blocks and the signals, one place at a time (3.6 to 3.17, 3.26 to 3.28, 3.30). | The design has no track yet. |
+| `places` | The track, the track circuits, the blocks and the signals, one place at a time (3.6 to 3.17, 3.26, 3.27, 3.29). | The design has no track yet. |
 | `offices` | Each office, by ID (3.18). | The design has no office yet. |
 | `field units` | Each field unit, by ID, with its interlockings (3.19). | The design has no field unit yet. |
 | `processors` | Each processor, by ID, with what it runs, its chips, its transports and its elements (3.20 to 3.23). | Nothing is built yet. |
@@ -121,8 +121,8 @@ records beside their definitions. [`Object:ROUTE`](DataModelObjects.md#12-object
 ![CP Corporal, with the IDs that the file uses](datamodel/corporal-file.svg)
 
 The thick track is detected, and the hollow track is dark. The main tracks toward Christopher are the next place to draw,
-so joints `J1` and `J2` have no `left`, and the example stops at joint `J2` of Sargent, which has no `right`. Each gives a
-finding, and the file is valid. The parts `railroads` and `rulebooks` are those of 3.24 and 3.25.
+so joints `J1` and `J2` have no `left`, and the example stops at joint `J2` of Sargent, which has no `right`. Each gives a finding, and the file is
+valid. The band of main track `M3` ends at the location Sargent. The parts `railroads` and `rulebooks` are those of 3.24 and 3.25.
 
 <details>
 <summary><b>The layout and the places</b></summary>
@@ -144,7 +144,6 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
     "method": {"is": "CTC"},
     "line": {
      "Coast": {
-      "ends at": {"at": "Sargent", "irj": "J2"},
       "locations": [
        {"id": "Corporal", "distance": 83.0},
        {"id": "Sargent", "distance": 83.6}
@@ -154,7 +153,7 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
        "Sargent": {}
       },
       "mains": {
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"end": "right"}, "is": "MT", "main tracks": [{"id": "T3"}]}
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "is": "MT", "main tracks": [{"id": "T3"}]}
       }
      }
     }
@@ -169,11 +168,11 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
     "832T": {"track circuits": ["832T", "833T"]},
     "834T": {"track circuits": ["833T", "834T"]}
    },
-   "bumper": {
-    "B1": {"track": {"section": "S3", "end": "b"}, "tags": ["Coast"]}
-   },
    "derail": {
     "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["Coast", "beet trains"]}
+   },
+   "edge": {
+    "B1": {"track": {"section": "S3", "end": "b"}, "leads to": null, "tags": ["Coast"]}
    },
    "irj": {
     "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
@@ -194,7 +193,7 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
    "section": {
     "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track"]},
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
-    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"bumper": "B1"}, "tags": ["Coast", "beet trains"]},
+    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"edge": "B1"}, "tags": ["Coast", "beet trains"]},
     "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]}
    },
    "signal": {
@@ -249,15 +248,14 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
 | Kind | What a record states | Section |
 | :--- | :--- | :--- |
 | `subdivision` | What differs from the layout, its method of operation, and its lines | 3.1 |
-| `line` | Where it begins and ends, its locations and its stations, and what holds along it | 3.2 to 3.5 |
+| `line` | Its locations and its stations, and what holds along it | 3.2 to 3.5 |
 | `section` | What its two ends meet, its length and its class | 3.7 |
 | `switch` | What its three ends meet, and who may move the points | 3.8 |
 | `derail` | What its two ends meet, and the switch that it follows | 3.9 |
 | `crossing` | What the four ends of its two tracks meet | 3.10 |
 | `irj` | An insulated joint: what is on each side, and the masts there | 3.11 |
 | `joint` | A joint that is not insulated: what is on each side | 3.11 |
-| `bumper` | Where the rail stops | 3.12 |
-| `edge` | Where the rail goes on, beyond the track of its line | 3.28 |
+| `edge` | Where the layout's track stops, and what is beyond | 3.12 |
 | `track circuit` | One detector, and where it stands | 3.13 |
 | `block` | The track circuits that the dispatcher sees as one | 3.13 |
 | `signal` | The time of one signal | 3.14 |
@@ -266,8 +264,8 @@ finding, and the file is valid. The parts `railroads` and `rulebooks` are those 
 | `train order` | The faces of a train order signal | 3.26 |
 | `ladder` | Where a ladder starts | 3.27 |
 | `house` | Where a bungalow stands | 3.17 |
-| `sign` | What a sign is for, the direction that it faces, and where it stands | 3.30 |
-| A tag, a layer, a group, a recipe | What the designer sorts and shows the design by | 3.29 |
+| `sign` | What a sign is for, the direction that it faces, and where it stands | 3.29 |
+| A tag, a layer, a group, a recipe | What the designer sorts and shows the design by | 3.28 |
 | `office` | Its ID | 3.18 |
 | `field unit` | Its interlockings | 3.19 |
 | `processor` | Its board, what it runs, its chips and its boards | 3.20 |
@@ -342,19 +340,19 @@ a device and a board have no ID, and state none of these fields. The `name` of a
 **`name`** · text · Optional · Default: none<br>
 A label: what people call the thing. Nothing refers to it. A view shows the ID where a record states no name.
 
-**`tags`** · list of text, each the word of a tag of the layout or the ID of a line (3.29), unordered · Optional · Default: none<br>
+**`tags`** · list of text, each the word of a tag of the layout or the ID of a line (3.28), unordered · Optional · Default: none<br>
 What the thing is, or belongs to ([`Cluster:TAGS`](DataModelObjects.md#clustertags)). `"main track"` is the factory tag, and `"Coast"` is the tag of a line.
 
-**`layer`** · ID of a layer of the layout (3.29) · Optional · Default: none<br>
+**`layer`** · ID of a layer of the layout (3.28) · Optional · Default: none<br>
 What a view draws the thing on ([`Object:LAYER`](DataModelObjects.md#38-objectlayer)). *Proposed, and not yet ruled:* an object states one layer at most.
 
 </td></tr>
 </table>
 
-**Main track carries the tag `main track`.** A section, a switch, a crossing and an end of track can carry it
+**Main track carries the tag `main track`.** A section, a switch, a crossing and an edge can carry it
 ([`Object:TAG`](DataModelObjects.md#35-objecttag)).
 
-**A thing of track states its line by a tag**: a section, a switch, a derail, a crossing and an end of track each carry the
+**A thing of track states its line by a tag**: a section, a switch, a derail, a crossing and an edge each carry the
 tag of their line, whose word is the ID of the line ([`Object:LINE`](DataModelObjects.md#27-objectline)). `main track` beside it says whose main track the
 thing is. A crossing where two lines cross carries the tags of both. A thing of track that carries no line's tag is a finding, and so is
 a section or a switch that carries the tags of two lines.
@@ -523,7 +521,7 @@ none of its own.
 
 </td><td>
 
-The tags, the layers and the recipes of the layout (3.29). *Proposed, and not yet ruled:* its groups.
+The tags, the layers and the recipes of the layout (3.28). *Proposed, and not yet ruled:* its groups.
 
 </td></tr>
 </table>
@@ -700,28 +698,6 @@ Here the second subdivision has its own region, its own preference and its own m
 <tr valign="top"><td>
 
 ```js
-"begins at":
- {"at": "Carnadero", "edge": "E1"},
-"ends at":
- {"at": "Hollister", "bumper": "B1"},
-```
-
-</td><td>
-
-**`begins at`** · reference to a track structure, with `at` · Optional · Default: not stated<br>
-Where the line begins: an end of track, a switch, a derail, a crossing, a joint or a mast. A branch begins at the edge of the
-line that it leaves (3.28).
-
-**`ends at`** · as `begins at`<br>
-Where the line ends. A line that stops on the layout and goes on only on the prototype ends at an edge.
-
-The line does not list its track. Its track is every thing of track that carries its tag, the ID of the line (3.0). Its main track is what
-carries the tag `main track` beside it. A line with no such track has no main track.
-
-</td></tr>
-<tr valign="top"><td>
-
-```js
 "locations": [
  {"id": "Corporal",
   "distance": 83.0},
@@ -823,7 +799,8 @@ What a view draws along the line.
 </td></tr>
 </table>
 
-How a line with two main tracks at its edge states where it begins is open ([Roadmap](Roadmap.md) 6, item 26).
+The line does not list its track. Its track is every thing of track that carries its tag, the ID of the line (3.0), and it runs to its
+edges (3.12). Its main track is what carries the tag `main track` beside it. A line with no such track has no main track.
 
 **An equation** joins two counts of distance on one line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
 The line continues through it, with its stations and its bands. This is the Coast's, between Lick and Capitol:
@@ -904,7 +881,8 @@ How far it is from the origin of the line.
 
 **The order of the list is the order of the locations along the line**, and so it is the order of the stations. The first
 location is at the end where the distances are least, and the distances rise along the list, except across an equation. A
-location whose distance is less than that of the one before it, on the same side of every equation, is a finding.
+location whose distance is less than that of the one before it, on the same side of every equation, is a finding. Two with one distance are
+one point.
 
 **A station** is an item of the timetable, at a location ([`Object:STATION`](DataModelObjects.md#29-objectstation)). Its key is the ID of its location, which
 gives it its name and its distance:
@@ -1000,7 +978,8 @@ function has a list of its own (owner, 2026-12-21), and in the file each list is
 
 A design states `mains` and `method` from level 1 on, and the two speeds from level 2 on ([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2).
 
-**The stretch is what every band states**: two limits on the line.
+**The stretch is what every band states**: two limits on the line. The band covers every track of the line
+between the two. At this point it seems correct that naming one of several edges at one location chooses no track (owner, 2026-12-24).
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1030,9 +1009,13 @@ The kind of the band says what a limit can be. Each is written as 4.4 shows:
 
 | The band | It begins and ends at |
 | :--- | :--- |
-| `mains` | A switch, where one track becomes two, or an end of track, or where its line begins or ends. |
-| `passenger speed`, `freight speed` | An end of track, a switch, a mast or a sign (3.30). |
-| `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an end of track. |
+| `mains` | A switch, where one track becomes two, an edge (3.12), or a location (3.3). |
+| `passenger speed`, `freight speed` | A switch, an edge, a mast or a sign (3.29). *Open:* a location where none of them stands ([Roadmap](Roadmap.md) 6, item 26). The deriver takes one. |
+| `method` *(proposed, and not yet ruled)* | A location, or a thing that is at one: a station, a switch, a derail, a crossing, an insulated joint, a mast or an edge. |
+
+At this point it seems correct that the designer states a location where no thing of track stands at the beginning or the end of the line, or
+several do, and that the band names it: `{"location": "Shark"}` (owner, 2026-12-24). A band stays as it is stated, and the designer adjusts it as the layout
+grows. A limit that names a location or a thing of another line is a finding.
 
 Whether a limit at another kind of thing is a finding or an error of form is open ([Roadmap](Roadmap.md) 6, item 26).
 
@@ -1066,8 +1049,8 @@ Whether a limit at another kind of thing is a finding or an error of form is ope
 The kind of main track, or the method of operation.
 
 **`main tracks`** · list of main tracks, ordered from the top down · Optional · Default: one for each main track of its kind<br>
-The main tracks that enter the band at its start. The top is on the left of a train that runs toward rising distance. A count
-that differs from that of the kind is a finding.
+The main tracks that enter the band at its start. The top is on the left of a train that runs toward rising distance. A list
+with another number of them than the kind has is a finding.
 
 **`id`** of a main track · ID · Optional · Default: Studio assigns it<br>
 What a reference to the main track holds. It belongs to this band: a main track of another band has another ID, and can have the same name.
@@ -1220,10 +1203,10 @@ every station. Here one dispatcher has the whole line and works it from two mach
 ```js
 "method": {
  "A2":
-  {"from": {"at": "Carnadero",
-    "edge": "E1"},
+  {"from": {"location":
+    "Carnadero"},
    "to": {"at": "Hollister",
-    "bumper": "B1"},
+    "edge": "E1"},
    "is": "DTC",
 ```
 
@@ -1265,7 +1248,8 @@ A block without `to` ends where the next one begins. Whether an equation, an ass
 **Two subdivisions.** [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3
 draws these two lines as a diagram and as a timetable, with illustrative distances. The distances of the Coast here are those
 of the prototype. The Coast Line is CTC, and one band states where it is not. The branch is DTC, and its band lists the
-blocks. The branch begins at edge `E1` of Carnadero, past the `reverse` end of switch 797 (3.28):
+blocks. Its track goes from edge `E1` of Carnadero, past the `reverse` end of switch 797, to edge `E1` of Hollister, whose `leads to` is
+`null` (3.12). The edge at Carnadero is the Coast's, so the bands of the branch begin at the location Carnadero of its own line:
 
 <details>
 <summary><b>The Coast Line and the Hollister Branch</b></summary>
@@ -1300,7 +1284,7 @@ blocks. The branch begins at edge `E1` of Carnadero, past the `reverse` end of s
      {"after": "Lick", "left": 50.94, "right": 51.64}
     ],
     "mains": {
-     "M1": {"from": {"end": "left"}, "to": {"at": "Luchessa", "switch": "783"}, "is": "MT", "main tracks": [{"id": "T4"}]},
+     "M1": {"from": {"location": "Lick"}, "to": {"at": "Luchessa", "switch": "783"}, "is": "MT", "main tracks": [{"id": "T4"}]},
      "M2": {"from": {"at": "Luchessa", "switch": "783"}, "to": {"at": "Corporal", "switch": "829"}, "is": "Double", "main tracks": [{"id": "T1", "name": "Main 1"}, {"id": "T2", "name": "Main 2"}], "current of traffic": {"T1": "left", "T2": "right"}},
      "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Logan", "switch": "895"}, "is": "MT", "main tracks": [{"id": "T3"}]}
     },
@@ -1314,8 +1298,6 @@ blocks. The branch begins at edge `E1` of Carnadero, past the `reverse` end of s
   "method": {"is": "DTC"},
   "line": {
    "Hollister": {
-    "begins at": {"at": "Carnadero", "edge": "E1"},
-    "ends at": {"at": "Hollister", "bumper": "B1"},
     "locations": [
      {"id": "Carnadero", "distance": 0.0},
      {"id": "Limit 1", "distance": 0.4},
@@ -1328,10 +1310,10 @@ blocks. The branch begins at edge `E1` of Carnadero, past the `reverse` end of s
     },
     "track class": 2,
     "mains": {
-     "M4": {"from": {"at": "Carnadero", "edge": "E1"}, "to": {"end": "right"}, "is": "MT", "main tracks": [{"id": "T5"}]}
+     "M4": {"from": {"location": "Carnadero"}, "to": {"at": "Hollister", "edge": "E1"}, "is": "MT", "main tracks": [{"id": "T5"}]}
     },
     "method": {
-     "A2": {"from": {"at": "Carnadero", "edge": "E1"}, "to": {"at": "Hollister", "bumper": "B1"}, "is": "DTC", "DTC blocks": [{"name": "Carnadero", "from": {"location": "Limit 1"}}, {"name": "Hollister", "from": {"location": "Limit 2"}}]}
+     "A2": {"from": {"location": "Carnadero"}, "to": {"at": "Hollister", "edge": "E1"}, "is": "DTC", "DTC blocks": [{"name": "Carnadero", "from": {"location": "Limit 1"}}, {"name": "Hollister", "from": {"location": "Limit 2"}}]}
     }
    }
   }
@@ -1489,7 +1471,7 @@ train, the fact that the office's lamp shows.
 
 </td><td>
 
-Each kind, with its things by ID (3.7 to 3.17, 3.26 to 3.28, 3.30).
+Each kind, with its things by ID (3.7 to 3.17, 3.26, 3.27, 3.29).
 
 </td></tr>
 </table>
@@ -1501,7 +1483,7 @@ Carnadero is a station of two lines, so its place states `"location": {"line": "
 ### 3.7 `section`
 
 A stretch of rails, the edge of the track graph ([`Object:SECTION`](DataModelObjects.md#33-objectsection);
-[Data Model](DataModel.md#34-level-2-the-track-work) 3.4). Each of its two ends is at a joint, a switch, a derail, a crossing or an end of track, or meets another section. A siding, a house track and an industry track is one section.
+[Data Model](DataModel.md#34-level-2-the-track-work) 3.4). Each of its two ends is at a joint, a switch, a derail, a crossing or an edge, or meets another section. A siding, a house track and an industry track is one section.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1916,9 +1898,9 @@ the fields of every record (3.0). It has no `masts`, no `method` and no `track c
 Two ends can also name each other with no record between them (4.2). They meet at a joint that the designer has not placed. Whether a joint carries the tag `main track` is open
 ([Roadmap](Roadmap.md) 6, item 26).
 
-### 3.12 `bumper`
+### 3.12 `edge`
 
-Where the rail stops.
+Where the layout's track stops ([`Object:EDGE`](DataModelObjects.md#42-objectedge)). An edge stands at the end of a section.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1927,23 +1909,30 @@ Where the rail stops.
 ```js
 "B1": {"track":
   {"section": "S3", "end": "b"},
- "tags": ["Coast"]}
+ "leads to": null,
+ "tags": ["Coast"]},
 ```
 
 </td><td>
 
 **`track`** · connection · Expected<br>
-The end that the rail from the bumper reaches.
+The section end that the edge stands on.
+
+**`leads to`** · ID of a subdivision, or `null` · Optional · Default: not stated<br>
+What is beyond the edge. `null`: nothing, and the track ends there. An ID: the subdivision that the track goes on to, and the edge is
+the junction with it. One that the layout does not define is a finding on the edge. Not stated: the track goes on, and the
+designer has not said where. Any other value is an error of form. Whether it can be an object is open ([Roadmap](Roadmap.md) 6, item 26).
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
 <tr valign="top"><td>
 
 ```js
-"B2": {"track":
-  {"section": "S4", "end": "b"},
- "location": "End of track",
- "tags": ["Coast"]}
+"E1": {"track":
+  {"section": "S1", "end": "b"},
+ "location": "Carnadero",
+ "leads to": "Hollister",
+ "tags": ["Coast", "main track"]},
 ```
 
 </td><td>
@@ -1952,10 +1941,26 @@ The end that the rail from the bumper reaches.
 Where it stands.
 
 </td></tr>
+<tr valign="top"><td>
+
+```js
+"E2": {"name": "Santa Clara",
+ "track":
+  {"section": "S2", "end": "a"},
+ "tags": ["Coast", "main track"]}
+```
+
+</td><td>
+
+**`name`** · as for every record (3.0)<br>
+What a view writes at an edge that states no `leads to`.
+
+</td></tr>
 </table>
 
-A bumper and an edge are the two kinds of end of track. Where the rail goes on past the track of its line, an `edge` stands
-(3.28).
+**One edge joins two subdivisions.** Edge `E1` stands at Carnadero, past the `reverse` end of the Coast's switch 797, and carries the tag of the Coast. It leads
+to the subdivision `Hollister`, whose bands name a location of their own line there (3.4). The section between the switch and the edge is the Coast's. How a path
+goes on through the edge is open ([Roadmap](Roadmap.md) 6, item 26), and so the file has no field on the edge for the first section of the branch.
 
 ### 3.13 `track circuit` and `block`
 
@@ -1991,7 +1996,7 @@ on a section is stated the other way, in `on`. A track circuit is placed once. O
 
 | The detector | It covers |
 | :--- | :--- |
-| `current-sensing` | Everything between its insulated joints. From where it stands it runs out, in every direction, to the nearest insulated joints or ends of track. |
+| `current-sensing` | Everything between its insulated joints. From where it stands it runs out, in every direction, to the nearest insulated joints or edges. |
 | `optical` | The spot where it stands. |
 
 **An OS section is a track circuit that covers a switch**, at least to its fouling points. It can cover more, as `827T1` at Corporal covers
@@ -3000,51 +3005,7 @@ block covers it.
 A ladder states where it starts and nothing else. Its switches, its positions and their numbers follow from the track
 (6.4), and its selector at the office follows by rule (3.18).
 
-### 3.28 `edge`
-
-Where the rail goes on past the track of its line ([Data Model](DataModel.md#34-level-2-the-track-work) 3.4). An edge stands at the end of a section, as a
-bumper does. It need state nothing more.
-
-<table width="100%">
-<tr><th width="45%">JSON</th><th>Definition</th></tr>
-<tr valign="top"><td>
-
-```js
-"E1": {"track":
-  {"section": "S1", "end": "b"},
-```
-
-</td><td>
-
-**`track`** · connection · Expected<br>
-The end that the rail from the edge reaches.
-
-</td></tr>
-<tr valign="top"><td>
-
-```js
- "location": "Carnadero",
- "leads to": "Hollister",
- "tags": ["Coast", "main track"]}
-```
-
-</td><td>
-
-**`location`** · reference to a location (4.4) · Optional · Default: that of its place<br>
-Where it stands.
-
-**`leads to`** · ID of a subdivision · Optional · Default: none<br>
-The subdivision that the track goes on to. A branch, an industrial lead and a yard are each a
-subdivision ([`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision)). One that the layout does not define is a finding on the edge.
-
-</td></tr>
-</table>
-
-**The edge stays when a branch is drawn.** Edge `E1` stands at Carnadero, past the `reverse` end of the Coast's switch 797, and the line of
-the Hollister Branch states it in `begins at` (3.2). The section between the switch and the edge is the Coast's. How a path
-goes on through the edge is open ([Roadmap](Roadmap.md) 6, item 26), and so the file has no field on the edge for the first section of the branch.
-
-### 3.29 Tags, layers, groups and recipes
+### 3.28 Tags, layers, groups and recipes
 
 The file holds these in four tables, in `layout`. The form of each is *proposed, and not yet ruled*.
 
@@ -3162,7 +3123,7 @@ The subdivisions that are opened, and the places that are expanded.
 No equation and no route reads a group or a recipe. What a word is that no row of the tag table defines, and that is the ID of no line, is open
 ([Roadmap](Roadmap.md) 6, item 26).
 
-### 3.30 `sign`
+### 3.29 `sign`
 
 A sign beside the track ([`Object:SIGN`](DataModelObjects.md#41-objectsign)). A speed band can begin or end at one (3.4). The record and
 its fields are *proposed, and not yet ruled*.
@@ -3212,7 +3173,7 @@ what differs:
 | A section, at one of its ends | With `end`: `"a"` or `"b"` | `{"section": "S1", "end": "a"}` |
 | A switch or a derail, at one of its ends | With `end`: `"common"`, `"normal"` or `"reverse"` | `{"switch": "829", "end": "common"}` |
 | A joint, insulated or not, at one of its sides | With `end`: `"left"` or `"right"` | `{"irj": "J3", "end": "right"}` |
-| A bumper or an edge, at its end | With no `end`: it has one end | `{"bumper": "B1"}` |
+| An edge | With no `end`: it has one end | `{"edge": "E1"}` |
 | A crossing, at one of its ends | With `track`, 1 or 2, and `end`, `"left"` or `"right"` | `{"crossing": "X1", "track": 2, "end": "left"}` |
 | At another place | Any of the object forms, with `at` | `{"at": "Sargent", "irj": "J1", "end": "left"}` |
 | At a place that is named with its subdivision | The same, with `subdivision` before `at` | `{"subdivision": "Coast", "at": "Carnadero", "switch": "797"}` |
@@ -3232,15 +3193,15 @@ The string is the whole ID, and it matches exactly.
 
 | Field | Expected kind, written as a string |
 | :--- | :--- |
-| A connection: `a`, `b`, `common`, `normal`, `reverse`, `left`, `right`, `track` of a bumper or an edge | None. The kind is always written, and `end` with it, except at a bumper or an edge. |
+| A connection: `a`, `b`, `common`, `normal`, `reverse`, `left`, `right`, `track` of an edge | None. The kind is always written, and `end` with it, except at an edge. |
 | A spot: `on`, `start` | None. The kind is always written. |
-| `begins at`, `ends at`, a limit of a band, `item`, an entry of `members` or `expands` | None. The kind is always written, and `at` where the thing is at a place. |
+| A limit of a band, `item`, an entry of `members` or `expands` | None. The kind is always written, and `at` where the thing is at a place. |
 | `location` of a thing | A location of the line of its place (4.4) |
 | `sections` of a platform | None. `at` and `section` are always written. |
 | `track circuits` | `track circuit` |
 | `track` of a speed band | A main track of a `mains` band of the line. *A reading of the chart, and not yet ruled:* or a section, written with `at`. |
 | `after`, and `from` and `to` of an assignment | A station of the line |
-| `leads to` | `subdivision` |
+| `leads to` | `subdivision`. It is always the string, or `null` (3.12). |
 | `masts` | `mast` |
 | `signal` | `signal` |
 | `follows` | `switch` |
@@ -3290,12 +3251,12 @@ A **connection** is a reference to the end that the rail from an end reaches. Tr
 
 | At | It may be |
 | :--- | :--- |
-| An end of a section | A side of a joint, an end of a switch, a derail, a crossing or another section, a bumper or an edge. |
+| An end of a section | A side of a joint, an end of a switch, a derail, a crossing or another section, or an edge. |
 | An end of a switch, a derail or a crossing | A side of a joint, or an end of a section. |
 | A side of a joint | An end of a section, a switch, a derail or a crossing. |
-| `track` of a bumper or an edge | An end of a section. |
+| `track` of an edge | An end of a section. |
 
-Anything else is an error of form: a bumper at a bumper, a switch or a joint without its `end`, the `normal` end of a
+Anything else is an error of form: an edge at an edge, a switch or a joint without its `end`, the `normal` end of a
 derail.
 
 **Two ends that meet name each other.** An end that names an end which names another is a finding on each of the two. Track
@@ -3318,7 +3279,7 @@ its neighbors matters stands in the track, with ends of its own, and has a locat
 ### 4.3 Records that must agree
 
 Each thing with ends states everything that it meets, so every connection is in both records: a switch and the joint
-at its end, a section and the joint at its end, a bumper and the section that ends there.
+at its end, a section and the joint at its end, an edge and the section that ends there.
 
 Switch 829 and joint `J3` show the pair, as in the drawing of section 1:
 
@@ -3352,19 +3313,18 @@ section has none.
 | :--- | :--- |
 | `station` | A station of the line. |
 | `location` | A location of the line. |
-| `at` and a kind: `switch`, `derail`, `crossing`, `irj`, `mast`, `sign`, `bumper` or `edge` | That thing. `at` is always written. |
-| `end` | Where the line begins or ends, on that side. It is a limit of a `mains` band alone. |
+| `at` and a kind: `switch`, `derail`, `crossing`, `irj`, `mast`, `sign` or `edge` | That thing. `at` is always written. |
 
 ```json
 {"station": "Corporal"}
 {"location": "Limit 1"}
 {"at": "Corporal", "switch": "829"}
-{"end": "left"}
+{"at": "Hollister", "edge": "E1"}
 ```
 
 ![A line with its ends, a station, a switch and a milepost](datamodel/locations.svg)
 
-A point moves with the thing that it names. In a line, a point is on that line. The kind of a band says which of these
+A point moves with the thing that it names. In a line, a point is a location or a thing of that line, and one of another line is a finding. The kind of a band says which of these
 it may begin and end at (3.4).
 
 ## 5. Reading a File
@@ -3406,7 +3366,7 @@ write the file, such as an editor that derives its derived part, writes nothing 
 | A key is written twice in one object. | Two records `J3` in one `irj`. |
 | `version` is missing, or is not a version. | |
 | A required field is missing. | A band with no `to`. |
-| A value has the wrong type. | `"distance": "83.0"` |
+| A value has the wrong type. | `"distance": "83.0"`, `"leads to": 2` |
 | A word is not in its closed list. | `"direction": "west"`, `"mast family": "LIGHT"` |
 | A reference or a point has a form that the tables do not allow. | `{"switch": "829"}` as a connection, with no `end`. |
 | A kind or a field is not known to the version that the file states. | `"swich"`, `"switch.authorisation"` |
@@ -3437,6 +3397,7 @@ those about the railroad.
 | :--- | :--- |
 | An expected field is missing. | A joint with nothing on its left. |
 | A reference names a thing that does not exist, of any kind. The item is the thing that states it. | A mast whose signal has no record. |
+| A band, a DTC block or an annotation names a location or a thing of another line. | The first band of a branch, at the edge of the line that the branch leaves. |
 | The two records of a connection disagree. The item is each of the two things. | Joint `J6` names section `S4`, and `S4` names another joint. |
 | A block lists no track circuit. | A block left over when its track was removed. |
 | A track circuit is placed nowhere, or twice. | 3.13 |
@@ -3444,12 +3405,12 @@ those about the railroad.
 | Two current-sensing detectors stand between the same insulated joints. The item is each of the two track circuits. | 3.13 |
 | Two bands of one list share a stretch on one track. The item is each of the two bands. | 3.4 |
 | The `from` of a band lies past its `to`. | 3.4 |
-| The main tracks at the start of a band differ in number from those of its kind. | A `Double` that begins where one main track enters. |
+| The main tracks of a band differ in number from those of its kind: those that it lists, or those that enter it at the switch where it begins. | A `Double` that begins at a switch where one main track enters. |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |
 | A thing has no location, and neither has its place. | 4.4 |
 | A thing of track carries no line's tag. | A section with `"tags": ["main track"]` alone. |
 | A section or a switch carries the tags of two lines. | 3.0 |
-| An edge names a subdivision that the layout does not define. | 3.28 |
+| An edge names a subdivision that the layout does not define. | 3.12 |
 | A mast is listed by no joint, or by two. | |
 | A location of a line has a lesser distance than the one before it, on the same side of every equation. | 3.3 |
 | A station has the ID of no location of its line. | 3.3 |
@@ -3524,7 +3485,7 @@ The order of the fields:
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `dispatchers`, `tag table`, `layer table`, `groups`, `recipes`, `disabled checks`, `ignored findings`, `subdivision` |
 | `preferences` | `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
 | A subdivision | `kind`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
-| A line | `begins at`, `ends at`, `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
+| A line | `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A location | `distance` |
 | A station | `passenger`, `platforms` |
@@ -3546,7 +3507,6 @@ The order of the fields:
 | `crossing` | `tracks`, `location` |
 | `irj` | `left`, `right`, `location`, `masts`, `method`, `track circuits` |
 | `joint` | `left`, `right`, `location` |
-| `bumper` | `track`, `location` |
 | `edge` | `track`, `location`, `leads to` |
 | `sign` | `kind`, `direction`, `location` |
 | `track circuit` | `on`, `detector` |
@@ -3788,7 +3748,7 @@ home signal of an interlocking.
 Each current-sensing track circuit of that place. An optical one covers the spot where it stands, and is left out.
 
 **`covers`** · list of references, unordered<br>
-Each section, switch, derail and crossing from where the detector stands out to the nearest insulated joints or ends of track.
+Each section, switch, derail and crossing from where the detector stands out to the nearest insulated joints or edges.
 A track circuit that covers a switch is an OS section (3.13), as `829T1` and `827T1` are. Derail `827D` lies in `827T1`, since no
 insulated joint stands between it and switch 827.
 
