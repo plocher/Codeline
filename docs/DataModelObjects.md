@@ -414,15 +414,7 @@ track that costs nothing: no signal and no route asks for the proof.
 | Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
 | Is `DISPATCHER`, `DUAL` or `LOCKED`, and states that it has no track circuit | Nothing knows whether a train is on the switch, so a dispatcher who cannot see it could move the points under a train. | Give the switch a track circuit, its own or one that it shares, or make it `CREW` ([plocher/Codeline#49](https://github.com/plocher/Codeline/issues/49)). |
 
-**A switch is one of four kinds**, and `switch.authorization` states which ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4).
-At this point it seems correct that they are these, and that a switch that is none of them is a finding (owner, 2026-12-26):
-
-| `switch.authorization` | Who operates the switch |
-| :--- | :--- |
-| `DISPATCHER` | The dispatcher only. Crews cannot operate it. It has a motor and no crew's lock. |
-| `LOCKED` | While the dispatcher has the authorization the switch is locked, and always at normal. When it is unlocked, the authorized crew operates it. |
-| `DUAL` | While the dispatcher has it, it is locked, and he operates it. When it is unlocked for a crew, the crew operates it. |
-| `CREW` | Always the crew. It is never used in a dispatcher's territory. |
+**The kinds of switch, and who works each,** are in [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4.
 
 **A switch is covered by zero or one track circuit**
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), and refers to that track circuit. Some have an OS section of their own,
@@ -3658,12 +3650,12 @@ track. It has one route, of one section: signal 830 at `RIGHT`, switch 829 at
 toward Sargent.
 
 ## 13. `Object:OFFICE`
-*A CTC machine or a tower: the controls of a territory, and the logic that reads their levers and sets their lamps.*
+*What issues the control demands of a territory and shows their results.*
 
 ### ROLE
 
-`office`: a CTC machine or a tower, with its territory
-([Data Model](DataModel.md) 3.5). A tower is the office of one interlocking that an
+`office`: what issues the control demands of its territory ([Data Model](DataModel.md) 3.5) and shows their results, in the forms that the
+[Code Line Interface](codeline/README.CodeLine.md#1-the-code-line-is-a-reflection-of-the-panel) 1 gives. A tower is the office of one interlocking that an
 operator works at the place ([`Object:INTERLOCKING`](#9-objectinterlocking)). It has
 no code line, and its panel and its model board are the same as any office's. It has
 its CODE button as well: nothing mechanical keeps a lever of the panel from moving, as
@@ -6719,7 +6711,7 @@ The layer is illustrative.
 
 `recipe`: what a view of Studio shows, saved so that Studio can show it again ([Studio](Studio.md) 7). *Proposed, and not yet
 ruled:* the layout contains its recipes, and what is expanded and shown of the root view is saved as one. The root view is the layout with its subdivisions, and a
-subdivision has mainlines, industries, dispatchers and places. What it opens to beside its lines and places is open.
+subdivision has mainlines, industries, offices and places. What it opens to beside its lines and places is open.
 
 **A recipe has no meaning to the logic.** No equation, no route and no validation check reads it.
 
@@ -7569,7 +7561,7 @@ None.
 | `switch.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
 | `switch.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | None. Its absence is a finding, unless the switch follows another ([File Form](FileForm.md#38-switch) 3.8). | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
-| `switch.operation` | `Operation`, NV config, `VITAL` | None. Its absence is a finding, unless the switch follows another ([File Form](FileForm.md#38-switch) 3.8). | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
+| `switch.operation` | `Operation`, NV config, `VITAL` | None. Its absence is a finding ([File Form](FileForm.md#38-switch) 3.8). | How the points move. A switch that follows another has a motor, so `MANUAL` on it is a finding. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |

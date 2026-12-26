@@ -20,7 +20,8 @@ thing changed:
     operation; one that states an empty list is a finding, and so is a derail that no track circuit covers, and no route goes over it
     or to it; a crew's switch has none;
   * a switch or a derail that follows no other and states no authorization is a finding, and nothing is presumed about it: no route goes over it;
-    one that states no operation is a finding as well, and is not taken as one with no motor;
+    one that states no operation is a finding as well, also where it follows another, and is not taken as one with no motor;
+    a follower that is MANUAL is a finding;
   * a layout, a subdivision and a line have no field for a dispatcher;
   * a disabled check gives no finding, and an ignored finding is told apart in the deriver's summary;
   * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
@@ -216,6 +217,16 @@ def gang(follows, **own):
         a["edge"]["E1"]["track"] = {"section": "S4", "end": "b"}
         a["edge"]["E5"] = {"track": {"section": "S5", "end": "b"}, "tags": MAIN}
     return under_ctc({"switch.authorization": "DISPATCHER", "switch.operation": "POWER"}, change)
+
+
+def derail_follows(d, operation):
+    """Derail 8D, on the track past the normal end of switch 1, follows it."""
+    a = d["places"]["A"]
+    a["section"]["S2"]["b"] = {"derail": "8D", "end": "common"}
+    a["derail"] = {"8D": {"common": {"section": "S2", "end": "b"}, "reverse": {"section": "S4", "end": "a"}, "follows": "1",
+                          "switch.operation": operation, "tags": ["L"]}}
+    a["section"]["S4"] = {"a": {"derail": "8D", "end": "reverse"}, "b": {"edge": "E1"}, "tags": ["L"]}
+    a["edge"]["E1"]["track"] = {"section": "S4", "end": "b"}
 
 
 def methods(*bands):
@@ -687,7 +698,7 @@ FINDINGS = [
      ["A: line tag: 1: it carries the tags of 2 lines: L and M"], "a switch with the tags of two lines"),
     (broken(A, setter("house", {"H": {"tags": ["main track"]}})), ["A: factory tag: H: it carries the factory tag `main track`, and a house is no track"], "a house with the tag `main track`"),
     # File Form 3.8: a gang
-    (broken(SWITCH, setter("follows", "9")),
+    (broken(SWITCH, lambda r: r.update({"follows": "9", "switch.operation": "POWER"})),
      ["A: reference: 1: its `follows` names switch 9, which does not exist"], "a switch that follows one that the file does not hold"),
     (gang("5"), ["A: gang: 5: it follows itself"], "a switch that follows itself, and so has no authorization: nothing is presumed about it"),
     (broken(SWITCH, dropper("switch.authorization")), ["A: expected field: 1: states no `switch.authorization`"], "a switch that follows no other and states no authorization"),
@@ -698,6 +709,11 @@ FINDINGS = [
      "a dispatcher's switch that states no operation: it is not taken as one with no motor"),
     (broken(SWITCH, dropper("switch.operation"), broken(SWITCH, dropper("switch.authorization"))),
      ["A: expected field: 1: states no `switch.authorization`; states no `switch.operation`"], "a switch that states neither"),
+    (gang("1", **{"switch.operation": "MANUAL"}), ["A: switch operation: 5: it follows another, and is MANUAL: it has no motor"], "a follower with no motor"),
+    (broken(A, lambda a: a["switch"]["5"].pop("switch.operation"), gang("1")), ["A: expected field: 5: states no `switch.operation`"],
+     "a follower that states no operation"),
+    (broken((), lambda d: (one_main(d), derail_follows(d, "MANUAL"))),
+     ["A: switch operation: 8D: it follows another, and is MANUAL: it has no motor"], "a derail with no motor that follows a crew's switch"),
     (gang("1", **{"switch.authorization": "LOCKED"}), ["A: gang: 5: it states `switch.authorization`, which its leader 1 states"],
      "a follower that states an authorization of its own"),
     (broken(SWITCH, setter("switch.authorization", "DISPATCHER")), ["A: switch operation: 1: it is DISPATCHER, and MANUAL: it has no motor"],

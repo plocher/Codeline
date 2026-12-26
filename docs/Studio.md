@@ -113,7 +113,7 @@ for each. The table is for a subdivision whose new track is detected:
 | Marks a part of the track, or one track, and names it. | It is a method of operation, and Studio asks two things about it. The designer can mark it with a box, a boundary, two distances or a mark on the track: they state the same thing. |
 | Answers "dark, or detected?" | Studio places the track circuits of that track, or places none. For a whole line the answer is also kept as a preference, and track that is placed later gets the same. Dark track has no track circuits and no block signals. |
 | Answers "what is this track?" with yard or industry. | The track does not carry the tag `main track`. |
-| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track carries the tag `main track`, under that method, in place of the subdivision's. Studio asks which office grants the authority. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
+| Answers it with a method: timetable and train order, DTC, track warrants, CTC. | The track carries the tag `main track`, under that method, in place of the subdivision's. Under CTC, Studio asks which office works it. That is how a designer says "a dispatcher works from here to there": the office's levers and lamps follow from the interlockings in that track. |
 
 The designer can add the tag `main track` to a track object, or take it away, at any level.
 
@@ -280,7 +280,7 @@ Studio offers from the method of operation of the track that the designer works 
 
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the
-authorization of its leader and states only its operation.
+authorization of its leader and states only its operation, which is one with a motor.
 
 **Undecided:**
 
@@ -326,7 +326,7 @@ the file holds an ID. A name may be filled from a template over the attributes o
 is open.
 
 **The root view is the layout with its subdivisions.** At this point it seems correct that the layout is the root of the data
-model, and so of the view (owner, 2026-12-23). A subdivision has mainlines, industries, dispatchers and
+model, and so of the view (owner, 2026-12-23). A subdivision has mainlines, industries, offices and
 places. It opens to its lines and places, with each place collapsed to its box. A place expands to its track work, and collapses again. A designer can open the Coast, expand Corporal, Sargent and the
 beet loader, hide them, and expand San Jose, and can open Hollister beside it. The layout is one data model and one file, and
 what Studio needs to show its views again is in both. An off-sheet arrow at a junction leads from the one subdivision to the
@@ -366,7 +366,7 @@ before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and 
 
 - How the file keeps apart a tag that Studio proposed and a tag that the designer stated to break a tie.
 - What the view of one open subdivision shows of the line of another.
-- What a subdivision opens to beside its lines and places, such as its industries and its dispatchers.
+- What a subdivision opens to beside its lines and places, such as its industries and its offices.
 - Where the template that a designer chose for names is kept.
 - What Studio does where two paths use the same number of diverging switches.
 - The form of a pattern's file, and where the library is kept.

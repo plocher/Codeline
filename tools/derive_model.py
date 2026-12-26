@@ -71,8 +71,8 @@ nothing else. A switch that states an empty list, or whose stated track circuits
 are findings (Object:SWITCH), and a mast gets no route over them.
 
 A switch or a derail that follows no other and states no authorization is the finding `expected field`. Nothing is presumed about it: it is not read as a
-crew's, has no default OS section, and no route goes over it. One that states no operation is the same finding. It is not read as one with no motor, and
-nothing else in this program reads the operation.
+crew's, has no default OS section, and no route goes over it. A switch or a derail that states no operation
+is the same finding, also where it follows another. It is not read as one with no motor. A follower that states MANUAL is the finding `switch operation`.
 """
 
 import hashlib
@@ -780,7 +780,7 @@ CHECKS = {
     "interlocking track": ("controlled mast", "The masts of one place cover the track of an interlocking (Data Model 4.3)."),
     "method of operation": ("main track", "Main track has a method of operation (3.1)."),
     "crew switch on CTC main track": ("switch", "A switch with two ends or more on main track under CTC is not CREW."),
-    "switch operation": ("switch, derail", "A switch that the dispatcher works has a motor (Data Model 4.3)."),
+    "switch operation": ("switch, derail", "A switch that the dispatcher works has a motor, and so has a follower (3.8, Data Model 4.3)."),
     "gang": ("follower", "A follower follows a leader, and states no authorization of its own (3.8)."),
     "track circuit placement": ("track circuit", "A track circuit is placed once (3.13)."),
     "track circuit overlap": ("track circuit", "One current-sensing detector stands between the same insulated joints (3.13)."),
@@ -1067,10 +1067,12 @@ def read_gangs():
         auth, operation = r.get("switch.authorization"), r.get("switch.operation")
         if auth is None and "follows" not in r:
             finding("expected field", place, {kind: name}, "states no `switch.authorization`")
-        if operation is None and "follows" not in r:
+        if operation is None:
             finding("expected field", place, {kind: name}, "states no `switch.operation`")
         if auth in ("DISPATCHER", "DUAL") and operation == "MANUAL":
             finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
+        elif "follows" in r and operation == "MANUAL":
+            finding("switch operation", place, {kind: name}, "it follows another, and is MANUAL: it has no motor")
 
 
 read_gangs()

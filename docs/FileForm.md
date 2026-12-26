@@ -663,7 +663,7 @@ Here the second subdivision has its own region, its own preference and its own m
   "Division B": {
    "region": "Division B",
    "preferences": {"new track": "dark"},
-   "method": {"is": "TWC"}, "office": "Screen B",
+   "method": {"is": "TWC"},
    "line": {"B": {"locations": [{"id": "Y", "distance": 112.0}, {"id": "Z", "distance": 118.3}], "stations": {"Y": {}, "Z": {}}}}
   }
  }
@@ -1164,9 +1164,9 @@ The office.
 </td></tr>
 </table>
 
-Each station is in one assignment. The split between two offices lies in the signaled track between the
+A station is in one assignment at most, and one with nothing that the dispatcher controls is in none. The split between two offices lies in the signaled track between the
 last station of the one and the first of the other. A layout with one office states no assignment, and that office has
-every station. At this point it seems correct that nothing in the file says how many dispatchers there are (owner, 2026-12-26).
+every station with something that the dispatcher controls. At this point it seems correct that nothing in the file says how many dispatchers there are (owner, 2026-12-26).
 
 **A stretch of DTC is one band, and lists its blocks:**
 
@@ -1560,7 +1560,7 @@ Who may ask for the points to move.
 
 </td><td>
 
-**`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Expected, unless it follows a switch<br>
+**`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Expected<br>
 How the points move. Every word but `MANUAL` means that there is a motor.
 
 </td></tr>
@@ -1658,8 +1658,8 @@ The most that a signal may show for a route over that path.
 `switch.id` of the catalog is the key of the record, and `switch.name`, `switch.tags` and `switch.location` are its `name`, its
 `tags` and its `location`.
 
-**A switch states its authorization and its operation.** At this point it seems correct that a switch or a derail that follows no other and lacks one of them
-is an object with an expected field missing, and that nothing is presumed about it (owner, 2026-12-26). It is the finding `expected field` (5.3), which names
+**A switch states its authorization and its operation.** At this point it seems correct that a switch or a derail that lacks its operation, or that follows no other
+and lacks its authorization, is an object with an expected field missing, and that nothing is presumed about it (owner, 2026-12-26). It is the finding `expected field` (5.3), which names
 each that is missing. One that states no authorization has no default OS section, and no route goes over it. [Studio](Studio.md) 7 places a switch with both stated.
 
 **A switch that the dispatcher works or releases has an OS section by default.** At this point it seems correct that the default of
@@ -1683,7 +1683,9 @@ At this point it seems correct that (owner, 2026-12-26):
 **A switch on main track carries the tag `main track`.** Where its `reverse` end leads to track that is not main track, as
 that of switch 827 does, the section there carries no such tag.
 
-**A switch that follows another states its own machine**, in `switch.operation`. The `switch.authorization` of the gang is
+**A switch or a derail that follows another states its own machine**, in `switch.operation`. At this point it seems correct that it has a motor, whatever the
+kind of its leader and whoever asks (owner, 2026-12-26), so one that states `MANUAL` is a finding
+([Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3). The `switch.authorization` of the gang is
 stated by its leader. Here is a crossover with one lever:
 
 ```json
@@ -2215,8 +2217,8 @@ ID, and that ID is the one that an assignment states (3.4).
 
 </td><td>
 
-Nothing of an office has to be stated. Its stations are those that are assigned to it (3.4), which is every station where the layout
-has one office. Its code line follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
+Nothing of an office has to be stated. Its stations are those that are assigned to it (3.4), which is every station with something that the dispatcher
+controls where the layout has one office. Its code line follows from them ([`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line)).
 
 </td></tr>
 </table>
@@ -3391,7 +3393,7 @@ those about the railroad.
 
 | Finding | Example |
 | :--- | :--- |
-| An expected field is missing. | A joint with nothing on its left. A switch that follows no other and states no `switch.authorization` or no `switch.operation` (3.8). |
+| An expected field is missing. | A joint with nothing on its left. A switch that states no `switch.operation`. A switch that follows no other and states no `switch.authorization` (3.8). |
 | A reference names a thing that does not exist, of any kind. The item is the thing that states it. | A mast whose signal has no record. |
 | A band, a DTC block or an annotation names a location or a thing of another line. | The first band of a branch, at the edge of the line that the branch leaves. |
 | The two records of a connection disagree. The item is each of the two things. | Joint `J6` names section `S4`, and `S4` names another joint. |

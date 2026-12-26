@@ -116,7 +116,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Released to the crews | Of an interlocking: no office works it, the crews work its switches, and its signals give no authority ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Scenario | A test that operates a layout, or part of one, in simulation and checks what happens. |
 | Simulated world | See [Codeline](Codeline.md) 7. |
-| Root view | What Studio shows first: the layout with its subdivisions. A subdivision has mainlines, industries, dispatchers and places, and it opens to its lines and places ([Studio](Studio.md) 7). |
+| Root view | What Studio shows first: the layout with its subdivisions. A subdivision has mainlines, industries, offices and places, and it opens to its lines and places ([Studio](Studio.md) 7). |
 | Stretch | Two ends on a line, `from` and `to`. Every band states one ([Data Model](DataModel.md) 3.3). |
 | Studio | The design tool. |
 | Tag | A word that an object carries: one of the layout's table of tags, or the ID of a line, which says that a thing of track is of that line ([`Object:TAG`](DataModelObjects.md#35-objecttag)). |
