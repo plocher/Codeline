@@ -75,7 +75,7 @@ position: it gives no vote here and has no turn in 3.5.
 
 **The seed** is the first of these that names a thing:
 
-1. The limits of its `mains` bands that are switches, in the order of their positions: first those of a band of `MT`, then the others.
+1. The limits of its `mains` bands that are switches, in the order of their positions: first those of a band that lists one main track, then the others.
 2. The limits of its `mains` bands that are edges, in the same order.
 3. The first thing, in the file's order, that carries the tag `main track`, and where none does, the first thing.
 
@@ -295,11 +295,12 @@ states no speed band for a kind of train has the limit of its track class there.
 whether they meet at a switch, an edge or a location. At the last station or place of the line, where no band goes on, it is the one that
 ends there.
 
-**The timetable** has a row for each station and for each place that is at no station, and draws one line down the page for one main track, two
-for `2MT` and `Double`, and three for `3MT`. The row of a station names the kind of the band of main tracks and the method of operation at its position. In the row of a
-place and in the last row both are blank. Every row draws the lines of the band at its position, and the lines above it are those of the row before. A slanted
+**The timetable** has a row for each station and for each place that is at no station, and draws one line down the page for each main track that the band
+at the position lists. An empty list gives no line, and where no band states the main tracks there is one. The row of a station gives the number of main tracks and the method of operation at its position. After the number it
+has each main track with a current of traffic, by its name or else its ID, with the direction word of the layout: `2: Main 2 westward, Main 1 eastward`. In the row of a
+place and in the last row both columns are blank. Every row draws the lines of the band at its position, and the lines above it are those of the row before. A slanted
 line joins each line that begins or ends to the last of those that go on. In the first row, a band of more than one main track that begins at a switch has the slanted line, and one that begins
-at an edge or a location starts with all its lines. The number of lines comes from the kind of the band. The column of tracks has the names of the main tracks of each band in
+at an edge or a location starts with all its lines. The column of tracks has the names of the main tracks of each band in
 the row where the band begins, as the band lists them, whether or not a section carries their IDs. That order is the list's, and says nothing of which track is upper.
 
 ## 4. What the view reports

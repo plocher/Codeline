@@ -27,7 +27,7 @@ Traditional model railroad control software asks you to build the railroad twice
 
 Inside Studio, layout design behaves like an interactive model board that understands railroad engineering:
 
-1. **Sketch the Subdivision & Assign Operating Regimes**: Draw your corridor (check out a [1990s Southern Pacific Coast Line design](Background.md)), choose your own Railroad, and Era, and assign operating regimes—CTC for dense junctions, Rule 251 on directional double track, APB on single-track runs, Yard Limits and DTC/TWC on branches.
+1. **Sketch the Subdivision & Assign Operating Regimes**: Draw your corridor (check out a [1990s Southern Pacific Coast Line design](Background.md)), choose your own Railroad, and Era, and assign operating regimes—CTC for dense junctions, Yard Limits and DTC/TWC on branches. Give each track of double track its current of traffic, and signal single track in both directions with APB.
 2. **Place Smart Appliances with Prototype Defaults**: Drop switches and derails (`TURNOUT`), track circuits (`SENSOR`), signal masts (`SIGNALMAST`), train-order boards (`TRAINORDER`), grade crossings (`CROSSING`), control surfaces (`CONTROL`), and auxiliary outputs (`LAMP`) onto the plan. Studio infers sensible defaults from context:
    - A mainline crossover between `MT1` and `MT2` defaults to a power-operated switch pair with point feedback, `OS` track circuits, and dispatcher levers.
    - A mainline siding switch defaults to an electrically locked switch with local fascia controls; an industrial lead switch defaults to a locally controlled motorized switch with no track circuit or dispatcher lever.

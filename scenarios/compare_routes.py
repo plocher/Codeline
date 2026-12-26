@@ -37,7 +37,7 @@ DESIGN = json.loads((ROOT / "tools" / "spcoast.design.json").read_text())
 PLACES = ["Christopher", "Corporal", "GCaltrain", "Gilroy", "Luchessa", "Sargent", "Watsonville"]
 
 AGAINST = ("improvement", "A way that leaves against a track's current of traffic is a route: trains can run against it "
-           "(docs/DataModel.md 3.3, `Double`). The derived part names the block in `against`, for which "
+           "(docs/DataModel.md 3.3). The derived part names the block in `against`, for which "
            "docs/FileForm.md has no field. The as-built chain drops the route: issue 65.")
 LOCKED = ("improvement", "A locked switch is locked only at normal, so a way over it from its common end to its "
           "reverse end can never hold and is no route (docs/FileForm.md 6.4, issue 67). The as-built chain "

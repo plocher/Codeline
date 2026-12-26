@@ -4,15 +4,15 @@
 <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
 <rect width="680" height="262" rx="4" fill="#F1EFE8"/>
 <rect x="53" y="12" width="209" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="157.5" y="25" text-anchor="middle" font-size="12" fill="#085041">MT</text>
+<text x="157.5" y="25" text-anchor="middle" font-size="12" fill="#085041">one main track</text>
 <rect x="53" y="33" width="209" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="157.5" y="46" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
 <rect x="278" y="12" width="174" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="365.0" y="25" text-anchor="middle" font-size="12" fill="#085041">Double</text>
+<text x="365.0" y="25" text-anchor="middle" font-size="12" fill="#085041">double track</text>
 <rect x="278" y="33" width="174" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="365.0" y="46" text-anchor="middle" font-size="12" fill="#085041">Current of Traffic</text>
+<text x="365.0" y="46" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
 <rect x="468" y="12" width="160" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
-<text x="548.0" y="25" text-anchor="middle" font-size="12" fill="#085041">MT</text>
+<text x="548.0" y="25" text-anchor="middle" font-size="12" fill="#085041">one main track</text>
 <rect x="468" y="33" width="160" height="17" rx="0" fill="#E1F5EE" stroke="#0F6E56"/>
 <text x="548.0" y="46" text-anchor="middle" font-size="12" fill="#085041">CTC</text>
 <path d="M45 116 H636" fill="none" stroke="#0F6E56" stroke-width="3"/>

@@ -348,7 +348,7 @@ the passenger speed and the freight speed ([Speed](#speed), 3.4). The first two 
 a method of operation in two ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
 A band states its stretch, by both of its limits. Each is a location, or a thing that is at one, and the limit moves
-with that thing. The kind of the band says which things it may begin and end at
+with that thing. The list that the band is in says which things it may begin and end at
 ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
 A band of main tracks and a band of method hold for every main track of their stretch. A speed band holds for the
@@ -359,38 +359,43 @@ A band of method that ends at a station says nothing about the track inside that
 it may name one station at both limits, and it then covers the whole loop.
 
 **How the main tracks are used is stated here.** A designer lays it over the line as bands. Each
-band says which kind of main track holds there.
+band lists the main tracks of its stretch. At this point it seems correct that a band of main tracks has no kind (owner,
+2026-12-25): the list says how many main tracks there are, and an empty list says that there is none.
 
-| Kind | The main tracks of the stretch |
+**Each main track says which way trains run on it.** At this point it seems correct that its entry in the band states a current of traffic, or states
+none (owner, 2026-12-25):
+
+| The entry | The main track |
 | :--- | :--- |
-| `MT` | One, used in both directions. |
-| `2MT` | Two, each signaled in both directions. |
-| `3MT` | Three, each signaled in both directions. |
-| `Double` | Two, each with a current of traffic: its normal direction. Trains can run against it. Automatic signals protect only the current, so a move against it needs the dispatcher's special permission. An interlocking has a home signal for both. |
-| `Staging` | None. |
+| It states no current of traffic. | Trains run on it in both directions. What signals it, if anything, is what stands on the track: its masts and its automatic blocks. |
+| It states a current of traffic, `left` or `right`. | Its normal direction. Automatic signals protect only the current, so a move against it needs the dispatcher's authority. An interlocking has a home signal for both directions. |
 
-A stretch with more than one main track is one of two things, and the prototype has a
-term for each. **Double track** is two main tracks, each signaled for traffic in one
+Of three main tracks, two can have a current of traffic while the third has none. The rules of the prototype for the two are in [Background](Background.md) 5.2.
+
+The prototype has terms for a stretch with more than one main track. **Double track** is two main tracks, each signaled for traffic in one
 direction. **Two main tracks**, or more, are main tracks that are each signaled for
-traffic in both directions.
+traffic in both directions. The timetable's designation of double track is the currents of traffic on the entries of its two tracks (owner, 2026-12-25).
+
+*Proposed, and not yet ruled:* the current of traffic is a fact of the track, so where two bands list one main track, both state the same current, or
+both state none. A main track whose current changes has an ID for each stretch.
 
 **A band of main tracks names them.** At this point it seems correct that the band carries the names of the
 main tracks (owner, 2026-12-22). It begins and ends at a switch, where one track becomes two, at an
 edge (3.4), or at a location of the line. The stretch from San
-Jose to Coyote can be `2MT` with the names `MT1` and `MT2`, or with the names `SP` and `Caltrain`.
+Jose to Coyote can have two main tracks with the names `MT1` and `MT2`, or with the names `SP` and `Caltrain`.
 
-Each main track of the band has an ID as well as a name, and a band that refers to one main track holds the ID. A speed band
-does so, and the current of traffic is stated in a band in the same way.
+Each main track of the band has an ID as well as a name, and a band that refers to one main track holds the ID, as a speed band
+does.
 
 **Each section of a main track carries its ID**, as it carries the tag of its line (below). At this point it seems correct that this is what joins a name in the timetable to
 track (owner, 2026-12-25). Main 1 at San Jose and Main 1 at Gilroy are two main tracks with one name, and one main track that runs on from one
 band into the next has one ID in both. Which of two main tracks is drawn on top follows from
 their sections, and exchanging two names is a change of the band alone.
 
-![A band of double track names two main tracks, and the sections of each carry its ID](datamodel/main-names.svg)
+![A band names two main tracks, and the sections of each carry its ID](datamodel/main-names.svg)
 
-**The kind of a band is the designer's statement.** At this point it seems correct that the track alone does not say it (owner, 2026-12-25): a passing track, double track and
-two main tracks are the same track between the same two switches. No check compares the kind, or the number of main tracks that the band names, with the track.
+**What a band says of its main tracks is the designer's statement.** At this point it seems correct that the track alone does not say it (owner, 2026-12-25): a passing track, double track and
+two main tracks are the same track between the same two switches. No check compares the number of main tracks that the band lists with the track.
 
 *A reading of the chart, and not yet ruled:* a speed band states a limit for each track that it lists, and it can also refer to the section
 of a track that is not main track, such as a siding ([`Object:BAND`](DataModelObjects.md#18-objectband)).
@@ -429,6 +434,10 @@ track, and that one run joins their `reverse` ends (3.4).
 governs the main tracks of that stretch ([Background](Background.md) 5.2). It changes
 from place to place along a line, and the main tracks do not depend on it: each has bands
 of its own.
+
+**A method of operation is an authorization.** At this point it seems correct that the methods are timetable and train order (TT&TO), DTC, TWC, CTC and Yard Limits,
+and that automatic block signals and a current of traffic, which is such signals for one direction alone, give no authority (owner, 2026-12-25). Under Yard Limits a train that is allowed in moves by restricting rules, unless block signals govern it,
+and often finds other trains there ([Background](Background.md) 5.2).
 
 **A subdivision states what holds where nothing else is stated.** It states one
 thing, chosen at the start: its method of operation (timetable and train order, for example). That can follow
@@ -562,9 +571,9 @@ A timetable says the same as a table. Both are views of one design:
 | :--- | ---: | :--- | ---: | :--- | :--- |
 | Coast | 51.6 | Lick | | One main track | CTC |
 | | 77.8 | Gilroy | 20 cars | One main track | CTC |
-| | 78.4 | Luchessa | | Double track | Current of traffic |
-| | 79.7 | Carnadero | | Double track | Current of traffic |
-| | 81.5 | Christopher | | Double track | Current of traffic |
+| | 78.4 | Luchessa | | Double track | CTC |
+| | 79.7 | Carnadero | | Double track | CTC |
+| | 81.5 | Christopher | | Double track | CTC |
 | | 83.0 | Corporal | | One main track | CTC |
 | | 83.5 | Sargent | 24 cars | One main track | CTC |
 | | 99.1 | Watsonville | | | |
@@ -778,13 +787,12 @@ of authority, and its limits depend on the method of operation:
 | Method of operation | An authority block is |
 | :--- | :--- |
 | CTC | The track between two control points. The entry to the next control point is an absolute home signal. |
-| Current of traffic | The track between two block signals, in the designated direction. Often it is also one block. |
 | DTC | A named block between two block limit signs. The dispatcher grants it by name. |
 | TWC | The track between two places that a track warrant names. The limits are those of one warrant, and no designer fixes them. A warrant can name any location that the dispatcher and the crew can both identify: a station, a milepost, a switch, a sign. |
 
-**Automatic block signals are not a method of operation.** They are laid over one:
-over CTC between two control points, over current of traffic, or over DTC or TWC
-track. They give safety information about the block ahead, and the authority comes
+**Automatic block signals are not a method of operation.** They are laid over DTC or TWC track, and at this point it seems correct that CTC
+overlays them on the single and double track outside control points, which is why their H and D are inputs to an interlocking's route expressions
+(owner, 2026-12-25; [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). They give safety information about the block ahead, and the authority comes
 from the method ([Background](Background.md) 5.2).
 
 **A section that no track circuit covers is dark.** At this point it seems correct that dark track is no second kind
@@ -821,7 +829,7 @@ track that is not detected is not signaled:
 
 | Track | Detection |
 | :--- | :--- |
-| Main track under CTC or current of traffic, or with automatic block signals | Covered by track circuits end to end. A gap is a mistake in the design, and a validation check reports it ([plocher/Codeline#43](https://github.com/plocher/Codeline/issues/43)). |
+| Main track under CTC, or with automatic block signals | Covered by track circuits end to end. A gap is a mistake in the design, and a validation check reports it ([plocher/Codeline#43](https://github.com/plocher/Codeline/issues/43)). |
 | A siding under CTC | Covered by a track circuit. A dark one is a finding. |
 | A crossover under CTC | Inside the OS track circuit of its switches. One that no track circuit covers is a finding. |
 | A siding under automatic block signals | Usually dark (above). |
@@ -1447,13 +1455,12 @@ list grows as the data model does:
 | A location | A thing that needs one refers to none, and neither does its place. |
 | A thing of track | It carries no line's tag. It is a section or a switch, and carries the tags of two lines. |
 | Bands | One runs backward. Two of one list share a stretch of the same track. |
-| The main tracks of a band | No section carries the ID of a main track of `Double`. |
+| The main tracks of a band | *Proposed, and not yet ruled:* the band has no list of main tracks. No section carries the ID of a main track that has a current of traffic. Two bands list one main track and state different currents of traffic for it, or one states a current and the other none: each of the two has a finding. |
 | A section | It carries the IDs of two main tracks. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | No band of its line and no subdivision gives it a method of operation. |
 | A tag | A factory tag is on an object of a type that does not carry it. |
-| Current of traffic | A main track of `Double` states none, or both state the same one. A main track of `MT`, `2MT` or `3MT` states one. |
 | A siding | It is under a CTC band, and no track circuit covers it. |
 | A crossover | It is under a CTC band, and no track circuit covers it. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |

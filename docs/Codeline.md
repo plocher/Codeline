@@ -11,10 +11,10 @@
 
 ## 1. A Subdivision Governed by Rules, Not Just Wires
 
-On the prototype, traffic density determines where railroads invest in signaling and control. Codeline lets you combine multiple operating regimes across a single subdivision, each enforcing its own rulebook semantics:
+On the prototype, traffic density determines where railroads invest in signaling and control. Codeline lets you combine methods of operation, which give authority, and forms of block signaling, which give none, across a single subdivision, each enforcing its own rulebook semantics:
 
 - **Centralized Traffic Control — CTC (Standard Code Rule 261 / GCOR Chapter 10)**: Remote dispatcher control of power switches and absolute home signals from an office CTC machine across high-density junctions and single-track bottlenecks (such as CP Corporal to CP Logan).
-- **Current of Traffic (Rule 251 / GCOR 9.14)**: Directional double track where trains move with the established current of traffic on each track and opposing intermediate signals are omitted (such as Luchessa to Corporal, with a CTC crossover island at Christopher).
+- **Current of Traffic (Rule 251 / GCOR 9.14)**: A form of automatic block signaling, and no authority. Directional double track where trains move with the established current of traffic on each track and opposing intermediate signals are omitted (such as Luchessa to Corporal, with a crossover at Christopher, under CTC).
 - **Automatic Block & Automatic Permissive Block (ABS / APB)**: Single-track block signaling between control points. APB tumbles opposing signals to `STOP` head-block to head-block while allowing following trains to advance behind one another on permissive intermediate signals.
 - **Yard Limits (Rule 93), Restricted Speed (Rule 105), and DTC / TWC**: Unsignaled or lower-density territory—yard mains, industrial leads, and branch lines governed by block authorities or track warrants.
 

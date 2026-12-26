@@ -6,9 +6,11 @@ and changes nothing in a file that is of the present form:
     uv run python prototypes/fileform2/edges.py tools/coast.design.json
     uv run python prototypes/fileform2/tracknames.py tools/coast.design.json
     uv run python prototypes/fileform2/threemains.py
+    uv run python prototypes/fileform2/directions.py tools/coast.design.json
     uv run python tools/derive_model.py tools/coast.design.json -o tools/coast.design.json
     uv run python prototypes/fileform2/edges.py tools/spcoast.design.json
     uv run python prototypes/fileform2/tracknames.py tools/spcoast.design.json
+    uv run python prototypes/fileform2/directions.py tools/spcoast.design.json
     uv run python tools/derive_model.py tools/spcoast.design.json -o tools/spcoast.design.json
 
   * A bumper becomes an edge with `leads to` null, under its own ID, or under the next free E<n> where its place has an

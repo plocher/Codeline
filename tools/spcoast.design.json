@@ -128,7 +128,6 @@
          "at": "Luchessa",
          "switch": "783"
         },
-        "is": "MT",
         "main tracks": [
          {
           "id": "T1"
@@ -144,19 +143,16 @@
          "at": "Corporal",
          "switch": "829"
         },
-        "is": "Double",
         "main tracks": [
          {
-          "id": "T2"
+          "id": "T2",
+          "current of traffic": "left"
          },
          {
-          "id": "T3"
+          "id": "T3",
+          "current of traffic": "right"
          }
-        ],
-        "current of traffic": {
-         "T2": "left",
-         "T3": "right"
-        }
+        ]
        },
        "M3": {
         "from": {
@@ -167,7 +163,6 @@
          "at": "Watsonville",
          "switch": "837"
         },
-        "is": "MT",
         "main tracks": [
          {
           "id": "T4"
@@ -183,19 +178,16 @@
          "at": "Watsonville",
          "switch": "3"
         },
-        "is": "Double",
         "main tracks": [
          {
-          "id": "T5"
+          "id": "T5",
+          "current of traffic": "left"
          },
          {
-          "id": "T6"
+          "id": "T6",
+          "current of traffic": "right"
          }
-        ],
-        "current of traffic": {
-         "T5": "left",
-         "T6": "right"
-        }
+        ]
        }
       }
      }
@@ -8395,7 +8387,7 @@
   }
  },
  "derived": {
-  "of": "sha256:4db8bdee97b5cdeb",
+  "of": "sha256:3f546a425486c831",
   "lines": {
    "Coast": {
     "between": {

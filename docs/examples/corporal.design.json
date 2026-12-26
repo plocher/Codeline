@@ -23,7 +23,7 @@
        "Sargent": {}
       },
       "mains": {
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "is": "MT", "main tracks": [{"id": "T3"}]}
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "main tracks": [{"id": "T3"}]}
       }
      }
     }
@@ -178,7 +178,7 @@
   }
  },
  "derived": {
-  "of": "sha256:cdbaa5a5ad8be099",
+  "of": "sha256:632e55e0f0ea148d",
   "lines": {
    "Coast": {
     "between": {

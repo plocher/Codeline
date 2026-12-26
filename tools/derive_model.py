@@ -47,14 +47,21 @@ Not built:
   * of the sections of a main track (3.4): a section that lacks the ID of its main track, such as a gap in the middle
     of the track, is not found and has no current of traffic; a section that carries the ID and lies outside the
     band of that main track, or on another line, is not found; an ID on anything other than a section is not read;
-    neither the number of main tracks of a band nor its kind is compared with the track; and of one ID in two bands, which is
+    the number of main tracks that a band lists is not compared with the track; and of one ID in two bands, which is
     one main track, neither that the bands meet nor that the track goes on from the one to the other is checked, nor that
     the two give it one name;
   * of the current of traffic of a route (`against`): a route is compared with the section that it leaves onto, the one
     that meets the far side of its last joint. The current is not determined where a switch, a derail, a crossing, an
-    edge or a joint meets it there, nor where that section carries IDs with opposite currents or an ID to which two bands give
-    opposite currents, and the route then has no `against`. Where one of two bands that list an ID gives it a current, every
-    section with that ID has it, also in the stretch of the other. A section inside the route, or further along it to the next absolute signal, is not compared.
+    edge or a joint meets it there, nor where that section carries IDs with opposite currents, or an ID for which two bands
+    state different currents or one a current and the other none, and the route then has no `against`. A section inside the
+    route, or further along it to the next absolute signal, is not compared;
+  * of the directions of the main tracks of a band (3.4): a band whose tracks state no current of traffic has no finding, so
+    double track whose directions are left out is not told from two main tracks that have none; and two tracks of
+    one band can state the same current.
+
+Two bands that list one main track and state different currents of traffic for it, or one a current and the other none, are a finding on
+each. That rule is proposed, and not yet ruled. So are the findings of a band of main tracks with no list, and of a main track that states a
+current of traffic and whose ID no section carries.
 
 A switch or a derail that the dispatcher works or releases and that no track circuit covers is a finding (Object:SWITCH) where its
 place states a track circuit. That condition is proposed, and not yet ruled. The method of operation is not read for it.
@@ -219,8 +226,7 @@ ON_LINE = ("location", "station", "main track")         # a reference to one wri
 IN_USE = tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")        # it is used in the office or in the field
 LOCATED = ("switch", "derail", "crossing", "irj", "joint", "edge", "house", "sign")   # it can state a `location`
 
-METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
-MAINS = ("MT", "2MT", "3MT", "Double", "Staging")      # the kinds of a band of main tracks
+METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Yard Limits")
 FAMILIES = ("COLOR_LIGHT", "POSITION_LIGHT")
 AUTHORIZATIONS = ("DISPATCHER", "DUAL", "LOCKED", "CREW")
 CEILINGS = ("CLEAR", "MEDIUM_CLEAR", "APPROACH", "RESTRICTING", "STOP")
@@ -578,7 +584,7 @@ def platform_section(path, v):
 PLATFORM = {**NAMED, "sections": (list_of(platform_section), "E"), "length": (FEET, "O"), "side": (SIDE, "O"),
             "location": (location_ref, "O")}
 EQUATION = {"after": (to("station"), "R"), "left": (DISTANCE, "R"), "right": (DISTANCE, "R")}
-MAIN_TRACK = fields({"id": (an_id, "R"), **NAMED}, "main track")
+MAIN_TRACK = fields({"id": (an_id, "R"), **NAMED, "current of traffic": (SIDE, "O")}, "main track")
 
 
 def speed_track(path, v):
@@ -590,8 +596,7 @@ DTC_BLOCK = fields({"name": (text, "O"), "from": (a_point, "R"), "to": (a_point,
 STRETCH = {**NAMED, "from": (a_point, "R"), "to": (a_point, "R")}
 SPEED_BAND = {**STRETCH, "limit": (MPH, "O"),
               "tracks": (list_of(fields({"track": (speed_track, "R"), "limit": (MPH, "R")}, "track of a speed band")), "O")}
-BANDS = {"mains": {**NAMED, "from": (a_point, "R"), "to": (a_point, "R"), "is": (word(*MAINS), "E"),
-                   "main tracks": (list_of(MAIN_TRACK), "O"), "current of traffic": (map_of(SIDE), "O")},
+BANDS = {"mains": {**NAMED, "from": (a_point, "R"), "to": (a_point, "R"), "main tracks": (list_of(MAIN_TRACK), "E")},
          "method": {**STRETCH, "is": (method_word, "E"), "DTC blocks": (list_of(DTC_BLOCK), "O")},
          "passenger speed": SPEED_BAND, "freight speed": SPEED_BAND}
 ANNOTATION = {**NAMED, "kind": (text, "E"), "name": (text, "E"), "at": (a_point, "O"), "from": (a_point, "O"),
@@ -759,8 +764,9 @@ CHECKS = {
     "point": "A point is somewhere along its line (4.4).",
     "band backward": "The `from` of a band does not lie past its `to` (3.4).",
     "band overlap": "Two bands of one list share no stretch on one track (3.4).",
-    "main track section": "A section is of one main track at most, and a section carries the ID of each main track of `Double` (3.4).",
-    "current of traffic": "Each main track of `Double` has a current of traffic of its own, and no other has one (3.4).",
+    "main track section": "A section is of one main track at most. Proposed, and not yet ruled: a section carries the ID of each main track "
+                          "that has a current of traffic (3.4).",
+    "current of traffic": "Proposed, and not yet ruled: the bands that list one main track state one current of traffic for it, or none (3.4).",
     "DTC block": "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
                  "shares no stretch with another (Data Model 4.3).",
     "assignment": "An assignment runs forward, and a station is in one of each kind (3.4).",
@@ -1341,7 +1347,7 @@ SPEED_LISTS = ("passenger speed", "freight speed")
 LIMITS = {"mains": ("switch", "edge", "location"), **{s: ("switch", "edge", "location", "mast", "sign") for s in SPEED_LISTS},
           "method": ("station", "location", "switch", "derail", "crossing", "irj", "mast", "edge")}
 SPANS = {}          # band -> (from, to), positions along its line
-TRAFFIC = {}        # (place, section) -> the currents of traffic of the main tracks whose IDs it carries: none, one, or both ways
+TRAFFIC = {}        # (place, section) -> the currents of traffic of the main tracks whose IDs it carries: none, one, or more where it is not determined
 
 
 def point_text(p):
@@ -1518,8 +1524,7 @@ def check_bands(ln):
                 on = "every main track" if both is None else " and ".join(sorted(map(track_text, both)))
                 for one, other in ((x, y), (y, x)):
                     finding("band overlap", None, {"band": one}, f"it shares a stretch with band {other} of `{listname}` on {on}")
-    for bid, band in ln.rec.get("mains", {}).items():
-        check_mains(ln, bid, band)
+    check_mains(ln)
 
 
 def check_dtc(ln, band, item):
@@ -1561,39 +1566,42 @@ def main_track_ids(band):
     return [t["id"] for t in band.get("main tracks", [])]
 
 
-def check_mains(ln, bid, band):
-    item, kind, ids = {"band": bid}, band.get("is"), main_track_ids(band)
-    current = band.get("current of traffic", {})
-    for t in current:
-        if t not in ids:
-            finding("reference", None, item, f"its `current of traffic` names main track {t}, which the band does not list")
-    if kind == "Double":
-        if not current:
-            finding("expected field", None, item, "is `Double`, and states no `current of traffic`")
-        elif len(current) > 1 and len(set(current.values())) == 1:
-            finding("current of traffic", None, item, "its main tracks state the same current of traffic")
-        for t in ids:
-            if current and t not in current:
-                finding("current of traffic", None, item, f"its main track {t} states no current of traffic")
-            if not any(t in r.get("tags", []) for _, _, _, r in things("section")):
-                finding("main track section", None, item, f"no section carries the ID of its main track {t}")
-    elif current:
-        finding("current of traffic", None, item, f"it is `{kind}`, and states a current of traffic")
+def way_text(way):
+    return f"the current of traffic {way}" if way else "no current of traffic"
+
+
+def check_mains(ln):
+    """Each main track that states a current of traffic is on a section, and the bands that list one main track state one current
+    for it, or none (File Form 3.4). Both are proposed, and not yet ruled."""
+    stated = {}         # the ID of a main track -> each band that lists it, and what it states of the current of traffic
+    for bid, band in sorted(ln.rec.get("mains", {}).items()):
+        for track in band.get("main tracks", []):
+            t, way = track["id"], track.get("current of traffic")
+            if way and not any(t in r.get("tags", []) for _, _, _, r in things("section")):
+                finding("main track section", None, {"band": bid}, f"no section carries the ID of its main track {t}")
+            stated.setdefault(t, {}).setdefault(bid, way)
+    for t, ways in sorted(stated.items()):
+        for bid, way in ways.items():
+            for other, theirs in ways.items():
+                if theirs != way:
+                    finding("current of traffic", None, {"band": bid}, f"its main track {t} states {way_text(way)}, and band {other} "
+                            f"states {way_text(theirs)} for the same track")
 
 
 def check_main_track_sections():
     """The main track of each section, by the ID that it carries as a tag, and its current of traffic (File Form 3.4)."""
-    currents = {}       # the ID of a main track -> the currents of traffic that the bands that list it state for it
+    currents = {}       # the ID of a main track -> what the bands that list it state of its current of traffic, None among them
     for ln in LINES.values():
         for band in ln.rec.get("mains", {}).values():
-            for t in main_track_ids(band):
-                way = band.get("current of traffic", {}).get(t)
-                currents.setdefault(t, set()).update({way} if way else ())
+            for t in band.get("main tracks", []):
+                currents.setdefault(t["id"], set()).add(t.get("current of traffic"))
     for place, _, name, r in things("section"):
         of = [t for t in dict.fromkeys(r.get("tags", [])) if t in currents]
         if len(of) > 1:
             finding("main track section", place, {"section": name}, f"it carries the IDs of {len(of)} main tracks: {' and '.join(of)}")
-        TRAFFIC[(place, name)] = set().union(*map(currents.get, of))
+        ways = set().union(*map(currents.get, of))
+        differ = any(len(currents[t]) > 1 for t in of)      # two bands disagree: the current is not determined
+        TRAFFIC[(place, name)] = ways if differ else ways - {None}
 
 
 def current_beyond(side):
@@ -1608,7 +1616,8 @@ def current_beyond(side):
         return None
     ways = TRAFFIC[(q[0], q[2])]
     if len(ways) > 1:
-        took("The current of traffic of a section whose IDs, or the bands that list its ID, give it opposite currents. A route onto it was "
+        took("The current of traffic of a section that carries the IDs of main tracks with opposite currents, or an ID for which two "
+             "bands state different ones. A route onto it was "
              "written with no `against`.")
         return None
     return next(iter(ways), None)

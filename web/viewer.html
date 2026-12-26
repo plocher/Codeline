@@ -102,7 +102,7 @@
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
 const LANE = 26, COL = LANE, STATION = 2, LEVEL = 2, APART = 5;   // in units: a station with no track, level track between things, place from place                           // the track plan: one column for each thing, one lane for each level
-const METHOD_COLOUR = {"CTC": "#cfe3f5", "Current of Traffic": "#f5e6b8", "TT&TO": "#e3d5f0",
+const METHOD_COLOUR = {"CTC": "#cfe3f5", "TT&TO": "#e3d5f0",
                        "DTC": "#d6eed6", "TWC": "#d6eed6", "Yard Limits": "#eee"};
 
 function el(name, attrs, text) {
@@ -257,7 +257,7 @@ function trackPlan(design, L) {
   let seed = null;
   if (L) {
     // By position; first those of a band of one main track, where the main tracks become one.
-    const limits = Object.values(L.line.mains || {}).flatMap(b => [b.from, b.to].map(r => [b.is === "MT" ? 0 : 1, L.posOf(r) ?? 1e9, r]))
+    const limits = Object.values(L.line.mains || {}).flatMap(b => [b.from, b.to].map(r => [(b["main tracks"] || []).length === 1 ? 0 : 1, L.posOf(r) ?? 1e9, r]))
       .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(l => l[2]);
     for (const ref of [...limits.filter(r => "switch" in r), ...limits.filter(r => "edge" in r)])
       seed = seed || nodes.get((target(ref) || {}).id) || null;
@@ -677,19 +677,19 @@ function drawTimetable(design, L) {
   table.append(caption);
   table.insertAdjacentHTML("beforeend",
     "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Turnout speed</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>");
-  const rails = pos => ({"2MT": 2, "Double": 2, "3MT": 3})[bandPast(L, line.mains, pos).is] || 1, railX = k => 24 + 14 * k;
+  // One line for each main track that the band lists, and one where no band says how many there are.
+  const listed = pos => bandPast(L, line.mains, pos)["main tracks"], rails = pos => (listed(pos) || [null]).length, railX = k => 24 + 14 * k;
   const most = Math.max(2, ...all.map(r => rails(r.pos))), H = 31, W = railX(most) + 12, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
   all.forEach((r, k) => {
-    const mains = bandPast(L, line.mains, r.pos).is, now = rails(r.pos);
+    const mains = listed(r.pos), now = rails(r.pos);
     const y0 = k * H, y1 = y0 + H, cy = y0 + H / 2, last = k === all.length - 1;
-    svg.append(el("line", {x1: 24, y1: k ? y0 : cy, x2: 24, y2: last ? cy : y1, class: "rail"}));
-    for (let i = 1; i < now && !last; i++) svg.append(el("line", {x1: railX(i), y1: cy, x2: railX(i), y2: y1, class: "rail"}));
+    for (let i = 0; i < now && !last; i++) svg.append(el("line", {x1: railX(i), y1: cy, x2: railX(i), y2: y1, class: "rail"}));
     // The first row has one track become more only where the band begins at a switch. (Track Plan Method 3.10)
     const before = k ? rails(all[k - 1].pos) : Math.max(rails(r.pos - 1e-6), "switch" in (bandPast(L, line.mains, r.pos).from || {}) ? 1 : now);
-    for (let i = 1; i < before && k; i++) svg.append(el("line", {x1: railX(i), y1: y0, x2: railX(i), y2: cy, class: "rail"}));
+    for (let i = 0; i < before && k; i++) svg.append(el("line", {x1: railX(i), y1: y0, x2: railX(i), y2: cy, class: "rail"}));
     // Each line that begins or ends here leaves or joins the last of those that go on.
     const few = Math.min(before, now), tilt = now > before ? 7 : -7;
-    for (let i = few; i < Math.max(before, now); i++)
+    for (let i = few; few && i < Math.max(before, now); i++)
       svg.append(el("line", {x1: railX(few - 1), y1: cy - tilt, x2: railX(i), y2: cy + tilt, class: "rail"}));
     const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
@@ -722,7 +722,12 @@ function drawTimetable(design, L) {
     }
     cell([...speeds].map(([pair, ns]) => speeds.size > 1 ? `${ns.join(" ")}: ${pair}` : pair).join(", "));
     cell(tracks.join(", "));
-    cell(r.station && !last ? mains || "" : "");
+    // How many main tracks, and the way that trains run on each that has a current of traffic.
+    const ways = (mains || []).filter(m => m["current of traffic"]).map(m => {
+      const way = m["current of traffic"];
+      return `${m.name || m.id} ${dir[way] ? dir[way].toLowerCase() + "ward" : way}`;
+    });
+    cell(r.station && !last && mains ? mains.length + (ways.length ? ": " + ways.join(", ") : "") : "");
     cell(r.station && !last ? bandPast(L, line.method, r.pos).is || (L.sub.method || {}).is || "" : "");
     table.append(tr);
   });

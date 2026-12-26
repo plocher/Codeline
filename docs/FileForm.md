@@ -153,7 +153,7 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
        "Sargent": {}
       },
       "mains": {
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "is": "MT", "main tracks": [{"id": "T3"}]}
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "main tracks": [{"id": "T3"}]}
       }
      }
     }
@@ -571,7 +571,7 @@ The ID of a new signal: the number of the switch that it protects, and one more.
 How the names are numbered that Studio gives to the main tracks of a band (3.4).
 
 **`trains keep to`** · side · Optional · Default: `"right"`<br>
-The direction of each track of `Double`.
+The side that gives each track of double track its current of traffic (3.4).
 
 **`new track`** · `"detected"` or `"dark"` · Optional · Default: `"detected"`<br>
 Whether Studio gives a track circuit to track that the designer places (3.13).
@@ -730,7 +730,6 @@ The bare timetable of the line.
     "switch": "829"},
    "to": {"at": "Logan",
     "switch": "895"},
-   "is": "MT",
    "main tracks": [{"id": "T3"}]}
 }
 ```
@@ -973,7 +972,7 @@ function has a list of its own (owner, 2026-12-21), and in the file each list is
 
 | In the list | A band states |
 | :--- | :--- |
-| `mains` | The stretch, the kind of main track (`is`), and its main tracks. *Proposed, and not yet ruled:* the current of traffic of each. |
+| `mains` | The stretch and its main tracks, each with its current of traffic where it has one. |
 | `method` | The stretch, the method (`is`), and its `DTC blocks` where it is DTC. |
 | `passenger speed` | The stretch, and the limit for passenger trains (`limit`). *A reading of the chart, and not yet ruled:* or a limit for each track (`tracks`). |
 | `freight speed` | The stretch, and the limit for freight trains (`limit`). *A reading of the chart, and not yet ruled:* or a limit for each track (`tracks`). |
@@ -1007,7 +1006,7 @@ Where it ends.
 </td></tr>
 </table>
 
-The kind of the band says what a limit can be. Each is written as 4.4 shows:
+The list that the band is in says what a limit can be. Each is written as 4.4 shows:
 
 | The band | It begins and ends at |
 | :--- | :--- |
@@ -1023,7 +1022,7 @@ Whether a limit at another kind of thing is a finding or an error of form is ope
 
 **A band states the fields of its list and no others.** A field of another list, such as `DTC blocks` in a band of `mains`, is an error of form (5.2).
 
-**A band of `mains` or of `method` states a word**, and holds for every main track of its stretch:
+**A band of `mains` lists main tracks, and a band of `method` states a word.** Each holds for every main track of its stretch:
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1036,22 +1035,19 @@ Whether a limit at another kind of thing is a finding or an error of form is ope
     "switch": "783"},
    "to": {"at": "Corporal",
     "switch": "829"},
-   "is": "Double",
    "main tracks": [
-    {"id": "T1", "name": "Main 1"},
-    {"id": "T2", "name": "Main 2"}],
-   "current of traffic":
-    {"T1": "left", "T2": "right"}}
+    {"id": "T1", "name": "Main 1",
+     "current of traffic": "right"},
+    {"id": "T2", "name": "Main 2",
+     "current of traffic": "left"}]}
 },
 ```
 
 </td><td>
 
-**`is`** · by the list, below · Expected<br>
-The kind of main track, or the method of operation.
-
-**`main tracks`** · list of main tracks, unordered · Optional · Default: none stated<br>
-The main tracks of the band. Which of them is on top is where the sections that carry its ID are drawn.
+**`main tracks`** · list of main tracks, unordered · Expected *(proposed, and not yet ruled)*<br>
+The main tracks of the band. At this point it seems correct that the list says how many there are, that an empty list says that there is none, and that the
+band has no kind (owner, 2026-12-25). Which of them is on top is where the sections that carry its ID are drawn.
 
 **`id`** of a main track · ID · Required<br>
 What a reference to the main track holds, and the tag that its sections carry. At this point it seems correct that it names one track, and that the same ID in two bands of the line is the same track, which runs in both (owner, 2026-12-25). Another main track has another ID, and can have the same name.
@@ -1061,26 +1057,22 @@ Its label.
 
 The keys `main tracks`, `id` and `name` are *proposed, and not yet ruled*.
 
-**`current of traffic`** · object: ID of a main track of the band to side · Expected where `is` is `"Double"`<br>
-The way that trains run on each main track. The current of traffic is stated in a band, for each main track by its ID.
-*Proposed, and not yet ruled:* the `mains` band holds it. At this point it seems correct that the
-side is `left` or `right`, and that the directions of the timetable (3.1) give the words that a view prints (owner, 2026-12-25).
+**`current of traffic`** of a main track · side · Optional · Default: none, and trains run on it in both directions<br>
+The way that trains run on it ([`Object:BAND`](DataModelObjects.md#18-objectband)). At this point it seems correct that each entry states its own, that automatic signals protect only that direction, and that a
+move against it needs the dispatcher's authority (owner, 2026-12-25). *Proposed, and not yet ruled:* two bands that list one main track state the same
+current for it, or none. At this point it seems correct that the side is `left` or `right`, and that the directions of the timetable (3.1) give the words that a view prints (owner, 2026-12-25).
 
 </td></tr>
 <tr valign="top"><td>
 
 ```js
-"method": {
- "A1":
-  {"from": {"station": "Luchessa"},
-   "to": {"station": "Corporal"},
-   "is": "Current of Traffic"}
-}
+"method": {"is": "CTC"}
 ```
 
 </td><td>
 
-The method of operation of a stretch.
+**`is`** · one of the words below · Expected<br>
+The method of operation. This is the subdivision's (3.1). A band of `method` states a stretch that differs, with `from`, `to` and an `is` of its own.
 
 </td></tr>
 </table>
@@ -1093,15 +1085,13 @@ The method of operation of a stretch.
 ```
 
 Exchanging the two values of `name` in the band exchanges the names of the two tracks. A section has the current of traffic of the main track whose ID it carries,
-and one that carries none has no current of traffic. In a band of `Double`, a main track whose ID no section carries is a finding. In a band of another kind the
-sections can go without the ID.
+and one that carries none has no current of traffic. *Proposed, and not yet ruled:* a main track with a current of traffic whose ID no section carries is a finding. The sections of
+a main track with none can go without the ID.
 
-No check compares `is`, or the number of entries in `main tracks`, with the track.
+No check compares the number of entries in `main tracks` with the track.
 
-| In the list | `is` |
-| :--- | :--- |
-| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"3MT"`: three, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
-| `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
+**The words for a method** are `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"` and `"Yard Limits"`. At this point it seems correct that each is an authorization, and that
+automatic block signals and a current of traffic give none (owner, 2026-12-25; [Data Model](DataModel.md) 3.3).
 
 A reader keeps a method that it does not know, and reports a warning.
 
@@ -1295,12 +1285,9 @@ blocks. Its track goes from edge `E1` of Carnadero, past the `reverse` end of sw
      {"after": "Lick", "left": 50.94, "right": 51.64}
     ],
     "mains": {
-     "M1": {"from": {"location": "Lick"}, "to": {"at": "Luchessa", "switch": "783"}, "is": "MT", "main tracks": [{"id": "T4"}]},
-     "M2": {"from": {"at": "Luchessa", "switch": "783"}, "to": {"at": "Corporal", "switch": "829"}, "is": "Double", "main tracks": [{"id": "T1", "name": "Main 1"}, {"id": "T2", "name": "Main 2"}], "current of traffic": {"T1": "left", "T2": "right"}},
-     "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Logan", "switch": "895"}, "is": "MT", "main tracks": [{"id": "T3"}]}
-    },
-    "method": {
-     "A1": {"from": {"station": "Luchessa"}, "to": {"station": "Corporal"}, "is": "Current of Traffic"}
+     "M1": {"from": {"location": "Lick"}, "to": {"at": "Luchessa", "switch": "783"}, "main tracks": [{"id": "T4"}]},
+     "M2": {"from": {"at": "Luchessa", "switch": "783"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T1", "name": "Main 1", "current of traffic": "right"}, {"id": "T2", "name": "Main 2", "current of traffic": "left"}]},
+     "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Logan", "switch": "895"}, "main tracks": [{"id": "T3"}]}
     }
    }
   }
@@ -1321,7 +1308,7 @@ blocks. Its track goes from edge `E1` of Carnadero, past the `reverse` end of sw
     },
     "track class": 2,
     "mains": {
-     "M4": {"from": {"location": "Carnadero"}, "to": {"at": "Hollister", "edge": "E1"}, "is": "MT", "main tracks": [{"id": "T5"}]}
+     "M4": {"from": {"location": "Carnadero"}, "to": {"at": "Hollister", "edge": "E1"}, "main tracks": [{"id": "T5"}]}
     },
     "method": {
      "A2": {"from": {"location": "Carnadero"}, "to": {"at": "Hollister", "edge": "E1"}, "is": "DTC", "DTC blocks": [{"name": "Carnadero", "from": {"location": "Limit 1"}}, {"name": "Hollister", "from": {"location": "Limit 2"}}]}
@@ -3212,7 +3199,6 @@ The string is the whole ID, and it matches exactly.
 | `sections` of a platform | None. `at` and `section` are always written. |
 | `track circuits` | `track circuit` |
 | `track` of a speed band | *A reading of the chart, and not yet ruled:* a main track of a `mains` band of the line, or a section, written with `at`. |
-| A key of `current of traffic` | *Proposed, and not yet ruled:* a main track of the same band |
 | `after`, and `from` and `to` of an assignment | A station of the line |
 | `leads to` | `subdivision`. It is always the string, or `null` (3.12). |
 | `masts` | `mast` |
@@ -3337,7 +3323,7 @@ section has none.
 
 ![A line with its ends, a station, a switch and a milepost](datamodel/locations.svg)
 
-A point moves with the thing that it names. In a line, a point is a location or a thing of that line, and one of another line is a finding. The kind of a band says which of these
+A point moves with the thing that it names. In a line, a point is a location or a thing of that line, and one of another line is a finding. The list that a band is in says which of these
 it may begin and end at (3.4).
 
 ## 5. Reading a File
@@ -3419,11 +3405,11 @@ those about the railroad.
 | Two current-sensing detectors stand between the same insulated joints. The item is each of the two track circuits. | 3.13 |
 | Two bands of one list share a stretch on one track. The item is each of the two bands. | 3.4 |
 | The `from` of a band lies past its `to`. | 3.4 |
-| A main track of a band of `Double` has its ID on no section. The item is the band. | 3.4 |
+| *Proposed, and not yet ruled:* a band of `mains` states no `main tracks`. | 3.4 |
+| *Proposed, and not yet ruled:* a main track with a current of traffic has its ID on no section. The item is the band. | 3.4 |
 | A section carries the IDs of two main tracks. | `"tags": ["Coast", "main track", "T1", "T2"]` |
 | A band lists two main tracks with one ID, or main tracks of two lines have one. | 3.4 |
-| *Proposed, as the field is:* a band of `Double` states no current of traffic, or leaves out one of its main tracks, or states the same one for all of them. A band of another kind states one. | 3.4 |
-| *Proposed, as the field is:* a `current of traffic` names a main track that its band does not list. | 3.4 |
+| *Proposed, and not yet ruled:* two bands list one main track and state different currents of traffic for it, or one states a current and the other none. The item is each of the two bands. | 3.4 |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |
 | A thing has no location, and neither has its place. | 4.4 |
 | A thing of track carries no line's tag. | A section with `"tags": ["main track"]` alone. |
@@ -3510,7 +3496,7 @@ The order of the fields:
 | A location | `distance` |
 | A station | `passenger`, `platforms` |
 | A platform | `sections`, `length`, `side`, `location` |
-| A band of `mains` | `from`, `to`, `is`, `main tracks`, `current of traffic` |
+| A band of `mains` | `from`, `to`, `main tracks`. An entry of `main tracks`: `id`, `name`, `current of traffic` |
 | A band of `method` | `from`, `to`, `is`, `DTC blocks` |
 | A band of `passenger speed` or `freight speed` | `from`, `to`, `limit`, `tracks`. An entry of `tracks`: `track`, `limit` |
 | An assignment | `from`, `to`, `is` |

@@ -1,9 +1,10 @@
 """It gives tools/coast.design.json the third main track of Shark. Throwaway.
 
-It runs after tracknames.py, and a second run changes nothing. tracknames.py reads two main tracks at most in a band, and refuses
-the file that this program has written:
+It runs after tracknames.py and before directions.py, and a second run changes nothing. tracknames.py reads two main tracks at most
+in a band, and refuses the file that this program has written. This program refuses the file that directions.py has written:
 
     uv run python prototypes/fileform2/threemains.py
+    uv run python prototypes/fileform2/directions.py tools/coast.design.json
     uv run python tools/derive_model.py tools/coast.design.json -o tools/coast.design.json
 
 At this point it seems correct that Main 3 is the bottom track at Shark, runs into Track 6 of San Jose and ends in Main 2 at switch 7
@@ -13,6 +14,7 @@ the normal end of each switch, to the reverse end of switch 7.
 """
 
 import json
+import sys
 from pathlib import Path
 
 FILE = Path(__file__).parent.parent.parent / "tools/coast.design.json"
@@ -21,6 +23,8 @@ END = {"at": "Bird", "switch": "7"}
 
 design = json.loads(FILE.read_text())
 places, mains = design["places"], design["layout"]["subdivision"]["Coast"]["line"]["Coast"]["mains"]
+if not all("is" in band for band in mains.values()):
+    sys.exit("tools/coast.design.json: a band has no kind: directions.py has run, and this program runs before it")
 
 here, end, way = ("Shark", "section", "S3"), "a", []
 while here != ("Bird", "switch", "7"):

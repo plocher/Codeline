@@ -133,11 +133,21 @@ rule numbers below are GCOR's.
 | CTC, centralized traffic control | 10.0 | Signal-based authority. Signals and switches that the dispatcher works govern movement directly. |
 | DTC, direct traffic control | 16.0 | Procedural authority. The track is divided into named blocks, and the dispatcher grants them by voice, block by block. |
 | TWC, track warrant control | 14.0 | Procedural authority. A written or electronic warrant grants movement between any two locations that the dispatcher and the crew can both identify, such as stations, mileposts or switches. |
-| Current of traffic | 9.14 | Signal-based authority on double track. Trains move in one designated direction on each track, under automatic block signals. |
 | Yard limits | 6.13 | A designated stretch of main track that trains and engines may occupy without authority from the dispatcher. They move at restricted speed, unless block signals govern them. |
 
-DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
-They are radio-based alternatives to timetable and train order operation.
+TT&TO predates CTC and radio. DTC and TWC entered North American rulebooks from the late 1970s to the mid-1980s.
+They depend on radio, and are alternatives to timetable and train order operation.
+
+**A current of traffic is a form of automatic block signals, and gives no authority.** At this point it seems correct that automatic block signals say
+whether something is on the track, and that a method of operation authorizes the movement (owner, 2026-12-25). The rules tell two kinds of signaled main track apart:
+
+| The main track | Its rules | What it is |
+| :--- | :--- | :--- |
+| Current of traffic | Rule 251: GCOR 9.14, NORAC 251 | A track of double track. Trains move in one designated direction on it, under automatic block signals. The current is `left` or `right` in the data model. |
+| Either direction | Rule 261: GCOR chapter 10 (CTC) and 9.15, NORAC 261 | Two or more main tracks, or single track, where the signal system governs movement in either direction on any track. |
+
+So a main track with no current of traffic under CTC is one of Rule 261. A track with no current is not thereby signaled: a railroad under TT&TO is mostly dark, with
+automatic block signals in places, and TT&TO does not require block signals.
 
 Under timetable and train order, a station was staffed by an operator who took the
 dispatcher's orders by telegraph and delivered them to trains. A train order signal at the

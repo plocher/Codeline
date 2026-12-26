@@ -367,7 +367,6 @@
          "at": "Coyote",
          "switch": "599"
         },
-        "is": "2MT",
         "main tracks": [
          {
           "id": "T1",
@@ -388,7 +387,6 @@
          "at": "Luchessa",
          "switch": "783"
         },
-        "is": "MT",
         "main tracks": [
          {
           "id": "T3"
@@ -404,15 +402,16 @@
          "at": "Corporal",
          "switch": "829"
         },
-        "is": "Double",
         "main tracks": [
          {
           "id": "T4",
-          "name": "Main 2"
+          "name": "Main 2",
+          "current of traffic": "left"
          },
          {
           "id": "T5",
-          "name": "Main 1"
+          "name": "Main 1",
+          "current of traffic": "right"
          }
         ]
        },
@@ -425,7 +424,6 @@
          "at": "Logan",
          "switch": "895"
         },
-        "is": "MT",
         "main tracks": [
          {
           "id": "T6"
@@ -441,15 +439,16 @@
          "at": "Watsonville Junction",
          "edge": "E1"
         },
-        "is": "Double",
         "main tracks": [
          {
           "id": "T7",
-          "name": "Main 2"
+          "name": "Main 2",
+          "current of traffic": "left"
          },
          {
           "id": "T8",
-          "name": "Main 1"
+          "name": "Main 1",
+          "current of traffic": "right"
          }
         ]
        },
@@ -461,7 +460,6 @@
          "at": "Bird",
          "switch": "7"
         },
-        "is": "3MT",
         "main tracks": [
          {
           "id": "T1",
@@ -476,26 +474,6 @@
           "name": "Main 3"
          }
         ]
-       }
-      },
-      "method": {
-       "A1": {
-        "from": {
-         "station": "Luchessa"
-        },
-        "to": {
-         "station": "Corporal"
-        },
-        "is": "Current of Traffic"
-       },
-       "A2": {
-        "from": {
-         "station": "Logan"
-        },
-        "to": {
-         "station": "Watsonville Junction"
-        },
-        "is": "Current of Traffic"
        }
       },
       "annotations": {
@@ -3939,7 +3917,7 @@
   }
  },
  "derived": {
-  "of": "sha256:99845af3e1dc21e6",
+  "of": "sha256:c745aae70ed37220",
   "lines": {},
   "places": {
    "Bird": {
@@ -3973,20 +3951,6 @@
      "location": "MP 51.63"
     },
     "text": "its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "band": "M3"
-    },
-    "text": "is `Double`, and states no `current of traffic`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "band": "M5"
-    },
-    "text": "is `Double`, and states no `current of traffic`"
    },
    {
     "check": "expected field",
