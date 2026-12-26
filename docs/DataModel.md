@@ -531,7 +531,7 @@ interlocking covers it.
 
 **Main track carries a tag.** Main track is the track that trains occupy by authority, under any method of operation. At
 this point it seems correct that the factory tag `main track` says which track that is (owner, 2026-12-22;
-[`Object:TAG`](DataModelObjects.md#35-objecttag)). A section, a switch, a crossing and an edge can carry it. The
+[`Object:TAG`](DataModelObjects.md#35-objecttag)). A section, a switch, a derail, a crossing and an edge can carry it. The
 two main tracks of double track carry it, and so do a crossover between them and a passing siding. The designer states
 it, and Studio proposes it ([Studio](Studio.md) 7).
 
@@ -1499,7 +1499,7 @@ checks run on a design follows from the things that it states (3.2). The list gr
 | A siding | It is under a CTC band, and no track circuit covers it. |
 | A crossover | It is under a CTC band, and no track circuit covers it. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |
-| A switch | It is `DISPATCHER`, `DUAL` or `LOCKED`, and it states that it has no track circuit, or nothing that it states covers it ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. |
+| A switch | It follows no other and states no authorization ([File Form](FileForm.md#38-switch) 3.8). It is `DISPATCHER`, `DUAL` or `LOCKED`, and it states that it has no track circuit, or nothing that it states covers it ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. |
 | A track circuit | It is in no block. It is in two, and it is not an optical detector at the joint between them. It is current-sensing, and so is another between the same insulated joints. |
 | An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
 | A crossing | No signal governs one of its tracks. |

@@ -460,7 +460,7 @@ Feature: A switch about which nothing has been said
       | attribute | value |
 
   Scenario: It grants nothing
-    Then switch.authorization is CREW
+    Then the design has a finding whose item is the switch
     And switch.operation is MANUAL
     And switch.demanded is NEITHER
     And switch.position is NEITHER
@@ -5683,7 +5683,8 @@ the Coast (owner, 2026-12-22). The two meet at an edge ([`Object:EDGE`](#42-obje
 
 **One type stands for every such territory.** At this point it seems correct that a branch, a division, a subdivision and an industrial plant with
 track work of its own are each a subdivision (owner, 2026-12-23). So the Hollister Branch and the
-Vasona Industrial Lead are each one. *Open:* whether Santa Clara and a yard storage lead are subdivisions too ([Roadmap](Roadmap.md) 6, item 26). *Proposed, and not yet ruled:* a subdivision can state its `kind`, a label for people.
+Vasona Industrial Lead are each one. Santa Clara and the yard storage lead at Michael are not subdivisions: at this point it seems
+correct that the layout stops there for now (owner, 2026-12-26), and each is an edge that states no `leads to` ([`Object:EDGE`](#42-objectedge)). *Proposed, and not yet ruled:* a subdivision can state its `kind`, a label for people.
 
 A subdivision is a named type: it has no commands, no events and no operating state.
 
@@ -6235,7 +6236,22 @@ The features enter the gate when the type is built.
 
 ### ROLE
 
-`block`: the track circuits that the designer groups to be reported as one. At this point it seems correct that the
+`block`: the track circuits that the designer groups to be read as one. At this point it seems correct that a block serves two readers (owner,
+2026-12-26):
+
+| Who reads it | What for |
+| :--- | :--- |
+| The signals, under ABS, APB and CTC | The block is occupied while any of its track circuits is, and the indications of the signals follow from that. |
+| The dispatcher | The model board shows the block as occupied. It tells the dispatcher why a signal cannot be cleared. |
+
+So the dispatcher learns of a train in two ways: directly by the occupancy, and indirectly by how the signals in the field behave.
+
+**A block is the result of the terms below it.** At this point it seems correct that track circuits are the mechanism, devices with batteries, relays and tuned circuits; that
+sections, cut and otherwise, are track with insulated joints and track circuits, as the maintainers install, wire and name it; and that a block is a set of
+sections (owner, 2026-12-26). *Proposed, and not yet ruled:* the members of a block stay its track circuits in this catalog and in the file, and each stands
+for the cut section with its detector, since [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit) is one detector and the track that it covers.
+
+At this point it seems correct that the
 designer places insulated joints and track circuits, and then groups the track circuits into blocks (owner, 2026-12-22;
 [Data Model](DataModel.md) 3.4). It is reported to the dispatcher as `XXXT`.
 
@@ -6350,7 +6366,7 @@ There is one factory tag:
 
 | The word | The object types that carry it | Its meaning |
 | :--- | :--- | :--- |
-| `main track` | The track objects: section, switch, crossing, edge. | The object is part of main track, which trains occupy by authority ([Data Model](DataModel.md) 3.3). |
+| `main track` | The track objects: section, switch, derail, crossing, edge. | The object is part of main track, which trains occupy by authority ([Data Model](DataModel.md) 3.3). |
 
 **Each line gives one tag**, as the factory gives `main track` ([`Object:LINE`](#27-objectline)). A reader knows by that which word is a line:
 
@@ -6372,8 +6388,11 @@ section names no main track.
 words, so one word that is the ID of a line or of a main track and also a word of the designer's, or `main track`, says two things. What
 becomes of such a word is open ([Roadmap](Roadmap.md) 6, item 26).
 
-A factory tag on an object of another type is a finding. Whether a derail and a joint carry `main track` is open
-([Roadmap](Roadmap.md) 6, item 26).
+**The tag `main track` is a fact of the track.** At this point it seems correct that the reverse leg of a switch that leads to track other than main track is not
+main track, with or without a derail (owner, 2026-12-26). So a derail carries the tag only where it stands in main track, and a derail on such a leg carries none.
+A joint, insulated or not, carries none: it is where two pieces of track meet.
+
+A factory tag on an object of another type is a finding.
 
 A tag is a named type: it has no commands, no events and no operating state.
 
@@ -6918,6 +6937,7 @@ says which case it is (owner, 2026-12-24):
 
 **An edge that states no `leads to` is complete.** At this point it seems correct that what is not drawn can stay ambiguous, and that the edge
 has no finding (owner, 2026-12-24). Its `name` is a label for what is beyond: "Santa Clara", "Yard storage lead". Nothing refers to it.
+The layout stops there for now, and more track of the line can be added past the edge.
 
 **An edge that leads to a subdivision that the layout does not define has a finding.** At this point it seems correct that the finding says
 that the design is not finished (owner, 2026-12-22 and 2026-12-24), and that `leads to` is a subdivision or none (owner,
@@ -7541,7 +7561,7 @@ None.
 | :--- | :--- | :--- | :--- |
 | `switch.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
 | `switch.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
-| `switch.authorization` | `Authorization`, NV config, `VITAL` | `CREW` | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
+| `switch.authorization` | `Authorization`, NV config, `VITAL` | None. Its absence is a finding, unless the switch follows another ([File Form](FileForm.md#38-switch) 3.8). | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
 | `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
@@ -7596,5 +7616,7 @@ the interlocking has found the points free and called `enable()`.
 motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
 hand thrown. The prototype calls a `DISPATCHER` switch a powered switch ([Background](Background.md) 5.3).
 
-**The defaults describe a switch about which nothing has been said.** A crew throws it
-by hand and the dispatcher has no part. It grants nothing.
+**A switch about which nothing has been said grants nothing.** It states no authorization, which is a finding, and nothing is presumed about who
+works it (owner, 2026-12-26).
+
+> **Not built yet.** `src/codeline/model/Switch.h` reads a switch with no authorization as `CREW`.

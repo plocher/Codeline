@@ -69,6 +69,9 @@ A switch that the dispatcher works or releases has an OS section of its own by d
 DEFAULT_OS. A derail has none of its own, and lies in the track circuit that covers it. It is taken as a block of its own with the same ID, a route lists it, and the derived part has no record of it, since it covers its switch and
 nothing else. A switch that states an empty list, or whose stated track circuits do not cover it, and a derail that no track circuit covers
 are findings (Object:SWITCH), and a mast gets no route over them.
+
+A switch or a derail that follows no other and states no authorization is the finding `expected field`. Nothing is presumed about it: it is not read as a
+crew's, has no default OS section, and no route goes over it.
 """
 
 import hashlib
@@ -1061,7 +1064,9 @@ def read_gangs():
                 finding("gang", place, {kind: name}, f"it follows switch {lead[1]}, which is a follower")
             if "switch.authorization" in r:
                 finding("gang", place, {kind: name}, f"it states `switch.authorization`, which its leader {lead[1]} states")
-        auth = r.get("switch.authorization", "CREW")
+        auth = r.get("switch.authorization")
+        if auth is None and "follows" not in r:
+            finding("expected field", place, {kind: name}, "states no `switch.authorization`")
         if auth in ("DISPATCHER", "DUAL") and r.get("switch.operation", "MANUAL") == "MANUAL":
             finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
 
@@ -1074,10 +1079,15 @@ def leader(place, kind, name):
     return LEADER.get((place, kind, name), (place, name))[1]
 
 
+WORKED = ("DISPATCHER", "DUAL", "LOCKED")       # the authorizations of a switch that the dispatcher works or releases
+
+
 def authorization(place, kind, name):
+    """The authorization of a switch or a derail, its leader's where it follows one. None where it is not stated: nothing is presumed
+    (File Form 3.8)."""
     at, lead = LEADER.get((place, kind, name), (place, None))
     r = PLACES[at]["switch"][lead] if lead else PLACES[place][kind][name]
-    return r.get("switch.authorization", "CREW")
+    return r.get("switch.authorization")
 
 
 # ---------------------------------------------------------------- the default OS section (File Form 3.8)
@@ -1089,7 +1099,7 @@ def read_default_os():
     """A switch that the dispatcher works or releases, and that states nothing of its track circuits, has an OS section of its own;
     a derail has none of its own. Its ID is that of the switch with `T1`, or with the first number that is free at the place."""
     for place, kind, name, r in things("switch"):
-        if "track circuits" in r or authorization(place, kind, name) == "CREW":
+        if "track circuits" in r or authorization(place, kind, name) not in WORKED:
             continue
         used = {n for k in ("track circuit", "block") for n in PLACES[place].get(k, {})} | {n for p, n in DEFAULT_OS.values() if p == place}
         DEFAULT_OS[(place, kind, name)] = (place, next(i for i in (f"{name}T{n}" for n in range(1, len(used) + 2)) if i not in used))
@@ -1755,7 +1765,7 @@ def check_crew_switches():
                         f"it is CREW, and its {', '.join(ends[:-1])} and {ends[-1]} ends are on main track under CTC")
 
 
-NO_OS = set()       # the switches and derails that the dispatcher works or releases and that have no OS section
+NO_ROUTE = set()    # the switches and derails that no route goes over: with no OS section, or with no authorization stated
 
 
 def check_os_sections():
@@ -1763,9 +1773,11 @@ def check_os_sections():
     states that it has none, and either lacks it where no track circuit covers it."""
     for place, kind, name, r in things("switch", "derail"):
         node = (place, kind, name)
-        if authorization(*node) == "CREW" or (region_root(node) in COVERED and (kind == "derail" or r.get("track circuits", True))):
+        if authorization(*node) is None:
+            NO_ROUTE.add(node)
+        if authorization(*node) not in WORKED or (region_root(node) in COVERED and (kind == "derail" or r.get("track circuits", True))):
             continue
-        NO_OS.add(node)
+        NO_ROUTE.add(node)
         finding("OS section", place, {kind: name},
                 ("no track circuit covers it" if kind == "derail" or r["track circuits"] else "it states no track circuit")
                 + f": a {kind} that the dispatcher works or releases has OS detection")
@@ -1963,8 +1975,8 @@ def derive_routes(out):
             return [b[1]] if b else []
 
         def leaves_signaled_track(port, switches, blocks):
-            """The route that ends where dark track begins, at `port`. None where a switch there lacks its OS section."""
-            if not NO_OS.intersection(MEMBERS.get(region(port), ())):
+            """The route that ends where dark track begins, at `port`. None where a switch there is one of NO_ROUTE."""
+            if not NO_ROUTE.intersection(MEMBERS.get(region(port), ())):
                 routes.append((switches, blocks, [], True))
 
         def onto(rg, at, blocks):
@@ -2017,7 +2029,7 @@ def derive_routes(out):
                     finding("route end", place, item, f"a way from it leaves the file at irj {q[2]} and at no signal; no route")
                 else:
                     walk(other_side(q), switches, blocks, seen)
-            elif q[:3] not in NO_OS:            # the finding at the switch is the report
+            elif q[:3] not in NO_ROUTE:            # the finding at the switch is the report
                 lead = leader(*q[:3])
                 if q[:3] in DEFAULT_OS:
                     blocks = onto(region_root(q[:3]), q[0], blocks)

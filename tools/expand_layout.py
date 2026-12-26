@@ -86,7 +86,7 @@ def default_os(place, record):
             lead = DESIGN["places"].get(lead.get("at", place), {}).get("switch", {}).get(lead.get("switch"), {})
         elif lead is not None:
             lead = record.get("switch", {}).get(lead, {})
-        if "track circuits" in r or (r if lead is None else lead).get("switch.authorization", "CREW") == "CREW":
+        if "track circuits" in r or (r if lead is None else lead).get("switch.authorization") not in ("DISPATCHER", "DUAL", "LOCKED"):
             continue
         used = {*record.get("track circuit", {}), *record.get("block", {}), *out}
         out.append(next(i for i in (f"{name}T{n}" for n in range(1, len(used) + 2)) if i not in used))

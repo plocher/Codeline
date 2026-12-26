@@ -349,7 +349,7 @@ What a view draws the thing on ([`Object:LAYER`](DataModelObjects.md#38-objectla
 </td></tr>
 </table>
 
-**Main track carries the tag `main track`.** A section, a switch, a crossing and an edge can carry it
+**Main track carries the tag `main track`.** A section, a switch, a derail, a crossing and an edge can carry it
 ([`Object:TAG`](DataModelObjects.md#35-objecttag)).
 
 **A thing of track states its line by a tag**: a section, a switch, a derail, a crossing and an edge each carry the
@@ -473,8 +473,8 @@ The settings that hold for every processor of the layout. It is written after `p
 </td><td>
 
 **`dispatchers`** · object: ID to dispatcher · Optional · Default: none, and the layout has one dispatcher<br>
-The dispatchers of the timetable. A dispatcher states its `name` (3.0) and nothing else. *Proposed, and not yet ruled:* a dispatcher has a record,
-and the layout holds it ([Roadmap](Roadmap.md) 6, item 26).
+The dispatchers of the timetable. A dispatcher states its `name` (3.0) and nothing else. At this point it seems correct that a dispatcher is the person who uses
+an office, and has no record (owner, 2026-12-26). What becomes of this field and of `dispatcher` is open ([Roadmap](Roadmap.md) 6, item 26).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1575,7 +1575,7 @@ What meets the end that a train takes at `REVERSE`.
 
 </td><td>
 
-**`switch.authorization`** · `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` · Optional · Default: `CREW`, or the leader's where it follows a switch<br>
+**`switch.authorization`** · `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` · Expected, unless it follows a switch, whose authorization it then has<br>
 Who may ask for the points to move.
 
 </td></tr>
@@ -1685,6 +1685,10 @@ The most that a signal may show for a route over that path.
 `switch.id` of the catalog is the key of the record, and `switch.name`, `switch.tags` and `switch.location` are its `name`, its
 `tags` and its `location`.
 
+**A switch states its authorization.** At this point it seems correct that a switch or a derail that follows no other and states none is an object with an expected
+field missing, and that nothing is presumed about it (owner, 2026-12-26). It is the finding `expected field` (5.3), it has no default OS section, and no
+route goes over it. [Studio](Studio.md) 7 places a switch with its authorization stated.
+
 **A switch that the dispatcher works or releases has an OS section by default.** At this point it seems correct that the default of
 `track circuits` follows from the authorization, which in a gang is the leader's (owner, 2026-12-26; [`Object:SWITCH`](DataModelObjects.md#2-objectswitch)):
 
@@ -1780,8 +1784,8 @@ Every field of a `switch` from `location` on<br>As for a switch (3.8). The defau
 </td></tr>
 </table>
 
-A derail has two ends, `common` and `reverse`. `normal` is an error of form. Whether a derail carries the tag
-`main track` is open ([Roadmap](Roadmap.md) 6, item 26).
+A derail has two ends, `common` and `reverse`. `normal` is an error of form. A derail carries the tag
+`main track` where it stands in main track ([`Object:TAG`](DataModelObjects.md#35-objecttag)).
 
 ### 3.10 `crossing`
 
@@ -1911,8 +1915,8 @@ the fields of every record (3.0). It has no `masts`, no `method` and no `track c
 "joint": {"K1": {"left": {"section": "S9", "end": "b"}, "right": {"section": "S10", "end": "a"}}}
 ```
 
-Two ends can also name each other with no record between them (4.2). They meet at a joint that the designer has not placed. Whether a joint carries the tag `main track` is open
-([Roadmap](Roadmap.md) 6, item 26).
+Two ends can also name each other with no record between them (4.2). They meet at a joint that the designer has not placed. A joint, insulated or not, carries no tag
+`main track` ([`Object:TAG`](DataModelObjects.md#35-objecttag)).
 
 ### 3.12 `edge`
 
@@ -3415,7 +3419,7 @@ those about the railroad.
 
 | Finding | Example |
 | :--- | :--- |
-| An expected field is missing. | A joint with nothing on its left. |
+| An expected field is missing. | A joint with nothing on its left. A switch that follows no other and states no `switch.authorization` (3.8). |
 | A reference names a thing that does not exist, of any kind. The item is the thing that states it. | A mast whose signal has no record. |
 | A band, a DTC block or an annotation names a location or a thing of another line. | The first band of a branch, at the edge of the line that the branch leaves. |
 | The two records of a connection disagree. The item is each of the two things. | Joint `J6` names section `S4`, and `S4` names another joint. |

@@ -19,6 +19,7 @@ thing changed:
   * a switch that the dispatcher works or releases has an OS section of its own where it states nothing, whatever the method of
     operation; one that states an empty list is a finding, and so is a derail that no track circuit covers, and no route goes over it
     or to it; a crew's switch has none;
+  * a switch or a derail that follows no other and states no authorization is a finding, and nothing is presumed about it: no route goes over it;
   * a disabled check gives no finding, and an ignored finding is told apart in the deriver's summary;
   * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
 
@@ -119,7 +120,7 @@ GOOD = {
         "irj": {"J1": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "1", "end": "common"}, "location": "Points"}},
         "switch": {"1": {"common": {"irj": "J1", "end": "right"}, "normal": {"section": "S2", "end": "a"},
                          "reverse": {"section": "S3", "end": "a"}, "location": "Points",
-                         "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20,
+                         "switch.authorization": "CREW", "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20,
                          "tags": MAIN}},
         "edge": {"B1": {"track": {"section": "S1", "end": "a"}, "leads to": None, "tags": MAIN},
                  "E1": {"track": {"section": "S2", "end": "b"}, "location": "C", "tags": MAIN},
@@ -682,8 +683,10 @@ FINDINGS = [
     # File Form 3.8: a gang
     (broken(SWITCH, setter("follows", "9")),
      ["A: reference: 1: its `follows` names switch 9, which does not exist"], "a switch that follows one that the file does not hold"),
-    (gang("5"), ["A: gang: 5: it follows itself",
-      "A: crew switch on CTC main track: 5: it is CREW, and its common, normal and reverse ends are on main track under CTC"], "a switch that follows itself"),
+    (gang("5"), ["A: gang: 5: it follows itself"], "a switch that follows itself, and so has no authorization: nothing is presumed about it"),
+    (broken(SWITCH, dropper("switch.authorization")), ["A: expected field: 1: states no `switch.authorization`"], "a switch that follows no other and states no authorization"),
+    (broken(LINE + ("method",), dropper("A1"), broken(SWITCH, dropper("switch.authorization"))), ["A: expected field: 1: states no `switch.authorization`"],
+     "the same on main track under CTC: it is not read as a crew's"),
     (gang("1", **{"switch.authorization": "LOCKED"}), ["A: gang: 5: it states `switch.authorization`, which its leader 1 states"],
      "a follower that states an authorization of its own"),
     (broken(SWITCH, setter("switch.authorization", "DISPATCHER")), ["A: switch operation: 1: it is DISPATCHER, and MANUAL: it has no motor"],
@@ -966,7 +969,7 @@ def longer(first, second):
 def points(d):
     """Switch 7, on T2 by its sections past it, meets joint J2 with no section between."""
     a = d["places"]["A"]
-    a["switch"]["7"] = {"common": {"irj": "J2", "end": "right"}, "normal": {"section": "S4", "end": "a"},
+    a["switch"]["7"] = {"switch.authorization": "CREW", "common": {"irj": "J2", "end": "right"}, "normal": {"section": "S4", "end": "a"},
                         "reverse": {"section": "S6", "end": "a"}, "location": "C", "tags": MAIN}
     a["irj"]["J2"]["right"] = {"switch": "7", "end": "common"}
     a["section"]["S4"]["a"] = {"switch": "7", "end": "normal"}
@@ -994,7 +997,7 @@ def three(d):
     at(d, LINE + ("mains", "M2", "main tracks")).append({"id": "T4", "name": "Main 3"})
     a = d["places"]["A"]
     a["joint"] = {"K": {"left": {"switch": "1", "end": "reverse"}, "right": {"switch": "9", "end": "common"}}}
-    a["switch"]["9"] = {"common": {"joint": "K", "end": "right"}, "normal": {"section": "S3", "end": "a"},
+    a["switch"]["9"] = {"switch.authorization": "CREW", "common": {"joint": "K", "end": "right"}, "normal": {"section": "S3", "end": "a"},
                         "reverse": {"section": "S7", "end": "a"}, "location": "Points", "tags": MAIN}
     a["switch"]["1"]["reverse"], a["section"]["S3"]["a"] = {"joint": "K", "end": "left"}, {"switch": "9", "end": "normal"}
     a["section"]["S7"] = {"a": {"switch": "9", "end": "reverse"}, "b": {"irj": "J4", "end": "left"}, "tags": [*MAIN, "T4"]}
@@ -1033,7 +1036,7 @@ for change, expected, rule in [
     got = routes(routed(change))
     check(got == expected, f"{rule}{'' if got == expected else f'; got {got}'}")
 
-ways = [{}, *({"switch.authorization": a, "switch.operation": o} for a, o in (
+ways = [*({"switch.authorization": a, "switch.operation": o} for a, o in (
     ("DISPATCHER", "POWER"), ("DUAL", "POWER"), ("LOCKED", "POWER"), ("LOCKED", "MANUAL"), ("CREW", "POWER"), ("CREW", "MANUAL"), ("CREW", "SPRING")))]
 got = [routes(routed(lambda d: at(d, SWITCH).update(w))) for w in ways]
 check(all(g == AGAINST_T2 for g in got), f"a mast has the same routes over a switch whatever its authorization and operation{'' if all(g == AGAINST_T2 for g in got) else f'; got {got}'}")
@@ -1070,7 +1073,7 @@ def branching(a):
     """Switch 8 stands in the dark track past J3, with an edge past each of its two legs."""
     a["section"]["S5"]["b"] = {"switch": "8", "end": "common"}
     a["switch"]["8"] = {"common": {"section": "S5", "end": "b"}, "normal": {"section": "S7", "end": "a"},
-                        "reverse": {"section": "S8", "end": "a"}, "location": "C", "tags": ["L"]}
+                        "reverse": {"section": "S8", "end": "a"}, "location": "C", "switch.authorization": "CREW", "tags": ["L"]}
     for end, s, edge in (("normal", "S7", "E2"), ("reverse", "S8", "E8")):
         a["section"][s] = {"a": {"switch": "8", "end": end}, "b": {"edge": edge}, "tags": ["L"]}
         a["edge"][edge] = {**a["edge"]["E2"], "track": {"section": s, "end": "b"}, "tags": ["L"]}
@@ -1135,6 +1138,28 @@ def no_detection(a):
     del a["track circuit"], a["block"]
 
 
+def no_authorization(a):
+    """Switch 1, which track circuit 2T covers, states no authorization."""
+    del a["switch"]["1"]["switch.authorization"]
+
+
+def neither(a):
+    no_statement(a)
+    del a["switch"]["1"]["switch.authorization"]
+
+
+def ungoverned(a):
+    """Switch 8 in the dark track states no authorization."""
+    branching(a)
+    del a["switch"]["8"]["switch.authorization"]
+
+
+def derail_alone(a):
+    """Derail 8D follows no switch and states no authorization."""
+    follower_covered(a)
+    del a["derail"]["8D"]["follows"]
+
+
 def crews(a):
     """No track circuit at switch 1, which is a crew's."""
     no_statement(a)
@@ -1187,6 +1212,7 @@ def one(position, *tail):
 
 
 NORMAL, DARK = one("NORMAL"), one("REVERSE", "end of signaled track")
+UNSTATED = "A: expected field: {}: states no `switch.authorization`"
 OWN = [({"1": p}, ["1T1"], "end of signaled track") for p in ("NORMAL", "REVERSE")]
 END = "A: route end: 2E: a way from it "
 UNBLOCKED = "A: route detection: 2E: a route of it runs over track that is in no block"
@@ -1213,6 +1239,10 @@ for change, expected, about, rule in [
     (no_detection, OWN, [], "the same in a design that states no track circuit: the track past the switch is dark"),
     (on_the_leg, [({"1": "NORMAL"}, ["1T1", "2T"], None), OWN[1]], [], "a route from the default OS section onto the track circuit beside it lists both"),
     (id_in_use, [(s, ["1T2"], tail) for s, _, tail in OWN], [], "where the ID of a default OS section is in use at the place, it has the next number"),
+    (no_authorization, [], [UNSTATED.format("1")], "a switch that states no authorization is a finding, and the mast has no route over it, though a track circuit covers it"),
+    (neither, [], [UNSTATED.format("1")], "a switch that states no authorization and no track circuit has no OS section, and the mast has no route over it"),
+    (ungoverned, [NORMAL], [UNSTATED.format("8")], "a switch in the dark track that states no authorization is a finding, and no route goes there"),
+    (derail_alone, [NORMAL], [UNSTATED.format("8D")], "a derail that follows no switch and states no authorization is a finding, and no route goes over it"),
     (crews, [({}, [], "end of signaled track")], [], "a crew's switch that states nothing has no track circuit, and is dark"),
     (no_os, [], [no_circuit("switch", "1")], "a dispatcher's switch that states an empty list is a finding on the switch, and the mast has no route over it"),
     (no_os_in_a_circuit, [], [no_circuit("switch", "1")], "the same, where a track circuit beside the switch reaches over it"),
@@ -1235,7 +1265,7 @@ for change, expected, about, rule in [
         code, after, err = run(json.dumps(design))
         got = [(r["sections"][0]["switches"], r["sections"][0]["blocks"], r.get("tail"))
                for r in json.loads(after).get("derived", {"places": {"A": {}}})["places"]["A"].get("route", {}).get("2E", [])]
-        found = [f for f in derived(design)[1] or [] if ": 2E: " in f or ": OS section: " in f]
+        found = [f for f in derived(design)[1] or [] if ": 2E: " in f or ": OS section: " in f or "states no `switch.authorization`" in f]
         check(code == 0 and got == expected and found == about,
               f"{rule}: {under}{'' if got == expected and found == about else f'; got {code}, {got}, {found}, {err}'}")
 
