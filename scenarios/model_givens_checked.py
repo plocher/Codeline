@@ -20,6 +20,8 @@ thing changed:
     operation; one that states an empty list is a finding, and so is a derail that no track circuit covers, and no route goes over it
     or to it; a crew's switch has none;
   * a switch or a derail that follows no other and states no authorization is a finding, and nothing is presumed about it: no route goes over it;
+    one that states no operation is a finding as well, and is not taken as one with no motor;
+  * a layout, a subdivision and a line have no field for a dispatcher;
   * a disabled check gives no finding, and an ignored finding is told apart in the deriver's summary;
   * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
 
@@ -120,7 +122,7 @@ GOOD = {
         "irj": {"J1": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "1", "end": "common"}, "location": "Points"}},
         "switch": {"1": {"common": {"irj": "J1", "end": "right"}, "normal": {"section": "S2", "end": "a"},
                          "reverse": {"section": "S3", "end": "a"}, "location": "Points",
-                         "switch.authorization": "CREW", "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20,
+                         "switch.authorization": "CREW", "switch.operation": "MANUAL", "switch.speed.normal": 60, "switch.speed.reverse": 25, "switch.freight.reverse": 20,
                          "tags": MAIN}},
         "edge": {"B1": {"track": {"section": "S1", "end": "a"}, "leads to": None, "tags": MAIN},
                  "E1": {"track": {"section": "S2", "end": "b"}, "location": "C", "tags": MAIN},
@@ -208,7 +210,7 @@ def gang(follows, **own):
         a = d["places"]["A"]
         a["section"]["S2"]["b"] = {"switch": "5", "end": "normal"}
         a["switch"]["5"] = {"normal": {"section": "S2", "end": "b"}, "common": {"section": "S4", "end": "a"},
-                            "reverse": {"section": "S5", "end": "a"}, "follows": follows, "tags": MAIN, **own}
+                            "reverse": {"section": "S5", "end": "a"}, "follows": follows, "switch.operation": "POWER", "tags": MAIN, **own}
         a["section"]["S4"] = {"a": {"switch": "5", "end": "common"}, "b": {"edge": "E1"}, "tags": MAIN}
         a["section"]["S5"] = {"a": {"switch": "5", "end": "reverse"}, "b": {"edge": "E5"}, "tags": MAIN}
         a["edge"]["E1"]["track"] = {"section": "S4", "end": "b"}
@@ -387,6 +389,10 @@ ERRORS = [
      "a distance written as a string"),
     (broken(LINE + ("equations", 0), dropper("right")), "equations, 0: the equation states no `right`",
      "an equation with no `right`"),
+    (broken(LAYOUT, setter("dispatchers", {"D1": {"name": "Coast"}})), "layout, dispatchers: a layout has no field `dispatchers`", "a layout with dispatchers"),
+    (broken(("layout", "subdivision", "S"), setter("dispatcher", "D1")), "S, dispatcher: a subdivision has no field `dispatcher`", "a subdivision with a dispatcher"),
+    (broken(LINE, setter("dispatcher", [{"from": "A", "to": "B", "is": "D1"}])), "line, L, dispatcher: a line has no field `dispatcher`",
+     "a line that assigns its stations to a dispatcher"),
     (broken(LINE, setter("begins at", {"at": "A", "edge": "B1"})), "line, L, begins at: a line has no field `begins at`",
      "a line that states where it begins"),
     (broken(LINE, setter("ends at", {"at": "A", "edge": "E1"})), "line, L, ends at: a line has no field `ends at`",
@@ -687,6 +693,11 @@ FINDINGS = [
     (broken(SWITCH, dropper("switch.authorization")), ["A: expected field: 1: states no `switch.authorization`"], "a switch that follows no other and states no authorization"),
     (broken(LINE + ("method",), dropper("A1"), broken(SWITCH, dropper("switch.authorization"))), ["A: expected field: 1: states no `switch.authorization`"],
      "the same on main track under CTC: it is not read as a crew's"),
+    (broken(SWITCH, dropper("switch.operation")), ["A: expected field: 1: states no `switch.operation`"], "a switch that follows no other and states no operation"),
+    (broken(SWITCH, dropper("switch.operation"), broken(SWITCH, setter("switch.authorization", "DISPATCHER"))), ["A: expected field: 1: states no `switch.operation`"],
+     "a dispatcher's switch that states no operation: it is not taken as one with no motor"),
+    (broken(SWITCH, dropper("switch.operation"), broken(SWITCH, dropper("switch.authorization"))),
+     ["A: expected field: 1: states no `switch.authorization`; states no `switch.operation`"], "a switch that states neither"),
     (gang("1", **{"switch.authorization": "LOCKED"}), ["A: gang: 5: it states `switch.authorization`, which its leader 1 states"],
      "a follower that states an authorization of its own"),
     (broken(SWITCH, setter("switch.authorization", "DISPATCHER")), ["A: switch operation: 1: it is DISPATCHER, and MANUAL: it has no motor"],
@@ -969,7 +980,7 @@ def longer(first, second):
 def points(d):
     """Switch 7, on T2 by its sections past it, meets joint J2 with no section between."""
     a = d["places"]["A"]
-    a["switch"]["7"] = {"switch.authorization": "CREW", "common": {"irj": "J2", "end": "right"}, "normal": {"section": "S4", "end": "a"},
+    a["switch"]["7"] = {"switch.authorization": "CREW", "switch.operation": "MANUAL", "common": {"irj": "J2", "end": "right"}, "normal": {"section": "S4", "end": "a"},
                         "reverse": {"section": "S6", "end": "a"}, "location": "C", "tags": MAIN}
     a["irj"]["J2"]["right"] = {"switch": "7", "end": "common"}
     a["section"]["S4"]["a"] = {"switch": "7", "end": "normal"}
@@ -997,7 +1008,7 @@ def three(d):
     at(d, LINE + ("mains", "M2", "main tracks")).append({"id": "T4", "name": "Main 3"})
     a = d["places"]["A"]
     a["joint"] = {"K": {"left": {"switch": "1", "end": "reverse"}, "right": {"switch": "9", "end": "common"}}}
-    a["switch"]["9"] = {"switch.authorization": "CREW", "common": {"joint": "K", "end": "right"}, "normal": {"section": "S3", "end": "a"},
+    a["switch"]["9"] = {"switch.authorization": "CREW", "switch.operation": "MANUAL", "common": {"joint": "K", "end": "right"}, "normal": {"section": "S3", "end": "a"},
                         "reverse": {"section": "S7", "end": "a"}, "location": "Points", "tags": MAIN}
     a["switch"]["1"]["reverse"], a["section"]["S3"]["a"] = {"joint": "K", "end": "left"}, {"switch": "9", "end": "normal"}
     a["section"]["S7"] = {"a": {"switch": "9", "end": "reverse"}, "b": {"irj": "J4", "end": "left"}, "tags": [*MAIN, "T4"]}
@@ -1073,7 +1084,7 @@ def branching(a):
     """Switch 8 stands in the dark track past J3, with an edge past each of its two legs."""
     a["section"]["S5"]["b"] = {"switch": "8", "end": "common"}
     a["switch"]["8"] = {"common": {"section": "S5", "end": "b"}, "normal": {"section": "S7", "end": "a"},
-                        "reverse": {"section": "S8", "end": "a"}, "location": "C", "switch.authorization": "CREW", "tags": ["L"]}
+                        "reverse": {"section": "S8", "end": "a"}, "location": "C", "switch.authorization": "CREW", "switch.operation": "MANUAL", "tags": ["L"]}
     for end, s, edge in (("normal", "S7", "E2"), ("reverse", "S8", "E8")):
         a["section"][s] = {"a": {"switch": "8", "end": end}, "b": {"edge": edge}, "tags": ["L"]}
         a["edge"][edge] = {**a["edge"]["E2"], "track": {"section": s, "end": "b"}, "tags": ["L"]}
@@ -1181,7 +1192,7 @@ def follower(a):
     """Derail 8D in the dark track follows switch 1, which the dispatcher works."""
     a["switch"]["1"]["switch.authorization"] = "DISPATCHER"
     a["section"]["S5"]["b"] = {"derail": "8D", "end": "common"}
-    a["derail"] = {"8D": {"common": {"section": "S5", "end": "b"}, "reverse": {"section": "S7", "end": "a"}, "follows": "1",
+    a["derail"] = {"8D": {"common": {"section": "S5", "end": "b"}, "reverse": {"section": "S7", "end": "a"}, "follows": "1", "switch.operation": "POWER",
                           "location": "C", "tags": ["L"]}}
     a["section"]["S7"] = {"a": {"derail": "8D", "end": "reverse"}, "b": {"edge": "E2"}, "tags": ["L"]}
     a["edge"]["E2"]["track"] = {"section": "S7", "end": "b"}

@@ -289,27 +289,29 @@ What stands at a meeting place follows the subdivision that works it: its rulebo
 its direction words, its office.
 
 **Two things can change where subdivisions meet.** The direction words: west and east
-on one, north and south on the other. And the dispatching: which dispatcher grants the
+on one, north and south on the other. And the dispatching: which office grants the
 authority, and by which method. Each subdivision has its own, so a train that
 passes the meeting place passes from one to the other.
 
 On the prototype crews often change where divisions meet. The data model does not
 hold that.
 
-**A dispatcher and an office are two things, and each is assigned its stations.** The
-dispatcher is who grants the authority. The office is the machine that works
-interlockings: a CTC machine, a screen or a tower. One dispatcher can have two machines,
-one machine can cover several subdivisions, and track under DTC has a dispatcher and no
-machine. A designer says "a dispatcher works from here to there" before any lever exists.
-That statement is an **assignment**: it gives the stations of a line, from one station to
-another, to a dispatcher or to an office. The territory of an office is the interlockings
-of its stations. It can be a part of a subdivision, or parts of several.
+**The office is the object, and a dispatcher is the person who works it.** An office is a CTC
+machine, a screen or a tower. It always has a screen, and a lever machine where one is built
+([Code Line Interface](codeline/README.CodeLine.md) 1), so track under DTC has an office too.
+At this point it seems correct that a dispatcher has no record, and that nothing in the
+design depends on how many dispatchers there are (owner, 2026-12-26).
+
+**Stations are assigned to an office.** A designer says "a dispatcher works from here to
+there" before any lever exists. That statement is an **assignment**: it gives the stations of
+a line, from one station to another, to an office. The territory of an office is the
+interlockings of its stations. It can be a part of a subdivision, or parts of several.
 
 **An assignment is a thing of the timetable.** It names stations and no distance. Each
-station has one office and one dispatcher. Where two territories meet, the split lies in
+station has one office. Where two territories meet, the split lies in
 the signaled track between the last station of the one and the first station of the
 other, and never inside a station. A layout with one office assigns nothing, and that
-office has every station. The same holds for one dispatcher.
+office has every station.
 
 **A line is the designer's statement.** A track is a line because the designer says so,
 states where it begins and where it ends ([`Object:LINE`](DataModelObjects.md#27-objectline)), and gives it stations of its own in order from an origin. Nothing in its shape makes
@@ -489,8 +491,8 @@ whether its track is detected or dark: the track circuits do (3.4).
 **Each method of operation has someone who grants its authority**: a dispatcher by
 signal under CTC, a dispatcher by voice under DTC and track warrants, a dispatcher
 through operators under timetable and train order. Yard track and industry track have
-nobody. Who that is follows from the assignment of dispatchers (above), and the band
-states only the method. So two dispatchers on one CTC railroad are two assignments
+nobody. The office that they work follows from the assignment (above), and the band
+states only the method. So two offices on one CTC railroad are two assignments
 under one method, and they meet between two stations.
 
 **A stretch of DTC is one band, with its blocks inside it.** One dispatcher has the whole stretch, and gives crews
@@ -1492,14 +1494,14 @@ checks run on a design follows from the things that it states (3.2). The list gr
 | Bands | One runs backward. Two of one list share a stretch of the same track. |
 | The main tracks of a band | Two bands list one main track and state different currents of traffic for it, or one states a current and the other none: each of the two has a finding. |
 | A section | It carries the IDs of two main tracks. |
-| Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
+| Assignments | One runs backward, or names a station that its line does not have. Two share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | No band of its line and no subdivision gives it a method of operation. |
 | A tag | A factory tag is on an object of a type that does not carry it. |
 | A siding | It is under a CTC band, and no track circuit covers it. |
 | A crossover | It is under a CTC band, and no track circuit covers it. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |
-| A switch | It follows no other and states no authorization ([File Form](FileForm.md#38-switch) 3.8). It is `DISPATCHER`, `DUAL` or `LOCKED`, and it states that it has no track circuit, or nothing that it states covers it ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. |
+| A switch | It follows no other and states no authorization or no operation ([File Form](FileForm.md#38-switch) 3.8). It is `DISPATCHER`, `DUAL` or `LOCKED`, and it states that it has no track circuit, or nothing that it states covers it ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. |
 | A track circuit | It is in no block. It is in two, and it is not an optical detector at the joint between them. It is current-sensing, and so is another between the same insulated joints. |
 | An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
 | A crossing | No signal governs one of its tracks. |

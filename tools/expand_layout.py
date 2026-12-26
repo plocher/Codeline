@@ -133,7 +133,7 @@ def expand_place(place, record, derived):
 
     if has_interlocking(record):  # File Form 3.19
         for name, sw in points:
-            auth, motor = sw.get("switch.authorization"), sw.get("switch.operation", "MANUAL") != "MANUAL"
+            auth, motor = sw.get("switch.authorization"), sw.get("switch.operation") not in (None, "MANUAL")
             if auth in ("LOCKED", "DUAL") or (auth == "CREW" and motor):
                 out.append(("field", {"switch control": name}))
         for name in locked:

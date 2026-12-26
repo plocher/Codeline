@@ -465,21 +465,6 @@ The settings that hold for every processor of the layout. It is written after `p
 <tr valign="top"><td>
 
 ```js
-"dispatchers": {
- "D1": {"name": "Coast"}
-}
-```
-
-</td><td>
-
-**`dispatchers`** · object: ID to dispatcher · Optional · Default: none, and the layout has one dispatcher<br>
-The dispatchers of the timetable. A dispatcher states its `name` (3.0) and nothing else. At this point it seems correct that a dispatcher is the person who uses
-an office, and has no record (owner, 2026-12-26). What becomes of this field and of `dispatcher` is open ([Roadmap](Roadmap.md) 6, item 26).
-
-</td></tr>
-<tr valign="top"><td>
-
-```js
 "disabled checks":
  ["dark crossover under CTC"],
 "ignored findings": [
@@ -609,17 +594,12 @@ The method of operation where no band of a line states one. Main track that neit
 
 ```js
  "office": "SouthCTC",
- "dispatcher": "D1",
 ```
 
 </td><td>
 
 **`office`** · ID of an office (3.18) · Optional · Default: the only office of the layout<br>
 The office that has every station of this subdivision, where no assignment of a line says otherwise (3.4).
-
-**`dispatcher`** · ID of a dispatcher of the layout · Optional · Default: the only dispatcher of the layout<br>
-The dispatcher who has every station of this subdivision, where no assignment of a line says otherwise. One dispatcher
-can have several offices.
 
 </td></tr>
 <tr valign="top"><td>
@@ -675,16 +655,15 @@ Here the second subdivision has its own region, its own preference and its own m
  "name": "Two Divisions",
  "rulebook": "GCOR",
  "preferences": {"switch names": "milepost"},
- "dispatchers": {"D1": {"name": "Dispatcher A"}, "D2": {"name": "Dispatcher B"}},
  "subdivision": {
   "Division A": {
-   "method": {"is": "CTC"}, "office": "Machine A", "dispatcher": "D1",
+   "method": {"is": "CTC"}, "office": "Machine A",
    "line": {"A": {"locations": [{"id": "X", "distance": 4.1}, {"id": "Y", "distance": 9.7}], "stations": {"X": {}, "Y": {}}}}
   },
   "Division B": {
    "region": "Division B",
    "preferences": {"new track": "dark"},
-   "method": {"is": "TWC"}, "dispatcher": "D2",
+   "method": {"is": "TWC"}, "office": "Screen B",
    "line": {"B": {"locations": [{"id": "Y", "distance": 112.0}, {"id": "Z", "distance": 118.3}], "stations": {"Y": {}, "Z": {}}}}
   }
  }
@@ -773,7 +752,6 @@ The class of its main track ([Data Model](DataModel.md#speed) 3.4).
 "passenger speed": { },
 "freight speed": { },
 "office": [ ],
-"dispatcher": [ ],
 "annotations": { }
 ```
 
@@ -791,8 +769,8 @@ The timetable's speed limits for passenger trains, and where.
 **`freight speed`** · object: ID to speed band (3.4) · Optional · Default: the limit of the track class<br>
 The timetable's speed limits for freight trains, and where.
 
-**`office`**, **`dispatcher`** · list of assignments (3.4), unordered · Optional · Default: the subdivision's (3.1)<br>
-Which stations each office has, and which each dispatcher has.
+**`office`** · list of assignments (3.4), unordered · Optional · Default: the subdivision's (3.1)<br>
+Which stations each office has.
 
 **`annotations`** · object: ID to annotation (3.5) · Optional · Default: none<br>
 What a view draws along the line.
@@ -1158,8 +1136,8 @@ the track class gives it ([Data Model](DataModel.md#speed) 3.4).
 **Two bands of one list that share a stretch on one track are a finding on each.** The designer ends one band where the
 next begins: bands that meet at a point share no stretch. A band whose `from` lies past its `to` is a finding.
 
-**An assignment gives stations to an office or to a dispatcher.** It is stated beside the bands, in the lists `office`
-and `dispatcher` of a line ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3):
+**An assignment gives stations to an office.** It is stated beside the bands, in the list `office` of a line
+([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3):
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -1172,11 +1150,6 @@ and `dispatcher` of a line ([Data Model](DataModel.md#33-level-1-the-main-line-s
  {"from": "Carnadero",
   "to": "Watsonville Junction",
   "is": "SouthCTC"}
-],
-"dispatcher": [
- {"from": "Lick",
-  "to": "Watsonville Junction",
-  "is": "D1"}
 ]
 ```
 
@@ -1185,15 +1158,15 @@ and `dispatcher` of a line ([Data Model](DataModel.md#33-level-1-the-main-line-s
 **`from`**, **`to`** · ID of a station of the line · Required<br>
 The first station and the last, both included, in the order of the line.
 
-**`is`** · ID of an office (3.18) or of a dispatcher (3.1) · Required<br>
-The office, or the dispatcher.
+**`is`** · ID of an office (3.18) · Required<br>
+The office.
 
 </td></tr>
 </table>
 
-Each station is in one assignment of each kind. The split between two offices lies in the signaled track between the
+Each station is in one assignment. The split between two offices lies in the signaled track between the
 last station of the one and the first of the other. A layout with one office states no assignment, and that office has
-every station. Here one dispatcher has the whole line and works it from two machines.
+every station. At this point it seems correct that nothing in the file says how many dispatchers there are (owner, 2026-12-26).
 
 **A stretch of DTC is one band, and lists its blocks:**
 
@@ -1587,7 +1560,7 @@ Who may ask for the points to move.
 
 </td><td>
 
-**`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Optional · Default: `MANUAL`<br>
+**`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Expected, unless it follows a switch<br>
 How the points move. Every word but `MANUAL` means that there is a motor.
 
 </td></tr>
@@ -1685,9 +1658,9 @@ The most that a signal may show for a route over that path.
 `switch.id` of the catalog is the key of the record, and `switch.name`, `switch.tags` and `switch.location` are its `name`, its
 `tags` and its `location`.
 
-**A switch states its authorization.** At this point it seems correct that a switch or a derail that follows no other and states none is an object with an expected
-field missing, and that nothing is presumed about it (owner, 2026-12-26). It is the finding `expected field` (5.3), it has no default OS section, and no
-route goes over it. [Studio](Studio.md) 7 places a switch with its authorization stated.
+**A switch states its authorization and its operation.** At this point it seems correct that a switch or a derail that follows no other and lacks one of them
+is an object with an expected field missing, and that nothing is presumed about it (owner, 2026-12-26). It is the finding `expected field` (5.3), which names
+each that is missing. One that states no authorization has no default OS section, and no route goes over it. [Studio](Studio.md) 7 places a switch with both stated.
 
 **A switch that the dispatcher works or releases has an OS section by default.** At this point it seems correct that the default of
 `track circuits` follows from the authorization, which in a gang is the leader's (owner, 2026-12-26; [`Object:SWITCH`](DataModelObjects.md#2-objectswitch)):
@@ -3228,8 +3201,7 @@ The string is the whole ID, and it matches exactly.
 | `signal` | `signal` |
 | `follows` | `switch` |
 | `house` of a maintainer call | `house` |
-| `office` of a subdivision, `is` of an assignment in `office` | `office` |
-| `dispatcher` of a subdivision, `is` of an assignment in `dispatcher` | `dispatcher` |
+| `office` of a subdivision, `is` of an assignment | `office` |
 | `railroad` | `railroad` |
 | `rulebook` | `rulebook` |
 | `shows` of a lamp | None. The kind is always written. |
@@ -3419,7 +3391,7 @@ those about the railroad.
 
 | Finding | Example |
 | :--- | :--- |
-| An expected field is missing. | A joint with nothing on its left. A switch that follows no other and states no `switch.authorization` (3.8). |
+| An expected field is missing. | A joint with nothing on its left. A switch that follows no other and states no `switch.authorization` or no `switch.operation` (3.8). |
 | A reference names a thing that does not exist, of any kind. The item is the thing that states it. | A mast whose signal has no record. |
 | A band, a DTC block or an annotation names a location or a thing of another line. | The first band of a branch, at the edge of the line that the branch leaves. |
 | The two records of a connection disagree. The item is each of the two things. | Joint `J6` names section `S4`, and `S4` names another joint. |
@@ -3511,10 +3483,10 @@ The order of the fields:
 | Of | Order |
 | :--- | :--- |
 | Every record | `name` first, unless its row below places it, and `tags` and `layer` last. An entry with an `id` has it before its `name`. |
-| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `dispatchers`, `tag table`, `layer table`, `groups`, `recipes`, `disabled checks`, `ignored findings`, `subdivision` |
+| The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `tag table`, `layer table`, `groups`, `recipes`, `disabled checks`, `ignored findings`, `subdivision` |
 | `preferences` | `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
-| A subdivision | `kind`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `dispatcher`, `line` |
-| A line | `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `dispatcher`, `annotations` |
+| A subdivision | `kind`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `line` |
+| A line | `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A location | `distance` |
 | A station | `passenger`, `platforms` |

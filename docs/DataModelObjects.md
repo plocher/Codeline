@@ -414,6 +414,16 @@ track that costs nothing: no signal and no route asks for the proof.
 | Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
 | Is `DISPATCHER`, `DUAL` or `LOCKED`, and states that it has no track circuit | Nothing knows whether a train is on the switch, so a dispatcher who cannot see it could move the points under a train. | Give the switch a track circuit, its own or one that it shares, or make it `CREW` ([plocher/Codeline#49](https://github.com/plocher/Codeline/issues/49)). |
 
+**A switch is one of four kinds**, and `switch.authorization` states which ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4).
+At this point it seems correct that they are these, and that a switch that is none of them is a finding (owner, 2026-12-26):
+
+| `switch.authorization` | Who operates the switch |
+| :--- | :--- |
+| `DISPATCHER` | The dispatcher only. Crews cannot operate it. It has a motor and no crew's lock. |
+| `LOCKED` | While the dispatcher has the authorization the switch is locked, and always at normal. When it is unlocked, the authorized crew operates it. |
+| `DUAL` | While the dispatcher has it, it is locked, and he operates it. When it is unlocked for a crew, the crew operates it. |
+| `CREW` | Always the crew. It is never used in a dispatcher's territory. |
+
 **A switch is covered by zero or one track circuit**
 ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), and refers to that track circuit. Some have an OS section of their own,
 some share one, and some have none.
@@ -461,7 +471,6 @@ Feature: A switch about which nothing has been said
 
   Scenario: It grants nothing
     Then the design has a finding whose item is the switch
-    And switch.operation is MANUAL
     And switch.demanded is NEITHER
     And switch.position is NEITHER
     And switch.enabled is false
@@ -5632,7 +5641,6 @@ A layout is a named type: it has no commands, no events and no operating state.
 | `directions` | `Directions` | `left` and `right` | The timetable's words for the two directions. |
 | `car length` | `uint16` *(scale feet)* | `50` | The standard car of the era. The length of a section is read as a number of them ([`Object:SECTION`](#33-objectsection)). |
 | `preferences` | `Preferences` | The default of each | How a design tool fills in what the designer leaves to it. |
-| Its dispatchers | A list of dispatchers, each with an ID and a `name` | None. The layout has one dispatcher. | *Proposed, and not yet ruled.* The dispatchers of the timetable. |
 | Its tag table | A list of tags | The factory tags | *The form of the field is proposed, and not yet ruled.* The tags that an object of the layout can list ([`Object:TAG`](#35-objecttag)). |
 | Its layer table | A list of layers | None | *The form of the field is proposed, and not yet ruled.* The layers that an object of the layout can state ([`Object:LAYER`](#38-objectlayer)). |
 | Its recipes | A list of recipes | None | *Proposed, and not yet ruled.* What Studio saved to show again ([`Object:RECIPE`](#39-objectrecipe)). |
@@ -5699,7 +5707,6 @@ The types are those of [`Object:LAYOUT`](#25-objectlayout).
 | `kind` | `string` | None | *Proposed, and not yet ruled.* A label that says what the railroad calls it, such as `branch`, `industrial lead` or `yard`. No logic reads it. |
 | `method` | The word of a method of operation | None. Main track that no band covers either is a finding. | The method of operation where no band of a line states one ([`Object:BAND`](#18-objectband)). |
 | `office` | The ID of an office | The only office of the layout | The office that has every station of the subdivision, where no assignment of a line says otherwise. |
-| `dispatcher` | The ID of a dispatcher of the layout | The only dispatcher of the layout | The dispatcher who has every station of the subdivision, where no assignment of a line says otherwise. |
 | `railroad`, `region`, `era`, `rulebook`, `mast family`, `directions`, `car length` | As in the layout | The layout's, one by one | What differs in this subdivision. |
 | `preferences` | `Preferences` | The layout's, one by one | The preferences that differ in this subdivision. |
 
@@ -5780,7 +5787,7 @@ A line is a named type: it has no commands, no events and no operating state.
 | Type | Values or fields |
 | :--- | :--- |
 | `Equation` | `after`: the last station before the point. `left` and `right`: the distance of the point by the count on each side of it. |
-| `Assignment` | `from` and `to`, each a station, both included, and the ID of the office or of the dispatcher that has them. |
+| `Assignment` | `from` and `to`, each a station, both included, and the ID of the office that has them. |
 
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
@@ -5792,7 +5799,7 @@ A line is a named type: it has no commands, no events and no operating state.
 | `mains` | A list of bands | Nothing stated | The main tracks, how they are used, and where ([`Object:BAND`](#18-objectband)). |
 | `method` | A list of bands | The subdivision's method | The method of operation, and where. |
 | `passenger speed`, `freight speed` | A list of bands each | The limit of the track class | The timetable's speed limits, and where. |
-| `office`, `dispatcher` | A list of `Assignment` each | The subdivision's | Which stations each office has, and which each dispatcher has. |
+| `office` | A list of `Assignment` | The subdivision's | Which stations each office has. |
 | `annotations` | A list of annotations | None | What a view draws along the line ([`Object:ANNOTATION`](#20-objectannotation)). |
 | Its tag | A tag | Derived | Its word is the ID of the line ([`Object:TAG`](#35-objecttag)). |
 | Its track | A list of track objects | Derived | Every thing of track that carries its tag. |
@@ -7562,7 +7569,7 @@ None.
 | `switch.id` | `string`, NV config, `RW` | What Studio assigns | It identifies the object, and every reference holds it (section 1). It is unique within its place and kind. |
 | `switch.name` | `string`, NV config, `RW` | `""` | It is a label: what the user calls the object. Nothing refers to it, and nothing is read out of it (4.2). |
 | `switch.authorization` | `Authorization`, NV config, `VITAL` | None. Its absence is a finding, unless the switch follows another ([File Form](FileForm.md#38-switch) 3.8). | Who may ask for the points to move. `DISPATCHER` or `DUAL` is refused while `switch.operation` is `MANUAL`. |
-| `switch.operation` | `Operation`, NV config, `VITAL` | `MANUAL` | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
+| `switch.operation` | `Operation`, NV config, `VITAL` | None. Its absence is a finding, unless the switch follows another ([File Form](FileForm.md#38-switch) 3.8). | How the points move. Not stated: what a write of `MANUAL` does on a switch that is `DISPATCHER` or `DUAL`. |
 | `switch.location` | `Location`, NV config, `RW` | *(none)* | Where the switch is. |
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
@@ -7616,7 +7623,7 @@ the interlocking has found the points free and called `enable()`.
 motor. It is then crew operated, and the crew asks with a lever. With `MANUAL` it is
 hand thrown. The prototype calls a `DISPATCHER` switch a powered switch ([Background](Background.md) 5.3).
 
-**A switch about which nothing has been said grants nothing.** It states no authorization, which is a finding, and nothing is presumed about who
-works it (owner, 2026-12-26).
+**A switch about which nothing has been said grants nothing.** It states no authorization and no operation, which is a finding, and nothing is presumed about who
+works it or about how its points move (owner, 2026-12-26).
 
-> **Not built yet.** `src/codeline/model/Switch.h` reads a switch with no authorization as `CREW`.
+> **Not built yet.** `src/codeline/model/Switch.h` reads a switch with no authorization as `CREW`, and one with no operation as `MANUAL`.

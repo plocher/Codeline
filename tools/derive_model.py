@@ -71,7 +71,8 @@ nothing else. A switch that states an empty list, or whose stated track circuits
 are findings (Object:SWITCH), and a mast gets no route over them.
 
 A switch or a derail that follows no other and states no authorization is the finding `expected field`. Nothing is presumed about it: it is not read as a
-crew's, has no default OS section, and no route goes over it.
+crew's, has no default OS section, and no route goes over it. One that states no operation is the same finding. It is not read as one with no motor, and
+nothing else in this program reads the operation.
 """
 
 import hashlib
@@ -224,7 +225,7 @@ CONTROLS = {"switch control": ("switch", "derail"), "signal control": ("signal",
             "maintainer call": ("maintainer call",), "train order control": ("train order",), "selector": ("ladder",),
             "track lamp": ("track circuit",)}
 NO_PLACE = ("subdivision", "line", "band", "annotation", "platform", "group", "recipe", "office", "field unit",
-            "processor", "location", "station", "main track", "dispatcher", "railroad", "rulebook", "place")
+            "processor", "location", "station", "main track", "railroad", "rulebook", "place")
 KINDS = AT_PLACE + NO_PLACE + tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")
 PLACE_BOUND = AT_PLACE + tuple(CONTROLS) + ("traffic lamp", "lamp", "lever")     # a reference to one can write `at`
 ON_LINE = ("location", "station", "main track")         # a reference to one writes `line`, where nothing else gives it
@@ -570,14 +571,14 @@ def later(path, v):
 
 
 LAYOUT = {"name": (text, "E"), **WHOLE_RAILROAD, "defaults": (DEFAULTS, "O"),
-          "dispatchers": (map_of(fields({"name": (text, "O")}, "dispatcher")), "O"), "tag table": (map_of(TAG), "O"),
+          "tag table": (map_of(TAG), "O"),
           "layer table": (map_of(LAYER), "O"), "groups": (map_of(GROUP), "O"), "recipes": (map_of(RECIPE), "O"),
           "disabled checks": (list_of(an_id), "O"), "ignored findings": (list_of(IGNORED), "O"), "subdivision": (later, "O")}
 SUBDIVISION = {**NAMED, "kind": (text, "O"), **WHOLE_RAILROAD, "method": (METHOD_OF, "O"), "office": (to("office"), "O"),
-               "dispatcher": (to("dispatcher"), "O"), "line": (later, "O")}
+               "line": (later, "O")}
 LISTS = ("mains", "method", "passenger speed", "freight speed")
 LINE = {**NAMED, "distances rise to": (SIDE, "O"), "track class": (CLASS, "O"),
-        **{f: (later, "O") for f in ("locations", "stations", "equations", *LISTS, "office", "dispatcher", "annotations")}}
+        **{f: (later, "O") for f in ("locations", "stations", "equations", *LISTS, "office", "annotations")}}
 LOCATION = {"id": (an_id, "R"), **NAMED, "distance": (DISTANCE, "O")}
 STATION = {"tags": NAMED["tags"], "layer": NAMED["layer"], "passenger": (yes_no, "O"), "platforms": (later, "O")}
 
@@ -683,9 +684,8 @@ def check_line(sp, lname, rec):
         record(lp + ("equations", i), e, EQUATION, "equation")
     for listname in LISTS:
         records(lp + (listname,), rec.get(listname), BANDS[listname], f"band of `{listname}`", lambda k: {"band": k})
-    for listname, kind in (("office", "office"), ("dispatcher", "dispatcher")):
-        list_of(fields({"from": (to("station"), "R"), "to": (to("station"), "R"), "is": (to(kind), "R")},
-                       "assignment"))(lp + (listname,), rec.get(listname, []))
+    list_of(fields({"from": (to("station"), "R"), "to": (to("station"), "R"), "is": (to("office"), "R")},
+                   "assignment"))(lp + ("office",), rec.get("office", []))
     records(lp + ("annotations",), rec.get("annotations"), ANNOTATION, "annotation", lambda k: {"annotation": k})
     for k, note in obj(rec.get("annotations")).items():         # File Form 3.5
         ends = [f for f in ("from", "to") if f in obj(note)]
@@ -1064,10 +1064,12 @@ def read_gangs():
                 finding("gang", place, {kind: name}, f"it follows switch {lead[1]}, which is a follower")
             if "switch.authorization" in r:
                 finding("gang", place, {kind: name}, f"it states `switch.authorization`, which its leader {lead[1]} states")
-        auth = r.get("switch.authorization")
+        auth, operation = r.get("switch.authorization"), r.get("switch.operation")
         if auth is None and "follows" not in r:
             finding("expected field", place, {kind: name}, "states no `switch.authorization`")
-        if auth in ("DISPATCHER", "DUAL") and r.get("switch.operation", "MANUAL") == "MANUAL":
+        if operation is None and "follows" not in r:
+            finding("expected field", place, {kind: name}, "states no `switch.operation`")
+        if auth in ("DISPATCHER", "DUAL") and operation == "MANUAL":
             finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
 
 
@@ -1671,33 +1673,31 @@ def current_beyond(side):
 
 
 def check_assignments(ln):
-    for field in ("office", "dispatcher"):
-        known = DESIGN.get("offices", {}) if field == "office" else LAYOUT_REC.get("dispatchers", {})
-        taken = {}
-        for one in ln.rec.get(field, []):
-            who = split(None, one["is"], field)[2]
-            if who not in known:
-                finding("reference", None, ln.item, f"an assignment names {field} {who}, which does not exist")
-            ends = [split(None, one[e], "station")[2] for e in ("from", "to")]
-            missing = [s for s in ends if s not in ln.stations]
-            for s in missing:
-                finding("reference", None, ln.item, f"an assignment of `{field}` names station {s}, which the line does not have")
-            if missing or any(s not in ln.index for s in ends):
-                continue
-            lo, hi = (ln.index[s] for s in ends)
-            if lo > hi:
-                finding("assignment", None, ln.item, f"the assignment of `{field}` from {ends[0]} to {ends[1]} runs backward")
-            for s in ln.stations:
-                if lo <= ln.index.get(s, -1) <= hi:
-                    if s in taken:
-                        finding("assignment", None, ln.item, f"station {s} is in two assignments of `{field}`")
-                    taken[s] = who
-        if field == "office" and len(known) > 1 and "office" not in SUBDIVISIONS[ln.sub]:
-            for place in PLACES:
-                at = place_location_of(place)
-                if at and at[0] == ln.name and at[1] in ln.stations and at[1] not in taken and has_interlocking(place):
-                    finding("station office", None, {"line": ln.name, "station": at[1]}, f"its interlocking {place} has no office: "
-                            f"no assignment gives it one, and subdivision {ln.sub} states none")
+    known, taken = DESIGN.get("offices", {}), {}
+    for one in ln.rec.get("office", []):
+        who = split(None, one["is"], "office")[2]
+        if who not in known:
+            finding("reference", None, ln.item, f"an assignment names office {who}, which does not exist")
+        ends = [split(None, one[e], "station")[2] for e in ("from", "to")]
+        missing = [s for s in ends if s not in ln.stations]
+        for s in missing:
+            finding("reference", None, ln.item, f"an assignment of `office` names station {s}, which the line does not have")
+        if missing or any(s not in ln.index for s in ends):
+            continue
+        lo, hi = (ln.index[s] for s in ends)
+        if lo > hi:
+            finding("assignment", None, ln.item, f"the assignment of `office` from {ends[0]} to {ends[1]} runs backward")
+        for s in ln.stations:
+            if lo <= ln.index.get(s, -1) <= hi:
+                if s in taken:
+                    finding("assignment", None, ln.item, f"station {s} is in two assignments of `office`")
+                taken[s] = who
+    if len(known) > 1 and "office" not in SUBDIVISIONS[ln.sub]:
+        for place in PLACES:
+            at = place_location_of(place)
+            if at and at[0] == ln.name and at[1] in ln.stations and at[1] not in taken and has_interlocking(place):
+                finding("station office", None, {"line": ln.name, "station": at[1]}, f"its interlocking {place} has no office: "
+                        f"no assignment gives it one, and subdivision {ln.sub} states none")
 
 
 def span_of(ln, place, kind, name):
@@ -1886,9 +1886,8 @@ def check_layout():
                     if x not in table:
                         finding("reference", None, {"recipe": rid}, f"its `{field}` name {x} in `{key}`, which does not exist")
     for sname, sub in SUBDIVISIONS.items():
-        for field, table in (("office", DESIGN.get("offices", {})), ("dispatcher", LAYOUT_REC.get("dispatchers", {}))):
-            if field in sub and split(None, sub[field], field)[2] not in table:
-                finding("reference", None, {"subdivision": sname}, f"its `{field}` names {show(sub[field])}, which does not exist")
+        if "office" in sub and split(None, sub["office"], "office")[2] not in DESIGN.get("offices", {}):
+            finding("reference", None, {"subdivision": sname}, f"its `office` names {show(sub['office'])}, which does not exist")
 
 
 # ---------------------------------------------------------------- the railroad, its rulebook, its masts (3.24, 3.25)
