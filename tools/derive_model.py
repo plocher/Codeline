@@ -63,10 +63,12 @@ Not built:
 Two bands that list one main track and state different currents of traffic for it, or one a current and the other none, are a finding on
 each (owner, 2026-12-26).
 
-A switch or a derail that the dispatcher works or releases and that no track circuit covers is a finding (Object:SWITCH) where its
-place states a track circuit. That condition is proposed, and not yet ruled. The method of operation is not read for it.
-A mast whose way reaches the stretch of such a switch gets no route there, and the finding at the switch is the report. At a place
-that states no track circuit the report is `route detection`, at the mast.
+Which checks run on a design is in Data Model 3.2. Each of CHECKS names the kind of thing that it validates. Validation profiles are not built.
+
+A switch that the dispatcher works or releases has an OS section of its own by default (3.8), under any method of operation:
+DEFAULT_OS. A derail has none of its own, and lies in the track circuit that covers it. It is taken as a block of its own with the same ID, a route lists it, and the derived part has no record of it, since it covers its switch and
+nothing else. A switch that states an empty list, or whose stated track circuits do not cover it, and a derail that no track circuit covers
+are findings (Object:SWITCH), and a mast gets no route over them.
 """
 
 import hashlib
@@ -746,55 +748,57 @@ if ERRORS:
 
 # ---------------------------------------------------------------- the checks and their findings (File Form 5.3)
 
+# Each check: the kind of thing it validates, and its rule. It runs on each thing of that kind that the design states, and a design
+# that states none gets none of its findings (Data Model 3.2).
 CHECKS = {
-    "expected field": "An expected field is missing.",
-    "reference": "A reference names a thing that does not exist.",
-    "unique ID": "Two things of one kind have one ID where it has to be unique (File Form 2.2).",
-    "connection": "Two ends that meet name each other (File Form 4.2, 4.3).",
-    "location": "A thing of the track, or its place, refers to a location (File Form 4.4).",
-    "line tag": "A thing of track carries the tag of its line, and a section or a switch of one line only (3.0).",
-    "factory tag": "A factory tag is on a thing of a type that carries it (Object:TAG).",
-    "edge": "An edge names a subdivision that the layout defines (3.12).",
-    "distance order": "The distances of the locations of a line rise, except across an equation (3.3).",
-    "equation": "A distance is on one side of an equation (3.2).",
-    "station location": "A station has the ID of a location of its line (3.3).",
-    "station name": "No two stations of a line have one name (Data Model 4.3).",
-    "platform sections": "A platform serves one section or two (3.3).",
-    "band limit": "A band begins and ends at a thing of the kinds that its list allows (3.4).",
-    "point": "A point is somewhere along its line (4.4).",
-    "band backward": "The `from` of a band does not lie past its `to` (3.4).",
-    "band overlap": "Two bands of one list share no stretch on one track (3.4).",
-    "main track section": "A section is of one main track at most (3.4).",
-    "current of traffic": "The bands that list one main track state one current of traffic for it, or none (3.4).",
-    "DTC block": "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
-                 "shares no stretch with another (Data Model 4.3).",
-    "assignment": "An assignment runs forward, and a station is in one of each kind (3.4).",
-    "station office": "A station with an interlocking has an office, where the layout has several (Data Model 4.3).",
-    "interlocking track": "The masts of one place cover the track of an interlocking (Data Model 4.3).",
-    "method of operation": "Main track has a method of operation (3.1).",
-    "crew switch on CTC main track": "A switch with two ends or more on main track under CTC is not CREW.",
-    "switch operation": "A switch that the dispatcher works has a motor (Data Model 4.3).",
-    "gang": "A follower follows a leader, and states no authorization of its own (3.8).",
-    "track circuit placement": "A track circuit is placed once (3.13).",
-    "track circuit overlap": "One current-sensing detector stands between the same insulated joints (3.13).",
-    "track circuit block": "A track circuit is in one block, or is an optical one at the joint between two (3.13).",
-    "empty block": "A block lists a track circuit (3.13).",
-    "mast placement": "One joint lists a mast (3.15).",
-    "mast aspects": "The rulebook of a mast has an entry for its family and its form (3.25).",
-    "mast family": "The family of the masts is one that the railroad has had by the era (3.1).",
-    "era": "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25).",
-    "OS section": "A track circuit covers a switch or a derail that the dispatcher works or releases (3.13, Object:SWITCH).",
-    "route end": "Every way from a controlled mast ends at a signal or at the end of signaled track (6.4).",
-    "route detection": "The track that a mast protects is in a block.",
-    "ladder start": "The track from the start of a ladder meets the points of one dispatcher's switch (3.27).",
-    "ladder overlap": "A switch is on one ladder (Object:SELECTOR).",
-    "ladder hand": "A switch on a ladder states its hand.",
-    "train order method": "A train order signal stands at a station under TT&TO.",
-    "train order face": "A face is a direction word of the layout, stated once (3.26).",
-    "interlocking field unit": "One field unit holds an interlocking (3.19).",
-    "processor": "An office or a field unit runs on one processor (3.20).",
-    "encoding": "An encoding is on its own kind of transport (3.21).",
-    "two processors": "The elements that serve one object are on one processor (3.22).",
+    "expected field": ("any record", "An expected field is missing."),
+    "reference": ("any record that refers", "A reference names a thing that does not exist."),
+    "unique ID": ("line, location, band, main track", "Two things of one kind have one ID where it has to be unique (File Form 2.2)."),
+    "connection": ("thing of track, joint", "Two ends that meet name each other (File Form 4.2, 4.3)."),
+    "location": ("thing of track, joint, house, sign", "A thing of the track, or its place, refers to a location (File Form 4.4)."),
+    "line tag": ("thing of track", "A thing of track carries the tag of its line, and a section or a switch of one line only (3.0)."),
+    "factory tag": ("thing at a place that is no track", "A factory tag is on a thing of a type that carries it (Object:TAG)."),
+    "edge": ("edge", "An edge names a subdivision that the layout defines (3.12)."),
+    "distance order": ("location", "The distances of the locations of a line rise, except across an equation (3.3)."),
+    "equation": ("location, equation", "A distance is on one side of an equation (3.2)."),
+    "station location": ("station", "A station has the ID of a location of its line (3.3)."),
+    "station name": ("station", "No two stations of a line have one name (Data Model 4.3)."),
+    "platform sections": ("platform", "A platform serves one section or two (3.3)."),
+    "band limit": ("band", "A band begins and ends at a thing of the kinds that its list allows (3.4)."),
+    "point": ("band, DTC block, annotation", "A point is somewhere along its line (4.4)."),
+    "band backward": ("band", "The `from` of a band does not lie past its `to` (3.4)."),
+    "band overlap": ("band", "Two bands of one list share no stretch on one track (3.4)."),
+    "main track section": ("section", "A section is of one main track at most (3.4)."),
+    "current of traffic": ("band of `mains`", "The bands that list one main track state one current of traffic for it, or none (3.4)."),
+    "DTC block": ("DTC block", "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
+                               "shares no stretch with another (Data Model 4.3)."),
+    "assignment": ("assignment", "An assignment runs forward, and a station is in one of each kind (3.4)."),
+    "station office": ("station, with several offices", "A station with an interlocking has an office, where the layout has several (Data Model 4.3)."),
+    "interlocking track": ("controlled mast", "The masts of one place cover the track of an interlocking (Data Model 4.3)."),
+    "method of operation": ("main track", "Main track has a method of operation (3.1)."),
+    "crew switch on CTC main track": ("switch", "A switch with two ends or more on main track under CTC is not CREW."),
+    "switch operation": ("switch, derail", "A switch that the dispatcher works has a motor (Data Model 4.3)."),
+    "gang": ("follower", "A follower follows a leader, and states no authorization of its own (3.8)."),
+    "track circuit placement": ("track circuit", "A track circuit is placed once (3.13)."),
+    "track circuit overlap": ("track circuit", "One current-sensing detector stands between the same insulated joints (3.13)."),
+    "track circuit block": ("track circuit", "A track circuit is in one block, or is an optical one at the joint between two (3.13)."),
+    "empty block": ("block", "A block lists a track circuit (3.13)."),
+    "mast placement": ("mast", "One joint lists a mast (3.15)."),
+    "mast aspects": ("mast", "The rulebook of a mast has an entry for its family and its form (3.25)."),
+    "mast family": ("railroad of the layout or of a subdivision", "The family of the masts is one that the railroad has had by the era (3.1)."),
+    "era": ("railroad or rulebook of the layout or of a subdivision", "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25)."),
+    "OS section": ("switch, derail", "A track circuit covers a switch or a derail that the dispatcher works or releases (3.13, Object:SWITCH)."),
+    "route end": ("controlled mast", "Every way from a controlled mast ends at a signal or at the end of signaled track (6.4)."),
+    "route detection": ("mast", "The track that a mast protects is in a block."),
+    "ladder start": ("ladder", "The track from the start of a ladder meets the points of one dispatcher's switch (3.27)."),
+    "ladder overlap": ("ladder", "A switch is on one ladder (Object:SELECTOR)."),
+    "ladder hand": ("ladder", "A switch on a ladder states its hand."),
+    "train order method": ("train order signal", "A train order signal stands at a station under TT&TO."),
+    "train order face": ("train order signal", "A face is a direction word of the layout, stated once (3.26)."),
+    "interlocking field unit": ("controlled mast", "One field unit holds an interlocking (3.19)."),
+    "processor": ("office, field unit", "An office or a field unit runs on one processor (3.20)."),
+    "encoding": ("transport", "An encoding is on its own kind of transport (3.21)."),
+    "two processors": ("element of a processor", "The elements that serve one object are on one processor (3.22)."),
 }
 LAYOUT_REC = DESIGN.get("layout", {})
 DISABLED = set(LAYOUT_REC.get("disabled checks", []))
@@ -1041,9 +1045,63 @@ def other_side(port):
     return port[0], "irj", port[2], "right" if port[3] == "left" else "left"
 
 
+# ---------------------------------------------------------------- the gangs (File Form 3.8)
+
+LEADER = {}         # (place, kind, ID) of a follower -> (place, ID) of the switch that it follows
+
+
+def read_gangs():
+    for place, kind, name, r in things("switch", "derail"):
+        lead = refers(place, r["follows"], "switch", kind, name, "follows") if "follows" in r else None
+        if lead is not None:
+            LEADER[(place, kind, name)] = lead
+            if (place, "switch", name) == (lead[0], "switch", lead[1]) and kind == "switch":
+                finding("gang", place, {kind: name}, "it follows itself")
+            elif "follows" in PLACES[lead[0]]["switch"][lead[1]]:
+                finding("gang", place, {kind: name}, f"it follows switch {lead[1]}, which is a follower")
+            if "switch.authorization" in r:
+                finding("gang", place, {kind: name}, f"it states `switch.authorization`, which its leader {lead[1]} states")
+        auth = r.get("switch.authorization", "CREW")
+        if auth in ("DISPATCHER", "DUAL") and r.get("switch.operation", "MANUAL") == "MANUAL":
+            finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
+
+
+read_gangs()
+
+
+def leader(place, kind, name):
+    """A gang is written as its leader (File Form 6.4)."""
+    return LEADER.get((place, kind, name), (place, name))[1]
+
+
+def authorization(place, kind, name):
+    at, lead = LEADER.get((place, kind, name), (place, None))
+    r = PLACES[at]["switch"][lead] if lead else PLACES[place][kind][name]
+    return r.get("switch.authorization", "CREW")
+
+
+# ---------------------------------------------------------------- the default OS section (File Form 3.8)
+
+DEFAULT_OS = {}     # (place, kind, ID) of a switch that states no `track circuits` -> (place, the ID of its OS section)
+
+
+def read_default_os():
+    """A switch that the dispatcher works or releases, and that states nothing of its track circuits, has an OS section of its own;
+    a derail has none of its own. Its ID is that of the switch with `T1`, or with the first number that is free at the place."""
+    for place, kind, name, r in things("switch"):
+        if "track circuits" in r or authorization(place, kind, name) == "CREW":
+            continue
+        used = {n for k in ("track circuit", "block") for n in PLACES[place].get(k, {})} | {n for p, n in DEFAULT_OS.values() if p == place}
+        DEFAULT_OS[(place, kind, name)] = (place, next(i for i in (f"{name}T{n}" for n in range(1, len(used) + 2)) if i not in used))
+
+
+read_default_os()
+
+
 # A region is the track that one train occupies as one: sections, switches, derails, crossings and joints that
 # are joined, cut by the insulated joints. A side of an insulated joint is a boundary of the region that it meets,
-# and one that meets nothing is a region of its own.
+# and one that meets nothing is a region of its own. A switch with the default OS section is a region of its own,
+# cut at its ends as by insulated joints.
 
 _root = {}
 
@@ -1057,19 +1115,23 @@ def region_root(x):
 
 
 for port_, other_ in CONNECTED.items():
-    if port_[1] != "irj" and other_[1] != "irj":
+    if port_[1] != "irj" and other_[1] != "irj" and node_of(port_) not in DEFAULT_OS and node_of(other_) not in DEFAULT_OS:
         _root[region_root(node_of(port_))] = region_root(node_of(other_))
 
-MEMBERS, JOINTS = {}, {}        # region -> the things in it; -> the sides of the insulated joints around it
+# region -> the things in it; -> the sides of the insulated joints around it; -> the ends of switches with the default
+# OS section around it
+MEMBERS, JOINTS, CUTS = {}, {}, {}
 for place_, kind_, name_, _ in things(*ENDS):
     for node_ in sorted({node_of((place_, kind_, name_, e)) for e in ENDS[kind_]} if kind_ != "irj" else ()):
         MEMBERS.setdefault(region_root(node_), []).append(node_)
 
 
 def region(port):
-    if port[1] != "irj":
-        return region_root(node_of(port))
+    """The region of a port. At a side of an insulated joint it is that of the track that the port meets, and so it is at an end of a
+    switch with the default OS section that meets no insulated joint."""
     other = CONNECTED.get(port)
+    if port[1] != "irj" and (node_of(port) not in DEFAULT_OS or other is None or other[1] == "irj"):
+        return region_root(node_of(port))
     return ("open", port) if other is None or other[1] == "irj" else region_root(node_of(other))
 
 
@@ -1078,8 +1140,18 @@ for place_, _, name_, _ in things("irj"):
         JOINTS.setdefault(region((place_, "irj", name_, side_)), []).append((place_, "irj", name_, side_))
 
 
+for node_ in DEFAULT_OS:
+    for end_ in ENDS[node_[1]]:
+        if region(node_ + (end_,)) != region_root(node_):
+            CUTS.setdefault(region(node_ + (end_,)), []).append(node_ + (end_,))
+
+
 def joints_of(rg):
     return JOINTS.get(rg, [])
+
+
+def cuts_of(rg):
+    return CUTS.get(rg, [])
 
 
 # ---------------------------------------------------------------- detection (File Form 3.13)
@@ -1087,8 +1159,8 @@ def joints_of(rg):
 PLACED_AT = {}      # (place, track circuit) -> the things where it stands
 CIRCUIT = {(p, n): r for p, _, n, r in things("track circuit")}
 IN_BLOCKS = {}      # (place, track circuit) -> [(place, block)]
-CIRCUITS_IN = {}    # region -> its current-sensing track circuits
-BLOCKS = {}         # region -> [(place, block)], by the current-sensing track circuits that cover it
+CIRCUITS_IN = {}    # region -> its current-sensing track circuits that the design states
+BLOCKS = {}         # region -> [(place, block)], by the current-sensing track circuits that cover it. A default OS section is a block of its ID
 COVERED = set()     # the regions where a track circuit stands, whatever its detector. The rest is dark
 
 
@@ -1117,7 +1189,8 @@ def read_detection():
         if not at and "on" not in r:
             finding("track circuit placement", tc[0], item, "it is placed nowhere: it states no `on`, and no switch, derail or "
                                                             "insulated joint lists it")
-        if len(at) > 1:
+        # Switches and derails with no insulated joint between them can share one: each lists it (File Form 3.13).
+        if len(at) > 1 and not (all(k in ("switch", "derail") for _, k, _ in at) and len({region_root(a) for a in at}) == 1):
             finding("track circuit placement", tc[0], item, "it is placed twice: at " + " and at ".join(f"{k} {n} of {p}" for p, k, n in at))
         for a in at:
             if a[1] != "irj":
@@ -1141,6 +1214,9 @@ def read_detection():
     order = {(p, n): i for i, (p, _, n, _) in enumerate(things("block"))}
     for bs in BLOCKS.values():
         bs.sort(key=order.get)
+    for node, tc in DEFAULT_OS.items():
+        COVERED.add(region_root(node))
+        BLOCKS[region_root(node)] = [tc]
     for tc, r in CIRCUIT.items():
         bs, at, item = IN_BLOCKS.get(tc, []), PLACED_AT.get(tc, []), {"track circuit": tc[1]}
         if not bs:
@@ -1219,7 +1295,8 @@ def mast_joints(*kinds):
 # ---------------------------------------------------------------- derived: track circuits, automatic signals, between
 
 def derive_track_circuits(out):
-    """File Form 6.4: what each current-sensing track circuit covers."""
+    """File Form 6.4: what each current-sensing track circuit that the design states covers. A default OS section covers its switch
+    (3.8), and is not written."""
     for rg, tcs in CIRCUITS_IN.items():
         for place, name in tcs:
             covers = {n[:3] for n in MEMBERS[rg] if n[1] in ("section", "switch", "derail", "crossing")}
@@ -1245,8 +1322,8 @@ def derive_automatic(out):
                 break
             r["protects"].append(ref(place, b[0], "block", b[1]))
             exits = [j for j in joints_of(rg) if j != port]
-            if len(exits) != 1:
-                if len(exits) > 1:
+            if len(exits) != 1 or cuts_of(rg):
+                if len(exits) + len(cuts_of(rg)) > 1:
                     took("An automatic signal whose block has a switch in it, and so more than one way out. "
                          "Its `next` was left out.")
                 break
@@ -1267,7 +1344,7 @@ def derive_between(lines):
             rg = region(port)
             b = block_of(rg, port[0])
             exits = [j for j in joints_of(rg) if j != port]
-            if b is None or len(exits) != 1 or any(n[1] in ("switch", "derail", "edge") for n in MEMBERS[rg]):
+            if b is None or len(exits) != 1 or cuts_of(rg) or any(n[1] in ("switch", "derail", "edge") for n in MEMBERS[rg]):
                 break
             blocks.append(b)
             on.update(ln.name for n in MEMBERS[rg] for ln in lines_of(n))
@@ -1302,41 +1379,6 @@ def derive_between(lines):
                  f"was written.")
         between[blocks[0][1]] = {"ends": [{"at": p, "mast": n} for p, n in ends],
                                  "blocks": [{"at": p, "block": n} for p, n in blocks]}
-
-
-# ---------------------------------------------------------------- the gangs (File Form 3.8)
-
-LEADER = {}         # (place, kind, ID) of a follower -> (place, ID) of the switch that it follows
-
-
-def read_gangs():
-    for place, kind, name, r in things("switch", "derail"):
-        lead = refers(place, r["follows"], "switch", kind, name, "follows") if "follows" in r else None
-        if lead is not None:
-            LEADER[(place, kind, name)] = lead
-            if (place, "switch", name) == (lead[0], "switch", lead[1]) and kind == "switch":
-                finding("gang", place, {kind: name}, "it follows itself")
-            elif "follows" in PLACES[lead[0]]["switch"][lead[1]]:
-                finding("gang", place, {kind: name}, f"it follows switch {lead[1]}, which is a follower")
-            if "switch.authorization" in r:
-                finding("gang", place, {kind: name}, f"it states `switch.authorization`, which its leader {lead[1]} states")
-        auth = r.get("switch.authorization", "CREW")
-        if auth in ("DISPATCHER", "DUAL") and r.get("switch.operation", "MANUAL") == "MANUAL":
-            finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
-
-
-read_gangs()
-
-
-def leader(place, kind, name):
-    """A gang is written as its leader (File Form 6.4)."""
-    return LEADER.get((place, kind, name), (place, name))[1]
-
-
-def authorization(place, kind, name):
-    at, lead = LEADER.get((place, kind, name), (place, None))
-    r = PLACES[at]["switch"][lead] if lead else PLACES[place][kind][name]
-    return r.get("switch.authorization", "CREW")
 
 
 # ---------------------------------------------------------------- levels 0 and 1: the lines and their bands
@@ -1713,20 +1755,20 @@ def check_crew_switches():
                         f"it is CREW, and its {', '.join(ends[:-1])} and {ends[-1]} ends are on main track under CTC")
 
 
-NO_OS = {}          # dark region with a switch or derail that the dispatcher works or releases -> whether a finding says so
+NO_OS = set()       # the switches and derails that the dispatcher works or releases and that have no OS section
 
 
 def check_os_sections():
-    """Object:SWITCH: a switch or a derail that the dispatcher works or releases has an OS section."""
-    for place, kind, name, _ in things("switch", "derail"):
+    """Object:SWITCH: an OS section covers a switch or a derail that the dispatcher works or releases. A switch lacks it where it
+    states that it has none, and either lacks it where no track circuit covers it."""
+    for place, kind, name, r in things("switch", "derail"):
         node = (place, kind, name)
-        if authorization(*node) == "CREW" or region_root(node) in COVERED:
+        if authorization(*node) == "CREW" or (region_root(node) in COVERED and (kind == "derail" or r.get("track circuits", True))):
             continue
-        told = bool(PLACES[place].get("track circuit"))
-        NO_OS[region_root(node)] = NO_OS.get(region_root(node), False) or told
-        if told:
-            finding("OS section", place, {kind: name},
-                    f"no track circuit covers it: a {kind} that the dispatcher works or releases has OS detection")
+        NO_OS.add(node)
+        finding("OS section", place, {kind: name},
+                ("no track circuit covers it" if kind == "derail" or r["track circuits"] else "it states no track circuit")
+                + f": a {kind} that the dispatcher works or releases has OS detection")
 
 
 def check_lines():
@@ -1922,20 +1964,12 @@ def derive_routes(out):
 
         def leaves_signaled_track(port, switches, blocks):
             """The route that ends where dark track begins, at `port`. None where a switch there lacks its OS section."""
-            if region(port) not in NO_OS:
+            if not NO_OS.intersection(MEMBERS.get(region(port), ())):
                 routes.append((switches, blocks, [], True))
-            elif not NO_OS[region(port)]:       # no finding at the switch says so
-                finding("route detection", place, item, "a route of it runs over track that is in no block")
 
-        def walk(port, switches, blocks, seen):
-            """`port` is where the route stands, having just come onto the track that it meets."""
-            if port not in CONNECTED:
-                return                  # the joint has nothing there, which is a finding on the joint
-            if dark(port):              # the end of signaled track: what lies beyond is not followed
-                leaves_signaled_track(port, switches, blocks)
-                return
-            rg = region(port)
-            b = block_of(rg, port[0])
+        def onto(rg, at, blocks):
+            """The blocks of the route once it is on region `rg`, for a reader at `at`."""
+            b = block_of(rg, at)
             if b is None:
                 finding("route detection", place, item, "a route of it runs over track that is in no block")
             elif not blocks or blocks[-1][0] != b:
@@ -1950,7 +1984,17 @@ def derive_routes(out):
                         took("The section of a block of a route that masts of several signals lead into: "
                              "the first signal by ID.")
                     sig = sigs[0]
-                blocks = blocks + [(b, sig)]
+                return blocks + [(b, sig)]
+            return blocks
+
+        def walk(port, switches, blocks, seen):
+            """`port` is where the route stands, having just come onto the track that it meets."""
+            if port not in CONNECTED:
+                return                  # the joint has nothing there, which is a finding on the joint
+            if dark(port):              # the end of signaled track: what lies beyond is not followed
+                leaves_signaled_track(port, switches, blocks)
+                return
+            blocks = onto(region(port), port[0], blocks)
             q = onward(port)
             if q is None or q in seen:
                 return
@@ -1973,8 +2017,10 @@ def derive_routes(out):
                     finding("route end", place, item, f"a way from it leaves the file at irj {q[2]} and at no signal; no route")
                 else:
                     walk(other_side(q), switches, blocks, seen)
-            else:
+            elif q[:3] not in NO_OS:            # the finding at the switch is the report
                 lead = leader(*q[:3])
+                if q[:3] in DEFAULT_OS:
+                    blocks = onto(region_root(q[:3]), q[0], blocks)
                 if q[3] == "common":
                     ways = [("normal", "NORMAL"), ("reverse", "REVERSE")] if q[1] == "switch" else [("reverse", "REVERSE")]
                 else:
@@ -2195,7 +2241,7 @@ def start_ports(place, start):
         at = start.get("at", place)
         regions = [rg for rg, bs in BLOCKS.items() if (at, start["block"]) in bs]
         return sorted(p for rg in regions for p in
-                      joints_of(rg) + [n[:3] + (e,) for n in MEMBERS[rg] if n[1] == "switch" for e in ENDS["switch"]]) or None
+                      joints_of(rg) + cuts_of(rg) + [n[:3] + (e,) for n in MEMBERS[rg] if n[1] == "switch" for e in ENDS["switch"]]) or None
     at, kind, name = split(place, start)
     if not has(at, kind, name):
         return None

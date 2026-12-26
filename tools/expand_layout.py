@@ -77,13 +77,30 @@ def has_interlocking(record):
     return any(m.get("kind") == "CONTROLLED" for m in record.get("mast", {}).values())
 
 
+def default_os(place, record):
+    """The ID of the default OS section of each switch that has one (File Form 3.8)."""
+    out = []
+    for name, r in record.get("switch", {}).items():
+        lead = r.get("follows")
+        if isinstance(lead, dict):
+            lead = DESIGN["places"].get(lead.get("at", place), {}).get("switch", {}).get(lead.get("switch"), {})
+        elif lead is not None:
+            lead = record.get("switch", {}).get(lead, {})
+        if "track circuits" in r or (r if lead is None else lead).get("switch.authorization", "CREW") == "CREW":
+            continue
+        used = {*record.get("track circuit", {}), *record.get("block", {}), *out}
+        out.append(next(i for i in (f"{name}T{n}" for n in range(1, len(used) + 2)) if i not in used))
+    return out
+
+
 def expand_place(place, record, derived):
     """(where, reference) for each appliance of a place."""
     out = []
     for kind in ("switch", "derail", "mast"):
         for name in record.get(kind, {}):
             out.append(("plant", {kind: name}))
-    for name in sorted(record.get("track circuit", {})):
+    default = default_os(place, record)
+    for name in sorted({*record.get("track circuit", {}), *default}):
         out.append(("plant", {"track circuit": name}))
     for name, board in record.get("train order", {}).items():      # File Form 3.26: a face and its lever
         for face in board["faces"]:
@@ -111,6 +128,8 @@ def expand_place(place, record, derived):
         for name, circuit in derived.get("track circuit", {}).items():
             if any(kind_of(c) == "switch" for c in circuit["covers"]):      # an OS section (File Form 3.13)
                 out.append(("office", {"track lamp": name}))
+        for name in default:
+            out.append(("office", {"track lamp": name}))
 
     if has_interlocking(record):  # File Form 3.19
         for name, sw in points:

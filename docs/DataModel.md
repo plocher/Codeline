@@ -199,6 +199,40 @@ in levels 1 and 2 requires a signal, a control point, a field unit or an office.
 All the trackage of a layout is in the data model, including a track that no
 dispatcher controls.
 
+**What a design of levels 0 and 1 says of its track.** At this point these rules seem correct (owner, 2026-12-26):
+
+| The subject | What holds |
+| :--- | :--- |
+| The track on the plan | All of it is main track. |
+| A switch on the plan, under CTC | It is the dispatcher's and is powered, and the design states both. Its OS section is the default of such a switch ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). |
+| What signals the track | What the design has: its track circuits, and its signals where it has them (3.4). The method of operation of the stretch (3.3) and the preference `new track` ([File Form](FileForm.md#31-layout-and-subdivision) 3.1) say what a design tool gives new track, as below. |
+| What is not drawn | It is not there. A finding on it says that the designer is not done, and nothing fills the gap. |
+
+| Method of operation | `new track` | A design tool gives new track |
+| :--- | :--- | :--- |
+| TT&TO | `dark` | No detection. |
+| TT&TO | `detected` | Automatic block signals. |
+| CTC | Either | Automatic block signals, and CTC at the control points. |
+
+**A default of Studio is a proposal.** At this point it seems correct that exactly two main tracks are double track, the side that trains keep to and the names that Studio
+gives are what Studio proposes, and that no check reads them (owner, 2026-12-26).
+
+**A check runs on the things that the design states.** At this point it seems correct that a check belongs to the kind of thing that it validates, and runs when the
+design states a thing of that kind (owner, 2026-12-26). A design that states none has none of that kind's findings:
+
+| The design states | The checks that run |
+| :--- | :--- |
+| Stations, and no track | Those of the stations. None of track. |
+| Main track, bands of main tracks and of method | Those of main track and of the bands too. |
+| Other things, such as a signal mast or a track circuit | Those of each of these things too. |
+
+An incomplete design is a mix, and each thing in it is checked.
+
+The checks together are every validator, which is the worst case for a design. At this point it seems correct that the user chooses in the end which checks run, by validation
+profiles that the user defines and manages (owner, 2026-12-26).
+
+> **Not built yet.** Validation profiles. A layout can disable a check (4.3).
+
 **The first two levels are drawn in layers.** Each layer answers one question, and can be drawn before the next one
 exists. The drawings show one station.
 
@@ -796,7 +830,8 @@ overlays them on the single and double track outside control points, which is wh
 from the method ([Background](Background.md) 5.2).
 
 **A section that no track circuit covers is dark.** At this point it seems correct that dark track is no second kind
-of track, and that a design that states no detection is dark (owner, 2026-12-22). The track circuits alone say it: the
+of track, and that a design that states no detection is dark (owner, 2026-12-22), outside the OS
+sections that its switches have by default ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). The track circuits alone say it: the
 subdivision and the method of operation do not. A design tool gives new track what the designer prefers for that line
 ([Studio](Studio.md) 6). Where main track has track circuits, the signals at its ends read them, and a
 layout runs on them with no dispatcher. An office, a code line and an interlocking
@@ -1445,8 +1480,8 @@ repairing one.
 **The item of a finding is one object.** What it is on track that joints cut into several sections is a question of level 2
 ([Roadmap](Roadmap.md) 6, item 26).
 
-**What a design of levels 1 and 2 is checked for.** Each of these is a finding, and the design simulates with it. The
-list grows as the data model does:
+**What a design of levels 1 and 2 is checked for.** Each of these is a finding, and the design simulates with it. Which of the
+checks run on a design follows from the things that it states (3.2). The list grows as the data model does:
 
 | Subject | A finding |
 | :--- | :--- |
@@ -1464,7 +1499,7 @@ list grows as the data model does:
 | A siding | It is under a CTC band, and no track circuit covers it. |
 | A crossover | It is under a CTC band, and no track circuit covers it. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |
-| A switch | It is `DISPATCHER`, `DUAL` or `LOCKED`, and no track circuit covers it ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. |
+| A switch | It is `DISPATCHER`, `DUAL` or `LOCKED`, and it states that it has no track circuit, or nothing that it states covers it ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). It is `DISPATCHER` or `DUAL`, and `MANUAL`. It is `CREW`, and two or more of its ends are on main track under CTC. |
 | A track circuit | It is in no block. It is in two, and it is not an optical detector at the joint between them. It is current-sensing, and so is another between the same insulated joints. |
 | An interlocking | A track leads into it with no home signal. The masts of two places cover the same track. |
 | A crossing | No signal governs one of its tracks. |

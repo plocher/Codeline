@@ -127,7 +127,7 @@ schematic in its source. Where it cannot, it asks a person.
 dispatcher works, Studio can ask for the location of the control point and propose
 the rest of it: the switch, its OS track circuit, the three masts that protect it, the
 insulated joints and the connecting track, with names that follow the railroad's
-practice. A second switch joined to the first lets more be derived. How much Studio
+practice. The OS track circuit is the default of the switch ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). A second switch joined to the first lets more be derived. How much Studio
 proposes is Studio's design, and it is not stated here. What the data model requires
 is that each of those steps can also be taken alone, and that the design is valid
 after each ([Data Model](DataModel.md) 4.3).
@@ -343,7 +343,8 @@ layer, group or place. A view "by use" can be a recipe.
 **Proposed, and not yet ruled:** an object sits directly in one group at most.
 
 **Studio runs the checks and shows the findings.** The designer enables and disables a check, and fixes,
-dismisses or ignores a finding ([Data Model](DataModel.md) 4.3).
+dismisses or ignores a finding ([Data Model](DataModel.md) 4.3). Which checks run on a design follows from the things that it states
+([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2), where validation profiles are described.
 
 **A file with an error of form can be repaired.** At this point it seems correct that there is a way to check such a file
 before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and not yet ruled:

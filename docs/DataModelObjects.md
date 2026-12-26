@@ -412,10 +412,27 @@ track that costs nothing: no signal and no route asks for the proof.
 | :--- | :--- | :--- |
 | Is in a route of a signal, and reports nothing | The route can never check. | Make the switch `LOCKED` or `DUAL`, with points that are reported. |
 | Is in the block of an automatic block signal, and reports nothing | The block can never know that the switch is lined and locked for the main track. | The same. |
-| Is `DISPATCHER`, `DUAL` or `LOCKED`, and refers to no track circuit | Nothing knows whether a train is on the switch, so a dispatcher who cannot see it could move the points under a train. | Give the switch a track circuit, its own or one that it shares, or make it `CREW` ([plocher/Codeline#49](https://github.com/plocher/Codeline/issues/49)). |
+| Is `DISPATCHER`, `DUAL` or `LOCKED`, and states that it has no track circuit | Nothing knows whether a train is on the switch, so a dispatcher who cannot see it could move the points under a train. | Give the switch a track circuit, its own or one that it shares, or make it `CREW` ([plocher/Codeline#49](https://github.com/plocher/Codeline/issues/49)). |
 
 **A switch is covered by zero or one track circuit**
-([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), and refers to that track circuit. A `CREW` switch that refers to
+([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)), and refers to that track circuit. Some have an OS section of their own,
+some share one, and some have none.
+
+**A switch that the dispatcher works or releases has an OS section of its own by default.** At this point it seems correct that the default follows
+from the kind of switch, which is its authorization (owner, 2026-12-26). In a gang the authorization is the leader's:
+
+| `switch.authorization` | Its track circuit, where the design states nothing |
+| :--- | :--- |
+| `DISPATCHER`, `DUAL`, `LOCKED` | An OS section of its own. |
+| `CREW` | None. |
+
+*Proposed, and not yet ruled:* a derail has none of its own, whatever it follows. It lies in the track circuit that covers it, which is normally its leader's.
+
+Under timetable and train order, DTC and track warrants a train crew or a tower operator throws the switches, and where there are no automatic
+block signals there is no OS section, track circuit or signal. Those switches are `CREW`. It is always correct to give each switch an OS section of its own
+(owner, 2026-12-26). How the file states the three cases, and how far the default reaches, is in [File Form](FileForm.md#38-switch) 3.8.
+
+A `CREW` switch that refers to
 none is valid, with a motor or without: the crew stands at the switch and sees the
 train.
 
@@ -2296,8 +2313,8 @@ cover it.
 Detector locking does not know who asks, so a shared detector holds every switch that the
 track circuit covers, against the dispatcher and against a crew's lever alike, while a train is
 anywhere on it. A switch that no track circuit covers has no detector locking, and only a crew
-may work it ([`Object:SWITCH`](#2-objectswitch)). Nothing assumes a track circuit for such
-a switch.
+may work it. A switch that the dispatcher works or releases has an OS section by default
+([`Object:SWITCH`](#2-objectswitch)).
 
 A track circuit says one thing: whether its track is occupied. It does not say whether
 the dispatcher sees it: a lamp of the model board says that
@@ -3457,6 +3474,7 @@ Feature: A route that leaves signaled track
 
   Scenario: A dispatcher's switch with no track circuit is the fault, and the route waits for it
     Given the dark track holds switch 9, whose switch.authorization is DISPATCHER
+    And switch 9 states that it has no track circuit
     Then the design has a finding whose item is switch 9
     And mast 8WA has no route over switch 7 REVERSE
 
@@ -6441,6 +6459,7 @@ A validation check is a named type: it has no commands, no events and no operati
 | :--- | :--- | :--- | :--- |
 | Its ID | `string` | None | What identifies it. A finding and the lists of the layout refer to it. |
 | What it checks | `string` | None | The rule, for people. |
+| What it validates | One kind of thing, or several | None | The check runs on each thing of that kind that the design states ([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2). |
 | Enabled | `bool` | Derived | `true` unless the layout lists the check as disabled. |
 
 ### BEHAVIOR

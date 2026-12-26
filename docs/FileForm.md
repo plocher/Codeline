@@ -1630,8 +1630,8 @@ The leader of its gang: the switch whose demand it shares.
 **`location`** · reference to a location (4.4) · Optional · Default: that of its place<br>
 One for the whole switch.
 
-**`track circuits`** · list of references to track circuits, unordered · Optional · Default: none<br>
-The track circuits whose detectors stand at the switch (3.13).
+**`track circuits`** · list of references to track circuits, unordered · Optional · Default: by the authorization, below<br>
+The track circuits whose detectors stand at the switch (3.13). An empty list: it has none.
 
 </td></tr>
 <tr valign="top"><td>
@@ -1684,6 +1684,24 @@ The most that a signal may show for a route over that path.
 
 `switch.id` of the catalog is the key of the record, and `switch.name`, `switch.tags` and `switch.location` are its `name`, its
 `tags` and its `location`.
+
+**A switch that the dispatcher works or releases has an OS section by default.** At this point it seems correct that the default of
+`track circuits` follows from the authorization, which in a gang is the leader's (owner, 2026-12-26; [`Object:SWITCH`](DataModelObjects.md#2-objectswitch)):
+
+| `track circuits` | The authorization | The switch has |
+| :--- | :--- | :--- |
+| Left out | `DISPATCHER`, `DUAL` or `LOCKED` | An OS section of its own, the default. |
+| Left out | `CREW` | No track circuit of its own. |
+| `["829T1"]` | Any | The track circuit that the file states: its own, or one that it shares with other switches, each of which lists it (3.13). |
+| `[]` | Any | None. On a switch that the dispatcher works or releases it is a finding (5.3). |
+
+The default OS section is a current-sensing track circuit. The stated part has no record of it, and neither has the derived part (6.4).
+*Proposed, and not yet ruled:*
+
+- It covers the switch from end to end. It ends at the ends of the switch, and a track circuit on the track beside the switch ends there too, as at an insulated joint.
+- Its ID is that of the switch with `T1`, as `829T1`. Where a track circuit or a block of the place has that ID, the number is the next one that is free: `829T2`.
+- It is a block of its own, with the same ID. A designer who wants it in a block with other track circuits states it.
+- A derail has none of its own, whatever it follows. It lies in the track circuit that covers it, which is normally its leader's, as `827D` lies in `827T1`.
 
 **A switch on main track carries the tag `main track`.** Where its `reverse` end leads to track that is not main track, as
 that of switch 827 does, the section there carries no such tag.
@@ -1757,7 +1775,7 @@ The leader of its gang (3.8).
 
 </td><td>
 
-Every field of a `switch` from `location` on<br>As for a switch (3.8).
+Every field of a `switch` from `location` on<br>As for a switch (3.8). The default of `track circuits` is none.
 
 </td></tr>
 </table>
@@ -1991,10 +2009,11 @@ The section where the detector stands.
 
 **The thing where a detector stands lists its track circuit**: switch 829 lists `829T1`, and joint `J6` lists `833T`. A detector
 on a section is stated the other way, in `on`. A track circuit is placed once. One that is placed nowhere, or twice, is a finding.
+Switches with no insulated joint between them can share one track circuit, and each of them lists it. A derail that it covers can list it too.
 
 | The detector | It covers |
 | :--- | :--- |
-| `current-sensing` | Everything between its insulated joints. From where it stands it runs out, in every direction, to the nearest insulated joints or edges. |
+| `current-sensing` | Everything between its insulated joints. From where it stands it runs out, in every direction, to the nearest insulated joints or edges, or to the ends of a switch with the default OS section (3.8). |
 | `optical` | The spot where it stands. |
 
 **An OS section is a track circuit that covers a switch**, at least to its fouling points. It can cover more, as `827T1` at Corporal covers
@@ -3389,6 +3408,8 @@ findings that are ignored (3.1). The file holds nothing of a dismissed finding.
 **An ignore whose finding does not arise is deleted silently.** That is when its check runs and does not give the finding.
 *Proposed, and not yet ruled:* Studio is what deletes the ignore, and a tool that only reads the design leaves the list as it is.
 
+**Which checks run on a design** follows from the things that it states ([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2).
+
 These findings are about the records. [Data Model](DataModel.md#43-what-changes-the-data-model-and-what-reads-it) 4.3 lists
 those about the railroad.
 
@@ -3401,7 +3422,7 @@ those about the railroad.
 | A block lists no track circuit. | A block left over when its track was removed. |
 | A track circuit is placed nowhere, or twice. | 3.13 |
 | A track circuit is in no block, or in two and is no optical detector at the joint between them. | 3.13 |
-| No track circuit covers a switch or a derail that the dispatcher works or releases, whatever the method of operation there. The item is the switch or the derail. Its authorization is `DISPATCHER`, `DUAL` or `LOCKED`, and in a gang that is the leader's. *Proposed, and not yet ruled:* the check begins at a place with the first track circuit that the place states. | Switch 829 with no `829T1` ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). |
+| A switch that the dispatcher works or releases states an empty list of `track circuits`, or no track circuit covers it, or none covers a derail that the dispatcher works or releases. The item is the switch or the derail. Its authorization is `DISPATCHER`, `DUAL` or `LOCKED`, and in a gang that is the leader's. | Switch 829 with `"track circuits": []` ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). |
 | Two current-sensing detectors stand between the same insulated joints. The item is each of the two track circuits. | 3.13 |
 | Two bands of one list share a stretch on one track. The item is each of the two bands. | 3.4 |
 | The `from` of a band lies past its `to`. | 3.4 |
@@ -3769,7 +3790,8 @@ home signal of an interlocking.
 </td><td>
 
 **`track circuit`** · object: current-sensing track circuit to what it covers<br>
-Each current-sensing track circuit of that place. An optical one covers the spot where it stands, and is left out.
+Each current-sensing track circuit that the file states at that place. An optical one covers the spot where it stands, and a default OS section
+covers its switch (3.8). Both are left out.
 
 **`covers`** · list of references, unordered<br>
 Each section, switch, derail and crossing from where the detector stands out to the nearest insulated joints or edges.
