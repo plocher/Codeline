@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="250" viewBox="0 0 680 250" font-family="Helvetica, Arial, sans-serif">
+<title>Which record names which</title>
+<desc>At the top, switch 829, insulated joint J3 with mast 830WAB, and track 832T. Below, their records. Switch 829 and joint J3 name each other. Joint J3 names track 832T and mast 830WAB. Mast 830WAB names signal 830. Block 829T1 names switch 829. Nothing else names anything.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="250" rx="4" fill="#F1EFE8"/>
+<path d="M40 70 H640" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M60 100 H140 L170 70" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<circle cx="170" cy="70" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M330 61 V79" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M330 61 V50" fill="none" stroke="#0F6E56" stroke-width="1.5"/>
+<circle cx="330" cy="44" r="5" fill="#E1F5EE" stroke="#0F6E56" stroke-width="1.5"/>
+<text x="330" y="33" text-anchor="middle" font-size="12" fill="#0F6E56">← 830WAB</text>
+<text x="170" y="54" text-anchor="middle" font-size="12" fill="#3C3489" font-weight="bold">829</text>
+<text x="330" y="96" text-anchor="middle" font-size="12" fill="#993C1D">J3</text>
+<text x="500" y="96" text-anchor="middle" font-size="12" fill="#2C2C2A">832T</text>
+<rect x="60" y="120" width="130" height="36" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
+<text x="125" y="135" text-anchor="middle" font-size="12" fill="#5F5E5A">switch</text>
+<text x="125" y="150" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">829</text>
+<rect x="275" y="120" width="130" height="36" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
+<text x="340" y="135" text-anchor="middle" font-size="12" fill="#5F5E5A">irj</text>
+<text x="340" y="150" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">J3</text>
+<rect x="490" y="120" width="130" height="36" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
+<text x="555" y="135" text-anchor="middle" font-size="12" fill="#5F5E5A">track</text>
+<text x="555" y="150" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">832T</text>
+<rect x="60" y="200" width="130" height="36" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
+<text x="125" y="215" text-anchor="middle" font-size="12" fill="#5F5E5A">block</text>
+<text x="125" y="230" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">829T1</text>
+<rect x="275" y="200" width="130" height="36" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
+<text x="340" y="215" text-anchor="middle" font-size="12" fill="#5F5E5A">mast</text>
+<text x="340" y="230" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">830WAB</text>
+<rect x="490" y="200" width="130" height="36" rx="4" fill="#FFFFFF" stroke="#5F5E5A"/>
+<text x="555" y="215" text-anchor="middle" font-size="12" fill="#5F5E5A">signal</text>
+<text x="555" y="230" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">830</text>
+<path d="M194 138 H271" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M405 138 H486" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M340 156 V196" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M405 218 H486" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M125 200 V160" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="232" y="132" text-anchor="middle" font-size="12" fill="#5F5E5A">both</text>
+<text x="445" y="132" text-anchor="middle" font-size="12" fill="#5F5E5A">right</text>
+<text x="348" y="181" text-anchor="start" font-size="12" fill="#5F5E5A">masts</text>
+<text x="445" y="212" text-anchor="middle" font-size="12" fill="#5F5E5A">signal</text>
+<text x="133" y="183" text-anchor="start" font-size="12" fill="#5F5E5A">sections</text>
+</svg>

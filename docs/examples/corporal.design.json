@@ -1,0 +1,242 @@
+{
+ "version": "0.1",
+ "layout": {
+  "name": "SPCoast",
+  "railroad": "SP",
+  "region": "Coast Line",
+  "era": "1992",
+  "directions": {"left": "West", "right": "East"},
+  "tag table": {
+   "beet trains": {"meaning": "The track and the switches that the beet trains use."}
+  },
+  "subdivision": {
+   "Coast": {
+    "method": {"is": "CTC"},
+    "line": {
+     "Coast": {
+      "locations": [
+       {"id": "Corporal", "distance": 83.0},
+       {"id": "Sargent", "distance": 83.6}
+      ],
+      "stations": {
+       "Corporal": {},
+       "Sargent": {}
+      },
+      "mains": {
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "main tracks": [{"id": "T3"}]}
+      }
+     }
+    }
+   }
+  }
+ },
+ "railroads": {
+  "SP": {"name": "Southern Pacific", "entries": [{"from": 1990, "rulebook": "SP-1990", "mast family": "COLOR_LIGHT"}, {"from": 1996, "rulebook": "GCOR", "mast family": "COLOR_LIGHT"}]}
+ },
+ "rulebooks": {
+  "GCOR": {
+   "from": 1985
+  },
+  "SP-1990": {
+   "from": 1990,
+   "masts": {
+    "COLOR_LIGHT": {
+     "1 head": {"STOP": ["RED"], "APPROACH": ["YELLOW"], "ADVANCE_APPROACH": ["flashing YELLOW"], "CLEAR": ["GREEN"]},
+     "2 heads": {"STOP": ["RED", "RED"], "APPROACH": ["YELLOW", "RED"], "ADVANCE_APPROACH": ["flashing YELLOW", "RED"], "CLEAR": ["GREEN", "RED"], "DIVERGING_APPROACH": ["RED", "YELLOW"], "DIVERGING_CLEAR": ["RED", "GREEN"]}
+    }
+   }
+  }
+ },
+ "places": {
+  "Corporal": {
+   "block": {
+    "827T1": {"track circuits": ["827T1"]},
+    "829T1": {"track circuits": ["829T1"]},
+    "832T": {"track circuits": ["832T", "833T"]},
+    "834T": {"track circuits": ["833T", "834T"]}
+   },
+   "derail": {
+    "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["Coast", "beet trains"]}
+   },
+   "edge": {
+    "B1": {"track": {"section": "S3", "end": "b"}, "leads to": null, "tags": ["Coast"]}
+   },
+   "irj": {
+    "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
+    "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"]},
+    "J3": {"left": {"switch": "829", "end": "common"}, "right": {"section": "S1", "end": "a"}, "masts": ["830WAB"]},
+    "J4": {"left": {"derail": "827D", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["828WA"]},
+    "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}},
+    "J6": {"left": {"section": "S1", "end": "b"}, "right": {"section": "S4", "end": "a"}, "masts": ["831WA", "832EA"], "track circuits": ["833T"]}
+   },
+   "mast": {
+    "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": 1},
+    "828WA": {"kind": "CONTROLLED", "signal": "828", "direction": "left", "heads": 1},
+    "830EAB": {"kind": "CONTROLLED", "signal": "830", "direction": "right", "heads": 2},
+    "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": 2},
+    "831WA": {"kind": "PERMISSIVE", "direction": "left", "heads": 1},
+    "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1}
+   },
+   "section": {
+    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
+    "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
+    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"edge": "B1"}, "tags": ["Coast", "beet trains"]},
+    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
+   },
+   "signal": {
+    "828": {"signal.time": 2000},
+    "830": {"signal.time": 2000}
+   },
+   "switch": {
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"]},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"]}
+   },
+   "track circuit": {
+    "827T1": {"detector": "current-sensing"},
+    "829T1": {"detector": "current-sensing"},
+    "832T": {"on": {"section": "S1"}, "detector": "current-sensing"},
+    "833T": {"detector": "optical"},
+    "834T": {"on": {"section": "S4"}, "detector": "current-sensing"}
+   }
+  },
+  "Sargent": {
+   "block": {
+    "836T": {"track circuits": ["836T"]}
+   },
+   "irj": {
+    "J1": {"left": {"at": "Corporal", "section": "S4", "end": "b"}, "right": {"section": "S1", "end": "a"}, "masts": ["833WA", "834EA"]},
+    "J2": {"left": {"section": "S1", "end": "b"}, "masts": ["836EA"]}
+   },
+   "mast": {
+    "833WA": {"kind": "PERMISSIVE", "direction": "left", "heads": 1},
+    "834EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1},
+    "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1}
+   },
+   "section": {
+    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
+   },
+   "signal": {
+    "836": {"signal.time": 2000}
+   },
+   "track circuit": {
+    "836T": {"on": {"section": "S1"}, "detector": "current-sensing"}
+   }
+  }
+ },
+ "offices": {
+  "SouthCTC": {}
+ },
+ "field units": {
+  "Corporal": {"interlockings": ["Corporal"]},
+  "Sargent": {"interlockings": ["Sargent"]}
+ },
+ "processors": {
+  "Corporal": {
+   "board": "cpNode-Xiao",
+   "runs": [{"field unit": "Corporal"}],
+   "boards": [
+    {"type": "cpNode-IOX", "chips": {"0x20": {"type": "MCP23017"}}},
+    {"type": "cpNode-IOX", "chips": {"0x21": {"type": "MCP23017"}}},
+    {"type": "cpNode-IOX", "chips": {"0x22": {"type": "MCP23017"}}}
+   ],
+   "devices": [
+    {"type": "SWITCH", "serves": {"at": "Corporal", "derail": "827D"}, "wiring": {"M": "0x22/4", "N": "0x22/5", "R": "0x22/6"}},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "828EA"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/0", "S1": "0x20/1"}}]},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "828WA"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/2", "S1": "0x20/3"}}]},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "830EAB"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/4", "S1": "0x20/5"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/6", "S1": "0x20/7"}}]},
+    {"type": "MAST", "serves": {"at": "Corporal", "mast": "830WAB"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]},
+    {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "827"}, {"at": "Corporal", "track circuit": "827T1"}], "wiring": {"M": "0x21/8", "N": "0x21/9", "OCC": "0x21/11", "R": "0x21/10"}},
+    {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "829"}, {"at": "Corporal", "track circuit": "829T1"}], "wiring": {"M": "0x21/12", "N": "0x21/13", "OCC": "0x21/15", "R": "0x21/14"}},
+    {"type": "LOCK_LEVER", "serves": {"at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x21/1", "WLQ": "0x21/3", "WLQK": "0x21/2"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Corporal", "switch control": "827"}, "wiring": {"NWK": "0x21/4", "NWS": "0x21/7", "RWK": "0x21/5", "RWS": "0x21/6"}}
+   ],
+   "elements": [
+    {"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "832T"}, "wiring": {"OCC": "0x22/1"}, "holdoff.dropout_ms": 1500}
+   ]
+  },
+  "SouthCTC": {
+   "board": "cpNode-Xiao",
+   "runs": [{"office": "SouthCTC"}],
+   "chips": {
+    "0x1A": {"type": "MAX7313"},
+    "0x1B": {"type": "MAX7313"}
+   },
+   "transports": {
+    "MQTT": {"kind": "MQTT", "broker": "192.168.1.21:1883", "encodings": {"AAR": {"topic": "/layout/SPCoast/codeline"}}}
+   },
+   "devices": [
+    {"type": "LOCK_LEVER", "serves": {"at": "Corporal", "lock control": "827"}, "wiring": {"WLK": "0x1A/0", "WLQK": "0x1A/1", "WLS": "0x1A/6"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Corporal", "signal control": "828"}, "wiring": {"HS": "0x1A/10", "NGK": "0x1A/13", "NGS": "0x1A/9", "SGK": "0x1A/14", "SGS": "0x1A/11", "STOP": "0x1A/15"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Corporal", "signal control": "830"}, "wiring": {"HS": "0x1B/10", "NGK": "0x1B/13", "NGS": "0x1B/9", "SGK": "0x1B/14", "SGS": "0x1B/11", "STOP": "0x1B/15"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Corporal", "switch control": "829"}, "wiring": {"NWK": "0x1B/0", "NWS": "0x1B/7", "RWK": "0x1B/1", "RWS": "0x1B/6"}}
+   ],
+   "elements": [
+    {"type": "CONTACT", "serves": {"code": "Corporal"}, "wiring": {"CONTACT": "0x1B/12"}},
+    {"type": "LAMP", "serves": {"at": "Corporal", "track lamp": "827T1"}, "wiring": {"LAMP": "0x1A/3"}},
+    {"type": "LAMP", "serves": {"at": "Corporal", "track lamp": "829T1"}, "wiring": {"LAMP": "0x1A/4"}}
+   ]
+  }
+ },
+ "derived": {
+  "of": "sha256:632e55e0f0ea148d",
+  "lines": {
+   "Coast": {
+    "between": {
+     "832T": {"ends": [{"at": "Corporal", "mast": "830WAB"}, {"at": "Sargent", "mast": "836EA"}], "blocks": [{"at": "Corporal", "block": "832T"}, {"at": "Corporal", "block": "834T"}, {"at": "Sargent", "block": "836T"}]}
+    }
+   }
+  },
+  "places": {
+   "Corporal": {
+    "route": {
+     "828EA": [
+      {"sections": [{"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}, {"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}]},
+      {"sections": [{"signal": "828", "switches": {"827": "REVERSE"}, "blocks": ["827T1"]}], "tail": "end of signaled track"}
+     ],
+     "828WA": [
+      {"sections": [{"signal": "828", "switches": {"827": "REVERSE"}, "blocks": ["827T1"]}]}
+     ],
+     "830EAB": [
+      {"sections": [{"signal": "830", "switches": {"829": "REVERSE"}, "blocks": ["829T1"]}]}
+     ],
+     "830WAB": [
+      {"sections": [{"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}, {"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}], "approach": "832T"},
+      {"sections": [{"signal": "830", "switches": {"829": "REVERSE"}, "blocks": ["829T1"]}], "approach": "832T"}
+     ]
+    },
+    "automatic": {
+     "831WA": {"protects": ["832T"], "approach": "834T", "next": {"mast": "830WAB"}},
+     "832EA": {"protects": ["834T"], "approach": "832T", "next": {"at": "Sargent", "mast": "834EA"}}
+    },
+    "track circuit": {
+     "827T1": {"covers": [{"derail": "827D"}, {"section": "S2"}, {"switch": "827"}]},
+     "829T1": {"covers": [{"switch": "829"}]},
+     "832T": {"covers": [{"section": "S1"}]},
+     "834T": {"covers": [{"section": "S4"}]}
+    },
+    "findings": [
+     {"check": "expected field", "item": {"irj": "J1"}, "text": "nothing on its left"},
+     {"check": "expected field", "item": {"irj": "J2"}, "text": "nothing on its left"}
+    ]
+   },
+   "Sargent": {
+    "automatic": {
+     "833WA": {"protects": [{"at": "Corporal", "block": "834T"}], "approach": "836T", "next": {"at": "Corporal", "mast": "831WA"}},
+     "834EA": {"protects": ["836T"], "approach": {"at": "Corporal", "block": "834T"}, "next": {"mast": "836EA"}}
+    },
+    "track circuit": {
+     "836T": {"covers": [{"section": "S1"}]}
+    },
+    "findings": [
+     {"check": "expected field", "item": {"irj": "J2"}, "text": "nothing on its right"}
+    ]
+   }
+  },
+  "field units": {
+   "Corporal": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
+  },
+  "findings": [
+   {"check": "processor", "item": {"field unit": "Sargent"}, "text": "it runs on no processor"}
+  ]
+ }
+}

@@ -102,7 +102,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Steps the mast through each valid indication defined by `mast.rulebook` (or each head's lamps/presets) for `count` passes, holding each step for `dwell_ms`.
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.heads`, `mast.rulebook`, `apb.*`, and direct per-head overrides bypassing rulebook translation—e.g., `setAttribute("head.A.position.current", ASSIGN, CLEAR)` (or `INCREMENT`/`DECREMENT`), `setAttribute("head.A.position.presets.CLEAR", ASSIGN, 7250)`, `setAttribute("head.A.color.current", ASSIGN, YELLOW)`, `setAttribute("head.A.RED.onoff.on", ASSIGN, true)`.
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.heads`, `mast.rulebook`, `apb.*`, and direct per-head overrides bypassing rulebook translation—e.g., `setAttribute("head.A.position.current", ASSIGN, CLEAR)` (or `INCREMENT`/`DECREMENT`), `setAttribute("head.A.position.presets.CLEAR", ASSIGN, 7250)`, `setAttribute("head.A.color.current", ASSIGN, YELLOW)`, `setAttribute("head.A.RED.onoff.state", ASSIGN, true)`.
 - **Standalone APB Hold**: If `Cluster:APB` is composed, autonomous APB evaluation pauses and holds outbound `line = { home: false, distant: false }` while `OFFLINE`.
 
 ---
@@ -111,7 +111,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 *Train Order Signal Face Appliance*
 
 ### ROLE
-`trainorder` — one directional face (`E`/`W` or `N`/`S`) of a depot train-order board (`Gilroy:W`, `Gilroy:E`). A dual-face board is modeled as two independent 1-head appliances (one per traffic direction).
+`trainorder` — one directional face (`E`/`W` or `N`/`S`) of a depot train-order board (`Gilroy:Gilroy.W`, `Gilroy:Gilroy.E`). A dual-face board is modeled as two independent 1-head appliances (one per traffic direction).
 
 ### COMPOSED CLUSTERS
 - [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
@@ -126,7 +126,7 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Steps `head.A` through `STOP` → `APPROACH` → `CLEAR` for `count` passes, holding each step for `dwell_ms`.
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.rulebook` and direct `head.A` arm/lamp controls (`head.A.position.current`, `head.A.position.presets.APPROACH`, `head.A.lamp.onoff.on`).
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `mast.rulebook` and direct `head.A` arm/lamp controls (`head.A.position.current`, `head.A.position.presets.APPROACH`, `head.A.lamp.onoff.state`).
 
 ---
 
@@ -151,16 +151,37 @@ Every appliance exposes typed one-way asynchronous **COMMANDS**, observable phys
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Runs `count` complete warning sequences (flashers and bell on, gates lower after `crossing.gate_delay_ms`, hold `dwell_ms`, gates raise, flashers and bell extinguish).
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `crossing.gate_delay_ms` and independent sub-component bench controls (`flasher.onoff.on`, `bell.onoff.on`, `gate.W.position.current`, `gate.W.position.presets.DOWN`) without triggering the full warning sequence (`crossing.flash_hz` and `crossing.bell_muted` remain `RW` anytime).
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `crossing.gate_delay_ms` and independent sub-component bench controls (`flasher.onoff.state`, `bell.onoff.state`, `gate.W.position.current`, `gate.W.position.presets.DOWN`) without triggering the full warning sequence (`crossing.flash_hz` and `crossing.bell_muted` remain `RW` anytime).
 
 ---
 
 # Part II: Operator & Auxiliary Appliances (Human Control Surfaces & General Lighting)
 
-Part II defines two general-purpose appliances for operator control surfaces, indicators, and layout lighting: **`CONTROL`** (multi-position levers, pushbuttons, and feedback indicators) and **`LAMP`** (binary, dimmable, or color-capable indicators and lighting).
+Part II defines the appliances for operator control surfaces, indicators, and layout lighting: the five **Controls**, **`LAMP`** (binary, dimmable, or color-capable indicators and lighting) and **`LEVER`** (a lever, switch or pushbutton that belongs to no control). **`CONTROL`** (numbered levers, pushbuttons, and feedback indicators) is the as-built form of the controls.
+
+## Controls
+*The levers, buttons and lamps with which a dispatcher or a crew asks, and is shown.*
+
+Five appliances, each one object of the data model. A control stands on an office's panel or on a fascia; it is the same appliance in both places, and where it stands decides which logic reads it. A control decides nothing, and its lamps do not follow its lever.
+
+| Appliance | Role | Lever positions (`Cluster:LEVER`) | Lamps (`Cluster:LAMP`) | Defined in |
+| :--- | :--- | :--- | :--- | :--- |
+| Switch control | `switch_control` | `normal_lever`, `reverse_lever` | `normal_lamp`, `reverse_lamp` | [`Object:SWITCH_CONTROL`](../DataModelObjects.md#4-objectswitch_control) |
+| Signal control | `signal_control` | `left_lever`, `stop_lever`, `right_lever` | `left_lamp`, `stop_lamp`, `right_lamp` | [`Object:SIGNAL_CONTROL`](../DataModelObjects.md#5-objectsignal_control) |
+| Lock control | `lock_control` | `release_lever` | `released_lamp`, `request_lamp` | [`Object:LOCK_CONTROL`](../DataModelObjects.md#6-objectlock_control) |
+| Maintainer call | `maintainer_call` | `call_lever` | `call_lamp` | [`Object:MAINTAINER_CALL`](../DataModelObjects.md#7-objectmaintainer_call) |
+| CODE button | `code` | `button` | | [`Object:CODE`](../DataModelObjects.md#8-objectcode) |
+
+Each composes [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) and its own cluster. How a lever's positions are made from contacts (a maintained toggle, two momentary buttons, a rotary switch), and which pins carry them and the lamps, is its encoder ([Building Appliances](../BuildingAppliances.md) 2).
+
+A lamp with no meaning of its own is an [`Appliance:LAMP`](#appliancelamp). An input with no meaning of its own (a single contact, a depot train-order lever, a yard's route selector) is an [`Appliance:LEVER`](#appliancelever). *Not built yet:* all five; the code has [`Appliance:CONTROL`](#appliancecontrol) below ([plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40)).
+
+---
 
 ## `Appliance:CONTROL`
 *Smart Lever and Feedback Control Appliance*
+
+**To be replaced by the five [Controls](#controls).** This appliance is an I/O card with a maintenance cluster on it: numbered contacts, buttons and lamps. The meaning of each number is held by the engine object that reads it. What follows is the form that the code and the wire have until [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).
 
 ### ROLE
 `control` — multi-channel operator control surface combining switch/lever inputs (`1..N` via [`Cluster:LEVER`](../clusters/README.Clusters.md#clusterlever)), optional momentary pushbuttons (`1..K` via [`Cluster:BUTTON`](../clusters/README.Clusters.md#clusterbutton)), and feedback indicator outputs (`1..M` via `Cluster:LEVER` + per-lamp sub-components).
@@ -177,14 +198,14 @@ Part II defines two general-purpose appliances for operator control surfaces, in
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Walks `lamp.1..M` sequentially (or toggles all outputs together) for `count` passes at `dwell_ms` per step to verify panel indicators.
-- **Direct Sub-Component & `VITAL` Writes**: Unlocks `lever.inputs`, `lever.outputs`, `lever.input_style`, `button.inputs`, `button.mode`, `groups.members`, and direct per-lamp testing (`setAttribute("lamp.1.onoff.on", ASSIGN, true)`). Physical `state().switches` and `ButtonEvent` remain live for switch and pushbutton continuity testing.
+- **Direct Sub-Component & `VITAL` Writes**: Unlocks `lever.inputs`, `lever.outputs`, `lever.input_style`, `button.inputs`, `button.mode`, `groups.members`, and direct per-lamp testing (`setAttribute("lamp.1.onoff.state", ASSIGN, ON)`). Physical `state().switches` and `ButtonEvent` remain live for switch and pushbutton continuity testing.
 
 ### EXAMPLE USAGE PROFILES
 
 | Example Role | Example `{id}` | Switch Inputs (`lever.inputs`) | Pushbuttons (`button.inputs`) | Lamp Outputs (`lever.outputs`) | Typical Use |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Local Switch / Derail Plate** | `Corporal:1`, `827` | `2` (`MAINTAINED` or `MOMENTARY_1`/`2`) | `0` | `2` | Normal/Reverse lever contacts and correspondence lamps |
-| **Depot Train-Order Lever** | `Gilroy:W`, `Gilroy:E` | `2` (`MAINTAINED`) | `0` | `0..3` | 3-position order lever (Form 31 / Form 19 / Clear) and repeaters |
+| **Depot Train-Order Lever** | `Gilroy:field:train-order-control:Gilroy.W`, `Gilroy:field:train-order-control:Gilroy.E` | `2` (`MAINTAINED`) | `0` | `0..3` | 3-position order lever (Form 31 / Form 19 / Clear) and repeaters |
 | **Electric Switch Lock / Dual-Control** | `lock:827`, `lock:835` | `1` (`MAINTAINED`) | `1` (`LEVEL`) | `1` | Lock/hand status contact, unlock request button, release indicator |
 | **Yard Route Selector** | `Watsonville:Arrival` | `N` (`ROTARY`) | `0` | `0..N` | N-position rotary track selector and active-track lamps |
 | **CTC Machine Panel Column** | `Corporal` | `N` (`MAINTAINED`) | `1` (`ONESHOT_RELEASE`) | `M` | Station switch/signal/lock levers, CODE button, indication jewels |
@@ -201,14 +222,36 @@ Part II defines two general-purpose appliances for operator control surfaces, in
 
 ### COMPOSED CLUSTERS
 - [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
-- [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `setOn(bool)` → `state().on: bool`)*
+- [`Cluster:ON/OFF`](../clusters/README.Clusters.md#clusteronoff) *(required — `on()`, `off()` → `state().state: OnOff`; not built yet: the code still has `setOn(on: bool)` and `onoff.on`, [plocher/Codeline#38](https://github.com/plocher/Codeline/issues/38))*
+- [`Cluster:LAMP`](../clusters/README.Clusters.md#clusterlamp) *(optional — `blink()`, `steady()`; an indicator that blinks)*
 - [`Cluster:DIMMING`](../clusters/README.Clusters.md#clusterdimming) *(optional — PWM brightness and fade ramp)*
 - [`Cluster:COLOR`](../clusters/README.Clusters.md#clustercolor) *(optional — calibrated palette, 16-bit `Rgb16`, or `Hsb16`)*
 - [`Cluster:GROUPS`](../clusters/README.Clusters.md#clustergroups) *(optional — synchronized room lighting, station, or panel dimming groups)*
 
 ### BEHAVIOR & INVARIANTS
-1. **Startup State**: Initializes to `on = false` (preserving saved `dimming.*` and `color.palette` settings) and emits `state().on = false`.
+1. **Startup State**: Initializes to `onoff.state = OFF` (preserving saved `dimming.*` and `color.palette` settings) and emits `state().state = OFF`.
 
 ### MAINTENANCE MODE (`OFFLINE`)
 - **`cycle(count, dwell_ms)`**: Toggles `on` (`true` / `false`)—or sweeps configured palette entries when `Cluster:COLOR` is composed—for `count` passes at `dwell_ms` per step.
-- **Direct Calibration & `VITAL` Writes**: Unlocks `groups.members` and `importConfig()`; `onoff.on`, `dimming.*`, and `color.*` remain `RW` in both `ONLINE` and `OFFLINE`.
+- **Direct Calibration & `VITAL` Writes**: Unlocks `groups.members` and `importConfig()`; `onoff.state`, `dimming.*`, and `color.*` remain `RW` in both `ONLINE` and `OFFLINE`.
+
+---
+
+## `Appliance:LEVER`
+*A lever, a switch or a pushbutton that belongs to no control.*
+
+### ROLE
+`lever`: one pole with one or more positions, read by whatever logic gives the positions their meaning: a depot's train-order lever, a yard's route selector, a single contact. A lever with a meaning of its own is one of the [Controls](#controls).
+
+### COMPOSED CLUSTERS
+- [`Cluster:MAINTENANCE`](../clusters/README.Clusters.md#clustermaintenance) *(required)*
+- [`Cluster:LEVER`](../clusters/README.Clusters.md#clusterlever) *(required: `lever.positions` positions, `lever.position_1` to `lever.position_<N>`)*
+
+### BEHAVIOR & INVARIANTS
+1. **Startup State**: The positions follow the device from the first tick. Nothing is remembered.
+2. **In transit**: With no position `ON`, or with more than one, `lever.in_transit` is `ON`; after `lever.settle_ms` that is a `FaultEvent`. A lever of one position is never in transit.
+
+### MAINTENANCE MODE (`OFFLINE`)
+- **Direct Calibration & `VITAL` Writes**: Unlocks `lever.positions` and `importConfig()`.
+
+*Not built yet:* [plocher/Codeline#40](https://github.com/plocher/Codeline/issues/40).

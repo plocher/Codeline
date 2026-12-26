@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="260" viewBox="0 0 680 260" font-family="Helvetica, Arial, sans-serif">
+<title>CP Corporal, with the IDs that the file uses</title>
+<desc>Left is toward decreasing mileposts. Main track 1 enters at insulated joint J1, where mast 828EA stands, and runs through switch 827, joint J5 and switch 829 to joint J3, where mast 830WAB stands, and on to track 832T. Main track 2 enters at joint J2, where mast 830EAB stands, and joins at the reverse end of switch 829. From the reverse end of switch 827 the track passes derail 827D and joint J4, where mast 828WA stands, to the track Beet Loader, which ends at edge B1, a bumper. Detected track is drawn thick and solid, and Beet Loader, which is dark, is drawn hollow. Each mast is on the right-hand side of the track as the engineer of an approaching train sees it.</desc>
+<rect width="680" height="260" fill="#FFFFFF"/>
+<rect x="84" y="46" width="276" height="112" rx="6" fill="#FAECE7"/>
+<path d="M360 118 H560 V158 H480 L416 222 H84 V188 H384 L414 158 H360 Z" fill="#F1EFE8"/>
+<g stroke="#888780" stroke-width="1.5" fill="none"><path d="M30 138 H84"/><path d="M30 204 H84"/></g>
+<g stroke="#2C2C2A" stroke-width="5" fill="none">
+<path d="M84 138 H650"/>
+<path d="M150 138 L210 74 H360"/>
+<path d="M84 204 H400 L466 138"/>
+</g>
+<path d="M360 74 H630" stroke="#2C2C2A" stroke-width="7"/><path d="M361 74 H629" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M630 64 V84" stroke="#2C2C2A" stroke-width="2"/>
+<g stroke="#993C1D" stroke-width="2.5">
+<path d="M84 128 V148"/><path d="M84 194 V214"/><path d="M360 128 V148"/><path d="M560 128 V148"/><path d="M360 64 V84"/>
+</g>
+<g fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5">
+<circle cx="150" cy="138" r="6"/><circle cx="466" cy="138" r="6"/>
+<path d="M276 66 L292 74 L276 82 Z"/>
+</g>
+<g font-size="12" fill="#993C1D" text-anchor="middle">
+<text x="84" y="122">J1</text><text x="70" y="194">J2</text><text x="360" y="122">J5</text><text x="560" y="166">J3</text><text x="360" y="100">J4</text>
+</g>
+<g font-size="12" fill="#3C3489" text-anchor="middle" font-weight="bold">
+<text x="150" y="160">827</text><text x="478" y="160">829</text><text x="284" y="58">827D</text>
+</g>
+<g font-size="12" fill="#0F6E56" text-anchor="middle">
+<text x="120" y="172">828EA →</text><text x="124" y="238">830EAB →</text><text x="520" y="114">← 830WAB</text><text x="402" y="54">← 828WA</text>
+</g>
+<g stroke="#0F6E56" stroke-width="1.5" fill="#E1F5EE">
+<path d="M84 148 V162"/><circle cx="84" cy="168" r="5"/><path d="M84 214 V228"/><circle cx="84" cy="234" r="5"/>
+<path d="M560 128 V116"/><circle cx="560" cy="110" r="5"/><path d="M360 64 V56"/><circle cx="360" cy="50" r="5"/>
+</g>
+<g font-size="12" fill="#2C2C2A" text-anchor="middle">
+<text x="500" y="62">Beet Loader</text><text x="630" y="56">B1</text><text x="620" y="130">832T</text>
+</g>
+<g font-size="12" fill="#5F5E5A">
+<text x="236" y="154" text-anchor="middle">block 827T1</text><text x="250" y="220" text-anchor="middle">block 829T1</text>
+<text x="30" y="26">left: decreasing mileposts</text><text x="650" y="26" text-anchor="end">right: increasing mileposts</text>
+</g>
+</svg>
