@@ -1696,12 +1696,12 @@ The most that a signal may show for a route over that path.
 | `[]` | Any | None. On a switch that the dispatcher works or releases it is a finding (5.3). |
 
 The default OS section is a current-sensing track circuit. The stated part has no record of it, and neither has the derived part (6.4).
-*Proposed, and not yet ruled:*
+At this point it seems correct that (owner, 2026-12-26):
 
-- It covers the switch from end to end. It ends at the ends of the switch, and a track circuit on the track beside the switch ends there too, as at an insulated joint.
-- Its ID is that of the switch with `T1`, as `829T1`. Where a track circuit or a block of the place has that ID, the number is the next one that is free: `829T2`.
-- It is a block of its own, with the same ID. A designer who wants it in a block with other track circuits states it.
-- A derail has none of its own, whatever it follows. It lies in the track circuit that covers it, which is normally its leader's, as `827D` lies in `827T1`.
+- it covers the switch from end to end. It ends at the ends of the switch, and a track circuit on the track beside the switch ends there too, as at an insulated joint.
+- its ID is that of the switch with `T1`, as `829T1`. *Proposed, and not yet ruled:* where a track circuit or a block of the place has that ID, the number is the next one that is free: `829T2`.
+- it is a block of its own ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)), with the same ID. A designer who wants it in a block with other track circuits states it.
+- a derail has none of its own, whatever it follows. It lies in the track circuit that covers it, which is normally its leader's, as `827D` lies in `827T1`.
 
 **A switch on main track carries the tag `main track`.** Where its `reverse` end leads to track that is not main track, as
 that of switch 827 does, the section there carries no such tag.

@@ -426,7 +426,7 @@ from the kind of switch, which is its authorization (owner, 2026-12-26). In a ga
 | `DISPATCHER`, `DUAL`, `LOCKED` | An OS section of its own. |
 | `CREW` | None. |
 
-*Proposed, and not yet ruled:* a derail has none of its own, whatever it follows. It lies in the track circuit that covers it, which is normally its leader's.
+At this point it seems correct that a derail has none of its own, whatever it follows (owner, 2026-12-26). It lies in the track circuit that covers it, which is normally its leader's.
 
 Under timetable and train order, DTC and track warrants a train crew or a tower operator throws the switches, and where there are no automatic
 block signals there is no OS section, track circuit or signal. Those switches are `CREW`. It is always correct to give each switch an OS section of its own
