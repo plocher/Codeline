@@ -1118,7 +1118,7 @@ which in `interlocking.operator`:
 | `interlocking.operator` | Who works it | Its office |
 | :--- | :--- | :--- |
 | `DISPATCHER` | A dispatcher, from a distance. | The office that its station is assigned to, joined by a code line ([Data Model](DataModel.md) 3.3). |
-| `TOWER` | An operator at the place. | A tower: an office of its own for this interlocking, with no code line. |
+| `TOWER` | An operator at the place. | A tower: an office of its own for this interlocking, with no code line ([`Object:OFFICE`](#13-objectoffice)). |
 
 Where it states neither, it is `DISPATCHER` under CTC and `TOWER` under any other
 method of operation. A subdivision of an era before CTC has no CTC, so its interlockings
@@ -1154,7 +1154,8 @@ It has two parts, and a demand passes them in this order:
 switch does not know who asks. Two things stand beside that table here:
 
 - In the equations the crew's lock lever is read through the crew's lock, `WL`: on a switch that is not
-  locked, the crew's switch lever counts while `WL` is asserted.
+  locked, the crew's switch lever counts while `WL` is asserted. *Not written: the equation by which it counts
+  until the dispatcher takes the switch back ([plocher/Codeline#60](https://github.com/plocher/Codeline/issues/60); "Authority over a switch", below).*
 - Where a `LOCKED` switch is locked and nobody's demand counts, the interlocking asks for `NORMAL`: a
   locked switch is held at normal (my statement of what "the lock goes on only with the points at
   normal" implies). A restart is the exception ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4,
@@ -1595,8 +1596,10 @@ crew's switch lever counts from the dispatcher's release until his lock takes ef
 | 3. The crew gives it back | The crew, with its lock lever at locked. | The points proven at `NORMAL`. | `WL` dropped |
 | 4. The dispatcher's lock | The dispatcher, with the lock lever restored. | Nothing to drop the release. The lock is in place once the crew's lock is. | `WLS` dropped; locked while `NOT WLS AND NOT WL` |
 
-- **The points are free for a crew only between steps 2 and 3.** The crew's lever
-  counts while `WL` is asserted, and at no other time.
+- **The crew has the switch from step 2 until the dispatcher takes it back**
+  ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4, "Authority Is Handed Over
+  at Normal"). *Not written in the equations: they drop `WL` at step 3, and the crew's lever
+  counts only while `WL` is asserted ([plocher/Codeline#60](https://github.com/plocher/Codeline/issues/60)).*
 - **Putting the lock back says that the crew intends to give the switch back.** It
   never happens in the middle of a move or by accident. The crew's lock lever stays
   at unlock until the crew has finished.
@@ -2176,7 +2179,7 @@ message: the appliance's own time, and the transport's.
 | A mast that is unhealthy or not heard | None. | It is not proven at stop, so the stick is not released. | Yes. | No. |
 | The detection's report, into `TR` | The reports of two track circuits that a train bridges: vacant of the one before occupied of the other. | The train reads as on neither for that time. `TR` is slow to pick up, so the first holds. | Yes. | It has one: the report delay, which every binding must keep. |
 | The same report, for the approach, into `LAR` | A train enters the approach, and the signal is taken away before the report has come. | The signal is released without its time. | No, for that time. The prototype has the same gap, the drop time of a track relay. | No. |
-| The crew's switch lever | The lever and the opening of the crew's lock. | The lever is read as a level. It counts while `WL` is asserted, whatever came first. | Yes. | No. The lever has its own settle time below the object. |
+| The crew's switch lever | The lever and the opening of the crew's lock. | The lever is read as a level. It counts while `WL` is asserted, whatever came first. *Not written: that it counts until the dispatcher takes the switch back ([plocher/Codeline#60](https://github.com/plocher/Codeline/issues/60)).* | Yes. | No. The lever has its own settle time below the object. |
 | The crew's lock lever, into `open()`, `close()` and `WLQK` | The lock lever at locked, and the points proven at `NORMAL`. | `close()` waits for both as levels. Until then the crew's lever still counts and brings the points to normal. | Yes. | No. |
 | A selector's position | The positions that the knob passes. | The position is given once the knob has stood there for the encoder's debounce time ([`Object:SELECTOR`](#17-objectselector)). | Yes. | It has one, below the object. |
 | A control packet | Two packets, or a packet and the state it was coded for. | Each control is judged when it arrives, by the same rules as any demand. Nothing is stored or replayed. | Yes. | No. |
@@ -3851,9 +3854,16 @@ received. Each is a lamp-like output ([`Appliance:LAMP`](appliances/README.Appli
 their lamps. A control reads nothing. The office never reads an object of the field,
 and never commands one: what it knows of the railroad is the indication packet.
 
-**A tower** is an office whose levers reach its field unit with no code line. The
-field unit's logic then reads the levers and sets the lamps, with the same lamp
-equations, as it does for a crew's control on a fascia.
+**A tower** is a local office without a code line: a local control panel, whose levers reach
+its field unit directly. The field unit's logic then reads the levers and sets the lamps,
+with the same lamp equations, as it does for a crew's control on a fascia. At this point it
+seems correct that a tower is electrically like the levers of motorized switches and signals
+on a fascia, and is not crew operated (owner, 2026-12-26):
+
+| What | Who has it |
+| :--- | :--- |
+| What is inside the interlocking | The tower operator, who is its dispatcher. |
+| Traffic into and out of the interlocking | The tower operator together with the dispatcher of the territory around it. H and D say between them what they say between two interlockings ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
 ### COMPOSED CLUSTERS
 

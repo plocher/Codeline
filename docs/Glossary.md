@@ -109,6 +109,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |
+| Tower | A local office without a code line ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). |
 | Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.5). |
 | Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
 | Recipe | A saved show and hide of Studio, by object type, tag, layer, group or place ([`Object:RECIPE`](DataModelObjects.md#39-objectrecipe)). |

@@ -300,7 +300,8 @@ hold that.
 issues the dispatcher's control demands and shows their results
 ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). At this point it seems correct that
 only what the dispatcher controls has an office, so a station with nothing that he controls is
-assigned to none (owner, 2026-12-26). Dark track has none, and a dispatcher under timetable and
+assigned to none (owner, 2026-12-26). A tower is an office of its own, and its operator is the
+dispatcher of what is inside it. Dark track has none, and a dispatcher under timetable and
 train order controls no appliance.
 At this point it seems correct that a dispatcher has no record, and that nothing in the
 design depends on how many dispatchers there are (owner, 2026-12-26).
@@ -528,8 +529,7 @@ Three things follow:
 
 **An interlocking is worked by a dispatcher or by a tower operator.** A dispatcher
 works it from the office of the method of operation that covers it. A tower operator
-works it at the place, from a tower: an office of its own, with no code line, whose
-panel, model board and CODE button are the same as any office's. The interlocking states which
+works it at the place, from a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). The interlocking states which
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). Under CTC it is
 the dispatcher, and otherwise the tower, as before CTC. A band that ends at an
 interlocking covers it.
@@ -1241,7 +1241,7 @@ Neither office works a switch or a signal of the other. They coordinate in two w
 The safety logic on each side is in its own field units, and it does not depend on
 what the people arrange by voice.
 
-**A tower** is an office whose levers reach its field unit with no code line. It has a
+**A tower** ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)) has a
 territory of its own, and its operator coordinates with a dispatcher as above.
 
 The switch where a spur leaves a CTC main line is on both diagrams, because it is

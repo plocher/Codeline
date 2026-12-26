@@ -1385,7 +1385,7 @@ The place is a control point of the timetable. A view draws its box and writes `
 </td><td>
 
 **`operator`** · `DISPATCHER` or `TOWER` · Optional · Default: `DISPATCHER` where the method is CTC, `TOWER` elsewhere<br>
-Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). `TOWER`: from a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
 
 </td></tr>
 <tr valign="top"><td>
