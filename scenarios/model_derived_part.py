@@ -9,8 +9,7 @@ part. This scenario states what the deriver gives for it:
   * a route has a section for each signal with a mast that leads into a block of the route,
     and a gang is written as its leader (Object:ROUTE);
   * a way that leaves against a track's current of traffic is a route, and says which track;
-  * a way over a locked switch from its common end to its reverse end is no route; the way
-    back, from its reverse end, is one;
+  * a way over a locked switch is a route by each of its ends, from main track into the industry and back (Object:ROUTE);
   * a ladder's positions are numbered by the yard's tracks (Object:SELECTOR);
   * a current-sensing track circuit covers everything between its insulated joints (Object:TRACK_CIRCUIT).
 
@@ -66,8 +65,10 @@ check(routes("Corporal", "830WAB").get("829:REVERSE", {}).get("against") == "820
 check("against" not in routes("Corporal", "830WAB")["827:NORMAL 829:NORMAL"],
       "Corporal 830WAB over 829 normal leaves with the current of traffic: no `against`")
 
-check(list(routes("Sargent", "836WAB")) == ["835:NORMAL"],
-      "Sargent 836WAB meets locked switch 835 at its common end: a route over 835 normal, none over its reverse")
+check(sorted(routes("Sargent", "836WAB")) == ["835:NORMAL", "835:REVERSE"],
+      "Sargent 836WAB meets locked switch 835 at its common end: a route over 835 normal, and one over its reverse")
+check(sorted(routes("Corporal", "828EA")) == ["827:NORMAL 829:NORMAL", "827:REVERSE"],
+      "Corporal 828EA leads along the main track, and over locked switch 827 onto the beet loader track")
 check(list(routes("Sargent", "836EB")) == ["835:REVERSE"],
       "Sargent 836EB comes onto 835 from its reverse end: that route is written")
 

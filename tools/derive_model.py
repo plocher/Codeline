@@ -46,7 +46,8 @@ Not built:
     `method` of a joint against the bands beside it;
   * of the sections of a main track (3.4): a section that lacks the ID of its main track, such as a gap in the middle
     of the track, is not found and has no current of traffic; a section that carries the ID and lies outside the
-    band of that main track, or on another line, is not found; an ID on anything other than a section is not read;
+    band of that main track, or on another line, is not found; a main track whose ID no section carries is no error and is
+    not reported; a tag of a section that is the ID of no main track of a band is taken as a designer's label; an ID on anything other than a section is not read;
     the number of main tracks that a band lists is not compared with the track; and of one ID in two bands, which is
     one main track, neither that the bands meet nor that the track goes on from the one to the other is checked, nor that
     the two give it one name;
@@ -60,8 +61,7 @@ Not built:
     one band can state the same current.
 
 Two bands that list one main track and state different currents of traffic for it, or one a current and the other none, are a finding on
-each. That rule is proposed, and not yet ruled. So are the findings of a band of main tracks with no list, and of a main track that states a
-current of traffic and whose ID no section carries.
+each (owner, 2026-12-26).
 
 A switch or a derail that the dispatcher works or releases and that no track circuit covers is a finding (Object:SWITCH) where its
 place states a track circuit. That condition is proposed, and not yet ruled. The method of operation is not read for it.
@@ -596,7 +596,7 @@ DTC_BLOCK = fields({"name": (text, "O"), "from": (a_point, "R"), "to": (a_point,
 STRETCH = {**NAMED, "from": (a_point, "R"), "to": (a_point, "R")}
 SPEED_BAND = {**STRETCH, "limit": (MPH, "O"),
               "tracks": (list_of(fields({"track": (speed_track, "R"), "limit": (MPH, "R")}, "track of a speed band")), "O")}
-BANDS = {"mains": {**NAMED, "from": (a_point, "R"), "to": (a_point, "R"), "main tracks": (list_of(MAIN_TRACK), "E")},
+BANDS = {"mains": {**NAMED, "from": (a_point, "R"), "to": (a_point, "R"), "main tracks": (list_of(MAIN_TRACK), "O")},
          "method": {**STRETCH, "is": (method_word, "E"), "DTC blocks": (list_of(DTC_BLOCK), "O")},
          "passenger speed": SPEED_BAND, "freight speed": SPEED_BAND}
 ANNOTATION = {**NAMED, "kind": (text, "E"), "name": (text, "E"), "at": (a_point, "O"), "from": (a_point, "O"),
@@ -764,9 +764,8 @@ CHECKS = {
     "point": "A point is somewhere along its line (4.4).",
     "band backward": "The `from` of a band does not lie past its `to` (3.4).",
     "band overlap": "Two bands of one list share no stretch on one track (3.4).",
-    "main track section": "A section is of one main track at most. Proposed, and not yet ruled: a section carries the ID of each main track "
-                          "that has a current of traffic (3.4).",
-    "current of traffic": "Proposed, and not yet ruled: the bands that list one main track state one current of traffic for it, or none (3.4).",
+    "main track section": "A section is of one main track at most (3.4).",
+    "current of traffic": "The bands that list one main track state one current of traffic for it, or none (3.4).",
     "DTC block": "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
                  "shares no stretch with another (Data Model 4.3).",
     "assignment": "An assignment runs forward, and a station is in one of each kind (3.4).",
@@ -1571,15 +1570,11 @@ def way_text(way):
 
 
 def check_mains(ln):
-    """Each main track that states a current of traffic is on a section, and the bands that list one main track state one current
-    for it, or none (File Form 3.4). Both are proposed, and not yet ruled."""
+    """The bands that list one main track state one current of traffic for it, or none (File Form 3.4)."""
     stated = {}         # the ID of a main track -> each band that lists it, and what it states of the current of traffic
     for bid, band in sorted(ln.rec.get("mains", {}).items()):
         for track in band.get("main tracks", []):
-            t, way = track["id"], track.get("current of traffic")
-            if way and not any(t in r.get("tags", []) for _, _, _, r in things("section")):
-                finding("main track section", None, {"band": bid}, f"no section carries the ID of its main track {t}")
-            stated.setdefault(t, {}).setdefault(bid, way)
+            stated.setdefault(track["id"], {}).setdefault(bid, track.get("current of traffic"))
     for t, ways in sorted(stated.items()):
         for bid, way in ways.items():
             for other, theirs in ways.items():
@@ -1990,8 +1985,6 @@ def derive_routes(out):
                 for end, position in ways:
                     if switches.get(lead, position) != position:
                         continue                # a gang cannot be at both positions
-                    if q[3] == "common" and end == "reverse" and q[1] == "switch" and authorization(*q[:3]) == "LOCKED":
-                        continue                # locked only at normal: this way can never hold (File Form 6.4)
                     walk(q[:3] + (end,), {**switches, lead: position}, blocks, seen)
 
         walk(ahead, {}, [], {ahead})

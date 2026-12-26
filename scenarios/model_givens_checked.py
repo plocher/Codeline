@@ -605,7 +605,6 @@ FINDINGS = [
     (band("mains", "M2", setter("main tracks", [{"id": "T2"}])),
      ["reference: V5: its `tracks` name main track T3, which no `mains` band of line L has"],
      "a band that lists one of two main tracks, with a speed band for the other"),
-    (band("mains", "M1", dropper("main tracks")), ["expected field: M1: states no `main tracks`"], "a band of `mains` that does not say its main tracks"),
     *((double(one_track(first), T3="right", **({"T2": second} if second else {})),
        [f"current of traffic: M1: its main track T2 states {one}, and band M2 states {two} for the same track",
         f"current of traffic: M2: its main track T2 states {two}, and band M1 states {one} for the same track"],
@@ -613,10 +612,6 @@ FINDINGS = [
       for first, one, second, two in (("right", "the current of traffic right", "left", "the current of traffic left"),
                                       ("left", "the current of traffic left", None, "no current of traffic"),
                                       (None, "no current of traffic", "left", "the current of traffic left"))),
-    (double(lambda d: at(d, A + ("section", "S3")).update(tags=MAIN), T2="left", T3="right"),
-     ["main track section: M2: no section carries the ID of its main track T3"], "a main track with a current of traffic whose ID no section carries"),
-    (double(lambda d: at(d, A + ("section", "S3")).update(tags=[*MAIN, "Main 2"]), T2="left", T3="right"),
-     ["main track section: M2: no section carries the ID of its main track T3"], "a section that carries the name of its main track, and not the ID"),
     (broken(A + ("section", "S2"), setter("tags", [*MAIN, "T2", "T3"])),
      ["A: main track section: S2: it carries the IDs of 2 main tracks: T2 and T3"], "a section that carries the IDs of two main tracks"),
     (band("mains", "M2", setter("main tracks", [{"id": "T2", "name": "Main 1"}, {"id": "T2", "name": "Main 2"}, {"id": "T3"}])),
@@ -902,6 +897,7 @@ for design, rule in [
     *((band(ls, i, setter("to", {"location": "C"})), f"a band of `{ls}` that ends at a location of the line")
       for ls, i in (("mains", "M2"), ("method", "A2"), ("passenger speed", "V2"), ("freight speed", "V5"))),
     (broken(LAYOUT, setter("tag table", {"beet trains": {"meaning": "x"}})), "a layout with a tag of the designer's"),
+    (band("mains", "M1", dropper("main tracks")), "a band of `mains` with no list of main tracks"),
     (band("mains", "M1", setter("main tracks", [])), "a band of `mains` with an empty list: no main track"),
     (band("mains", "M2", setter("main tracks", [{"id": i} for i in ("T2", "T3", "T4")])), "a band that lists three main tracks"),
     (band("mains", "M1", setter("main tracks", [{"id": "T2", "name": "Main 1"}])), "a main track that two bands list under its one ID"),
@@ -909,6 +905,7 @@ for design, rule in [
     (band("mains", "M1", setter("main tracks", [{"id": "T1"}, {"id": "T4"}])), "a band that lists two main tracks on one: the number is the designer's statement"),
     (band("mains", "M1", setter("main tracks", [{"id": "T1", "name": "Main 1"}])), "main tracks of two bands with one name"),
     (broken(A + ("section", "S2"), setter("tags", MAIN)), "a main track with no current of traffic whose ID no section carries"),
+    (double(lambda d: at(d, A + ("section", "S3")).update(tags=MAIN), T2="left", T3="right"), "a main track with a current of traffic whose ID no section carries"),
     (double(T2="left", T3="right"), "two main tracks with a current of traffic each way"),
     (double(T2="left", T3="left"), "two main tracks with one current of traffic"),
     (double(T2="left"), "a band where one main track has a current of traffic and one has none"),
@@ -1034,6 +1031,11 @@ for change, expected, rule in [
 ]:
     got = routes(routed(change))
     check(got == expected, f"{rule}{'' if got == expected else f'; got {got}'}")
+
+ways = [{}, *({"switch.authorization": a, "switch.operation": o} for a, o in (
+    ("DISPATCHER", "POWER"), ("DUAL", "POWER"), ("LOCKED", "POWER"), ("LOCKED", "MANUAL"), ("CREW", "POWER"), ("CREW", "MANUAL"), ("CREW", "SPRING")))]
+got = [routes(routed(lambda d: at(d, SWITCH).update(w))) for w in ways]
+check(all(g == AGAINST_T2 for g in got), f"a mast has the same routes over a switch whatever its authorization and operation{'' if all(g == AGAINST_T2 for g in got) else f'; got {got}'}")
 
 for way, says in (("left", "the same current"), ("right", "opposite currents"), (None, "a current and none")):
     one, other = routed(one_track(way)), routed(one_track(way))

@@ -39,9 +39,6 @@ PLACES = ["Christopher", "Corporal", "GCaltrain", "Gilroy", "Luchessa", "Sargent
 AGAINST = ("improvement", "A way that leaves against a track's current of traffic is a route: trains can run against it "
            "(docs/DataModel.md 3.3). The derived part names the block in `against`, for which "
            "docs/FileForm.md has no field. The as-built chain drops the route: issue 65.")
-LOCKED = ("improvement", "A locked switch is locked only at normal, so a way over it from its common end to its "
-          "reverse end can never hold and is no route (docs/FileForm.md 6.4, issue 67). The as-built chain "
-          "writes the route.")
 CEILING = ("waits", "The as-built chain drops a route whose indication ceiling (RESTRICTING, from a switch's "
            "IndicationCeiling) is no indication that its mast presents. The derived part holds no ceiling and "
            "has the route: issue 69.")
@@ -60,16 +57,19 @@ DIFFERENCES = {
     ("Luchessa", "only derived", "784EC", "795:REVERSE 799:NORMAL"): AGAINST,
     ("Watsonville", "only derived", "838EAB", "837:NORMAL"): AGAINST,
 
-    ("Christopher", "only as-built", "814EABC", "813:REVERSE"): LOCKED,
-    ("Christopher", "only as-built", "818WAB", "817:REVERSE"): LOCKED,
-    ("Sargent", "only as-built", "836WAB", "835:REVERSE"): LOCKED,
 
+    ("Corporal", "only derived", "828EA", "827:REVERSE"): CEILING,
     ("Corporal", "only derived", "828WA", "827:REVERSE"): CEILING,
+    ("Gilroy", "only derived", "778EAB", "777:REVERSE"): CEILING,
     ("Gilroy", "only derived", "778EC", "781:REVERSE"): CEILING,
+    ("Gilroy", "only derived", "778WAB", "781:REVERSE"): CEILING,
     ("Gilroy", "only derived", "778WC", "777:REVERSE"): CEILING,
     ("Luchessa", "only derived", "784EC", "795:REVERSE 799:REVERSE"): CEILING,
+    ("Luchessa", "only derived", "784WBC", "795:REVERSE 799:NORMAL"): CEILING,
+    ("Luchessa", "only derived", "784WD", "795:REVERSE 799:REVERSE"): CEILING,
 
     ("Christopher", "approach - / Luchessa:786T", "814EABC", "813:NORMAL 815:NORMAL 817:NORMAL"): APPROACH,
+    ("Christopher", "approach - / Luchessa:786T", "814EABC", "813:REVERSE"): APPROACH,
     ("Corporal", "approach - / Christopher:819T", "828EA", "827:NORMAL 829:NORMAL"): APPROACH,
     ("Corporal", "approach - / Christopher:820T", "830EAB", "829:REVERSE"): APPROACH,
     ("Gilroy", "approach - / GCaltrain:776T", "778EAB", "777:NORMAL 781:NORMAL"): APPROACH,
@@ -150,8 +150,8 @@ for d in sorted(found - DIFFERENCES.keys()):
     check(False, f"{d[0]}: {d[1]}, route {d[2]} over {d[3]}: a difference that is not recorded")
 for d in sorted(DIFFERENCES.keys() - found):
     check(False, f"{d[0]}: {d[1]}, route {d[2]} over {d[3]}: recorded, and no longer a difference")
-check(both == 41, f"{both} routes are in both chains, with the same blocks, signals and approach but for the list")
-for kind, why in (AGAINST, LOCKED, CEILING, APPROACH):
+check(both == 44, f"{both} routes are in both chains, with the same blocks, signals and approach but for the list")
+for kind, why in (AGAINST, CEILING, APPROACH):
     n = sum(1 for d in found if DIFFERENCES.get(d) == (kind, why))
     print(f"        {n:2} {'improvements' if kind == 'improvement' else 'wait for a ruling'}: {why}")
 

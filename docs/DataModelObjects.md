@@ -1670,9 +1670,10 @@ What the equations say:
   dispatcher ends it, and the lock is in place once the crew's lock is.
 - **A crew locks a switch only at normal, and one route clears while it is released.**
   The crew's lock goes back in place only while the switch is proven normal, so a
-  locked switch that is reversed is in local hands. A route that needs it reversed and
-  its lock in place can then never hold, and the derivation leaves such a route out
-  ([File Form](FileForm.md) 6.4). The route that meets the switch at its reverse end
+  locked switch that is reversed is in local hands. The route from its common end over its reverse end exists as every route of
+  its mast does ([`Object:ROUTE`](#12-objectroute)). At this point it seems correct that the masts at the common end and
+  at the normal end are at stop while the switch is released, and that the crew that asked for the release passes the
+  mast at stop on the dispatcher's authority, which is given to that crew alone (owner, 2026-12-26). The route that meets the switch at its reverse end
   leads the crew's own train out, and its consent takes `W.RWC` without the lock term
   ([Codeline 67](https://github.com/plocher/Codeline/issues/67): not built yet).
 - **A lock in an automatic block opens when the signals are at stop and no time
@@ -3212,6 +3213,15 @@ route, and one route stands for all of it. A switch that the dispatcher works or
 reported at the switch (owner, 2026-12-25; [`Object:SWITCH`](#2-objectswitch)). Dark track is track that no track circuit covers ([`Object:SECTION`](#33-objectsection)).
 What H, D and the mast then are is in [`Object:INTERLOCKING`](#9-objectinterlocking).
 
+**A route is written over every switch of its way.** At this point it seems correct that an absolute signal gives authority for every possible route that
+leads from it, over all switches, and that who works a switch and how it moves make no difference to the mast (owner, 2026-12-26). So a mast leads a train from
+main track into an industry over a `LOCKED` switch.
+
+At this point it seems correct that while a locked switch is released the masts at its common end and at its normal end are at stop, over every route (owner, 2026-12-26).
+The dispatcher has no control of the position of a released switch, so stop is the one safe indication for the main track. The crew that asks for the release also asks for
+authority to pass the mast at stop, and the dispatcher gives it to that crew alone. The mast at the reverse end leads the crew's own train out, and can clear over the
+reverse end while the switch is released (owner, 2026-12-18; [`Object:INTERLOCKING`](#9-objectinterlocking), "What the equations say").
+
 **An edge can be the end of signaled track.** At this point it seems correct that a route which meets an edge on detected track
 has that end as its tail where `leads to` of the edge is none or a subdivision (owner, 2026-12-25). Where the edge states no `leads to`, the
 designer has not said what is beyond: the way is no route, and the mast has a finding ([`Object:EDGE`](#42-objectedge)).
@@ -4631,7 +4641,7 @@ what signals it, if anything, is what stands on the track: its masts and its aut
 says the same as the two currents of its tracks. At this point it seems correct that the model says `left` and `right`, and that the timetable directions of the
 line give the words that a view prints (owner, 2026-12-25).
 
-*Proposed, and not yet ruled:* the current of traffic is a fact of the track. Two bands that list one main track state the same current for it, or both state none, and a
+At this point it seems correct that the current of traffic is a fact of the track (owner, 2026-12-26). Two bands that list one main track state the same current for it, or both state none, and a
 difference is a finding on each of the two. The sections of that main track then have no current. A main track whose current changes has an ID for each stretch.
 
 **The methods of operation are authorizations.** At this point it seems correct that they are TT&TO, DTC, TWC, CTC and Yard Limits, and that automatic block signals and a current
@@ -4662,7 +4672,7 @@ state.
 | `name` | `string` | None | A label. |
 | `from`, `to` | A location, or a thing that is at one ([`Object:LOCATION`](#28-objectlocation)), as the list of the band allows | None. Leaving one out is an error of form. | The stretch. The same station at both limits of a `method` band, on a line that runs in a loop, is the whole loop. |
 | `is` | The word of a method: `TT&TO`, `DTC`, `TWC`, `CTC`, `Yard Limits` | None | Of `method`. The value. |
-| `main tracks` | A list of `MainTrack`, in no order | None | Of `mains`. Its main tracks. An empty list says that there is none. *Proposed, and not yet ruled:* the name of the field, and that its absence is a finding. |
+| `main tracks` | A list of `MainTrack`, in no order | None | Of `mains`. Its main tracks. An empty list says that there is none, and a band with no list states none of them. *Proposed, and not yet ruled:* the name of the field. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
 | `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind on every main track of the stretch, where the band lists no track ([Data Model](DataModel.md) 3.4, "Speed"). |
 | `tracks` | A list of `TrackLimit` | None. The band holds for every main track of the stretch. | *A reading of the chart, and not yet ruled.* Of `passenger speed` and `freight speed`. The tracks that the band holds for, each with its limit. |
@@ -4770,18 +4780,11 @@ Feature: The sections of the main tracks of a band
     And the design has no finding on the band
     And S3 has no current of traffic
 
-  # Proposed, and not yet ruled.
   Scenario: Two bands that state different currents of traffic for one main track are a finding
     Given another mains band that lists T1 with the current of traffic right
     Then the file is valid
     And the design has a finding on each of the two bands
     And S1 has no current of traffic
-
-  # Proposed, and not yet ruled.
-  Scenario: A main track with a current of traffic that no section carries is a finding
-    When the tag "T2" is taken from S2
-    Then the file is valid
-    And the design has a finding that names the band
 
   Scenario: A section with the IDs of two main tracks is a finding
     When the tag "T2" is added to S1
@@ -6518,7 +6521,7 @@ The IDs are illustrative.
 | `OS section` | A track circuit covers each switch and derail that the dispatcher works or releases ([`Object:SWITCH`](#2-objectswitch)). |
 | `dark siding under CTC` | A track circuit covers each siding under CTC. |
 | `dark crossover under CTC` | A track circuit covers each crossover under CTC. |
-| `main track section` | A section carries the ID of one main track at most. *Proposed, and not yet ruled:* a section carries the ID of each main track that has a current of traffic ([`Object:BAND`](#18-objectband)). |
+| `main track section` | A section carries the ID of one main track at most. |
 
 ## 37. `Object:FINDING`
 *What a validation check says of one object.*

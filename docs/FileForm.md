@@ -1045,7 +1045,7 @@ Whether a limit at another kind of thing is a finding or an error of form is ope
 
 </td><td>
 
-**`main tracks`** · list of main tracks, unordered · Expected *(proposed, and not yet ruled)*<br>
+**`main tracks`** · list of main tracks, unordered · Optional · Default: the band states none of them<br>
 The main tracks of the band. At this point it seems correct that the list says how many there are, that an empty list says that there is none, and that the
 band has no kind (owner, 2026-12-25). Which of them is on top is where the sections that carry its ID are drawn.
 
@@ -1059,8 +1059,8 @@ The keys `main tracks`, `id` and `name` are *proposed, and not yet ruled*.
 
 **`current of traffic`** of a main track · side · Optional · Default: none, and trains run on it in both directions<br>
 The way that trains run on it ([`Object:BAND`](DataModelObjects.md#18-objectband)). At this point it seems correct that each entry states its own, that automatic signals protect only that direction, and that a
-move against it needs the dispatcher's authority (owner, 2026-12-25). *Proposed, and not yet ruled:* two bands that list one main track state the same
-current for it, or none. At this point it seems correct that the side is `left` or `right`, and that the directions of the timetable (3.1) give the words that a view prints (owner, 2026-12-25).
+move against it needs the dispatcher's authority (owner, 2026-12-25). At this point it seems correct that two bands that list one main track state the same
+current for it, or none (owner, 2026-12-26). At this point it seems correct that the side is `left` or `right`, and that the directions of the timetable (3.1) give the words that a view prints (owner, 2026-12-25).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1085,8 +1085,8 @@ The method of operation. This is the subdivision's (3.1). A band of `method` sta
 ```
 
 Exchanging the two values of `name` in the band exchanges the names of the two tracks. A section has the current of traffic of the main track whose ID it carries,
-and one that carries none has no current of traffic. *Proposed, and not yet ruled:* a main track with a current of traffic whose ID no section carries is a finding. The sections of
-a main track with none can go without the ID.
+and one that carries none has no current of traffic. The band's entry defines the ID, and
+a main track whose ID no section carries is valid.
 
 No check compares the number of entries in `main tracks` with the track.
 
@@ -3405,11 +3405,9 @@ those about the railroad.
 | Two current-sensing detectors stand between the same insulated joints. The item is each of the two track circuits. | 3.13 |
 | Two bands of one list share a stretch on one track. The item is each of the two bands. | 3.4 |
 | The `from` of a band lies past its `to`. | 3.4 |
-| *Proposed, and not yet ruled:* a band of `mains` states no `main tracks`. | 3.4 |
-| *Proposed, and not yet ruled:* a main track with a current of traffic has its ID on no section. The item is the band. | 3.4 |
 | A section carries the IDs of two main tracks. | `"tags": ["Coast", "main track", "T1", "T2"]` |
 | A band lists two main tracks with one ID, or main tracks of two lines have one. | 3.4 |
-| *Proposed, and not yet ruled:* two bands list one main track and state different currents of traffic for it, or one states a current and the other none. The item is each of the two bands. | 3.4 |
+| Two bands list one main track and state different currents of traffic for it, or one states a current and the other none. The item is each of the two bands. | 3.4 |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |
 | A thing has no location, and neither has its place. | 4.4 |
 | A thing of track carries no line's tag. | A section with `"tags": ["main track"]` alone. |
@@ -3662,9 +3660,8 @@ The routes of that place, each under the mast where it begins ([`Object:ROUTE`](
 A route goes the way that its mast faces, and ends at the next joint that has a mast, or at the end of signaled track: where dark track begins (3.13), or at an edge
 whose `leads to` is `null` or a subdivision (3.12). At this point it seems
 correct that a route onto dark track ends at the beginning of that track (owner, 2026-12-25): it lists no switch and no block of the dark track, and it is one
-route however that track branches. A way that reaches dark track with a switch or a derail that the dispatcher works or releases is left out, and is a finding (5.3). A way that passes a `LOCKED`
-switch from its common end to its reverse end is left out: it needs the lock in place and the switch reversed, and a
-locked switch is locked only at normal ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
+route however that track branches. A way that reaches dark track with a switch or a derail that the dispatcher works or releases is left out, and is a finding (5.3). At this point it seems correct that
+a route is written over every switch of its way, whatever the authorization and the operation of the switch (owner, 2026-12-26; [`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
 
 </td></tr>
 <tr valign="top"><td>

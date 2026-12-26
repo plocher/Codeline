@@ -376,8 +376,8 @@ The prototype has terms for a stretch with more than one main track. **Double tr
 direction. **Two main tracks**, or more, are main tracks that are each signaled for
 traffic in both directions. The timetable's designation of double track is the currents of traffic on the entries of its two tracks (owner, 2026-12-25).
 
-*Proposed, and not yet ruled:* the current of traffic is a fact of the track, so where two bands list one main track, both state the same current, or
-both state none. A main track whose current changes has an ID for each stretch.
+At this point it seems correct that the current of traffic is a fact of the track, so where two bands list one main track, both state the same current, or
+both state none (owner, 2026-12-26). A main track whose current changes has an ID for each stretch.
 
 **A band of main tracks names them.** At this point it seems correct that the band carries the names of the
 main tracks (owner, 2026-12-22). It begins and ends at a switch, where one track becomes two, at an
@@ -1455,7 +1455,7 @@ list grows as the data model does:
 | A location | A thing that needs one refers to none, and neither does its place. |
 | A thing of track | It carries no line's tag. It is a section or a switch, and carries the tags of two lines. |
 | Bands | One runs backward. Two of one list share a stretch of the same track. |
-| The main tracks of a band | *Proposed, and not yet ruled:* the band has no list of main tracks. No section carries the ID of a main track that has a current of traffic. Two bands list one main track and state different currents of traffic for it, or one states a current and the other none: each of the two has a finding. |
+| The main tracks of a band | Two bands list one main track and state different currents of traffic for it, or one states a current and the other none: each of the two has a finding. |
 | A section | It carries the IDs of two main tracks. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
