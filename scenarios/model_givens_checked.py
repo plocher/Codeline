@@ -14,6 +14,10 @@ thing changed:
     other, on each of the objects that it is about;
   * a route that leaves against the current of traffic of a main track says so, by the ID that the track's
     sections carry;
+  * a route that leaves signaled track ends where the dark track begins or at an edge that says where it leads, and a way that ends at a joint with
+    nothing beyond, or at an edge that does not say where it leads, is a finding on its mast;
+  * a switch that the dispatcher works or releases and that no track circuit covers is a finding on the switch, and no route
+    goes over it or to it;
   * a disabled check gives no finding, and an ignored finding is told apart in the deriver's summary;
   * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
 
@@ -993,6 +997,144 @@ for change, expected, rule in [
 ]:
     got = routes(routed(change))
     check(got == expected, f"{rule}{'' if got == expected else f'; got {got}'}")
+
+# ------------------------------------------------------------ a route that leaves signaled track (File Form 6.4)
+def leaving(change=lambda a: None):
+    """routed() where the track past J3, on the reverse end of switch 1, is dark, and J3 has no mast: change(places' A) edits it."""
+    def dark(d):
+        a = d["places"]["A"]
+        del a["irj"]["J3"]["masts"], a["mast"]["J3E"], a["track circuit"]["5T"], a["block"]["5T"]
+        change(a)
+    return routed(dark)
+
+
+def branching(a):
+    """Switch 8 stands in the dark track past J3, with an edge past each of its two legs."""
+    a["section"]["S5"]["b"] = {"switch": "8", "end": "common"}
+    a["switch"]["8"] = {"common": {"section": "S5", "end": "b"}, "normal": {"section": "S7", "end": "a"},
+                        "reverse": {"section": "S8", "end": "a"}, "location": "C", "tags": ["L"]}
+    for end, s, edge in (("normal", "S7", "E2"), ("reverse", "S8", "E8")):
+        a["section"][s] = {"a": {"switch": "8", "end": end}, "b": {"edge": edge}, "tags": ["L"]}
+        a["edge"][edge] = {**a["edge"]["E2"], "track": {"section": s, "end": "b"}, "tags": ["L"]}
+
+
+def mast_at_end(direction):
+    def change(a):
+        a["irj"]["J3"]["masts"] = ["J3M"]
+        a["mast"]["J3M"] = {"kind": "ABSOLUTE", "direction": direction, "heads": 1}
+    return change
+
+
+def nothing_beyond(a):
+    del a["irj"]["J3"]["right"], a["section"]["S5"], a["edge"]["E2"]
+
+
+def seen_to_edge(a):
+    a["track circuit"]["5T"] = {"on": {"section": "S5"}, "detector": "current-sensing"}
+    a["block"]["5T"] = {"track circuits": ["5T"]}
+
+
+def onto_dark(a):
+    """Mast 2E turned to the left, onto section S1, which is dark and ends at an edge."""
+    del a["track circuit"]["1T"], a["block"]["1T"]
+    a["mast"]["2E"]["direction"] = "left"
+
+
+def no_os(a):
+    """Switch 1, which the dispatcher works, has no track circuit."""
+    a["switch"]["1"]["switch.authorization"] = "DISPATCHER"
+    del a["track circuit"]["2T"], a["block"]["2T"], a["switch"]["1"]["track circuits"]
+
+
+def no_detection(a):
+    no_os(a)
+    del a["track circuit"], a["block"]
+
+
+def governed(authorization):
+    """Switch 8 in the dark track is not a crew's."""
+    def change(a):
+        branching(a)
+        a["switch"]["8"]["switch.authorization"] = authorization
+    return change
+
+
+def follower(a):
+    """Derail 8D in the dark track follows switch 1, which the dispatcher works."""
+    a["switch"]["1"]["switch.authorization"] = "DISPATCHER"
+    a["section"]["S5"]["b"] = {"derail": "8D", "end": "common"}
+    a["derail"] = {"8D": {"common": {"section": "S5", "end": "b"}, "reverse": {"section": "S7", "end": "a"}, "follows": "1",
+                          "location": "C", "tags": ["L"]}}
+    a["section"]["S7"] = {"a": {"derail": "8D", "end": "reverse"}, "b": {"edge": "E2"}, "tags": ["L"]}
+    a["edge"]["E2"]["track"] = {"section": "S7", "end": "b"}
+
+
+def behind_a_mast(a):
+    governed("DISPATCHER")(a)
+    mast_at_end("left")(a)
+
+
+def other_detector(**detector):
+    def change(a):
+        a["track circuit"]["5T"] = {"on": {"section": "S5"}, **detector}
+        a["block"]["5T"] = {"track circuits": ["5T"]}
+        a["edge"]["E2"]["leads to"] = None
+    return change
+
+
+def one(position, *tail):
+    return ({"1": position}, ["2T"], *(tail or (None,)))
+
+
+NORMAL, DARK = one("NORMAL"), one("REVERSE", "end of signaled track")
+END = "A: route end: 2E: a way from it "
+UNBLOCKED = "A: route detection: 2E: a route of it runs over track that is in no block"
+
+
+def no_circuit(kind, name):
+    return f"A: OS section: {name}: no track circuit covers it: a {kind} that the dispatcher works or releases has OS detection"
+
+
+for change, expected, about, rule in [
+    (lambda a: None, [NORMAL, DARK], [], "a way onto dark track is a route whose tail is the end of signaled track"),
+    (branching, [NORMAL, DARK], [], "dark track that branches is one route, and its switch is in no route"),
+    (mast_at_end("left"), [NORMAL, DARK], [], "a mast that faces the other way where the dark track begins leaves the tail as it is"),
+    (nothing_beyond, [NORMAL], [END + "leaves the file at irj J3 and at no signal; no route"],
+     "a way that ends at a joint with nothing on its far side is no route and a finding on the mast"),
+    (seen_to_edge, [NORMAL], [END + "ends at edge E2, which does not say where it leads, and at no signal; no route"],
+     "a way that ends on detected track at an edge that states no `leads to` is no route and a finding on the mast"),
+    *((lambda a, to=to: (seen_to_edge(a), a["edge"]["E2"].update({"leads to": to})),
+       [NORMAL, ({"1": "REVERSE"}, ["2T", "5T"], "end of signaled track")], [],
+       f"a way that ends on detected track at an edge {words} is a route whose tail is the end of signaled track")
+      for to, words in ((None, "whose `leads to` is null"), ("S", "that leads to a subdivision"))),
+    (onto_dark, [({}, [], "end of signaled track")], [], "a mast that leads onto plain dark track has one route, with no switch and no block"),
+    (no_os, [], [no_circuit("switch", "1")], "a dispatcher's switch that no track circuit covers, here inside a band of Yard Limits, is a finding on the switch, and the mast has no route over it"),
+    *((governed(a), [NORMAL], [no_circuit("switch", "8")],
+       f"a {a} switch that no track circuit covers, past the insulated joint, is a finding on the switch, and no route goes there")
+      for a in ("DISPATCHER", "DUAL", "LOCKED")),
+    (follower, [NORMAL], [no_circuit("derail", "8D")], "a derail that no track circuit covers and that follows a dispatcher's switch is a finding on the derail"),
+    (behind_a_mast, [NORMAL], [no_circuit("switch", "8")], "the same, where a mast at the joint faces the other way"),
+    (no_detection, [], [UNBLOCKED], "at a place that states no track circuit, a dispatcher's switch has no finding, and a mast that leads over it has one"),
+    (mast_at_end("right"), [NORMAL, one("REVERSE")], [], "a route to a mast that faces dark track has no `tail`"),
+    *((other_detector(**d), [NORMAL, one("REVERSE", "end of signaled track")], [UNBLOCKED], f"track with {words} is not taken as dark: it is in no block, and the way goes on over it")
+      for d, words in (({"detector": "optical"}, "only an optical detector"), ({}, "a track circuit that states no detector"))),
+]:
+    design = leaving(change)
+    code, after, err = run(json.dumps(design))
+    got = [(r["sections"][0]["switches"], r["sections"][0]["blocks"], r.get("tail"))
+           for r in json.loads(after).get("derived", {"places": {"A": {}}})["places"]["A"].get("route", {}).get("2E", [])]
+    found = [f for f in derived(design)[1] or [] if ": 2E: " in f or ": OS section: " in f]
+    check(code == 0 and got == expected and found == about, f"{rule}{'' if got == expected and found == about else f'; got {code}, {got}, {found}, {err}'}")
+
+design = leaving()
+at(design, LINE + ("mains", "M2", "current of traffic"))["T3"] = "left"
+code, after, err = run(json.dumps(design))
+got = json.loads(after)["derived"]["places"]["A"]["route"]["2E"]
+check(["against" in r for r in got] == [True, False] and got[1]["tail"] == "end of signaled track",
+      "a route onto dark track whose current of traffic is the other way has no `against`")
+
+design = under_ctc({"switch.authorization": "DISPATCHER", "switch.operation": "POWER"})
+check(derived(design)[1] == [], "under CTC, a design with no track circuit and no mast has no finding on its dispatcher's switch")
 
 # ------------------------------------------------------------ warnings (File Form 5.4)
 WARNINGS = [

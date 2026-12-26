@@ -3204,7 +3204,17 @@ The words, as this catalog uses them:
 | Part | What it holds |
 | :--- | :--- |
 | A section | One signal on the way, with the position that the route needs of it (`LEFT` or `RIGHT`), the switches it governs with the position the route needs of each, the locks that must be locked, and its track circuits. |
-| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). Where another place gives that H, the route has a wait: `H` of the route is slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
+| The tail | The H and D that the route gets from what is in front of it: the next signal mast, or the block of an automatic block signal. At the end of signaled track nothing gives them. Where the route leads onto a single block between two interlockings, H is `TR` of each track circuit of that block that the route's own interlocking reads, and the H given from the far end ([`Object:INTERLOCKING`](#9-objectinterlocking)). Where another place gives that H, the route has a wait: `H` of the route is slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
+
+**A route that leaves signaled track ends where the dark track begins.** At this point it seems correct that the end of
+signaled track is its tail, and that the dark track beyond is not followed (owner, 2026-12-25): no switch of it is in the
+route, and one route stands for all of it. A switch that the dispatcher works or releases has an OS section, and one that lacks it is
+reported at the switch (owner, 2026-12-25; [`Object:SWITCH`](#2-objectswitch)). Dark track is track that no track circuit covers ([`Object:SECTION`](#33-objectsection)).
+What H, D and the mast then are is in [`Object:INTERLOCKING`](#9-objectinterlocking).
+
+**An edge can be the end of signaled track.** At this point it seems correct that a route which meets an edge on detected track
+has that end as its tail where `leads to` of the edge is none or a subdivision (owner, 2026-12-25). Where the edge states no `leads to`, the
+designer has not said what is beyond: the way is no route, and the mast has a finding ([`Object:EDGE`](#42-objectedge)).
 
 The first section of a route is that of the mast's own signal. A route has a further section for
 each signal whose switches it runs over before it meets the next mast. That is each signal with a mast whose insulated
@@ -3400,6 +3410,50 @@ Feature: The equation of a route of two sections
     Given what is in front gives H D
     When 827T1 is occupied
     Then the route allows STOP
+
+
+Feature: A route that leaves signaled track
+
+  Background:
+    Given mast 8WA of signal 8, which governs switch 7
+    And 7T1 covers switch 7
+    And the track past the reverse end of switch 7 is dark beyond an insulated joint with no mast
+
+  Scenario: It ends where the dark track begins
+    Then mast 8WA has a route over switch 7 REVERSE with the track circuit 7T1
+    And the tail of that route is the end of signaled track
+    And the design has no finding on mast 8WA
+
+  Scenario: Dark track that branches is one route
+    Given switch 3 in the dark track, whose ends lead to two industries
+    Then mast 8WA has one route over switch 7 REVERSE
+    And switch 3 is in no route
+
+  Scenario Outline: On detected track it ends at an edge that says what is beyond
+    Given the track past the joint is detected and ends at an edge that leads to <beyond>
+    Then mast 8WA has a route over switch 7 REVERSE
+    And the tail of that route is the end of signaled track
+    And the design has no finding on mast 8WA
+
+    Examples:
+      | beyond        |
+      | none          |
+      | a subdivision |
+
+  Scenario: An edge that does not say what is beyond ends no route
+    Given the track past the joint is detected and ends at an edge that states no leads to
+    Then mast 8WA has no route over switch 7 REVERSE
+    And the design has a finding whose item is mast 8WA
+
+  Scenario: A dispatcher's switch with no track circuit is the fault, and the route waits for it
+    Given the dark track holds switch 9, whose switch.authorization is DISPATCHER
+    Then the design has a finding whose item is switch 9
+    And mast 8WA has no route over switch 7 REVERSE
+
+  Scenario: A joint with nothing beyond it is a design that is not done
+    Given the insulated joint has nothing on its far side
+    Then mast 8WA has no route over switch 7 REVERSE
+    And the design has a finding whose item is mast 8WA
 
 
 Feature: The locks of a route
@@ -4547,7 +4601,7 @@ the upper track at Tamien, and "Main 2" is the upper one at Luchessa.
 
 **Each section of a main track carries its ID**, as a tag ([`Object:TAG`](#35-objecttag)). At this point it seems correct that a section states its main track so, as it
 states its line, and that the band does not list its sections (owner, 2026-12-25). A change of a name, or an exchange of two, is made in the band and
-touches no track. Whether a switch carries the ID as well is open ([Roadmap](Roadmap.md) 6, item 26).
+touches no track. At this point it seems correct that a switch joins tracks and carries the ID of none (owner, 2026-12-25).
 
 **The kind of a band is the designer's statement.** At this point it seems correct that the track alone does not say it (owner, 2026-12-25): a passing track, double track and
 two main tracks are the same track between the same two switches. No check compares the kind, or the number of main tracks that the band lists, with the track.
@@ -4566,7 +4620,8 @@ from Luchessa to Corporal, and its `reverse` end leads to the Hollister Branch, 
 
 **The current of traffic is stated in a band**, for each main track by its ID. `Double` says that it is in force and that automatic signals protect only
 the current. A section has the current of the main track whose ID it carries, and a section that carries none has none. *Proposed, and not yet ruled:* the
-`mains` band holds it. Whether it is written `left` and `right`, or in the direction words of the timetable, is open ([Roadmap](Roadmap.md) 6, item 26).
+`mains` band holds it. At this point it seems correct that the model says `left` and `right`, and that the timetable directions of the
+line give the words that a view prints (owner, 2026-12-25).
 
 **An assignment is stated beside the bands, and it is not one.** It gives the stations
 of a line, from one station to another and both included, to an office or to a dispatcher
@@ -6247,7 +6302,7 @@ main track (owner, 2026-12-25):
 
 | The word | The object types that carry it | Its meaning |
 | :--- | :--- | :--- |
-| The ID of a main track | Section. Whether a switch carries it is open ([Roadmap](Roadmap.md) 6, item 26). | The object is track of that main track. |
+| The ID of a main track | Section. | The object is track of that main track. |
 
 The model's own records define these two kinds of tag. They and the factory tags are the tags that logic reads. A designer's tag is a label: the word "Main 1" on a
 section names no main track.
@@ -6414,13 +6469,14 @@ Feature: The check that a crossover under CTC is detected
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: Four checks of a design
+### EXAMPLE: Five checks of a design
 
 The IDs are illustrative.
 
 | Its ID | What it checks |
 | :--- | :--- |
 | `crew switch on CTC main track` | A switch with two ends or more on main track under CTC is not `CREW`. |
+| `OS section` | A track circuit covers each switch and derail that the dispatcher works or releases ([`Object:SWITCH`](#2-objectswitch)). |
 | `dark siding under CTC` | A track circuit covers each siding under CTC. |
 | `dark crossover under CTC` | A track circuit covers each crossover under CTC. |
 | `main track section` | A section carries the ID of each main track of a `Double` band, and of one main track at most ([`Object:BAND`](#18-objectband)). |

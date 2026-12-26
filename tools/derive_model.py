@@ -51,7 +51,12 @@ Not built:
   * of the current of traffic of a route (`against`): a route is compared with the section that it leaves onto, the one
     that meets the far side of its last joint. The current is not determined where a switch, a derail, a crossing, an
     edge or a joint meets it there, nor where that section carries IDs with opposite currents, and the route then has no
-    `against`. A section inside the route, or past the first one, is not compared.
+    `against`. A section inside the route, or further along it to the next absolute signal, is not compared.
+
+A switch or a derail that the dispatcher works or releases and that no track circuit covers is a finding (Object:SWITCH) where its
+place states a track circuit. That condition is proposed, and not yet ruled. The method of operation is not read for it.
+A mast whose way reaches the stretch of such a switch gets no route there, and the finding at the switch is the report. At a place
+that states no track circuit the report is `route detection`, at the mast.
 """
 
 import hashlib
@@ -770,7 +775,8 @@ CHECKS = {
     "mast aspects": "The rulebook of a mast has an entry for its family and its form (3.25).",
     "mast family": "The family of the masts is one that the railroad has had by the era (3.1).",
     "era": "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25).",
-    "route end": "Every way from a controlled mast ends at a signal.",
+    "OS section": "A track circuit covers a switch or a derail that the dispatcher works or releases (3.13, Object:SWITCH).",
+    "route end": "Every way from a controlled mast ends at a signal or at the end of signaled track (6.4).",
     "route detection": "The track that a mast protects is in a block.",
     "ladder start": "The track from the start of a ladder meets the points of one dispatcher's switch (3.27).",
     "ladder overlap": "A switch is on one ladder (Object:SELECTOR).",
@@ -1075,6 +1081,7 @@ CIRCUIT = {(p, n): r for p, _, n, r in things("track circuit")}
 IN_BLOCKS = {}      # (place, track circuit) -> [(place, block)]
 CIRCUITS_IN = {}    # region -> its current-sensing track circuits
 BLOCKS = {}         # region -> [(place, block)], by the current-sensing track circuits that cover it
+COVERED = set()     # the regions where a track circuit stands, whatever its detector. The rest is dark
 
 
 def read_detection():
@@ -1104,6 +1111,11 @@ def read_detection():
                                                             "insulated joint lists it")
         if len(at) > 1:
             finding("track circuit placement", tc[0], item, "it is placed twice: at " + " and at ".join(f"{k} {n} of {p}" for p, k, n in at))
+        for a in at:
+            if a[1] != "irj":
+                COVERED.add(region_root(a))
+            elif r.get("detector") != "current-sensing":
+                COVERED.update(region(a + (side,)) for side in ENDS["irj"])
         if r.get("detector") == "current-sensing" and at:
             if at[0][1] == "irj":
                 took("What a current-sensing detector covers that stands at an insulated joint, between two stretches: nothing.")
@@ -1140,6 +1152,13 @@ def block_of(rg, place):
     """The block of a region, for a reader at `place`. Two places may each state a block of one region."""
     bs = BLOCKS.get(rg, [])
     return next((b for b in bs if b[0] == place), bs[0] if bs else None)
+
+
+def dark(port):
+    """Whether the track at `port` is dark: no track circuit covers it (Data Model 3.4), whatever its detector. Track that
+    has only an optical detector, also one at an insulated joint at its end, is not taken as dark: whether it is, is open
+    (Roadmap 6, item 25)."""
+    return region(port) not in COVERED
 
 
 def ref(here, at, kind, name):
@@ -1687,6 +1706,22 @@ def check_crew_switches():
                         f"it is CREW, and its {', '.join(ends[:-1])} and {ends[-1]} ends are on main track under CTC")
 
 
+NO_OS = {}          # dark region with a switch or derail that the dispatcher works or releases -> whether a finding says so
+
+
+def check_os_sections():
+    """Object:SWITCH: a switch or a derail that the dispatcher works or releases has an OS section."""
+    for place, kind, name, _ in things("switch", "derail"):
+        node = (place, kind, name)
+        if authorization(*node) == "CREW" or region_root(node) in COVERED:
+            continue
+        told = bool(PLACES[place].get("track circuit"))
+        NO_OS[region_root(node)] = NO_OS.get(region_root(node), False) or told
+        if told:
+            finding("OS section", place, {kind: name},
+                    f"no track circuit covers it: a {kind} that the dispatcher works or releases has OS detection")
+
+
 def check_lines():
     seen = {}
     for ln in LINES.values():
@@ -1714,6 +1749,7 @@ def check_lines():
                 if f in note:
                     point_position(ln, note[f], item, f"its `{f}`")
     check_crew_switches()
+    check_os_sections()
     check_main_track_sections()
 
 
@@ -1865,10 +1901,28 @@ def derive_routes(out):
         rear = block_of(region(other_side(ahead)), place)
         routes = []
 
+        def leaves_against(beyond):
+            """The block of the track that a route leaves onto against its current of traffic, in a list; else none.
+            Such a way is a route (the owner): the dispatcher has more to do before he authorizes it."""
+            if (current_beyond(beyond) or beyond[3]) == beyond[3]:
+                return []
+            b = block_of(region(beyond), place)
+            return [b[1]] if b else []
+
+        def leaves_signaled_track(port, switches, blocks):
+            """The route that ends where dark track begins, at `port`. None where a switch there lacks its OS section."""
+            if region(port) not in NO_OS:
+                routes.append((switches, blocks, [], True))
+            elif not NO_OS[region(port)]:       # no finding at the switch says so
+                finding("route detection", place, item, "a route of it runs over track that is in no block")
+
         def walk(port, switches, blocks, seen):
             """`port` is where the route stands, having just come onto the track that it meets."""
             if port not in CONNECTED:
                 return                  # the joint has nothing there, which is a finding on the joint
+            if dark(port):              # the end of signaled track: what lies beyond is not followed
+                leaves_signaled_track(port, switches, blocks)
+                return
             rg = region(port)
             b = block_of(rg, port[0])
             if b is None:
@@ -1891,16 +1945,19 @@ def derive_routes(out):
                 return
             seen = seen | {q}
             if q[1] == "edge":
-                finding("route end", place, item, f"a way from it ends at edge {q[2]} and at no signal; no route")
+                if "leads to" in DESIGN["places"][q[0]]["edge"][q[2]]:      # none or a subdivision: signaled track ends there
+                    routes.append((switches, blocks, [], True))
+                else:
+                    finding("route end", place, item, f"a way from it ends at edge {q[2]}, which does not say where it leads, "
+                                                      "and at no signal; no route")
             elif q[1] == "irj":
                 if masts_at(q[0], q[2]):        # the next signal, or the limit of the interlocking
-                    way = "right" if q[3] == "left" else "left"
-                    beyond = region(other_side(q))
-                    b2 = block_of(beyond, place)
-                    against = [b2[1] if b2 else None] if (current_beyond(other_side(q)) or way) != way else []
-                    # A way that leaves against a track's current of traffic is a route (the owner): the
-                    # dispatcher has more to do before he authorizes it. The route says which track.
-                    routes.append((switches, blocks, against))
+                    beyond = other_side(q)
+                    ahead_of_it = any(mm.get("direction") == beyond[3] for mm in masts_at(q[0], q[2]).values())
+                    if not ahead_of_it and beyond in CONNECTED and dark(beyond):
+                        leaves_signaled_track(beyond, switches, blocks)
+                    else:
+                        routes.append((switches, blocks, leaves_against(beyond), False))
                 elif other_side(q) not in CONNECTED:
                     finding("route end", place, item, f"a way from it leaves the file at irj {q[2]} and at no signal; no route")
                 else:
@@ -1921,16 +1978,17 @@ def derive_routes(out):
                         continue                # locked only at normal: this way can never hold (File Form 6.4)
                     walk(q[:3] + (end,), {**switches, lead: position}, blocks, seen)
 
-        took("A way from a controlled mast is a route only where it ends at a joint with a mast. One that ends "
-             "at an edge is no route.")
         walk(ahead, {}, [], {ahead})
         written = []
-        for switches, blocks, against in routes:
+        for switches, blocks, against, leaves_signaled in routes:
             sections = []
             for b, sig in blocks:
                 if not sections or sections[-1].get("signal") != sig:
                     sections.append(({"signal": sig} if sig else {}) | {"switches": {}, "blocks": []})
                 sections[-1]["blocks"].append(ref(place, b[0], "block", b[1]))
+            if not sections:            # the mast stands at the end of signaled track
+                sig = SIGNAL_OF.get((place, mname))
+                sections.append(({"signal": sig} if sig else {}) | {"switches": {}, "blocks": []})
             took("Which signal of a route a switch is written under: the first of the route's signals whose "
                  "blocks cover that switch or one of its gang.")
             for lead, position in switches.items():
@@ -1939,6 +1997,8 @@ def derive_routes(out):
                 if home is not None:
                     home["switches"][lead] = position
             r = {"sections": sections}
+            if leaves_signaled:
+                r["tail"] = "end of signaled track"
             if against:
                 took("A route that leaves onto a track against its current of traffic. The route was written "
                      "with `against`, the block of that track; the file form has no such field.")

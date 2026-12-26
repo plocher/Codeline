@@ -1063,7 +1063,8 @@ The keys `main tracks`, `id` and `name` are *proposed, and not yet ruled*.
 
 **`current of traffic`** · object: ID of a main track of the band to side · Expected where `is` is `"Double"`<br>
 The way that trains run on each main track. The current of traffic is stated in a band, for each main track by its ID.
-*Proposed, and not yet ruled:* the `mains` band holds it. Whether it is a side or a direction word of the layout is open ([Roadmap](Roadmap.md) 6, item 26).
+*Proposed, and not yet ruled:* the `mains` band holds it. At this point it seems correct that the
+side is `left` or `right`, and that the directions of the timetable (3.1) give the words that a view prints (owner, 2026-12-25).
 
 </td></tr>
 <tr valign="top"><td>
@@ -3414,6 +3415,7 @@ those about the railroad.
 | A block lists no track circuit. | A block left over when its track was removed. |
 | A track circuit is placed nowhere, or twice. | 3.13 |
 | A track circuit is in no block, or in two and is no optical detector at the joint between them. | 3.13 |
+| No track circuit covers a switch or a derail that the dispatcher works or releases, whatever the method of operation there. The item is the switch or the derail. Its authorization is `DISPATCHER`, `DUAL` or `LOCKED`, and in a gang that is the leader's. *Proposed, and not yet ruled:* the check begins at a place with the first track circuit that the place states. | Switch 829 with no `829T1` ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)). |
 | Two current-sensing detectors stand between the same insulated joints. The item is each of the two track circuits. | 3.13 |
 | Two bands of one list share a stretch on one track. The item is each of the two bands. | 3.4 |
 | The `from` of a band lies past its `to`. | 3.4 |
@@ -3428,6 +3430,8 @@ those about the railroad.
 | A section or a switch carries the tags of two lines. | 3.0 |
 | An edge names a subdivision that the layout does not define. | 3.12 |
 | A mast is listed by no joint, or by two. | |
+| A way from a controlled mast runs over track that is in no block, or reaches a switch or a derail that the dispatcher works or releases, that no track circuit covers and that has no finding of its own. The item is the mast. | 6.4 |
+| A way from a controlled mast ends before it meets a mast or the end of signaled track: at a joint with nothing on its far side, or on detected track at an edge that states no `leads to`. The item is the mast. | 6.4 |
 | A location of a line has a lesser distance than the one before it, on the same side of every equation. | 3.3 |
 | A station has the ID of no location of its line. | 3.3 |
 | A platform serves no section, or more than two. | 3.3 |
@@ -3669,7 +3673,10 @@ is occupied, and its two traffic lamps hold on the same term
 
 **`route`** · object: controlled mast to the list of its routes<br>
 The routes of that place, each under the mast where it begins ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
-A route goes the way that its mast faces, and ends at the next joint that has a mast. A way that passes a `LOCKED`
+A route goes the way that its mast faces, and ends at the next joint that has a mast, or at the end of signaled track: where dark track begins (3.13), or at an edge
+whose `leads to` is `null` or a subdivision (3.12). At this point it seems
+correct that a route onto dark track ends at the beginning of that track (owner, 2026-12-25): it lists no switch and no block of the dark track, and it is one
+route however that track branches. A way that reaches dark track with a switch or a derail that the dispatcher works or releases is left out, and is a finding (5.3). A way that passes a `LOCKED`
 switch from its common end to its reverse end is left out: it needs the lock in place and the switch reversed, and a
 locked switch is locked only at normal ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
@@ -3705,6 +3712,25 @@ For each signal on the way: `signal`, `switches` (each with the position that th
 
 **`approach`** · ID<br>
 The block in rear of its mast.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+    "8WA": [{
+     "sections": [
+      {"signal": "8",
+       "switches": {"7": "REVERSE"},
+       "blocks": ["7T1"]}],
+     "tail": "end of signaled track"}]
+```
+
+</td><td>
+
+**`tail`** · `"end of signaled track"` · Where the route ends there<br>
+Dark track begins where the route ends, or the route ends at an edge whose `leads to` is `null` or a subdivision
+([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
+*Proposed, and not yet ruled:* the key and its value.
 
 </td></tr>
 <tr valign="top"><td>
