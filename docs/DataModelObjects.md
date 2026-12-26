@@ -1157,7 +1157,9 @@ switch does not know who asks. Two things stand beside that table here:
   locked, the crew's switch lever counts while `WL` is asserted.
 - Where a `LOCKED` switch is locked and nobody's demand counts, the interlocking asks for `NORMAL`: a
   locked switch is held at normal (my statement of what "the lock goes on only with the points at
-  normal" implies).
+  normal" implies). A restart is the exception ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4,
+  "Points That Are Not at the Demand Are a Fault"). *Not written: the equation that makes it
+  ([plocher/Codeline#60](https://github.com/plocher/Codeline/issues/60), point 5).*
 
 **The demand of a switch after a restart, before its first control,** is in
 [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 ("Points That Are Not at
@@ -1582,7 +1584,9 @@ seems correct). A lock that no dispatcher can release is not a dispatcher's lock
 2026-12-14; at this point it seems correct). That is the physical protocol a layout
 simulates. Where the crew has a lock lever, it gives two locks and four steps. *Not written: the
 equations of a switch whose crew has none. `open()` and `close()` read that lever, so without it `WL`
-is never asserted, and the crew's switch lever never counts.*
+is never asserted, and the crew's switch lever never counts.* What is ruled for such a switch: the
+crew's switch lever counts from the dispatcher's release until his lock takes effect
+([Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7 and 4).
 
 | Step | Who | What it needs | Term |
 | :--- | :--- | :--- | :--- |

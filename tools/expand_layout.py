@@ -108,7 +108,7 @@ def expand_place(place, record, derived):
             out.append(("field", {"train order control": name, "face": face}))
 
     points = [(n, r) for kind in ("switch", "derail") for n, r in record.get(kind, {}).items() if "follows" not in r]
-    locked = [n for n, r in record.get("switch", {}).items() if r.get("switch.authorization") == "LOCKED"]
+    locked = [n for n, r in record.get("switch", {}).items() if r.get("switch.authorization") in ("LOCKED", "DUAL")]
 
     if office_of(place) and has_interlocking(record):
         out.append(("office", {"code": place}))
