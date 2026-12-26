@@ -941,7 +941,8 @@ its lamps. It is an appliance, backed by three devices:
 | Lamp | `released_lamp` | Output | The released lamp. |
 | Lamp | `request_lamp` | Output | The request lamp. |
 
-It stands on an office's panel or, as a lock plate, on a fascia.
+It stands on an office's panel or, as a lock plate, on a fascia. The plate on the fascia is
+the crew's lock lever, and it is optional ([Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7).
 
 ### COMPOSED CLUSTERS
 
@@ -1148,17 +1149,15 @@ It has two parts, and a demand passes them in this order:
   moving under a train or in front of one. They do not know who asks: they protect
   the railroad from a crew's careless use of a fascia as much as from a dispatcher.
 
-**The arbiter** decides by `switch.authorization`, `switch.locked` and the crew's lock
-(`WL`). The switch does not know who asks.
+**The arbiter** decides which demand counts by the table of
+[Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7. The
+switch does not know who asks. Two things stand beside that table here:
 
-| `switch.authorization` | `switch.locked` | The crew's lock | The demand that counts |
-| :--- | :--- | :--- | :--- |
-| `DISPATCHER` | | | The dispatcher's control. |
-| `DUAL` | `true` | | The dispatcher's control. |
-| `LOCKED` | `true` | | Nobody's. The interlocking asks for `NORMAL`: a locked switch is held at normal (my statement of what "the lock goes on only with the points at normal" implies). |
-| `DUAL` or `LOCKED` | `false` | In place | Nobody's. The switch is released and the crew does not hold it. |
-| `DUAL` or `LOCKED` | `false` | Open | The crew's lever. |
-| `CREW` | | | The crew's lever. |
+- In the equations the crew's lock lever is read through the crew's lock, `WL`: on a switch that is not
+  locked, the crew's switch lever counts while `WL` is asserted.
+- Where a `LOCKED` switch is locked and nobody's demand counts, the interlocking asks for `NORMAL`: a
+  locked switch is held at normal (my statement of what "the lock goes on only with the points at
+  normal" implies).
 
 **The demand of a switch after a restart, before its first control,** is in
 [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 ("Points That Are Not at
@@ -1581,7 +1580,9 @@ seems correct). A lock that no dispatcher can release is not a dispatcher's lock
 
 **The lock is a thing that goes on only with the points at normal** (owner,
 2026-12-14; at this point it seems correct). That is the physical protocol a layout
-simulates, and it gives two locks and four steps:
+simulates. Where the crew has a lock lever, it gives two locks and four steps. *Not written: the
+equations of a switch whose crew has none. `open()` and `close()` read that lever, so without it `WL`
+is never asserted, and the crew's switch lever never counts.*
 
 | Step | Who | What it needs | Term |
 | :--- | :--- | :--- | :--- |
@@ -1711,9 +1712,8 @@ What the equations say:
   is released as soon as its masts are proven at stop, and the time runs only when a
   train may have seen the indication. Where a layout does not detect the approach, the
   interlocking calls `approachOccupied…()` and the time always runs.
-- **Every switch on a main track that a crew works has the same two things**: a lock
-  plate, with which the crew requests the release, and a switch plate, with which it
-  asks for the points. `DUAL` and `LOCKED` switches differ in how the two are used.
+- **Every switch on a main track that a crew works has a switch plate**, with which the
+  crew asks for the points, and it can have a lock plate, with which it requests the release. `DUAL` and `LOCKED` switches differ in how the two are used.
   The dispatcher grants the request, with the office's lever for the lock.
 - **The layers repeat each other on purpose.** The interlocking does not ask a
   disabled switch to move, and the switch would not move if it were asked. Proven,

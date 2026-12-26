@@ -98,12 +98,12 @@ When a control packet arrives across the Code Line Interface, the station's vita
 | Switch | Who asks | Who drives the motor |
 | :--- | :--- | :--- |
 | `829` (`DISPATCHER`, `POWER`) | The dispatcher, with a switch control of the code line. | The field unit. |
-| `827` (`LOCKED`, `POWER`) | The crew, with the switch control on the fascia at the switch, while `switch.locked` is `false`. | The field unit. |
+| `827` (`LOCKED`, `POWER`) | The crew, with the switch control on the fascia at the switch, while `switch.locked` is `false` and the crew's lock lever stands at unlock. | The field unit. |
 | `827D` (derail of `827`), `815A` (other end of crossover `815`) | Nobody: it follows the leader of its gang. | The field unit, together with the leader. |
 | `1` (`CREW`, `POWER`) | The crew, with its switch control, whenever the switch is enabled. | The field unit. |
 | a hand-thrown switch (`CREW`, `MANUAL`) | The crew, by hand. | Nobody. The field unit only reads its point contacts. |
 
-- **The Crew's Lever Asks; It Does Not Drive**: The lever is a switch control ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control)), the same object as the dispatcher's lever: two positions (normal, reverse) and two lamps (the switch proven normal, proven reverse). The field unit reads where the lever stands on every scan. For a `LOCKED` or a `DUAL` switch the lever is a demand only while `switch.locked` is `false`. For a `CREW` switch it is always a demand. The lockings hold a crew's switch as they hold the dispatcher's: while the interlocking has the switch disabled, the lever stays where the crew put it and is no demand, and the points follow when the switch is enabled again. A lever that states no position is no demand, and the points stay.
+- **The Crew's Lever Asks; It Does Not Drive**: The lever is a switch control ([`Object:SWITCH_CONTROL`](DataModelObjects.md#4-objectswitch_control)), the same object as the dispatcher's lever: two positions (normal, reverse) and two lamps (the switch proven normal, proven reverse). The field unit reads where the lever stands on every scan. For a `LOCKED` or a `DUAL` switch the lever is a demand only while `switch.locked` is `false` and, where the crew has a lock lever, while that lever stands at unlock ([section 7](#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit)). For a `CREW` switch it is always a demand. The lockings hold a crew's switch as they hold the dispatcher's: while the interlocking has the switch disabled, the lever stays where the crew put it and is no demand, and the points follow when the switch is enabled again. A lever that states no position is no demand, and the points stay.
 - **A Gang Is One Switch to Everyone but the Field Unit**: The layout file states it. A **follower** states the switch of its interlocking it follows, and that switch is the **leader**. The logic reads that relation and never a name, so the two may have any names. *As built: the relation is `relations.switch`, and `tools/station_file.py` still reads `XXX[A-Z]` as a follower of `XXX` where a switch states none ([plocher/Codeline#13](https://github.com/plocher/Codeline/issues/13)).* `815` leads `815A` (the two ends of a crossover); `827` leads `827D` (a switch and its derail). Each is a turnout of its own, with its own motor and its own point contacts. There is **one** demand, made of the leader by the code line or by the crew's lever, and the field unit drives every motor from it. Every `N` and `R` of the gang feeds the safety logic. The leader is proven at an end only when **every** follower is proven at that end; while any of them is in transit, or they disagree, the gang is indicated at neither end. So one switch indication, one route condition and one pair of lever lamps stand for the whole gang, and what locks one locks all. A switch or derail that follows no other is simply a switch: it needs controls of its own, on the office panel or as a crew's lever.
 - **Points That Are Not at the Demand Are a Fault**: Points with a motor do not move by themselves. If they leave the demanded end, or never reach it, something is wrong with the machine, its wiring or its link, and a repeated command will often not mend it. The appliance raises its own fault for the maintainer. The field unit does a little and then stops: it repeats the command `switch.retries` times (**three**, unless the switch is provisioned otherwise), at once when points leave the end (after the travel timeout when they never arrived), then after twice the wait each time, and then gives the points up until the next demand. It says so on the debug channel. Repeating without end would burn out a solenoid or a pulsed machine. A repeat is sent only while nothing locks the points. The rule is the same for every switch with a motor: leader, follower or alone. While points are not at the demand, nothing over them is proven, whatever the count. A restart throws nothing: the field unit reads each switch before it commands anything, points found at an end are taken as the demand, and followers found at another end than their leader stay there, unproven, until the next demand of the gang.
 - **Authority Is Handed Over at Normal** *(not built yet, [plocher/Codeline#44](https://github.com/plocher/Codeline/issues/44))*: A `LOCKED` or a `DUAL` switch passes between the dispatcher and a crew only while it is at normal, in either direction. The ask is a request: it is done when `switch.locked` changes, and a request that is refused changes nothing. A `LOCKED` switch is therefore at normal whenever it is locked. A `DUAL` switch comes back at normal, and the dispatcher may then move it. The lock goes back only with the points at normal and the crew's lock in place, and the field unit never moves the points to get it back ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
@@ -172,13 +172,21 @@ code line, and a crew's lever at the field unit or on the fascia. The safety log
 above the switch is therefore the arbiter. It passes to the switch only the demand
 that is allowed, and the switch does not know who asks:
 
-| `switch.authorization` | `switch.locked` | The demand that reaches the switch |
-| :--- | :--- | :--- |
-| `DISPATCHER` | | The code line's control. |
-| `DUAL` | `true` | The code line's control. |
-| `DUAL` | `false` | The crew's lever. |
-| `LOCKED` | `false` | The crew's lever. |
-| `CREW` | | The crew's lever. |
+| `switch.authorization` | `switch.locked` | The crew's lock lever | The demand that reaches the switch |
+| :--- | :--- | :--- | :--- |
+| `DISPATCHER` | | | The code line's control. |
+| `DUAL` | `true` | | The code line's control. |
+| `LOCKED` | `true` | | Nobody's. |
+| `DUAL` or `LOCKED` | `false` | At unlock | The crew's switch lever. |
+| `DUAL` or `LOCKED` | `false` | At lock | Nobody's. The crew's switch lever is ignored. |
+| `DUAL` or `LOCKED` | `false` | There is none | The crew's switch lever. |
+| `CREW` | | | The crew's switch lever. |
+
+**A `LOCKED` or a `DUAL` switch has a crew's lock lever on the fascia, or it has none.** At this
+point it seems correct that it is one or the other (owner, 2026-12-26). With the lever, the crew asks
+by moving it to unlock, and has the switch once the dispatcher has released it as well, in either
+order. Without it, the crew asks by voice, outside the data model, and has the switch as soon as the
+dispatcher has released it.
 
 The arbiter decides only who may ask. A demand that it passes is then checked by the
 vital lockings, which refuse a change that is unsafe, by logic and with no lock, and
@@ -242,7 +250,8 @@ and the code line carries a control and an indication for it.
 
 The crew asks for the unlock, and the dispatcher answers. Operators who use a radio or
 a telephone, or who call across the room, need no lever or lamp for that. An owner who
-wants the request in band adds a request lever and an "authorized" lamp on the fascia.
+wants the request in band adds a request lever, which is the crew's lock lever
+([`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control)), and an "authorized" lamp on the fascia.
 They are the same for a locked and for a dual-control switch, and the code line then
 carries the request as an indication.
 
