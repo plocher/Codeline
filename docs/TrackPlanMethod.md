@@ -273,10 +273,11 @@ along it from the leg.
 
 **The name of a section** stands over the piece that the section is in.
 
-**The names of the main tracks** of a `mains` band stand where the band begins: on the pieces that leave the thing of its
-`from` to the right, from the top down, in the order of the band's list. Where the number of those pieces differs from the number of
-main tracks in the list, the names stand on the pieces that come to the thing of `to` from the left. A limit at a location has no
-pieces. On the Coast the first band begins at the location Shark, so Main 1 and Main 2 are named at switch 599, where the band ends.
+**The name of a main track** of a `mains` band stands on the pieces with a section that carries its ID ([Layout File](FileForm.md#34-a-band) 3.4), once on each run of
+them. Two such pieces are of one run where they meet at a switch, a derail or a joint, and where pieces with no section join them. The run is found from the
+ID alone: the limits of the band and the positions of the pieces play no part, so a run that reaches past its band has one name like any other. The name is on the
+leftmost piece of the run that is level, and where none is, on the leftmost piece with a section that carries the ID. A main track with no name, or whose ID no section
+carries, has none on the plan. On the Coast the names Main 1 and Main 2 stand at Shark, past Luchessa and past Logan.
 
 **A platform** stands under the piece of the section that it serves, and under the upper one of two. The platforms of one station stand in line:
 at the station's place on the axis, or as near to it as the level part of every one of their pieces allows.
@@ -297,7 +298,8 @@ ends there.
 for `2MT` and `Double`. The row of a station names the kind of the band of main tracks and the method of operation at its position. In the row of a
 place and in the last row both are blank. Every row draws the lines of the band at its position, and the lines above it are those of the row before. A slanted
 line joins the two where the number changes. In the first row, a band of two main tracks that begins at a switch has the slanted line, and one that begins
-at an edge or a location starts as two.
+at an edge or a location starts as two. The number of lines comes from the kind of the band. The column of tracks has the names of the main tracks of each band in
+the row where the band begins, as the band lists them, whether or not a section carries their IDs. That order is the list's, and says nothing of which track is upper.
 
 ## 4. What the view reports
 
@@ -306,7 +308,6 @@ at an edge or a location starts as two.
 | The track turns around. | A thing is reached with two different sides (3.1). |
 | A place is crowded. | A count has come to 6 and two tracks are still in one lane (3.6). |
 | A section is not drawn. | It is in no piece: an end of it is open, or meets a crossing. |
-| The names of a band's main tracks are not drawn. | Neither limit of the band has as many pieces as the band lists main tracks (3.10). |
 | A switch states no hand. | Its `switch.hand` begins with neither `LH` nor `RH`. Its reverse leg is drawn below. |
 
 ## 5. Gaps

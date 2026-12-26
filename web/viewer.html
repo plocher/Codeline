@@ -626,24 +626,23 @@ function trackPlan(design, L) {
   return {all, nodes, pieces, notes, laneOf, side, primary, far, size};
 }
 
-// Where the name of each main track of a band stands: on the track that leaves the band's first limit into the
-// band, counted from the top down; where that limit has another number of tracks, on the track that comes to its
-// last limit. (Track Plan Method 3.10)
-function mainNames(L, plan) {
-  const out = [];
-  if (!L) return out;
-  for (const [id, band] of Object.entries(L.line.mains || {})) {
-    const mains = band["main tracks"] || [];
-    if (!mains.some(m => m.name)) continue;
-    const ends = (ref, way) => {
-      const n = plan.nodes.get(`${ref.at}|${kindIn(ref)}|${ref[kindIn(ref)]}`);
-      return !n ? [] : THROUGH[n.kind].filter(end => plan.side(n, end) === way && plan.far(n, end))
-        .sort((a, b) => plan.laneOf(n, a) - plan.laneOf(n, b))
-        .map(end => plan.pieces.find(p => (p.n === n && p.end === end) || (p.q === n && p.qe === end)));
-    };
-    const found = [ends(band.from, 1), ends(band.to, -1)].find(ps => ps.length === mains.length);
-    if (found) mains.forEach((m, i) => { if (m.name) out.push({p: found[i], name: m.name}); });
-    else plan.notes.push(`Band ${id}: the names of its main tracks are not drawn; neither limit has ${mains.length} tracks that lead into it.`);
+// Where the name of each main track of a band stands: once on each run of pieces with a section that carries its ID.
+// Two pieces are of one run where they meet at a switch, a derail or a joint, or where pieces with no section join them.
+// The name is on the leftmost piece of the run that is level. (Track Plan Method 3.10)
+function mainNames(design, L, plan) {
+  const out = [], places = design.places || {};
+  const carries = (p, id) => p.sections.some(k => { const [place, , s] = k.split("|"); return (places[place].section[s].tags || []).includes(id); });
+  for (const m of Object.values((L && L.line.mains) || {}).flatMap(b => b["main tracks"] || [])) {
+    if (!m.name || m.id === undefined) continue;
+    const mine = plan.pieces.filter(p => carries(p, m.id)), left = new Set([...mine, ...plan.pieces.filter(p => !p.sections.length)]);
+    for (const first of mine) {
+      if (!left.delete(first)) continue;
+      const run = [first];
+      for (const p of run) for (const o of left)
+        if ([p.n, p.q].some(n => n === o.n || n === o.q)) { run.push(o); left.delete(o); }
+      const own = run.filter(p => p.sections.length).sort((x, y) => x.c0 - y.c0);
+      out.push({p: own.find(p => p.flat) || own[0], name: m.name});
+    }
   }
   return out;
 }
@@ -1013,7 +1012,7 @@ function show(design) {
       .filter(Boolean).join(" · ");
   const first = lineOf(design);
   const plan = trackPlan(design, first);
-  plan.mainNames = mainNames(first, plan);
+  plan.mainNames = mainNames(design, first, plan);
   const axis = first ? axisOf(first, plan) : null;
   const lines = document.getElementById("lines");
   for (const [subName, sub] of Object.entries(L.subdivision || {}))

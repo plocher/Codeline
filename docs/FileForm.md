@@ -104,9 +104,9 @@ three, and they are the thing's whole identity:
 ```
 
 What they lead to is the thing's **record**. The key of a record is the ID of the thing. Where order matters the records are a
-list, and each states its ID in `id`: the locations of a line (3.3) and the main tracks of a band (3.4).
+list, and each states its ID in `id`: the locations of a line (3.3). The main tracks of a band (3.4) have the same form, in no order.
 
-**A thing that is at no place** is found by its kind and its ID: a subdivision, a line, a band, an annotation, a platform, a
+**A thing that is at no place** is found by its kind and its ID: a subdivision, a line, a band, a main track of a band, an annotation, a platform, a
 group, an office, a field unit, a processor. Its ID is unique for its kind on the layout. A location is found by its line and
 its ID, and a station has the ID of its location.
 
@@ -191,10 +191,10 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
     "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track"]},
+    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"edge": "B1"}, "tags": ["Coast", "beet trains"]},
-    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]}
+    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -226,7 +226,7 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
     "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track"]}
+    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
     "836": {"signal.time": 2000}
@@ -340,8 +340,8 @@ a device and a board have no ID, and state none of these fields. The `name` of a
 **`name`** · text · Optional · Default: none<br>
 A label: what people call the thing. Nothing refers to it. A view shows the ID where a record states no name.
 
-**`tags`** · list of text, each the word of a tag of the layout or the ID of a line (3.28), unordered · Optional · Default: none<br>
-What the thing is, or belongs to ([`Cluster:TAGS`](DataModelObjects.md#clustertags)). `"main track"` is the factory tag, and `"Coast"` is the tag of a line.
+**`tags`** · list of text, each the word of a tag of the layout, or the ID of a line or of a main track (3.28), unordered · Optional · Default: none<br>
+What the thing is, or belongs to ([`Cluster:TAGS`](DataModelObjects.md#clustertags)). `"main track"` is the factory tag, and `"Coast"` is the tag of a line. `"T1"` is the tag of a main track (3.4).
 
 **`layer`** · ID of a layer of the layout (3.28) · Optional · Default: none<br>
 What a view draws the thing on ([`Object:LAYER`](DataModelObjects.md#38-objectlayer)). *Proposed, and not yet ruled:* an object states one layer at most.
@@ -356,6 +356,8 @@ What a view draws the thing on ([`Object:LAYER`](DataModelObjects.md#38-objectla
 tag of their line, whose word is the ID of the line ([`Object:LINE`](DataModelObjects.md#27-objectline)). `main track` beside it says whose main track the
 thing is. A crossing where two lines cross carries the tags of both. A thing of track that carries no line's tag is a finding, and so is
 a section or a switch that carries the tags of two lines.
+
+**A section states its main track by a tag** as well, whose word is the ID of a main track of a band (3.4). A section that carries the IDs of two is a finding.
 
 ### 3.1 `layout` and `subdivision`
 
@@ -736,7 +738,7 @@ The bare timetable of the line.
 </td><td>
 
 **`mains`** · object: ID to band (3.4) · Optional · Default: nothing stated<br>
-How many main tracks there are, how they are used, and where.
+The main tracks, how they are used, and where.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
@@ -971,7 +973,7 @@ function has a list of its own (owner, 2026-12-21), and in the file each list is
 
 | In the list | A band states |
 | :--- | :--- |
-| `mains` | The stretch, the kind of main track (`is`), and its main tracks in order. *Proposed, and not yet ruled:* the current of traffic of each. |
+| `mains` | The stretch, the kind of main track (`is`), and its main tracks. *Proposed, and not yet ruled:* the current of traffic of each. |
 | `method` | The stretch, the method (`is`), and its `DTC blocks` where it is DTC. |
 | `passenger speed` | The stretch, and the limit for passenger trains (`limit`). *A reading of the chart, and not yet ruled:* or a limit for each track (`tracks`). |
 | `freight speed` | The stretch, and the limit for freight trains (`limit`). *A reading of the chart, and not yet ruled:* or a limit for each track (`tracks`). |
@@ -1048,12 +1050,11 @@ Whether a limit at another kind of thing is a finding or an error of form is ope
 **`is`** · by the list, below · Expected<br>
 The kind of main track, or the method of operation.
 
-**`main tracks`** · list of main tracks, ordered from the top down · Optional · Default: one for each main track of its kind<br>
-The main tracks that enter the band at its start. The top is on the left of a train that runs toward rising distance. A list
-with another number of them than the kind has is a finding.
+**`main tracks`** · list of main tracks, unordered · Optional · Default: none stated<br>
+The main tracks of the band. Which of them is on top is where the sections that carry its ID are drawn.
 
-**`id`** of a main track · ID · Optional · Default: Studio assigns it<br>
-What a reference to the main track holds. It belongs to this band: a main track of another band has another ID, and can have the same name.
+**`id`** of a main track · ID · Required<br>
+What a reference to the main track holds, and the tag that its sections carry. It belongs to this band, and it is unique on the layout: a main track of another band has another ID, and can have the same name.
 
 **`name`** of a main track · text · Optional · Default: none<br>
 Its label.
@@ -1062,7 +1063,7 @@ The keys `main tracks`, `id` and `name` are *proposed, and not yet ruled*.
 
 **`current of traffic`** · object: ID of a main track of the band to side · Expected where `is` is `"Double"`<br>
 The way that trains run on each main track. The current of traffic is stated in a band, for each main track by its ID.
-*Proposed, and not yet ruled:* the `mains` band holds it ([Roadmap](Roadmap.md) 6, item 26).
+*Proposed, and not yet ruled:* the `mains` band holds it. Whether it is a side or a direction word of the layout is open ([Roadmap](Roadmap.md) 6, item 26).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1083,9 +1084,18 @@ The method of operation of a stretch.
 </td></tr>
 </table>
 
-**A main track goes on by the normal end of each switch inside its band** ([`Object:BAND`](DataModelObjects.md#18-objectband)). A reader starts
-with the main tracks that the band lists at its start. One that comes to the points leaves by the `normal` end, and one that comes in at the `normal`
-or the `reverse` end leaves by the `common` end. The file states nothing more for it than the tag `main track` (3.0) and the list.
+**Each section of a main track carries its ID in `tags`** ([`Object:BAND`](DataModelObjects.md#18-objectband)). These are two sections of the band `M2` above, at Luchessa:
+
+```json
+"S1": {"a": {"switch": "783", "end": "normal"}, "b": {"at": "Carnadero", "switch": "797", "end": "common"}, "tags": ["Coast", "main track", "T2"]},
+"S2": {"a": {"switch": "783", "end": "reverse"}, "b": {"at": "Corporal", "switch": "829", "end": "reverse"}, "tags": ["Coast", "main track", "T1"]}
+```
+
+Exchanging the two values of `name` in the band exchanges the names of the two tracks. A section has the current of traffic of the main track whose ID it carries,
+and one that carries none has no current of traffic. In a band of `Double`, a main track whose ID no section carries is a finding. In a band of another kind the
+sections can go without the ID.
+
+No check compares `is`, or the number of entries in `main tracks`, with the track.
 
 | In the list | `is` |
 | :--- | :--- |
@@ -1142,10 +1152,10 @@ The tracks that the band holds for. *A reading of the chart, and not yet ruled:*
 it lists, and the track can also be one that is not main track, such as a siding. `track` and its `limit` are part of that reading.
 
 **`track`** · reference to a main track of a `mains` band of the line, or to a section, with `at` · Required<br>
-The track.
+The track. `T6` and `T7` here are main tracks of the band of `mains` there. *A reading of the chart, and not yet ruled.*
 
 **`limit`** of a track · whole number, mph · Required<br>
-The limit on that track. The limit `0` says that no train of that kind runs there.
+The limit on that track. The limit `0` says that no train of that kind runs there. *A reading of the chart, and not yet ruled.*
 
 </td></tr>
 </table>
@@ -3026,8 +3036,9 @@ The file holds these in four tables, in `layout`. The form of each is *proposed,
 The tags that a thing of the layout can carry ([`Object:TAG`](DataModelObjects.md#35-objecttag)). A factory tag is in the table of every layout, and the
 file can leave it out.
 
-**Each line gives one tag**, whose word is the ID of the line, and so a reader knows which words are lines. *Proposed, and not yet
-ruled:* the tag follows from the line, and has no row in the table. What a word says that is the ID of a line and also a word of the table, or `main track`, is open
+**Each line gives one tag**, whose word is the ID of the line, and so a reader knows which words are lines. **Each main track of a band gives one**, whose word is the
+ID of the main track (3.4). These and the factory tags are the tags that logic reads. *Proposed, and not yet
+ruled:* the two follow from the line and the band, and have no row in the table. What a word says that is the ID of a line or of a main track and also a word of the table, or `main track`, is open
 ([Roadmap](Roadmap.md) 6, item 26).
 
 **`factory tag`** · `true` or `false` · Optional · Default: `false`<br>
@@ -3179,7 +3190,7 @@ what differs:
 | At a place that is named with its subdivision | The same, with `subdivision` before `at` | `{"subdivision": "Coast", "at": "Carnadero", "switch": "797"}` |
 | At no place | An object with one key, the kind | `{"field unit": "Corporal"}`, `{"band": "M3"}` |
 | A location or a station | With `line`, where the line is not given by what states the reference (4.4) | `{"line": "Coast", "station": "Corporal"}` |
-| A main track of a band | A string in a field of a band of the same line. Any other reference has `line`. | `"T1"`, `{"line": "Coast", "main track": "T1"}` |
+| A main track of a band | A string in a field of a band of the same line. Any other reference has `line`. | `"T1"`, `{"line": "Coast", "main track": "T1"}`. *Proposed, and not yet ruled:* the word `main track`. |
 | A face of a train order signal | The signal, with `face`: the letter of the face (3.26) | `{"at": "Gilroy", "train order": "Gilroy", "face": "E"}` |
 | The lever of a face | The control, with `face` and `in` | `{"at": "Gilroy", "train order control": "Gilroy", "face": "E", "in": "field"}` |
 | A control or a lamp | The control or the lamp as below, with `in`: `"office"` or `"field"` | `{"at": "Corporal", "switch control": "829", "in": "office"}` |
@@ -3199,7 +3210,8 @@ The string is the whole ID, and it matches exactly.
 | `location` of a thing | A location of the line of its place (4.4) |
 | `sections` of a platform | None. `at` and `section` are always written. |
 | `track circuits` | `track circuit` |
-| `track` of a speed band | A main track of a `mains` band of the line. *A reading of the chart, and not yet ruled:* or a section, written with `at`. |
+| `track` of a speed band | *A reading of the chart, and not yet ruled:* a main track of a `mains` band of the line, or a section, written with `at`. |
+| A key of `current of traffic` | *Proposed, and not yet ruled:* a main track of the same band |
 | `after`, and `from` and `to` of an assignment | A station of the line |
 | `leads to` | `subdivision`. It is always the string, or `null` (3.12). |
 | `masts` | `mast` |
@@ -3405,7 +3417,11 @@ those about the railroad.
 | Two current-sensing detectors stand between the same insulated joints. The item is each of the two track circuits. | 3.13 |
 | Two bands of one list share a stretch on one track. The item is each of the two bands. | 3.4 |
 | The `from` of a band lies past its `to`. | 3.4 |
-| The main tracks of a band differ in number from those of its kind: those that it lists, or those that enter it at the switch where it begins. | A `Double` that begins at a switch where one main track enters. |
+| A main track of a band of `Double` has its ID on no section. The item is the band. | 3.4 |
+| A section carries the IDs of two main tracks. | `"tags": ["Coast", "main track", "T1", "T2"]` |
+| Two main tracks have one ID. | 3.4 |
+| *Proposed, as the field is:* a band of `Double` states no current of traffic, or leaves out one of its main tracks, or states the same one for all of them. A band of another kind states one. | 3.4 |
+| *Proposed, as the field is:* a `current of traffic` names a main track that its band does not list. | 3.4 |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |
 | A thing has no location, and neither has its place. | 4.4 |
 | A thing of track carries no line's tag. | A section with `"tags": ["main track"]` alone. |
@@ -3566,7 +3582,6 @@ with the rules of this document. It holds:
 
 | Derived | The rule is in |
 | :--- | :--- |
-| The track of each main track of a band | [`Object:BAND`](DataModelObjects.md#18-objectband) |
 | What each track circuit covers | 3.13, and [`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit) |
 | The automatic blocks | [`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block) |
 | The members of each gang | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking) |

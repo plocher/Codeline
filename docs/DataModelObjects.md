@@ -4494,7 +4494,7 @@ seems correct that four things are stated so, each in a list of its own (owner, 
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
-| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Its main tracks, in order, each with its ID and its name. |
+| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Its main tracks, each with its ID and its name. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | For DTC, the blocks that authority is granted in. |
 | `passenger speed` | The timetable's speed limit for passenger trains. | A limit for each track, where they differ. |
 | `freight speed` | The timetable's speed limit for freight trains. | A limit for each track, where they differ. |
@@ -4541,29 +4541,32 @@ so the first `mains` band of the branch begins at the location Carnadero of the 
 A `method` band says nothing about the track inside the station at its limit. A DTC block has no limit at a station: a
 block limit sign stands at each of its limits, at a location of its own.
 
-**A `mains` band names the main tracks that enter it at its start.** They are the main tracks that continue from the
-band before, with the one that the starting switch adds or without the one that it removes. The band names them in
-order, from left to right and from top to bottom ([Data Model](DataModel.md) 3.3). At this point it seems correct that each
-has an ID and a name, and a band that refers to one main track holds its ID (owner, 2026-12-23).
+**A `mains` band names its main tracks.** At this point it seems correct that each has an ID and a name, which is a label, and that a band that
+refers to one main track holds its ID (owner, 2026-12-23). The list has no order: which main track is on top is where its sections are drawn. "Main 1" is
+the upper track at Tamien, and "Main 2" is the upper one at Luchessa.
+
+**Each section of a main track carries its ID**, as a tag ([`Object:TAG`](#35-objecttag)). At this point it seems correct that a section states its main track so, as it
+states its line, and that the band does not list its sections (owner, 2026-12-25). A change of a name, or an exchange of two, is made in the band and
+touches no track. Whether a switch carries the ID as well is open ([Roadmap](Roadmap.md) 6, item 26).
+
+**The kind of a band is the designer's statement.** At this point it seems correct that the track alone does not say it (owner, 2026-12-25): a passing track, double track and
+two main tracks are the same track between the same two switches. No check compares the kind, or the number of main tracks that the band lists, with the track.
 
 **The ID of a main track belongs to its band.** At this point it seems correct that the main tracks of two bands are different
 things with different IDs, and that the two can have one name (owner, 2026-12-23). "Main 1" from San Jose to Coyote and "Main 1"
-from Luchessa to Corporal are two main tracks.
+from Luchessa to Corporal are two main tracks. The ID of a main track is unique on the layout.
 
 **Inside its band a main track goes on by the normal end of each switch.** At this point it seems correct that the normal
 route is the main line (owner, 2026-12-23). A main track that comes to the points leaves by the `normal` end. One that comes in at
-the `normal` or the `reverse` end leaves by the `common` end. The tag `main track` and the names of the main tracks at the start of the band are
-all that the designer states, and the track of each main track follows.
-
-Where a band begins at a switch, and the count there differs from the count that the kind states, that is a finding. The number of main
-tracks is not checked where a band begins at an edge or a location, nor at the end of a band ([Roadmap](Roadmap.md) 6, item 26).
+the `normal` or the `reverse` end leaves by the `common` end. This is what holds on the railroad, and no check reads it.
 
 **A switch end whose track leads to another line adds no main track to this line.** At this point it seems correct that the
 `reverse` end of switch 797 adds none to the Coast (owner, 2026-12-22). That switch stands at Carnadero, in the double track
 from Luchessa to Corporal, and its `reverse` end leads to the Hollister Branch, whose main track is of the other line.
 
-**The current of traffic is stated in a band**, for each main track by its ID. *Proposed, and not yet ruled:* the
-`mains` band holds it ([Roadmap](Roadmap.md) 6, item 26).
+**The current of traffic is stated in a band**, for each main track by its ID. `Double` says that it is in force and that automatic signals protect only
+the current. A section has the current of the main track whose ID it carries, and a section that carries none has none. *Proposed, and not yet ruled:* the
+`mains` band holds it. Whether it is written `left` and `right`, or in the direction words of the timetable, is open ([Roadmap](Roadmap.md) 6, item 26).
 
 **An assignment is stated beside the bands, and it is not one.** It gives the stations
 of a line, from one station to another and both included, to an office or to a dispatcher
@@ -4590,9 +4593,8 @@ state.
 | `name` | `string` | None | A label. |
 | `from`, `to` | A location, or a thing that is at one ([`Object:LOCATION`](#28-objectlocation)), as the kind of the band allows | None. Leaving one out is an error of form. | The stretch. The same station at both limits of a `method` band, on a line that runs in a loop, is the whole loop. |
 | `is` | `Mains` or the word of a method, by the list | None | Of `mains` and `method`. The value. |
-| `main tracks` | A list of `MainTrack`, in order | One for each main track of its kind, with the IDs that Studio assigns | Of `mains`. Its main tracks, from the top down. *Proposed, and not yet ruled:* the name of the field. |
+| `main tracks` | A list of `MainTrack`, in no order | None stated | Of `mains`. Its main tracks. *Proposed, and not yet ruled:* the name of the field. |
 | `current of traffic` | For each of its main tracks, by its ID: `left`, `right` | None. Its absence is a finding where the band is `Double`. | *Proposed, and not yet ruled.* Of `mains`. The way that trains run on each main track. |
-| The track of each main track | For each, a list of sections and switches | Derived | Of `mains`. They follow from the band before and the switch at the start, and go on by the normal end of each switch inside the band. |
 | `DTC blocks` | A list of `DtcBlock` | None | Of `method`, where it is DTC. The blocks that the dispatcher grants to crews. |
 | `limit` | `uint16` *(mph)* | What the preference `speed limits` gives ([File Form](FileForm.md) 3.1): the limit of the track class, or none | Of `passenger speed` and `freight speed`. The limit for a train of that kind on every main track of the stretch, where the band lists no track ([Data Model](DataModel.md) 3.4, "Speed"). |
 | `tracks` | A list of `TrackLimit` | None. The band holds for every main track of the stretch. | *A reading of the chart, and not yet ruled.* Of `passenger speed` and `freight speed`. The tracks that the band holds for, each with its limit. |
@@ -4640,16 +4642,18 @@ Feature: The main tracks of a band
 
   Background:
     Given a mains band MT that ends at the switch B
-    And a mains band 2MT that begins at B whose main tracks, in order, have the IDs T1 and T2 and the names "MT1" and "MT2"
-    And B adds one main track, to the right of a train that runs toward rising distance
+    And a mains band 2MT that begins at B whose main tracks have the IDs T1 and T2 and the names "MT1" and "MT2"
+    And the sections of the two tracks past B carry the tags "T1" and "T2"
 
-  Scenario: The band has the main tracks in order
-    Then the main track that continues through B is T1
-    And the main track that B adds is T2
+  Scenario: The names of two main tracks are exchanged in the band
+    When the name of T1 is changed to "MT2" and that of T2 to "MT1"
+    Then every section carries the tags that it had
+    And the name of the track of the sections tagged "T1" is "MT2"
 
-  Scenario: A main track goes on by the normal end of a switch inside its band
-    Given the switch D on T2, inside the band, with T2 at its common end
-    Then T2 goes on by the normal end of D
+  Scenario: The kind of a band is what the designer states
+    When the kind of the band from B is changed from 2MT to MT
+    Then the file is valid
+    And the design has no finding on the band
 
   Scenario: Two bands can give their main tracks one name
     Given another mains band 2MT whose main tracks have the IDs T3 and T4 and the names "MT1" and "MT2"
@@ -4659,7 +4663,7 @@ Feature: The main tracks of a band
   Scenario: A change of a name disturbs no speed band
     Given a passenger speed band from B that lists T2 with the limit 35
     When the name of T2 is changed from "MT2" to "Caltrain"
-    Then the passenger limit is still 35 on the main track that B adds
+    Then the passenger limit is still 35 on the sections tagged "T2"
 
   # A reading of the chart, and not yet ruled.
   Scenario: A speed band states a limit for each track that it lists
@@ -4669,20 +4673,26 @@ Feature: The main tracks of a band
     And the limit of a passenger train is 20 on S1
 
 
-Feature: The count of the main tracks of a band
+Feature: The sections of the main tracks of a band
 
-  Scenario: A count that does not fit the start of the band is a finding
-    Given a mains band 2MT that ends at the switch B
-    And B adds one main track
-    And another mains band 2MT that begins at B
+  Background:
+    Given a mains band Double whose main tracks have the IDs T1 and T2
+    And the sections S1, tagged "T1", and S2, tagged "T2"
+
+  # Proposed, and not yet ruled.
+  Scenario: A section has the current of traffic of its main track
+    Given the band states the current of traffic left for T1 and right for T2
+    Then the current of traffic is left on S1 and right on S2
+
+  Scenario: A main track of double track that no section carries is a finding
+    When the tag "T2" is taken from S2
     Then the file is valid
-    And the design has a finding that names the band that begins at B
+    And the design has a finding that names the band
 
-  Scenario: A switch end whose track leads to another line adds no main track
-    Given a mains band Double of the Coast from Luchessa to Corporal
-    And the switch 797 at Carnadero, inside that band
-    And the reverse end of 797 leads to the line of the Hollister Branch
-    Then the band has two main tracks on both sides of 797
+  Scenario: A section with the IDs of two main tracks is a finding
+    When the tag "T2" is added to S1
+    Then the file is valid
+    And the design has a finding that names S1
 
   Scenario: A limit of another line is a finding
     Given the edge E1 of the Coast leads to the subdivision Hollister
@@ -4697,7 +4707,7 @@ The features enter the gate when the type is built.
 The IDs, the names and the limits are illustrative. The names are those of the example of switch 829
 ([`Object:SWITCH`](#2-objectswitch)).
 
-| Bands | From | To | The value | The IDs of its main tracks | Their names |
+| Bands | From | To | The value | The IDs of its main tracks, which their sections carry | Their names |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `mains` | Switch 783 at Luchessa | Switch 829 at Corporal | `Double` | `T1`, `T2` | "Main 1", "Main 2" |
 | `mains` | Switch 829 at Corporal | Switch 895 at Logan | `MT` | `T3` | None |
@@ -5642,6 +5652,8 @@ each thing of track carries the tag of its line, and that a line does not list i
 the tags of two lines. A crossing where two lines cross carries both ([`Object:CROSSING`](#19-objectcrossing)). Whether a derail or an
 edge can carry two is open ([Roadmap](Roadmap.md) 6, item 26).
 
+**A section states its main track in the same way**, by the ID of a main track of a band ([`Object:BAND`](#18-objectband)).
+
 **The track of a line is every thing of track that carries its tag.** The tag `main track` beside the tag of a line says whose main
 track the thing is ([Data Model](DataModel.md) 3.3). A line with no such track has no main track.
 
@@ -5661,7 +5673,7 @@ A line is a named type: it has no commands, no events and no operating state.
 | `distances rise to` | `left`, `right` | `right` | The side toward which the distances of this line increase. |
 | `track class` | `uint8`, 1 to 9 | `3` | The class of its main track ([Data Model](DataModel.md#speed) 3.4). |
 | `equations` | A list of `Equation`, in the order of the line | None | Where the count of distance steps. |
-| `mains` | A list of bands | Nothing stated | How many main tracks there are, how they are used, and where ([`Object:BAND`](#18-objectband)). |
+| `mains` | A list of bands | Nothing stated | The main tracks, how they are used, and where ([`Object:BAND`](#18-objectband)). |
 | `method` | A list of bands | The subdivision's method | The method of operation, and where. |
 | `passenger speed`, `freight speed` | A list of bands each | The limit of the track class | The timetable's speed limits, and where. |
 | `office`, `dispatcher` | A list of `Assignment` each | The subdivision's | Which stations each office has, and which each dispatcher has. |
@@ -6041,7 +6053,8 @@ What becomes of the ID, the name and the length when a joint cuts a section is a
 
 **A section has no location.** It lies between the locations of what stands at its two ends.
 
-**A section carries the tag of its line**, and of one line only ([`Object:LINE`](#27-objectline)).
+**A section carries the tag of its line**, and of one line only ([`Object:LINE`](#27-objectline)). It carries the ID of its main track as well, where a band
+lists that track, and of one main track only ([`Object:BAND`](#18-objectband)).
 
 **A section that no track circuit covers is dark.** That is a fact of the track circuits, and a section states nothing
 about it.
@@ -6214,6 +6227,7 @@ are of one kind and are read in one way, and that some of them are defined with 
 | :--- | :--- | :--- |
 | A **factory tag** | Codeline. Its row is in the table of every layout. | The logic and the views. |
 | The **tag of a line** | The line. Its word is the ID of the line. | The logic and the views. |
+| The **tag of a main track** | The band that lists the main track. Its word is the ID of the main track. | The logic and the views. |
 | Any other | The designer. | The designer. A view can show or hide by it. |
 
 There is one factory tag:
@@ -6228,8 +6242,18 @@ There is one factory tag:
 | :--- | :--- | :--- |
 | The ID of a line | The things of track: section, switch, derail, crossing, edge. | The object is track of that line. |
 
-*Proposed, and not yet ruled:* the tag of a line follows from the line, and has no row of its own in the table of the layout. An object lists
-words, so one word that is the ID of a line and also a word of the designer's, or `main track`, says two things. What
+**Each main track of a band gives one tag** in the same way ([`Object:BAND`](#18-objectband)). At this point it seems correct that a section carries the ID of its
+main track (owner, 2026-12-25):
+
+| The word | The object types that carry it | Its meaning |
+| :--- | :--- | :--- |
+| The ID of a main track | Section. Whether a switch carries it is open ([Roadmap](Roadmap.md) 6, item 26). | The object is track of that main track. |
+
+The model's own records define these two kinds of tag. They and the factory tags are the tags that logic reads. A designer's tag is a label: the word "Main 1" on a
+section names no main track.
+
+*Proposed, and not yet ruled:* the tag of a line follows from the line and that of a main track from its band, and neither has a row of its own in the table of the layout. An object lists
+words, so one word that is the ID of a line or of a main track and also a word of the designer's, or `main track`, says two things. What
 becomes of such a word is open ([Roadmap](Roadmap.md) 6, item 26).
 
 A factory tag on an object of another type is a finding. Whether a derail and a joint carry `main track` is open
@@ -6270,6 +6294,12 @@ Feature: The tags of a layout
     Given a station tagged "main track"
     Then the file is valid
     And the design has a finding that names the station
+
+  # Proposed, and not yet ruled.
+  Scenario: The ID of a main track is a tag that logic reads
+    Given a mains band Double whose main track T1 has the current of traffic left
+    And a section tagged "T1"
+    Then the current of traffic is left on the section
 
   Scenario: No logic reads a designer's tag
     When the tag "beet trains" is taken from every object
@@ -6393,7 +6423,7 @@ The IDs are illustrative.
 | `crew switch on CTC main track` | A switch with two ends or more on main track under CTC is not `CREW`. |
 | `dark siding under CTC` | A track circuit covers each siding under CTC. |
 | `dark crossover under CTC` | A track circuit covers each crossover under CTC. |
-| `main track count` | The main tracks at the start of a band are as many as its kind states ([`Object:BAND`](#18-objectband)). |
+| `main track section` | A section carries the ID of each main track of a `Double` band, and of one main track at most ([`Object:BAND`](#18-objectband)). |
 
 ## 37. `Object:FINDING`
 *What a validation check says of one object.*
@@ -6862,7 +6892,7 @@ The attribute is read under the name of its object: `switch.tags`.
 
 | Attribute | Type, Persistence & Access | Default | Behavior |
 | :--- | :--- | :--- | :--- |
-| `tags` | `list<string>`, NV config, `RW` | `[]` | The words that the object carries, each the word of a tag of the layout, or the ID of a line, which is the word of its tag ([`Object:TAG`](#35-objecttag)). An object can carry any number of them. |
+| `tags` | `list<string>`, NV config, `RW` | `[]` | The words that the object carries, each the word of a tag of the layout, or the ID of a line or of a main track, which is the word of its tag ([`Object:TAG`](#35-objecttag)). An object can carry any number of them. |
 
 **Proposed, and not yet ruled:** a tag says what an object belongs to or is counted among, and a fact with a value of its
 own on the object is an attribute.

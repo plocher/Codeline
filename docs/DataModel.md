@@ -373,25 +373,22 @@ term for each. **Double track** is two main tracks, each signaled for traffic in
 direction. **Two main tracks**, or more, are main tracks that are each signaled for
 traffic in both directions.
 
-**A band of main tracks names them, in order.** At this point it seems correct that the band carries the names of the
+**A band of main tracks names them.** At this point it seems correct that the band carries the names of the
 main tracks (owner, 2026-12-22). It begins and ends at a switch, where one track becomes two, at an
-edge (3.4), or at a location of the line. Its main tracks are those that enter it at its start:
-
-| At the start of the band | Its main tracks |
-| :--- | :--- |
-| An edge, or a location | The main tracks of the line there. |
-| A switch that adds one | Those of the band before, and the one that the switch adds. |
-| A switch that removes one | Those of the band before, less the one that the switch removes. |
-| A switch with an end whose track leads to another line | That end adds none ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
-
-The order is from left to right and from top to bottom. The top is on the left of a train that runs toward rising
-distance, and the order follows from the hands of the switches, as the lanes of a drawing do (3.4). The stretch from San
+edge (3.4), or at a location of the line. The stretch from San
 Jose to Coyote can be `2MT` with the names `MT1` and `MT2`, or with the names `SP` and `Caltrain`.
-
-![A band of double track names its two main tracks at switch A, from the top down](datamodel/main-names.svg)
 
 Each main track of the band has an ID as well as a name, and a band that refers to one main track holds the ID. A speed band
 does so, and the current of traffic is stated in a band in the same way.
+
+**Each section of a main track carries its ID**, as it carries the tag of its line (below). At this point it seems correct that this is what joins a name in the timetable to
+track (owner, 2026-12-25). Main 1 at San Jose and Main 1 at Gilroy are two main tracks with one name. Which of two main tracks is drawn on top follows from
+their sections, and exchanging two names is a change of the band alone.
+
+![A band of double track names two main tracks, and the sections of each carry its ID](datamodel/main-names.svg)
+
+**The kind of a band is the designer's statement.** At this point it seems correct that the track alone does not say it (owner, 2026-12-25): a passing track, double track and
+two main tracks are the same track between the same two switches. No check compares the kind, or the number of main tracks that the band names, with the track.
 
 *A reading of the chart, and not yet ruled:* a speed band states a limit for each track that it lists, and it can also refer to the section
 of a track that is not main track, such as a siding ([`Object:BAND`](DataModelObjects.md#18-objectband)).
@@ -401,16 +398,12 @@ naming one of several edges at one location chooses no track (owner, 2026-12-24)
 line, or several do, the designer states a location there, and the band names it. A band stays as it is stated, and the designer moves its limits as
 the layout grows ([`Object:BAND`](DataModelObjects.md#18-objectband)).
 
-**The count at the start has to fit the band.** Where the band before has two main tracks and the switch adds one, three
-enter. A band there that says two is a finding. The number is checked where a band begins at a switch. It is not checked
-where a band begins at an edge or a location, nor at the end of a band ([Roadmap](Roadmap.md) 6, item 26).
-
 How a railroad numbers its main tracks, and whether trains keep to the right, are properties of the layout. Only Studio
 and the importers read them, and they write the names and the current of traffic into the bands.
 
 **Siding and crossover are readings of the validation checks.** Main track is what the designer tagged `main track` (below).
-Two checks need more: whether a band has the count of main tracks that it states, and whether a track circuit covers a
-siding or a crossover under CTC (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an edge. The track of a line
+Two checks need more: whether a track circuit covers a
+siding under CTC, and whether one covers a crossover (4.3). They read the tagged track in **runs**. A run is the track of one line from a switch to the next switch, or to an edge. The track of a line
 is every thing of track that carries its tag (below), so a run ends where the track of its line ends, as at the edge that joins a branch to it. At this point it
 seems correct that a joint on the way makes no difference (owner, 2026-12-22): a crossover that an insulated joint cuts is
 still read as a crossover.
@@ -502,7 +495,8 @@ Level 1 is the view of the track that carries the tag. The file records no level
 **The track of a line carries the tag of that line.** Each line gives one tag, whose word is the ID of the line, and a section, a switch, a
 derail, a crossing and an edge each state their line by carrying it ([`Object:LINE`](DataModelObjects.md#27-objectline)). The track of a line is every
 thing of track that carries its tag, and `main track` beside that tag says whose main track the thing is. A line on which
-nothing carries `main track` has no main track. A switching layout or a diorama can be such a line.
+nothing carries `main track` has no main track. A switching layout or a diorama can be such a line. A section states its main track in the same way, by the ID
+of a main track of a band.
 
 **A branch is a subdivision of its own.** At this point it seems correct that the Hollister Branch is a subdivision beside
 the Coast, that the junction is where the two join, and that the junction station is in the timetable of both (owner,
@@ -1352,7 +1346,7 @@ two kinds at one place too, as Corporal has a block 832T and a track circuit 832
 its place, its kind and its ID together, and a list that covers the whole layout shows all three. The place is written
 before the ID, as in `Carnadero:797`. Where a layout has several subdivisions, the subdivision can stand before the place, as
 in `Coast:Carnadero:797`.
-A thing that is at no place, such as a line, an office or a field unit, has an ID that is unique
+A thing that is at no place, such as a line, a main track of a band, an office or a field unit, has an ID that is unique
 for its kind on the layout. The ID of a location is unique on its line, and a station has the ID of its location. An entry of
 the catalog states any other scope: that of a selector is its office or fascia, and that of a transport its processor.
 
@@ -1451,7 +1445,8 @@ list grows as the data model does:
 | A location | A thing that needs one refers to none, and neither does its place. |
 | A thing of track | It carries no line's tag. It is a section or a switch, and carries the tags of two lines. |
 | Bands | One runs backward. Two of one list share a stretch of the same track. |
-| The main tracks of a band | The count at its start differs from the count that its kind states. |
+| The main tracks of a band | No section carries the ID of a main track of `Double`. |
+| A section | It carries the IDs of two main tracks. |
 | Assignments | One runs backward, or names a station that its line does not have. Two of one kind share a station. A layout has several offices, and a station with an interlocking is assigned to none. |
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | No band of its line and no subdivision gives it a method of operation. |

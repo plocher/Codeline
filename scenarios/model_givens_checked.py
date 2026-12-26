@@ -12,6 +12,8 @@ thing changed:
     deriver exits with an error, prints every error with its path in the file, and writes nothing;
   * a file with only a finding (File Form 5.3) derives, and its derived part holds that finding and no
     other, on each of the objects that it is about;
+  * a route that leaves against the current of traffic of a main track says so, by the ID that the track's
+    sections carry;
   * a disabled check gives no finding, and an ignored finding is told apart in the deriver's summary;
   * a file with a warning (File Form 5.4) derives with no finding, and the deriver prints the warning.
 
@@ -107,8 +109,8 @@ GOOD = {
     "places": {"A": {
         "control point": True,
         "section": {"S1": {"a": {"edge": "B1"}, "b": {"irj": "J1", "end": "left"}, "tags": MAIN},
-                    "S2": {"a": {"switch": "1", "end": "normal"}, "b": {"edge": "E1"}, "length": 900, "tags": MAIN},
-                    "S3": {"a": {"switch": "1", "end": "reverse"}, "b": {"edge": "E2"}, "tags": MAIN}},
+                    "S2": {"a": {"switch": "1", "end": "normal"}, "b": {"edge": "E1"}, "length": 900, "tags": [*MAIN, "T2"]},
+                    "S3": {"a": {"switch": "1", "end": "reverse"}, "b": {"edge": "E2"}, "tags": [*MAIN, "T3"]}},
         "irj": {"J1": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "1", "end": "common"}, "location": "Points"}},
         "switch": {"1": {"common": {"irj": "J1", "end": "right"}, "normal": {"section": "S2", "end": "a"},
                          "reverse": {"section": "S3", "end": "a"}, "location": "Points",
@@ -152,6 +154,13 @@ def dropper(key):
 
 def band(listname, i, change):
     return broken(LINE + (listname, i), change)
+
+
+def double(current, change=lambda d: None):
+    """GOOD with a band M2 of `Double` that states this current of traffic: change(design) edits it."""
+    d = band("mains", "M2", lambda r: r.update({"is": "Double", "current of traffic": current}))
+    change(d)
+    return d
 
 
 def under_ctc(sw, change=lambda d: None):
@@ -339,6 +348,10 @@ ERRORS = [
     (broken(("layout", "subdivision", "S", "preferences"), setter("speed limits", "Stated")),
      "layout, subdivision, S, preferences, speed limits: \"Stated\"",
      "a subdivision's preference `speed limits` whose word is in the wrong case"),
+    (band("mains", "M2", setter("main tracks", [{"name": "Main 1"}, {"id": "T2"}, {"id": "T3"}])),
+     "mains, M2, main tracks, 0: the main track states no `id`", "a main track that states a name and no ID"),
+    (broken(LAYOUT, setter("tag table", {"Main 1": {"names": "track"}})), "tag table, Main 1, names: a tag has no field `names`",
+     "a tag that says what it names"),
     (broken(LAYOUT, setter("ignored findings", [{"check": "edge"}])), "layout, ignored findings, 0: the ignored finding states no `item`",
      "an ignored finding with no item"),
     (broken(LAYOUT, setter("ignored findings", [{"check": "edge", "item": {"edge": "E1"}}])),
@@ -570,15 +583,30 @@ FINDINGS = [
     (band("freight speed", "V4", setter("from", {"at": "A", "switch": "7"})),
      ["reference: V4: its `from` names switch 7 of A, which does not exist"], "a point at a thing that the file does not hold"),
     (band("mains", "M2", lambda r: r.update({"is": "MT", "main tracks": [{"id": "T2"}]})),
-     ["main track count: M2: 2 main tracks enter it at switch 1 of A, and `MT` has 1",
-      "reference: V5: its `tracks` name main track T3, which no `mains` band of line L has"],
-     "a band of one main track that begins where two main tracks enter, with a speed band for the one that is not there"),
-    (band("mains", "M2", setter("main tracks", [{"id": i} for i in ("T2", "T3", "T4")])),
-     ["main track count: M2: it lists 3 main tracks, and `2MT` has 2"], "a band that lists more main tracks than its kind has"),
+     ["reference: V5: its `tracks` name main track T3, which no `mains` band of line L has"],
+     "a band that lists one of two main tracks, with a speed band for the other"),
     (band("mains", "M2", setter("is", "Double")), ["expected field: M2: is `Double`, and states no `current of traffic`"],
      "a band of `Double` that states no current of traffic"),
-    (band("mains", "M2", lambda r: r.update({"is": "Double", "current of traffic": {"T2": "left", "T3": "left"}})),
-     ["current of traffic: M2: its two main tracks state the same current of traffic"], "a band of `Double` whose two main tracks run the same way"),
+    (double({"T2": "left", "T3": "left"}), ["current of traffic: M2: its main tracks state the same current of traffic"],
+     "a band of `Double` whose two main tracks run the same way"),
+    (double({"T2": "left"}), ["current of traffic: M2: its main track T3 states no current of traffic"],
+     "a band of `Double` that states the current of traffic of one main track of two"),
+    (double({"T2": "left", "T3": "right", "T9": "left"}),
+     ["reference: M2: its `current of traffic` names main track T9, which the band does not list"],
+     "a current of traffic for a main track that the band does not list"),
+    (double({"T1": "left", "T2": "left", "T3": "right"}),
+     ["reference: M2: its `current of traffic` names main track T1, which the band does not list"],
+     "a current of traffic for a main track of another band"),
+    (band("mains", "M2", setter("current of traffic", {"T2": "left", "T3": "right"})),
+     ["current of traffic: M2: it is `2MT`, and states a current of traffic"], "a band of `2MT` that states a current of traffic"),
+    (double({"T2": "left", "T3": "right"}, lambda d: at(d, A + ("section", "S3")).update(tags=MAIN)),
+     ["main track section: M2: no section carries the ID of its main track T3"], "a main track of `Double` whose ID no section carries"),
+    (double({"T2": "left", "T3": "right"}, lambda d: at(d, A + ("section", "S3")).update(tags=[*MAIN, "Main 2"])),
+     ["main track section: M2: no section carries the ID of its main track T3"], "a section that carries the name of its main track, and not the ID"),
+    (broken(A + ("section", "S2"), setter("tags", [*MAIN, "T2", "T3"])),
+     ["A: main track section: S2: it carries the IDs of 2 main tracks: T2 and T3"], "a section that carries the IDs of two main tracks"),
+    (band("mains", "M1", setter("main tracks", [{"id": "T2"}])),
+     ["unique ID: L T2: two main tracks have the ID T2"], "two main tracks with one ID"),
     # File Form 4.4: a point is somewhere along its line
     (second_line(lambda d: (at(d, LINE[:-1])["M"].update(locations=[{"id": "Away", "distance": 0.0}]),
                             at(d, A + ("edge", "E2")).update(location={"line": "M", "location": "Away"}))),
@@ -857,10 +885,114 @@ for design, rule in [
     *((band(ls, i, setter("to", {"location": "C"})), f"a band of `{ls}` that ends at a location of the line")
       for ls, i in (("mains", "M2"), ("method", "A2"), ("passenger speed", "V2"), ("freight speed", "V5"))),
     (broken(LAYOUT, setter("tag table", {"beet trains": {"meaning": "x"}})), "a layout with a tag of the designer's"),
+    (band("mains", "M1", dropper("main tracks")), "a band of `mains` that lists no main tracks"),
+    (band("mains", "M2", setter("main tracks", [{"id": i} for i in ("T2", "T3", "T4")])), "a band of `2MT` that lists three main tracks"),
+    (band("mains", "M1", setter("is", "2MT")), "a band of `2MT` on one main track: its kind is the designer's statement"),
+    *((band("mains", "M2", setter("is", kind)), f"a band of `{kind}` where two main tracks begin at its first switch")
+      for kind in ("MT", "Staging")),
+    (band("mains", "M1", setter("main tracks", [{"id": "T1", "name": "Main 1"}])), "main tracks of two bands with one name"),
+    (broken(A + ("section", "S2"), setter("tags", MAIN)), "a band of `2MT` with a main track whose ID no section carries"),
+    (double({"T2": "left", "T3": "right"}), "a band of `Double` with a current of traffic each way"),
+    (broken(SWITCH, setter("tags", [*MAIN, "T2"])), "a switch that carries the ID of a main track"),
 ]:
     code, found, errors, warnings, _ = derived(design)
     ok = code == 0 and found == [] and not warnings
     check(ok, f"{rule}: derives with no finding{'' if ok else f'; got {code}, {errors or found}'}")
+
+# ------------------------------------------------------------ the current of traffic of a main track (File Form 3.4)
+def routed(change=lambda d: None):
+    """double() with a controlled mast at J1 and a mast at the far end of each route from it: J2 on T2 over switch 1 normal,
+    whose current is left, and J3 on T3 over switch 1 reversed, whose current is right. The routes run to the right."""
+    d = double({"T2": "left", "T3": "right"})
+    a = d["places"]["A"]
+    for near, far, joint, edge, t in (("S2", "S4", "J2", "E1", "T2"), ("S3", "S5", "J3", "E2", "T3")):
+        a["section"][near]["b"] = {"irj": joint, "end": "left"}
+        a["section"][far] = {"a": {"irj": joint, "end": "right"}, "b": {"edge": edge}, "tags": [*MAIN, t]}
+        a["irj"][joint] = {"left": {"section": near, "end": "b"}, "right": {"section": far, "end": "a"}, "masts": [joint + "E"]}
+        a["edge"][edge]["track"] = {"section": far, "end": "b"}
+    a["track circuit"] = {"1T": {"on": {"section": "S1"}, "detector": "current-sensing"}, "2T": {"detector": "current-sensing"},
+                          **{i: {"on": {"section": s}, "detector": "current-sensing"} for i, s in (("4T", "S4"), ("5T", "S5"))}}
+    a["switch"]["1"]["track circuits"] = ["2T"]
+    a["block"] = {t: {"track circuits": [t]} for t in a["track circuit"]}
+    a["irj"]["J1"]["masts"] = ["2E"]
+    a["signal"] = {"2": {}}
+    a["mast"] = {"2E": {"kind": "CONTROLLED", "signal": "2", "direction": "right", "heads": 1},
+                 **{j + "E": {"kind": "PERMISSIVE", "direction": "right", "heads": 1} for j in ("J2", "J3")}}
+    change(d)
+    return d
+
+
+def routes(design):
+    """The routes of mast 2E: the position of switch 1 -> `against`, or None where the route has none."""
+    code, after, err = run(json.dumps(design))
+    if code:
+        return err
+    return {r["sections"][0]["switches"]["1"]: r.get("against") for r in json.loads(after)["derived"]["places"]["A"].get("route", {}).get("2E", [])}
+
+
+def tagged(section, *tags):
+    return lambda d: at(d, A + ("section", section)).update(tags=[*MAIN, *tags])
+
+
+def longer(first, second):
+    """Section S4 with these tags, and past it at a plain joint K a new section S6 with those, both between the same insulated joints."""
+    def change(d):
+        a = d["places"]["A"]
+        a["section"]["S4"].update(b={"joint": "K", "end": "left"}, tags=[*MAIN, *first])
+        a["joint"] = {"K": {"left": {"section": "S4", "end": "b"}, "right": {"section": "S6", "end": "a"}}}
+        a["section"]["S6"] = {"a": {"joint": "K", "end": "right"}, "b": {"edge": "E1"}, "tags": [*MAIN, *second]}
+        a["edge"]["E1"]["track"] = {"section": "S6", "end": "b"}
+    return change
+
+
+def points(d):
+    """Switch 7, on T2 by its sections past it, meets joint J2 with no section between."""
+    a = d["places"]["A"]
+    a["switch"]["7"] = {"common": {"irj": "J2", "end": "right"}, "normal": {"section": "S4", "end": "a"},
+                        "reverse": {"section": "S6", "end": "a"}, "location": "C", "tags": MAIN}
+    a["irj"]["J2"]["right"] = {"switch": "7", "end": "common"}
+    a["section"]["S4"]["a"] = {"switch": "7", "end": "normal"}
+    a["section"]["S6"] = {"a": {"switch": "7", "end": "reverse"}, "b": {"edge": "E6"}, "tags": [*MAIN, "T2"]}
+    a["edge"]["E6"] = {"track": {"section": "S6", "end": "b"}, "location": "C", "tags": MAIN}
+
+
+def renamed(d):
+    one, two = at(d, LINE + ("mains", "M2", "main tracks"))
+    one["name"], two["name"] = two["name"], one["name"]
+
+
+def two_doubles(d):
+    """Band M1, on the other side of switch 1, is `Double` as well, with main track T1 to the right and T4 to the left. Section S4,
+    inside band M2, carries T1."""
+    at(d, LINE + ("mains", "M1")).update({"is": "Double", "main tracks": [{"id": "T1", "name": "Main 1"}, {"id": "T4", "name": "Main 2"}],
+                                          "current of traffic": {"T1": "right", "T4": "left"}})
+    tagged("S1", "T4")(d)
+    tagged("S4", "T1")(d)
+
+
+AGAINST_T2 = {"NORMAL": "4T", "REVERSE": None}
+for change, expected, rule in [
+    (lambda d: None, AGAINST_T2, "a route onto a main track whose current of traffic is the other way has `against`, and one with the current has none"),
+    (lambda d: at(d, LINE + ("mains", "M2", "current of traffic")).update({"T2": "right", "T3": "left"}), {"NORMAL": None, "REVERSE": "5T"},
+     "with the two currents of traffic exchanged, the other route has `against`"),
+    (renamed, AGAINST_T2, "with the names of the two main tracks exchanged, the routes are as they were"),
+    (lambda d: at(d, LINE + ("mains", "M2", "main tracks")).reverse(), AGAINST_T2, "with the main tracks in the other order in the list, the routes are as they were"),
+    (lambda d: at(d, LINE + ("mains", "M1")).update({"main tracks": [{"id": "T1", "name": "Main 1"}]}), AGAINST_T2,
+     "with a main track of another band that has the same name, the routes are as they were"),
+    (two_doubles, {"NORMAL": None, "REVERSE": None},
+     "a section inside one band that carries the ID of a main track of another has the current of traffic of that main track alone"),
+    (longer([], ["T2"]), {"NORMAL": None, "REVERSE": None},
+     "a section that lacks the ID of its main track has no current of traffic, with a section that carries it past a plain joint"),
+    (longer(["T2"], []), AGAINST_T2, "a section that carries the ID has the current of traffic, with a section that lacks it past a plain joint"),
+    (longer(["T2"], ["T3"]), AGAINST_T2, "of two sections at a plain joint with opposite currents, the route has that of the one that it leaves onto"),
+    (longer(["T3"], ["T2"]), {"NORMAL": None, "REVERSE": None}, "with the IDs of those two exchanged, the route has the other current"),
+    # Not determined (Roadmap 6, item 26).
+    (longer(["T2", "T3"], []), {"NORMAL": None, "REVERSE": None}, "a route onto a section with the IDs of two main tracks with opposite currents has no `against`"),
+    (points, {"NORMAL": None, "REVERSE": None}, "a route that ends where a switch meets the joint, and no section, has no `against`"),
+    (tagged("S4", "Main 1"), {"NORMAL": None, "REVERSE": None}, "a section with a tag that is the name of a main track has no current of traffic"),
+]:
+    got = routes(routed(change))
+    check(got == expected, f"{rule}{'' if got == expected else f'; got {got}'}")
 
 # ------------------------------------------------------------ warnings (File Form 5.4)
 WARNINGS = [

@@ -32,8 +32,7 @@ and scenarios/model_givens_checked.py fail while a derived part is not what this
 Not built:
   * the line form and the order of File Form 6.1 (the output is indented JSON, and the fingerprint is taken
     over each list as the file has it), and the line number of an error (5.1);
-  * of the derived part (6.4): the track of each main track of a band, the members of a gang and the limits of
-    an interlocking are not written;
+  * of the derived part (6.4): the members of a gang and the limits of an interlocking are not written;
   * of the findings (5.3): those of the wiring (a terminal, a chip, a channel, a sense, a board against its
     type, a device whose sensor does not cover its switch, two elements that give one terminal), which need
     docs/Parts.md as data; the track circuits of one block at two field units; two code line encodings on the
@@ -45,10 +44,14 @@ Not built:
     under CTC (plocher/Codeline#43), a track that leads into an interlocking with no home signal, a crossing
     that no signal governs, a grade plate or a signal that does not agree with the kind of its mast, and the
     `method` of a joint against the bands beside it;
-  * the main tracks of a band that begins where two or more main tracks go on: its current of traffic is
-    followed only in a band that begins at the switch where one track becomes two;
-  * the number of main tracks where a band of `mains` begins at an edge or a location, and at the end of any band.
-    It is checked where a band begins at a switch that the band before ends at.
+  * of the sections of a main track (3.4): a section that lacks the ID of its main track, such as a gap in the middle
+    of the track, is not found and has no current of traffic; a section that carries the ID and lies outside the
+    band of that main track, or on another line, is not found; an ID on anything other than a section is not read;
+    and neither the number of main tracks of a band nor its kind is compared with the track;
+  * of the current of traffic of a route (`against`): a route is compared with the section that it leaves onto, the one
+    that meets the far side of its last joint. The current is not determined where a switch, a derail, a crossing, an
+    edge or a joint meets it there, nor where that section carries IDs with opposite currents, and the route then has no
+    `against`. A section inside the route, or past the first one, is not compared.
 """
 
 import hashlib
@@ -209,7 +212,7 @@ IN_USE = tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")        # it
 LOCATED = ("switch", "derail", "crossing", "irj", "joint", "edge", "house", "sign")   # it can state a `location`
 
 METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
-MAINS = {"MT": 1, "2MT": 2, "Double": 2, "Staging": 0}      # the main tracks of each kind of band
+MAINS = ("MT", "2MT", "Double", "Staging")      # the kinds of a band of main tracks
 FAMILIES = ("COLOR_LIGHT", "POSITION_LIGHT")
 AUTHORIZATIONS = ("DISPATCHER", "DUAL", "LOCKED", "CREW")
 CEILINGS = ("CLEAR", "MEDIUM_CLEAR", "APPROACH", "RESTRICTING", "STOP")
@@ -567,7 +570,7 @@ def platform_section(path, v):
 PLATFORM = {**NAMED, "sections": (list_of(platform_section), "E"), "length": (FEET, "O"), "side": (SIDE, "O"),
             "location": (location_ref, "O")}
 EQUATION = {"after": (to("station"), "R"), "left": (DISTANCE, "R"), "right": (DISTANCE, "R")}
-MAIN_TRACK = fields({"id": (an_id, "O"), **NAMED}, "main track")
+MAIN_TRACK = fields({"id": (an_id, "R"), **NAMED}, "main track")
 
 
 def speed_track(path, v):
@@ -748,7 +751,7 @@ CHECKS = {
     "point": "A point is somewhere along its line (4.4).",
     "band backward": "The `from` of a band does not lie past its `to` (3.4).",
     "band overlap": "Two bands of one list share no stretch on one track (3.4).",
-    "main track count": "The main tracks at the start of a band are as many as its kind states (3.4).",
+    "main track section": "A section is of one main track at most, and a section carries the ID of each main track of `Double` (3.4).",
     "current of traffic": "Each main track of `Double` has a current of traffic of its own, and no other has one (3.4).",
     "DTC block": "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
                  "shares no stretch with another (Data Model 4.3).",
@@ -1316,7 +1319,7 @@ SPEED_LISTS = ("passenger speed", "freight speed")
 LIMITS = {"mains": ("switch", "edge", "location"), **{s: ("switch", "edge", "location", "mast", "sign") for s in SPEED_LISTS},
           "method": ("station", "location", "switch", "derail", "crossing", "irj", "mast", "edge")}
 SPANS = {}          # band -> (from, to), positions along its line
-TRAFFIC = {}        # region -> the current of traffic of the main track that it is on, or None where two are on it
+TRAFFIC = {}        # (place, section) -> the currents of traffic of the main tracks whose IDs it carries: none, one, or both ways
 
 
 def point_text(p):
@@ -1525,31 +1528,6 @@ def check_dtc(ln, band, item):
                 finding("DTC block", None, item, f"DTC blocks {name} and {other} share a stretch")
 
 
-def leads_to_side(ln, port):
-    """The side to which the track leaves a switch at this end, "left" or "right": from the first insulated joint,
-    or the first thing at another location of the line, that the track meets there. None where neither says."""
-    place, kind, name, _ = port
-    here = position_of(ln, place, kind, name)
-    todo, seen = [port], {(place, kind, name)}
-    while todo:
-        q = CONNECTED.get(todo.pop(0))
-        if q is None or q[:3] in seen:
-            continue
-        seen.add(q[:3])
-        if q[1] == "irj":
-            return "right" if q[3] == "left" else "left"
-        at = position_of(ln, q[0], q[1], q[2]) if q[1] != "section" else None
-        if None not in (at, here) and at != here:
-            return ln.low() if at < here else ("right" if ln.low() == "left" else "left")
-        todo += [q[:3] + (e,) for e in ENDS[q[1]] if e != q[3]]
-    return None
-
-
-def leg_is_main(ln, port):
-    """Whether the track that an end of a switch leads to is main track of the line."""
-    return port in CONNECTED and meets_main(ln, port)
-
-
 def meets_main(ln, port):
     q = CONNECTED.get(port)
     while q is not None and q[1] in ("irj", "joint"):
@@ -1557,19 +1535,12 @@ def meets_main(ln, port):
     return q is not None and is_main(q) and ln in lines_of(q)
 
 
-def main_tracks_added(ln, at, name):
-    """How many main tracks a switch adds, for one that goes toward rising distance: 1, -1 or 0; None if unknown."""
-    side = leads_to_side(ln, (at, "switch", name, "common"))
-    if side is None or not is_main((at, "switch", name)):
-        return None
-    if not all(leg_is_main(ln, (at, "switch", name, leg)) for leg in ("normal", "reverse")):
-        return 0
-    return 1 if side == ln.low() else -1
+def main_track_ids(band):
+    return [t["id"] for t in band.get("main tracks", [])]
 
 
 def check_mains(ln, bid, band):
-    item, kind = {"band": bid}, band.get("is")
-    ids = [t["id"] for t in band.get("main tracks", []) if "id" in t]
+    item, kind, ids = {"band": bid}, band.get("is"), main_track_ids(band)
     current = band.get("current of traffic", {})
     for t in current:
         if t not in ids:
@@ -1577,58 +1548,48 @@ def check_mains(ln, bid, band):
     if kind == "Double":
         if not current:
             finding("expected field", None, item, "is `Double`, and states no `current of traffic`")
-        elif len(set(current.values())) < len(current):
-            finding("current of traffic", None, item, "its two main tracks state the same current of traffic")
-        elif any(i not in current for i in ids):
-            finding("current of traffic", None, item, "a main track of it states no current of traffic")
+        elif len(current) > 1 and len(set(current.values())) == 1:
+            finding("current of traffic", None, item, "its main tracks state the same current of traffic")
+        for t in ids:
+            if current and t not in current:
+                finding("current of traffic", None, item, f"its main track {t} states no current of traffic")
+            if not any(t in r.get("tags", []) for _, _, _, r in things("section")):
+                finding("main track section", None, item, f"no section carries the ID of its main track {t}")
     elif current:
         finding("current of traffic", None, item, f"it is `{kind}`, and states a current of traffic")
-    if kind is None:
-        return
-    if "main tracks" in band and len(band["main tracks"]) != MAINS[kind]:
-        finding("main track count", None, item, f"it lists {len(band['main tracks'])} main tracks, and `{kind}` has {MAINS[kind]}")
-    # The main tracks that enter at its start (File Form 3.4, Object:BAND).
-    start = band["from"]
-    count = None
-    if "switch" in start and has(start["at"], "switch", start["switch"]):
-        before = next((b for b in ln.rec["mains"].values() if b is not band and b["to"] == start and "is" in b), None)
-        added = main_tracks_added(ln, start["at"], start["switch"])
-        if before and added is not None:
-            count = MAINS[before["is"]] + added
-    if count is not None and count != MAINS[kind]:
-        finding("main track count", None, item, f"{count} main track{'s enter' if count != 1 else ' enters'} it at {point_text(start)}, "
-                                                f"and `{kind}` has {MAINS[kind]}")
-    follow_mains(ln, band, ids, current)
 
 
-def follow_mains(ln, band, ids, current):
-    """The track of each main track of a `Double` that begins where one track becomes two, for its current of
-    traffic. The legs are in order from the top by the hand of the switch (Data Model 3.3), and a main track goes on
-    by the normal end of each switch inside the band (File Form 3.4), as far as the end of the band."""
-    start = band["from"]
-    if not current or "switch" not in start or len(ids) != 2 or not has(start["at"], "switch", start["switch"]):
-        return
-    place, name = start["at"], start["switch"]
-    hand = PLACES[place]["switch"][name].get("switch.hand")
-    if main_tracks_added(ln, place, name) != 1 or hand not in ("LH", "LHC", "RH", "RHC"):
-        return
-    for t, leg in zip(ids, ("reverse", "normal") if hand in ("LH", "LHC") else ("normal", "reverse")):
-        port, seen = (place, "switch", name, leg), set()
-        while port is not None and port not in seen:
-            seen.add(port)
-            passed = []
-            q = onward(port, passed)
-            for n in passed:
-                rg = region_root(n)
-                TRAFFIC[rg] = current.get(t) if TRAFFIC.get(rg, current.get(t)) == current.get(t) else None
-            if q is None or q[1] == "edge" or (q[1] == "switch" and band["to"] == {"at": q[0], "switch": q[2]}):
-                break
-            if q[1] == "irj":
-                port = other_side(q)
-            elif q[1] == "derail":
-                port = q[:3] + ("reverse" if q[3] == "common" else "common",)
-            else:
-                port = q[:3] + ("normal" if q[3] == "common" else "common",)
+def check_main_track_sections():
+    """The main track of each section, by the ID that it carries as a tag, and its current of traffic (File Form 3.4)."""
+    currents = {}       # the ID of a main track -> the currents of traffic that its band states for it: one at most, unless two bands list the ID
+    for ln in LINES.values():
+        for band in ln.rec.get("mains", {}).values():
+            for t in main_track_ids(band):
+                way = band.get("current of traffic", {}).get(t)
+                currents.setdefault(t, set()).update({way} if way else ())
+    for place, _, name, r in things("section"):
+        of = [t for t in dict.fromkeys(r.get("tags", [])) if t in currents]
+        if len(of) > 1:
+            finding("main track section", place, {"section": name}, f"it carries the IDs of {len(of)} main tracks: {' and '.join(of)}")
+        TRAFFIC[(place, name)] = set().union(*map(currents.get, of))
+
+
+def current_beyond(side):
+    """The current of traffic where a route ends: that of the section at the far side of its last joint, by the ID
+    that the section itself carries. None where the section has none. None as well where it is not determined."""
+    q = CONNECTED.get(side)
+    if q is None or not any(TRAFFIC.values()):
+        return None
+    if q[1] != "section":
+        took("The current of traffic of a route that ends where no section meets the joint: a switch, a derail, a crossing or "
+             "an edge is there. The route was written with no `against`.")
+        return None
+    ways = TRAFFIC[(q[0], q[2])]
+    if len(ways) > 1:
+        took("The current of traffic of a section that carries IDs with opposite currents. A route onto it was "
+             "written with no `against`.")
+        return None
+    return next(iter(ways), None)
 
 
 def check_assignments(ln):
@@ -1736,6 +1697,10 @@ def check_lines():
                 if (kind, i) in seen:
                     finding("unique ID", None, {kind: i}, f"two {kind}s have the ID {i}")
                 seen[(kind, i)] = ln
+        for i in [t for band in ln.rec.get("mains", {}).values() for t in main_track_ids(band)]:
+            if ("main track", i) in seen:
+                finding("unique ID", None, {"line": ln.name, "main track": i}, f"two main tracks have the ID {i}")
+            seen[("main track", i)] = ln
         check_locations(ln)
         check_station_names(ln)
         check_bands(ln)
@@ -1749,6 +1714,7 @@ def check_lines():
                 if f in note:
                     point_position(ln, note[f], item, f"its `{f}`")
     check_crew_switches()
+    check_main_track_sections()
 
 
 # ---------------------------------------------------------------- the things of a place
@@ -1931,7 +1897,7 @@ def derive_routes(out):
                     way = "right" if q[3] == "left" else "left"
                     beyond = region(other_side(q))
                     b2 = block_of(beyond, place)
-                    against = [b2[1] if b2 else None] if (TRAFFIC.get(beyond) or way) != way else []
+                    against = [b2[1] if b2 else None] if (current_beyond(other_side(q)) or way) != way else []
                     # A way that leaves against a track's current of traffic is a route (the owner): the
                     # dispatcher has more to do before he authorizes it. The route says which track.
                     routes.append((switches, blocks, against))

@@ -78,10 +78,10 @@
     "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track"]},
+    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"edge": "B1"}, "tags": ["Coast", "beet trains"]},
-    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]}
+    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -113,7 +113,7 @@
     "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track"]}
+    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
     "836": {"signal.time": 2000}
@@ -178,7 +178,7 @@
   }
  },
  "derived": {
-  "of": "sha256:f7f8c89679550329",
+  "of": "sha256:cdbaa5a5ad8be099",
   "lines": {
    "Coast": {
     "between": {

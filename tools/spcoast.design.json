@@ -1239,7 +1239,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T2"
      ]
     },
     "S4": {
@@ -1267,7 +1268,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T2"
      ]
     },
     "S6": {
@@ -1282,7 +1284,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T3"
      ]
     },
     "S7": {
@@ -1652,7 +1655,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T2"
      ]
     },
     "S3": {
@@ -1667,7 +1671,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T3"
      ]
     }
    },
@@ -2057,7 +2062,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T4"
      ]
     },
     "S4": {
@@ -2072,7 +2078,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T4"
      ]
     },
     "S5": {
@@ -2382,7 +2389,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T4"
      ]
     },
     "S2": {
@@ -2410,7 +2418,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T4"
      ]
     }
    },
@@ -3450,7 +3459,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     },
     "S6": {
@@ -3464,7 +3474,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     },
     "S7": {
@@ -3478,7 +3489,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     },
     "S8": {
@@ -3492,7 +3504,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     },
     "S9": {
@@ -3506,7 +3519,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     },
     "S10": {
@@ -3576,7 +3590,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T5"
      ]
     },
     "S15": {
@@ -3814,7 +3829,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     },
     "S32": {
@@ -3828,7 +3844,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T6"
      ]
     }
    },
@@ -8378,7 +8395,7 @@
   }
  },
  "derived": {
-  "of": "sha256:5f0b71b99217eaa0",
+  "of": "sha256:4db8bdee97b5cdeb",
   "lines": {
    "Coast": {
     "between": {
