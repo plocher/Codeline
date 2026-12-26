@@ -47,11 +47,14 @@ Not built:
   * of the sections of a main track (3.4): a section that lacks the ID of its main track, such as a gap in the middle
     of the track, is not found and has no current of traffic; a section that carries the ID and lies outside the
     band of that main track, or on another line, is not found; an ID on anything other than a section is not read;
-    and neither the number of main tracks of a band nor its kind is compared with the track;
+    neither the number of main tracks of a band nor its kind is compared with the track; and of one ID in two bands, which is
+    one main track, neither that the bands meet nor that the track goes on from the one to the other is checked, nor that
+    the two give it one name;
   * of the current of traffic of a route (`against`): a route is compared with the section that it leaves onto, the one
     that meets the far side of its last joint. The current is not determined where a switch, a derail, a crossing, an
-    edge or a joint meets it there, nor where that section carries IDs with opposite currents, and the route then has no
-    `against`. A section inside the route, or further along it to the next absolute signal, is not compared.
+    edge or a joint meets it there, nor where that section carries IDs with opposite currents or an ID to which two bands give
+    opposite currents, and the route then has no `against`. Where one of two bands that list an ID gives it a current, every
+    section with that ID has it, also in the stretch of the other. A section inside the route, or further along it to the next absolute signal, is not compared.
 
 A switch or a derail that the dispatcher works or releases and that no track circuit covers is a finding (Object:SWITCH) where its
 place states a track circuit. That condition is proposed, and not yet ruled. The method of operation is not read for it.
@@ -217,7 +220,7 @@ IN_USE = tuple(CONTROLS) + ("traffic lamp", "code", "lamp", "lever")        # it
 LOCATED = ("switch", "derail", "crossing", "irj", "joint", "edge", "house", "sign")   # it can state a `location`
 
 METHODS = ("TT&TO", "DTC", "TWC", "CTC", "Current of Traffic", "Yard Limits")
-MAINS = ("MT", "2MT", "Double", "Staging")      # the kinds of a band of main tracks
+MAINS = ("MT", "2MT", "3MT", "Double", "Staging")      # the kinds of a band of main tracks
 FAMILIES = ("COLOR_LIGHT", "POSITION_LIGHT")
 AUTHORIZATIONS = ("DISPATCHER", "DUAL", "LOCKED", "CREW")
 CEILINGS = ("CLEAR", "MEDIUM_CLEAR", "APPROACH", "RESTRICTING", "STOP")
@@ -1580,7 +1583,7 @@ def check_mains(ln, bid, band):
 
 def check_main_track_sections():
     """The main track of each section, by the ID that it carries as a tag, and its current of traffic (File Form 3.4)."""
-    currents = {}       # the ID of a main track -> the currents of traffic that its band states for it: one at most, unless two bands list the ID
+    currents = {}       # the ID of a main track -> the currents of traffic that the bands that list it state for it
     for ln in LINES.values():
         for band in ln.rec.get("mains", {}).values():
             for t in main_track_ids(band):
@@ -1605,7 +1608,7 @@ def current_beyond(side):
         return None
     ways = TRAFFIC[(q[0], q[2])]
     if len(ways) > 1:
-        took("The current of traffic of a section that carries IDs with opposite currents. A route onto it was "
+        took("The current of traffic of a section whose IDs, or the bands that list its ID, give it opposite currents. A route onto it was "
              "written with no `against`.")
         return None
     return next(iter(ways), None)
@@ -1732,10 +1735,14 @@ def check_lines():
                 if (kind, i) in seen:
                     finding("unique ID", None, {kind: i}, f"two {kind}s have the ID {i}")
                 seen[(kind, i)] = ln
-        for i in [t for band in ln.rec.get("mains", {}).values() for t in main_track_ids(band)]:
-            if ("main track", i) in seen:
-                finding("unique ID", None, {"line": ln.name, "main track": i}, f"two main tracks have the ID {i}")
-            seen[("main track", i)] = ln
+        for bid, band in ln.rec.get("mains", {}).items():
+            ids = main_track_ids(band)
+            for i in dict.fromkeys(ids):        # one ID in two bands of a line is one main track (File Form 3.4)
+                item = {"line": ln.name, "main track": i}
+                if ids.count(i) > 1:
+                    finding("unique ID", None, item, f"band {bid} lists two main tracks with the ID {i}")
+                if seen.setdefault(("main track", i), ln) is not ln:
+                    finding("unique ID", None, item, f"main tracks of two lines have the ID {i}")
         check_locations(ln)
         check_station_names(ln)
         check_bands(ln)

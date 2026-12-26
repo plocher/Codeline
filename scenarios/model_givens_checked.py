@@ -378,7 +378,7 @@ ERRORS = [
      "a line that states its main track as a spot"),
     # File Form 3.4: bands
     (broken(LINE, setter("mains", [])), "line, L, mains: it is not an object of records", "bands in a list, with no IDs"),
-    (band("mains", "M1", setter("is", "3MT")), "mains, M1, is: \"3MT\" is not one of",
+    (band("mains", "M1", setter("is", "4MT")), "mains, M1, is: \"4MT\" is not one of",
      "a band of `mains` whose `is` is no value of mains"),
     (band("mains", "M1", setter("tracks", [])), "mains, M1, tracks: a band of `mains` has no field `tracks`",
      "a band of `mains` that lists `tracks`"),
@@ -609,8 +609,11 @@ FINDINGS = [
      ["main track section: M2: no section carries the ID of its main track T3"], "a section that carries the name of its main track, and not the ID"),
     (broken(A + ("section", "S2"), setter("tags", [*MAIN, "T2", "T3"])),
      ["A: main track section: S2: it carries the IDs of 2 main tracks: T2 and T3"], "a section that carries the IDs of two main tracks"),
-    (band("mains", "M1", setter("main tracks", [{"id": "T2"}])),
-     ["unique ID: L T2: two main tracks have the ID T2"], "two main tracks with one ID"),
+    (band("mains", "M2", setter("main tracks", [{"id": "T2", "name": "Main 1"}, {"id": "T2", "name": "Main 2"}, {"id": "T3"}])),
+     ["unique ID: L T2: band M2 lists two main tracks with the ID T2"], "two main tracks of one band with one ID"),
+    (second_line(lambda d: at(d, LINE[:-1])["M"].update(locations=[{"id": "X", "distance": 0.0}, {"id": "Y", "distance": 1.0}], mains={
+        "M9": {"from": {"location": "X"}, "to": {"location": "Y"}, "is": "MT", "main tracks": [{"id": "T1"}]}})),
+     ["unique ID: M T1: main tracks of two lines have the ID T1"], "main tracks of two lines with one ID"),
     # File Form 4.4: a point is somewhere along its line
     (second_line(lambda d: (at(d, LINE[:-1])["M"].update(locations=[{"id": "Away", "distance": 0.0}]),
                             at(d, A + ("edge", "E2")).update(location={"line": "M", "location": "Away"}))),
@@ -891,6 +894,9 @@ for design, rule in [
     (broken(LAYOUT, setter("tag table", {"beet trains": {"meaning": "x"}})), "a layout with a tag of the designer's"),
     (band("mains", "M1", dropper("main tracks")), "a band of `mains` that lists no main tracks"),
     (band("mains", "M2", setter("main tracks", [{"id": i} for i in ("T2", "T3", "T4")])), "a band of `2MT` that lists three main tracks"),
+    (band("mains", "M2", setter("is", "3MT")), "a band of `3MT`"),
+    (band("mains", "M1", setter("main tracks", [{"id": "T2", "name": "Main 1"}])), "a main track that two bands list under its one ID"),
+    (band("mains", "M1", setter("main tracks", [{"id": "T2", "name": "Caltrain"}])), "a main track that two bands list under its one ID with two names"),
     (band("mains", "M1", setter("is", "2MT")), "a band of `2MT` on one main track: its kind is the designer's statement"),
     *((band("mains", "M2", setter("is", kind)), f"a band of `{kind}` where two main tracks begin at its first switch")
       for kind in ("MT", "Staging")),
@@ -974,6 +980,14 @@ def two_doubles(d):
     tagged("S4", "T1")(d)
 
 
+def one_track(way):
+    """Band M1 is `Double` as well, and lists T2 of band M2 with this current of traffic."""
+    def change(d):
+        at(d, LINE + ("mains", "M1")).update({"is": "Double", "main tracks": [{"id": "T1"}, {"id": "T2"}],
+                                              "current of traffic": {"T1": "right" if way == "left" else "left", "T2": way}})
+    return change
+
+
 AGAINST_T2 = {"NORMAL": "4T", "REVERSE": None}
 for change, expected, rule in [
     (lambda d: None, AGAINST_T2, "a route onto a main track whose current of traffic is the other way has `against`, and one with the current has none"),
@@ -985,6 +999,8 @@ for change, expected, rule in [
      "with a main track of another band that has the same name, the routes are as they were"),
     (two_doubles, {"NORMAL": None, "REVERSE": None},
      "a section inside one band that carries the ID of a main track of another has the current of traffic of that main track alone"),
+    (one_track("left"), AGAINST_T2, "a main track that two bands list with one current of traffic has that current"),
+    (one_track("right"), {"NORMAL": None, "REVERSE": None}, "a route onto a main track to which two bands give opposite currents has no `against`"),
     (longer([], ["T2"]), {"NORMAL": None, "REVERSE": None},
      "a section that lacks the ID of its main track has no current of traffic, with a section that carries it past a plain joint"),
     (longer(["T2"], []), AGAINST_T2, "a section that carries the ID has the current of traffic, with a section that lacks it past a plain joint"),

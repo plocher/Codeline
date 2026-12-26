@@ -4548,7 +4548,7 @@ seems correct that four things are stated so, each in a list of its own (owner, 
 
 | The bands of a line | The value | What else it states |
 | :--- | :--- | :--- |
-| `mains` | Its kind: `MT`, `2MT`, `Double` or `Staging`. | Its main tracks, each with its ID and its name. |
+| `mains` | Its kind: `MT`, `2MT`, `3MT`, `Double` or `Staging`. | Its main tracks, each with its ID and its name. |
 | `method` | The method of operation: CTC, DTC, track warrants, timetable and train order. | For DTC, the blocks that authority is granted in. |
 | `passenger speed` | The timetable's speed limit for passenger trains. | A limit for each track, where they differ. |
 | `freight speed` | The timetable's speed limit for freight trains. | A limit for each track, where they differ. |
@@ -4606,9 +4606,13 @@ touches no track. At this point it seems correct that a switch joins tracks and 
 **The kind of a band is the designer's statement.** At this point it seems correct that the track alone does not say it (owner, 2026-12-25): a passing track, double track and
 two main tracks are the same track between the same two switches. No check compares the kind, or the number of main tracks that the band lists, with the track.
 
-**The ID of a main track belongs to its band.** At this point it seems correct that the main tracks of two bands are different
-things with different IDs, and that the two can have one name (owner, 2026-12-23). "Main 1" from San Jose to Coyote and "Main 1"
-from Luchessa to Corporal are two main tracks. The ID of a main track is unique on the layout.
+**The ID of a main track names one track.** At this point it seems correct that a band lists the main tracks that run in it, and that the same
+ID in two bands is the same track (owner, 2026-12-25). Main 1 and Main 2 are different tracks with different IDs, and each keeps its own ID in
+both bands where they run on through a limit: from Shark to switch 7 of Bird beside Main 3, and from there to Coyote.
+
+**Two tracks with other track between them are two main tracks**, each with its own ID, and the two can have one name (owner, 2026-12-23). "Main 1"
+from Shark to Coyote and "Main 1" from Luchessa to Corporal have a single track between them. Whether two bands can give one main track two names is open
+([Roadmap](Roadmap.md) 6, item 26).
 
 **Inside its band a main track goes on by the normal end of each switch.** At this point it seems correct that the normal
 route is the main line (owner, 2026-12-23). A main track that comes to the points leaves by the `normal` end. One that comes in at
@@ -4638,7 +4642,7 @@ state.
 | Type | Values or fields |
 | :--- | :--- |
 | `DtcBlock` | `name`. `from` and `to`, each a location, or a thing other than a station that is at one. With no `to`, it ends where the next one begins, or where the band ends. |
-| `Mains` (`MT` \| `2MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `Double`: two, each with a current of traffic. Automatic signals protect only the current, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
+| `Mains` (`MT` \| `2MT` \| `3MT` \| `Double` \| `Staging`) | `MT`: one main track, used in both directions. `2MT`: two, each signaled in both directions. `3MT`: three, each signaled in both directions (owner, 2026-12-25). `Double`: two, each with a current of traffic. Automatic signals protect only the current, and a move against it needs the dispatcher's special permission. `Staging`: no main track. |
 | `MainTrack` | One main track of a `mains` band: its ID, which Studio assigns where none is stated, and its name, a label such as "MT1" or "Caltrain". *Proposed, and not yet ruled:* the name of the type, and the names `id` and `name` of its fields. |
 | `TrackLimit` | *A reading of the chart, and not yet ruled.* `track`: the ID of a main track of a `mains` band, or of a section. `limit`: a `uint16` *(mph)*. The limit `0` says that no train of that kind runs there. |
 
@@ -4714,6 +4718,18 @@ Feature: The main tracks of a band
     Given another mains band 2MT whose main tracks have the IDs T3 and T4 and the names "MT1" and "MT2"
     Then the file is valid
     And T1 and T3 are two main tracks
+
+  Scenario: A main track that runs on into the next band keeps its ID
+    Given a mains band 3MT that ends at the switch C, where a mains band 2MT begins
+    And both bands list the main track T5
+    Then the file is valid
+    And the design has no finding on T5
+    And the sections tagged "T5" on both sides of C are of one main track
+
+  Scenario: A band that lists one ID twice is a finding
+    Given a mains band 2MT whose two main tracks have the ID T5
+    Then the file is valid
+    And the design has a finding that names T5
 
   Scenario: A change of a name disturbs no speed band
     Given a passenger speed band from B that lists T2 with the limit 35

@@ -1054,7 +1054,7 @@ The kind of main track, or the method of operation.
 The main tracks of the band. Which of them is on top is where the sections that carry its ID are drawn.
 
 **`id`** of a main track · ID · Required<br>
-What a reference to the main track holds, and the tag that its sections carry. It belongs to this band, and it is unique on the layout: a main track of another band has another ID, and can have the same name.
+What a reference to the main track holds, and the tag that its sections carry. At this point it seems correct that it names one track, and that the same ID in two bands of the line is the same track, which runs in both (owner, 2026-12-25). Another main track has another ID, and can have the same name.
 
 **`name`** of a main track · text · Optional · Default: none<br>
 Its label.
@@ -1100,7 +1100,7 @@ No check compares `is`, or the number of entries in `main tracks`, with the trac
 
 | In the list | `is` |
 | :--- | :--- |
-| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
+| `mains` | `"MT"`: one main track, used in both directions. `"2MT"`: two, each signaled in both directions. `"3MT"`: three, each signaled in both directions. `"Double"`: two, each with automatic signals for its current of traffic only. `"Staging"`: none. |
 | `method` | `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"`, `"Current of Traffic"` or `"Yard Limits"` ([Background](Background.md) 5.2). |
 
 A reader keeps a method that it does not know, and reports a warning.
@@ -3421,7 +3421,7 @@ those about the railroad.
 | The `from` of a band lies past its `to`. | 3.4 |
 | A main track of a band of `Double` has its ID on no section. The item is the band. | 3.4 |
 | A section carries the IDs of two main tracks. | `"tags": ["Coast", "main track", "T1", "T2"]` |
-| Two main tracks have one ID. | 3.4 |
+| A band lists two main tracks with one ID, or main tracks of two lines have one. | 3.4 |
 | *Proposed, as the field is:* a band of `Double` states no current of traffic, or leaves out one of its main tracks, or states the same one for all of them. A band of another kind states one. | 3.4 |
 | *Proposed, as the field is:* a `current of traffic` names a main track that its band does not list. | 3.4 |
 | Main track has no method of operation, from a band or from the subdivision. | 3.1 |

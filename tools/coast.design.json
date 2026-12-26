@@ -360,7 +360,8 @@
       "mains": {
        "M1": {
         "from": {
-         "location": "Shark"
+         "at": "Bird",
+         "switch": "7"
         },
         "to": {
          "at": "Coyote",
@@ -449,6 +450,30 @@
          {
           "id": "T8",
           "name": "Main 1"
+         }
+        ]
+       },
+       "M6": {
+        "from": {
+         "location": "Shark"
+        },
+        "to": {
+         "at": "Bird",
+         "switch": "7"
+        },
+        "is": "3MT",
+        "main tracks": [
+         {
+          "id": "T1",
+          "name": "Main 1"
+         },
+         {
+          "id": "T2",
+          "name": "Main 2"
+         },
+         {
+          "id": "T9",
+          "name": "Main 3"
          }
         ]
        }
@@ -658,7 +683,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     },
     "S4": {
@@ -732,7 +758,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     }
    },
@@ -846,7 +873,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     },
     "S2": {
@@ -918,7 +946,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     },
     "S7": {
@@ -1008,7 +1037,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     },
     "S13": {
@@ -1040,7 +1070,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     },
     "S15": {
@@ -1495,7 +1526,8 @@
      },
      "tags": [
       "Coast",
-      "main track"
+      "main track",
+      "T9"
      ]
     },
     "S11": {
@@ -3907,7 +3939,7 @@
   }
  },
  "derived": {
-  "of": "sha256:bf776d5170464d68",
+  "of": "sha256:99845af3e1dc21e6",
   "lines": {},
   "places": {
    "Bird": {

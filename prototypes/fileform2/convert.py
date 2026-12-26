@@ -2,11 +2,12 @@
 
 It reads a design file of the earlier form (that of docs/FileForm.md at 50eac5a) as commit 057c71f has it,
 and writes its stated part in the form that replaced it. That form has a `bumper` and a band limit at an end of the
-line. edges.py and tracknames.py bring the file on to the present form, and the deriver then writes the derived part:
+line. edges.py, tracknames.py and, for the Coast, threemains.py bring the file on to the present form, and the deriver then writes the derived part:
 
     uv run python prototypes/fileform2/convert.py tools/coast.design.json
     uv run python prototypes/fileform2/edges.py tools/coast.design.json
     uv run python prototypes/fileform2/tracknames.py tools/coast.design.json
+    uv run python prototypes/fileform2/threemains.py
     uv run python tools/derive_model.py tools/coast.design.json -o tools/coast.design.json
     uv run python prototypes/fileform2/convert.py tools/spcoast.design.json
     uv run python prototypes/fileform2/edges.py tools/spcoast.design.json

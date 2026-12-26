@@ -365,6 +365,7 @@ band says which kind of main track holds there.
 | :--- | :--- |
 | `MT` | One, used in both directions. |
 | `2MT` | Two, each signaled in both directions. |
+| `3MT` | Three, each signaled in both directions. |
 | `Double` | Two, each with a current of traffic: its normal direction. Trains can run against it. Automatic signals protect only the current, so a move against it needs the dispatcher's special permission. An interlocking has a home signal for both. |
 | `Staging` | None. |
 
@@ -382,7 +383,8 @@ Each main track of the band has an ID as well as a name, and a band that refers 
 does so, and the current of traffic is stated in a band in the same way.
 
 **Each section of a main track carries its ID**, as it carries the tag of its line (below). At this point it seems correct that this is what joins a name in the timetable to
-track (owner, 2026-12-25). Main 1 at San Jose and Main 1 at Gilroy are two main tracks with one name. Which of two main tracks is drawn on top follows from
+track (owner, 2026-12-25). Main 1 at San Jose and Main 1 at Gilroy are two main tracks with one name, and one main track that runs on from one
+band into the next has one ID in both. Which of two main tracks is drawn on top follows from
 their sections, and exchanging two names is a change of the band alone.
 
 ![A band of double track names two main tracks, and the sections of each carry its ID](datamodel/main-names.svg)
@@ -1451,7 +1453,7 @@ list grows as the data model does:
 | A DTC block | It begins or ends at a station, reaches outside its band, or shares a stretch with another. |
 | Main track | No band of its line and no subdivision gives it a method of operation. |
 | A tag | A factory tag is on an object of a type that does not carry it. |
-| Current of traffic | A main track of `Double` states none, or both state the same one. A main track of `MT` or `2MT` states one. |
+| Current of traffic | A main track of `Double` states none, or both state the same one. A main track of `MT`, `2MT` or `3MT` states one. |
 | A siding | It is under a CTC band, and no track circuit covers it. |
 | A crossover | It is under a CTC band, and no track circuit covers it. |
 | A gang | A member follows itself or a follower, or states an authorization of its own. |

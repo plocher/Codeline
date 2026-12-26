@@ -75,7 +75,7 @@ position: it gives no vote here and has no turn in 3.5.
 
 **The seed** is the first of these that names a thing:
 
-1. The limits of its `mains` bands that are switches, `from` and then `to`, band by band in the file's order.
+1. The limits of its `mains` bands that are switches, in the order of their positions: first those of a band of `MT`, then the others.
 2. The limits of its `mains` bands that are edges, in the same order.
 3. The first thing, in the file's order, that carries the tag `main track`, and where none does, the first thing.
 
@@ -277,7 +277,8 @@ along it from the leg.
 them. Two such pieces are of one run where they meet at a switch, a derail or a joint, and where pieces with no section join them. The run is found from the
 ID alone: the limits of the band and the positions of the pieces play no part, so a run that reaches past its band has one name like any other. The name is on the
 leftmost piece of the run that is level, and where none is, on the leftmost piece with a section that carries the ID. A main track with no name, or whose ID no section
-carries, has none on the plan. On the Coast the names Main 1 and Main 2 stand at Shark, past Luchessa and past Logan.
+carries, has none on the plan. A main track that two bands list is one, and has one name. Where the two bands give it two, each name holds in the places from the
+limits of its band, and a run ends where the name changes. On the Coast the names Main 1 and Main 2 stand at Shark, past Luchessa and past Logan, and Main 3 at Shark.
 
 **A platform** stands under the piece of the section that it serves, and under the upper one of two. The platforms of one station stand in line:
 at the station's place on the axis, or as near to it as the level part of every one of their pieces allows.
@@ -294,11 +295,11 @@ states no speed band for a kind of train has the limit of its track class there.
 whether they meet at a switch, an edge or a location. At the last station or place of the line, where no band goes on, it is the one that
 ends there.
 
-**The timetable** has a row for each station and for each place that is at no station, and draws one line down the page for one main track and two
-for `2MT` and `Double`. The row of a station names the kind of the band of main tracks and the method of operation at its position. In the row of a
+**The timetable** has a row for each station and for each place that is at no station, and draws one line down the page for one main track, two
+for `2MT` and `Double`, and three for `3MT`. The row of a station names the kind of the band of main tracks and the method of operation at its position. In the row of a
 place and in the last row both are blank. Every row draws the lines of the band at its position, and the lines above it are those of the row before. A slanted
-line joins the two where the number changes. In the first row, a band of two main tracks that begins at a switch has the slanted line, and one that begins
-at an edge or a location starts as two. The number of lines comes from the kind of the band. The column of tracks has the names of the main tracks of each band in
+line joins each line that begins or ends to the last of those that go on. In the first row, a band of more than one main track that begins at a switch has the slanted line, and one that begins
+at an edge or a location starts with all its lines. The number of lines comes from the kind of the band. The column of tracks has the names of the main tracks of each band in
 the row where the band begins, as the band lists them, whether or not a section carries their IDs. That order is the list's, and says nothing of which track is upper.
 
 ## 4. What the view reports

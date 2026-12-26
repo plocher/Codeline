@@ -1,8 +1,9 @@
 """It puts the ID of each main track on its sections, as a tag. Throwaway.
 
-It runs after edges.py, and a second run changes nothing:
+It runs after edges.py and before threemains.py, whose three main tracks it does not read. A second run changes nothing:
 
     uv run python prototypes/fileform2/tracknames.py tools/coast.design.json
+    uv run python prototypes/fileform2/threemains.py
     uv run python tools/derive_model.py tools/coast.design.json -o tools/coast.design.json
     uv run python prototypes/fileform2/tracknames.py tools/spcoast.design.json
     uv run python tools/derive_model.py tools/spcoast.design.json -o tools/spcoast.design.json
@@ -93,6 +94,8 @@ def tag(bid, t, sections, how, both=frozenset()):
 
 for sub in design["layout"]["subdivision"].values():
     for line in sub["line"].values():
+        if any(band["is"] == "3MT" for band in line.get("mains", {}).values()):
+            sys.exit(f"{name}: a band of 3MT is there: threemains.py has run, and this program runs before it")
         ORDER = [loc["id"] for loc in line["locations"]]
         for bid, band in line.get("mains", {}).items():
             ids = [t["id"] for t in band["main tracks"]]

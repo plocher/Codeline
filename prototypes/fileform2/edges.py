@@ -5,6 +5,7 @@ and changes nothing in a file that is of the present form:
 
     uv run python prototypes/fileform2/edges.py tools/coast.design.json
     uv run python prototypes/fileform2/tracknames.py tools/coast.design.json
+    uv run python prototypes/fileform2/threemains.py
     uv run python tools/derive_model.py tools/coast.design.json -o tools/coast.design.json
     uv run python prototypes/fileform2/edges.py tools/spcoast.design.json
     uv run python prototypes/fileform2/tracknames.py tools/spcoast.design.json

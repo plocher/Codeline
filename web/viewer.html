@@ -180,6 +180,13 @@ function bandPast(L, bands, pos) {
   return past ? past[0] : {};
 }
 
+// The name of a main track at a position: in the band that lists its ID and holds there, else in the first that lists it.
+function mainTrackName(L, id, pos) {
+  const bands = Object.values(L.line.mains || {}).filter(b => (b["main tracks"] || []).some(m => m.id === id)).sort((a, b) => (L.posOf(a.from) ?? 1e9) - (L.posOf(b.from) ?? 1e9));
+  const here = bandPast(L, bands, pos), band = here["main tracks"] ? here : bands[0];
+  return ((band && band["main tracks"].find(m => m.id === id)) || {}).name;
+}
+
 // ---- Level 2: the track, by the lanes of Data Model 3.4 --------------------------------------
 // One walk over every place. The things are switches, derails, joints and edges; a piece is the track
 // between two of them, through the sections that lie there. A track stays in its lane; the reverse leg of a switch leads one lane
@@ -249,7 +256,9 @@ function trackPlan(design, L) {
   // Lane 0 is the lane of the main track at the first switch where a band of it begins or ends, or else at an edge.
   let seed = null;
   if (L) {
-    const limits = Object.values(L.line.mains || {}).flatMap(b => [b.from, b.to]);
+    // By position; first those of a band of one main track, where the main tracks become one.
+    const limits = Object.values(L.line.mains || {}).flatMap(b => [b.from, b.to].map(r => [b.is === "MT" ? 0 : 1, L.posOf(r) ?? 1e9, r]))
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(l => l[2]);
     for (const ref of [...limits.filter(r => "switch" in r), ...limits.filter(r => "edge" in r)])
       seed = seed || nodes.get((target(ref) || {}).id) || null;
   }
@@ -627,21 +636,23 @@ function trackPlan(design, L) {
 }
 
 // Where the name of each main track of a band stands: once on each run of pieces with a section that carries its ID.
-// Two pieces are of one run where they meet at a switch, a derail or a joint, or where pieces with no section join them.
+// Two pieces are of one run where they meet at a switch, a derail or a joint, or where pieces with no section join them,
+// and where the band at each gives the main track the same name.
 // The name is on the leftmost piece of the run that is level. (Track Plan Method 3.10)
 function mainNames(design, L, plan) {
   const out = [], places = design.places || {};
   const carries = (p, id) => p.sections.some(k => { const [place, , s] = k.split("|"); return (places[place].section[s].tags || []).includes(id); });
-  for (const m of Object.values((L && L.line.mains) || {}).flatMap(b => b["main tracks"] || [])) {
-    if (!m.name || m.id === undefined) continue;
-    const mine = plan.pieces.filter(p => carries(p, m.id)), left = new Set([...mine, ...plan.pieces.filter(p => !p.sections.length)]);
+  const ids = new Set(Object.values((L && L.line.mains) || {}).flatMap(b => (b["main tracks"] || []).map(m => m.id)));
+  for (const id of ids) {
+    const mine = plan.pieces.filter(p => carries(p, id)), left = new Set([...mine, ...plan.pieces.filter(p => !p.sections.length)]);
     for (const first of mine) {
       if (!left.delete(first)) continue;
-      const run = [first];
+      const run = [first], nameAt = p => mainTrackName(L, id, L.at[(p.n.col <= p.q.col ? p.n : p.q).place]), name = nameAt(first);
       for (const p of run) for (const o of left)
-        if ([p.n, p.q].some(n => n === o.n || n === o.q)) { run.push(o); left.delete(o); }
+        if ((!o.sections.length || nameAt(o) === name) && [p.n, p.q].some(n => n === o.n || n === o.q)) { run.push(o); left.delete(o); }
+      if (!name) continue;
       const own = run.filter(p => p.sections.length).sort((x, y) => x.c0 - y.c0);
-      out.push({p: own.find(p => p.flat) || own[0], name: m.name});
+      out.push({p: own.find(p => p.flat) || own[0], name});
     }
   }
   return out;
@@ -666,21 +677,24 @@ function drawTimetable(design, L) {
   table.append(caption);
   table.insertAdjacentHTML("beforeend",
     "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Turnout speed</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>");
-  const H = 31, W = 64, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
+  const rails = pos => ({"2MT": 2, "Double": 2, "3MT": 3})[bandPast(L, line.mains, pos).is] || 1, railX = k => 24 + 14 * k;
+  const most = Math.max(2, ...all.map(r => rails(r.pos))), H = 31, W = railX(most) + 12, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
   all.forEach((r, k) => {
-    const isTwo = pos => ["2MT", "Double"].includes(bandPast(L, line.mains, pos).is);
-    const mains = bandPast(L, line.mains, r.pos).is, two = isTwo(r.pos);
+    const mains = bandPast(L, line.mains, r.pos).is, now = rails(r.pos);
     const y0 = k * H, y1 = y0 + H, cy = y0 + H / 2, last = k === all.length - 1;
     svg.append(el("line", {x1: 24, y1: k ? y0 : cy, x2: 24, y2: last ? cy : y1, class: "rail"}));
-    if (two && !last) svg.append(el("line", {x1: 38, y1: cy, x2: 38, y2: y1, class: "rail"}));
-    // The first row has one track become two only where the band begins at a switch. (Track Plan Method 3.10)
-    const before = k ? isTwo(all[k - 1].pos) : isTwo(r.pos - 1e-6) || (two && !("switch" in bandPast(L, line.mains, r.pos).from));
-    if (before && k) svg.append(el("line", {x1: 38, y1: y0, x2: 38, y2: cy, class: "rail"}));
-    if (before !== two) svg.append(el("line", {x1: 24, y1: cy + (two ? -7 : 7), x2: 38, y2: cy + (two ? 7 : -7), class: "rail"}));
+    for (let i = 1; i < now && !last; i++) svg.append(el("line", {x1: railX(i), y1: cy, x2: railX(i), y2: y1, class: "rail"}));
+    // The first row has one track become more only where the band begins at a switch. (Track Plan Method 3.10)
+    const before = k ? rails(all[k - 1].pos) : Math.max(rails(r.pos - 1e-6), "switch" in (bandPast(L, line.mains, r.pos).from || {}) ? 1 : now);
+    for (let i = 1; i < before && k; i++) svg.append(el("line", {x1: railX(i), y1: y0, x2: railX(i), y2: cy, class: "rail"}));
+    // Each line that begins or ends here leaves or joins the last of those that go on.
+    const few = Math.min(before, now), tilt = now > before ? 7 : -7;
+    for (let i = few; i < Math.max(before, now); i++)
+      svg.append(el("line", {x1: railX(few - 1), y1: cy - tilt, x2: railX(i), y2: cy + tilt, class: "rail"}));
     const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
     if (held.length) svg.append(el("circle", {cx: 24, cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
-    if (r.station && r.station.passenger) svg.append(el("rect", {x: 44, y: cy - 5, width: 16, height: 10, class: "depot"}));
+    if (r.station && r.station.passenger) svg.append(el("rect", {x: railX(most) - 8, y: cy - 5, width: 16, height: 10, class: "depot"}));
     const lengths = r.station ? r.station.platforms.map(([, p]) => p.length).filter(n => n !== undefined) : [];
     const platform = [...new Set(lengths)].map(n => n + "'"), tracks = [];
     for (const pl of r.places) for (const t of Object.values(places[pl].section || {}))
@@ -873,8 +887,7 @@ function drawTrack(design, plan, axis, L) {
   };
   // The timetable's speed limits (File Form 3.4): a row for passenger trains and a row for freight trains.
   // A band for some of the tracks says which: by the name of the track, else by its ID.
-  const mainName = new Map(Object.values(line.mains || {}).flatMap(b => (b["main tracks"] || []).map(m => [m.id, m.name || m.id])));
-  const trackName = t => typeof t === "string" ? mainName.get(t) || t : (((places[t.at] || {}).section || {})[t.section] || {}).name || `${t.at}:${t.section}`;
+  const trackName = (t, pos) => typeof t === "string" ? mainTrackName(L, t, pos) || t : (((places[t.at] || {}).section || {})[t.section] || {}).name || `${t.at}:${t.section}`;
   if (axis) [["passenger speed", "Passenger", "#eceb9a"], ["freight speed", "Freight", "#f7f7f7"]].forEach(([list, who, fill], k) => {
     const bands = Object.values(line[list] || {});
     if (!bands.length) return;
@@ -884,7 +897,7 @@ function drawTrack(design, plan, axis, L) {
       if (x1 === undefined || x2 === undefined || x2 <= x1) continue;
       const key = x1 + " " + x2, c = cells.get(key) || {x1, x2, says: []};
       if (b.limit !== undefined) c.says.push(String(b.limit));
-      for (const t of b.tracks || []) c.says.push(`${t.limit} (${trackName(t.track)})`);
+      for (const t of b.tracks || []) c.says.push(`${t.limit} (${trackName(t.track, L.posOf(b.from))})`);
       if (c.says.length) cells.set(key, c);
     }
     svg.append(el("text", {x: Math.min(axis.x0, ...[...cells.values()].map(c => c.x1)) - 6, y: by + 11, "text-anchor": "end", class: "band"}, who));
