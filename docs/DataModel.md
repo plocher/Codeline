@@ -1064,11 +1064,8 @@ locking, the indications of the signal masts and the sequence of an operation ca
 checked against it.
 
 **A layout sometimes needs that logic relaxed, or set aside.** One case is an office
-that goes offline. A mode that suits a layout then gives the railroad to the crews:
-every switch that a crew can work is the crew's, and every signal shows clear until a
-train enters the track ahead, as an automatic block signal does, and gives no authority. The
-crews arrange their moves among themselves. Such a mode is a stated departure from the
-relay logic. A layout chooses it once, for all its interlockings
+that goes offline, and [Codeline](Codeline.md#engineering-principles) 1 says what its field
+units fall back to. That fallback is a stated departure from the relay logic. A layout chooses it once, for all its interlockings
 ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)).
 
 **A field unit and an interlocking are different things.** A field unit holds the

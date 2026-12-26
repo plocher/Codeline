@@ -170,9 +170,9 @@ in the repository.
   `LOCKED` and `CREW` (and `POWER` and the rest in capitals); the code follows in
   issue 39.
 - **Gang, leader, followers.** A follower states the switch it follows
-  (`relations.switch`); that switch is the leader. Where none is stated the names are
-  still read: `XXX` and `XXX[A-Z]` in one interlocking are a gang led by `XXX` (`815`
-  and `815A`, `827` and its derail `827D`). One demand, each member its own motor and its own
+  (`relations.switch`); that switch is the leader (`815` leads `815A`, `827` leads its
+  derail `827D`). The logic reads that relation and never a name. What the as-built chain
+  still reads from names is issue 13. One demand, each member its own motor and its own
   N/R feedback, and the leader is proven at an end only when every member is proven
   there. A derail that follows no switch is simply a switch.
 - **Plant.** A field unit's plant is everything associated with its processor, inside

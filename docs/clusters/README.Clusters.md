@@ -573,7 +573,7 @@ A layer below must report silence only when it has given up, not while it is sti
 
 **What this does not assume of the board.** What a machine does between power-on and the appliance's first output write is not known to the appliance, and nothing here relies on it. The point feedback exists for that uncertainty: points found away from the remembered end are driven back to it. Keeping the last commanded end in NV and not driving a machine before the first write are good practice for the driver writer and the board designer ([Building Appliances](../BuildingAppliances.md)), not requirements on hardware.
 
-The field unit has the matching rule: at restart it reads each switch before it commands anything, adopts the position the appliance reports, and sends nothing. A train on the switch's circuit locks it there, and a control from the office that would move it is refused by the field unit's vital logic, not by the appliance.
+The field unit has the matching rule: at restart it takes the position that the appliance reports, and sends nothing ([Codeline](../Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4). A train on the switch's circuit locks it there, and a control from the office that would move it is refused by the field unit's vital logic, not by the appliance.
 
 **What a fault is.** A fault is a condition that stays until a maintainer or the layout's designer changes a provisioning setting or an electrical or mechanical connection. An operating mistake (a hand-thrown switch left unsecured, a signal passed at stop) is not a fault: it is reported as state, and judged by the logic that knows the rules.
 

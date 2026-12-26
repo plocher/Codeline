@@ -1160,9 +1160,11 @@ It has two parts, and a demand passes them in this order:
 | `DUAL` or `LOCKED` | `false` | Open | The crew's lever. |
 | `CREW` | | | The crew's lever. |
 
-**Not stated: what a `DISPATCHER` switch is asked for before its first control.** The
-table gives it the dispatcher's control, and at start there is none, so the switch
-has no demand and is proven at neither end.
+**The demand of a switch after a restart, before its first control,** is in
+[Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 ("Points That Are Not at
+the Demand Are a Fault"). *Not written: the equation that gives it. In the equations of
+this catalog, and in `src/codeline/model/`, the switch has no demand at start, and is proven at
+neither end ([plocher/Codeline#60](https://github.com/plocher/Codeline/issues/60)).*
 
 **The vital lockings** follow the AREMA relay logic, as [Codeline](Codeline.md) 4 and
 [Background](Background.md) 4 state it. Where this entry and those circuits differ,
@@ -1717,7 +1719,8 @@ What the equations say:
   disabled switch to move, and the switch would not move if it were asked. Proven,
   locked and enabled each cover the failure of another.
 - **At start every term is dropped.** Every switch is disabled and every signal is
-  taken to have just dropped.
+  taken to have just dropped. What a switch is then asked for is in
+  [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4.
 
 **An interlocking can be taken out of service.** A maintainer takes the whole
 interlocking with one command, `outOfService()`, and gives it back with `inService()`.
@@ -1746,8 +1749,8 @@ taking it may be that the firmware needs a reset, and a restart must then give a
 start. A maintainer who still needs the interlocking takes it again after the reset.
 
 **An interlocking can be released to the crews while no office works it.** This is
-the stated departure from the relay logic ([Data Model](DataModel.md) 3.5), and a
-first pass. A layout chooses it once, and each interlocking has the choice as
+the fallback of [Codeline](Codeline.md#engineering-principles) 1, a stated departure from
+the relay logic ([Data Model](DataModel.md) 3.5), and a first pass. A layout chooses it once, and each interlocking has the choice as
 `interlocking.without_office`:
 
 | `without_office` | While the office is not `ONLINE` |
@@ -1832,8 +1835,8 @@ tumble down: the one at the far end goes to stop against the train, and the one 
 the train stays at stop until the track is vacant, as any block signal does.
 
 **This does not keep two trains from entering at both ends at once.** Both masts show
-clear until one of the trains is on the track, and that is accepted. Authority is
-among the crews: they arrange their moves by voice, and that is not in the data model.
+clear until one of the trains is on the track. That is accepted, and the crews arrange
+their moves outside the data model ([Codeline](Codeline.md#engineering-principles) 1).
 
 **Two things take an interlocking from the dispatcher, and they are different:**
 
