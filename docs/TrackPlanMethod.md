@@ -287,7 +287,7 @@ at the station's place on the axis, or as near to it as the level part of every 
 before the first place or past the last stands 2 units from the next. A point ([Layout File](FileForm.md#44-locations-and-points) 4.4) that names a thing of
 the plan is where that thing is drawn, and any other point is at its position on the axis.
 
-**The bands** lie under the axis, from the first station or place to the last: the method of operation, then the speed limit for passenger trains and for freight
+**The bands** lie under the axis, from the leftmost thing of the line's track to the rightmost, and at least from the first station or place to the last: the method of operation, then the speed limit for passenger trains and for freight
 trains. A limit of a band of method is at the position of its place or its station. Where no band of method holds, the method is that of the subdivision. A line that
 states no speed band for a kind of train has the limit of its track class there.
 

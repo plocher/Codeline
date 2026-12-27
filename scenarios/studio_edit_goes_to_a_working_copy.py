@@ -8,6 +8,8 @@ scenario starts the server on a free port with its working copies in a temporary
   * an edit of switch 827 at Corporal to DISPATCHER and MANUAL is saved and derived: the design that the server then
     shows states both and has the finding `switch operation` on the switch, and it is the working copy;
   * the design file is byte for byte what it was;
+  * an edit whose path names a record that the file lacks makes it: a new place with a switch in it, which the
+    working copy then has, with the findings of its open ends;
   * an edit that gives an error of form (a mast of 0 heads) is refused with the deriver's words, and the working copy
     stays as it was;
   * an edit with the fingerprint of an earlier design is refused, so a stale page writes nothing;
@@ -75,6 +77,14 @@ with tempfile.TemporaryDirectory() as work:
         check(("switch operation", {"switch": "827"}) in findings(edited) and ("switch operation", {"switch": "827"}) not in findings(first),
               "the working copy is derived: it has the finding `switch operation` on switch 827, which the file has not")
         check(FILE.read_bytes() == original, "the design file is byte for byte what it was")
+
+        status, answer, _ = ask("/studio/edit", {"file": NAME, "of": edited["derived"]["of"], "edits": [
+            {"path": ["places", "Loader"], "value": {"location": {"line": "Coast", "location": "Sargent"}}},
+            {"path": ["places", "Loader", "switch", "835"], "value": {"switch.authorization": "CREW", "switch.operation": "MANUAL", "tags": ["Coast"]}}]})
+        _, edited, _ = ask(f"/studio/design?file={NAME}")
+        check(answer.get("ok") is True and "835" in edited["places"].get("Loader", {}).get("switch", {})
+              and ("expected field", {"switch": "835"}) in findings(edited),
+              "a new place with a new switch is saved, and the switch has the finding of its open ends")
 
         status, answer, _ = ask("/studio/edit", {"file": NAME, "of": edited["derived"]["of"], "edits": [
             {"path": ["places", "Corporal", "mast", "828EA", "heads"], "value": 0}]})

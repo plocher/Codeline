@@ -376,11 +376,12 @@ before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and 
 - The form of a pattern's file, and where the library is kept.
 - Whether a pasted collection, which becomes a group, also makes a place (section 6).
 
-## 8. The Trial: Inspect and Edit
+## 8. The Trial: Inspect, Edit and Build
 
 A first version of Studio is built over the layout file viewer, `web/viewer.html`. It is a trial: the owner uses it
-to decide between a Studio and a KiCad front end. It does two things with a design file of the
-[File Form](FileForm.md): it shows the record of a thing, and it changes a field.
+to decide between a Studio and a KiCad front end. It does three things with a design file of the
+[File Form](FileForm.md): it shows the record of a thing, it changes a field, and it builds track: a new place, new
+things in it, and the joins between them.
 
 **Start it** from the repository root, and open the address that it prints:
 
@@ -414,11 +415,11 @@ or a box for a number or a text. `(not stated)` takes the field out of the recor
 
 | Kind | Fields |
 | :--- | :--- |
-| Every kind but a station | `name` |
+| Every kind but a station | `name`, `tags` (the words, with commas between them) |
 | Station | `passenger` |
 | Place | `control point`, `operator` |
 | Section | `length`, `track class` |
-| Switch, derail | `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.frog`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
+| Switch, derail | `follows` (a switch of the place), `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.frog`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
 | Track circuit | `detector` |
 | Signal | `signal.time` |
 | Mast | `kind`, `direction`, `heads`, `mast family`, `form`, `grade plate` |
@@ -427,6 +428,25 @@ or a box for a number or a text. `(not stated)` takes the field out of the recor
 Changes collect until **Save and derive**, and a changed field is marked. Saving applies them to the stated part and
 runs `tools/derive_model.py` on the result. The page then shows the design again, and the box at its top says how the
 findings changed: how many before and after, which are new and which are gone.
+
+**Build.** Through `tools/studio.py` the page has a palette. Each step is saved and derived at once, together with
+the changes of fields that wait, and the plan is laid out again from the file.
+
+| Where | The step | What it writes |
+| :--- | :--- | :--- |
+| The box at the top | **New place** | A place, after its name and its distance on the first line. A place with the name of a station is at that station. Any other gets a location of its own on the line, in the order of the distances. |
+| The box at the top | **Go to a place** | Nothing: it selects the place, which is how a place with no track yet is reached. |
+| The panel of a place | **DISPATCHER**, **DUAL**, **LOCKED**, **CREW switch** | A switch with that authorization and an operation: `MANUAL` for `CREW`, `POWER` for the others. The ID proposed is the next free odd number from the distance of the place. |
+| | **Derail**, **Insulated joint**, **Section** | The thing, with the next free ID `D`, `J` or `S` and a number. |
+| | **Bumper**, **End of the layout** | An edge: one whose `leads to` is `null`, or one that states none and has the name that the plan writes beyond it. |
+| The panel of an insulated joint | **Controlled** or **Permissive** mast, for trains each way | The mast with one head, in the joint's list. A controlled mast names its signal, which is made where the place has none of that ID. |
+| The panel of a section | **Add a track circuit on it, with its block** | A current-sensing track circuit on the section, and a block of the same ID that lists it. |
+| An open end of a thing | The list, or **or click it** and a click on the thing that it meets | Both records of the join ([File Form](FileForm.md) 4.3). The list has every open end that the end may meet (4.2), those of its own place first, and **a new section**. A click joins where the thing has one such end. |
+| A joined end | **open it** | Both ends are open again. |
+| The foot of the panel | **Delete** | The record goes, and so does every mention of it in the things of the places: an end that met it is open, and a list that named it is shorter. A thing that a processor, a band or a platform refers to is not deleted, and the page says who refers to it. A place is deleted when it holds nothing. |
+
+A new thing of track carries the tag of the line of its place, and no other. It lands with its ends open, and the
+findings say so until it is joined.
 
 **A file with an error of form is not saved.** Where the deriver refuses the result, the panel shows what the deriver
 said, and the changes stay in the panel to be corrected.
@@ -443,7 +463,8 @@ was opened as it was. Once a working copy exists, the page shows it, and says so
 designer writes one. The gate pins the findings of `tools/coast.design.json` and `tools/spcoast.design.json`
 (`scenarios/model_givens_checked.py`): a change to one of them that changes its findings changes that list in the same commit.
 
-**Not built:** placing or deleting a thing, changing an ID, a connection, a reference, a list or a tag, undo of a
-save, and simulation. A working copy, and a file written from one, is indented JSON, as the deriver writes it,
+**Not built:** moving a thing to another place, changing an ID, a crossing, a plain joint, a sign, a house, the
+controls of an office, anything of a processor, changing a list of references other than through the steps above,
+undo of a save, and simulation. A mast is added to an insulated joint and to no other thing. A working copy, and a file written from one, is indented JSON, as the deriver writes it,
 and not the line form of [File Form](FileForm.md) 6.1. A finding that names a platform, a band or a location selects
 nothing. `scenarios/studio_edit_goes_to_a_working_copy.py` states the behaviour of the server.

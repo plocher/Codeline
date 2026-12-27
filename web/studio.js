@@ -7,8 +7,14 @@
 // changes to the server, which runs tools/derive_model.py and keeps the result as a working copy, and the page shows the
 // design again, with what changed in the findings. A button writes the working copy over the file that was opened.
 //
-// The page changes fields only. It places and deletes nothing, changes no ID and no connection, and saves no position:
-// the view lays the plan out from the file.
+// Build, through tools/studio.py: a new place; in a place, a new switch of one of the four kinds, a derail, an insulated
+// joint, a section or an edge; at an insulated joint, a mast; on a section, a track circuit with its block. A new thing
+// lands with its ends open (docs/Studio.md, section 6). An open end is joined to another open end from a list, or by a
+// click on the thing that it meets, and a joined end can be opened again. A thing can be deleted, which opens the ends
+// that met it. Each of these is saved and derived at once, with the changes of fields that wait.
+//
+// The page saves no position: the view lays the plan out from the file. It changes no ID and moves nothing to another
+// place.
 //
 // FIELDS follows the tables of docs/FileForm.md section 3, as tools/derive_model.py checks them. A field that is not
 // in it is shown and cannot be changed here.
@@ -19,6 +25,7 @@ const Studio = (() => {
   const CEILING = {words: ["CLEAR", "MEDIUM_CLEAR", "APPROACH", "RESTRICTING", "STOP"]};
   const FAMILY = {words: ["COLOR_LIGHT", "POSITION_LIGHT"]};
   const MACHINE = {                                     // File Form 3.8, 3.9
+    "follows": {ref: ["switch"]},
     "switch.authorization": {words: ["DISPATCHER", "DUAL", "LOCKED", "CREW"]},
     "switch.operation": {words: ["POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"]},
     "switch.hand": {words: ["LH", "RH", "EQ", "LHC", "RHC"]},
@@ -37,7 +44,13 @@ const Studio = (() => {
              "mast family": FAMILY, "form": {text: true}, "grade plate": YES_NO},                           // 3.15
     "sign": {"kind": {words: ["SPEED_LIMIT"]}, "direction": SIDE},                                          // 3.29
   };
-  const NAMED = {"name": {text: true}};                 // every record with an ID (3.0)
+  const NAMED = {"name": {text: true}, "tags": {list: true}};      // every record with an ID (3.0)
+  // The ends of a thing, and what an end may meet (File Form 4.2). A crossing is not built here.
+  const ENDS = {"section": ["a", "b"], "switch": ["common", "normal", "reverse"], "derail": ["common", "reverse"],
+                "irj": ["left", "right"], "joint": ["left", "right"], "edge": ["track"]};
+  const MEETS = {"section": ["irj", "joint", "switch", "derail", "section", "edge"], "switch": ["irj", "joint", "section"],
+                 "derail": ["irj", "joint", "section"], "edge": ["section"], "irj": ["section", "switch", "derail"],
+                 "joint": ["section", "switch", "derail"]};
   const SECTION_OF = {"place": "3.6", "station": "3.3", "section": "3.7", "switch": "3.8", "derail": "3.9", "crossing": "3.10",
                       "irj": "3.11", "joint": "3.11", "edge": "3.12", "track circuit": "3.13", "block": "3.13", "signal": "3.14",
                       "mast": "3.15", "maintainer call": "3.16", "house": "3.17", "office": "3.18", "field unit": "3.19",
@@ -46,7 +59,7 @@ const Studio = (() => {
   const NAMES = {"masts": ["mast"], "track circuits": ["track circuit"], "signal": ["signal"], "follows": ["switch", "derail"],
                  "interlockings": ["place"], "house": ["house"], "blocks": ["block"], "protects": ["block"], "approach": ["block"]};
 
-  let design = null, ctx = null, selected = null, also = [], lastResult = null, errors = "";
+  let design = null, ctx = null, selected = null, also = [], lastResult = null, errors = "", joining = null;
   const pending = new Map();                            // the path of a field, as text -> the edit
 
   const node = (tag, attrs = {}, ...kids) => {
@@ -169,14 +182,21 @@ const Studio = (() => {
     const at = JSON.stringify(path), edit = pending.get(at);
     const shown = edit ? (edit.remove ? undefined : edit.value) : now;
     const set = v => {
-      if (v === undefined ? now === undefined : v === now) pending.delete(at);
+      if (JSON.stringify(v) === JSON.stringify(now)) pending.delete(at);
       else pending.set(at, v === undefined ? {path, remove: true} : {path, value: v});
       errors = "";
       render();
     };
     if (!ctx.studio) return shown === undefined ? node("span", {class: "none"}, "not stated") : value(shown);
-    if (spec.words || spec.yesNo) {
-      const words = spec.yesNo ? [true, false] : spec.words.includes(shown) || shown === undefined ? spec.words : [...spec.words, shown];
+    if (spec.list) {
+      const input = node("input", {type: "text", placeholder: "not stated"});
+      input.value = (shown || []).join(", ");
+      input.onchange = () => { const l = input.value.split(",").map(t => t.trim()).filter(Boolean); set(l.length ? l : undefined); };
+      return input;
+    }
+    if (spec.words || spec.yesNo || spec.ref) {
+      const here = path[1], ids = spec.ref ? spec.ref.flatMap(k => Object.keys(((design.places || {})[here] || {})[k] || {})).filter(i => i !== path[3]) : [];
+      const words = spec.ref ? (ids.includes(shown) || shown === undefined ? ids : [...ids, shown]) : spec.yesNo ? [true, false] : spec.words.includes(shown) || shown === undefined ? spec.words : [...spec.words, shown];
       const sel = node("select", {}, node("option", {value: ""}, "(not stated)"),
                        ...words.map((w, i) => node("option", {value: String(i)}, spec.yesNo ? (w ? "yes" : "no") : String(w))));
       sel.value = shown === undefined ? "" : String(words.indexOf(shown));
@@ -193,6 +213,173 @@ const Studio = (() => {
       set(t === "" ? undefined : numeric ? Number(t) : t);
     };
     return input;
+  }
+
+  // ---- building: what a change of structure writes -----------------------------------------------------------
+
+  const recordOf = key => (locate(design, key) || {}).record;
+  const lineId = () => {                                // the first line of the first subdivision, as the view uses it
+    const [s, sub] = Object.entries((design.layout || {}).subdivision || {})[0] || [];
+    const [l, line] = Object.entries((sub || {}).line || {})[0] || [];
+    return line ? {id: l, line, path: ["layout", "subdivision", s, "line", l]} : null;
+  };
+  const lineOfPlace = place => (((design.places || {})[place] || {}).location || {}).line || (lineId() || {}).id;
+  const freeId = (place, kind, prefix) => {
+    const have = ((design.places || {})[place] || {})[kind] || {};
+    for (let n = 1; ; n++) if (!(`${prefix}${n}` in have)) return `${prefix}${n}`;
+  };
+  // A switch has an odd number from the distance of its place: 829 is at 82.9 (docs/Studio.md, section 7).
+  const switchId = place => {
+    const L = lineId(), rec = (design.places || {})[place] || {};
+    const at = (rec.location || {}).location || (rec.location || {}).station || place;
+    const d = ((L ? L.line.locations : []).find(l => l.id === at) || {}).distance;
+    if (d === undefined) return "";
+    let n = Math.floor(d * 10 + 1e-6);
+    if (n % 2 === 0) n++;
+    while (String(n) in (rec.switch || {}) || String(n) in (rec.derail || {})) n += 2;
+    return String(n);
+  };
+  function askId(what, place, kind, proposal) {
+    const id = (prompt(`The ID of the new ${what} at ${place}:`, proposal) || "").trim();
+    if (!id) return null;
+    if (id.includes("|")) { alert("An ID with | in it cannot be selected on this page."); return null; }
+    if (locate(design, `${place}|${kind}|${id}`)) { alert(`${place} already has ${kind} ${id}.`); return null; }
+    return id;
+  }
+  // A reference to an end, as the record of a thing at `here` writes it (File Form 4.1).
+  const endRef = (key, end, here) => {
+    const {place, kind, id} = parts(key);
+    return {...(place !== here ? {at: place} : {}), [kind]: id, ...(end !== "track" ? {end} : {})};
+  };
+  const openEnds = key => (ENDS[parts(key).kind] || []).filter(e => recordOf(key)[e] === undefined);
+  // Every open end that an end may meet, those of its own place first.
+  function meetable(key) {
+    const {place, kind} = parts(key), out = [];
+    for (const [p, rec] of Object.entries(design.places || {}))
+      for (const k of MEETS[kind] || [])
+        for (const id of Object.keys(rec[k] || {})) {
+          const other = `${p}|${k}|${id}`;
+          if (other !== key) for (const e of openEnds(other)) out.push({key: other, end: e});
+        }
+    return out.sort((a, b) => (parts(b.key).place === place) - (parts(a.key).place === place));
+  }
+  const joinEdits = (a, ea, b, eb) => [
+    {path: [...locate(design, a).path, ea], value: endRef(b, eb, parts(a).place)},
+    {path: [...locate(design, b).path, eb], value: endRef(a, ea, parts(b).place)}];
+  function unjoinEdits(key, end) {
+    const {place} = parts(key), ref = recordOf(key)[end], edits = [{path: [...locate(design, key).path, end], remove: true}];
+    const other = keyOf(design, ref, place), far = other && (ref.end || (parts(other).kind === "edge" ? "track" : undefined));
+    if (other && far && keyOf(design, recordOf(other)[far], parts(other).place) === key && ((recordOf(other)[far] || {}).end || "track") === end)
+      edits.push({path: [...locate(design, other).path, far], remove: true});
+    return edits;
+  }
+  // Taking a record away: where it is the last of its kind at its place, the kind goes with it.
+  const removal = key => {
+    const {place, kind} = parts(key), path = locate(design, key).path;
+    return {path: place && Object.keys(design.places[place][kind]).length === 1 ? path.slice(0, 3) : path, remove: true};
+  };
+  // Deleting a thing: its record, and every mention of it in the things of the places. An end that met it is open.
+  function deleteEdits(key) {
+    const by = referrers().get(key) || [], held = by.filter(r => !r.key || !parts(r.key).place);
+    if (held.length) {
+      alert(`${title(key)} is not deleted: ${held.map(r => r.key ? title(r.key) : r.label).join(", ")} refer${held.length === 1 ? "s" : ""} to it.`);
+      return null;
+    }
+    const edits = [removal(key)];
+    for (const from of new Set(by.map(r => r.key))) {
+      const at = locate(design, from), here = parts(from).place;
+      const names = (x, f) => (x !== null && typeof x === "object" ? keyOf(design, x, here) : typeof x === "string" ? named(f, x, here) : null) === key;
+      for (const [f, v] of Object.entries(at.record)) {
+        if (Array.isArray(v)) {
+          const kept = v.filter(x => !names(x, f));
+          if (kept.length < v.length) edits.push(kept.length ? {path: [...at.path, f], value: kept} : {path: [...at.path, f], remove: true});
+        } else if (names(v, f)) edits.push({path: [...at.path, f], remove: true});
+      }
+    }
+    return edits;
+  }
+
+  function newPlace() {
+    const L = lineId();
+    if (!L) return alert("The design has no line to put a place on.");
+    const name = (prompt(`The name of the new place, on the ${L.id} line:`) || "").trim();
+    if (!name) return;
+    if (name.includes("|") || (design.places || {})[name]) return alert(`The design already has a place ${name}, or the name has | in it.`);
+    const edits = [];
+    let record = {};
+    if (!(name in (L.line.stations || {}))) {             // a place that is at no station has a location of its own
+      const locations = [...(L.line.locations || [])];
+      if (!locations.some(l => l.id === name)) {
+        const d = (prompt(`Its distance on the ${L.id} line (the stations: ${locations.filter(l => l.distance !== undefined).map(l => `${l.id} ${l.distance}`).join(", ")}):`) || "").trim();
+        if (d === "" || !Number.isFinite(Number(d))) return alert("A new place needs a distance, a number.");
+        const before = locations.findIndex(l => l.distance > Number(d));
+        locations.splice(before < 0 ? locations.length : before, 0, {id: name, distance: Number(d)});
+        edits.push({path: [...L.path, "locations"], value: locations});
+      }
+      record = {location: {line: L.id, location: name}};
+    }
+    send([...edits, {path: ["places", name], value: record}], `|place|${name}`);
+  }
+
+  // What the palette places in a place: the label, the kind, a proposal for the ID, and the record.
+  const PALETTE = [
+    ...["DISPATCHER", "DUAL", "LOCKED", "CREW"].map(a => ({label: `${a} switch`, kind: "switch", id: switchId,
+      record: line => ({"switch.authorization": a, "switch.operation": a === "CREW" ? "MANUAL" : "POWER", tags: [line]})})),
+    {label: "Derail", kind: "derail", id: p => freeId(p, "derail", "D"), record: line => ({"switch.operation": "POWER", tags: [line]})},
+    {label: "Insulated joint", kind: "irj", id: p => freeId(p, "irj", "J"), record: () => ({})},
+    {label: "Section", kind: "section", id: p => freeId(p, "section", "S"), record: line => ({tags: [line]})},
+    {label: "Bumper", kind: "edge", id: p => freeId(p, "edge", "B"), record: line => ({"leads to": null, tags: [line]})},
+    {label: "End of the layout", kind: "edge", id: p => freeId(p, "edge", "E"), record: line => ({tags: [line]}), name: "What lies beyond it, as the plan writes it (it may stay empty):"},
+  ];
+  function addThing(item, where) {
+    const id = askId(item.label.toLowerCase(), where, item.kind, item.id(where));
+    if (id === null) return;
+    const record = item.record(lineOfPlace(where)), name = item.name ? (prompt(item.name) || "").trim() : "";
+    send([{path: ["places", where, item.kind, id], value: name ? {name, ...record} : record}], `${where}|${item.kind}|${id}`);
+  }
+  function addMast(joint, kind, direction) {
+    const {place: where, id: jid} = parts(joint);
+    const id = askId(`${kind.toLowerCase()} mast`, where, "mast", "");
+    if (id === null) return;
+    const record = {kind, direction, heads: 1}, edits = [];
+    if (kind === "CONTROLLED") {
+      const signal = (prompt("The ID of its signal:", (id.match(/^\d+/) || [""])[0]) || "").trim();
+      if (!signal) return;
+      record.signal = signal;
+      if (!locate(design, `${where}|signal|${signal}`)) edits.push({path: ["places", where, "signal", signal], value: {}});
+    }
+    edits.push({path: ["places", where, "mast", id], value: record},
+               {path: ["places", where, "irj", jid, "masts"], value: [...(recordOf(joint).masts || []), id]});
+    send(edits, `${where}|mast|${id}`);
+  }
+  function detect(section) {
+    const {place: where, id: sid} = parts(section);
+    const id = askId("track circuit", where, "track circuit", "");
+    if (id === null) return;
+    if (locate(design, `${where}|block|${id}`)) return alert(`${where} already has block ${id}.`);
+    send([{path: ["places", where, "track circuit", id], value: {on: {section: sid}, detector: "current-sensing"}},
+          {path: ["places", where, "block", id], value: {"track circuits": [id]}}], `${where}|track circuit|${id}`);
+  }
+  const button = (label, act, attrs = {}) => { const b = node("button", attrs, label); b.onclick = act; return b; };
+
+  // The row of an end: what it meets, with a way to open it; or the open ends that it can meet.
+  function endCell(key, end) {
+    const {place} = parts(key), now = recordOf(key)[end];
+    if (now !== undefined) return node("span", {}, value(now, place, end), " ", ctx.studio ? button("open it", () => send(unjoinEdits(key, end), key), {class: "small"}) : "");
+    if (!ctx.studio) return node("span", {class: "none"}, "open");
+    const can = meetable(key), sel = node("select", {}, node("option", {value: ""}, "open: join it to…"));
+    can.forEach((c, i) => sel.append(node("option", {value: String(i)}, `${title(c.key)}${parts(c.key).place !== place ? " at " + parts(c.key).place : ""}${c.end === "track" ? "" : `, its ${c.end} end`}`)));
+    if (MEETS[parts(key).kind].includes("section")) sel.append(node("option", {value: "new"}, "a new section"));
+    sel.onchange = () => {
+      if (sel.value === "new") {
+        const id = freeId(place, "section", "S");
+        return send([{path: ["places", place, "section", id], value: {a: endRef(key, end, place), tags: [lineOfPlace(place)]}},
+                     {path: [...locate(design, key).path, end], value: endRef(`${place}|section|${id}`, "a", place)}], key);
+      }
+      const c = can[Number(sel.value)];
+      if (c) send(joinEdits(key, end, c.key, c.end), key);
+    };
+    return node("span", {}, sel, " ", button("or click it", () => { joining = {key, end}; render(); }, {class: "small"}));
   }
 
   function render() {
@@ -221,8 +408,10 @@ const Studio = (() => {
     const row = (t, name, cell, changed) => t.append(node("tr", changed ? {class: "changed"} : {}, node("td", {class: "f"}, name), node("td", {}, cell)));
     const editable = kind === "station" ? FIELDS.station : table, isChanged = name => pending.has(JSON.stringify([...at.path, name]));
     const holds = kind === "place" ? [...PLACE_KINDS, "field", "office"] : [];
+    const ends = place ? ENDS[kind] || [] : [];
+    for (const end of ends) row(fields, end, endCell(selected, end));
     for (const [name, v] of Object.entries(rec)) {
-      if (holds.includes(name)) continue;
+      if (holds.includes(name) || ends.includes(name)) continue;
       row(fields, name, name in editable ? control([...at.path, name], editable[name], v) : value(v, place || (kind === "place" ? id : undefined), name), isChanged(name));
     }
     const more = Object.keys(editable).filter(name => !(name in rec));
@@ -242,7 +431,21 @@ const Studio = (() => {
         t.append(node("tr", {}, node("td", {class: "f"}, k), cell));
       }
       panel.append(t);
+      if (ctx.studio) {
+        const bar = node("div", {class: "palette"});
+        for (const item of PALETTE) bar.append(button(item.label, () => addThing(item, id)));
+        panel.append(node("h3", {}, "Add to it"), bar);
+      }
     }
+    if (kind === "irj" && ctx.studio) {
+      const dir = (design.layout || {}).directions || {}, way = side => dir[side] ? `${dir[side].toLowerCase()}ward` : `to the ${side}`;
+      const bar = node("div", {class: "palette"});
+      for (const k of ["CONTROLLED", "PERMISSIVE"]) for (const side of ["left", "right"])
+        bar.append(button(`${k === "CONTROLLED" ? "Controlled" : "Permissive"}, ${way(side)}`, () => addMast(selected, k, side)));
+      panel.append(node("h3", {}, "Add a mast here, for trains"), bar);
+    }
+    if (kind === "section" && ctx.studio && !Object.values(design.places[place]["track circuit"] || {}).some(t => (t.on || {}).section === id))
+      panel.append(node("h3", {}, "Detection"), node("div", {class: "palette"}, button("Add a track circuit on it, with its block", () => detect(selected))));
     if (also.length > 1 && also.includes(selected)) {
       const line = node("div", {}, "Drawn as one track with: ");
       also.filter(k => k !== selected).forEach((k, i) => line.append(i ? ", " : "", link(k, null, place)));
@@ -278,6 +481,12 @@ const Studio = (() => {
       }
       if (errors) box.append(node("div", {class: "errors"}, errors));
       panel.append(box);
+      const empty = kind === "place" && ![...PLACE_KINDS, "field", "office"].some(k => k in rec);
+      if (place || empty)
+        panel.append(node("div", {class: "palette"}, button(`Delete this ${kind}`, () => {
+          const edits = deleteEdits(selected);
+          if (edits && confirm(`Delete ${title(selected)}${place ? " at " + place : ""}?`)) send(edits, place ? `|place|${place}` : null);
+        }, {class: "danger"})));
     } else panel.append(node("p", {class: "none"}, "To change a field, open the page through tools/studio.py."));
   }
 
@@ -305,6 +514,12 @@ const Studio = (() => {
       };
       b.append(keep, drop);
     }
+    const choose = node("select", {}, node("option", {value: ""}, "Go to a place…"), ...Object.keys(design.places || {}).map(pl => node("option", {value: pl}, pl)));
+    choose.onchange = () => { if (choose.value) select(`|place|${choose.value}`); };
+    b.append(node("div", {class: "tools"}, choose, button("New place…", newPlace)));
+    if (joining)
+      b.append(node("div", {class: "joining"}, `Click the thing that the ${joining.end === "track" ? "" : joining.end + " end of "}${title(joining.key)} meets.`,
+                    button("Cancel", () => { joining = null; render(); })));
     if (lastResult) b.append(node("span", {class: "result"}, lastResult));
   }
 
@@ -313,11 +528,13 @@ const Studio = (() => {
     return {status: r.status, ...(await r.json())};
   }
 
-  async function send() {
+  // Saves the changes of fields that wait, with the edits of a change of structure after them, and derives.
+  async function send(extra = [], then) {
     const before = ctx.found.map(f => f.text);
+    joining = null;
     let answer;
     try {
-      answer = await post("/studio/edit", {file: ctx.file, of: (design.derived || {}).of, edits: [...pending.values()]});
+      answer = await post("/studio/edit", {file: ctx.file, of: (design.derived || {}).of, edits: [...pending.values(), ...extra]});
     } catch (e) {
       errors = `The server did not answer: ${e}`;
       return render();
@@ -328,10 +545,12 @@ const Studio = (() => {
     }
     if (!answer.ok) {
       errors = `Nothing was saved. The deriver refuses the file:\n${answer.errors}`;
+      if (selected === null) lastResult = errors;
       return render();
     }
     pending.clear(); errors = "";
     await ctx.reload();
+    if (then !== undefined) { selected = then && locate(design, then) ? then : null; also = []; }
     const after = ctx.found.map(f => f.text);
     const gone = before.filter(t => !after.includes(t)), come = after.filter(t => !before.includes(t));
     lastResult = `Saved and derived. Findings: ${before.length} before, ${after.length} now.`
@@ -352,6 +571,14 @@ const Studio = (() => {
     const t = e.target.closest && e.target.closest("[data-thing]");
     if (!t || !design) return;
     e.preventDefault();
+    if (joining && !document.getElementById("panel").contains(t)) {
+      const from = joining, can = meetable(from.key).filter(c => c.key === t.dataset.thing);
+      joining = null;
+      if (can.length === 1) return send(joinEdits(from.key, from.end, can[0].key, can[0].end), from.key);
+      lastResult = can.length ? `${title(t.dataset.thing)} has ${can.length} open ends that it can meet: choose one from the list.`
+                              : `${title(t.dataset.thing)} has no open end that ${title(from.key)} can meet.`;
+      return render();
+    }
     select(t.dataset.thing, t.dataset.sections ? t.dataset.sections.split("\n") : []);
   });
 

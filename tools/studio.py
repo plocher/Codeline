@@ -24,12 +24,14 @@ build/studio/PATH: build/ is generated and is never committed, so a trial change
 and `make check`, which pins their findings, is not disturbed until the designer keeps the edits.
 
 An edit names its field by its path in the file, such as ["places", "Corporal", "switch", "827",
-"switch.authorization"]. Every step but the last has to exist, and no path leads into `derived`. `of` is the
+"switch.authorization"]. An edit with a value makes the records on its path that the file lacks, so the value
+of a new record is an edit like any other; `remove` takes a field or a whole record away. No path leads into
+`derived`. What a new thing is, and what else changes when a thing is joined or deleted, is the page's to say. `of` is the
 fingerprint (`derived.of`) of the design that the page showed; where the design on disk has another, the
 edit is refused, and the page loads the file again.
 
 Not built: undo, the line form of File Form 6.1 (the working copy is
-indented JSON, as the deriver writes it), placing or deleting a thing, and any change of an ID.
+indented JSON, as the deriver writes it), and any knowledge of what an edit means.
 """
 
 import json
@@ -84,6 +86,8 @@ def apply(design, edit):
         raise Refused(400, "the derived part is the deriver's to write")
     at = design
     for key in path[:-1]:
+        if isinstance(at, dict) and isinstance(key, str) and key not in at and "value" in edit:
+            at[key] = {}                    # a new record, or the first of its kind at a place
         try:
             at = at[key]
         except (KeyError, IndexError, TypeError):

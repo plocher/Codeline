@@ -118,6 +118,9 @@
   #panel a { color: #0a50a8; }
   #panel .finding { color: #b45309; }
   #panel .sub { margin-left: .8rem; }
+  #panel .palette { margin-top: .3rem; } #panel .palette button { margin: 0 .3rem .3rem 0; }
+  #panel button.small { font-size: 11px; padding: 0 .35rem; margin-left: .2rem; } #panel button.danger { color: #a40000; margin-top: 1rem; }
+  #studio .tools { margin-top: .35rem; } #studio .tools select { font: inherit; } #studio .joining { margin-top: .35rem; font-weight: 600; color: #0a50a8; }
   #panel details { margin-top: .3rem; } #panel summary { cursor: pointer; }
   #panel .save { margin: 1rem 0 0; padding: .6rem; background: #f4f3ee; border: 1px solid #d8d6cc; border-radius: 4px; }
   #panel .save button { margin-left: 0; margin-right: .5rem; }
@@ -973,12 +976,15 @@ function drawTrack(design, plan, axis, L) {
 
   if (axis) {                                          // the bands, under the same axis
     const klass = line["track class"] || 3, speed = {1: [15, 10], 2: [30, 25], 3: [60, 40], 4: [80, 60], 5: [90, 80]}[klass];
-    const {x0, x9} = axis, later = [];
+    // The bands reach to the ends of the track that is drawn: the method of a subdivision holds on all of its track.
+    const onLine = plan.all.filter(n => L.at[n.place] !== undefined).map(x);
+    const x0 = Math.min(axis.x0, ...onLine), x9 = Math.max(axis.x9, ...onLine), later = [];
+    const endX = (pos, at) => pos === -Infinity ? x0 : pos === Infinity ? x9 : at;
     const cuts = Object.values(line.method || {}).flatMap(b => [L.posOf(b.from), L.posOf(b.to)]).filter(Number.isFinite);
     const steps = [-Infinity, ...new Set(cuts.sort((a, b) => a - b)), Infinity];
     let prior;
     for (let i = 0; i + 1 < steps.length; i++) {
-      const x1 = axis.xAt(steps[i]), x2 = axis.xAt(steps[i + 1]), is = bandPast(L, line.method, steps[i]).is || (sub.method || {}).is;
+      const x1 = endX(steps[i], axis.xAt(steps[i])), x2 = endX(steps[i + 1], axis.xAt(steps[i + 1])), is = bandPast(L, line.method, steps[i]).is || (sub.method || {}).is;
       if (!is || x2 <= x1) continue;
       svg.append(el("rect", {x: x1, y: bandY, width: x2 - x1, height: 15, fill: METHOD_COLOUR[is] || "#eee"}));
       if (prior !== is) later.push(el("text", {x: x1 + 4, y: bandY + 11, class: "band"}, is));
