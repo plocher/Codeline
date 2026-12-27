@@ -13,8 +13,9 @@
 // click on the thing that it meets, and a joined end can be opened again. A thing can be deleted, which opens the ends
 // that met it. Each of these is saved and derived at once, with the changes of fields that wait.
 //
-// The page saves no position: the view lays the plan out from the file. It changes no ID and moves nothing to another
-// place.
+// A thing of a place can be given another ID, and every reference to it changes in the same step (File Form 3.0).
+//
+// The page saves no position: the view lays the plan out from the file. It moves nothing to another place.
 //
 // FIELDS follows the tables of docs/FileForm.md section 3, as tools/derive_model.py checks them. A field that is not
 // in it is shown and cannot be changed here.
@@ -299,6 +300,44 @@ const Studio = (() => {
     return edits;
   }
 
+  // Another ID for a thing of a place: its record under the new ID, and every reference of the stated part rewritten.
+  function renameEdits(key, to) {
+    const {place, kind, id} = parts(key), edits = [];
+    const rewrite = (v, here, field) => {
+      if (Array.isArray(v)) return v.map(x => rewrite(x, here, field));
+      if (v !== null && typeof v === "object") {
+        if (keyOf(design, v, here)) {
+          if (keyOf(design, v, here) !== key) return v;
+          const word = Object.keys(v).find(w => v[w] === id && (CONTROL_OF[w] || [w]).includes(kind));
+          return {...v, [word]: to};
+        }
+        return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rewrite(x, here, field || k)]));
+      }
+      return typeof v === "string" && named(field, v, here) === key ? to : v;
+    };
+    const visit = (path, record, here) => {
+      const now = Object.fromEntries(Object.entries(record).map(([k, x]) => [k, rewrite(x, here, k)]));
+      if (path.join("|") === locate(design, key).path.join("|")) edits.push({path: [...path.slice(0, -1), to], value: now}, {path, remove: true});
+      else if (JSON.stringify(now) !== JSON.stringify(record)) edits.push({path, value: now});
+    };
+    for (const [p, rec] of Object.entries(design.places || {}))
+      for (const k of PLACE_KINDS) for (const [i, r] of Object.entries(rec[k] || {})) visit(["places", p, k, i], r, p);
+    for (const part of Object.values(PARTS)) for (const [i, r] of Object.entries(design[part] || {})) visit([part, i], r, undefined);
+    for (const [s, sub] of Object.entries((design.layout || {}).subdivision || {}))
+      for (const [l, line] of Object.entries(sub.line || {}))
+        for (const [list, bands] of Object.entries(line))
+          if (bands && typeof bands === "object" && !Array.isArray(bands))
+            for (const [i, r] of Object.entries(bands)) if (r && typeof r === "object") visit(["layout", "subdivision", s, "line", l, list, i], r, undefined);
+    return edits;
+  }
+  function rename(key) {
+    const {place, kind, id} = parts(key);
+    const to = (prompt(`Another ID for ${kind} ${id} at ${place}:`, id) || "").trim();
+    if (!to || to === id) return;
+    if (to.includes("|") || locate(design, `${place}|${kind}|${to}`)) return alert(`${place} already has ${kind} ${to}, or the ID has | in it.`);
+    send(renameEdits(key, to), `${place}|${kind}|${to}`);
+  }
+
   function newPlace() {
     const L = lineId();
     if (!L) return alert("The design has no line to put a place on.");
@@ -483,7 +522,7 @@ const Studio = (() => {
       panel.append(box);
       const empty = kind === "place" && ![...PLACE_KINDS, "field", "office"].some(k => k in rec);
       if (place || empty)
-        panel.append(node("div", {class: "palette"}, button(`Delete this ${kind}`, () => {
+        panel.append(node("div", {class: "palette"}, place ? button("Give it another ID…", () => rename(selected), {class: "rename"}) : "", button(`Delete this ${kind}`, () => {
           const edits = deleteEdits(selected);
           if (edits && confirm(`Delete ${title(selected)}${place ? " at " + place : ""}?`)) send(edits, place ? `|place|${place}` : null);
         }, {class: "danger"})));

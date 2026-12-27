@@ -161,6 +161,9 @@ lies to the right of the thing at the first's track, along the track. The second
 right of the first by the room of both and 1 unit. An edge's room is its arrow and its label:
 34 and 5.5 for each character of the label, over 26. A bumper's room is 6 over 26.
 
+**Joints at one switch.** Where the `normal` end and the `reverse` end of a switch each meet a joint, with no section
+between, the two joints stand in one column, the further right of the two. Their masts govern the same points.
+
 **Place by place**, in the order of the line, for each place that has a position and a thing:
 
 1. The floor rises by 2 units for each station whose position lies between those of this place and of the place before it.
@@ -174,6 +177,11 @@ right of the first by the room of both and 1 unit. An edge's room is its arrow a
 5. The along-the-track rules are applied again.
 6. The floor becomes 5 units past the rightmost thing of the place in lanes -1 to 1, and no
    less than it was.
+
+**A lead is short.** After every place has its columns, a half-size switch whose `common` end is reached from another
+place stands by what that end meets, at the along-the-track distance and no further. It is the one rule that moves a
+thing to the left. The track beyond its points has the length: a siding between two such switches is drawn long, and
+the leads into it short.
 
 ### 3.6 Room
 

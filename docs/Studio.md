@@ -443,6 +443,7 @@ the changes of fields that wait, and the plan is laid out again from the file.
 | The panel of a section | **Add a track circuit on it, with its block** | A current-sensing track circuit on the section, and a block of the same ID that lists it. |
 | An open end of a thing | The list, or **or click it** and a click on the thing that it meets | Both records of the join ([File Form](FileForm.md) 4.3). The list has every open end that the end may meet (4.2), those of its own place first, and **a new section**. A click joins where the thing has one such end. |
 | A joined end | **open it** | Both ends are open again. |
+| The foot of the panel | **Give it another ID** | The record under the new ID, and every reference to the thing in the places, the bands, the stations, the offices, the field units and the processors, in one step ([File Form](FileForm.md) 3.0). An ignored finding of the layout that names the thing keeps the earlier ID. |
 | The foot of the panel | **Delete** | The record goes, and so does every mention of it in the things of the places: an end that met it is open, and a list that named it is shorter. A thing that a processor, a band or a platform refers to is not deleted, and the page says who refers to it. A place is deleted when it holds nothing. |
 
 A new thing of track carries the tag of the line of its place, and no other. It lands with its ends open, and the
@@ -463,7 +464,7 @@ was opened as it was. Once a working copy exists, the page shows it, and says so
 designer writes one. The gate pins the findings of `tools/coast.design.json` and `tools/spcoast.design.json`
 (`scenarios/model_givens_checked.py`): a change to one of them that changes its findings changes that list in the same commit.
 
-**Not built:** moving a thing to another place, changing an ID, a crossing, a plain joint, a sign, a house, the
+**Not built:** moving a thing to another place, another name for a place, a crossing, a plain joint, a sign, a house, the
 controls of an office, anything of a processor, changing a list of references other than through the steps above,
 undo of a save, and simulation. A mast is added to an insulated joint and to no other thing. A working copy, and a file written from one, is indented JSON, as the deriver writes it,
 and not the line form of [File Form](FileForm.md) 6.1. A finding that names a platform, a band or a location selects

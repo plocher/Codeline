@@ -120,7 +120,7 @@
   #panel .finding { color: #b45309; }
   #panel .sub { margin-left: .8rem; }
   #panel .palette { margin-top: .3rem; } #panel .palette button { margin: 0 .3rem .3rem 0; }
-  #panel button.small { font-size: 11px; padding: 0 .35rem; margin-left: .2rem; } #panel button.danger { color: #a40000; margin-top: 1rem; }
+  #panel button.small { font-size: 11px; padding: 0 .35rem; margin-left: .2rem; } #panel button.danger { color: #a40000; margin-top: 1rem; } #panel button.rename { margin-top: 1rem; }
   #studio .tools { margin-top: .35rem; } #studio .tools select { font: inherit; } #studio .joining { margin-top: .35rem; font-weight: 600; color: #0a50a8; }
   #panel details { margin-top: .3rem; } #panel summary { cursor: pointer; }
   #panel .save { margin: 1rem 0 0; padding: .6rem; background: #f4f3ee; border: 1px solid #d8d6cc; border-radius: 4px; }
@@ -454,11 +454,17 @@ function trackPlan(design, L) {
       }
     return pairs;
   };
+  // The joints at the normal end and at the reverse end of one switch stand in one column: the masts there govern
+  // the same points, and are read together.
+  const isJoint = n => n.kind === "irj" || n.kind === "joint";
+  const twins = all.filter(n => n.kind === "switch").map(n => [far(n, "normal"), far(n, "reverse")])
+                   .filter(([a, b]) => a && b && isJoint(a[0]) && isJoint(b[0]) && !a[2].length && !b[2].length).map(([a, b]) => [a[0], b[0]]);
   const relax = () => {
     const apart = facing();
     for (let pass = 0, moved = true; moved && pass < all.length + 2; pass++) {
       moved = false;
       for (const [a, b, w] of apart) if (b.col < a.col + w) { b.col = a.col + w; moved = true; }
+      for (const [a, b] of twins) if (a.col !== b.col) { a.col = b.col = Math.max(a.col, b.col); moved = true; }
       for (const n of all)
         for (const end of THROUGH[n.kind]) {
           const f = far(n, end);
@@ -493,6 +499,14 @@ function trackPlan(design, L) {
       floor = Math.max(...mine.filter(n => Math.abs(n.lane) < 1.5).map(n => n.col), floor - APART) + APART;
       reachOf = Math.max(reachOf, ...mine.map(n => n.col));
       done = mine;
+    }
+    // A lead is short: a crew's switch off the main track whose common end is reached from another place stands
+    // close to what its common end meets, and the track beyond its points has the length.
+    for (const n of all) {
+      const f = reverses(n) && size(n) < 1 && far(n, "common");
+      if (!f || f[0].place === n.place) continue;
+      const w = gap(n, "common", f[0], f[1]), want = f[0].col - side(n, "common") * w;
+      if (side(n, "common") === 1 ? want > n.col : want < n.col) n.col = want;
     }
   };
 
