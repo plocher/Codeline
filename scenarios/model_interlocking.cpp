@@ -10,6 +10,7 @@
 // one packet's worth: it is judged in the next tick and forgotten. A crew's
 // lever stands where it was put.
 #include <optional>
+#include <string_view>
 
 #include "codeline/model/Interlocking.h"
 #include "codeline/testing/EngineStandIns.h"
@@ -272,6 +273,18 @@ SCENARIO("a switch with a motor does not shunt its track circuit while it moves"
   b.pass(kDelayMs);
   CHECK(b.sw.position() == SwitchDirection::Neither);
   CHECK(!b.tc.terms().SH);
+}
+
+SCENARIO("an object is identified by its ID, and its name is a label that may be anything or absent") {
+  testing::StandInSensor sensor;
+  model::TrackCircuit tc({"829T1", kDelayMs, "the junction"}, sensor);
+  model::Switch sw({"829", Authorization::Dispatcher, Operation::Spring, kDelayMs, "West switch"}, nullptr);
+  model::Signal sig({"830", model::SignalKind::Absolute, 2000, kDelayMs, "West switch"});
+  model::Interlocking il({"Corporal"});
+  CHECK(std::string_view(tc.id()) == "829T1" && std::string_view(tc.name()) == "the junction");
+  CHECK(std::string_view(sw.id()) == "829" && std::string_view(sw.name()) == "West switch");
+  CHECK(std::string_view(sig.id()) == "830" && std::string_view(sig.name()) == "West switch");  // a name need not be unique
+  CHECK(std::string_view(il.id()) == "Corporal" && std::string_view(il.name()).empty());
 }
 
 SCENARIO("an interlocking holds what it was built for, and says so past that") {

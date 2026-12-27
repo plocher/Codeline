@@ -18,7 +18,7 @@
 // The object takes the sensor's one observer slot. Make it before the
 // sensor's first tick, or the first report is never seen.
 //
-// Not built: track_circuit.name is kept and nothing reads it.
+// track_circuit.name is a label: it is kept, and nothing refers to it.
 #pragma once
 
 #include <cstdint>
@@ -32,8 +32,9 @@ namespace codeline::model {
 
 // The provisioning attributes. One that is left out has its default.
 struct TrackCircuitProvisioning {
-  const char* name = "";                      // track_circuit.name; must outlive the object
+  const char* id = "";                        // track_circuit.id; must outlive the object
   uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay, given to the object as its own
+  const char* name = "";                      // track_circuit.name, a label; must outlive the object
 };
 
 class TrackCircuit {
@@ -51,6 +52,7 @@ public:
   TrackCircuit(const TrackCircuit&) = delete;
   TrackCircuit& operator=(const TrackCircuit&) = delete;
 
+  const char* id() const { return provisioning_.id; }
   const char* name() const { return provisioning_.name; }
 
   // ---- commands that only the interlocking calls ----

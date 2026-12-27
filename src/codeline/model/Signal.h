@@ -61,7 +61,7 @@
 //   the route (APPROACH and CLEAR where nothing is said). They carry the
 //   route's ceiling.
 //
-// Not built: signal.name is kept and nothing reads it.
+// signal.name is a label: it is kept, and nothing refers to it.
 #pragma once
 
 #include <cstdint>
@@ -81,10 +81,11 @@ enum class SignalDemand : uint8_t { Left, Stop, Right };
 inline constexpr uint32_t kSignalTimeMs = 30000;
 
 struct SignalProvisioning {
-  const char* name = "";  // signal.name; must outlive the object
+  const char* id = "";  // signal.id; must outlive the object
   SignalKind kind = SignalKind::Absolute;
   uint32_t time_ms = kSignalTimeMs;           // signal.time, the length of the time element
   uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay, given to the object as its own
+  const char* name = "";  // signal.name, a label; must outlive the object
 };
 
 // What the signal is given of one route of one of its masts.
@@ -152,6 +153,7 @@ public:
   }
   bool valid() const { return valid_; }
 
+  const char* id() const { return provisioning_.id; }
   const char* name() const { return provisioning_.name; }
   SignalKind kind() const { return provisioning_.kind; }
   uint8_t mastCount() const { return mast_count_; }

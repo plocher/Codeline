@@ -56,8 +56,8 @@
 // for it), and a write of switch.operation (what MANUAL does on a switch that
 // needs a motor is not stated, so the object has no such write). switch.location,
 // switch.hand, switch.frog, switch.speed.*, switch.freight.* and switch.ceiling.*
-// are facts of the drawing that no equation of the switch reads. switch.name is kept and nothing
-// reads it.
+// are facts of the drawing that no equation of the switch reads. switch.name is a label: it is
+// kept, and nothing refers to it.
 #pragma once
 
 #include <cstdint>
@@ -80,10 +80,11 @@ enum class SwitchDirection : uint8_t { Normal, Neither, Reverse };
 // The provisioning attributes. The authorization and the operation have no
 // default: one that is left out is not stated.
 struct SwitchProvisioning {
-  const char* name = "";  // switch.name; must outlive the object
+  const char* id = "";  // switch.id, which every reference to the switch holds; must outlive the object
   std::optional<Authorization> authorization = std::nullopt;
   std::optional<Operation> operation = std::nullopt;
   uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay, given to the object as its own
+  const char* name = "";  // switch.name, a label; must outlive the object
 };
 
 class Switch {
@@ -108,6 +109,7 @@ public:
   Switch& operator=(const Switch&) = delete;
 
   // ---- provisioning attributes ----
+  const char* id() const { return provisioning_.id; }
   const char* name() const { return provisioning_.name; }
   // Empty where the design does not state it.
   std::optional<Authorization> authorization() const { return provisioning_.authorization; }

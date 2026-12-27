@@ -66,7 +66,8 @@
 namespace codeline::model {
 
 struct InterlockingProvisioning {
-  const char* name = "";  // interlocking.name; must outlive the object
+  const char* id = "";    // interlocking.id, that of its place; must outlive the object
+  const char* name = "";  // interlocking.name, a label; must outlive the object
 };
 
 class Interlocking {
@@ -107,6 +108,7 @@ public:
     return route_count_++;
   }
   bool valid() const { return valid_; }
+  const char* id() const { return provisioning_.id; }
   const char* name() const { return provisioning_.name; }
 
   // ---- what reaches it from outside ----
