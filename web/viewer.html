@@ -50,6 +50,7 @@
   svg .mp { fill: #767676; font-size: 11px; }
   svg .rail { stroke: #1b1f24; stroke-width: 3; fill: none; stroke-linecap: round; }
   svg .thin { stroke-width: 1.5; }
+  svg .core { stroke: #fff; stroke-width: 1.5; fill: none; pointer-events: none; } svg .rail.thin { stroke-width: 2.5; } svg .core.thin { stroke-width: 1.1; }
   svg .unstated { stroke: #bbb; stroke-width: 2; stroke-dasharray: 4 5; fill: none; }
   svg .tick { stroke: #999; stroke-width: 1; }
   svg .band { font-size: 11px; fill: #333; }
@@ -474,8 +475,10 @@ function trackPlan(design, L) {
         }
     }
   };
+  // A joint of plain track: a section on each side of it. The automatic signals stand at such joints.
+  const plain = n => isJoint(n) && THROUGH[n.kind].every(e => { const f = far(n, e); return f && f[2].length > 0; });
   const cols = () => {
-    for (const n of all) n.col = 0;
+    for (const n of all) { n.col = 0; n.between = false; }
     relax();
     let floor = 0, before = -1, done = [], reachOf = 0;   // a place stands clear of the place before it on the line
     for (const pl of along) {
@@ -499,6 +502,23 @@ function trackPlan(design, L) {
       floor = Math.max(...mine.filter(n => Math.abs(n.lane) < 1.5).map(n => n.col), floor - APART) + APART;
       reachOf = Math.max(reachOf, ...mine.map(n => n.col));
       done = mine;
+    }
+    // The joints of plain track between two other things stand evenly between them: automatic signals are spaced
+    // along their track, whichever place holds each.
+    for (const a of all) {
+      if (plain(a)) continue;
+      for (const end of THROUGH[a.kind]) {
+        if (side(a, end) !== 1) continue;
+        const chain = [];
+        let f = far(a, end);
+        while (f && plain(f[0]) && !chain.includes(f[0])) {
+          const [q, qe] = f;
+          chain.push(q);
+          f = far(q, THROUGH[q.kind].find(e => e !== qe));
+        }
+        if (!f || !chain.length || f[0].col <= a.col) continue;
+        chain.forEach((n, i) => { n.col = a.col + (f[0].col - a.col) * (i + 1) / (chain.length + 1); n.between = true; });
+      }
     }
     // A lead is short: a crew's switch off the main track whose common end is reached from another place stands
     // close to what its common end meets, and the track beyond its points has the length.
@@ -762,7 +782,9 @@ function trackPlan(design, L) {
     for (const id of Object.keys(rec.section || {}))
       if (!drawn.has(`${place}|section|${id}`))
         notes.push(`${place} section ${id} is not drawn: it joins no two of the switches, derails, joints and edges.`);
-  return {all, nodes, pieces, notes, laneOf, side, primary, far, size};
+  // What a place stands by, on the axis and for its box: its things other than the joints spaced between two places.
+  const own = all.filter(n => !n.between || !all.some(m => m.place === n.place && !m.between));
+  return {all, own, nodes, pieces, notes, laneOf, side, primary, far, size};
 }
 
 // Where the name of each main track of a band stands: once on each run of pieces with a section that carries its ID.
@@ -891,7 +913,7 @@ function drawLevers(levers, board, W) {
 // The axis of the page: where each station of the line stands, from where its places' track is.
 function axisOf(L, plan) {
   const cx = {};
-  for (const n of plan.all) {
+  for (const n of plan.own) {
     const c = cx[n.place] = cx[n.place] || {a: Infinity, b: -Infinity};
     c.a = Math.min(c.a, 70 + n.col * COL); c.b = Math.max(c.b, 70 + n.col * COL);
   }
@@ -930,10 +952,16 @@ function drawTrack(design, plan, axis, L) {
   const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 138;
   const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
   const isFound = key => plan.found.some(f => f.key === key);
+  // Detected track is a solid line and dark track a hollow one, in a design that states a track circuit on a section.
+  const covered = new Set();
+  for (const [place, rec] of Object.entries((design.derived || {}).places || {}))
+    for (const t of Object.values(rec["track circuit"] || {})) for (const c of t.covers || []) covered.add(keyOf(design, c, place));
+  const detects = Object.values(places).some(rec => Object.values(rec["track circuit"] || {}).some(t => t.on));
+  const isDark = p => detects && !(p.sections.length ? p.sections.every(k => covered.has(k)) : [p.n, p.q].some(n => covered.has(n.id)));
   const bottom = y(max) + 26;
   // Each place has a box under the track: its name, its distance, and what it holds.
   const mid = {};
-  for (const n of plan.all) { const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity}; m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); }
+  for (const n of plan.own) { const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity}; m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); }
   const boxes = Object.entries(mid).map(([name, m]) => {
     const held = Object.entries(places[name])
       .filter(([k, v]) => v && typeof v === "object" && !["location", "field", "office"].includes(k))
@@ -1090,6 +1118,7 @@ function drawTrack(design, plan, axis, L) {
     const marked = p.sections.some(isFound), rail = {d: dpath + ` L${x2} ${y2}`, class: (thin ? "rail thin" : "rail") + (marked ? " found" : "")};
     if (p.sections.length) Object.assign(rail, {"data-thing": p.sections[0], "data-sections": p.sections.join("\n")});
     svg.append(el("path", rail));
+    if (isDark(p)) svg.append(el("path", {d: rail.d, class: thin ? "core thin" : "core"}));
     if (p.sections.length) svg.append(el("path", {...rail, class: "hit"}));
   }
 

@@ -178,6 +178,10 @@ between, the two joints stand in one column, the further right of the two. Their
 6. The floor becomes 5 units past the rightmost thing of the place in lanes -1 to 1, and no
    less than it was.
 
+**Automatic signals stand evenly.** A joint of plain track has a section on each side of it. The joints of plain track
+between two other things stand at equal distances between them, in the order of the track, whichever place holds each.
+Such a joint does not move the box of its place or the station over it, where the place has another thing.
+
 **A lead is short.** After every place has its columns, a half-size switch whose `common` end is reached from another
 place stands by what that end meets, at the along-the-track distance and no further. It is the one rule that moves a
 thing to the left. The track beyond its points has the length: a siding between two such switches is drawn long, and
@@ -342,6 +346,6 @@ holds the work.
   from, and keeps its lane through the station's tracks.
 - Track that turns around.
 - Track that is not finished, beyond this: the open end of a section is drawn as a small dashed circle where the section stops, and the section is drawn up to it. The open end of a switch, a derail or a joint has no mark.
-- Detection, aspects and crossings. A mast is drawn at its joint, on the right of the engineer that it faces: above the track where it faces left and below where it faces right. It lies along the track with its foot at the joint and a circle for each head toward where the train goes, hollow for a `PERMISSIVE` mast and filled for any other, with its ID beside it. The masts of one joint on one side stand in rows, in the order of the joint's list.
+- Aspects and crossings. Detection is a style of the line: in a design that states a track circuit on a section, a piece that a current-sensing track circuit covers is a solid line and any other a hollow one. A track circuit, a block and an optical detector have no mark of their own. A mast is drawn at its joint, on the right of the engineer that it faces: above the track where it faces left and below where it faces right. It lies along the track with its foot at the joint and a circle for each head toward where the train goes, hollow for a `PERMISSIVE` mast and filled for any other, with its ID beside it. The masts of one joint on one side stand in rows, in the order of the joint's list.
 - Lines other than the first. Their track is drawn, in the order of the connections, and their stations and bands are not.
 - The timetable's plan at half size.
