@@ -93,7 +93,7 @@ When a control packet arrives across the Code Line Interface, the station's vita
 
 **A drawing says more, and the model keeps four.** The symbol of a switch on a drawing shows the nuances of the prototype in the drawing's own words: controlled, dual, locked, uncontrolled; power, spring, manual. The four authorizations are those nuances reduced to the differences that matter in practice. `DUAL` and `LOCKED` both pass authority between the dispatcher and a crew. They differ in one thing: the dispatcher never changes the position of a `LOCKED` switch.
 
-`DISPATCHER` or `DUAL` points with no motor are not a switch, and are refused. On a layout a spring switch, a follower, and a switch that a crew throws with a lever on the fascia all have a motor (owner, 2026-12-26).
+`DISPATCHER`, `DUAL` or `LOCKED` points with no motor are not a switch, and are refused: points that are thrown by hand cannot be kept locked at normal (owner, 2026-12-26). On a layout a spring switch, a follower, and a switch that a crew throws with a lever on the fascia all have a motor (owner, 2026-12-26).
 
 | Switch | Who asks | Who drives the motor |
 | :--- | :--- | :--- |
@@ -289,7 +289,7 @@ For a switch, by `switch.authorization`:
 | :--- | :--- | :--- | :--- | :--- |
 | `DISPATCHER` | A switch lever, and lamps for normal and reverse. | Controls for normal and reverse. Indications for normal and reverse. | Nothing. | One, with a motor. |
 | `DUAL` | The same, and a second lever and lamp for unlocked. | The same, and a control and an indication for unlocked. | A crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | The same one. Both use it. |
-| `LOCKED` | A lock lever and a lamp. | A control and an indication for unlocked. | The lock. With a motor, a crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | One. |
+| `LOCKED` | A lock lever and a lamp. | A control and an indication for unlocked. | The lock, and a crew's lever and lamps. *Optional:* a request lever and an "authorized" lamp. | One, with a motor. |
 | `CREW`, operation not `MANUAL` | Nothing. | Nothing. | A crew's lever and lamps. | One, with a motor. |
 | `CREW`, `MANUAL` | Nothing. | Nothing. | Nothing. | One with no motor, if a field unit reads the points. Otherwise none. |
 

@@ -780,7 +780,7 @@ CHECKS = {
     "interlocking track": ("controlled mast", "The masts of one place cover the track of an interlocking (Data Model 4.3)."),
     "method of operation": ("main track", "Main track has a method of operation (3.1)."),
     "crew switch on CTC main track": ("switch", "A switch with two ends or more on main track under CTC is not CREW."),
-    "switch operation": ("switch, derail", "A switch that the dispatcher works has a motor, and so has a follower (3.8, Data Model 4.3)."),
+    "switch operation": ("switch, derail", "A switch that the dispatcher works or releases has a motor, and so has a follower (3.8, Data Model 4.3)."),
     "gang": ("follower", "A follower follows a leader, and states no authorization of its own (3.8)."),
     "track circuit placement": ("track circuit", "A track circuit is placed once (3.13)."),
     "track circuit overlap": ("track circuit", "One current-sensing detector stands between the same insulated joints (3.13)."),
@@ -1069,7 +1069,7 @@ def read_gangs():
             finding("expected field", place, {kind: name}, "states no `switch.authorization`")
         if operation is None:
             finding("expected field", place, {kind: name}, "states no `switch.operation`")
-        if auth in ("DISPATCHER", "DUAL") and operation == "MANUAL":
+        if auth in ("DISPATCHER", "DUAL", "LOCKED") and operation == "MANUAL":
             finding("switch operation", place, {kind: name}, f"it is {auth}, and MANUAL: it has no motor")
         elif "follows" in r and operation == "MANUAL":
             finding("switch operation", place, {kind: name}, "it follows another, and is MANUAL: it has no motor")

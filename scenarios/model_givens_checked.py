@@ -694,7 +694,7 @@ FINDINGS = [
      "an edge with a tag that is no line's"),
     (second_line(lambda d: at(d, S1).update(tags=["L", "M", "main track"])), ["A: line tag: S1: it carries the tags of 2 lines: L and M"],
      "a section with the tags of two lines"),
-    (second_line(lambda d: at(d, SWITCH).update({"tags": ["L", "M", "main track"], "switch.authorization": "LOCKED"})),
+    (second_line(lambda d: at(d, SWITCH).update({"tags": ["L", "M", "main track"], "switch.authorization": "LOCKED", "switch.operation": "POWER"})),
      ["A: line tag: 1: it carries the tags of 2 lines: L and M"], "a switch with the tags of two lines"),
     (broken(A, setter("house", {"H": {"tags": ["main track"]}})), ["A: factory tag: H: it carries the factory tag `main track`, and a house is no track"], "a house with the tag `main track`"),
     # File Form 3.8: a gang
@@ -718,6 +718,8 @@ FINDINGS = [
      "a follower that states an authorization of its own"),
     (broken(SWITCH, setter("switch.authorization", "DISPATCHER")), ["A: switch operation: 1: it is DISPATCHER, and MANUAL: it has no motor"],
      "a dispatcher's switch with no motor"),
+    (broken(SWITCH, setter("switch.authorization", "LOCKED")), ["A: switch operation: 1: it is LOCKED, and MANUAL: it has no motor"],
+     "a locked switch with no motor: points thrown by hand cannot be kept locked at normal"),
     (broken(SWITCH, lambda r: r.update({"follows": "9", "switch.authorization": "DUAL"})),
      ["A: reference: 1: its `follows` names switch 9, which does not exist",
       "A: switch operation: 1: it is DUAL, and MANUAL: it has no motor"],
@@ -903,7 +905,7 @@ check(code == 0 and len(json.loads(after)["layout"]["ignored findings"]) == 1 an
 
 # Designs that are well stated.
 for design, rule in [
-    (under_ctc({"switch.authorization": "LOCKED"}, one_main),
+    (under_ctc({"switch.authorization": "LOCKED", "switch.operation": "POWER"}, one_main),
      "a track that is not tagged `main track`, past a locked switch that is"),
     (broken(LINE, lambda r: (r.pop("mains"), r.pop("freight speed"))), "a line that states no band of main tracks"),
     (band("passenger speed", "V2", dropper("limit")), "a speed band that states no limit, which the track class gives"),
@@ -914,7 +916,7 @@ for design, rule in [
      "bands that cover all the main track of a subdivision that states no method"),
     (under_ctc({"switch.authorization": "DISPATCHER", "switch.operation": "POWER"}), "a dispatcher's switch on main track under CTC"),
     (under_ctc({"switch.authorization": "DUAL", "switch.operation": "POWER"}), "a dual switch on main track under CTC"),
-    (under_ctc({"switch.authorization": "LOCKED"}), "a locked switch on main track under CTC"),
+    (under_ctc({"switch.authorization": "LOCKED", "switch.operation": "POWER"}), "a locked switch on main track under CTC"),
     (gang("1"), "a switch on main track under CTC that follows a dispatcher's switch"),
     (gang({"at": "A", "switch": "1"}), "a switch that names the dispatcher's switch that it follows with its place"),
     (second_line(lambda d: at(d, A + ("edge", "B1")).update(tags=["L", "M", "main track"])), "an edge with the tags of two lines"),
