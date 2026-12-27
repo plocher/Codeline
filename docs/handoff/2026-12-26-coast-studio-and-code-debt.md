@@ -111,8 +111,10 @@ loader as a place of its own, "to give depth to the ABS and industry connections
 - Whether the code catch-up of section 4 runs first, beside the Studio trial, or after.
   His concern with every path: "we get further from the code updates that drove #35, and
   lose momentum".
-- Whether pull request 35 is merged now as the new chain beside the old. Not checked:
-  what `main` has gained since the branch left it.
+- Pull request 35 is not merged until the new chain is a working toolchain: a known
+  working system beside it has benefits that a merge now would lose (owner, 2026-12-26).
+- Two sessions were started on 2026-12-26, on his word: the Studio trial and the code
+  catch-up of section 8.
 - Whether to start over and coalesce the documents. The session advised against a
   rewrite and for closing each object as code reaches it: entry, File Form section, code
   and scenario made to agree as one unit.
