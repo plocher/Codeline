@@ -85,6 +85,9 @@ struct SwitchProvisioning {
   std::optional<Operation> operation = std::nullopt;
   uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay, given to the object as its own
   const char* name = "";  // switch.name, a label; must outlive the object
+  // The ID of the switch that this one follows, the leader of its gang; empty: it follows none.
+  // The switch does not read it: a gang is the interlocking's (Interlocking.h).
+  const char* follows = "";
 };
 
 class Switch {
@@ -111,12 +114,14 @@ public:
   // ---- provisioning attributes ----
   const char* id() const { return provisioning_.id; }
   const char* name() const { return provisioning_.name; }
+  const char* follows() const { return provisioning_.follows; }
   // Empty where the design does not state it.
   std::optional<Authorization> authorization() const { return provisioning_.authorization; }
   std::optional<Operation> operation() const { return provisioning_.operation; }
   // switch.authorization is written. All but CREW is refused while switch.operation is MANUAL.
-  void writeAuthorization(Authorization a) {
-    if (admits(a)) provisioning_.authorization = a;
+  // Empty: it is no longer stated. The interlocking gives a follower its leader's this way.
+  void writeAuthorization(std::optional<Authorization> a) {
+    if (!a || admits(*a)) provisioning_.authorization = a;
   }
 
   // ---- commands ----

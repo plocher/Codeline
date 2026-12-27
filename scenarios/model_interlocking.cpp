@@ -275,6 +275,163 @@ SCENARIO("a switch with a motor does not shunt its track circuit while it moves"
   CHECK(!b.tc.terms().SH);
 }
 
+// ---- A gang ----
+//
+// docs/Codeline.md section 4 ("A Gang Is One Switch to Everyone but the Field Unit") and the
+// table "For one switch / For a gang" of the catalog's section 9. The leader and its follower
+// each have a turnout and a track circuit of their own, as the two ends of a crossover do.
+
+namespace {
+
+struct Gang {
+  testing::StandInSensor s1, s2;
+  testing::StandInTurnout t1, t2;
+  model::TrackCircuit tc1{{"T1", kDelayMs}, s1};
+  model::TrackCircuit tc2{{"T2", kDelayMs}, s2};
+  model::Switch lead, follower;
+  model::Interlocking il{{"bench"}};
+  model::Interlocking::SwitchId id, id2;
+  uint32_t now = 1000;
+
+  explicit Gang(Authorization a, const char* leader_id = "815", const char* follower_id = "815A", const char* follows = "815")
+      : lead({leader_id, a, Operation::Power, kDelayMs}, &t1),
+        follower({follower_id, std::nullopt, Operation::Power, kDelayMs, "", follows}, &t2) {
+    for (testing::StandInTurnout* t : {&t1, &t2}) {
+      t->setLatencyMs(30);
+      t->setTravelMs(kTravelMs);
+    }
+    id = il.add(lead, &tc1);
+    id2 = il.add(follower, &tc2);
+    pass(kSettleMs);
+  }
+  void tick() {
+    now += kTickMs;
+    s1.tick(now);
+    s2.tick(now);
+    t1.tick(now);
+    t2.tick(now);
+    il.tick();
+    tc1.tick(now);
+    tc2.tick(now);
+    lead.tick(now);
+    follower.tick(now);
+  }
+  void pass(uint32_t ms) {
+    for (uint32_t t = 0; t < ms; t += kTickMs) tick();
+  }
+  void ask(SwitchDirection end) {
+    il.control(id, end);
+    pass(kTravelMs + kSettleMs);
+  }
+};
+
+}  // namespace
+
+SCENARIO("a gang has one demand: a control for the leader moves every member") {
+  Gang g(Authorization::Dispatcher);
+  CHECK(g.il.valid());
+  g.ask(SwitchDirection::Normal);
+  g.ask(SwitchDirection::Reverse);
+  CHECK(g.t1.state() == TurnoutState::Reverse);
+  CHECK(g.t2.state() == TurnoutState::Reverse);
+  CHECK(g.il.position(g.id) == SwitchDirection::Reverse);
+  g.il.control(g.id2, SwitchDirection::Normal);  // nobody asks a follower
+  g.pass(kTravelMs + kSettleMs);
+  CHECK(g.il.demanded(g.id) == SwitchDirection::Reverse);
+  CHECK(g.follower.demanded() == SwitchDirection::Reverse);
+}
+
+SCENARIO("a gang is proven at an end only when every member is proven there") {
+  Gang g(Authorization::Dispatcher);
+  g.ask(SwitchDirection::Normal);
+  CHECK(g.il.position(g.id) == SwitchDirection::Normal);
+  g.t2.setJammed(true);  // the follower's points stop on their way
+  g.ask(SwitchDirection::Reverse);
+  CHECK(g.lead.position() == SwitchDirection::Reverse);
+  CHECK(g.il.position(g.id) == SwitchDirection::Neither);
+  g.t2.setJammed(false);
+  g.pass(kSettleMs);
+  CHECK(g.il.position(g.id) == SwitchDirection::Reverse);
+}
+
+SCENARIO("a train on the track circuit of one member holds every member of its gang") {
+  Gang g(Authorization::Dispatcher);
+  g.ask(SwitchDirection::Normal);
+  g.s2.shunt(true);  // on the follower only
+  g.pass(kSettleMs);
+  CHECK(!g.lead.enabled() && !g.follower.enabled());
+  g.ask(SwitchDirection::Reverse);
+  CHECK(g.t1.state() == TurnoutState::Normal);
+  CHECK(g.t2.state() == TurnoutState::Normal);
+  g.s2.shunt(false);
+  g.pass(kSettleMs);
+  CHECK(g.lead.enabled() && g.follower.enabled());
+}
+
+SCENARIO("the release of a gang is for every member, and the crew's lever then moves them all") {
+  Gang g(Authorization::Locked);
+  g.pass(kSettleMs);
+  CHECK(g.il.position(g.id) == SwitchDirection::Normal);
+  g.il.controlLock(g.id, false);
+  g.tick();
+  CHECK(!g.lead.locked() && !g.follower.locked());
+  g.il.crewLever(g.id, SwitchDirection::Normal);
+  g.il.crewLockLever(g.id, true);
+  g.tick();
+  g.il.crewLever(g.id, SwitchDirection::Reverse);
+  g.pass(kTravelMs + kSettleMs);
+  CHECK(g.il.position(g.id) == SwitchDirection::Reverse);
+  CHECK(g.t2.state() == TurnoutState::Reverse);
+  g.il.controlLock(g.id, true);
+  g.il.crewLever(g.id, SwitchDirection::Normal);
+  g.il.crewLockLever(g.id, false);
+  g.pass(kTravelMs + kSettleMs);
+  CHECK(g.lead.locked() && g.follower.locked());
+  CHECK(g.il.position(g.id) == SwitchDirection::Normal);
+}
+
+SCENARIO("a gang that is not wholly at normal is not released") {
+  Gang g(Authorization::Locked);
+  g.pass(kSettleMs);
+  g.t2.handThrow(TurnoutState::Reverse);  // the follower's points leave the end
+  g.pass(kSettleMs);
+  g.il.controlLock(g.id, false);
+  g.pass(kSettleMs);
+  CHECK(g.lead.locked() && g.follower.locked());
+}
+
+SCENARIO("a gang is what its members state, and nothing is read out of an ID") {
+  Gang yard(Authorization::Dispatcher, "M010", "22", "M010");  // IDs that suggest nothing
+  CHECK(yard.il.valid());
+  yard.ask(SwitchDirection::Reverse);
+  CHECK(yard.t2.state() == TurnoutState::Reverse);
+
+  Gang apart(Authorization::Dispatcher, "815", "815A", "");  // IDs that suggest a gang; none is stated
+  CHECK(apart.il.valid());
+  apart.ask(SwitchDirection::Reverse);
+  CHECK(apart.t1.state() == TurnoutState::Reverse);
+  CHECK(apart.t2.commands() == 0);
+  CHECK(apart.il.demanded(apart.id2) == SwitchDirection::Neither);
+}
+
+SCENARIO("a follower is refused when its leader is unknown or follows another, and when it has no motor itself") {
+  model::Switch lead({"1", Authorization::Dispatcher, Operation::Power}, nullptr);
+  model::Switch second({"2", std::nullopt, Operation::Power, kDelayMs, "", "1"}, nullptr);
+  const auto refuses = [&](const model::SwitchProvisioning& p) {
+    model::Interlocking il;
+    il.add(lead);
+    il.add(second);
+    CHECK(il.valid());
+    model::Switch third(p, nullptr);
+    return il.add(third) == model::Interlocking::kNone && !il.valid();
+  };
+  CHECK(refuses({"3", std::nullopt, Operation::Power, kDelayMs, "", "7"}));
+  CHECK(refuses({"3", std::nullopt, Operation::Power, kDelayMs, "", "2"}));
+  CHECK(refuses({"3", std::nullopt, Operation::Manual, kDelayMs, "", "1"}));
+  CHECK(refuses({"3", std::nullopt, std::nullopt, kDelayMs, "", "1"}));
+  CHECK(!refuses({"3", std::nullopt, Operation::Spring, kDelayMs, "", "1"}));
+}
+
 SCENARIO("an object is identified by its ID, and its name is a label that may be anything or absent") {
   testing::StandInSensor sensor;
   model::TrackCircuit tc({"829T1", kDelayMs, "the junction"}, sensor);

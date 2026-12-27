@@ -27,6 +27,17 @@
 // These few values are inputs that pass through. The interlocking still
 // holds no operating state about any object.
 //
+// A gang is one switch here, in everything: its points are free when those of
+// every member are, a demand or a release goes to every member, and it is
+// proven at an end when every member is. A member is a switch or a derail that
+// states the ID of the switch it follows (SwitchProvisioning::follows), and
+// nothing is read out of a name or out of the spelling of an ID. The leader's
+// ID stands for the gang: a control or a crew's lever addresses the leader, and
+// one for a follower is no demand. switch.authorization is the leader's for
+// every member. A follower is added after its leader. One whose leader is not
+// there, follows another, or that has no motor itself is not added, and the
+// interlocking is then not valid().
+//
 // No heap: at most kMaxSignals signals, kMaxSwitches switches and kMaxRoutes
 // routes, in itself. An add past the bound answers kNone, and the
 // interlocking is then not valid().
@@ -49,7 +60,7 @@
 //   signal, and a signal that a lined route of another signal needs at that
 //   position.
 //
-// Not built: a gang (a switch and its derail, a crossover), an automatic
+// Not built: an automatic
 // block signal inside the interlocking's steps, H given by a mast of this
 // interlocking to a route in rear, "H given" and "traffic outbound" toward
 // another place, outOfService() and inService(), the release to the crews,
@@ -57,6 +68,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string_view>
 
 #include "codeline/model/Route.h"
 #include "codeline/model/Signal.h"
@@ -92,8 +104,15 @@ public:
     return signal_count_++;
   }
   // `os`: the track circuit that covers the switch, its OS section; none where it refers to none.
+  // A switch that follows another joins the gang of that switch, which is added before it.
   SwitchId add(Switch& sw, TrackCircuit* os = nullptr) {
     if (switch_count_ == kMaxSwitches) return invalid();
+    uint8_t leader = switch_count_;
+    if (sw.follows()[0] != '\0') {
+      leader = leaderWithId(sw.follows());
+      if (leader == kNone || !sw.operation() || sw.operation() == Operation::Manual) return invalid();
+    }
+    switches_[switch_count_].leader = leader;
     switches_[switch_count_].w = &sw;
     switches_[switch_count_].os = os;
     return switch_count_++;
@@ -101,6 +120,11 @@ public:
   // The route's signals and switches are added before it. The route becomes a route of its mast.
   RouteId add(const Route& route) {
     if (route_count_ == kMaxRoutes || route.section_count == 0 || !route.signal()) return invalid();
+    for (uint8_t s = 0; s < route.section_count; ++s) {
+      for (uint8_t n = 0; n < route.sections[s].switch_count; ++n) {
+        if (gangOf(*route.sections[s].switches[n].sw) == kNone) return invalid();
+      }
+    }
     RouteSlot& slot = routes_[route_count_];
     slot.r = route;
     slot.id = route.signal()->addRoute(route.mast, route.shows);
@@ -173,8 +197,10 @@ public:
 
     // 2. Each switch W. It comes before the routes: a route is consented to only with its
     //    switches already held.
+    bool gang_free[kMaxSwitches];
+    for (bool& free : gang_free) free = true;
     for (uint8_t i = 0; i < switch_count_; ++i) {
-      Switch& W = *switches_[i].w;
+      const Switch& W = *switches_[i].w;
       bool free = true;
       for (uint8_t k = 0; k < route_count_; ++k) {
         const Route& r = routes_[k].r;
@@ -192,7 +218,10 @@ public:
       }
       // the track circuit that covers W: TR
       if (switches_[i].os && !switches_[i].os->terms().TR) free = false;
-      if (free) W.enable(); else W.disable();
+      if (!free) gang_free[switches_[i].leader] = false;  // if one member is not free, none is
+    }
+    for (uint8_t i = 0; i < switch_count_; ++i) {
+      if (gang_free[switches_[i].leader]) switches_[i].w->enable(); else switches_[i].w->disable();
     }
 
     // 3. Each route r of each mast m of each signal S.
@@ -205,12 +234,12 @@ public:
       for (uint8_t s = 0; s < r.section_count; ++s) {
         const RouteSection& section = r.sections[s];
         for (uint8_t n = 0; n < section.switch_count; ++n) {
-          const Switch& W = *section.switches[n].sw;
+          const uint8_t W = gangOf(*section.switches[n].sw);  // the gang is the term, for a route over any member
           const SwitchDirection end = section.switches[n].end;
-          if (W.demanded() != end) consent = false;                         // asked for the end that r needs
-          if (W.position() != end) consent = false;                         // W.NWC or W.RWC, as r needs
-          if (W.terms().WLK || releaseRequested(W)) consent = false;        // NOT W.WLK, and no release requested
-          if (W.terms().LR) switches_held = false;
+          if (gangDemanded(W) != end) consent = false;                      // asked for the end that r needs
+          if (gangPosition(W) != end) consent = false;                      // W.NWC or W.RWC, as r needs
+          if (gangInLocalHands(W) || wlqk(switches_[W])) consent = false;   // NOT W.WLK, and no release requested
+          if (!gangHeld(W)) switches_held = false;                          // NOT W.LR
         }
         if (!trackCircuitsVacant(section)) consent = false;                 // each track circuit T of r: T.TR
         const Signal& Sx = *section.signal;
@@ -230,7 +259,7 @@ public:
       const Switch& W = *switches_[i].w;
       TrackCircuit* T = switches_[i].os;
       if (!T || W.operation() != Operation::Manual || inAnyRoute(W)) continue;
-      if (W.terms().WLK || releaseRequested(W) || !W.terms().NWC) T->shunt(); else T->unshunt();
+      if (W.terms().WLK || wlqk(switches_[switches_[i].leader]) || !W.terms().NWC) T->shunt(); else T->unshunt();
     }
 
     // Then the interlocking calls the commands that carry a demand.
@@ -263,6 +292,24 @@ public:
     for (uint8_t i = 0; i < switch_count_; ++i) {
       SwitchSlot& slot = switches_[i];
       Switch& W = *slot.w;
+      if (slot.leader != i) {  // a follower: what the leader is asked goes to it as well
+        slot.control = SwitchDirection::Neither;
+        slot.lock_control = LockControl::None;
+        continue;
+      }
+
+      // Every command below goes to each member of the gang, so the members' written terms are
+      // alike and the leader's are read for them. What a turnout reports is not alike: it is read
+      // from every member.
+      const auto each = [&](auto&& command) {
+        for (uint8_t m = 0; m < switch_count_; ++m) {
+          if (switches_[m].leader == i) command(*switches_[m].w);
+        }
+      };
+      each([&](Switch& member) {
+        if (&member != &W) member.writeAuthorization(W.authorization());  // the leader's, for every member
+      });
+      const bool at_normal = gangPosition(i) == SwitchDirection::Normal;
 
       // The arbiter: the demand that counts.
       SwitchDirection asked = SwitchDirection::Neither;
@@ -282,17 +329,17 @@ public:
           asked = slot.crew_lever;
           break;
       }
-      if (asked == SwitchDirection::Normal) W.normal();
-      if (asked == SwitchDirection::Reverse) W.reverse();
+      if (asked == SwitchDirection::Normal) each([](Switch& member) { member.normal(); });
+      if (asked == SwitchDirection::Reverse) each([](Switch& member) { member.reverse(); });
 
       // The dispatcher's release is asked for, and the switch is at NORMAL. Not at NORMAL: nothing.
-      if (slot.lock_control == LockControl::Unlocked && W.position() == SwitchDirection::Normal) W.unlock();
+      if (slot.lock_control == LockControl::Unlocked && at_normal) each([](Switch& member) { member.unlock(); });
       // The crew's lock lever stands at unlock, and the crew's switch lever stands at normal.
-      if (slot.crew_unlock && crewLeverAtNormal(slot)) W.open();
+      if (slot.crew_unlock && crewLeverAtNormal(slot)) each([](Switch& member) { member.open(); });
       // The crew's lock lever stands at locked, and the switch is proven at NORMAL.
-      if (!slot.crew_unlock && W.position() == SwitchDirection::Normal) W.close();
+      if (!slot.crew_unlock && at_normal) each([](Switch& member) { member.close(); });
       // The dispatcher's lock is asked for: whatever the switch does.
-      if (slot.lock_control == LockControl::Locked) W.lock();
+      if (slot.lock_control == LockControl::Locked) each([](Switch& member) { member.lock(); });
 
       slot.control = SwitchDirection::Neither;  // nothing that was not acted on is kept
       slot.lock_control = LockControl::None;
@@ -333,7 +380,15 @@ public:
     return id < route_count_ ? routes_[id].r.signal()->allows(routes_[id].id) : SignalIndication::Stop;
   }
   // WLQK: the dispatcher sees the crew's request for the release of the lock.
-  bool releaseRequested(SwitchId w) const { return w < switch_count_ && wlqk(switches_[w]); }
+  bool releaseRequested(SwitchId w) const { return w < switch_count_ && wlqk(switches_[switches_[w].leader]); }
+  // Where the gang of the switch is asked to be, and where it is proven. A switch that follows
+  // none and leads none is a gang of one.
+  SwitchDirection demanded(SwitchId w) const {
+    return w < switch_count_ ? gangDemanded(switches_[w].leader) : SwitchDirection::Neither;
+  }
+  SwitchDirection position(SwitchId w) const {
+    return w < switch_count_ ? gangPosition(switches_[w].leader) : SwitchDirection::Neither;
+  }
 
 private:
   enum class LockControl : uint8_t { None, Locked, Unlocked };
@@ -347,6 +402,7 @@ private:
   };
   struct SwitchSlot {
     Switch* w = nullptr;
+    uint8_t leader = 0;  // the leader of its gang; itself, where it follows none
     TrackCircuit* os = nullptr;
     SwitchDirection control = SwitchDirection::Neither;
     LockControl lock_control = LockControl::None;
@@ -368,20 +424,64 @@ private:
     return d == SignalDemand::Left ? SignalDemand::Right : SignalDemand::Left;
   }
 
+  // ---- gangs: each is named by the index of its leader ----
+  uint8_t leaderWithId(std::string_view id) const {
+    for (uint8_t i = 0; i < switch_count_; ++i) {
+      if (switches_[i].leader == i && id == switches_[i].w->id()) return i;
+    }
+    return kNone;
+  }
+  uint8_t gangOf(const Switch& W) const {
+    for (uint8_t i = 0; i < switch_count_; ++i) {
+      if (switches_[i].w == &W) return switches_[i].leader;
+    }
+    return kNone;
+  }
+  // The end at which every member is, or NEITHER.
+  template <typename End>
+  SwitchDirection common(uint8_t gang, End end_of) const {
+    if (gang >= switch_count_) return SwitchDirection::Neither;
+    const SwitchDirection end = end_of(*switches_[gang].w);
+    for (uint8_t i = 0; i < switch_count_; ++i) {
+      if (switches_[i].leader == gang && end_of(*switches_[i].w) != end) return SwitchDirection::Neither;
+    }
+    return end;
+  }
+  SwitchDirection gangDemanded(uint8_t gang) const {
+    return common(gang, [](const Switch& W) { return W.demanded(); });
+  }
+  SwitchDirection gangPosition(uint8_t gang) const {
+    return common(gang, [](const Switch& W) { return W.position(); });
+  }
+  // WLK of any member: one turnout that is out of service puts the gang in local hands.
+  bool gangInLocalHands(uint8_t gang) const {
+    for (uint8_t i = 0; i < switch_count_; ++i) {
+      if (switches_[i].leader == gang && switches_[i].w->terms().WLK) return true;
+    }
+    return false;
+  }
+  // No member may be asked to move.
+  bool gangHeld(uint8_t gang) const {
+    for (uint8_t i = 0; i < switch_count_; ++i) {
+      if (switches_[i].leader == gang && switches_[i].w->terms().LR) return false;
+    }
+    return true;
+  }
+
   // A route is lined when each of its switches is asked for the end the route needs.
-  static bool lined(const Route& r) {
+  bool lined(const Route& r) const {
     for (uint8_t s = 0; s < r.section_count; ++s) {
       for (uint8_t n = 0; n < r.sections[s].switch_count; ++n) {
-        if (r.sections[s].switches[n].sw->demanded() != r.sections[s].switches[n].end) return false;
+        if (gangDemanded(gangOf(*r.sections[s].switches[n].sw)) != r.sections[s].switches[n].end) return false;
       }
     }
     return true;
   }
   // A switch of the route is asked for the end the route needs and is not yet proven there.
-  static bool switchMoving(const Route& r) {
+  bool switchMoving(const Route& r) const {
     for (uint8_t s = 0; s < r.section_count; ++s) {
       for (uint8_t n = 0; n < r.sections[s].switch_count; ++n) {
-        if (r.sections[s].switches[n].sw->position() != r.sections[s].switches[n].end) return true;
+        if (gangPosition(gangOf(*r.sections[s].switches[n].sw)) != r.sections[s].switches[n].end) return true;
       }
     }
     return false;
@@ -416,8 +516,11 @@ private:
     return false;
   }
   bool inAnyRoute(const Switch& W) const {
+    const uint8_t gang = gangOf(W);
     for (uint8_t k = 0; k < route_count_; ++k) {
-      if (sectionOf(routes_[k].r, W) >= 0) return true;
+      for (uint8_t i = 0; i < switch_count_; ++i) {
+        if (switches_[i].leader == gang && sectionOf(routes_[k].r, *switches_[i].w) >= 0) return true;
+      }
     }
     return false;
   }
@@ -447,12 +550,6 @@ private:
   // WLQK := the crew's lock lever stands at unlock AND (the crew's switch lever stands at normal OR WL).
   static bool wlqk(const SwitchSlot& slot) {
     return slot.crew_unlock && (crewLeverAtNormal(slot) || slot.w->terms().WL);
-  }
-  bool releaseRequested(const Switch& W) const {
-    for (uint8_t i = 0; i < switch_count_; ++i) {
-      if (switches_[i].w == &W) return wlqk(switches_[i]);
-    }
-    return false;
   }
 
   InterlockingProvisioning provisioning_;

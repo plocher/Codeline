@@ -23,8 +23,10 @@
 // give (given()). The start gives H without D to the west, as the Walkthrough
 // has Christopher's signal at stop, and H with D to the east.
 //
-// Left out of this plant, because the model does not have them yet: the
-// derail 827D (a gang), mast 828WA's move from the siding (it has no route),
+// The derail 827D follows switch 827, and says so: the two are a gang, with one
+// demand, over the one track circuit 827T1. A route over 827 needs both.
+//
+// Left out of this plant, because the model does not have them yet: mast 828WA's move from the siding (it has no route),
 // switch 1 beyond the derail, the maintainer call, and the code line.
 //
 // `Routes::WestOnly` builds the plant with the route 830W alone. That is the
@@ -35,6 +37,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "codeline/model/Interlocking.h"
 #include "codeline/testing/EngineStandIns.h"
@@ -52,7 +55,7 @@ struct CorporalModel {
 
   // Appliances.
   StandInSensor s829T1, s827T1, s832T;
-  StandInTurnout t829, t827;
+  StandInTurnout t829, t827, t827D;
   StandInMast m830WAB, m830EAB, m828WA, m828EA;
 
   // Objects.
@@ -61,6 +64,7 @@ struct CorporalModel {
   model::TrackCircuit tc832T{{"832T", kDelayMs}, s832T};
   model::Switch sw829{{"829", model::Authorization::Dispatcher, model::Operation::Power, kDelayMs}, &t829};
   model::Switch sw827{{"827", model::Authorization::Locked, model::Operation::Power, kDelayMs}, &t827};
+  model::Switch sw827D{{"827D", std::nullopt, model::Operation::Power, kDelayMs, "", "827"}, &t827D};
   model::Signal sig830{{"830", model::SignalKind::Absolute, kTimeMs, kDelayMs}};
   model::Signal sig828{{"828", model::SignalKind::Absolute, kTimeMs, kDelayMs}};
   model::Interlocking cp{{"Corporal"}};
@@ -68,7 +72,7 @@ struct CorporalModel {
   // What the interlocking and the signals call them.
   model::Signal::MastId mast830WAB, mast830EAB, mast828WA, mast828EA;
   model::Interlocking::SignalId id830, id828;
-  model::Interlocking::SwitchId id829, id827;
+  model::Interlocking::SwitchId id829, id827, id827D;
   model::Interlocking::RouteId r830W = model::Interlocking::kNone;
   model::Interlocking::RouteId r830E = model::Interlocking::kNone;
   model::Interlocking::RouteId r828E = model::Interlocking::kNone;
@@ -80,7 +84,7 @@ struct CorporalModel {
     using model::SignalDemand;
     using model::SwitchDirection;
 
-    for (StandInTurnout* t : {&t829, &t827}) {
+    for (StandInTurnout* t : {&t829, &t827, &t827D}) {
       t->setLatencyMs(kLatencyMs);
       t->setTravelMs(kTravelMs);
     }
@@ -95,6 +99,7 @@ struct CorporalModel {
     id828 = cp.add(sig828);
     id829 = cp.add(sw829, &tc829T1);
     id827 = cp.add(sw827, &tc827T1);
+    id827D = cp.add(sw827D, &tc827T1);
 
     Route west;
     west.name = "830W";
@@ -136,6 +141,7 @@ struct CorporalModel {
     s832T.tick(now);
     t829.tick(now);
     t827.tick(now);
+    t827D.tick(now);
     m830WAB.tick(now);
     m830EAB.tick(now);
     m828WA.tick(now);
@@ -148,6 +154,7 @@ struct CorporalModel {
     tc832T.tick(now);
     sw829.tick(now);
     sw827.tick(now);
+    sw827D.tick(now);
     sig830.tick(now);
     sig828.tick(now);
   }

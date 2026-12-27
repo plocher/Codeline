@@ -314,6 +314,29 @@ SCENARIO("opposing routes: with the route west cleared, the eastward masts stay 
   CHECK(b.sw829.enabled());
 }
 
+SCENARIO("a route over switch 827 needs the derail 827D proven on the rail, which follows 827 because it says so") {
+  Corporal b;
+  b.packetWest();
+  b.pass(kSettleMs);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Approach);
+  CHECK(!b.sw827D.enabled());  // the route holds the derail with its leader
+  b.t827D.handThrow(TurnoutState::InTransit);  // the derail leaves the rail; 827 has not moved
+  b.pass(kSettleMs);
+  CHECK(b.sw827.position() == SwitchDirection::Normal);
+  CHECK(b.cp.position(b.id827) == SwitchDirection::Neither);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Stop);
+}
+
+SCENARIO("a turnout of the gang of 827 that is out of service holds every route over 827 at stop") {
+  Corporal b;
+  b.packetWest();
+  b.pass(kSettleMs);
+  b.t827D.setHealth(testing::StandInHealth::Offline);
+  b.pass(kSettleMs);
+  CHECK(b.sw827D.terms().WLK && !b.sw827.terms().WLK);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Stop);
+}
+
 // ---- What the catalog's text does at the whole of Corporal ----
 
 // CATALOG: step 2 holds a switch by "each track circuit in rear of W, on a route that is lined
