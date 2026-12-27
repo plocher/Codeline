@@ -2283,10 +2283,7 @@ the lock is open. One that has none asks by voice, and its switch control works 
 control in the office and, in the field, a lock control and a switch control. A place states the levers and the lamps
 that these rules do not give, in its `field` section (3.6).
 
-**A place whose `operator` is `TOWER` has its whole panel in the field.** *Proposed, and not yet ruled:* its field unit has, beside the crew's controls, every control and lamp
-that the table of 3.18 gives an office for that interlocking, and an element names each with `in`: `"field"` (3.22).
-
-> **Not built yet.** The expander writes no control and no lamp for a tower.
+> **Not written.** The panel of a place whose `operator` is `TOWER` ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
 
 ### 3.20 `processor`
 

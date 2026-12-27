@@ -3858,9 +3858,10 @@ with the same lamp equations, as it does for a crew's control on a fascia. At th
 seems correct that a tower is electrically like the levers of motorized switches and signals
 on a fascia, and is not crew operated (owner, 2026-12-26). The local panel of an interlocking that a dispatcher works, such as the
 crew's levers of its `DUAL` switches, is in the field in the same way, and the office of that interlocking is only the remote levers and lamps.
-The panel of a tower has its CODE button: nothing mechanical keeps a lever from moving, as
-the locking bed of an interlocking machine did, so a lever states a demand only when
-the operator presses the button.
+
+> **Not written.** The panel of a tower: its controls and lamps, with a CODE button or without one, as a built panel or on a screen. At this point it
+> seems correct that this is written when the first tower of a design is built, and that Studio carries the choices (owner, 2026-12-26;
+> [Roadmap](Roadmap.md) 6, item 26).
 
 | What | Who has it |
 | :--- | :--- |
