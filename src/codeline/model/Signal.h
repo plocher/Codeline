@@ -77,20 +77,19 @@ enum class SignalKind : uint8_t { Absolute, AutomaticBlock };
 // A direction of the signal, or stop.
 enum class SignalDemand : uint8_t { Left, Stop, Right };
 
-// signal.time where the layout states none. The catalog's default is "the layout's".
-inline constexpr uint32_t kSignalTimeMs = 30000;
-
 struct SignalProvisioning {
   const char* id = "";  // signal.id; must outlive the object
   SignalKind kind = SignalKind::Absolute;
-  uint32_t time_ms = kSignalTimeMs;           // signal.time, the length of the time element
+  // signal.time, the length of the time element. It has no default. 0: none is stated, and the time
+  // then never runs out. It is never taken as zero, which would release a signal at once.
+  uint32_t time_ms = 0;
   uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay, given to the object as its own
   const char* name = "";  // signal.name, a label; must outlive the object
 };
 
 // What the signal is given of one route of one of its masts.
 struct SignalRoute {
-  uint32_t wait_ms = 0;  // the wait of the route: H is slow to pick up by it
+  uint32_t wait_ms = 0;  // the wait of the route: H is slow to pick up by it (Route::places)
   SignalIndication approach = SignalIndication::Approach;  // what the mast shows for H
   SignalIndication clear = SignalIndication::Clear;        // and for H with D
 };
@@ -253,7 +252,8 @@ public:
     // 3. The one time element.
     te_in_ = (!stick(kL) || !stick(kR)) && proven(kL) && proven(kR) && !(d_[kL].HS && d_[kL].RC) &&
              !(d_[kR].HS && d_[kR].RC) && TP_;
-    TE_ = TE_timer_(te_in_, provisioning_.time_ms, now_ms);
+    const bool ran_out = TE_timer_(te_in_, provisioning_.time_ms, now_ms);
+    TE_ = provisioning_.time_ms != 0 && ran_out;
 
     // 4. The request.
     if (!automatic) {

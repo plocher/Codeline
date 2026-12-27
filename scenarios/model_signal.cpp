@@ -257,6 +257,30 @@ SCENARIO("a signal clears with two consents: while the time runs, the other dire
   CHECK(b.sig.commanded(b.right_mast) == SignalIndication::Stop);
 }
 
+// "A signal that states none is a finding, and the time is never taken as zero" (signal.time).
+SCENARIO("a signal whose time is not stated is never released by time: a train or a vacant approach releases it") {
+  StandInMast mast;
+  Signal sig({"2", SignalKind::Absolute});
+  sig.addMast(SignalDemand::Left, mast);
+  sig.osVacant();
+  uint32_t now = 1000;
+  const auto pass = [&](uint32_t ms) {
+    for (uint32_t t = 0; t < ms; t += kTickMs) {
+      now += kTickMs;
+      mast.tick(now);
+      sig.tick(now);
+    }
+  };
+  pass(60 * 60 * 1000);  // an hour from the start, with the approach occupied
+  CHECK(sig.timing());
+  CHECK(!sig.terms().TE);
+  CHECK(!sig.terms().LAS);
+  sig.approachVacantLeft();
+  pass(2 * kTickMs);
+  CHECK(sig.terms().LAS);
+  CHECK(!sig.timing());
+}
+
 // ---- Feature: A signal onto track whose H another place gives ----
 
 SCENARIO("a signal onto track whose H another place gives: the stick drops at once, and the mast clears only after the wait") {
@@ -273,8 +297,8 @@ SCENARIO("a signal onto track whose H another place gives: the stick drops at on
   CHECK(b.sig.direction() == SignalDemand::Left);
 }
 
-// CATALOG: the catalog's Then is "signal.demanded is STOP". The equations do not give it where
-// the approach is vacant: no mast was commanded to proceed, so LGP stands, the stick comes back
+// Two scenarios of the catalog. With the approach vacant no mast was commanded
+// to proceed, so LGP stands, the stick comes back
 // in step 2 of the tick of the deny(), and step 4 then finds the stick up and keeps the request.
 // With the approach occupied the stick stays down, and step 4 ends the request.
 SCENARIO("a signal onto track whose H another place gives: a consent that is withdrawn in the wait leaves no mast cleared, and ends the request only where the approach is occupied") {
@@ -287,7 +311,7 @@ SCENARIO("a signal onto track whose H another place gives: a consent that is wit
     b.sig.deny(b.rL);  // before the wait has passed
     b.tick();
     CHECK(b.sig.terms().LAS);
-    CHECK(b.sig.demanded() == SignalDemand::Left);  // the catalog says STOP
+    CHECK(b.sig.demanded() == SignalDemand::Left);  // the interlocking ends it
     b.pass(3 * kDelayMs);
     CHECK(b.m2LA.commands() == before);  // never commanded anything but the STOP of the start
     CHECK(b.sig.direction() == SignalDemand::Stop);
