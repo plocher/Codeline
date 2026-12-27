@@ -294,6 +294,8 @@ authorization of its leader and states only its operation, which is one with a m
 
 At this point these seem correct, except where a note is marked as proposed (owner, 2026-12-22).
 
+**Studio shows what is stated and not used.** A main track ID that a section carries and no band lists is a label to the data model, and no finding. At this point it seems correct that showing such items is a capability of Studio and not of the data model (owner, 2026-12-26).
+
 **What Studio has to save is in the data model.** A schematic leaves out geometry: coordinates, lengths on the screen and
 colors are the view's. A grouping is a fact that the designer states, and the data model has it
 ([`Object:GROUP`](DataModelObjects.md#32-objectgroup)).

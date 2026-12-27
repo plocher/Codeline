@@ -753,8 +753,7 @@ FINDINGS = [
     (prototype("1960", (1950, "Book 2", "COLOR_LIGHT")), ["era: Small: its era 1960 is earlier than rulebook Book 2, of 1985"],
      "an era earlier than the rulebook"),
     (prototype("1990", (1950, "Book 1", "POSITION_LIGHT"), (1985, "Book 2", "COLOR_LIGHT")),
-     ["mast family: Small: railroad R has had COLOR_LIGHT and POSITION_LIGHT by 1990, and none is stated"],
-     "a railroad that has had two families of mast, and a layout that states neither"),
+     [], "a railroad that has had two families of mast, and a layout that states neither and has no mast: the check waits for a mast"),
     (prototype("1960", (1950, "Book 1", "POSITION_LIGHT"), (1985, "Book 2", "COLOR_LIGHT"), **{"mast family": "COLOR_LIGHT"}),
      ["mast family: Small: its `mast family` is COLOR_LIGHT, which railroad R has not had by 1960"],
      "a family of mast that the railroad has not had by the era"),
@@ -790,6 +789,12 @@ def new_findings(change):
 
 
 STAND_IN_CASES = [
+    (lambda d: d["railroads"]["SP"]["entries"].insert(0, {"from": 1950, "rulebook": "SP-1990", "mast family": "POSITION_LIGHT"}),
+     ["mast family: SPCoast: railroad SP has had COLOR_LIGHT and POSITION_LIGHT by 1992, and none is stated"],
+     "a railroad that has had two families of mast, and a layout with masts that states neither"),
+    (lambda d: (d.pop("field units"), [p.update(runs=[r for r in p["runs"] if "field unit" not in r]) for p in d["processors"].values()]),
+     [], "a design that states no field unit: no interlocking is asked for one"),
+    (lambda d: d.pop("processors"), [], "a design that states no processor: no office and no field unit is asked for one"),
     (lambda d: d["field units"]["Gilroy"]["interlockings"].append("Sargent"),
      ["interlocking field unit: Sargent: 2 field units hold its interlocking: Gilroy and Sargent"], "an interlocking that two field units hold"),
     (lambda d: d["field units"]["Gilroy"]["interlockings"].clear(),

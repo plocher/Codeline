@@ -1676,7 +1676,7 @@ The default OS section is a current-sensing track circuit. The stated part has n
 At this point it seems correct that (owner, 2026-12-26):
 
 - it covers the switch from end to end. It ends at the ends of the switch, and a track circuit on the track beside the switch ends there too, as at an insulated joint.
-- its ID is that of the switch with `T1`, as `829T1`. *Proposed, and not yet ruled:* where a track circuit or a block of the place has that ID, the number is the next one that is free: `829T2`.
+- its ID is that of the switch with `T1`, as `829T1`. Where a track circuit or a block of the place has that ID, the number is the next one that is free: `829T2` (owner, 2026-12-26).
 - it is a block of its own ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)), with the same ID. A designer who wants it in a block with other track circuits states it.
 - a derail has none of its own, whatever it follows. It lies in the track circuit that covers it, which is normally its leader's, as `827D` lies in `827T1`.
 
@@ -2267,7 +2267,7 @@ The interlockings that it holds. An interlocking has the ID of its place (3.6).
 </td></tr>
 </table>
 
-Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding.
+Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding, in a design that states a field unit: the check runs because its thing is in the data ([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2).
 
 **The controls of a field unit follow from its interlockings**, as those of an office do (3.18). They are for a crew,
 on the fascia or on a local panel:
@@ -3176,7 +3176,7 @@ what differs:
 | At a place that is named with its subdivision | The same, with `subdivision` before `at` | `{"subdivision": "Coast", "at": "Carnadero", "switch": "797"}` |
 | At no place | An object with one key, the kind | `{"field unit": "Corporal"}`, `{"band": "M3"}` |
 | A location or a station | With `line`, where the line is not given by what states the reference (4.4) | `{"line": "Coast", "station": "Corporal"}` |
-| A main track of a band | A string in a field of a band of the same line. Any other reference has `line`. | `"T1"`, `{"line": "Coast", "main track": "T1"}`. *Proposed, and not yet ruled:* the word `main track`. |
+| A main track of a band | A string in a field of a band of the same line. Any other reference has `line`. | `"T1"`, `{"line": "Coast", "main track": "T1"}`. |
 | A face of a train order signal | The signal, with `face`: the letter of the face (3.26) | `{"at": "Gilroy", "train order": "Gilroy", "face": "E"}` |
 | The lever of a face | The control, with `face` and `in` | `{"at": "Gilroy", "train order control": "Gilroy", "face": "E", "in": "field"}` |
 | A control or a lamp | The control or the lamp as below, with `in`: `"office"` or `"field"` | `{"at": "Corporal", "switch control": "829", "in": "office"}` |
@@ -3424,9 +3424,9 @@ those about the railroad.
 | The track from the start of a ladder meets the points of no dispatcher's switch, or of two. | 3.27 |
 | A switch is on two ladders. | [`Object:SELECTOR`](DataModelObjects.md#17-objectselector) |
 | A switch on a ladder states no hand. | Its legs are taken normal first. |
-| An office or a field unit runs on no processor, or on two. | 3.20 |
+| An office or a field unit runs on no processor, or on two, in a design that states a processor. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
-| A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated. | 3.1 |
+| A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated, in a design that has a mast. | 3.1 |
 | The rulebook of a mast has no entry for the mast's family and form. | A Southern Pacific layout of 1998, under a `GCOR` that has no table. |
 | An encoding is on another kind of transport than its own. | `AAR` on `TIMECODE` |
 | Elements on two processors serve one object, other than a lamp of a stretch that two offices show. The item is the object. | Switch 829 on two processors. |
@@ -3712,7 +3712,6 @@ The block in rear of its mast.
 **`tail`** · `"end of signaled track"` · Where the route ends there<br>
 Dark track begins where the route ends, or the route ends at an edge whose `leads to` is `null` or a subdivision
 ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
-*Proposed, and not yet ruled:* the key and its value.
 
 </td></tr>
 <tr valign="top"><td>

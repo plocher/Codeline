@@ -798,8 +798,8 @@ CHECKS = {
     "ladder hand": ("ladder", "A switch on a ladder states its hand."),
     "train order method": ("train order signal", "A train order signal stands at a station under TT&TO."),
     "train order face": ("train order signal", "A face is a direction word of the layout, stated once (3.26)."),
-    "interlocking field unit": ("controlled mast", "One field unit holds an interlocking (3.19)."),
-    "processor": ("office, field unit", "An office or a field unit runs on one processor (3.20)."),
+    "interlocking field unit": ("controlled mast", "One field unit holds an interlocking, in a design that states a field unit (3.19)."),
+    "processor": ("office, field unit", "An office or a field unit runs on one processor, in a design that states a processor (3.20)."),
     "encoding": ("transport", "An encoding is on its own kind of transport (3.21)."),
     "two processors": ("element of a processor", "The elements that serve one object are on one processor (3.22)."),
 }
@@ -1920,7 +1920,7 @@ class Practice:
         families = {e["mast family"] for e in entries if "mast family" in e}
         if self.family is not None and families and self.family not in families:
             finding("mast family", None, item, f"its `mast family` is {self.family}, which railroad {rail} has not had by {year}")
-        if self.family is None and len(families) > 1:
+        if self.family is None and len(families) > 1 and any(r.get("mast") for r in DESIGN.get("places", {}).values()):
             finding("mast family", None, item, f"railroad {rail} has had {' and '.join(sorted(families))} by {year}, and none is stated")
         if self.family is None and len(families) == 1:
             self.family = next(iter(families))
@@ -2112,7 +2112,7 @@ def derive_bindings():
     for kind in ("office", "field unit"):
         for name in DESIGN.get(f"{kind}s", {}):
             on = runs.get((kind, name), [])
-            if len(on) != 1:
+            if len(on) != 1 and DESIGN.get("processors"):
                 finding("processor", None, {kind: name}, "it runs on no processor" if not on else
                         f"it runs on {len(on)} processors: {' and '.join(on)}")
     for fu in DESIGN.get("field units", {}):
@@ -2169,7 +2169,7 @@ def check_interlockings():
                 finding("reference", None, {"field unit": fu}, f"its `interlockings` name {i}, which does not exist")
     for place in PLACES:
         on = held.get(place, [])
-        if has_interlocking(place) and len(on) != 1:
+        if has_interlocking(place) and len(on) != 1 and DESIGN.get("field units"):
             finding("interlocking field unit", None, {"place": place}, "no field unit holds its interlocking" if not on else
                     f"{len(on)} field units hold its interlocking: {' and '.join(on)}")
 

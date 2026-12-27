@@ -1440,8 +1440,7 @@ stands in front. So the tail of the mast's route is absent, and H is given by ru
 
 Such a signal says that the interlocking is lined and clear, and nothing about the
 track beyond it. The authority to occupy that track is the dispatcher's (a track
-warrant, a DTC block) or the yard's, and is not in the data model. At CP Corporal it
-is the move from the main track onto the beet loader track through switch 827.
+warrant, a DTC block) or the yard's, and is not in the data model.
 
 **A gang is treated as one switch, in everything.** What a gang is, with its leader and its
 followers, is in [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 ("A Gang Is One Switch to Everyone but the
