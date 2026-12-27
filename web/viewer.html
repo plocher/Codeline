@@ -59,6 +59,8 @@
   svg .name { font-size: 10px; fill: #333; }
   svg .small { font-size: 7.5px; }
   svg .mast { font-size: 9px; fill: #00603a; }
+  svg .tc { font-size: 8px; fill: #6b3fa0; } svg .tcmark { fill: #fff; stroke: #6b3fa0; stroke-width: 1.2; }
+  svg text.tc.sel { fill: #0a62d0; } svg .tcmark.sel { stroke: #0a62d0; fill: #cfe0fa; }
   svg .mastsym line { stroke: #00603a; stroke-width: 1.5; }
   svg .mastsym circle { stroke: #00603a; stroke-width: 1.2; }
   svg .mastsym .absolute { fill: #00603a; } svg .mastsym .permissive { fill: #fff; }
@@ -1154,6 +1156,19 @@ function drawTrack(design, plan, axis, L) {
     svg.append(el("text", {x: mx, y: my - (small ? 2.5 : 4), "text-anchor": "middle", class: small ? "name small" : "name", fill: "#7a5c00"}, texts.join(", ")));
   }
 
+  // The track circuits: the ID of each under the track that it covers, or beside the name of its switch where it
+  // covers no section. An optical one is marked at its joint, below.
+  const atSwitch = new Map();
+  for (const [place, rec] of Object.entries((design.derived || {}).places || {}))
+    for (const [id, t] of Object.entries(rec["track circuit"] || {})) {
+      const keys = (t.covers || []).map(c => keyOf(design, c, place)), key = `${place}|track circuit|${id}`;
+      const p = plan.pieces.find(pc => pc.sections.some(k => keys.includes(k))), n = !p && plan.all.find(m => keys.includes(m.id));
+      if (p) {
+        const [lo, hi] = level(p), my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+        svg.append(el("text", {x: lo + (hi - lo) * 0.7, y: my + 11, "text-anchor": "middle", class: "tc", "data-thing": key}, id));
+      } else if (n) atSwitch.set(n.id, (atSwitch.get(n.id) || []).concat([[id, key]]));
+    }
+
   const whole = svg;
   for (const n of plan.all) {                         // the things, and their names
     const cx = x(n), cy = y(n.lane), svg = el("g", {"data-thing": n.section || n.id});
@@ -1179,8 +1194,16 @@ function drawTrack(design, plan, axis, L) {
       const small = plan.size(n) < 1;
       svg.append(el("text", small ? {x: cx - 4, y: rev < 0 ? cy + 9 : cy - 3, "text-anchor": "end", class: "name small"}
                                   : {x: cx, y: rev < 0 ? cy + 15 : cy - 7, "text-anchor": "middle", class: "name"}, n.name));
+      (atSwitch.get(n.id) || []).forEach(([id, key], i) =>
+        whole.append(el("text", {x: cx, y: rev < 0 ? cy + 24 + 9 * i : cy - 16 - 9 * i, "text-anchor": "middle", class: "tc", "data-thing": key}, id)));
     } else if (n.kind === "irj" || n.kind === "joint") {
       svg.append(el("line", {x1: cx, y1: cy - (n.kind === "irj" ? 7 : 3), x2: cx, y2: cy + (n.kind === "irj" ? 7 : 3), class: "joint"}));
+      // An optical detector at the joint: a small diamond on it, with the ID in the corner that no mast uses.
+      (n.value["track circuits"] || []).forEach((t, i) => {
+        const ref = typeof t === "string" ? {"track circuit": t} : t, key = `${ref.at || n.place}|track circuit|${ref["track circuit"]}`;
+        whole.append(el("path", {d: `M${cx} ${cy - 4} L${cx + 4} ${cy} L${cx} ${cy + 4} L${cx - 4} ${cy} Z`, class: "tcmark", "data-thing": key}));
+        whole.append(el("text", {x: cx + 5, y: cy - 5 - 9 * i, class: "tc", "data-thing": key}, ref["track circuit"]));
+      });
       let up = 0, down = 0;                           // a mast stands on the engineer's right
       for (const m of n.value.masts || []) {
         const ref = typeof m === "string" ? {mast: m} : m, id = ref.mast;
