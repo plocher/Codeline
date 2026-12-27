@@ -26,6 +26,9 @@
   track plan, and the machine (the plan with each dispatcher's switch over its 2 inch lever column).
   A crew's switch off the main track is drawn at half size, and a place may reach two units over the
   place before it in lanes that place does not use.
+  A click on a thing selects it and opens its record beside the plan: its fields, what it is joined to and its
+  findings (web/studio.js). A thing that a finding names has an orange ring, and a place has the count of its findings.
+  Through tools/studio.py the fields with a closed list of values can be changed and saved (docs/Studio.md, section 8).
   Not built: signal levers, shortening level track to one unit or steepening a leg
   where a place lacks room, leaving out what the dispatcher does not control, detection, signals' aspects, crossings, track that turns around, anything live.
 
@@ -76,11 +79,50 @@
   table.tt td.mp { text-align: right; font-variant-numeric: tabular-nums; }
   svg .plate { fill: #20231f; } svg .platetext { fill: #f3f0e2; font-size: 11px; }
   svg .col { fill: #3a4a3c; stroke: #1b1f24; }
+  /* Selecting a thing, and the marks of the findings (web/studio.js). */
+  [data-thing] { cursor: pointer; }
+  svg .hit { stroke: transparent; stroke-width: 14; fill: none; pointer-events: stroke; }
+  svg .foundring { fill: none; stroke: #d97706; stroke-width: 2; }
+  svg .rail.found { stroke: #d97706; }
+  svg text.found { fill: #b45309; font-weight: 600; }
+  svg .foundcount { fill: #d97706; } svg .foundcounttext { fill: #fff; font-size: 9px; font-weight: 700; }
+  svg .rail.sel { stroke: #0a62d0; stroke-width: 5; }
+  svg g.sel circle:not(.foundring):not(.pad), svg g.sel path { fill: #0a62d0; }
+  svg g.sel line { stroke: #0a62d0; }
+  svg g.sel text, svg text.sel { fill: #0a62d0; font-weight: 700; }
+  svg rect.sel { stroke: #0a62d0; stroke-width: 2; }
+  tr.sel td { background: #e3eefc; }
+  #findings li.sel { color: #0a62d0; font-weight: 600; }
+  body.inspecting { margin-right: 410px; }
+  #studio { margin: .2rem 0 .6rem; padding: .35rem .6rem; background: #eef3e6; border: 1px solid #c5d3b0; border-radius: 4px; display: none; }
+  #studio.working { background: #fff4d6; border-color: #e0c070; }
+  #studio button, #panel button { font: inherit; padding: .15rem .6rem; margin-left: .5rem; cursor: pointer; }
+  #studio .result { display: block; margin-top: .25rem; white-space: pre-wrap; }
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: 380px; overflow-y: auto; background: #fff; border-left: 1px solid #b9b6a6;
+           padding: .8rem 1rem 2rem; box-shadow: -3px 0 10px rgba(0,0,0,.08); display: none; font-size: 13px; }
+  #panel h2 { margin: 0 2rem .1rem 0; font-size: 1.15rem; }
+  #panel h3 { margin: 1rem 0 .25rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #555; border-bottom: 1px solid #e1dfd4; }
+  #panel .where { color: #555; }
+  #panel .close { position: absolute; top: .6rem; right: .7rem; margin: 0; }
+  #panel table { border-collapse: collapse; width: 100%; }
+  #panel td { padding: .12rem .3rem .12rem 0; vertical-align: top; }
+  #panel td.f { color: #333; white-space: nowrap; font-family: ui-monospace, Menlo, monospace; font-size: 12px; width: 1%; padding-right: .7rem; }
+  #panel tr.changed td { background: #fff4d6; }
+  #panel select, #panel input { font: inherit; max-width: 100%; }
+  #panel input[type=number] { width: 6rem; }
+  #panel a { color: #0a50a8; }
+  #panel .finding { color: #b45309; }
+  #panel .sub { margin-left: .8rem; }
+  #panel details { margin-top: .3rem; } #panel summary { cursor: pointer; }
+  #panel .save { margin: 1rem 0 0; padding: .6rem; background: #f4f3ee; border: 1px solid #d8d6cc; border-radius: 4px; }
+  #panel .save button { margin-left: 0; margin-right: .5rem; }
+  #panel .errors { color: #a40000; white-space: pre-wrap; font-size: 12px; margin-top: .4rem; }
 </style>
 </head>
 <body>
 <h1 id="title">Layout file viewer</h1>
 <div class="givens" id="givens"></div>
+<div id="studio"></div>
 <div id="error"></div>
 <div id="lines"></div>
 <div class="tabs" id="tabs">
@@ -97,7 +139,9 @@
 </section>
 <h2 id="findingshead">Findings</h2>
 <div id="findings"></div>
+<aside id="panel"></aside>
 
+<script src="studio.js"></script>
 <script>
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
@@ -116,6 +160,59 @@ const KINDS = ["switch", "derail", "crossing", "irj", "joint", "mast", "sign", "
 const kindIn = ref => KINDS.find(k => k in ref);
 const isTheirs = v => ["DISPATCHER", "DUAL"].includes(v["switch.authorization"]);
 const isMain = v => (v.tags || []).includes("main track");
+
+// The key of a thing, for selecting it: `place|kind|ID`, with no place before a thing that is at none (a place, a
+// station, an office, a field unit, a processor).
+const PLACE_KINDS = ["section", "switch", "derail", "crossing", "irj", "joint", "edge", "track circuit", "block", "signal",
+                     "mast", "maintainer call", "train order", "ladder", "house", "sign"];
+const CONTROL_OF = {"switch control": ["switch", "derail"], "signal control": ["signal"], "lock control": ["switch"],
+                    "train order control": ["train order"], "selector": ["ladder"], "track lamp": ["track circuit"]};
+const PARTS = {"office": "offices", "field unit": "field units", "processor": "processors"};
+
+// Where a thing is in the file: its path and its record, or null.
+function locate(design, key) {
+  const [place, kind, id] = key.split("|");
+  let path;
+  if (place) path = ["places", place, kind, id];
+  else if (kind === "place") path = ["places", id];
+  else if (kind in PARTS) path = [PARTS[kind], id];
+  else if (kind === "station")
+    for (const [s, sub] of Object.entries((design.layout || {}).subdivision || {}))
+      for (const [l, line] of Object.entries(sub.line || {}))
+        if (!path && id in (line.stations || {})) path = ["layout", "subdivision", s, "line", l, "stations", id];
+  if (!path) return null;
+  let record = design;
+  for (const k of path) record = record === null || typeof record !== "object" ? undefined : record[k];
+  return record !== null && typeof record === "object" ? {path, record} : null;
+}
+
+// The key of the thing that a reference names, read at a place: null where it names no thing of the file.
+function keyOf(design, ref, here) {
+  if (!ref || typeof ref !== "object" || Array.isArray(ref)) return null;
+  for (const [word, id] of Object.entries(ref)) {
+    if (typeof id !== "string") continue;
+    for (const kind of CONTROL_OF[word] || [word]) {
+      const key = PLACE_KINDS.includes(kind) ? `${ref.at === undefined ? here : ref.at}|${kind}|${id}` : `|${kind}|${id}`;
+      if ((PLACE_KINDS.includes(kind) || kind === "place" || kind === "station" || kind in PARTS) && locate(design, key)) return key;
+    }
+  }
+  return null;
+}
+
+// The findings of the derived part, each with the key of the thing that it names (File Form 6.4).
+function findingsOf(design) {
+  const derived = design.derived || {}, out = [];
+  const say = (f, place) => {
+    const {at = place, line, in: used, ...rest} = f.item;
+    const what = Object.entries(rest).map(([kind, id]) => `${kind} ${id}`).join(", ") || (line === undefined ? "" : `line ${line}`);
+    out.push({key: keyOf(design, f.item, at), place: at, check: f.check, says: `${f.text} (${f.check})`,
+              text: `${at === undefined ? "" : at + ": "}${what}${used ? ` in the ${used}` : ""}: ${f.text} (${f.check})`});
+  };
+  for (const f of derived.findings || []) say(f);
+  for (const [place, rec] of Object.entries(derived.places || {}))
+    for (const f of rec.findings || []) say(f, place);
+  return out;
+}
 
 // The first line of the first subdivision, as the view uses it: its stations in order from left to right, and
 // the position of each place. A position is counted in stations: a station has a whole number, and a location
@@ -706,6 +803,7 @@ function drawTimetable(design, L) {
     }
     const tr = document.createElement("tr");
     tr.className = r.station ? "station" : "place";
+    tr.dataset.thing = r.places.length === 1 ? `|place|${r.places[0]}` : `|station|${r.station.id}`;
     const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; };
     if (k === 0) { const td = cell("", "plan"); td.rowSpan = all.length; td.append(svg); }
     cell(r.distance === undefined ? "" : r.distance.toFixed(r.station ? 1 : 2), "mp");
@@ -738,9 +836,11 @@ function drawTimetable(design, L) {
 // switch on the board above.
 function drawLevers(levers, board, W) {
   const [left, , width] = board.getAttribute("viewBox").split(" ");
-  const svg = el("svg", {width, height: 150, viewBox: `${left} 0 ${width} 150`});
+  let svg = el("svg", {width, height: 150, viewBox: `${left} 0 ${width} 150`});
   levers.forEach((n, k) => {
-    const cx = 70 + (k + 0.5) * W;
+    const cx = 70 + (k + 0.5) * W, all = svg;
+    svg = el("g", {"data-thing": n.id});
+    all.append(svg);
     svg.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: 140, rx: 3, class: "col"}));
     svg.append(el("rect", {x: cx - 22, y: 12, width: 44, height: 18, rx: 2, class: "plate"}));
     svg.append(el("text", {x: cx, y: 25, "text-anchor": "middle", class: "platetext"}, n.name));
@@ -750,6 +850,7 @@ function drawLevers(levers, board, W) {
     svg.append(el("line", {x1: cx, y1: 78, x2: cx - 11, y2: 60, stroke: "#e8e2c8", "stroke-width": 4, "stroke-linecap": "round"}));
     svg.append(el("text", {x: cx, y: 112, "text-anchor": "middle", class: "platetext"}, n.place));
     svg.append(el("circle", {cx, cy: 128, r: 6, fill: "#7a1f1f", stroke: "#b9b39a"}));   // the code button
+    svg = all;
   });
   return svg;
 }
@@ -795,6 +896,7 @@ function drawTrack(design, plan, axis, L) {
   const lanes = plan.all.map(n => n.lane).concat(plan.pieces.flatMap(p => [p.la, p.lb]));
   const min = Math.min(...lanes), max = Math.max(...lanes), TOP = 138;
   const x = n => 70 + n.col * COL, y = lane => TOP + (lane - min) * LANE;
+  const isFound = key => plan.found.some(f => f.key === key);
   const bottom = y(max) + 26;
   // Each place has a box under the track: its name, its distance, and what it holds.
   const mid = {};
@@ -831,7 +933,7 @@ function drawTrack(design, plan, axis, L) {
   for (const m of plan.mainNames) nameOn(m.p, m.name);
   if (axis) stations.forEach((s, i) => {              // the stations, over the track
     const sx = axis.xs[i];
-    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station"}, s.name));
+    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|station|${s.id}`}, s.name));
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp"},
                   s.distance === undefined ? "" : s.distance.toFixed(1)));
     if (s.passenger && !platforms.some(pf => pf.s === s)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
@@ -851,8 +953,13 @@ function drawTrack(design, plan, axis, L) {
     const sp = span[b.name], mp = L && L.spotOf[b.name] && L.spotOf[b.name].distance, by = bottom + 14 + b.row * rowH;
     if (sp.cp) svg.append(el("rect", {x: sp.ca - 20, y: sp.top - 22, width: sp.cb - sp.ca + 40, height: bottom - sp.top + 22, class: "cp"}));
     svg.append(el("line", {x1: b.x, y1: bottom, x2: b.x, y2: by, class: "tick"}));
-    svg.append(el("rect", {x: b.x - 58, y: by, width: 116, height: b.h, rx: 3, class: "place"}));
-    svg.append(el("text", {x: b.x, y: by + 14, "text-anchor": "middle", class: "placename"},
+    svg.append(el("rect", {x: b.x - 58, y: by, width: 116, height: b.h, rx: 3, class: "place", "data-thing": `|place|${b.name}`}));
+    const inPlace = plan.found.filter(f => f.place === b.name).length;   // every finding of the place, drawn or not
+    if (inPlace) {
+      svg.append(el("circle", {cx: b.x + 58, cy: by, r: 8, class: "foundcount"}));
+      svg.append(el("text", {x: b.x + 58, y: by + 3, "text-anchor": "middle", class: "foundcounttext"}, inPlace));
+    }
+    svg.append(el("text", {x: b.x, y: by + 14, "text-anchor": "middle", class: "placename", "data-thing": `|place|${b.name}`},
                   (sp.cp ? "CP " : "") + b.name + (mp === undefined ? "" : "  " + mp)));
     for (let k = 0; k < b.held.length; k += 2)
       svg.append(el("text", {x: b.x, y: by + 28 + (k / 2) * 13, "text-anchor": "middle", class: "held"},
@@ -943,7 +1050,11 @@ function drawTrack(design, plan, axis, L) {
     }
     // Track at half size has a thinner line: it is there for reference, and the dispatcher does not work it.
     const ends = [p.n, p.q].filter(n => n.kind === "switch"), thin = ends.length > 0 && ends.every(n => plan.size(n) < 1);
-    svg.append(el("path", {d: dpath + ` L${x2} ${y2}`, class: thin ? "rail thin" : "rail"}));
+    // A click on the track selects its section: the first, where the track between two things has several.
+    const marked = p.sections.some(isFound), rail = {d: dpath + ` L${x2} ${y2}`, class: (thin ? "rail thin" : "rail") + (marked ? " found" : "")};
+    if (p.sections.length) Object.assign(rail, {"data-thing": p.sections[0], "data-sections": p.sections.join("\n")});
+    svg.append(el("path", rail));
+    if (p.sections.length) svg.append(el("path", {...rail, class: "hit"}));
   }
 
   // A platform, under the section that it serves. The platforms of one station stand in line: at the
@@ -978,8 +1089,12 @@ function drawTrack(design, plan, axis, L) {
     svg.append(el("text", {x: mx, y: my - (small ? 2.5 : 4), "text-anchor": "middle", class: small ? "name small" : "name", fill: "#7a5c00"}, texts.join(", ")));
   }
 
+  const whole = svg;
   for (const n of plan.all) {                         // the things, and their names
-    const cx = x(n), cy = y(n.lane);
+    const cx = x(n), cy = y(n.lane), svg = el("g", {"data-thing": n.id});
+    whole.append(svg);
+    svg.append(el("circle", {cx, cy, r: 9, fill: "transparent", class: "pad"}));       // room to click
+    if (isFound(n.id)) svg.append(el("circle", {cx, cy, r: 9, class: "foundring"}));
     if (n.kind === "switch" || n.kind === "derail") {
       if (n.kind === "switch" && n.value["switch.operation"] === "POWER") {
         // A power switch: the filled triangle between its normal leg and its reverse leg.
@@ -1006,7 +1121,8 @@ function drawTrack(design, plan, axis, L) {
         const ref = typeof m === "string" ? {mast: m} : m, id = ref.mast;
         const dirn = (((places[ref.at || n.place] || {}).mast || {})[id] || {}).direction;
         const yy = dirn === "left" ? cy - 10 - 9 * up++ : cy + 16 + 9 * down++;
-        svg.append(el("text", {x: cx, y: yy, "text-anchor": "middle", class: "mast"}, id));
+        const key = `${ref.at || n.place}|mast|${id}`;
+        whole.append(el("text", {x: cx, y: yy, "text-anchor": "middle", class: isFound(key) ? "mast found" : "mast", "data-thing": key}, id));
       }
     } else {
       const out = -plan.side(n, "track");             // the side with no track
@@ -1018,11 +1134,15 @@ function drawTrack(design, plan, axis, L) {
       }
     }
   }
-  return svg;
+  return whole;
 }
 
+// Draws the design, and gives its findings. It can be called again with the design as it is after a change.
 function show(design) {
   const L = design.layout || {}, places = design.places || {};
+  for (const id of ["error", "lines", "track", "tracknotes", "timetable", "machine", "machinenotes", "findings"])
+    document.getElementById(id).textContent = "";
+  const found = findingsOf(design);
   document.getElementById("title").textContent = L.name || "Layout";
   document.title = (L.name || "Layout") + " - layout file viewer";
   document.getElementById("givens").textContent =
@@ -1030,6 +1150,7 @@ function show(design) {
       .filter(Boolean).join(" · ");
   const first = lineOf(design);
   const plan = trackPlan(design, first);
+  plan.found = found;
   plan.mainNames = mainNames(design, first, plan);
   const axis = first ? axisOf(first, plan) : null;
   const lines = document.getElementById("lines");
@@ -1082,31 +1203,39 @@ function show(design) {
   };
   for (const b of document.querySelectorAll("#tabs button")) b.onclick = () => pick(b.dataset.tab);
   pick(["timetable", "plan", "machine"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "plan");
-  const found = [];
-  const derived = design.derived || {};
-  // Each finding: the thing that it is about, what the check says of it, and the check (File Form 6.4).
-  const say = (f, place) => {
-    const {at = place, line, in: used, ...rest} = f.item;
-    const what = Object.entries(rest).map(([kind, id]) => `${kind} ${id}`).join(", ") || (line === undefined ? "" : `line ${line}`);
-    return `${at === undefined ? "" : at + ": "}${what}${used ? ` in the ${used}` : ""}: ${f.text} (${f.check})`;
-  };
-  for (const f of derived.findings || []) found.push(say(f));
-  for (const [place, rec] of Object.entries(derived.places || {}))
-    for (const f of rec.findings || []) found.push(say(f, place));
-  if (found.length) document.getElementById("findingshead").textContent = `Findings (${found.length})`;
+  document.getElementById("findingshead").textContent = found.length ? `Findings (${found.length})` : "Findings";
   const box = document.getElementById("findings");
   if (!design.derived) box.innerHTML = '<span class="none">The file has no derived part.</span>';
   else if (!found.length) box.innerHTML = '<span class="none">None.</span>';
   else {
     const ul = document.createElement("ul");
-    for (const f of found) { const li = document.createElement("li"); li.textContent = f; ul.append(li); }
+    for (const f of found) {
+      const li = document.createElement("li");
+      li.textContent = f.text;
+      if (f.key) li.dataset.thing = f.key;
+      ul.append(li);
+    }
     box.append(ul);
   }
+  return found;
 }
 
 const file = new URLSearchParams(location.search).get("file") || "tools/coast.design.json";
-fetch("../" + file, {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); })
-  .then(show).catch(e => { document.getElementById("error").textContent = String(e); });
+// The page reads the file as any HTTP server gives it. tools/studio.py says that it is there with the header X-Studio, and
+// then gives the design to show: the working copy of the file where one exists.
+async function load() {
+  let r = await fetch("../" + file, {cache: "no-store"}), working = false;
+  if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+  const studio = r.headers.get("X-Studio") === "yes";
+  if (studio) {
+    r = await fetch("/studio/design?file=" + encodeURIComponent(file), {cache: "no-store"});
+    if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+    working = r.headers.get("X-Studio-Working-Copy") === "yes";
+  }
+  const design = await r.json();
+  Studio.attach(design, {file, studio, working, found: show(design), reload: load});
+}
+load().catch(e => { document.getElementById("error").textContent = String(e); });
 </script>
 </body>
 </html>

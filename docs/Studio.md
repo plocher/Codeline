@@ -7,6 +7,8 @@
 
 **NOTE: This document describes an aspirational future tool** that today is represented by a KiCad environment with railroad symbols and schematic pages.
 
+A first trial of it is built: section 8.
+
 **Studio** is the interactive design, simulation, and commissioning workshop for [**Codeline**](Codeline.md) and [**Smart Appliances**](SmartAppliances.md). Instead of manually programming table rows and panel conditionals, you describe the railroad you want to operate, test it live in simulation, and generate the hardware bindings, firmware, and shop wiring documentation directly from one model.
 
 ---
@@ -373,3 +375,69 @@ before it is used, and to recover and fix it (owner, 2026-12-22). Proposed, and 
 - What Studio does where two paths use the same number of diverging switches.
 - The form of a pattern's file, and where the library is kept.
 - Whether a pasted collection, which becomes a group, also makes a place (section 6).
+
+## 8. The Trial: Inspect and Edit
+
+A first version of Studio is built over the layout file viewer, `web/viewer.html`. It is a trial: the owner uses it
+to decide between a Studio and a KiCad front end. It does two things with a design file of the
+[File Form](FileForm.md): it shows the record of a thing, and it changes a field.
+
+**Start it** from the repository root, and open the address that it prints:
+
+```bash
+uv run python tools/studio.py
+```
+
+The address is `http://127.0.0.1:8090/web/viewer.html?file=docs/examples/corporal.design.json`. `?file=` names any design
+file of the repository, from its root. The server listens on 127.0.0.1 only. `--port N` takes another port.
+
+**Inspect.** A click on a thing selects it and opens its record in a panel on the right. A thing is a switch, a
+derail, a joint, an edge, a mast or a length of track on the track plan or the machine, a lever of the machine, a
+place's box, a station's name, a row of the timetable, or a finding of the list. The panel shows:
+
+| Part | What it shows |
+| :--- | :--- |
+| Heading | The kind and the ID, the place, and the section of the File Form that defines the kind. |
+| Its fields | Each field that the record states, with its value. A reference is a link that selects the thing it names. |
+| What it holds | For a place: every thing at it, by kind. |
+| What refers to it | Every record of the stated part that names the thing, with the field that does. |
+| Derived | For a mast, its routes and its record as an automatic signal. For a switch, a derail, a signal and a block, the routes over it. For a track circuit, what it covers. |
+| Findings | The findings that name the thing. For a place, every finding at it. |
+
+A thing that a finding names has an orange ring on the plan, a section an orange rail, and a mast an orange name. The
+box of a place carries the count of the findings at it, among them those of things that the plan does not draw.
+
+Inspecting works through any HTTP server at the repository root.
+
+**Edit.** Through `tools/studio.py` a field has a control in the panel: a list of the words that the File Form allows,
+or a box for a number or a text. `(not stated)` takes the field out of the record. The fields are:
+
+| Kind | Fields |
+| :--- | :--- |
+| Every kind but a station | `name` |
+| Station | `passenger` |
+| Place | `control point`, `operator` |
+| Section | `length`, `track class` |
+| Switch, derail | `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.frog`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
+| Track circuit | `detector` |
+| Signal | `signal.time` |
+| Mast | `kind`, `direction`, `heads`, `mast family`, `form`, `grade plate` |
+| Sign | `kind`, `direction` |
+
+Changes collect until **Save and derive**, and a changed field is marked. Saving applies them to the stated part and
+runs `tools/derive_model.py` on the result. The page then shows the design again, and the box at its top says how the
+findings changed: how many before and after, which are new and which are gone.
+
+**A file with an error of form is not saved.** Where the deriver refuses the result, the panel shows what the deriver
+said, and the changes stay in the panel to be corrected.
+
+**Edits go to a working copy.** The working copy of `PATH` is `build/studio/PATH`, and the file that was opened is
+never written. Once a working copy exists, the page shows it, and says so at its top. **Discard the working copy**
+deletes it, and the page shows the file again. To keep an edited design, copy the working copy over the file.
+`build/` is generated and is not committed, so a trial leaves the checked-in design files, whose findings the gate
+pins, as they were.
+
+**Not built:** placing or deleting a thing, changing an ID, a connection, a reference, a list or a tag, writing
+the opened file itself, undo of a save, and simulation. The working copy is indented JSON, as the deriver writes it,
+and not the line form of [File Form](FileForm.md) 6.1. A finding that names a platform, a band or a location selects
+nothing. `scenarios/studio_edit_goes_to_a_working_copy.py` states the behaviour of the server.
