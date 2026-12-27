@@ -309,7 +309,7 @@ the row where the band begins, as the band lists them, whether or not a section 
 | :--- | :--- |
 | The track turns around. | A thing is reached with two different sides (3.1). |
 | A place is crowded. | A count has come to 6 and two tracks are still in one lane (3.6). |
-| A section is not drawn. | It is in no piece: an end of it is open, or meets a crossing. |
+| A section is not drawn. | It is in no piece: an end of it meets a crossing, or names a thing that does not name it back. |
 | A switch states no hand. | Its `switch.hand` begins with neither `LH` nor `RH`. Its reverse leg is drawn below. |
 
 ## 5. Gaps
@@ -333,6 +333,7 @@ holds the work.
 - A main track that has no switch inside the station has no crossover to take a pushed lane
   from, and keeps its lane through the station's tracks.
 - Track that turns around.
+- Track that is not finished, beyond this: the open end of a section is drawn as a small dashed circle where the section stops, and the section is drawn up to it. The open end of a switch, a derail or a joint has no mark.
 - Detection, aspects and crossings. A mast is drawn at its joint, on the right of the engineer that it faces: above the track where it faces left and below where it faces right. It lies along the track with its foot at the joint and a circle for each head toward where the train goes, hollow for a `PERMISSIVE` mast and filled for any other, with its ID beside it. The masts of one joint on one side stand in rows, in the order of the joint's list.
 - Lines other than the first. Their track is drawn, in the order of the connections, and their stations and bands are not.
 - The timetable's plan at half size.
