@@ -7641,5 +7641,3 @@ hand thrown. The prototype calls a `DISPATCHER` switch a powered switch ([Backgr
 
 **A switch about which nothing has been said grants nothing.** It states no authorization and no operation, which is a finding, and nothing is presumed about who
 works it or about how its points move (owner, 2026-12-26).
-
-> **Not built yet.** `src/codeline/model/Switch.h` reads a switch with no authorization as `CREW`, and one with no operation as `MANUAL`.

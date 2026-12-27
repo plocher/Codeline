@@ -264,7 +264,7 @@ public:
 
       // The arbiter: the demand that counts.
       SwitchDirection asked = SwitchDirection::Neither;
-      switch (W.authorization()) {
+      if (W.authorization()) switch (*W.authorization()) {  // none stated: nobody's demand counts
         case Authorization::Dispatcher:
           asked = slot.control;
           break;

@@ -38,19 +38,30 @@
 //   holds it (maintenance.offline). Such a turnout reports neither end, so
 //   the switch is then proven at neither. Marked CATALOG below.
 //
+// Nothing is presumed about a switch that lacks its authorization or its
+// operation. With no operation it is neither a switch with a motor nor a
+// hand-thrown one: it takes no demand, sets none from its report, and is proven
+// at neither end. With no authorization nobody's demand counts for it
+// (Interlocking.h) and it is not released.
+//
+// DISPATCHER, DUAL or LOCKED points with no motor are refused (docs/Codeline.md
+// section 4). A write that asks for it changes nothing. A switch that is made so
+// has no authorization.
+//
 // The object takes the turnout's one observer slot. Make it before the
 // turnout's first tick, or the first report is never seen.
 //
 // Not built, each waiting for the owner: switch.retries (the repeats of a
 // command to points that are not at the demand; the catalog has no equation
-// for it), and a write of switch.operation (what MANUAL does on a DISPATCHER
-// or DUAL switch is not stated, so the object has no such write). switch.location,
-// switch.hand, switch.speed.* and switch.ceiling.* are facts of the drawing
-// that no equation of the switch reads. switch.name is kept and nothing
+// for it), and a write of switch.operation (what MANUAL does on a switch that
+// needs a motor is not stated, so the object has no such write). switch.location,
+// switch.hand, switch.frog, switch.speed.*, switch.freight.* and switch.ceiling.*
+// are facts of the drawing that no equation of the switch reads. switch.name is kept and nothing
 // reads it.
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "codeline/appliance/ApplianceHealth.h"
 #include "codeline/appliance/ITurnout.h"
@@ -66,12 +77,12 @@ enum class Operation : uint8_t { Power, Spring, Automatic, Variable, Manual };
 // An end of the switch, or neither.
 enum class SwitchDirection : uint8_t { Normal, Neither, Reverse };
 
-// The provisioning attributes. One that is left out has its default: a switch
-// about which nothing has been said is thrown by hand, by a crew.
+// The provisioning attributes. The authorization and the operation have no
+// default: one that is left out is not stated.
 struct SwitchProvisioning {
   const char* name = "";  // switch.name; must outlive the object
-  Authorization authorization = Authorization::Crew;
-  Operation operation = Operation::Manual;
+  std::optional<Authorization> authorization = std::nullopt;
+  std::optional<Operation> operation = std::nullopt;
   uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay, given to the object as its own
 };
 
@@ -88,9 +99,8 @@ public:
 
   // `turnout` may be null: a dark switch.
   Switch(const SwitchProvisioning& provisioning, ITurnout* turnout) : provisioning_(provisioning), turnout_(turnout) {
-    // The attributes are taken together. DISPATCHER or DUAL with MANUAL is refused, and the
-    // default stands.
-    if (!admits(provisioning_.authorization)) provisioning_.authorization = Authorization::Crew;
+    // The attributes are taken together, whatever their order.
+    if (provisioning_.authorization && !admits(*provisioning_.authorization)) provisioning_.authorization.reset();
     if (turnout_) turnout_->setObserver(&link_);
   }
 
@@ -99,9 +109,10 @@ public:
 
   // ---- provisioning attributes ----
   const char* name() const { return provisioning_.name; }
-  Authorization authorization() const { return provisioning_.authorization; }
-  Operation operation() const { return provisioning_.operation; }
-  // switch.authorization is written. DISPATCHER or DUAL is refused while switch.operation is MANUAL.
+  // Empty where the design does not state it.
+  std::optional<Authorization> authorization() const { return provisioning_.authorization; }
+  std::optional<Operation> operation() const { return provisioning_.operation; }
+  // switch.authorization is written. All but CREW is refused while switch.operation is MANUAL.
   void writeAuthorization(Authorization a) {
     if (admits(a)) provisioning_.authorization = a;
   }
@@ -150,7 +161,7 @@ public:
     }
 
     // A hand-thrown switch sets its demand from its report.
-    if (!motor()) {
+    if (handThrown()) {
       t_.NWS = reports_normal;
       t_.RWS = reports_reverse;
     }
@@ -191,12 +202,13 @@ private:
     return SwitchDirection::Neither;
   }
 
-  bool motor() const { return provisioning_.operation != Operation::Manual; }
+  bool handThrown() const { return provisioning_.operation == Operation::Manual; }
+  bool motor() const { return provisioning_.operation && !handThrown(); }
   bool releasable() const {
     return provisioning_.authorization == Authorization::Locked || provisioning_.authorization == Authorization::Dual;
   }
   bool admits(Authorization a) const {
-    return motor() || (a != Authorization::Dispatcher && a != Authorization::Dual);
+    return !handThrown() || a == Authorization::Crew;
   }
 
   SwitchProvisioning provisioning_;

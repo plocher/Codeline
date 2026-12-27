@@ -9,6 +9,8 @@
 // over a stand-in turnout, and the track circuit that covers it. A control is
 // one packet's worth: it is judged in the next tick and forgotten. A crew's
 // lever stands where it was put.
+#include <optional>
+
 #include "codeline/model/Interlocking.h"
 #include "codeline/testing/EngineStandIns.h"
 #include "scenario.h"
@@ -34,7 +36,7 @@ struct Bench {
   model::Interlocking::SwitchId id;
   uint32_t now = 1000;
 
-  Bench(Authorization authorization, Operation operation, bool covered = true)
+  Bench(std::optional<Authorization> authorization, Operation operation, bool covered = true)
       : sw({"W", authorization, operation, kDelayMs}, &turnout) {
     turnout.setLatencyMs(30);
     turnout.setTravelMs(operation == Operation::Manual ? testing::kManual : kTravelMs);
@@ -232,6 +234,20 @@ SCENARIO("a switch that only a crew works: the crew's lever counts") {
 }
 
 // ---- Beside the catalog's features ----
+
+SCENARIO("a switch that states no authorization answers nobody: not the dispatcher, and not a crew") {
+  Bench b(std::nullopt, Operation::Power);
+  CHECK(b.sw.enabled());
+  b.il.control(b.id, SwitchDirection::Reverse);
+  b.il.crewLever(b.id, SwitchDirection::Reverse);
+  b.il.crewLockLever(b.id, true);
+  b.il.controlLock(b.id, false);
+  b.pass(kSettleMs);
+  CHECK(b.sw.demanded() == SwitchDirection::Neither);
+  CHECK(b.sw.position() == SwitchDirection::Neither);
+  CHECK(b.sw.locked());
+  CHECK(b.turnout.commands() == 0);
+}
 
 // Step 4 of the vital logic: a hand-thrown switch that no route of a signal chooses shunts the
 // track circuit that covers it while it is not proven at normal.

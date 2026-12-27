@@ -86,8 +86,8 @@ struct HandThrown : Bench {
 
 SCENARIO("a switch about which nothing has been said: it grants nothing") {
   Switch sw(SwitchProvisioning{}, nullptr);
-  CHECK(sw.authorization() == Authorization::Crew);
-  CHECK(sw.operation() == Operation::Manual);
+  CHECK(!sw.authorization());
+  CHECK(!sw.operation());
   CHECK(sw.demanded() == SwitchDirection::Neither);
   CHECK(sw.position() == SwitchDirection::Neither);
   CHECK(!sw.enabled());
@@ -98,6 +98,28 @@ SCENARIO("a switch about which nothing has been said: it grants nothing") {
   CHECK(sw.position() == SwitchDirection::Neither);
   CHECK(!sw.enabled());
   CHECK(sw.locked());
+}
+
+SCENARIO("a switch that states no operation takes no demand and none from its report, and is proven at neither end") {
+  Bench b(SwitchProvisioning{"9", Authorization::Crew, {}, kDelayMs});
+  b.sw.enable();
+  b.report(TurnoutState::Reverse);
+  b.pass(2 * kDelayMs);
+  CHECK(b.sw.demanded() == SwitchDirection::Neither);  // it is not taken for a hand-thrown switch
+  CHECK(b.sw.position() == SwitchDirection::Neither);
+  b.sw.normal();
+  b.pass(2 * kDelayMs);
+  CHECK(b.sw.demanded() == SwitchDirection::Neither);  // nor for one with a motor
+  CHECK(b.turnout.commands() == 0);
+}
+
+SCENARIO("a switch that states no authorization is not released to a crew") {
+  Bench b(SwitchProvisioning{"9", {}, Operation::Power, kDelayMs});
+  b.sw.enable();
+  b.sw.unlock();
+  b.tick();
+  CHECK(b.sw.locked());
+  CHECK(!b.sw.terms().WLK);
 }
 
 // ---- Feature: A power switch that the dispatcher works ----
@@ -325,11 +347,18 @@ SCENARIO("a hand-thrown switch: a dispatcher cannot work points that have no mot
   CHECK(b.sw.authorization() == Authorization::Crew);
   b.sw.writeAuthorization(Authorization::Dual);
   CHECK(b.sw.authorization() == Authorization::Crew);
-  b.sw.writeAuthorization(Authorization::Locked);  // a crew, after a release: no motor is needed
-  CHECK(b.sw.authorization() == Authorization::Locked);
-  // and a switch cannot be created so
-  Switch made(SwitchProvisioning{"5", Authorization::Dispatcher, Operation::Manual, kDelayMs}, nullptr);
-  CHECK(made.authorization() == Authorization::Crew);
+}
+
+SCENARIO("a dispatcher's, a dual-control and a locked switch have a motor: with none the authorization is refused") {
+  HandThrown b;
+  b.sw.writeAuthorization(Authorization::Locked);  // points thrown by hand cannot be kept locked at normal
+  CHECK(b.sw.authorization() == Authorization::Crew);
+  // A switch that is made so has no authorization, and not another one in its place.
+  for (Authorization a : {Authorization::Dispatcher, Authorization::Dual, Authorization::Locked}) {
+    Switch made(SwitchProvisioning{"5", a, Operation::Manual, kDelayMs}, nullptr);
+    CHECK(!made.authorization());
+    CHECK(made.operation() == Operation::Manual);
+  }
 }
 
 SCENARIO("a hand-thrown switch: dark, it is proven at neither end") {
