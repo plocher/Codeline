@@ -15,7 +15,7 @@ On the prototype, traffic density determines where railroads invest in signaling
 
 - **Centralized Traffic Control — CTC (Standard Code Rule 261 / GCOR Chapter 10)**: Remote dispatcher control of power switches and absolute home signals from an office CTC machine across high-density junctions and single-track bottlenecks (such as CP Corporal to CP Logan).
 - **Current of Traffic (Rule 251 / GCOR 9.14)**: A form of automatic block signaling, and no authority. Directional double track where trains move with the established current of traffic on each track and opposing intermediate signals are omitted (such as Luchessa to Corporal, with a crossover at Christopher, under CTC).
-- **Automatic Block & Automatic Permissive Block (ABS / APB)**: Single-track block signaling between control points. APB tumbles opposing signals to `STOP` head-block to head-block while allowing following trains to advance behind one another on permissive intermediate signals.
+- **Automatic Block & Absolute Permissive Block (ABS / APB)**: Single-track block signaling between control points. APB tumbles opposing signals to `STOP` head-block to head-block while allowing following trains to advance behind one another on permissive intermediate signals.
 - **Yard Limits (Rule 93), Restricted Speed (Rule 105), and DTC / TWC**: Unsignaled or lower-density territory—yard mains, industrial leads, and branch lines governed by block authorities or track warrants.
 
 ### Engineering Principles
@@ -247,8 +247,8 @@ what the dispatcher states and what a crew states:
 | `DUAL` | Normal, reverse or unlocked. | Normal or reverse. *Optional:* an unlock request. |
 | `CREW` | Nothing. | Normal or reverse. |
 
-The field unit lets a crew's lever work on a locked or a dual-control switch only
-while the dispatcher states unlocked.
+The field unit lets a crew's lever work on a locked or a dual-control switch from
+the dispatcher's release until the dispatcher's lock takes effect (section 4).
 
 A dual-control switch differs from the others in that the dispatcher states one of
 three things. The office gives the third with a second lever beside the switch lever,

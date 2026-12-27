@@ -1068,8 +1068,8 @@ a main track whose ID no section carries is valid.
 
 No check compares the number of entries in `main tracks` with the track.
 
-**The words for a method** are `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"` and `"Yard Limits"`. At this point it seems correct that each is an authorization, and that
-automatic block signals and a current of traffic give none (owner, 2026-12-25; [Data Model](DataModel.md) 3.3).
+**The words for a method** are `"TT&TO"`, `"DTC"`, `"TWC"`, `"CTC"` and `"Yard Limits"`.
+[Background](Background.md#52-authority-and-methods-of-operation) 5.2 says what each is.
 
 A reader keeps a method that it does not know, and reports a warning.
 
@@ -1549,7 +1549,7 @@ What meets the end that a train takes at `REVERSE`.
 </td><td>
 
 **`switch.authorization`** · `DISPATCHER`, `DUAL`, `LOCKED` or `CREW` · Expected, unless it follows a switch, whose authorization it then has<br>
-Who may ask for the points to move.
+Who may ask for the points to move ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1561,7 +1561,7 @@ Who may ask for the points to move.
 </td><td>
 
 **`switch.operation`** · `POWER`, `SPRING`, `AUTOMATIC`, `VARIABLE` or `MANUAL` · Expected<br>
-How the points move. Every word but `MANUAL` means that there is a motor.
+How the points move ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4). Every word but `MANUAL` means that there is a motor.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2278,8 +2278,7 @@ on the fascia or on a local panel:
 | A lock control | Switch with the authorization `LOCKED` or `DUAL` whose crew has a lock lever, which is optional ([Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7). The file says that it has one by an element that serves the lock control `in` the `"field"` (3.22). |
 | A train order control | Face of a train order signal (3.26) |
 
-A crew that has a lock control asks with it for the release of the switch, and moves the points with its switch control once
-the lock is open. One that has none asks by voice, and its switch control works once the dispatcher has released the switch ([`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control)). Switch 827 of Corporal has a lock
+How a crew asks for the release of a switch, with a lock control or without one, is in [Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7. Switch 827 of Corporal has a lock
 control in the office and, in the field, a lock control and a switch control. A place states the levers and the lamps
 that these rules do not give, in its `field` section (3.6).
 

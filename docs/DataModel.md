@@ -558,14 +558,14 @@ the subdivision of the branch, and the track of the branch goes on past it ([`Ob
 drives them. At this point it seems correct that the designer chooses by the work that is done at the switch, and that
 the choice says nothing about where main track goes (owner, 2026-12-21):
 
-| Kind | What a move costs | Under CTC it stands | On the dispatcher's panel | On a layout |
-| :--- | :--- | :--- | :--- | :--- |
-| `DISPATCHER` | The crew asks the dispatcher to line the switch for every move. | On main track. It is the usual switch there. | One switch lever. | It has a motor. |
-| `DUAL` | The crew asks the dispatcher for each move, or gets authority and lines the switch itself. For work back and forth with many changes of the switch, the second saves dispatcher and radio time. | On main track, where it leads to industry track or other track that is not main track. | A lock lever and a switch lever. | It has a motor. |
-| `LOCKED` | The crew gets authority, and then does all the work itself. | On main track, where it leads to industry track or other track that is not main track. | One lock lever. | It has a motor. |
-| `CREW` | The crew does all the work itself. | On yard and industry track. | No lever. | It is thrown by hand, or it has a motor and a lever on the fascia. |
+| Kind | What a move costs | Under CTC it stands | On a layout |
+| :--- | :--- | :--- | :--- |
+| `DISPATCHER` | The crew asks the dispatcher to line the switch for every move. | On main track. It is the usual switch there. | It has a motor. |
+| `DUAL` | The crew asks the dispatcher for each move, or gets authority and lines the switch itself. For work back and forth with many changes of the switch, the second saves dispatcher and radio time. | On main track, where it leads to industry track or other track that is not main track. | It has a motor. |
+| `LOCKED` | The crew gets authority, and then does all the work itself. | On main track, where it leads to industry track or other track that is not main track. | It has a motor. |
+| `CREW` | The crew does all the work itself. | On yard and industry track. | It is thrown by hand, or it has a motor and a lever on the fascia. |
 
-[Studio](Studio.md) 6 says how the panel and the track plan show one record.
+The levers that each kind has in the office are in [Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7, and [Studio](Studio.md) 6 says how the panel and the track plan show one record.
 
 **The beet loader is the worked example.** Switch 827 of SPCoast leads from the main track at Corporal to the beet loader,
 and the track comes back to the main track at Sargent. The designer looks at the moves. Beet hoppers run in unit trains,
@@ -1350,7 +1350,7 @@ its complete functional state. An attribute's classes say who writes it:
 
 | Classes | Who writes it |
 | :--- | :--- |
-| `NV config`, with access `VITAL` or `RW` | A designer or a maintainer. A `VITAL` attribute is read at any time and written while the object is in maintenance. |
+| `NV config`, with access `VITAL` or `RW` | A designer or a maintainer, when the [access class](clusters/README.Clusters.md#canonical-types--access-classes) allows it. |
 | `volatile`, with access `RO` | The object alone: from a command, from a report of the world, or from its other attributes. It starts at its restrictive value. |
 
 How and when a running implementation takes new configuration belongs to that
@@ -1365,10 +1365,9 @@ The API says what can be asked. The **contract** says what the object promises:
 The contract is written as scenarios that use only the object's commands and
 attributes, so that each promise can be tested.
 
-The prototype is built for safe operation in the face of failures, and the contract
-carries that. An object fails safe: where its state is ambiguous, or an object it
-depends on cannot be trusted, it presents its restrictive state and never a permissive
-one.
+The contract carries the fail-safe rule of [Codeline](Codeline.md#engineering-principles) 1: an
+object whose state is ambiguous, or that depends on an object that cannot be trusted, presents its
+restrictive state.
 
 ### 4.2 An object owns its facts and its logic
 

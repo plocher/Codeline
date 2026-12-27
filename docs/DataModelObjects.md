@@ -1082,8 +1082,8 @@ The features enter the gate when the object is built.
 
 ### EXAMPLE: The CODE button for CP Corporal
 
-The CODE button has no term on the code line. A press is the trigger: the office's
-logic then reads every control of the station and states its controls in one packet.
+The CODE button has no term on the code line. A press sends the
+control packet of the station ([Code Line Interface](codeline/README.CodeLine.md#3-what-a-code-line-carries) 3).
 
 ## 9. `Object:INTERLOCKING`
 *The safety logic for the switches, signals and track circuits of one or more related control points.*
@@ -1231,8 +1231,8 @@ A layout can also state a departure from this logic ([Data Model](DataModel.md) 
 One is defined: an interlocking released to the crews, below.
 
 **A control from the dispatcher is a request.** The safety logic decides whether it is
-acted on, in three steps. A control that fails a step is not acted on, and the other
-controls of the same packet are judged on their own:
+acted on, in three steps, and judges each control of a packet on its own
+([Code Line Interface](codeline/README.CodeLine.md#53-what-the-field-does-with-a-packet) 5.3):
 
 | Step | What is checked | When it fails |
 | :--- | :--- | :--- |
@@ -1443,19 +1443,18 @@ track beyond it. The authority to occupy that track is the dispatcher's (a track
 warrant, a DTC block) or the yard's, and is not in the data model. At CP Corporal it
 is the move from the main track onto the beet loader track through switch 827.
 
-**A gang is treated as one switch, in everything.** A gang is a set of switches that
-move together on one demand: the two ends of a crossover, a switch and its derail. One
-of them is the leader only because its ID stands for the whole set, on a lever and
-on the code line. Each of the others states that it follows the leader, whether it is a switch
-or a derail, and `switch.authorization` is the
-leader's for all of them. The leader has no other standing. Wherever this logic speaks of a switch, a
+**A gang is treated as one switch, in everything.** What a gang is, with its leader and its
+followers, is in [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 ("A Gang Is One Switch to Everyone but the
+Field Unit"). One switch of a gang is the leader only because its ID stands for the whole gang, on a lever and
+on the code line, and `switch.authorization` is the
+leader's for every member. The leader has no other standing. Wherever this logic speaks of a switch, a
 gang is every one of its members together:
 
 | For one switch | For a gang |
 | :--- | :--- |
 | The points are free. | The points of every member are free. If one is not, no member moves. |
 | A demand becomes a command. | It becomes a command to every member. |
-| It is proven at an end. | Every member is proven at that end. If one is not, the gang is proven at neither end and neither end is indicated. |
+| It is proven at an end. | Every member is proven at that end ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4). |
 | It is a term of a route. | The gang is the term, for a route over any member. |
 | Its switch lock is released. | The release is for the gang. |
 
@@ -1565,10 +1564,8 @@ Then the interlocking calls the commands that carry a demand:
 | The dispatcher's lock is asked for | `lock()` of the switch, whatever the switch does. The release ends at once, and the lock is in place when the crew's lock is. |
 | A release is asked for, and the switch is not at `NORMAL` | Nothing. `switch.locked` does not change. |
 
-**Authority over a switch is handed over with the switch at normal.** That holds in
-both directions, for a `LOCKED` and for a `DUAL` switch: a release is taken only with
-the switch at normal, and the lock is in place only when the crew's lock is, which
-closes only on points proven normal. A release is asked for by the dispatcher's
+**Authority over a switch is handed over with the switch at normal**
+([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4, "Authority Is Handed Over at Normal"). A release is asked for by the dispatcher's
 control, and the lock is asked for by the dispatcher's control. The
 crew's lock plate requests, and grants nothing.
 
@@ -1617,9 +1614,9 @@ crew's switch lever counts from the dispatcher's release until his lock takes ef
   holds it off is `WL`. Between the two the office shows released against a lever at
   lock, so the lamp blinks. How the prototype's delivery sticks hold a lock control
   was not checked against a drawing.
-- **A crew that locks again does not end the release.** After step 3 the release
-  still stands, and the crew may open its lock again (step 2) while it stands. Once
-  the dispatcher has coded the lock it does not stand, and the crew's lock does not
+- **A crew that locks again does not end the release**
+  ([Code Line Interface](codeline/README.CodeLine.md#51-the-control-transaction--stored-demand-lifecycle) 5.1,
+  rule 4). Once the dispatcher has coded the lock, the crew's lock does not
   open again: `WL` picks up only through `WLS`.
 - **A release needs no request.** A crew asks by radio, or the dispatcher releases
   the switch before the crew is there. The release then stands, and the crew's lock
@@ -1650,11 +1647,8 @@ crew's switch lever counts from the dispatcher's release until his lock takes ef
   With `OR WL` the request stays up while the crew works the switch, and drops when
   the crew puts its lock lever back. That is how the dispatcher learns that the crew
   is done ([Code Line Interface](codeline/README.CodeLine.md) 5.1, rule 4).
-- **The ask is a request, as a control is.** Whether it was done is read from
-  `switch.locked`. Nothing is sent that says no.
-- **A `LOCKED` switch is at normal whenever it is locked.** The dispatcher never moves
-  it, and it comes back only at normal.
-- **A `DUAL` switch comes back at normal, and the dispatcher may then move it.**
+- **A refused ask changes nothing**, and nothing is sent that says no. A `LOCKED` and a `DUAL` switch come back at normal
+  ([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4, "Authority Is Handed Over at Normal").
 - **Where the crew's lever is the switch stand itself**, as on a hand-thrown switch,
   the lever and the points are one thing, and "the switch lever at normal" is the
   points at normal.
@@ -3776,8 +3770,8 @@ lock control, a track lamp of the model board) has the first equation, and blink
 only while the station is not current. While the lever is in transit no lamp of it blinks: no intent can be read from
 it, and the lamps go on showing what is indicated.
 
-**The stop lamp of a signal control has no indication of its own.** No indication says
-stop, so it is made from the two that exist, and it blinks while time runs as well:
+**The stop lamp of a signal control has no indication of its own.** The office derives it, as the
+[Code Line Interface](codeline/README.CodeLine.md#54-what-the-office-does-with-a-packet) 5.4 says:
 
 ```
 stop_lamp        := office.online AND ((NOT 830WGK AND NOT 830EGK) OR NOT station.current);
@@ -3989,9 +3983,9 @@ The terms of the two packets follow by rule from what the field unit works
 ([Code Line Interface](codeline/README.CodeLine.md) 7). Nobody states them.
 
 **A packet is its terms and nothing else.** Each end is built to know what a complete
-and correct packet of its station looks like: every term, in order, under its
-spelling. A packet with a missing, extra, unknown or misplaced term is malformed and
-is discarded as a whole. Nothing in the packet helps with that: no identity, no
+and correct packet of its station is: its terms, their order
+([Code Line Interface](codeline/README.CodeLine.md#4-station-content-is-complete-and-ordered) 4) and their
+spelling. Any other packet is malformed, and is discarded as a whole. Nothing in the packet helps with that: no identity, no
 version and no header. A station's controls go only to that station, and its
 indications come only from it.
 
@@ -4178,7 +4172,8 @@ and still lights its lamps from the indication packet.
 ### ROLE
 
 `field_unit`: the logic that the prototype kept in relays beside the track
-([Data Model](DataModel.md) 3.5). It holds one or more interlockings, each whole, and
+([Data Model](DataModel.md) 3.5). It holds one or more interlockings
+([Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4, "What Belongs to an Interlocking"), each whole, and
 the local logic of the place. It runs on a processor, which may run others
 ([`Object:PROCESSOR`](#21-objectprocessor)).
 
@@ -4268,7 +4263,8 @@ that is the usual case. The signals at its two ends hold it, and it has no follo
 move ([`Object:INTERLOCKING`](#9-objectinterlocking), "A single block is held by the
 signals at both of its ends").
 
-**Between two absolute signals it works as absolute permissive block.** The absolute
+**Between two absolute signals it works as absolute permissive block**
+([Codeline](Codeline.md#1-a-subdivision-governed-by-rules-not-just-wires) 1). The absolute
 signals at its two ends lead into the same track, and each clears only while the
 other is at stop. The H that one end receives from the other carries it: the track is
 vacant, and the far signal does not oppose
@@ -4683,8 +4679,8 @@ line give the words that a view prints (owner, 2026-12-25).
 At this point it seems correct that the current of traffic is a fact of the track (owner, 2026-12-26). Two bands that list one main track state the same current for it, or both state none, and a
 difference is a finding on each of the two. The sections of that main track then have no current. A main track whose current changes has an ID for each stretch.
 
-**The methods of operation are authorizations.** At this point it seems correct that they are TT&TO, DTC, TWC, CTC and Yard Limits, and that automatic block signals and a current
-of traffic, which are one thing on the track, give no authority (owner, 2026-12-25; [Data Model](DataModel.md) 3.3). How the signals of the track beyond an interlocking reach its routes is
+**What the methods of operation are**, and that automatic block signals and a current of traffic give no authority, is stated in
+[Background](Background.md#52-authority-and-methods-of-operation) 5.2 and [Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3. How the signals of the track beyond an interlocking reach its routes is
 in [`Object:INTERLOCKING`](#9-objectinterlocking).
 
 **An assignment is stated beside the bands, and it is not one.** It gives the stations
@@ -5762,7 +5758,7 @@ Everything else is the layout's.
 
 ### ROLE
 
-`line`: the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). The subdivision contains the line, and
+`line`: a line of the railroad ([Background](Background.md#51-trackage-lines-and-locations) 5.1), as the linear structure of a subdivision ([Data Model](DataModel.md) 3.3). The subdivision contains the line, and
 the line contains its locations, its stations, its equations, its bands, its assignments and its annotations.
 
 **A line is where its track is.** Its track is every thing of track that carries its tag (below), and it runs to its edges
@@ -7460,9 +7456,8 @@ None.
 | `track_circuit.TR` | `term`, volatile, `RO` | `UNASSERTED` | Computed. The track relay: every detector of the block has reported vacant for `interlocking.report_delay`, and the track is not shunted. It drops at once ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
 | `track_circuit.occupied` | `bool`, volatile, `RO` | `true` | `NOT TR`. A train is in the block. It follows the reports of its detectors, at once to occupied and after the report delay to vacant. `true` until a first report, and `true` while the report of any detector is lost: the appliance that makes it cannot be reached. Also `true` while the track circuit is shunted. |
 
-**Occupied is the restrictive state.** A track circuit that knows nothing says
-occupied, so that nothing moves and nothing clears over track that is not known to be
-vacant.
+**Occupied is the restrictive state**, and a track circuit that knows nothing says occupied
+([Codeline](Codeline.md#engineering-principles) 1, "Fail-Safe Restrictiveness & Positive Control"), so that nothing moves and nothing clears over track that is not known to be vacant.
 
 ---
 
@@ -7553,7 +7548,7 @@ stop.
 
 | Logical Type | Semantics |
 | :--- | :--- |
-| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move. `DISPATCHER`: the dispatcher. `DUAL`: the dispatcher, who can give the switch to a crew and take it back. `LOCKED`: a crew, after the lock is released; the dispatcher never moves the points. A dispatcher releases it, with an office's lock lever; a `LOCKED` or `DUAL` switch with no such lever is a mistake in the design. `CREW`: a crew, and the dispatcher has no part. |
+| `Authorization` (`DISPATCHER` \| `DUAL` \| `LOCKED` \| `CREW`) | Who may ask for the points to move, as [Codeline](Codeline.md#kinds-of-switches-who-asks-and-who-drives) 4 says for each word. A dispatcher releases a `LOCKED` switch, with an office's lock lever; a `LOCKED` or `DUAL` switch with no such lever is a mistake in the design. |
 | `Operation` (`POWER` \| `SPRING` \| `AUTOMATIC` \| `VARIABLE` \| `MANUAL`) | How the points move. `POWER`: a motor moves them on demand. `SPRING`: they return to normal by themselves. `AUTOMATIC`: they return on a trigger. `VARIABLE`: they stay where a train leaves them. `MANUAL`: a person throws them by hand, and there is no motor. |
 | `SwitchDirection` (`NORMAL` \| `NEITHER` \| `REVERSE`) | An end of the switch, or neither. `NEITHER`: nothing was asked, or the points are not proven at an end. |
 | `Location` | The ID of a location of a line ([`Object:LOCATION`](#28-objectlocation)). |
