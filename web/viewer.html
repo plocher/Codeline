@@ -59,6 +59,7 @@
   svg .name { font-size: 10px; fill: #333; }
   svg .small { font-size: 7.5px; }
   svg .mast { font-size: 9px; fill: #00603a; }
+  svg .lamp { fill: #f2c200; stroke: #1b1f24; stroke-width: .8; } svg .lamp.os { fill: #d62020; } svg .lamp.sel { stroke: #0a62d0; stroke-width: 2.5; }
   svg .tc { font-size: 8px; fill: #6b3fa0; } svg .tcmark { fill: #fff; stroke: #6b3fa0; stroke-width: 1.2; }
   svg text.tc.sel { fill: #0a62d0; } svg .tcmark.sel { stroke: #0a62d0; fill: #cfe0fa; }
   svg .mastsym line { stroke: #00603a; stroke-width: 1.5; }
@@ -1158,8 +1159,23 @@ function drawTrack(design, plan, axis, L) {
 
   // The track circuits: the ID of each under the track that it covers, or beside the name of its switch where it
   // covers no section. An optical one is marked at its joint, below.
-  const atSwitch = new Map();
+  const atSwitch = new Map(), covers = new Map();      // the key of a track circuit -> the keys of what it covers
   for (const [place, rec] of Object.entries((design.derived || {}).places || {}))
+    for (const [id, t] of Object.entries(rec["track circuit"] || {}))
+      covers.set(`${place}|track circuit|${id}`, (t.covers || []).map(c => keyOf(design, c, place)));
+  // The board of a machine shows what the dispatcher sees: a lamp for each block, in its track. The lamp of a block
+  // that covers a switch is red and stands at the switch, an OS section; any other is yellow.
+  const lamps = [];
+  if (plan.board)
+    for (const [place, rec] of Object.entries(places))
+      for (const [id, b] of Object.entries(rec.block || {})) {
+        const keys = (b["track circuits"] || []).flatMap(t => covers.get(keyOf(design, typeof t === "string" ? {"track circuit": t} : t, place)) || []);
+        const n = plan.all.find(m => m.kind === "switch" && keys.includes(m.id)), p = !n && plan.pieces.find(pc => pc.sections.some(k => keys.includes(k)));
+        const key = `${place}|block|${id}`;
+        if (n) lamps.push({cx: x(n) + plan.side(n, "normal") * 15, cy: y(n.lane), class: "lamp os", key});
+        else if (p) { const [lo, hi] = level(p); lamps.push({cx: (lo + hi) / 2, cy: p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2, class: "lamp", key}); }
+      }
+  for (const [place, rec] of plan.board ? [] : Object.entries((design.derived || {}).places || {}))
     for (const [id, t] of Object.entries(rec["track circuit"] || {})) {
       const keys = (t.covers || []).map(c => keyOf(design, c, place)), key = `${place}|track circuit|${id}`;
       const p = plan.pieces.find(pc => pc.sections.some(k => keys.includes(k))), n = !p && plan.all.find(m => keys.includes(m.id));
@@ -1199,7 +1215,7 @@ function drawTrack(design, plan, axis, L) {
     } else if (n.kind === "irj" || n.kind === "joint") {
       svg.append(el("line", {x1: cx, y1: cy - (n.kind === "irj" ? 7 : 3), x2: cx, y2: cy + (n.kind === "irj" ? 7 : 3), class: "joint"}));
       // An optical detector at the joint: a small diamond on it, with the ID in the corner that no mast uses.
-      (n.value["track circuits"] || []).forEach((t, i) => {
+      (plan.board ? [] : n.value["track circuits"] || []).forEach((t, i) => {
         const ref = typeof t === "string" ? {"track circuit": t} : t, key = `${ref.at || n.place}|track circuit|${ref["track circuit"]}`;
         whole.append(el("path", {d: `M${cx} ${cy - 4} L${cx + 4} ${cy} L${cx} ${cy + 4} L${cx - 4} ${cy} Z`, class: "tcmark", "data-thing": key}));
         whole.append(el("text", {x: cx + 5, y: cy - 5 - 9 * i, class: "tc", "data-thing": key}, ref["track circuit"]));
@@ -1234,6 +1250,7 @@ function drawTrack(design, plan, axis, L) {
       }
     }
   }
+  for (const l of lamps) whole.append(el("circle", {cx: l.cx, cy: l.cy, r: 4.5, class: l.class, "data-thing": l.key}));
   return whole;
 }
 
@@ -1287,6 +1304,7 @@ function show(design) {
       return v0 + (v1 - v0) * (c - c0) / (c1 - c0);
     };
     for (const n of plan.all) n.col = stretch(n.col);
+    plan.board = true;
     const boardAxis = axisOf(first, plan);
     const board = drawTrack(design, plan, boardAxis, first);
     board.style.display = "block";
