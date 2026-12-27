@@ -776,7 +776,7 @@ CHECKS = {
     "DTC block": ("DTC block", "A DTC block begins and ends at a location, or at a thing that is no station (3.4), lies in its band, and "
                                "shares no stretch with another (Data Model 4.3)."),
     "assignment": ("assignment", "An assignment runs forward, and a station is in one of each kind (3.4)."),
-    "station office": ("station, with several offices", "A station with an interlocking has an office, where the layout has several (Data Model 4.3)."),
+    "station office": ("station, with several offices", "A station with an interlocking that a dispatcher works has an office, where the layout has several (Data Model 4.3). A place that states the operator TOWER has none; the operator that a place leaves out is not read."),
     "interlocking track": ("controlled mast", "The masts of one place cover the track of an interlocking (Data Model 4.3)."),
     "method of operation": ("main track", "Main track has a method of operation (3.1)."),
     "crew switch on CTC main track": ("switch", "A switch with two ends or more on main track under CTC is not CREW."),
@@ -1697,7 +1697,8 @@ def check_assignments(ln):
     if len(known) > 1 and "office" not in SUBDIVISIONS[ln.sub]:
         for place in PLACES:
             at = place_location_of(place)
-            if at and at[0] == ln.name and at[1] in ln.stations and at[1] not in taken and has_interlocking(place):
+            if (at and at[0] == ln.name and at[1] in ln.stations and at[1] not in taken and has_interlocking(place)
+                    and PLACES[place].get("operator") != "TOWER"):
                 finding("station office", None, {"line": ln.name, "station": at[1]}, f"its interlocking {place} has no office: "
                         f"no assignment gives it one, and subdivision {ln.sub} states none")
 

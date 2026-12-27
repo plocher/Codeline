@@ -124,7 +124,7 @@ carries.
 | Switch lock, of a switch | `WLS`: `unlock()`; unasserted, `lock()`. | `WLK`: the switch's `WLK`. `WLQK`: the crew's request. |
 | Signal | `LGS`: `left()`. `RGS`: `right()`. `HS`: `stop()`. `FLS`: `fleet()`; unasserted, `stick()`. *Fleeting is not built.* | `LGK`, `RGK`: `signal.direction`. `TEK`: `signal.timing`. `FLK`: the signal's `FL`. |
 | Maintainer call | `MCS` | `MCK` |
-| Track circuit | None. | `TK`: `track_circuit.occupied`. |
+| Block | None. | `TK`: the block is occupied ([`Object:BLOCK`](../DataModelObjects.md#34-objectblock)). The program has one object for the track circuit and the block, and its term is `track_circuit.occupied` ([plocher/Codeline#75](https://github.com/plocher/Codeline/issues/75)). |
 | Lamp that repeats a field lamp | None. | The lamp is lit. |
 
 The appliance in a term's name is the bare name of the object inside its interlocking
@@ -288,7 +288,7 @@ The controls are the dispatcher's terms, worked out from the plant as the data m
 ### 7.3 Indications: from the Plant, and from Model-Board Lamps
 
 - What the dispatcher controls is also indicated, from the same set: switch `NORMAL`/`REVERSE`, signal `LEFT`/`RIGHT`/`TIME`, lock `RELEASED`/`REQUEST`, maintainer `CALL`.
-- A **model-board lamp** contributes, for each token it consumes, the term of the one appliance that reports that token: a track circuit, a switch's OS circuit (the circuit is the appliance), or a field lamp. The term goes to the **reporter's** station, wherever on the board the lamp sits. A lamp lit by an expression over several tokens contributes each token's term.
+- A **model-board lamp** contributes, for each token it consumes, the term of the one thing that reports that token: a block, a switch's OS section (which is a block), or a field lamp. The term goes to the **reporter's** station, wherever on the board the lamp sits. A lamp lit by an expression over several tokens contributes each token's term.
 - A token that no appliance reports, or that several report, is a **problem**: the deriver lists it and exits non-zero. It never invents a term.
 
 ### 7.4 Ordering Rule

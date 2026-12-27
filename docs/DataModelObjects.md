@@ -1115,10 +1115,10 @@ both directions on any track, and that includes double track ([Data Model](DataM
 **An interlocking is worked by a dispatcher or by a tower operator**, and it states
 which in `interlocking.operator`:
 
-| `interlocking.operator` | Who works it | Its office |
+| `interlocking.operator` | Who works it | Where its levers and lamps are |
 | :--- | :--- | :--- |
-| `DISPATCHER` | A dispatcher, from a distance. | The office that its station is assigned to, joined by a code line ([Data Model](DataModel.md) 3.3). |
-| `TOWER` | An operator at the place. | A tower: an office of its own for this interlocking, with no code line ([`Object:OFFICE`](#13-objectoffice)). |
+| `DISPATCHER` | A dispatcher, from a distance. | In the office that its station is assigned to, joined by a code line ([Data Model](DataModel.md) 3.3). |
+| `TOWER` | An operator at the place. | In a tower: at the interlocking, on its field unit, with no code line and no office ([`Object:OFFICE`](#13-objectoffice)). |
 
 Where it states neither, it is `DISPATCHER` under CTC and `TOWER` under any other
 method of operation. A subdivision of an era before CTC has no CTC, so its interlockings
@@ -2281,7 +2281,8 @@ still blinks: the control was not kept, and the dispatcher presses CODE again.
 prototype the two rails are the circuit: the wheels of a train shunt it, and the track
 relay drops. At this point it seems correct that this object is the single track circuit,
 and that [`Object:BLOCK`](#34-objectblock) groups one or more of them into what the
-dispatcher sees (owner, 2026-12-22; [Data Model](DataModel.md) 3.4).
+dispatcher sees (owner, 2026-12-22; [Data Model](DataModel.md) 3.4). The track circuit is the device, and the track that it covers is a block, or a cut section
+of one. Only the block is reported ([`Object:BLOCK`](#34-objectblock)).
 
 | What it is | Its ID, as the railroad numbers it |
 | :--- | :--- |
@@ -2295,7 +2296,7 @@ The ID is that of its track relay's circuit, as `829T1` is on a drawing.
 
 | The detector | It covers |
 | :--- | :--- |
-| Current-sensing | Everything between its insulated joints: whole switches and whole sections. It runs out from the spot where it is placed to those joints, in every direction. |
+| Current-sensing | Everything between its insulated joints: whole switches and whole sections. It runs out from the spot where it is placed to those joints, or to the end of the track, in every direction. |
 | Optical | The spot where it stands. |
 
 **The designer places it.** These can stand between the same insulated joints:
@@ -3665,13 +3666,8 @@ toward Sargent.
 ### ROLE
 
 `office`: what issues the control demands of its territory ([Data Model](DataModel.md) 3.5) and shows their results, in the forms that the
-[Code Line Interface](codeline/README.CodeLine.md#1-the-code-line-is-a-reflection-of-the-panel) 1 gives. A tower is the office of one interlocking that an
-operator works at the place ([`Object:INTERLOCKING`](#9-objectinterlocking)). It has
-no code line, and its panel and its model board are the same as any office's. It has
-its CODE button as well: nothing mechanical keeps a lever of the panel from moving, as
-the locking bed of an interlocking machine did, so a lever states a demand only when
-the operator presses the button. What a CTC machine sends over the code line, a tower
-hands to its interlocking directly. It holds the controls of its stations (for each
+[Code Line Interface](codeline/README.CodeLine.md#1-the-code-line-is-a-reflection-of-the-panel) 1 gives. An office is the levers and lamps of its interlockings
+moved away from them, and joined to their field units by a code line ([Data Model](DataModel.md) 3.5, "The tower, pulled apart"). It holds the controls of its stations (for each
 station a column or more of switch, signal and lock controls, and one CODE button) and
 the office's end of the code line.
 
@@ -3693,20 +3689,21 @@ follow by rule from what the field unit works
 ([Code Line Interface](codeline/README.CodeLine.md) 7), so a control with no lever is
 sent unasserted, and an indication with no lamp is not shown.
 
-**An indication of track exists where a lamp of the model board shows it.** A track
-circuit does not say whether the dispatcher sees it. The lamp says it: a track lamp
-**shows** one track circuit, or one block. There are three cases:
+**An indication of track exists where a lamp of the model board shows it.** What is indicated is a block, and never a
+track circuit below it ([`Object:BLOCK`](#34-objectblock)). A block
+does not say whether the dispatcher sees it. The lamp says it: a track lamp
+**shows** one block. There are three cases:
 
 | Track | Its lamp | What is indicated |
 | :--- | :--- | :--- |
-| An OS section | Follows by rule. Every OS section has a lamp. | The track circuit (`829T1K`). |
-| Signaled track between two interlockings | Follows by rule: one lamp for the track between them, and a traffic lamp for each direction. | Each track circuit of that track, by the interlocking that reads it (`832TK`). Nothing more is indicated where it is an automatic block, and nothing for traffic. |
-| Any other track circuit | Only where the designer places a lamp. | That track circuit, or the block that the lamp names. |
+| An OS section | Follows by rule. Every OS section has a lamp. | Its block (`829T1K`). |
+| Signaled track between two interlockings | Follows by rule: one lamp for the track between them, and a traffic lamp for each direction. | Each block of that track, by the interlocking that reads it (`832TK`). Nothing more is indicated where it is an automatic block, and nothing for traffic. |
+| Any other block | Only where the designer places a lamp. | The block that the lamp names. |
 
-A track circuit that no lamp shows has no indication. The interlocking reads it for
+A block that no lamp shows has no indication. The interlocking reads it for
 its locking and its signals all the same.
 
-A lamp that shows the track of several track circuits at one field unit shows one block made
+The track of several track circuits at one field unit is one block made
 of them, and the field unit sends one indication for it. The arrival lamp at
 Watsonville shows the staging ladder as the block `841T`, and the departure lamp shows
 `843T`.
@@ -3716,14 +3713,14 @@ automatic block, the block follows from the track, and the designer can name it
 ([`Object:AUTOMATIC_BLOCK`](#16-objectautomatic_block)); a single block is shown the
 same way. The dispatcher needs to know
 whether a train is using the block, not which track circuit it is on, so the block has
-one lamp, and the lamp states the block: `<id>BK`. The model holds what the block is
-made of: its track circuits, and the interlocking that reads each. From that the
-office's logic for the lamp is made, as the OR of those track circuits' indications.
-The designer does not write the track circuits out, and no interlocking indicates the
-block: each sends the track circuits it reads, by their own names, once. Between
-Corporal and Sargent there are three track circuits. Corporal reads two of them and
+one lamp, and the lamp states the block: `<id>BK`. The model holds what the track between them is
+made of: its blocks, and the interlocking that reads each. From that the
+office's logic for the lamp is made, as the OR of those blocks' indications.
+The designer does not write them out, and no interlocking indicates the
+whole: each sends the blocks it reads, by their own names, once. Between
+Corporal and Sargent there are three blocks. Corporal reads two of them and
 Sargent the third, neither knows the other's, and the office is where they meet. A
-designer who wants to see a single track circuit places a lamp for it.
+designer who wants to see one stretch alone makes it a block and places a lamp for it.
 
 **The traffic lamp is the office's, and it holds itself.** It lights when the signal
 into the section is indicated clear, and it stays lit until the whole block is
@@ -3854,11 +3851,16 @@ received. Each is a lamp-like output ([`Appliance:LAMP`](appliances/README.Appli
 their lamps. A control reads nothing. The office never reads an object of the field,
 and never commands one: what it knows of the railroad is the indication packet.
 
-**A tower** is a local office without a code line: a local control panel, whose levers reach
-its field unit directly. The field unit's logic then reads the levers and sets the lamps,
+**A tower** is the levers and lamps of one interlocking at the interlocking: a local control panel, whose levers reach
+its field unit directly. It has no code line, and it is no office: an office always has a code line, and a place that is
+worked from a tower is assigned to none. The field unit's logic reads the levers and sets the lamps,
 with the same lamp equations, as it does for a crew's control on a fascia. At this point it
 seems correct that a tower is electrically like the levers of motorized switches and signals
-on a fascia, and is not crew operated (owner, 2026-12-26):
+on a fascia, and is not crew operated (owner, 2026-12-26). The local panel of an interlocking that a dispatcher works, such as the
+crew's levers of its `DUAL` switches, is in the field in the same way, and the office of that interlocking is only the remote levers and lamps.
+The panel of a tower has its CODE button: nothing mechanical keeps a lever from moving, as
+the locking bed of an interlocking machine did, so a lever states a demand only when
+the operator presses the button.
 
 | What | Who has it |
 | :--- | :--- |
@@ -6264,8 +6266,18 @@ So the dispatcher learns of a train in two ways: directly by the occupancy, and 
 
 **A block is the result of the terms below it.** At this point it seems correct that track circuits are the mechanism, devices with batteries, relays and tuned circuits; that
 sections, cut and otherwise, are track with insulated joints and track circuits, as the maintainers install, wire and name it; and that a block is a set of
-sections (owner, 2026-12-26). *Proposed, and not yet ruled:* the members of a block stay its track circuits in this catalog and in the file, and each stands
-for the cut section with its detector, since [`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit) is one detector and the track that it covers.
+sections (owner, 2026-12-26):
+
+| The term | What it is |
+| :--- | :--- |
+| Track circuit | The device: an appliance, wired to a field unit or behind a Smart Appliance ([`Object:TRACK_CIRCUIT`](#10-objecttrack_circuit)). |
+| Cut section | One of the shorter stretches that a long block is built from, each between insulated joints or the end of the track, and each with its own track circuit. It has the ID of its track circuit. |
+| OS section | The stretch that covers a switch to its fouling points, with the rail that lies inside. It is a block, or a cut section of one. |
+| Block | A set of them. It is what the signals read and what the dispatcher is shown, and it alone is reported on the code line. |
+
+The ordinary block has one track circuit and no cut sections: block, stretch and track circuit are one, with one ID, as `829T1` is. A designer can build the OS of
+switch 827 at Corporal as one block of two cut sections, `827T1` and `827DT1`. A block lists its track circuits, and each stands for its cut section.
+The word "section" alone is a length of track, and [`Object:SECTION`](#33-objectsection) is one; a stretch of detection is always a cut section or an OS section.
 
 At this point it seems correct that the
 designer places insulated joints and track circuits, and then groups the track circuits into blocks (owner, 2026-12-22;
@@ -7412,7 +7424,7 @@ None.
 | `interlocking.out_of_service` | `bool`, volatile, `RO` | `false` | A maintainer has the interlocking. Written by `outOfService()` and `inService()`. It is the interlocking's state about itself. Beside it the interlocking holds its provisioning, and no operating state about any object. |
 | `interlocking.without_office` | `WithoutOffice`, NV config, `VITAL` | `HOLD` | The layout's choice, stated once and given to every interlocking. |
 | `interlocking.report_delay` | `duration_ms`, NV config, `VITAL` | `100` | The layout's value, stated once and given to every interlocking. The longest time that a report may take to reach the logic, and a requirement on every binding in use. The track relay, the proofs of a switch and of a signal at stop, and `H` onto track whose H another place gives are slow to pick up by it ([`Object:INTERLOCKING`](#9-objectinterlocking), "The report delay"). |
-| `interlocking.operator` | `Operator`, NV config, `VITAL` | `DISPATCHER` under CTC, `TOWER` otherwise | Who works the interlocking, and so where its office is. |
+| `interlocking.operator` | `Operator`, NV config, `VITAL` | `DISPATCHER` under CTC, `TOWER` otherwise | Who works the interlocking, and so where its levers and lamps are. |
 | `interlocking.released_to_crews` | `bool`, volatile, `RO` | `false` | Computed, from `code_line.office_lost` and the preference. No office works the interlocking, and the crews have it ([`Object:INTERLOCKING`](#9-objectinterlocking)). |
 
 ---

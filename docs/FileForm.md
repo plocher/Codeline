@@ -257,7 +257,7 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
 | `joint` | A joint that is not insulated: what is on each side | 3.11 |
 | `edge` | Where the layout's track stops, and what is beyond | 3.12 |
 | `track circuit` | One detector, and where it stands | 3.13 |
-| `block` | The track circuits that the dispatcher sees as one | 3.13 |
+| `block` | The track circuits that the signals read and the dispatcher sees as one | 3.13 |
 | `signal` | The time of one signal | 3.14 |
 | `mast` | Its kind, its signal, its direction and its heads | 3.15 |
 | `maintainer call` | The house where a call lamp stands | 3.16 |
@@ -1385,7 +1385,7 @@ The place is a control point of the timetable. A view draws its box and writes `
 </td><td>
 
 **`operator`** · `DISPATCHER` or `TOWER` · Optional · Default: `DISPATCHER` where the method is CTC, `TOWER` elsewhere<br>
-Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). `TOWER`: from a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)).
+Who works the interlocking of this place ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). `TOWER`: from a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). Such a place is assigned to no office (3.4), and its levers and lamps are in the field (3.19).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1995,7 +1995,7 @@ Switches with no insulated joint between them can share one track circuit, and e
 | `current-sensing` | Everything between its insulated joints. From where it stands it runs out, in every direction, to the nearest insulated joints or edges, or to the ends of a switch with the default OS section (3.8). |
 | `optical` | The spot where it stands. |
 
-**An OS section is a track circuit that covers a switch**, at least to its fouling points. It can cover more, as `827T1` at Corporal covers
+**An OS section is the stretch of detection that covers a switch**, at least to its fouling points. It is a block, or a cut section of one. It can cover more, as `827T1` at Corporal covers
 derail `827D` and the track between ([`Object:TRACK_CIRCUIT`](DataModelObjects.md#10-objecttrack_circuit)).
 
 Two current-sensing detectors between the same insulated joints are a finding on each. An optical detector can stand there
@@ -2020,7 +2020,7 @@ beside a current-sensing one, and the two are track circuits of one block.
 </td><td>
 
 **`track circuits`** · list of references to track circuits, ordered along the track · Expected<br>
-The track circuits that are reported as one.
+The track circuits that are reported as one. Each stands for its cut section, and only the block is reported ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)).
 
 </td></tr>
 </table>
@@ -2202,7 +2202,7 @@ Where it stands.
 
 ### 3.18 `office`
 
-A CTC machine or a tower ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). `offices` holds each office under its
+A CTC machine ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). `offices` holds each office under its
 ID, and that ID is the one that an assignment states (3.4).
 
 <table width="100%">
@@ -2242,8 +2242,7 @@ that is built (3.22) names the control or the lamp that it serves by what that c
 Each of them is at the place of the thing that it controls or shows, and the office is the one that works that place:
 the office that the station of that place is assigned to (3.4).
 The track lamp and the two traffic lamps of a stretch between two interlockings are one set, at the line and at
-neither end (4.1). Where two offices meet in the stretch, both machines show that set. That is how two dispatchers, or
-a tower and a dispatcher, see the traffic that arrives and departs between them.
+neither end (4.1). Where two offices meet in the stretch, both machines show that set. That is how two dispatchers see the traffic that arrives and departs between them.
 
 ### 3.19 `field unit`
 
@@ -2283,6 +2282,11 @@ A crew that has a lock control asks with it for the release of the switch, and m
 the lock is open. One that has none asks by voice, and its switch control works once the dispatcher has released the switch ([`Object:LOCK_CONTROL`](DataModelObjects.md#6-objectlock_control)). Switch 827 of Corporal has a lock
 control in the office and, in the field, a lock control and a switch control. A place states the levers and the lamps
 that these rules do not give, in its `field` section (3.6).
+
+**A place whose `operator` is `TOWER` has its whole panel in the field.** *Proposed, and not yet ruled:* its field unit has, beside the crew's controls, every control and lamp
+that the table of 3.18 gives an office for that interlocking, and an element names each with `in`: `"field"` (3.22).
+
+> **Not built yet.** The expander writes no control and no lamp for a tower.
 
 ### 3.20 `processor`
 

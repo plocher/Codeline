@@ -30,10 +30,11 @@ one place in command and control ([Background](Background.md) 5.4).
 | Aspect | What a signal shows to a train: the colors or positions of its heads. |
 | Automatic block | Two or more blocks of signaled main track between two ends, as one named unit. A single block between two interlockings is not one ([`Object:AUTOMATIC_BLOCK`](DataModelObjects.md#16-objectautomatic_block)). |
 | Automatic block signal (ABS) | A signal that the track circuits ahead of it work, with no person. It protects a block and gives no authority ([Background](Background.md) 5.2). |
-| Block | One track circuit or more, reported to the dispatcher as one. It is occupied while any of them is ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)). An **authority block** is another thing, the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
+| Block | One track circuit or more, read by the signals and reported to the dispatcher as one. It is occupied while any of them is, and it alone is reported ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)). An **authority block** is another thing, the unit of a grant of authority: the track between block signals, a named DTC block, the limits of a track warrant. |
 | Branch | A secondary line that leaves a main route. In the data model it is a subdivision of its own ([`Object:SUBDIVISION`](DataModelObjects.md#26-objectsubdivision)). |
 | Control point, home signal | See [Background](Background.md) 5.3. Each signal of an interlocking is one control point ([`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking)). |
 | Crossover | Two switches and a short track that join two tracks side by side. A crossover between two main tracks is main track, and no siding ([Data Model](DataModel.md) 3.3). |
+| Cut section | One of the shorter stretches that a long block is built from, each between insulated joints or the end of the track, with its own track circuit and that track circuit's ID ([`Object:BLOCK`](DataModelObjects.md#34-objectblock)). |
 | Dark track | Track that no track circuit covers. A design that states no detection is dark ([Data Model](DataModel.md) 3.4). |
 | Direction of traffic, directional stick | Two things are called direction. The direction authorized is the absolute signal that the dispatcher cleared, until it is released. The direction of traffic of automatic block signaling is what a train was seen to do: the directional stick `SR` of an automatic block signal, held while the train that passed it is in its block ([`Object:SIGNAL`](DataModelObjects.md#11-objectsignal)). |
 | Distance | How far a location is from the origin of its line, as a number. A preference of the layout says whether it is in miles, in kilometers, or in miles and chains ([Data Model](DataModel.md) 3.3). |
@@ -57,7 +58,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Maintainer call | A lamp at a house that the dispatcher lights to call the signal maintainer. |
 | Train order signal | A signal at a station with which its operator tells an approaching train whether there are train orders for it. It has a face for each direction. `STOP`: Form 31 orders, which the engineer signs for. `APPROACH`: Form 19 orders, taken on the move. `CLEAR`: none ([`Object:TRAIN_ORDER_SIGNAL`](DataModelObjects.md#24-objecttrain_order_signal)). |
 | Method of operation | See [Background](Background.md) 5.2. |
-| OS section | A track circuit that covers a switch, at least to its fouling points. It can cover more, such as a derail beside the switch and the track between ([Data Model](DataModel.md) 3.4). The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
+| OS section | The stretch of detection that covers a switch, at least to its fouling points. It is a block, or a cut section of one. It can cover more, such as a derail beside the switch and the track between ([Data Model](DataModel.md) 3.4). The office sees when a train is on it. The letters come from "on sheet": a station recorded a passing train's number and time on its sheet and reported them to the dispatcher by telegraph. Under CTC there is no sheet, and a train "on the switch" at a control point gives the office the same knowledge. |
 | Platform | Where passengers board. It belongs to a station and serves one section or two ([`Object:PLATFORM`](DataModelObjects.md#30-objectplatform)). |
 | Permissive signal | A signal that a train may pass at stop, after stopping, at restricted speed. |
 | Reachable route | A path over the track from one endpoint to another, over detected and dark track alike. The routes between two endpoints are a set ([Data Model](DataModel.md) 3.4). |
@@ -65,7 +66,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Powered, locked and dual switch | See [Background](Background.md) 5.3. |
 | Restrictive, permissive | Of two states, the restrictive one allows less. A signal at stop is restrictive. A signal at clear is permissive. |
 | Run | The track of one line from a switch to the next switch, or to an edge, through any joints on the way. The validation checks read a siding and a crossover on it ([Data Model](DataModel.md) 3.3). |
-| Section | The rails between two joints: the edge of the track graph. A siding, a house track or an industry track is one section, and further joints can cut it into several, which make one run ([`Object:SECTION`](DataModelObjects.md#33-objectsection)). |
+| Section | The rails between two joints: the edge of the track graph. A siding, a house track or an industry track is one section, and further joints can cut it into several, which make one run ([`Object:SECTION`](DataModelObjects.md#33-objectsection)). Alone, the word is any length of track; a stretch of detection is always a cut section or an OS section. |
 | Selector | One control that asks for a set of switches at once, as the positions of a ladder ([`Object:SELECTOR`](DataModelObjects.md#17-objectselector)). |
 | Siding | Track beside a main track where trains meet and pass. The validation checks read it from the bands: a run with the tag `main track` that begins further inside a band of main tracks and returns to main track of its line, except the run of a crossover ([Data Model](DataModel.md) 3.3). |
 | Sign | A post beside the track with something for a train to read. A speed sign stands where a speed limit changes ([`Object:SIGN`](DataModelObjects.md#41-objectsign)). |
@@ -109,7 +110,7 @@ one place in command and control ([Background](Background.md) 5.4).
 | Linear structure, position | See [Data Model](DataModel.md) 3.3. |
 | Term | One relay of the AREMA and AAR circuits as an object holds it, asserted or unasserted, and one control or indication of a packet ([Data Model Objects](DataModelObjects.md#1-the-form-of-an-entry)). |
 | Territory | See [Data Model](DataModel.md) 3.5. |
-| Tower | A local office without a code line ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). |
+| Tower | The levers and lamps of one interlocking, at the interlocking: a local control panel on its field unit. It has no code line and is no office ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). |
 | Model board | The panel of a CTC machine that carries the track diagrams and their lamps ([Data Model](DataModel.md) 3.5). |
 | Office unit | The equipment of an office: a CTC machine, or its equivalent on a screen. |
 | Recipe | A saved show and hide of Studio, by object type, tag, layer, group or place ([`Object:RECIPE`](DataModelObjects.md#39-objectrecipe)). |

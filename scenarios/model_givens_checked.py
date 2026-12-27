@@ -827,6 +827,13 @@ STAND_IN_CASES = [
                             {"from": "Logan", "to": "Watsonville Junction", "is": "SouthCTC"}])),
      ["station office: Coast Sargent: its interlocking Sargent has no office: no assignment gives it one, and subdivision Coast states none"],
      "two offices, and a station with an interlocking that is assigned to neither"),
+    (lambda d: (d["offices"].update(NorthCTC={}), d["processors"]["SouthCTC"]["runs"].append({"office": "NorthCTC"}),
+                d["places"]["Sargent"].update(operator="TOWER"),
+                at(d, ("layout", "subdivision", "Coast", "line", "Coast")).update(
+                    office=[{"from": "San Jose", "to": "Luchessa", "is": "NorthCTC"},
+                            {"from": "Carnadero", "to": "Corporal", "is": "SouthCTC"},
+                            {"from": "Logan", "to": "Watsonville Junction", "is": "SouthCTC"}])),
+     [], "two offices, and a station whose interlocking is worked from a tower and is assigned to neither"),
     (lambda d: (d["processors"]["SouthCTC"]["elements"].clear(), d["places"]["Corporal"]["irj"]["J2"]["masts"].clear(),
                 d["places"]["Christopher"]["irj"]["J8"]["masts"].clear()),
      ["Christopher: mast placement: 816WAB: no joint lists it",

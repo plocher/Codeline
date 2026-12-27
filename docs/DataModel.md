@@ -112,7 +112,7 @@ gives the tests for both.
 | Interlocking | One or more related control points, and the safety logic that works them. | [`Object:INTERLOCKING`](DataModelObjects.md#9-objectinterlocking), for a switch. The requirements that need a route have their features in `Object:ROUTE`. |
 | Field unit | The holder of the safety logic and the local logic for one or more interlockings. | [`Object:FIELD_UNIT`](DataModelObjects.md#15-objectfield_unit) |
 | Code line | The controls and the indications between an office and its stations, and the status of each end. | [`Object:CODE_LINE`](DataModelObjects.md#14-objectcode_line) |
-| Office | A CTC machine or a tower, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
+| Office | A CTC machine, with its territory. | [`Object:OFFICE`](DataModelObjects.md#13-objectoffice) |
 | Processor | The computer that offices and field units run on, with its I/O. | [`Object:PROCESSOR`](DataModelObjects.md#21-objectprocessor) |
 | House | The bungalow at a control point, with its location on the line. | [`Object:HOUSE`](DataModelObjects.md#22-objecthouse) |
 | Sign | A post beside the track with something for a train to read, such as a speed limit. It stands at a location, for one direction of travel. | [`Object:SIGN`](DataModelObjects.md#41-objectsign) |
@@ -300,7 +300,7 @@ hold that.
 issues the dispatcher's control demands and shows their results
 ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)). At this point it seems correct that
 only what the dispatcher controls has an office, so a station with nothing that he controls is
-assigned to none (owner, 2026-12-26). A tower is an office of its own, and its operator is the
+assigned to none (owner, 2026-12-26). A place that is worked from a tower is assigned to none either: a tower's levers and lamps are in the field, and its operator is the
 dispatcher of what is inside it. Dark track has none, and a dispatcher under timetable and
 train order controls no appliance.
 At this point it seems correct that a dispatcher has no record, and that nothing in the
@@ -1241,8 +1241,8 @@ Neither office works a switch or a signal of the other. They coordinate in two w
 The safety logic on each side is in its own field units, and it does not depend on
 what the people arrange by voice.
 
-**A tower** ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)) has a
-territory of its own, and its operator coordinates with a dispatcher as above.
+**A tower** ([`Object:OFFICE`](DataModelObjects.md#13-objectoffice)) has the
+interlocking that it works as its territory, and its operator coordinates with a dispatcher as above.
 
 The switch where a spur leaves a CTC main line is on both diagrams, because it is
 powered, locked or dual ([Background](Background.md) 5.3). A switch further along the
