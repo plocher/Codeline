@@ -121,8 +121,7 @@ SCENARIO("a switch that the dispatcher works: a control that was not allowed is 
   CHECK(b.sw.demanded() == SwitchDirection::Normal);
 }
 
-// CATALOG: the catalog has the indication at NORMAL (REVERSE) after the control and before the
-// points move. NWC needs the demand, so it drops in the tick of the control: the indication is
+// NWC needs the demand, so it drops in the tick of the control: the indication is
 // (NORMAL) (REVERSE) from then until the points are proven at REVERSE.
 SCENARIO("a switch that the dispatcher works: the indication follows the report") {
   Dispatched b;
@@ -442,6 +441,112 @@ SCENARIO("an object is identified by its ID, and its name is a label that may be
   CHECK(std::string_view(sw.id()) == "829" && std::string_view(sw.name()) == "West switch");
   CHECK(std::string_view(sig.id()) == "830" && std::string_view(sig.name()) == "West switch");  // a name need not be unique
   CHECK(std::string_view(il.id()) == "Corporal" && std::string_view(il.name()).empty());
+}
+
+// ---- What a route is made of ----
+
+namespace {
+
+// A signal with one mast to the left and one route without a switch, over track circuit OS.
+struct Plain {
+  testing::StandInSensor sOS, sA1, sA2;
+  testing::StandInMast mast;
+  model::TrackCircuit os{{"OS", kDelayMs}, sOS};
+  model::TrackCircuit a1{{"A1", kDelayMs}, sA1};
+  model::TrackCircuit a2{{"A2", kDelayMs}, sA2};
+  model::Signal sig{{"2", model::SignalKind::Absolute, 2000, kDelayMs}};
+  model::Interlocking il;
+  model::Interlocking::SignalId id;
+  model::Interlocking::RouteId rid = model::Interlocking::kNone;
+  model::Route route;
+  uint32_t now = 1000;
+
+  explicit Plain(uint32_t delay_ms = kDelayMs) : il({"bench", delay_ms}) {
+    route.mast = sig.addMast(model::SignalDemand::Left, mast);
+    route.section(sig, model::SignalDemand::Left).on(os);
+    id = il.add(sig);
+  }
+  void start() {
+    rid = il.add(route);
+    il.ahead(rid, true, true);
+    pass(2000 + kSettleMs);
+  }
+  void tick() {
+    now += kTickMs;
+    sOS.tick(now);
+    sA1.tick(now);
+    sA2.tick(now);
+    mast.tick(now);
+    il.tick();
+    os.tick(now);
+    a1.tick(now);
+    a2.tick(now);
+    sig.tick(now);
+  }
+  void pass(uint32_t ms) {
+    for (uint32_t t = 0; t < ms; t += kTickMs) tick();
+  }
+  // How long H is held back after the stick has dropped.
+  uint32_t waited() {
+    il.control(id, model::SignalDemand::Left);
+    while (sig.terms().LAS) tick();
+    tick();  // the second stage: the route is consented to with the stick down
+    const uint32_t from = now;
+    while (!sig.routeTerms(0).H && now - from < 60000) tick();
+    return now - from;
+  }
+};
+
+}  // namespace
+
+SCENARIO("the wait of a route is twice the report delay of its interlocking for each place that its H passes") {
+  for (uint32_t delay_ms : {100u, 250u}) {
+    for (uint8_t places : {0, 1, 3}) {
+      Plain b(delay_ms);
+      CHECK(b.il.reportDelayMs() == delay_ms);
+      b.route.places = places;
+      b.start();
+      CHECK(b.waited() == 2 * delay_ms * places);
+    }
+  }
+}
+
+SCENARIO("the approach of a route is vacant only when each of its track circuits is, and is never known vacant with none") {
+  Plain two;
+  two.route.inRear(two.a1).inRear(two.a2);
+  two.start();
+  CHECK(two.sig.terms().LAR);
+  two.sA2.shunt(true);
+  two.pass(kSettleMs);
+  CHECK(!two.sig.terms().LAR);
+  two.sA2.shunt(false);
+  two.sA1.shunt(true);
+  two.pass(kSettleMs);
+  CHECK(!two.sig.terms().LAR);
+  two.sA1.shunt(false);
+  two.pass(kSettleMs);
+  CHECK(two.sig.terms().LAR);
+
+  Plain none;
+  none.start();
+  CHECK(!none.sig.terms().LAR);
+}
+
+SCENARIO("a route that was given more than it holds is refused, and not run without what is missing") {
+  using model::RouteSection;
+  model::Switch sw({"W", Authorization::Dispatcher, Operation::Power}, nullptr);
+  const auto refused = [&](auto&& overfill) {
+    Plain b;
+    b.il.add(sw);
+    overfill(b);
+    return b.il.add(b.route) == model::Interlocking::kNone && !b.il.valid();
+  };
+  CHECK(!refused([](Plain&) {}));
+  CHECK(refused([](Plain& b) { for (int i = 0; i < RouteSection::kMaxTrackCircuits; ++i) b.route.sections[0].on(b.a1); }));
+  CHECK(refused([&](Plain& b) { for (int i = 0; i <= RouteSection::kMaxSwitches; ++i) b.route.sections[0].over(sw, SwitchDirection::Normal); }));
+  CHECK(refused([](Plain& b) { for (int i = 0; i <= RouteSection::kMaxTrackCircuits; ++i) b.route.inRear(b.a1); }));
+  CHECK(refused([](Plain& b) { for (int i = 0; i <= RouteSection::kMaxTrackCircuits; ++i) b.route.ahead(b.a1); }));
+  CHECK(refused([](Plain& b) { for (int i = 0; i < model::Route::kMaxSections; ++i) b.route.section(b.sig, model::SignalDemand::Left); }));
 }
 
 SCENARIO("an interlocking holds what it was built for, and says so past that") {

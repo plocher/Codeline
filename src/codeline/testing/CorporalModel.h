@@ -12,10 +12,16 @@
 //   830W  mast 830WAB, to the left. Section 1: 830 LEFT, 829 NORMAL, 829T1.
 //         Section 2: 828 LEFT, 827 NORMAL, 827T1. Tail: H and D from
 //         Christopher. Approach: 832T.
+//   830W2 mast 830WAB, to the left. 830 LEFT, 829 REVERSE, 829T1. Tail: H and
+//         D from Christopher, for main track 2. Approach: 832T.
 //   830E  mast 830EAB, to the right. 830 RIGHT, 829 REVERSE, 829T1. Tail: the
 //         single track 832T, which Corporal reads, and H and D from Sargent.
 //   828E  mast 828EA, to the right. Section 1: 828 RIGHT, 827 NORMAL, 827T1.
 //         Section 2: 830 RIGHT, 829 NORMAL, 829T1. Tail: as 830E.
+//   828E2 mast 828EA, to the right. 828 RIGHT, 827 REVERSE, 827T1. Tail: the
+//         beet loader, which is not detected: the end of signaled track.
+// The H of Christopher passes one place, Christopher. That of Sargent passes
+// three: the automatic block signals 831WA and 833WA, and Sargent.
 // The eastward masts have no approach circuit here (it lies beyond Corporal),
 // so their approach is never known vacant and their time always runs.
 //
@@ -26,8 +32,8 @@
 // The derail 827D follows switch 827, and says so: the two are a gang, with one
 // demand, over the one track circuit 827T1. A route over 827 needs both.
 //
-// Left out of this plant, because the model does not have them yet: mast 828WA's move from the siding (it has no route),
-// switch 1 beyond the derail, the maintainer call, and the code line.
+// Left out of this plant, because the model does not have them yet: mast 828WA's move
+// from the siding (it has no route), switch 1 beyond the derail, the maintainer call, and the code line.
 //
 // `Routes::WestOnly` builds the plant with the route 830W alone. That is the
 // Background of the catalog's route features, which give one route.
@@ -67,7 +73,7 @@ struct CorporalModel {
   model::Switch sw827D{{"827D", std::nullopt, model::Operation::Power, kDelayMs, "", "827"}, &t827D};
   model::Signal sig830{{"830", model::SignalKind::Absolute, kTimeMs, kDelayMs}};
   model::Signal sig828{{"828", model::SignalKind::Absolute, kTimeMs, kDelayMs}};
-  model::Interlocking cp{{"Corporal"}};
+  model::Interlocking cp{{"Corporal", kDelayMs}};
 
   // What the interlocking and the signals call them.
   model::Signal::MastId mast830WAB, mast830EAB, mast828WA, mast828EA;
@@ -76,6 +82,8 @@ struct CorporalModel {
   model::Interlocking::RouteId r830W = model::Interlocking::kNone;
   model::Interlocking::RouteId r830E = model::Interlocking::kNone;
   model::Interlocking::RouteId r828E = model::Interlocking::kNone;
+  model::Interlocking::RouteId r830W2 = model::Interlocking::kNone;
+  model::Interlocking::RouteId r828E2 = model::Interlocking::kNone;
 
   uint32_t now = 1000;
 
@@ -106,7 +114,8 @@ struct CorporalModel {
     west.mast = mast830WAB;
     west.section(sig830, SignalDemand::Left).over(sw829, SwitchDirection::Normal).on(tc829T1);
     west.section(sig828, SignalDemand::Left).over(sw827, SwitchDirection::Normal).on(tc827T1);
-    west.approach = &tc832T;
+    west.inRear(tc832T);
+    west.places = 1;
     r830W = cp.add(west);
 
     if (routes == Routes::All) {
@@ -115,6 +124,7 @@ struct CorporalModel {
       east.mast = mast830EAB;
       east.section(sig830, SignalDemand::Right).over(sw829, SwitchDirection::Reverse).on(tc829T1);
       east.ahead(tc832T);
+      east.places = 3;
       r830E = cp.add(east);
 
       Route main1;
@@ -123,10 +133,27 @@ struct CorporalModel {
       main1.section(sig828, SignalDemand::Right).over(sw827, SwitchDirection::Normal).on(tc827T1);
       main1.section(sig830, SignalDemand::Right).over(sw829, SwitchDirection::Normal).on(tc829T1);
       main1.ahead(tc832T);
+      main1.places = 3;
       r828E = cp.add(main1);
+
+      Route west2;
+      west2.name = "830W2";
+      west2.mast = mast830WAB;
+      west2.section(sig830, SignalDemand::Left).over(sw829, SwitchDirection::Reverse).on(tc829T1);
+      west2.inRear(tc832T);
+      west2.places = 1;
+      r830W2 = cp.add(west2);
+
+      Route loader;
+      loader.name = "828E2";
+      loader.mast = mast828EA;
+      loader.section(sig828, SignalDemand::Right).over(sw827, SwitchDirection::Reverse).on(tc827T1);
+      loader.tail.kind = model::TailKind::Undetected;
+      r828E2 = cp.add(loader);
     }
 
     given(r830W, true, false);  // Christopher: the track between is vacant, its signal is at stop
+    given(r830W2, true, false);
     given(r830E, true, true);
     given(r828E, true, true);
   }

@@ -42,26 +42,12 @@
 // routes, in itself. An add past the bound answers kNone, and the
 // interlocking is then not valid().
 //
-// How this object reads the catalog where the text leaves room, or where
-// the literal text cannot run CP Corporal (each is marked CATALOG below and
-// is in the slice's report):
-// - Step 1, TP: with no route lined from a signal there is no "first track
-//   circuit", and the text then says osOccupied(). That reads as a train
-//   that took the signal, and the signal's step 4 drops every request of a
-//   signal none of whose own routes is lined (828 at LEFT for the route of
-//   830WAB). Here it is osVacant() unless a lined route's first track circuit
-//   is occupied.
-// - Step 2, "each track circuit in rear of W": the track circuits of the
-//   sections up to and including the one that holds W.
-// - A LOCKED switch whose lock is in place is asked for NORMAL. Nobody's
-//   demand counts for it, so by the text a LOCKED switch with a motor has no
-//   demand after a start, is never proven, and is never released.
-// - The stop() for a request that does not get its consent spares a fleeted
-//   signal, and a signal that a lined route of another signal needs at that
-//   position.
+// Where the catalog states a rule and has no equation for it yet (issue 60,
+// point 5; marked CATALOG below): a LOCKED switch whose lock is in place is
+// asked for NORMAL. Its exception, a switch that a restart finds elsewhere, is
+// not built.
 //
-// Not built: an automatic
-// block signal inside the interlocking's steps, H given by a mast of this
+// Not built: an automatic block signal inside the interlocking's steps, H given by a mast of this
 // interlocking to a route in rear, "H given" and "traffic outbound" toward
 // another place, outOfService() and inService(), the release to the crews,
 // and the rules for the controls of one packet.
@@ -79,6 +65,7 @@ namespace codeline::model {
 
 struct InterlockingProvisioning {
   const char* id = "";    // interlocking.id, that of its place; must outlive the object
+  uint32_t report_delay_ms = kReportDelayMs;  // interlocking.report_delay; its objects are given the same
   const char* name = "";  // interlocking.name, a label; must outlive the object
 };
 
@@ -119,7 +106,7 @@ public:
   }
   // The route's signals and switches are added before it. The route becomes a route of its mast.
   RouteId add(const Route& route) {
-    if (route_count_ == kMaxRoutes || route.section_count == 0 || !route.signal()) return invalid();
+    if (route_count_ == kMaxRoutes || !route.complete() || !route.signal()) return invalid();
     for (uint8_t s = 0; s < route.section_count; ++s) {
       for (uint8_t n = 0; n < route.sections[s].switch_count; ++n) {
         if (gangOf(*route.sections[s].switches[n].sw) == kNone) return invalid();
@@ -127,13 +114,16 @@ public:
     }
     RouteSlot& slot = routes_[route_count_];
     slot.r = route;
-    slot.id = route.signal()->addRoute(route.mast, route.shows);
+    // The wait of a route: there and back, for each place that the H passes.
+    slot.r.shows.wait_ms = 2 * provisioning_.report_delay_ms * route.places;
+    slot.id = route.signal()->addRoute(route.mast, slot.r.shows);
     if (slot.id == Signal::kNone) return invalid();
     return route_count_++;
   }
   bool valid() const { return valid_; }
   const char* id() const { return provisioning_.id; }
   const char* name() const { return provisioning_.name; }
+  uint32_t reportDelayMs() const { return provisioning_.report_delay_ms; }
 
   // ---- what reaches it from outside ----
   // The dispatcher's control for a switch states an end.
@@ -176,7 +166,7 @@ public:
     // 1. Each signal S: the track just beyond it and just in rear of it.
     for (uint8_t i = 0; i < signal_count_; ++i) {
       Signal& S = *signals_[i].s;
-      bool os_vacant = true;  // CATALOG: vacant where no route is lined from S; the text says occupied
+      bool os_vacant = true;  // vacant where no route is lined from S
       const Route* lined_to[2] = {nullptr, nullptr};
       for (uint8_t k = 0; k < route_count_; ++k) {
         const Route& r = routes_[k].r;
@@ -211,7 +201,7 @@ public:
         if (!S.stick(SignalDemand::Left) || !S.stick(SignalDemand::Right)) free = false;
         // each track circuit in rear of W, on a route that is lined over W: TR
         if (lined(r)) {
-          for (int s = 0; s <= section; ++s) {  // CATALOG: the section that holds W is counted with those in rear
+          for (int s = 0; s <= section; ++s) {  // the section that holds W is counted with those in rear
             if (!trackCircuitsVacant(r.sections[s])) free = false;
           }
         }
@@ -274,7 +264,7 @@ public:
       const SignalDemand d = S.demanded();
       if (S.kind() != SignalKind::Absolute || d == SignalDemand::Stop) continue;
       if (!S.stick(opposite(d))) continue;  // the other direction is still being released: the request waits
-      if (S.fleeting()) continue;           // CATALOG: a fleeted signal clears again behind each train
+      if (S.fleeting()) continue;           // a fleeted signal waits for its consent behind each train
       bool wanted = false;
       for (uint8_t k = 0; k < route_count_; ++k) {
         const RouteSlot& slot = routes_[k];
@@ -283,7 +273,7 @@ public:
           if (S.routeTerms(slot.id).RC) wanted = true;      // it has its consent
           if (lined(r) && switchMoving(r)) wanted = true;   // it is aligning
         } else if (needs(r, S, d) && lined(r)) {
-          wanted = true;  // CATALOG: a lined route of another signal needs S at this position
+          wanted = true;  // a lined route of another signal needs S at this position
         }
       }
       if (!wanted) S.stop();
@@ -323,7 +313,7 @@ public:
           break;
         case Authorization::Locked:
           if (W.terms().WL) asked = slot.crew_lever;
-          else if (W.locked()) asked = SwitchDirection::Normal;  // CATALOG: no row; a LOCKED switch is at normal whenever it is locked
+          else if (W.locked()) asked = SwitchDirection::Normal;  // CATALOG: a rule with no equation; a locked switch is held at normal
           break;
         case Authorization::Crew:
           asked = slot.crew_lever;
@@ -498,7 +488,13 @@ private:
     }
     return true;
   }
-  static bool approachKnownVacant(const Route& r) { return r.approach && r.approach->terms().TR; }
+  // Every track circuit of the approach is vacant. With none, nothing is known of it.
+  static bool approachKnownVacant(const Route& r) {
+    for (uint8_t n = 0; n < r.approach_count; ++n) {
+      if (!r.approach[n]->terms().TR) return false;
+    }
+    return r.approach_count > 0;
+  }
   // The section of r that holds W, or -1.
   static int sectionOf(const Route& r, const Switch& W) {
     for (uint8_t s = 0; s < r.section_count; ++s) {

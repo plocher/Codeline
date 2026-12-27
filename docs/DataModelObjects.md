@@ -1999,7 +1999,11 @@ Feature: A switch that only a crew works
     Then switch.demanded is REVERSE
 ```
 
-The features enter the gate when the object is built.
+The features are in the gate: `scenarios/model_interlocking.cpp` runs them against `src/codeline/model/Interlocking.h`.
+
+> **Not built yet.** `outOfService()` and `inService()`, an automatic block signal inside the interlocking's steps, "H
+> given" and "traffic outbound" toward another place, the release to the crews, and the rules for the controls of one
+> packet.
 
 **The report delay: one duration, used by three slow pick-ups** (owner, 2026-12-14;
 at this point it seems correct). `interlocking.report_delay` is the longest time that
@@ -2334,9 +2338,10 @@ the interlocking tells it. The unlocked switch also takes H from the signals tha
 track ([`Object:SIGNAL`](#11-objectsignal)). The two are done together, as the
 prototype breaks a circuit and shunts it as well.
 
-> **Not built yet.** The program has no object for the block apart from this one. Its `TrackCircuit` reads every detector
-> of a block, and BEHAVIOR below and [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit) state what is built. There "the
-> block" is the track of the built object, and each of its detectors is a track circuit of that block.
+> **Not built yet.** The program has no object for the block apart from this one, and its `TrackCircuit` reads one
+> detector ([plocher/Codeline#75](https://github.com/plocher/Codeline/issues/75)). In BEHAVIOR below and
+> [`Cluster:TRACK_CIRCUIT`](#clustertrack_circuit), "the block" is the track of the built object, and "every detector" is
+> that one.
 
 ### COMPOSED CLUSTERS
 
@@ -2524,6 +2529,8 @@ Feature: An optical detector at an insulated joint
 ```
 
 The features are in the gate: `scenarios/model_track_circuit.cpp` runs them against `src/codeline/model/TrackCircuit.h`.
+Two are not: "A block that is cut into sections" and "An optical detector at an insulated joint" need an object that
+reads several detectors ([plocher/Codeline#75](https://github.com/plocher/Codeline/issues/75)).
 
 ### EXAMPLE: The OS section of switch 829 at CP Corporal
 
@@ -3172,8 +3179,11 @@ aheadProceed  while  D from the block in front;
 ```
 
 The features for an absolute signal's step 2, and for the release with the time
-element, are in [`Object:ROUTE`](#12-objectroute). The features enter the gate when
-the object is built.
+element, are in [`Object:ROUTE`](#12-objectroute).
+
+The features are in the gate: `scenarios/model_signal.cpp` runs them against `src/codeline/model/Signal.h`. Two are not:
+"The request to unlock a switch in the block takes H away" and "H returns when the switch is locked again at normal" need
+the block in front, which gives the H ([plocher/Codeline#75](https://github.com/plocher/Codeline/issues/75)).
 
 ### EXAMPLE: Signal 830 at CP Corporal
 
@@ -3585,7 +3595,9 @@ Feature: A route at start
     Then the route is releasing
 ```
 
-The features enter the gate when the object is built.
+The features are in the gate: `scenarios/model_route.cpp` runs them against `src/codeline/model/Route.h` and
+`src/codeline/model/Interlocking.h`. "A route that leaves signaled track" is not: it is about how a route is computed
+from the track, and in `src/codeline/model/` a route is written by hand.
 
 ### EXAMPLE: Mast `830WAB` at CP Corporal
 

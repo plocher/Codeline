@@ -10,7 +10,8 @@
 //
 // The last scenarios are marked CATALOG. They state what the catalog's text
 // does at the whole of Corporal where that is not what its features say for
-// the one route of mast 830WAB; each is a finding in the slice's report.
+// the one route of mast 830WAB; each is in the table of proposals under "The
+// vital logic, as equations" (docs/DataModelObjects.md, section 9; issue 60).
 #include "codeline/testing/CorporalModel.h"
 #include "scenario.h"
 
@@ -30,7 +31,7 @@ namespace {
 
 // Corporal after its start, with switch 829 where the dispatcher last put it.
 struct Corporal : CorporalModel {
-  explicit Corporal(SwitchDirection found = SwitchDirection::Normal) {
+  explicit Corporal(SwitchDirection found = SwitchDirection::Normal, Routes routes = Routes::All) : CorporalModel(routes) {
     start();
     cp.control(id829, found);
     pass(kTravelMs + kSettleMs);
@@ -135,8 +136,9 @@ SCENARIO("the Walkthrough: the signal is cancelled before a train arrives, and t
 // ---- Three traces, tick by tick ----
 
 // Tick 0 carries the packet. Tick 1 judges it whole and consents. Tick 2 drops the stick: the
-// first stage. Tick 3 holds the switches and only then gives H: the second stage.
-SCENARIO("trace: a signal clears in two stages, the stick first and H a tick later with the switches held") {
+// first stage. Tick 3 holds the switches, and only then H is asked for: the second stage. H then
+// waits for the one place that Christopher's H passes, there and back.
+SCENARIO("trace: a signal clears in two stages, the stick first, and H with the switches held and after the wait") {
   Corporal b;
   CHECK(b.sig830.terms().LAS && b.sig830.terms().RAS);
   CHECK(b.sw829.enabled() && b.sw827.enabled());
@@ -156,8 +158,13 @@ SCENARIO("trace: a signal clears in two stages, the stick first and H a tick lat
   CHECK(b.sw829.enabled() && b.sw827.enabled());
   CHECK(b.m830WAB.commands() == commands);
 
-  b.tick();  // step 2 holds the switches, step 3 consents on NOT LR, the signal gives H
+  b.tick();  // step 2 holds the switches, step 3 consents on NOT LR, and the wait begins
   CHECK(!b.sw829.enabled() && !b.sw827.enabled());
+  CHECK(b.sig830.routeTerms(0).RC && !b.sig830.routeTerms(0).H);
+  b.pass(2 * kDelayMs - kTickMs);
+  CHECK(!b.sig830.routeTerms(0).H);
+  CHECK(b.m830WAB.commands() == commands);
+  b.tick();  // the wait has passed: the signal gives H
   CHECK(b.sig830.routeTerms(0).H);
   CHECK(!b.sig830.terms().LGP);
   CHECK(b.m830WAB.commands() == commands + 1);
@@ -252,10 +259,49 @@ SCENARIO("trace: taken away in front of a train, the route holds while the time 
 
 // ---- The other routes ----
 
+SCENARIO("westward to main track 2: 829 reverse and 830 LEFT clear mast 830WAB, and 828 has no part in it") {
+  Corporal b;
+  b.cp.control(b.id829, SwitchDirection::Reverse);
+  b.cp.control(b.id830, SignalDemand::Left);
+  b.pass(kTravelMs + 2 * kSettleMs);
+  CHECK(b.sig828.demanded() == SignalDemand::Stop);
+  CHECK(b.cp.stateOf(b.r830W2) == RouteState::Cleared);
+  CHECK(b.cp.stateOf(b.r830W) != RouteState::Cleared);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Approach);
+  b.given(b.r830W, true, true);  // main track 1 says nothing about main track 2
+  b.pass(kSettleMs);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Approach);
+  b.given(b.r830W2, true, true);
+  b.pass(kSettleMs);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Clear);
+  CHECK(b.m830EAB.state().indication == SignalIndication::Stop);
+  CHECK(!b.sw829.enabled());
+}
+
+SCENARIO("while switch 827 is released to a crew, no mast clears over it, at either end") {
+  Corporal b;
+  b.cp.controlLock(b.id827, false);
+  b.tick();
+  b.cp.crewLever(b.id827, SwitchDirection::Normal);
+  b.cp.crewLockLever(b.id827, true);
+  b.pass(kSettleMs);
+  b.packetWest();  // 827 is still at normal
+  b.pass(2 * kSettleMs);
+  CHECK(b.allAtStop());
+  b.cp.crewLever(b.id827, SwitchDirection::Reverse);
+  b.pass(kTravelMs + kSettleMs);
+  CHECK(b.cp.position(b.id827) == SwitchDirection::Reverse);
+  b.cp.control(b.id828, SignalDemand::Right);  // the route to the beet loader is lined
+  b.pass(kTravelMs + 2 * kSettleMs);
+  CHECK(b.allAtStop());
+}
+
 SCENARIO("eastward from main track 1: 828 RIGHT and 830 RIGHT with 829 normal clear mast 828EA") {
   Corporal b;
   b.cp.control(b.id828, SignalDemand::Right);
   b.cp.control(b.id830, SignalDemand::Right);
+  b.pass(6 * kDelayMs);  // the H of Sargent passes three places, there and back
+  CHECK(b.m828EA.state().indication == SignalIndication::Stop);
   b.pass(kSettleMs);
   CHECK(b.cp.stateOf(b.r828E) == RouteState::Cleared);
   CHECK(b.m828EA.state().indication == SignalIndication::Clear);
@@ -268,7 +314,7 @@ SCENARIO("eastward from main track 2: 829 reverse and 830 RIGHT clear mast 830EA
   Corporal b;
   b.cp.control(b.id829, SwitchDirection::Reverse);
   b.cp.control(b.id830, SignalDemand::Right);
-  b.pass(kTravelMs + 2 * kSettleMs);
+  b.pass(kTravelMs + 3 * kSettleMs);
   CHECK(b.cp.stateOf(b.r830E) == RouteState::Cleared);
   CHECK(b.m830EAB.state().indication == SignalIndication::Clear);
   CHECK(b.m828EA.state().indication == SignalIndication::Stop);
@@ -284,7 +330,8 @@ SCENARIO("an eastward signal always runs its time: Corporal does not read its ap
   Corporal b;
   b.cp.control(b.id828, SignalDemand::Right);
   b.cp.control(b.id830, SignalDemand::Right);
-  b.pass(kSettleMs);
+  b.pass(3 * kSettleMs);
+  CHECK(b.m828EA.state().indication == SignalIndication::Clear);
   b.cp.control(b.id828, SignalDemand::Stop);
   b.pass(kSettleMs);
   CHECK(b.m828EA.state().indication == SignalIndication::Stop);
@@ -383,9 +430,10 @@ SCENARIO("CATALOG: a westward train on 827T1 ends the request of signal 828, and
 
 // The demands are applied after steps 1 to 4, so a packet's signal request could meet the consent
 // that stood for the switches as they were. It does not: the signal reads its consent a tick
-// after its request, and by then the route is no longer lined.
+// after its request, and by then the route is no longer lined. The plant has the route 830W alone,
+// so that no route of mast 830WAB runs over 829 reverse.
 SCENARIO("a packet that moves 829 away and asks for the route over it clears nothing, runs no time, and is not kept") {
-  Corporal b;
+  Corporal b(SwitchDirection::Normal, CorporalModel::Routes::WestOnly);
   b.occupy(b.s832T);
   b.cp.control(b.id829, SwitchDirection::Reverse);
   b.cp.control(b.id828, SignalDemand::Left);
@@ -399,6 +447,23 @@ SCENARIO("a packet that moves 829 away and asks for the route over it clears not
   CHECK(b.sw829.position() == SwitchDirection::Reverse);
   CHECK(b.sig830.demanded() == SignalDemand::Stop);
   CHECK(b.sig828.demanded() == SignalDemand::Stop);
+}
+
+SCENARIO("a packet that moves 829 to reverse and asks for 830 LEFT is for main track 2, and clears nothing until 829 is proven there") {
+  Corporal b;
+  b.occupy(b.s832T);
+  b.cp.control(b.id829, SwitchDirection::Reverse);
+  b.cp.control(b.id830, SignalDemand::Left);
+  b.tick();
+  while (b.sw829.position() != SwitchDirection::Reverse && b.now < 60000) {
+    CHECK(b.sig830.terms().LAS);
+    CHECK(!b.sig830.timing());
+    CHECK(b.allAtStop());
+    b.tick();
+  }
+  b.pass(2 * kSettleMs);
+  CHECK(b.cp.stateOf(b.r830W2) == RouteState::Cleared);
+  CHECK(b.m830WAB.state().indication == SignalIndication::Approach);
 }
 
 int main() { return codeline::scenario::run(); }

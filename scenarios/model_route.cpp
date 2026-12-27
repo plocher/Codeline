@@ -176,9 +176,8 @@ SCENARIO("the equation of a route of two sections: an opposing mast that is not 
   CHECK(b.m830WAB.lastCommand() == SignalIndication::Stop);
 }
 
-// CATALOG: the catalog unlocks lock 827 with the route cleared. A cleared route holds 827
-// disabled, and a disabled switch is not released, so that step does nothing (shown last). The
-// lock is opened here before the signals are asked.
+// The lock is opened before the signals are asked. Under a cleared route it is not opened at all
+// (shown last): the route holds 827 disabled, and a disabled switch is not released.
 SCENARIO("the equation of a route of two sections: an open lock holds it at stop") {
   {
     West b;
