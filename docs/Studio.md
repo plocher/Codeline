@@ -431,13 +431,19 @@ findings changed: how many before and after, which are new and which are gone.
 **A file with an error of form is not saved.** Where the deriver refuses the result, the panel shows what the deriver
 said, and the changes stay in the panel to be corrected.
 
-**Edits go to a working copy.** The working copy of `PATH` is `build/studio/PATH`, and the file that was opened is
-never written. Once a working copy exists, the page shows it, and says so at its top. **Discard the working copy**
-deletes it, and the page shows the file again. To keep an edited design, copy the working copy over the file.
-`build/` is generated and is not committed, so a trial leaves the checked-in design files, whose findings the gate
-pins, as they were.
+**Edits go to a working copy.** The working copy of `PATH` is `build/studio/PATH`, and a save leaves the file that
+was opened as it was. Once a working copy exists, the page shows it, and says so at its top, with two buttons:
 
-**Not built:** placing or deleting a thing, changing an ID, a connection, a reference, a list or a tag, writing
-the opened file itself, undo of a save, and simulation. The working copy is indented JSON, as the deriver writes it,
+| Button | What it does |
+| :--- | :--- |
+| Write it to *file* | Writes the working copy over the file that was opened, after a question, and deletes the working copy. |
+| Discard the working copy | Deletes the working copy, and the page shows the file again. |
+
+`build/` is generated and is not committed, so a trial leaves the checked-in design files as they were until the
+designer writes one. The gate pins the findings of `tools/coast.design.json` and `tools/spcoast.design.json`
+(`scenarios/model_givens_checked.py`): a change to one of them that changes its findings changes that list in the same commit.
+
+**Not built:** placing or deleting a thing, changing an ID, a connection, a reference, a list or a tag, undo of a
+save, and simulation. A working copy, and a file written from one, is indented JSON, as the deriver writes it,
 and not the line form of [File Form](FileForm.md) 6.1. A finding that names a platform, a band or a location selects
 nothing. `scenarios/studio_edit_goes_to_a_working_copy.py` states the behaviour of the server.

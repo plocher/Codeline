@@ -5,7 +5,7 @@
 // the deriver wrote of it, and the findings that name it.
 // Edit, through tools/studio.py: a field in the table FIELDS below has a control with its allowed values. Save sends the
 // changes to the server, which runs tools/derive_model.py and keeps the result as a working copy, and the page shows the
-// design again, with what changed in the findings.
+// design again, with what changed in the findings. A button writes the working copy over the file that was opened.
 //
 // The page changes fields only. It places and deletes nothing, changes no ID and no connection, and saves no position:
 // the view lays the plan out from the file.
@@ -296,7 +296,14 @@ const Studio = (() => {
         pending.clear(); errors = ""; lastResult = "The working copy is discarded.";
         await ctx.reload();
       };
-      b.append(drop);
+      const keep = node("button", {}, `Write it to ${ctx.file.split("/").pop()}`);
+      keep.onclick = async () => {
+        if (!confirm(`Write the working copy over ${ctx.file}? The file then holds every saved change.`)) return;
+        const answer = await post("/studio/keep", {file: ctx.file, of: (design.derived || {}).of});
+        lastResult = answer.ok ? `${ctx.file} is written, and the working copy is gone.` : `Nothing was written: ${answer.errors}.`;
+        await ctx.reload();
+      };
+      b.append(keep, drop);
     }
     if (lastResult) b.append(node("span", {class: "result"}, lastResult));
   }

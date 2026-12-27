@@ -12,11 +12,14 @@ scenario starts the server on a free port with its working copies in a temporary
     stays as it was;
   * an edit with the fingerprint of an earlier design is refused, so a stale page writes nothing;
   * an edit of the derived part, and a file outside the repository, are refused;
-  * discarding the working copy shows the design file again.
+  * discarding the working copy shows the design file again;
+  * keeping the working copy writes it over the file that was opened, and that request alone changes a design file
+    (shown on a copy of the example, which the scenario makes in the repository and deletes).
 
 Run from the repository root: uv run python scenarios/studio_edit_goes_to_a_working_copy.py
 """
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -93,6 +96,22 @@ with tempfile.TemporaryDirectory() as work:
         status, _, _ = ask("/studio/discard", {"file": NAME})
         _, last, working = ask(f"/studio/design?file={NAME}")
         check(status == 200 and not working and last == first, "discarding the working copy shows the design file again")
+
+        copy = Path(tempfile.mkstemp(dir=ROOT, prefix="studio-scenario-", suffix=".design.json")[1])
+        try:
+            shutil.copyfile(FILE, copy)
+            status, _, _ = ask("/studio/keep", {"file": copy.name, "of": first["derived"]["of"]})
+            check(status == 409 and copy.read_bytes() == original, "keeping is refused where the file has no working copy")
+            ask("/studio/edit", {"file": copy.name, "of": first["derived"]["of"], "edits": [
+                {"path": SWITCH + ["switch.operation"], "value": "MANUAL"}]})
+            _, edited, _ = ask(f"/studio/design?file={copy.name}")
+            before = copy.read_bytes()
+            status, _, _ = ask("/studio/keep", {"file": copy.name, "of": edited["derived"]["of"]})
+            _, kept, working = ask(f"/studio/design?file={copy.name}")
+            check(before == original and status == 200 and json.loads(copy.read_text()) == edited and kept == edited and not working,
+                  "keeping the working copy writes it over the file that was opened, and the working copy is gone")
+        finally:
+            copy.unlink()
     finally:
         server.terminate()
         server.wait()

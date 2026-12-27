@@ -16,18 +16,19 @@ requests under /studio/ that the page (web/studio.js) uses:
                                      working copy. The answer: {"ok": true, "summary": TEXT}, or {"ok": false,
                                      "errors": TEXT} with what the deriver printed; then nothing was kept.
     POST /studio/discard             {"file": PATH}. It deletes the working copy, so PATH itself shows again.
+    POST /studio/keep                {"file": PATH, "of": FINGERPRINT}. It writes the working copy over PATH and
+                                     deletes the working copy. This is the one request that changes a design file.
 
-Edits go to a working copy and never to the file that was opened. The working copy of PATH is
+Edits go to a working copy, and to the file that was opened only on the request `keep`. The working copy of PATH is
 build/studio/PATH: build/ is generated and is never committed, so a trial changes no checked-in design file,
-and `make check`, which pins their findings, is not disturbed. To keep an edited design, copy the working
-copy over the file.
+and `make check`, which pins their findings, is not disturbed until the designer keeps the edits.
 
 An edit names its field by its path in the file, such as ["places", "Corporal", "switch", "827",
 "switch.authorization"]. Every step but the last has to exist, and no path leads into `derived`. `of` is the
 fingerprint (`derived.of`) of the design that the page showed; where the design on disk has another, the
 edit is refused, and the page loads the file again.
 
-Not built: writing the opened file itself, undo, the line form of File Form 6.1 (the working copy is
+Not built: undo, the line form of File Form 6.1 (the working copy is
 indented JSON, as the deriver writes it), placing or deleting a thing, and any change of an ID.
 """
 
@@ -133,6 +134,19 @@ def discard(request):
     return {"ok": True}
 
 
+def keep(request):
+    rel = design_file(request.get("file"))
+    work = WORK / rel
+    if not work.is_file():
+        raise Refused(409, f"{rel} has no working copy")
+    text = work.read_text()
+    if request.get("of") != json.loads(text).get("derived", {}).get("of"):
+        raise Refused(409, "the working copy has changed since the page loaded it; the page loads it again")
+    (ROOT / rel).write_text(text)
+    work.unlink()
+    return {"ok": True}
+
+
 class Handler(SimpleHTTPRequestHandler):
     def answer(self, status, body, kind="application/json", headers=()):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
@@ -168,7 +182,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         try:
             self.local()
-            act = {"/studio/edit": edit, "/studio/discard": discard}.get(urlparse(self.path).path)
+            act = {"/studio/edit": edit, "/studio/discard": discard, "/studio/keep": keep}.get(urlparse(self.path).path)
             if act is None:
                 raise Refused(404, f"no such request: {self.path}")
             try:

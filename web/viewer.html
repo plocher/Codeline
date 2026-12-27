@@ -18,7 +18,8 @@
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
   away, the lead goes on down through the normal end and the reverse end runs level), and each thing stands to
-  the right of what its left ends meet. Joints, masts and edges are drawn where they stand: an edge
+  the right of what its left ends meet. Joints, masts and edges are drawn where they stand: a mast on the
+  engineer's right with a circle for each head, an edge
   that ends the track as a bumper post, and any other as an arrow with the name of what lies beyond.
   The unit of the plan is the width of a 45 degree leg between two lanes: level track between two
   things is two units, a place stands five from the next, and a power switch is a filled triangle.
@@ -57,6 +58,10 @@
   svg .name { font-size: 10px; fill: #333; }
   svg .small { font-size: 7.5px; }
   svg .mast { font-size: 9px; fill: #00603a; }
+  svg .mastsym line { stroke: #00603a; stroke-width: 1.5; }
+  svg .mastsym circle { stroke: #00603a; stroke-width: 1.2; }
+  svg .mastsym .absolute { fill: #00603a; } svg .mastsym .permissive { fill: #fff; }
+  svg g.mastsym.sel line, svg g.mastsym.sel circle { stroke: #0a62d0; } svg g.mastsym.sel .permissive { fill: #fff; }
   svg .placename { font-size: 11px; }
   svg .station { font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
   svg .depot { fill: #e2e2e2; stroke: #444; stroke-width: 1; }
@@ -1120,9 +1125,19 @@ function drawTrack(design, plan, axis, L) {
       for (const m of n.value.masts || []) {
         const ref = typeof m === "string" ? {mast: m} : m, id = ref.mast;
         const dirn = (((places[ref.at || n.place] || {}).mast || {})[id] || {}).direction;
-        const yy = dirn === "left" ? cy - 10 - 9 * up++ : cy + 16 + 9 * down++;
-        const key = `${ref.at || n.place}|mast|${id}`;
-        whole.append(el("text", {x: cx, y: yy, "text-anchor": "middle", class: isFound(key) ? "mast found" : "mast", "data-thing": key}, id));
+        // The mast lies beside the track on the engineer's right: its foot at the joint, its heads toward where the
+        // train goes. A mast that a train may pass at stop (PERMISSIVE) has hollow heads, any other filled ones.
+        const rec = ((places[ref.at || n.place] || {}).mast || {})[id] || {};
+        const way = dirn === "left" ? -1 : 1, my = dirn === "left" ? cy - 7 - 19 * up++ : cy + 7 + 19 * down++;
+        const key = `${ref.at || n.place}|mast|${id}`, g = el("g", {"data-thing": key, class: "mastsym"});
+        const heads = Math.max(1, Math.min(4, rec.heads || 1));
+        g.append(el("rect", {x: Math.min(cx, cx + way * (12 + 7 * heads)), y: way > 0 ? my - 4 : my - 13, width: 12 + 7 * heads, height: 17, fill: "transparent", class: "pad"}));
+        g.append(el("line", {x1: cx, y1: my - 3.5, x2: cx, y2: my + 3.5}));
+        g.append(el("line", {x1: cx, y1: my, x2: cx + way * 6, y2: my}));
+        for (let h = 0; h < heads; h++)
+          g.append(el("circle", {cx: cx + way * (9.5 + 7 * h), cy: my, r: 3, class: rec.kind === "PERMISSIVE" ? "permissive" : "absolute"}));
+        g.append(el("text", {x: cx + way * 8, y: dirn === "left" ? my - 6 : my + 12, "text-anchor": "middle", class: isFound(key) ? "mast found" : "mast"}, id));
+        whole.append(g);
       }
     } else {
       const out = -plan.side(n, "track");             // the side with no track

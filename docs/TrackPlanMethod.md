@@ -333,6 +333,6 @@ holds the work.
 - A main track that has no switch inside the station has no crossover to take a pushed lane
   from, and keeps its lane through the station's tracks.
 - Track that turns around.
-- Detection, signals and crossings. A mast has its ID at its joint, above the track where it faces left and below where it faces right.
+- Detection, aspects and crossings. A mast is drawn at its joint, on the right of the engineer that it faces: above the track where it faces left and below where it faces right. It lies along the track with its foot at the joint and a circle for each head toward where the train goes, hollow for a `PERMISSIVE` mast and filled for any other, with its ID beside it. The masts of one joint on one side stand in rows, in the order of the joint's list.
 - Lines other than the first. Their track is drawn, in the order of the connections, and their stations and bands are not.
 - The timetable's plan at half size.
