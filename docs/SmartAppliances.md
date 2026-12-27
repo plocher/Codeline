@@ -93,10 +93,15 @@ See [**Walkthrough**](Walkthrough.md) for concrete MQTT wire traces of routing, 
 
 ## 4. Realizing & Wiring Smart Appliances
 
-Above the Smart Appliance Interface, every endpoint speaks the same Typed Async Logical API. Below it, a shared **Reference Appliance Core** pairs with one of three interchangeable drivers so the exact same state machines run everywhere:
+Above the Smart Appliance Interface, every endpoint speaks the same Typed Async Logical API. An appliance is simulated or physical, and a physical one is one of three kinds. At this point it seems correct that this is "Simulated plus three" (owner, 2026-12-26):
 
-- **Simulated** (`SimulatedDriver`): in-memory virtual railroad and deterministic test fixture.
-- **Direct Hardware** (`DirectHardwareDriver`): embedded microcontrollers (`ESP32`, `RP2040`, `cpNode-IOX`, `PCA9685`, `3MUX2A`, Tortoise motors, microswitches).
-- **Legacy Bus Proxy** (`ProxyBusDriver`): bridges existing `C/MRI`, `LocoNet`, `LCC`, or JMRI hardware onto the Smart Appliance API.
+| Kind | What it is | Below the interface |
+| :--- | :--- | :--- |
+| **Simulated** | Always a choice, for any appliance: an in-memory virtual railroad and deterministic test fixture. | The **Reference Appliance Core** with `SimulatedDriver`. |
+| **Stand-alone** | A physical Smart Appliance that someone else provides. It speaks the interface itself. | Its own. |
+| **Proxy** | A physical appliance whose I/O is mapped to a remote, distributed I/O system (`C/MRI`, `LocoNet`, `LCC`, JMRI). A network layer stands between its top and its bottom. | The Reference Appliance Core with `ProxyBusDriver`. |
+| **Local** | A physical appliance on local I2C or on the pins of the processor (`ESP32`, `RP2040`, `cpNode-IOX`, `PCA9685`, `3MUX2A`, Tortoise motors, microswitches). No layer is added. | The Reference Appliance Core with `DirectHardwareDriver`. |
+
+The Reference Appliance Core is the common top of the simulated, proxy and local kinds, so the same state machines run in all three.
 
 See [**Building & Wiring Smart Appliances**](BuildingAppliances.md) for the Reference Core + Driver Port diagrams, hardware/proxy details, pin-bundle and Active-Low conventions, and under-benchwork wiring documentation.

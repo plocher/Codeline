@@ -40,13 +40,13 @@ Codeline separates the railroad into three layers connected by two crisp interfa
    - Connected via the **Code Line Interface** *(US&S/AAR positive-control demands and office indications)* to
 2. **The Vital Field Logic** — Hardware-agnostic AREMA locking, route evaluation, and block solver.
    - Sitting above the **Smart Appliance Interface** *(typed async logical commands, physical state, and events — bound locally in-process or over MQTT)* over
-3. **Smart Appliances** — Simulated, Direct Microcontroller, or Proxy hardware endpoints built on the Reference Appliance Core + Driver Port pattern (see [**Smart Appliances**](SmartAppliances.md)).
+3. **Smart Appliances** — simulated or physical endpoints; a physical one is stand-alone, a proxy on a remote I/O system, or local (see [**Smart Appliances**](SmartAppliances.md#4-realizing--wiring-smart-appliances) 4).
 
 ![Codeline Architecture — Hardware-Agnostic Logic Over the Smart Appliance Interface](images/02-architecture-layers.svg)
 
 Above the **Smart Appliance Interface**, Codeline is 100% hardware-agnostic: the Dispatcher Office and Vital Field Logic never touch a pin number, an I²C address, a C/MRI bit offset, or an LED color. Both interfaces follow the same **Logical Contract + Pluggable Language/Transport Binding** pattern (starting with the [**C++ In-Process Binding**](bindings/Cpp.md) and [**MQTT Binding**](bindings/MQTT.md), while keeping the contract open to runtimes such as MicroPython).
 
-Below the **Smart Appliance Interface**, every endpoint exposes the same typed async contract whether it runs purely in software (`Simulated`), directly on local board I/O (`Direct`), or bridged onto a legacy layout bus (`Proxy`):
+Below the **Smart Appliance Interface**, every endpoint exposes the same typed async contract whether it runs purely in software (simulated), is a stand-alone appliance, runs on local board I/O (local), or is bridged onto a remote I/O system (proxy):
 
 ![Smart Appliances Layer — Below the Smart Appliance Interface](images/02b-smart-appliances-layer.svg)
 

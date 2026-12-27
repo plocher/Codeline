@@ -1272,14 +1272,15 @@ line or the appliance API to that carrier. The binding that each connection uses
 derived from what the processors state
 ([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)).
 
-**There are three kinds of Smart Appliance.** A logic uses all three through the same
-API.
+**A Smart Appliance is simulated or physical, and a physical one is of three kinds**
+([Smart Appliances](SmartAppliances.md#4-realizing--wiring-smart-appliances) 4). A logic uses all of them through the same
+API. On a layout the physical kinds are:
 
-| Kind | What it is | Example |
+| Kind | On a layout | Example |
 | :--- | :--- | :--- |
-| A device of its own | An existing device that speaks MQTT. | A battery-powered signal mast on WiFi. |
-| One of a bank on a remote I/O system | A Smart Appliance generated as a proxy on top of that system. | A node on C/MRI or on LocoNet. |
-| One of a bank on local I/O | The same, on top of I2C expanders and the pins of the processor. | A field unit's own expander. |
+| Stand-alone | A device of its own, which speaks MQTT. | A battery-powered signal mast on WiFi. |
+| Proxy | One of a bank on a remote I/O system. | A node on C/MRI or on LocoNet. |
+| Local | One of a bank on I2C expanders and the pins of the processor. | A field unit's own expander. |
 
 **An appliance supplies what its hardware cannot sense.** A requirement of the safety
 logic that needs a report is met by the appliance. Where a sensor exists, the appliance
@@ -1345,7 +1346,7 @@ and the data model uses it for every object. A cluster has these parts:
 | Events | Notices of something that happened once: a fault, a button. |
 | Attributes | Named properties, each with a type, a persistence class and an access class. |
 
-**The attributes are the state.** The set of an object's attributes is, by definition,
+**The attributes are the state** ([Cluster Reference](clusters/README.Clusters.md)). The set of an object's attributes is, by definition,
 its complete functional state. An attribute's classes say who writes it:
 
 | Classes | Who writes it |
