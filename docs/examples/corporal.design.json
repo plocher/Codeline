@@ -110,8 +110,8 @@
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.frog": 4, "switch.speed.reverse": 10},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.frog": 6, "switch.speed.reverse": 25}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"]},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM"}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -142,8 +142,8 @@
     "S4": {"a": {"switch": "3", "end": "common"}, "b": {"at": "Sargent", "irj": "J5", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "switch": {
-    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"], "switch.frog": 4, "switch.speed.reverse": 10},
-    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"], "switch.frog": 4, "switch.speed.reverse": 10}
+    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"], "switch.size": "SMALL"},
+    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"], "switch.size": "SMALL"}
    }
   },
   "Sargent": {
@@ -183,7 +183,7 @@
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.frog": 4, "switch.speed.reverse": 10}
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"]}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
@@ -282,7 +282,7 @@
   }
  },
  "derived": {
-  "of": "sha256:89a6b24a27b0ac20",
+  "of": "sha256:f9e9452789d9f921",
   "lines": {
    "Coast": {
     "between": {

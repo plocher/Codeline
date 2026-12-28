@@ -419,7 +419,7 @@ or a box for a number or a text. `(not stated)` takes the field out of the recor
 | Station | `passenger` |
 | Place | `control point`, `operator` |
 | Section | `length`, `track class` |
-| Switch, derail | `follows` (a switch of the place), `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.frog`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
+| Switch, derail | `follows` (a switch of the place), `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.size`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
 | Track circuit | `detector` |
 | Signal | `signal.time` |
 | Mast | `kind`, `direction`, `heads`, `mast family`, `form`, `grade plate` |

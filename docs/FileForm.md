@@ -130,7 +130,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
 for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
-Corporal and beyond Sargent ends at edges named "end of layout". Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Each switch states its frog and the speed of its reverse path: 25 through `829`, a number 6, and 10 through the others, number 4. The file has no finding. The parts `railroads` and
+Corporal and beyond Sargent ends at edges named "end of layout". Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
 <details>
@@ -222,8 +222,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.frog": 4, "switch.speed.reverse": 10},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.frog": 6, "switch.speed.reverse": 25}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"]},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM"}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -254,8 +254,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "S4": {"a": {"switch": "3", "end": "common"}, "b": {"at": "Sargent", "irj": "J5", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "switch": {
-    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"], "switch.frog": 4, "switch.speed.reverse": 10},
-    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"], "switch.frog": 4, "switch.speed.reverse": 10}
+    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"], "switch.size": "SMALL"},
+    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"], "switch.size": "SMALL"}
    }
   },
   "Sargent": {
@@ -295,7 +295,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.frog": 4, "switch.speed.reverse": 10}
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"]}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
@@ -1682,7 +1682,7 @@ The track circuits whose detectors stand at the switch (3.13). An empty list: it
 
 ```js
 "switch.retries": 3,
-"switch.frog": 8,
+"switch.size": "MEDIUM",
 ```
 
 </td><td>
@@ -1690,8 +1690,8 @@ The track circuits whose detectors stand at the switch (3.13). An empty list: it
 **`switch.retries`** · whole number, 0 to 255 · Optional · Default: 3<br>
 How often a command is repeated to points that do not arrive.
 
-**`switch.frog`** · number · Optional · Default: none<br>
-The frog number.
+**`switch.size`** · `"TINY"`, `"SMALL"`, `"DEFAULT"`, `"MEDIUM"` or `"LARGE"` · Optional · Default: `"DEFAULT"`<br>
+How large the switch is. It gives the speed of its diverging path ([Data Model](DataModel.md#speed) 3.4).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1703,7 +1703,7 @@ The frog number.
 
 </td><td>
 
-**`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none<br>
+**`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none for `normal`, the speed of `switch.size` for `reverse`<br>
 The speed limit of each path.
 
 **`switch.freight.normal`**, **`switch.freight.reverse`** · whole number, mph · Optional · Default: the path's speed<br>
@@ -3553,7 +3553,6 @@ The same model always gives the same text, byte for byte. Each record has a line
 | An ordered list | As the model has it. |
 | A whole number | With no decimal point: `40`. |
 | A distance | With the decimals that the designer stated, and one at the least: `83.0`, `46.34`. |
-| A frog number | With as few decimals as it needs: `8`, `8.5`. |
 
 The order of the fields:
 
@@ -3580,8 +3579,8 @@ The order of the fields:
 | A recipe | `shows`, `hides`, `expands`. A selection: `types`, `tags`, `layers`, `groups`, `places` |
 | An ignored finding | `check`, `item`, `reason` |
 | `section` | `a`, `b`, `length`, `track class` |
-| `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
-| `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.frog`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `location` |
 | `irj` | `left`, `right`, `location`, `masts`, `method`, `track circuits` |
 | `joint` | `left`, `right`, `location` |

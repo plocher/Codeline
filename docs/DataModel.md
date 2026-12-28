@@ -910,9 +910,20 @@ designer chooses whether the layout runs by them: the preference `speed limits` 
 the simulation use the stated limits, the track class alone, or no limit ([File Form](FileForm.md#31-layout-and-subdivision) 3.1)
 (owner, 2026-12-21).
 
-A switch may state its **frog number**, and a speed for each of its paths, mostly for the diverging one, with a lower one for freight trains where the timetable gives it. They are related. A high-speed switch is long, and a sharp slow one fits
-in an alley. Both are optional, and nothing is derived from either for the other: where
-one is absent, there is none.
+A switch may state its **size**, and a speed for each of its paths, with a lower one for freight trains. A high-speed
+switch is long, and a sharp slow one fits in an alley. The size is a word, the same in every scale, and it gives the
+speed of the diverging path:
+
+| Size | A turnout in HO | Speed of the diverging path, mph |
+| :--- | :--- | :--- |
+| `TINY` | Number 4 | 10 |
+| `SMALL` | Number 6 | 25 |
+| `DEFAULT` | Number 8 | 35 |
+| `MEDIUM` | Number 10 | 60 |
+| `LARGE` | Number 12 | 80 |
+
+A switch that states no size is `DEFAULT`. A speed that the switch states for its diverging path replaces the one of its
+size: two switches of one size can ask for two speeds, as a rulebook with speed signals needs (owner, 2026-12-28).
 
 The class and the speeds are information, and no lock depends on them. They reach the signals in one way: the
 most that a route may show, its ceiling, is worked out from the switches that it passes and the class of its track

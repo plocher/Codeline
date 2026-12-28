@@ -499,7 +499,7 @@ MACHINE = {"follows": (to("switch"), "O"), "location": (location_ref, "O"),
            "switch.authorization": (word(*AUTHORIZATIONS), "O"),
            "switch.operation": (word("POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"), "O"),
            "switch.retries": (whole("a whole number from 0 to 255", 0, 255), "O"),
-           "switch.hand": (word("LH", "RH", "EQ", "LHC", "RHC"), "O"), "switch.frog": (number("a frog number"), "O"),
+           "switch.hand": (word("LH", "RH", "EQ", "LHC", "RHC"), "O"), "switch.size": (word("TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"), "O"),
            **{f"switch.{s}.{e}": (MPH, "O") for s in ("speed", "freight") for e in ("normal", "reverse")},
            **{f"switch.ceiling.{e}": (word(*CEILINGS), "O") for e in ("normal", "reverse")}}
 
