@@ -130,7 +130,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
 for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
-Corporal and beyond Sargent ends at edges named "end of layout". Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
+Corporal and beyond Sargent ends at edges named "end of layout". The layout numbers its switches by milepost: Corporal is at 83.1, and `827` and `829` state the offsets -0.4 and -0.2 from it; `835` states -0.1 from Sargent's 83.6. Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
 <details>
@@ -154,7 +154,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "line": {
      "Coast": {
       "locations": [
-       {"id": "Corporal", "distance": 83.0},
+       {"id": "Corporal", "distance": 83.1},
        {"id": "Beet Loader", "distance": 83.3},
        {"id": "Sargent", "distance": 83.6}
       ],
@@ -176,7 +176,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
      }
     }
    }
-  }
+  },
+  "preferences": {"switch names": "milepost", "signal names": "switch + 1"}
  },
  "places": {
   "Corporal": {
@@ -222,8 +223,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"]},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM"}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "location": {"offset": -0.4}},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "location": {"offset": -0.2}}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -295,7 +296,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"]}
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "location": {"offset": -0.1}}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
@@ -600,15 +601,19 @@ importers write what follows from a preference on the things themselves, and eve
 
 </td><td>
 
-**`switch names`** · `"milepost"` · Optional · Default: none<br>
-The ID of a new switch. A dispatcher's switch takes the distance of its place in tenths, as an odd number: the
-greatest one at or below the distance that the place has not used. At Corporal, distance 83.0, the first is `829` and the
-next `827`. A crew's switch takes the least odd number that the place has not used: `1`, `3`, `5`.
+**`switch names`** · `"milepost"` or `"milepost, even"` · Optional · Default: none<br>
+The number of a dispatcher's switch that states an offset (4.4): the distance of its place and its offset, in tenths, as
+the odd number at or below it. Corporal is at 83.1: a switch with the offset -0.2 is `829`, and one with -0.4 is `827`.
+`"milepost, even"` gives the even number at or below it, as a railroad that numbers its signals odd does. A crew's
+switch takes the least odd number that the place has not used: `1`, `3`, `5`.
 
-**`signal names`** · `"switch + 1"` · Optional · Default: none<br>
-The ID of a new signal: the number of the switch that it protects, and one more. The signal of switch `829` is `830`.
+**`signal names`** · `"switch + 1"` or `"switch - 1"` · Optional · Default: none<br>
+The ID of the signal of a switch: the number of the switch that it protects, and one more or one less. The signal of
+switch `829` is `830`.
 
-**An ID that Studio fills in is the designer's to change.** An ID that departs from the preference is valid.
+**A switch that states an offset has the number that its offset gives**, and one that has another is a finding. A switch
+that states no offset has the ID that the designer gave it, and so has every switch of a layout that states no
+`switch names`.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
@@ -640,8 +645,7 @@ speeds stay in the file as facts of the prototype, and a view shows them. `"none
 </td></tr>
 </table>
 
-The key of the preference for the unit of distance is open ([Roadmap](Roadmap.md) 6, item 26), and so is whether `switch names` and
-`signal names` are the layout's or Studio's.
+The key of the preference for the unit of distance is open ([Roadmap](Roadmap.md) 6, item 26).
 
 **A subdivision** is a route with a timetable of its own ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
 It states what differs from the layout, and what holds on all its lines:

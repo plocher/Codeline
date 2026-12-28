@@ -285,15 +285,17 @@ symbols, and that Studio keeps the IDs behind them (owner, 2026-12-28; [Data Mod
 
 | When | Studio |
 | :--- | :--- |
-| A switch is placed | Gives it the odd number of its place's distance in tenths, and the next free one after it. |
-| The designer gives a switch an offset, or changes the distance of its place | Gives the switch the number of its new position, and its signal the next number, and changes every reference to them. |
-| The designer types the number of a switch | Sets the offset that gives that number. |
-| A group is moved or copied to another place | Numbers its switches and their signals as if they were placed there. |
+| A switch is placed | Gives it an offset from its place, the next in the order of placing, and the number that the offset gives. |
+| The designer nudges the offset of a switch, or changes the milepost of its place | Gives the switch its new number, and changes what is tied to it and every reference to them: its followers, its signal, the masts of the signal. |
+| The designer anchors a switch, or types a number for it | Removes its offset. The switch has the ID that was typed, and keeps it. |
+| A group is moved or copied to another place | Gives its switches offsets in that place, and numbers them and what is tied to them from those. |
 | Any other thing is placed, moved or copied | Gives it a free ID of its kind. Nothing reads meaning from it. |
 
-Whether typing a number can also fix the switch at that number, as a location of its own does, is open.
+A place with an anchored switch can move: its other switches follow, and the anchored one stays.
 
-**Not built:** all of this but the first row. The page gives another ID on the designer's word (section 8).
+**Not built:** all of this. The page gives a new switch a number from the distance of its place and no offset, and
+gives a thing another ID on the designer's word, without what is tied to it (section 8). The deriver finds a switch
+whose ID is not what its offset gives.
 
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the

@@ -724,19 +724,35 @@ where it is (owner, 2026-12-15).
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
 not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
-**The number of a switch follows from where it is.** At this point it seems correct that a design grows in three steps,
-and that the numbers of its switches follow it (owner, 2026-12-28):
+**The number of a switch follows from where it is, or is the designer's.** At this point it seems correct that a design
+grows in three steps (owner, 2026-12-28):
 
-| Level | What states a location | The number of a switch |
+| Level | What the designer does | What follows |
 | :--- | :--- | :--- |
-| 0 | The places alone. | That of its place. |
-| 1 | A switch of the main track states an offset from the location of its place. | That of its place and its offset. |
-| 2 | A switch that matters states a location of its own. | That of its location. |
+| 0 | Gives each station its milepost. | The places are fixed on the line. |
+| 1 | Defines places at the stations and places switches in them. | Each switch has an offset from its place, by the order in which it was placed, and its number from that. The designer nudges an offset, or anchors a switch. |
+| 2 | Defines the signals that protect the switches of a control point. | The ID of a signal is tied to its switch, and the masts are tied to their signal. |
+
+A switch states where it is counted from in one of two ways:
+
+| The switch states | Its number | When the milepost of its place changes |
+| :--- | :--- | :--- |
+| An offset from its place | What the offset gives, by the layout's preference ([File Form](FileForm.md#31-layout-and-subdivision) 3.1). | It changes, with what is tied to it. |
+| No offset | What the designer gave it. The switch is anchored. | It stays. |
 
 A railroad numbers a switch by its milepost: Corporal is at 83.1, and its switches, 0.4 and 0.2 before it, are 827 and
-829. The signal of a switch has the next number. An offset is an input to that number alone. The order of the things
-of a place on a track plan comes from how the track connects, and an offset moves nothing there ([The lane of a
-track](#the-lane-of-a-track)). Two things of one kind at a place state two offsets.
+829. An offset is an input to that number alone. The order of the things of a place on a track plan comes from how the
+track connects, and an offset moves nothing there ([The lane of a track](#the-lane-of-a-track)). Two things of one kind
+at a place state two offsets.
+
+**Tied to a switch** are its followers, its signal and, through the signal, its masts. They are found by what they
+state of each other and never by their names. Whether the signal of a switch has the next number or the one before is
+the convention of the maker of the plant: Union Switch & Signal numbered switches odd and signals even, and General
+Railway Signal the other way round. A layout states it as a preference.
+
+**One model serves every purpose of a layout.** A layout that follows its prototype closely has the mileposts of the
+prototype and offsets chosen to give the prototype's numbers; its places do not move, so its numbers do not. A
+freelanced layout moves its places as it grows, and its numbers follow. An anchored switch is rare in either.
 
 The ID of a thing can change while the design grows: 825 becomes 827, and every reference to it follows. What holds is
 that the design is consistent with itself. The switches and the absolute signals are what a dispatcher and a crew
