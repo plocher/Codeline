@@ -116,7 +116,7 @@ the parts are separate keys (4.1).
 ### 2.3 An example: Corporal, the Beet Loader and Sargent
 
 This is three places of SPCoast: CP Corporal, CP Sargent and the Beet Loader between them. Section 3 shows records of
-Corporal beside their definitions. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the [Walkthrough](Walkthrough.md) say how Corporal works.
+SPCoast beside their definitions, those of Corporal among them. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the [Walkthrough](Walkthrough.md) say how Corporal works.
 
 ![CP Corporal, with the IDs that the file uses](datamodel/corporal-file.svg)
 
@@ -1959,6 +1959,7 @@ Two ends can also name each other with no record between them (4.2). They meet a
 ### 3.12 `edge`
 
 Where the layout's track stops ([`Object:EDGE`](DataModelObjects.md#42-objectedge)). An edge stands at the end of a section.
+The first record here is a bumper, which the example file does not have.
 
 <table width="100%">
 <tr><th width="45%">JSON</th><th>Definition</th></tr>
@@ -2076,7 +2077,9 @@ beside a current-sensing one, and the two are track circuits of one block.
  "832T": {"track circuits":
   ["832T", "833T"]},
  "834T": {"track circuits":
-  ["833T", "834T"]}
+  ["833T", "834T",
+   {"at": "Sargent",
+    "track circuit": "835T"}]}
 }
 ```
 
@@ -2091,7 +2094,8 @@ The track circuits that are reported as one. Each stands for its cut section, an
 **A block of one track circuit usually shares its ID**, as block `829T1` does. The two are found by their kinds (2.2).
 
 **An optical detector at an insulated joint between two blocks is in both.** `833T` stands at joint `J6`, and blocks `832T` and
-`834T` both list it. A track circuit in two blocks is a finding, unless it is an optical detector at the joint between
+`834T` both list it. `835T` stands at joint `J1` of Sargent, between block `834T` of Corporal and block `836T` of Sargent:
+Corporal's block names it with its place (4.1). A track circuit in two blocks is a finding, unless it is an optical detector at the joint between
 them, and so is a track circuit in no block.
 
 **Track that no track circuit covers is dark.** The dispatcher does not see it. Whether track that only optical detectors cover is
