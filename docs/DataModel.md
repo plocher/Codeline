@@ -730,15 +730,23 @@ grows in three steps (owner, 2026-12-28):
 | Level | What the designer does | What follows |
 | :--- | :--- | :--- |
 | 0 | Gives each station its milepost. | The places are fixed on the line. |
-| 1 | Defines places at the stations and places switches in them. | Each switch has an offset from its place, by the order in which it was placed, and its number from that. The designer nudges an offset, or anchors a switch. |
+| 1 | Defines places at the stations and places switches in them. | A switch is at its place, and where it stands there comes from what it connects to. |
+| 1 and beyond | Gives a switch an offset from its place, or a location of its own. | The switch has its number from there. |
 | 2 | Defines the signals that protect the switches of a control point. | The ID of a signal is tied to its switch, and the masts are tied to their signal. |
 
-A switch states where it is counted from in one of two ways:
+A thing says where it is in one of three ways:
 
-| The switch states | Its number | When the milepost of its place changes |
-| :--- | :--- | :--- |
-| An offset from its place | What the offset gives, by the layout's preference ([File Form](FileForm.md#31-layout-and-subdivision) 3.1). | It changes, with what is tied to it. |
-| No offset | What the designer gave it. The switch is anchored. | It stays. |
+| | The thing states | Where it is | Its number |
+| :--- | :--- | :--- | :--- |
+| Relational | No location. | At its place, where its connections put it. | Its ID is a label, or is tied to another thing. |
+| Relative | An offset from its place. | At its place. | What the milepost of its place and the offset give. |
+| Absolute | A location of its own. | At that location. | What the milepost of that location gives. |
+
+Most things are relational: a section, a joint, a track circuit, a block, a permissive mast, and a crew's switch, whose
+number comes from no milepost. A dispatcher's switch is relational until the designer says more. The relative and the
+absolute form give a switch its number by one rule, the layout's preference ([File Form](FileForm.md#31-layout-and-subdivision) 3.1).
+A relative switch is renumbered when the milepost of its place changes, with what is tied to it, and an absolute one
+stays.
 
 A railroad numbers a switch by its milepost: Corporal is at 83.1, and its switches, 0.4 and 0.2 before it, are 827 and
 829. An offset is an input to that number alone. The order of the things of a place on a track plan comes from how the
@@ -752,7 +760,7 @@ Railway Signal the other way round. A layout states it as a preference.
 
 **One model serves every purpose of a layout.** A layout that follows its prototype closely has the mileposts of the
 prototype and offsets chosen to give the prototype's numbers; its places do not move, so its numbers do not. A
-freelanced layout moves its places as it grows, and its numbers follow. An anchored switch is rare in either.
+freelanced layout moves its places as it grows, and its numbers follow. A switch with a location of its own is rare in either.
 
 The ID of a thing can change while the design grows: 825 becomes 827, and every reference to it follows. What holds is
 that the design is consistent with itself. The switches and the absolute signals are what a dispatcher and a crew

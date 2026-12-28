@@ -792,7 +792,7 @@ CHECKS = {
     "empty block": ("block", "A block lists a track circuit (3.13)."),
     "mast placement": ("mast", "One joint lists a mast (3.15)."),
     "offset": ("switch, derail, crossing, joint, edge, house or sign", "Two things of one kind at a place state two offsets (4.4)."),
-    "switch number": ("switch", "A switch that states an offset has the number that its offset gives (3.1, 4.4)."),
+    "switch number": ("switch", "A switch that states a location has the number that the location gives (3.1, 4.4)."),
     "mast aspects": ("mast", "The rulebook of a mast has an entry for its family and its form (3.25)."),
     "mast family": ("railroad of the layout or of a subdivision", "The family of the masts is one that the railroad has had by the era (3.1)."),
     "era": ("railroad or rulebook of the layout or of a subdivision", "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25)."),
@@ -1855,17 +1855,19 @@ def check_things():
             else:
                 check_location_ref(loc, (place_location_of(place) or (None,))[0], place, item)
     names = LAYOUT_REC.get("preferences", {}).get("switch names")
-    for place, _, name, r in things("switch") if names else ():       # File Form 3.1: the number that an offset gives
-        loc, home = r.get("location"), place_location_of(place)
-        if not (isinstance(loc, dict) and "offset" in loc) or "follows" in r or home is None:
+    for place, _, name, r in things("switch") if names else ():       # File Form 3.1: the number that a location gives
+        loc, at = r.get("location"), location_of(place, "switch", name)
+        if loc is None or "follows" in r or at is None or at[0] not in LINES:
             continue
-        here = next((l.get("distance") for l in LINES[home[0]].rec.get("locations", []) if l["id"] == home[1]), None)
+        here = next((l.get("distance") for l in LINES[at[0]].rec.get("locations", []) if l["id"] == at[1]), None)
         if here is None:
             continue
-        n = math.floor((here + loc["offset"]) * 10 + 1e-6)
+        offset = loc["offset"] if isinstance(loc, dict) and "offset" in loc else None
+        n = math.floor((here + (offset or 0)) * 10 + 1e-6)
         n -= (n - (0 if names == "milepost, even" else 1)) % 2
         if name != str(n):
-            finding("switch number", place, {"switch": name}, f"its offset {loc['offset']:g} from {here:g} gives {n}")
+            finding("switch number", place, {"switch": name},
+                    f"its offset {offset:g} from {here:g} gives {n}" if offset is not None else f"its location {at[1]}, at {here:g}, gives {n}")
     for place, rec in PLACES.items():                   # two of a kind with one offset would have one number
         for kind in LOCATED:
             by = {}

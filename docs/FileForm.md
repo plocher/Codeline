@@ -602,7 +602,7 @@ importers write what follows from a preference on the things themselves, and eve
 </td><td>
 
 **`switch names`** · `"milepost"` or `"milepost, even"` · Optional · Default: none<br>
-The number of a dispatcher's switch that states an offset (4.4): the distance of its place and its offset, in tenths, as
+The number of a dispatcher's switch that states a location (4.4): the distance of its place and its offset, or that of the location that it names, in tenths, as
 the odd number at or below it. Corporal is at 83.1: a switch with the offset -0.2 is `829`, and one with -0.4 is `827`.
 `"milepost, even"` gives the even number at or below it, as a railroad that numbers its signals odd does. A crew's
 switch takes the least odd number that the place has not used: `1`, `3`, `5`.
@@ -611,9 +611,9 @@ switch takes the least odd number that the place has not used: `1`, `3`, `5`.
 The ID of the signal of a switch: the number of the switch that it protects, and one more or one less. The signal of
 switch `829` is `830`.
 
-**A switch that states an offset has the number that its offset gives**, and one that has another is a finding. A switch
-that states no offset has the ID that the designer gave it, and so has every switch of a layout that states no
-`switch names`.
+**A switch that states a location has the number that the location gives**: the distance of its place and its offset,
+or the distance of the location that it names. One that has another ID is a finding. A switch that states no location
+has the ID that it was given, and so has every switch of a layout that states no `switch names`.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
