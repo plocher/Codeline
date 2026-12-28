@@ -59,6 +59,7 @@
   svg .name { font-size: 10px; fill: #333; }
   svg .small { font-size: 7.5px; }
   svg .mast { font-size: 9px; fill: #00603a; }
+  svg .traffic path { stroke: #1b1f24; stroke-width: 1.3; fill: none; } svg .traffic circle { fill: #fff; stroke: #1b1f24; stroke-width: 1.2; }
   svg .lamp { fill: #f2c200; stroke: #1b1f24; stroke-width: .8; } svg .lamp.os { fill: #d62020; } svg .lamp.sel { stroke: #0a62d0; stroke-width: 2.5; }
   svg .tc { font-size: 8px; fill: #6b3fa0; } svg .tcmark { fill: #fff; stroke: #6b3fa0; stroke-width: 1.2; }
   svg text.tc.sel { fill: #0a62d0; } svg .tcmark.sel { stroke: #0a62d0; fill: #cfe0fa; }
@@ -481,7 +482,7 @@ function trackPlan(design, L) {
   // A joint of plain track: a section on each side of it. The automatic signals stand at such joints.
   const plain = n => isJoint(n) && THROUGH[n.kind].every(e => { const f = far(n, e); return f && f[2].length > 0; });
   const cols = () => {
-    for (const n of all) { n.col = 0; n.between = false; }
+    for (const n of all) { n.col = 0; n.between = false; n.span = null; }
     relax();
     let floor = 0, before = -1, done = [], reachOf = 0;   // a place stands clear of the place before it on the line
     for (const pl of along) {
@@ -520,7 +521,8 @@ function trackPlan(design, L) {
           f = far(q, THROUGH[q.kind].find(e => e !== qe));
         }
         if (!f || !chain.length || f[0].col <= a.col) continue;
-        chain.forEach((n, i) => { n.col = a.col + (f[0].col - a.col) * (i + 1) / (chain.length + 1); n.between = true; });
+        const span = {a, b: f[0]};                     // the plain track from one thing to the next
+        chain.forEach((n, i) => { n.col = a.col + (f[0].col - a.col) * (i + 1) / (chain.length + 1); n.between = true; n.span = span; });
       }
     }
     // A lead is short: a crew's switch off the main track whose common end is reached from another place stands
@@ -896,7 +898,7 @@ function drawLevers(levers, board, W) {
   const [left, , width] = board.getAttribute("viewBox").split(" ");
   let svg = el("svg", {width, height: 150, viewBox: `${left} 0 ${width} 150`});
   levers.forEach((n, k) => {
-    const cx = 70 + n.col * COL, all = svg;       // under its switch
+    const cx = 70 + (k + 0.5) * W, all = svg;
     svg = el("g", {"data-thing": n.id});
     all.append(svg);
     svg.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: 140, rx: 3, class: "col"}));
@@ -1006,6 +1008,7 @@ function drawTrack(design, plan, axis, L) {
 
   const span = {};                                    // each place: a control point has its box
   for (const n of plan.all) {
+    if (n.dark) continue;                             // on the board, a dark place has its dotted line and its name
     const sp = span[n.place] = span[n.place] || {a: Infinity, b: -Infinity, top: Infinity, low: -Infinity, cp: false};
     sp.a = Math.min(sp.a, x(n)); sp.b = Math.max(sp.b, x(n));
     sp.top = Math.min(sp.top, y(n.lane)); sp.low = Math.max(sp.low, y(n.lane));
@@ -1015,6 +1018,7 @@ function drawTrack(design, plan, axis, L) {
     }
   }
   for (const b of boxes) {
+    if (!span[b.name]) continue;
     const sp = span[b.name], mp = L && L.spotOf[b.name] && L.spotOf[b.name].distance, by = bottom + 14 + b.row * rowH;
     if (sp.cp) svg.append(el("rect", {x: sp.ca - 20, y: sp.top - 22, width: sp.cb - sp.ca + 40, height: bottom - sp.top + 22, class: "cp"}));
     svg.append(el("line", {x1: b.x, y1: bottom, x2: b.x, y2: by, class: "tick"}));
@@ -1102,7 +1106,19 @@ function drawTrack(design, plan, axis, L) {
     svg.append(el("text", {x: ax + 5, y: y0 - 2, class: "name", fill: colour, transform: `rotate(-35 ${ax + 5} ${y0 - 2})`}, a.name));
   }
 
+  // On the board, a place that the dispatcher does not work is one dotted line between the things that it meets.
+  const through = {};
+  for (const p of plan.board ? plan.pieces : []) {
+    const [d, o] = p.n.dark ? [p.n, p.q] : [p.q, p.n];
+    if (d.dark && !o.dark) (through[d.place] = through[d.place] || []).push(o);
+  }
+  for (const [place, ends] of Object.entries(through)) {
+    const [a, b] = ends.sort((m, n) => x(m) - x(n));
+    svg.append(el("line", {x1: x(a), y1: y(a.lane), x2: b ? x(b) : x(a) + 30, y2: y((b || a).lane), class: "beyond", "data-thing": `|place|${place}`}));
+    svg.append(el("text", {x: b ? (x(a) + x(b)) / 2 : x(a) + 15, y: y(a.lane) - 5, "text-anchor": "middle", class: "name small", "data-thing": `|place|${place}`}, place));
+  }
   for (const p of plan.pieces) {                      // the rail of each piece of track
+    if (p.n.dark || p.q.dark) continue;
     const x1 = x(p.n), y1 = y(p.n.lane), x2 = x(p.q), y2 = y(p.q.lane), dir = x2 >= x1 ? 1 : -1;
     let dpath = `M${x1} ${y1}`;
     if (p.jog) {                                       // a pushed track: level past the switch, then the leg, near the station
@@ -1151,6 +1167,7 @@ function drawTrack(design, plan, axis, L) {
   }
 
   for (const [p, texts] of names) {                   // the names of a track, over its level part
+    if (p.n.dark || p.q.dark) continue;
     let mx = x(p.n) + (x(p.q) - x(p.n)) * (platforms.some(pf => pf.p === p) ? 0.3 : 0.5);
     const my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
     if (p.jog) mx = x(p.jog.outer) + (x(p.jog.inner) - x(p.jog.outer)) * (p.jog.to + (1 - p.jog.to) * 0.3);   // over its level part
@@ -1174,8 +1191,24 @@ function drawTrack(design, plan, axis, L) {
         const n = plan.all.find(m => m.kind === "switch" && keys.includes(m.id)), p = !n && plan.pieces.find(pc => pc.sections.some(k => keys.includes(k)));
         const key = `${place}|block|${id}`;
         if (n) lamps.push({cx: x(n), cy: y(n.lane), class: "lamp os", key});     // on the points, where the legs part
-        else if (p) { const [lo, hi] = level(p); lamps.push({cx: (lo + hi) / 2, cy: p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2, class: "lamp", key}); }
+        else if (p && !p.n.dark && !p.q.dark) {
+          // The blocks of plain track between two things have one lamp among them: the ABS section.
+          const [lo, hi] = level(p), span = p.n.span || p.q.span, cy = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+          const one = span && lamps.find(l => l.span === span && l.cy === cy);
+          if (one) { one.xs.push((lo + hi) / 2); one.cx = one.xs.reduce((s, v) => s + v, 0) / one.xs.length; }
+          else lamps.push({cx: (lo + hi) / 2, xs: [(lo + hi) / 2], cy, class: "lamp", key, span});
+        }
       }
+  // Traffic: over plain track that runs from one place to another, two lamps between arrows, in the row of the
+  // mileposts. They tell the dispatcher that a train is in that track, and which way it is to move.
+  for (const s of plan.board ? new Set(plan.all.map(n => n.span).filter(s => s && s.a.place !== s.b.place && !s.a.dark && !s.b.dark)) : []) {
+    const mx = (x(s.a) + x(s.b)) / 2, g = el("g", {class: "traffic"});
+    g.append(el("path", {d: `M${mx - 9} 90.5 H${mx - 20} M${mx - 9} 94.5 H${mx - 20} M${mx - 19} 87 L${mx - 26} 92.5 L${mx - 19} 98`}));
+    g.append(el("path", {d: `M${mx - 4} 90.5 H${mx + 4} M${mx - 4} 94.5 H${mx + 4}`}));
+    g.append(el("path", {d: `M${mx + 9} 90.5 H${mx + 20} M${mx + 9} 94.5 H${mx + 20} M${mx + 19} 87 L${mx + 26} 92.5 L${mx + 19} 98`}));
+    for (const side of [-1, 1]) g.append(el("circle", {cx: mx + side * 9, cy: 92.5, r: 4.5}));
+    svg.append(g);
+  }
   for (const [place, rec] of plan.board ? [] : Object.entries((design.derived || {}).places || {}))
     for (const [id, t] of Object.entries(rec["track circuit"] || {})) {
       const keys = (t.covers || []).map(c => keyOf(design, c, place)), key = `${place}|track circuit|${id}`;
@@ -1188,6 +1221,7 @@ function drawTrack(design, plan, axis, L) {
 
   const whole = svg;
   for (const n of plan.all) {                         // the things, and their names
+    if (n.dark) continue;
     const cx = x(n), cy = y(n.lane), svg = el("g", {"data-thing": n.section || n.id});
     whole.append(svg);
     svg.append(el("circle", {cx, cy, r: 9, fill: "transparent", class: "pad"}));       // room to click
@@ -1214,7 +1248,7 @@ function drawTrack(design, plan, axis, L) {
       (atSwitch.get(n.id) || []).forEach(([id, key], i) =>
         whole.append(el("text", {x: cx, y: rev < 0 ? cy + 24 + 9 * i : cy - 16 - 9 * i, "text-anchor": "middle", class: "tc", "data-thing": key}, id)));
     } else if (n.kind === "irj" || n.kind === "joint") {
-      svg.append(el("line", {x1: cx, y1: cy - (n.kind === "irj" ? 7 : 3), x2: cx, y2: cy + (n.kind === "irj" ? 7 : 3), class: "joint"}));
+      if (!n.hide) svg.append(el("line", {x1: cx, y1: cy - (n.kind === "irj" ? 7 : 3), x2: cx, y2: cy + (n.kind === "irj" ? 7 : 3), class: "joint"}));
       // An optical detector at the joint: a small diamond on it, with the ID in the corner that no mast uses.
       (plan.board ? [] : n.value["track circuits"] || []).forEach((t, i) => {
         const ref = typeof t === "string" ? {"track circuit": t} : t, key = `${ref.at || n.place}|track circuit|${ref["track circuit"]}`;
@@ -1228,6 +1262,7 @@ function drawTrack(design, plan, axis, L) {
         // The mast lies beside the track on the engineer's right: its foot at the joint, its heads toward where the
         // train goes. A mast that a train may pass at stop (PERMISSIVE) has hollow heads, any other filled ones.
         const rec = ((places[ref.at || n.place] || {}).mast || {})[id] || {};
+        if (plan.board && rec.kind === "PERMISSIVE") continue;
         const way = dirn === "left" ? -1 : 1, my = dirn === "left" ? cy - 7 - 19 * up++ : cy + 7 + 19 * down++;
         const key = `${ref.at || n.place}|mast|${id}`, g = el("g", {"data-thing": key, class: "mastsym"});
         const heads = Math.max(1, Math.min(4, rec.heads || 1));
@@ -1297,12 +1332,25 @@ function show(design) {
   if (levers.length && first) {
     // Two levers stand a column apart, and further where the things between them need the room: 1.5 units for each
     // column of things between, and no more than the plan gives them.
-    const W = 64, marks = [];
-    levers.forEach((n, k) => {
-      if (!k) return marks.push([n.col, 0.5 * W / COL]);
-      const [c0, v0] = marks[k - 1], between = new Set(plan.all.filter(m => m.col > c0 && m.col < n.col).map(m => m.col)).size;
-      marks.push([Math.max(n.col, c0 + 1e-6), v0 + Math.max(W / COL, Math.min(n.col - c0, 1.5 * (between + 1)))]);
-    });
+    // The board leaves out what the dispatcher does not work. A place with no lever, no signal and no detection, in a
+    // design that states detection, is dark: nothing of it is drawn but one dotted line. A joint of plain track
+    // with no mast but a permissive one is not drawn, and neither is a permissive mast.
+    const detects = Object.values(places).some(rec => Object.values(rec["track circuit"] || {}).some(t => t.on));
+    const mastOf = (pl, m) => ((places[typeof m === "string" ? pl : m.at || pl] || {}).mast || {})[typeof m === "string" ? m : m.mast] || {};
+    for (const n of plan.all) {
+      const rec = places[n.place] || {};
+      n.dark = detects && !rec["track circuit"] && !rec.signal && !rec.mast && !levers.some(l => l.place === n.place);
+      n.hide = n.dark || (n.between && (n.value.masts || []).every(m => mastOf(n.place, m).kind === "PERMISSIVE"));
+    }
+    // The columns stand side by side, and the things between two levers stand evenly between them, in their order.
+    // The page draws the board at 64 to the inch: a column is 128 wide.
+    const W = 128, marks = levers.map((n, k) => [n.col + k * 1e-6, (k + 0.5) * W / COL]);
+    for (let k = 0; k + 1 < levers.length; k++) {
+      const [c0, v0] = marks[k], [c1, v1] = [levers[k + 1].col + (k + 1) * 1e-6, (k + 1.5) * W / COL];
+      const seen = [...new Set(plan.all.filter(m => !m.hide && m.col > c0 && m.col < c1 - 1e-5).map(m => m.col))].sort((a, b) => a - b);
+      seen.forEach((c, i) => marks.push([c, v0 + (v1 - v0) * (i + 1) / (seen.length + 1)]));
+    }
+    marks.sort((a, b) => a[0] - b[0]);
     const stretch = c => {
       if (c <= marks[0][0]) return marks[0][1] - (marks[0][0] - c);
       const z = marks[marks.length - 1];

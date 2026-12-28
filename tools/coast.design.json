@@ -530,7 +530,97 @@
  },
  "rulebooks": {
   "GCOR": {
-   "from": 1985
+   "from": 1985,
+   "masts": {
+    "COLOR_LIGHT": {
+     "1 head": {
+      "STOP": [
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW"
+      ],
+      "CLEAR": [
+       "GREEN"
+      ]
+     },
+     "2 heads": {
+      "STOP": [
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN"
+      ]
+     },
+     "3 heads": {
+      "STOP": [
+       "RED",
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW",
+       "RED"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN",
+       "RED"
+      ]
+     },
+     "dwarf": {
+      "STOP": [
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW"
+      ],
+      "CLEAR": [
+       "GREEN"
+      ]
+     }
+    }
+   }
   },
   "SP-1990": {
    "from": 1990,
@@ -573,6 +663,52 @@
       ],
       "DIVERGING_CLEAR": [
        "RED",
+       "GREEN"
+      ]
+     },
+     "3 heads": {
+      "STOP": [
+       "RED",
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW",
+       "RED"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN",
+       "RED"
+      ]
+     },
+     "dwarf": {
+      "STOP": [
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW"
+      ],
+      "CLEAR": [
        "GREEN"
       ]
      }
@@ -3917,7 +4053,7 @@
   }
  },
  "derived": {
-  "of": "sha256:c745aae70ed37220",
+  "of": "sha256:3815efe7727a4d69",
   "lines": {},
   "places": {
    "Bird": {

@@ -79,7 +79,97 @@
  },
  "rulebooks": {
   "GCOR": {
-   "from": 1985
+   "from": 1985,
+   "masts": {
+    "COLOR_LIGHT": {
+     "1 head": {
+      "STOP": [
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW"
+      ],
+      "CLEAR": [
+       "GREEN"
+      ]
+     },
+     "2 heads": {
+      "STOP": [
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN"
+      ]
+     },
+     "3 heads": {
+      "STOP": [
+       "RED",
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW",
+       "RED"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN",
+       "RED"
+      ]
+     },
+     "dwarf": {
+      "STOP": [
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW"
+      ],
+      "CLEAR": [
+       "GREEN"
+      ]
+     }
+    }
+   }
   },
   "SP-1990": {
    "from": 1990,
@@ -123,6 +213,38 @@
       "DIVERGING_CLEAR": [
        "RED",
        "GREEN"
+      ]
+     },
+     "3 heads": {
+      "STOP": [
+       "RED",
+       "RED",
+       "RED"
+      ],
+      "APPROACH": [
+       "YELLOW",
+       "RED",
+       "RED"
+      ],
+      "ADVANCE_APPROACH": [
+       "flashing YELLOW",
+       "RED",
+       "RED"
+      ],
+      "CLEAR": [
+       "GREEN",
+       "RED",
+       "RED"
+      ],
+      "DIVERGING_APPROACH": [
+       "RED",
+       "YELLOW",
+       "RED"
+      ],
+      "DIVERGING_CLEAR": [
+       "RED",
+       "GREEN",
+       "RED"
       ]
      },
      "dwarf": {
@@ -1046,6 +1168,74 @@
      ]
     },
     {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "831WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": "0x20/12",
+        "S1": "0x20/13"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Corporal",
+      "mast": "832EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": "0x20/14",
+        "S1": "0x20/15"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "833WA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": "0x22/8",
+        "S1": "0x22/9"
+       }
+      }
+     ]
+    },
+    {
+     "type": "MAST",
+     "serves": {
+      "at": "Sargent",
+      "mast": "834EA"
+     },
+     "elements": [
+      {
+       "type": "HEAD_3MUX2A",
+       "head": "A",
+       "wiring": {
+        "S0": "0x22/10",
+        "S1": "0x22/11"
+       }
+      }
+     ]
+    },
+    {
      "type": "SWITCH_OS",
      "serves": [
       {
@@ -1118,6 +1308,17 @@
      },
      "wiring": {
       "OCC": "0x22/1"
+     },
+     "holdoff.dropout_ms": 1500
+    },
+    {
+     "type": "SENSOR",
+     "serves": {
+      "at": "Corporal",
+      "track circuit": "834T"
+     },
+     "wiring": {
+      "OCC": "0x22/2"
      },
      "holdoff.dropout_ms": 1500
     }
@@ -1359,7 +1560,7 @@
   }
  },
  "derived": {
-  "of": "sha256:9be809f8b5e36cf9",
+  "of": "sha256:acffa125f2d76d3f",
   "lines": {
    "Coast": {
     "between": {

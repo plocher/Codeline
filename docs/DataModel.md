@@ -985,11 +985,16 @@ the next, so each connection takes as much of the page as any other.
   "Watsonville Yard".
 
 **On a model board each lever has a column, 2 inches wide, and its switch is drawn over it.** The dispatcher checks
-the lever under the hand against the track above it, so the columns keep the order of the line. Two columns stand side by side, or apart by the room that the track between
-their switches needs. Track with no lever
+the lever under the hand against the track above it, so the columns keep the order of the line. The columns stand side by side: a switch lever, and the lock lever of a `LOCKED` switch, each take one. Track with no lever
 takes the room that is free: a yard lead or a stub runs out over the next place's columns where that place has no
 track in those lanes. It reaches a unit or two beyond its own columns, and only where it needs to (owner,
 2026-12-20).
+
+**The board leaves out what the dispatcher does not work.** A permissive mast and its joint are not drawn. The blocks
+of the plain track between two control points have one lamp among them. A place with no lever, no signal and no
+detection is one dotted line between the things that it meets, with its name. Over the plain track between two
+places stand two traffic lamps between arrows, in the row of the mileposts: they tell the dispatcher that a train is
+in that track, and which way it is to move (owner, 2026-12-27).
 
 **A power switch is drawn as a filled triangle** between its normal leg and its reverse leg, as the railroad draws
 it.
