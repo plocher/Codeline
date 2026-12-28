@@ -24,8 +24,8 @@
        "Sargent": {}
       },
       "mains": {
-       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2"}, {"id": "T3"}]},
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T3"}]}
+       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T4"}]}
       }
      }
     }
@@ -91,10 +91,10 @@
     "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1}
    },
    "section": {
-    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
+    "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "beet trains"]},
-    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
+    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
     "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
     "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T2"]}
    },
@@ -161,8 +161,8 @@
     "836EB": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1, "form": "dwarf"}
    },
    "section": {
-    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
-    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"edge": "E1"}, "tags": ["Coast", "main track", "T3"]},
+    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
+    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"edge": "E1"}, "tags": ["Coast", "main track", "T4"]},
     "S3": {"a": {"irj": "J5", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "signal": {
@@ -275,7 +275,7 @@
   }
  },
  "derived": {
-  "of": "sha256:0e9943a7285b984d",
+  "of": "sha256:bb015976ccd5b43e",
   "lines": {
    "Coast": {
     "between": {
@@ -291,13 +291,13 @@
       {"sections": [{"signal": "828", "switches": {"827": "REVERSE"}, "blocks": ["827T1"]}], "approach": "826T"}
      ],
      "828WA": [
-      {"sections": [{"signal": "828", "switches": {"827": "REVERSE"}, "blocks": ["827T1"]}], "approach": "825T"}
+      {"sections": [{"signal": "828", "switches": {"827": "REVERSE"}, "blocks": ["827T1"]}], "against": "826T", "approach": "825T"}
      ],
      "830EAB": [
       {"sections": [{"signal": "830", "switches": {"829": "REVERSE"}, "blocks": ["829T1"]}], "approach": "824T"}
      ],
      "830WAB": [
-      {"sections": [{"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}, {"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}], "approach": "832T"},
+      {"sections": [{"signal": "830", "switches": {"829": "NORMAL"}, "blocks": ["829T1"]}, {"signal": "828", "switches": {"827": "NORMAL"}, "blocks": ["827T1"]}], "against": "826T", "approach": "832T"},
       {"sections": [{"signal": "830", "switches": {"829": "REVERSE"}, "blocks": ["829T1"]}], "approach": "832T"}
      ]
     },

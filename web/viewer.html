@@ -851,7 +851,13 @@ function drawTimetable(design, L, plan) {
     if (slotsOf.has(band)) return slotsOf.get(band);
     const ids = band["main tracks"].map(m => m.id), lanes = ids.map(laneOf);
     const order = lanes.every(v => v !== undefined) ? ids.map((id, i) => i).sort((i, j) => lanes[j] - lanes[i]) : ids.map((id, i) => i);
-    const shared = order.findIndex(i => bands.some(o => o !== band && (o["main tracks"] || []).some(m => m.id === ids[i])));
+    // The trunk: the track that goes on into the band before or after this one. It has that band's ID, or else it
+    // lies nearest in the plan to a track of a band that begins where this one ends, or ends where it begins.
+    const next = bands.filter(o => o !== band && (L.posOf(o.from) === L.posOf(band.to) || L.posOf(o.to) === L.posOf(band.from)))
+                      .flatMap(o => (o["main tracks"] || []).map(m => laneOf(m.id))).filter(v => v !== undefined);
+    const far = i => lanes[i] === undefined || !next.length ? Infinity : Math.min(...next.map(v => Math.abs(v - lanes[i])));
+    let shared = order.findIndex(i => bands.some(o => o !== band && (o["main tracks"] || []).some(m => m.id === ids[i])));
+    if (shared < 0 && next.length) shared = order.reduce((best, i, at) => far(i) < far(order[best]) ? at : best, 0);
     const out = order.map((i, at) => at - Math.max(0, shared));
     slotsOf.set(band, out);
     return out;
