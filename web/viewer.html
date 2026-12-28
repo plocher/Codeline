@@ -1361,6 +1361,15 @@ function show(design) {
       return v0 + (v1 - v0) * (c - c0) / (c1 - c0);
     };
     for (const n of plan.all) n.col = stretch(n.col);
+    // A dark place stands in the middle: the track on each side of its dotted line, and the line, have equal lengths
+    // between the two things that are drawn beyond them.
+    const other = (p, n) => p.n === n ? p.q : p.n, ends = {};
+    for (const p of plan.pieces) for (const n of [p.n, p.q]) if (!n.dark && other(p, n).dark) (ends[other(p, n).place] = ends[other(p, n).place] || new Set()).add(n);
+    for (const set of Object.values(ends)) {
+      const beyond = n => { const p = n.hide && plan.pieces.find(pc => (pc.n === n || pc.q === n) && !other(pc, n).dark); return p && other(p, n); };
+      const [a, b] = [...set].sort((m, n) => m.col - n.col), A = a && beyond(a), B = b && beyond(b);
+      if (A && B && B.col > A.col) { a.col = A.col + (B.col - A.col) / 3; b.col = A.col + (B.col - A.col) * 2 / 3; }
+    }
     plan.board = true;
     const boardAxis = axisOf(first, plan);
     const board = drawTrack(design, plan, boardAxis, first);
