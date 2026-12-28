@@ -819,6 +819,8 @@ STAND_IN_CASES = [
      ["Corporal: two processors: 832T: elements of processors Gilroy and Corporal serve it"], "a track circuit that elements of two processors serve"),
     (lambda d: d["places"]["Gilroy"]["mast"]["778EC"].update(form="2 heads with lunar"),
      ["Gilroy: mast aspects: 778EC: rulebook SP-1990 has no entry for COLOR_LIGHT, 2 heads with lunar"], "a form of mast that the rulebook does not have"),
+    (lambda d: [d["places"]["Corporal"]["switch"][s].update(location={"offset": -0.2}) for s in ("827", "829")],
+     ["Corporal: offset: 829: its offset is -0.2, which is that of switch 827"], "two switches of a place with one offset"),
     (lambda d: d["places"]["Corporal"]["irj"]["J2"]["masts"].append("830EAB"),
      ["Corporal: mast placement: 830EAB: two joints list it: J2 of Corporal and J1 of Corporal"], "a mast that two joints list"),
     (lambda d: d["places"]["Christopher"]["switch"]["815A"].update({"switch.authorization": "DISPATCHER"}),

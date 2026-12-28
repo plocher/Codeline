@@ -3392,6 +3392,16 @@ A **location** is a named point of a line, with a record in the line (3.3). Thin
 "location": {"line": "Coast", "location": "Beet Loader"}
 ```
 
+A thing of a place can state an offset in its place: a number of miles from the location of its place, negative
+toward the low end of the line.
+
+```json
+"location": {"offset": -0.2}
+```
+
+**An offset says how the thing is numbered.** The thing is at the location of its place for every other purpose
+([Data Model](DataModel.md#where-a-thing-is-installed) 3.4). Two things of one kind at a place with one offset are a finding.
+
 A place states the second form, and so does a thing whose place states no location. **A thing in a place is at the location
 of its place unless it states one of its own.** A thing with neither is a finding. A mast has the location of its joint, and a
 section has none.

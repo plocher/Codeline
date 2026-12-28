@@ -440,8 +440,11 @@ def to(kind):
 
 
 def location_ref(path, v):
-    """File Form 4.4: the ID of a location on the line of the place, or an object with `line`."""
-    if not (isinstance(v, str) and v):
+    """File Form 4.4: the ID of a location on the line of the place, an object with `line`, or an offset from the place."""
+    if isinstance(v, dict) and set(v) == {"offset"}:
+        if not is_number(v["offset"]):
+            error(path + ("offset",), "it is not a number")
+    elif not (isinstance(v, str) and v):
         a_reference(path, v, ("location",), "reference to a location", at=False, line=True)
 
 
@@ -788,6 +791,7 @@ CHECKS = {
     "track circuit block": ("track circuit", "A track circuit is in one block, or is an optical one at the joint between two (3.13)."),
     "empty block": ("block", "A block lists a track circuit (3.13)."),
     "mast placement": ("mast", "One joint lists a mast (3.15)."),
+    "offset": ("switch, derail, crossing, joint, edge, house or sign", "Two things of one kind at a place state two offsets (4.4)."),
     "mast aspects": ("mast", "The rulebook of a mast has an entry for its family and its form (3.25)."),
     "mast family": ("railroad of the layout or of a subdivision", "The family of the masts is one that the railroad has had by the era (3.1)."),
     "era": ("railroad or rulebook of the layout or of a subdivision", "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25)."),
@@ -927,9 +931,11 @@ def location_of(place, kind, name):
         kind, name = next((("irj", j) for j, r in PLACES[place].get("irj", {}).items() if name in names_of(place, r, "masts")),
                           (kind, name))
     loc = PLACES[place].get(kind, {}).get(name, {}).get("location")
+    home = place_location_of(place)
+    if isinstance(loc, dict) and "offset" in loc:       # an offset says how the thing is numbered: it is at its place
+        return home
     if isinstance(loc, dict):
         return loc["line"], loc["location"]
-    home = place_location_of(place)
     if loc is not None:
         return (home[0], loc) if home else None
     return home
@@ -1507,7 +1513,7 @@ def check_locations(ln):
 
 def check_location_ref(loc, lname, place, item):
     """A reference to a location (File Form 4.4) names one that exists."""
-    if loc is None:
+    if loc is None or (isinstance(loc, dict) and "offset" in loc):
         return
     line, name = (lname, loc) if isinstance(loc, str) else (loc["line"], loc["location"])
     if line is not None and (line not in LINES or name not in LINES[line].index):
@@ -1847,6 +1853,16 @@ def check_things():
                 finding("location", place, item, "it refers to no location, and neither does its place")
             else:
                 check_location_ref(loc, (place_location_of(place) or (None,))[0], place, item)
+    for place, rec in PLACES.items():                   # two of a kind with one offset would have one number
+        for kind in LOCATED:
+            by = {}
+            for name, r in rec.get(kind, {}).items():
+                loc = r.get("location")
+                if isinstance(loc, dict) and "offset" in loc:
+                    by.setdefault(loc["offset"], []).append(name)
+            for offset, names in by.items():
+                for name in names[1:]:
+                    finding("offset", place, {kind: name}, f"its offset is {offset:g}, which is that of {kind} {names[0]}")
     for place, _, name, r in things("edge"):
         sub = r.get("leads to")
         if sub is not None and sub not in SUBDIVISIONS:

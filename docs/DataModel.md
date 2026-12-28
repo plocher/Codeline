@@ -724,6 +724,24 @@ where it is (owner, 2026-12-15).
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
 not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
+**The number of a switch follows from where it is.** At this point it seems correct that a design grows in three steps,
+and that the numbers of its switches follow it (owner, 2026-12-28):
+
+| Level | What states a location | The number of a switch |
+| :--- | :--- | :--- |
+| 0 | The places alone. | That of its place. |
+| 1 | A switch of the main track states an offset from the location of its place. | That of its place and its offset. |
+| 2 | A switch that matters states a location of its own. | That of its location. |
+
+A railroad numbers a switch by its milepost: Corporal is at 83.1, and its switches, 0.4 and 0.2 before it, are 827 and
+829. The signal of a switch has the next number. An offset is an input to that number alone. The order of the things
+of a place on a track plan comes from how the track connects, and an offset moves nothing there ([The lane of a
+track](#the-lane-of-a-track)). Two things of one kind at a place state two offsets.
+
+The ID of a thing can change while the design grows: 825 becomes 827, and every reference to it follows. What holds is
+that the design is consistent with itself. The switches and the absolute signals are what a dispatcher and a crew
+call by number. A permissive signal, a block, a section and a track circuit have IDs that nobody reads.
+
 **A place is a named collection of objects**, such as Corporal. It has an ID, everything at a place
 nests under it, and an ID is read within its place ([Layout File](FileForm.md#22-place-kind-id) 2.2). A place
 has at most one interlocking, which has its ID, and whose limits are derived from the masts of its

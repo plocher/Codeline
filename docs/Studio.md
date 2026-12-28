@@ -280,6 +280,21 @@ Studio offers from the method of operation of the track that the designer works 
 | Masts and signs are placed on a line that has speed bands | Can move the limits of those bands to the masts and the signs that stand there, and delete each location that nothing refers to any more ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
 | A platform is placed | Takes its side from the side of the track where it is drawn. Its centerline is at the station until the designer moves it. |
 
+**Studio numbers the switches, and renumbers them.** At this point it seems correct that the designer works on the
+symbols, and that Studio keeps the IDs behind them (owner, 2026-12-28; [Data Model](DataModel.md#where-a-thing-is-installed) 3.4):
+
+| When | Studio |
+| :--- | :--- |
+| A switch is placed | Gives it the odd number of its place's distance in tenths, and the next free one after it. |
+| The designer gives a switch an offset, or changes the distance of its place | Gives the switch the number of its new position, and its signal the next number, and changes every reference to them. |
+| The designer types the number of a switch | Sets the offset that gives that number. |
+| A group is moved or copied to another place | Numbers its switches and their signals as if they were placed there. |
+| Any other thing is placed, moved or copied | Gives it a free ID of its kind. Nothing reads meaning from it. |
+
+Whether typing a number can also fix the switch at that number, as a location of its own does, is open.
+
+**Not built:** all of this but the first row. The page gives another ID on the designer's word (section 8).
+
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the
 authorization of its leader and states only its operation, which is one with a motor.
