@@ -817,7 +817,7 @@ function mainNames(design, L, plan) {
 
 // The timetable: a row for each station and for each place that is at no station, in the order of the line, with
 // the main track running down the page beside them.
-function drawTimetable(design, L) {
+function drawTimetable(design, L, plan) {
   const places = design.places || {}, line = L.line;
   const all = L.stops.map(s => ({station: s, pos: s.pos, distance: s.distance, places: []}));
   for (const [name, spot] of Object.entries(L.spotOf)) {
@@ -835,22 +835,57 @@ function drawTimetable(design, L) {
   table.insertAdjacentHTML("beforeend",
     "<tr><th></th><th>Mile post</th><th>Stations</th><th>Platform</th><th>Dispatcher's switches</th><th>Turnout speed</th><th>Tracks</th><th>Main tracks</th><th>Method</th></tr>");
   // One line for each main track that the band lists, and one where no band says how many there are.
-  const listed = pos => bandPast(L, line.mains, pos)["main tracks"], rails = pos => (listed(pos) || [null]).length, railX = k => 24 + 14 * k;
-  const most = Math.max(2, ...all.map(r => rails(r.pos))), H = 31, W = railX(most) + 12, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
+  const listed = pos => bandPast(L, line.mains, pos)["main tracks"];
+  // Where each line of a band stands. The page reads down the line, so a track that is lower in the plan is further
+  // left. The band's trunk, a track that the band before or after it has too, stands in the first column, and the
+  // band's other tracks beside it on their sides. A band whose tracks the plan does not place has them in the
+  // order of its list, to the right.
+  const laneOf = id => {
+    const at = (plan ? plan.pieces : []).filter(p => p.sections.some(k => { const t = locate(design, k); return t && t.record && (t.record.tags || []).includes(id); }))
+                                        .map(p => p.flat ? p.la : (p.n.lane + p.q.lane) / 2);
+    return at.length ? at.reduce((s, v) => s + v, 0) / at.length : undefined;
+  };
+  const bands = Object.values(line.mains || {}), slotsOf = new Map();
+  const slots = band => {
+    if (!band || !band["main tracks"]) return [0];
+    if (slotsOf.has(band)) return slotsOf.get(band);
+    const ids = band["main tracks"].map(m => m.id), lanes = ids.map(laneOf);
+    const order = lanes.every(v => v !== undefined) ? ids.map((id, i) => i).sort((i, j) => lanes[j] - lanes[i]) : ids.map((id, i) => i);
+    const shared = order.findIndex(i => bands.some(o => o !== band && (o["main tracks"] || []).some(m => m.id === ids[i])));
+    const out = order.map((i, at) => at - Math.max(0, shared));
+    slotsOf.set(band, out);
+    return out;
+  };
+  const here = pos => slots(listed(pos) ? bandPast(L, line.mains, pos) : null);
+  const leadOf = r => bands.filter(b => L.posOf(b.to) === r.pos && L.posOf(b.from) <= r.pos && b !== bandPast(L, line.mains, r.pos));
+  const every = all.flatMap(r => here(r.pos)).concat(all.length ? leadOf(all[0]).flatMap(slots) : []);
+  const least = Math.min(0, ...every), most = Math.max(1, ...every) + 1, railX = k => 24 + 14 * (k - least);
+  const H = 31, W = railX(most) + 12, svg = el("svg", {width: W, height: all.length * H, viewBox: `0 0 ${W} ${all.length * H}`});
+  const near = (x, xs) => xs.reduce((best, v) => Math.abs(v - x) < Math.abs(best - x) ? v : best, xs[0]);
   all.forEach((r, k) => {
-    const mains = listed(r.pos), now = rails(r.pos);
+    const mains = listed(r.pos), now = here(r.pos), nowCount = now.length;
     const y0 = k * H, y1 = y0 + H, cy = y0 + H / 2, last = k === all.length - 1;
-    for (let i = 0; i < now && !last; i++) svg.append(el("line", {x1: railX(i), y1: cy, x2: railX(i), y2: y1, class: "rail"}));
-    // The first row has one track become more only where the band begins at a switch. (Track Plan Method 3.10)
-    const before = k ? rails(all[k - 1].pos) : Math.max(rails(r.pos - 1e-6), "switch" in (bandPast(L, line.mains, r.pos).from || {}) ? 1 : now);
-    for (let i = 0; i < before && k; i++) svg.append(el("line", {x1: railX(i), y1: y0, x2: railX(i), y2: cy, class: "rail"}));
-    // Each line that begins or ends here leaves or joins the last of those that go on.
-    const few = Math.min(before, now), tilt = now > before ? 7 : -7;
-    for (let i = few; few && i < Math.max(before, now); i++)
-      svg.append(el("line", {x1: railX(few - 1), y1: cy - tilt, x2: railX(i), y2: cy + tilt, class: "rail"}));
+    // A band that ends at the first row and begins there or before it, at an edge: its tracks come in from above.
+    // Else the first row has one track become more only where the band begins at a switch. (Track Plan Method 3.10)
+    const lead = k ? [] : leadOf(r);
+    const before = k ? here(all[k - 1].pos) : lead.length ? slots(lead[0])
+                 : "switch" in (bandPast(L, line.mains, r.pos).from || {}) ? [0] : now;
+    const drawn = k > 0 || lead.length > 0;
+    // A line that goes on is straight. One that ends or begins here joins the nearest of those that go on, by a slant.
+    const on = before.filter(v => now.includes(v));
+    for (const v of last ? [] : now) {
+      const begins = on.length && !before.includes(v);
+      svg.append(el("line", {x1: railX(v), y1: begins ? cy + 7 : cy, x2: railX(v), y2: y1, class: "rail"}));
+      if (begins) svg.append(el("line", {x1: railX(near(v, on)), y1: cy - 7, x2: railX(v), y2: cy + 7, class: "rail"}));
+    }
+    for (const v of drawn ? before : []) {
+      const ends = on.length && !now.includes(v);
+      svg.append(el("line", {x1: railX(v), y1: y0, x2: railX(v), y2: ends ? cy - 7 : cy, class: "rail"}));
+      if (ends) svg.append(el("line", {x1: railX(v), y1: cy - 7, x2: railX(near(v, on)), y2: cy + 7, class: "rail"}));
+    }
     const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
-    if (held.length) svg.append(el("circle", {cx: 24, cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
+    if (held.length) svg.append(el("circle", {cx: railX(0), cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
     if (r.station && r.station.passenger) svg.append(el("rect", {x: railX(most) - 8, y: cy - 5, width: 16, height: 10, class: "depot"}));
     const lengths = r.station ? r.station.platforms.map(([, p]) => p.length).filter(n => n !== undefined) : [];
     const platform = [...new Set(lengths)].map(n => n + "'"), tracks = [];
@@ -885,7 +920,7 @@ function drawTimetable(design, L) {
       const way = m["current of traffic"];
       return `${m.name || m.id} ${dir[way] ? dir[way].toLowerCase() + "ward" : way}`;
     });
-    cell(r.station && !last && mains ? mains.length + (ways.length ? ": " + ways.join(", ") : "") : "");
+    cell(r.station && !last && mains ? (lead.length && before.length !== mains.length ? before.length + ", then " : "") + mains.length + (ways.length ? ": " + ways.join(", ") : "") : "");
     cell(r.station && !last ? bandPast(L, line.method, r.pos).is || (L.sub.method || {}).is || "" : "");
     table.append(tr);
   });
@@ -1322,7 +1357,7 @@ function show(design) {
     for (const t of [...new Set(notes)]) { const li = document.createElement("li"); li.textContent = t; ul.append(li); }
     tn.append(ul);
   }
-  if (first) document.getElementById("timetable").append(drawTimetable(design, first));
+  if (first) document.getElementById("timetable").append(drawTimetable(design, first, plan));
 
   // The machine: each of the dispatcher's switches has a column, 2 inches wide, and stands over it on the board.
   // The plan is the same one, with its columns stretched or squeezed so that each such switch is over its lever.

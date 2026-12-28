@@ -129,7 +129,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 | Sargent | Switch `835` is the dispatcher's. Dwarf `836EB` protects its reverse leg. |
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
-for each direction at each of the two joints between them. Each joint has an optical track circuit. The track beyond
+for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks, `T2` and `T3` (band `M2`), and east of it one, `T3` (band `M3`). The track beyond
 Corporal and beyond Sargent ends at edges named "end of layout". The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
@@ -163,7 +163,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
        "Sargent": {}
       },
       "mains": {
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"location": "Sargent"}, "main tracks": [{"id": "T3"}]}
+       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2"}, {"id": "T3"}]},
+       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T3"}]}
       }
      }
     }
@@ -206,8 +207,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "beet trains"]},
     "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
-    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]},
-    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track"]}
+    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
+    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T2"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -273,7 +274,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
    },
    "section": {
     "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
-    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"edge": "E1"}, "tags": ["Coast", "main track"]},
+    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"edge": "E1"}, "tags": ["Coast", "main track", "T3"]},
     "S3": {"a": {"irj": "J5", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "signal": {

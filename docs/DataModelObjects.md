@@ -6249,12 +6249,13 @@ Feature: A section
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: Two sections at CP Corporal, and a siding
+### EXAMPLE: Sections at CP Corporal and the Beet Loader, and a siding
 
 | Section | `name` | `length` | Its track circuit |
 | :--- | :--- | ---: | :--- |
 | From joint `J3` to joint `J6` | None | Not known | `832T` |
-| From joint `J4` to edge `B1` | None | Not known | None. It is dark. |
+| From joint `J4` to joint `J7` | None | Not known | `825T` |
+| `S2` at the Beet Loader | Beet Loader | Not known | None. It is dark. |
 | The siding at Morgan Hill | Morgan Hill Controlled Siding | 10529, which holds 210 cars | One of its own |
 
 ## 34. `Object:BLOCK`
@@ -6487,7 +6488,7 @@ The features enter the gate when the type is built.
 | Switch 829 | `Coast`, `main track` |
 | Switch 827 | `Coast`, `main track`, `beet trains` |
 | Derail `827D` | `Coast`, `beet trains` |
-| The section from joint `J4` to edge `B1` | `Coast`, `beet trains` |
+| The section from joint `J4` to joint `J7` | `Coast`, `beet trains` |
 
 ## 36. `Object:VALIDATION_CHECK`
 *One rule that a design is checked by.*
@@ -7035,11 +7036,12 @@ Feature: An edge
 
 The features enter the gate when the type is built.
 
-### EXAMPLE: Four edges
+### EXAMPLE: Five edges
 
 | The edge | `name` | `leads to` |
 | :--- | :--- | :--- |
-| `B1` at Corporal, at the end of the Beet Loader | Not stated | None, stated: a bumper |
+| The bumper at the end of a spur | Not stated | None, stated: a bumper |
+| `E1` at Corporal | end of layout | Not stated |
 | `E1` at Shark | Santa Clara | Not stated |
 | `E1` at Michael | Yard storage lead | Not stated |
 | `E1` at Carnadero, past the `reverse` end of switch 797 | Not stated | `Hollister`: a junction |
