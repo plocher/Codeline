@@ -911,18 +911,13 @@ the simulation use the stated limits, the track class alone, or no limit ([File 
 (owner, 2026-12-21).
 
 A switch may state its **size**, and a speed for each of its paths, with a lower one for freight trains. A high-speed
-switch is long, and a sharp slow one fits in an alley. The size is a word, the same in every scale, and it gives the
-speed of the diverging path:
+switch is long, and a sharp slow one fits in an alley. The size is a word, the same in every scale: `TINY`, `SMALL`, `DEFAULT`, `MEDIUM`, `LARGE`, which in HO are turnouts
+of number 4, 6, 8, 10 and 12. A switch that states no size is `DEFAULT`.
 
-| Size | A turnout in HO | Speed of the diverging path, mph |
-| :--- | :--- | :--- |
-| `TINY` | Number 4 | 10 |
-| `SMALL` | Number 6 | 25 |
-| `DEFAULT` | Number 8 | 35 |
-| `MEDIUM` | Number 10 | 60 |
-| `LARGE` | Number 12 | 80 |
-
-A switch that states no size is `DEFAULT`. A speed that the switch states for its diverging path replaces the one of its
+The rulebook gives the speed of the diverging path for each size ([File Form](FileForm.md#325-rulebook) 3.25). It is
+reference data, as the table of aspects is, and a layout reaches it the same way, through its railroad and its era. The
+rulebooks of the three design files give 10, 25, 35, 60 and 80 mph. Where the rulebook has no speed for a size, a switch
+of that size has none. A speed that the switch states for its diverging path replaces the one of its
 size: two switches of one size can ask for two speeds, as a rulebook with speed signals needs (owner, 2026-12-28).
 
 The class and the speeds are information, and no lock depends on them. They reach the signals in one way: the

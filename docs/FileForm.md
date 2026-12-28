@@ -1691,7 +1691,7 @@ The track circuits whose detectors stand at the switch (3.13). An empty list: it
 How often a command is repeated to points that do not arrive.
 
 **`switch.size`** · `"TINY"`, `"SMALL"`, `"DEFAULT"`, `"MEDIUM"` or `"LARGE"` · Optional · Default: `"DEFAULT"`<br>
-How large the switch is. It gives the speed of its diverging path ([Data Model](DataModel.md#speed) 3.4).
+How large the switch is. The rulebook gives the speed of its diverging path (3.25; [Data Model](DataModel.md#speed) 3.4).
 
 </td></tr>
 <tr valign="top"><td>
@@ -1703,7 +1703,7 @@ How large the switch is. It gives the speed of its diverging path ([Data Model](
 
 </td><td>
 
-**`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none for `normal`, the speed of `switch.size` for `reverse`<br>
+**`switch.speed.normal`**, **`switch.speed.reverse`** · whole number, mph · Optional · Default: none for `normal`, the speed that the rulebook gives for `switch.size` for `reverse` (3.25)<br>
 The speed limit of each path.
 
 **`switch.freight.normal`**, **`switch.freight.reverse`** · whole number, mph · Optional · Default: the path's speed<br>
@@ -2999,6 +2999,24 @@ that form can show, with its aspect.
 
 **An aspect** · list of text, ordered from top to bottom<br>
 What each head of the mast shows, in the words of its family: a colour here, the position of an arm on a semaphore.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+  "switches": {
+   "TINY": 10,
+   "SMALL": 25,
+   "DEFAULT": 35,
+   "MEDIUM": 60,
+   "LARGE": 80}
+```
+
+</td><td>
+
+**`switches`** · object: a size of switch (3.8), to a whole number, mph · Optional · Default: none<br>
+The speed of the diverging path of a switch of each size. A switch that states a speed for that path has its own. A size
+with no entry gives none.
 
 </td></tr>
 </table>

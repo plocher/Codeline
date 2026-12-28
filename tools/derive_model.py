@@ -609,7 +609,8 @@ ANNOTATION = {**NAMED, "kind": (text, "E"), "name": (text, "E"), "at": (a_point,
               "to": (a_point, "O")}
 RAILROAD = {**NAMED, "entries": (list_of(fields({"from": (whole("a year"), "R"), "rulebook": (to("rulebook"), "O"),
                                                  "mast family": (word(*FAMILIES), "O")}, "entry of a railroad")), "E")}
-RULEBOOK = {**NAMED, "from": (whole("a year"), "R"), "masts": (map_of(map_of(map_of(list_of(text)))), "O")}
+RULEBOOK = {**NAMED, "from": (whole("a year"), "R"), "masts": (map_of(map_of(map_of(list_of(text)))), "O"),
+            "switches": (fields({s: (MPH, "O") for s in ("TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE")}, "the switches of a rulebook"), "O")}
 OFFICE = {**NAMED}
 FIELD_UNIT = {**NAMED, "interlockings": (list_of(an_id), "E")}
 

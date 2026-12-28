@@ -7604,10 +7604,10 @@ None.
 | `switch.retries` | `uint8`, NV config, `RW` | `3` | How many times the switch repeats its command to the turnout while the points are not at the demand. After that it gives the points up until the next demand ([Codeline](Codeline.md) 4, "Kinds of Switches"). |
 | `switch.hand` | `Hand`, NV config, `RW` | *(none)* | The hand of the switch. A drawing needs it ([Data Model](DataModel.md) 3.4). |
 | `switch.speed.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the path from `common` to `normal`. With none, the switch sets no limit of its own. |
-| `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the diverging path, from `common` to `reverse`. Optional. With none, it is the speed of `switch.size` ([Data Model](DataModel.md#speed) 3.4). |
+| `switch.speed.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(none)* | The speed limit of the diverging path, from `common` to `reverse`. Optional. With none, it is the speed that the rulebook gives for `switch.size` ([Data Model](DataModel.md#speed) 3.4). |
 | `switch.freight.normal` | `uint16` *(mph)*, NV config, `VITAL` | *(the path's speed)* | The limit of the path from `common` to `normal` for a freight train, where it is lower than `switch.speed.normal`. |
 | `switch.freight.reverse` | `uint16` *(mph)*, NV config, `VITAL` | *(the path's speed)* | The limit of the diverging path for a freight train, where it is lower than `switch.speed.reverse`. |
-| `switch.size` | `TINY` \| `SMALL` \| `DEFAULT` \| `MEDIUM` \| `LARGE`, NV config, `RW` | `DEFAULT` | The size of the switch. It gives the speed of the diverging path where `switch.speed.reverse` states none ([Data Model](DataModel.md#speed) 3.4). |
+| `switch.size` | `TINY` \| `SMALL` \| `DEFAULT` \| `MEDIUM` \| `LARGE`, NV config, `RW` | `DEFAULT` | The size of the switch. The rulebook gives the speed of the diverging path for it, where `switch.speed.reverse` states none ([Data Model](DataModel.md#speed) 3.4). |
 | `switch.ceiling.normal` | `Indication`, NV config, `VITAL` | *(none)* | The most that a signal may show for a route over the path from `common` to `normal`. With none, the switch sets no ceiling. |
 | `switch.ceiling.reverse` | `Indication`, NV config, `VITAL` | *(none)* | The same for the path from `common` to `reverse`. |
 

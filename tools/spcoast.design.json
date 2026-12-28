@@ -304,6 +304,13 @@
       ]
      }
     }
+   },
+   "switches": {
+    "TINY": 10,
+    "SMALL": 25,
+    "DEFAULT": 35,
+    "MEDIUM": 60,
+    "LARGE": 80
    }
   },
   "SP-1990": {
@@ -397,6 +404,13 @@
       ]
      }
     }
+   },
+   "switches": {
+    "TINY": 10,
+    "SMALL": 25,
+    "DEFAULT": 35,
+    "MEDIUM": 60,
+    "LARGE": 80
    }
   }
  },
@@ -8523,7 +8537,7 @@
   }
  },
  "derived": {
-  "of": "sha256:ab34bfbb29bef737",
+  "of": "sha256:b1cd1e8e6c8041fb",
   "lines": {
    "Coast": {
     "between": {

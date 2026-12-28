@@ -620,6 +620,13 @@
       ]
      }
     }
+   },
+   "switches": {
+    "TINY": 10,
+    "SMALL": 25,
+    "DEFAULT": 35,
+    "MEDIUM": 60,
+    "LARGE": 80
    }
   },
   "SP-1990": {
@@ -713,6 +720,13 @@
       ]
      }
     }
+   },
+   "switches": {
+    "TINY": 10,
+    "SMALL": 25,
+    "DEFAULT": 35,
+    "MEDIUM": 60,
+    "LARGE": 80
    }
   }
  },
@@ -4051,7 +4065,7 @@
   }
  },
  "derived": {
-  "of": "sha256:c0fbc433803def5c",
+  "of": "sha256:268cd89ee64509f1",
   "lines": {},
   "places": {
    "Bird": {

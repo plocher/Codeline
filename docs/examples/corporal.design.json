@@ -52,7 +52,8 @@
      "3 heads": {"STOP": ["RED", "RED", "RED"], "APPROACH": ["YELLOW", "RED", "RED"], "ADVANCE_APPROACH": ["flashing YELLOW", "RED", "RED"], "CLEAR": ["GREEN", "RED", "RED"], "DIVERGING_APPROACH": ["RED", "YELLOW", "RED"], "DIVERGING_CLEAR": ["RED", "GREEN", "RED"]},
      "dwarf": {"STOP": ["RED"], "APPROACH": ["YELLOW"], "ADVANCE_APPROACH": ["flashing YELLOW"], "CLEAR": ["GREEN"]}
     }
-   }
+   },
+   "switches": {"TINY": 10, "SMALL": 25, "DEFAULT": 35, "MEDIUM": 60, "LARGE": 80}
   },
   "SP-1990": {
    "from": 1990,
@@ -63,7 +64,8 @@
      "3 heads": {"STOP": ["RED", "RED", "RED"], "APPROACH": ["YELLOW", "RED", "RED"], "ADVANCE_APPROACH": ["flashing YELLOW", "RED", "RED"], "CLEAR": ["GREEN", "RED", "RED"], "DIVERGING_APPROACH": ["RED", "YELLOW", "RED"], "DIVERGING_CLEAR": ["RED", "GREEN", "RED"]},
      "dwarf": {"STOP": ["RED"], "APPROACH": ["YELLOW"], "ADVANCE_APPROACH": ["flashing YELLOW"], "CLEAR": ["GREEN"]}
     }
-   }
+   },
+   "switches": {"TINY": 10, "SMALL": 25, "DEFAULT": 35, "MEDIUM": 60, "LARGE": 80}
   }
  },
  "places": {
@@ -282,7 +284,7 @@
   }
  },
  "derived": {
-  "of": "sha256:f9e9452789d9f921",
+  "of": "sha256:88c0cf059aa69867",
   "lines": {
    "Coast": {
     "between": {

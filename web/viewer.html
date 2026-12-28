@@ -201,8 +201,16 @@ function locate(design, key) {
   return record !== null && typeof record === "object" ? {path, record} : null;
 }
 
-// The speed of the diverging path of a switch of each size, in mph, where the switch states none (Data Model 3.4, Speed).
-const SIZE_MPH = {"TINY": 10, "SMALL": 25, "DEFAULT": 35, "MEDIUM": 60, "LARGE": 80};
+// The speed of the diverging path of a switch, in mph: what it states, else what the rulebook of the layout gives for its
+// size (Data Model 3.4, Speed; File Form 3.25). The rulebook is the layout's, else that of its railroad at its era; a
+// rulebook that a subdivision states for itself is not read here.
+function divergingSpeed(design, sw) {
+  if (sw["switch.speed.reverse"] !== undefined) return sw["switch.speed.reverse"];
+  const L = design.layout || {}, year = Number((String(L.era || "").match(/\d{4}/) || [])[0]);
+  const entries = (((design.railroads || {})[L.railroad] || {}).entries || []).filter(e => e.rulebook && e.from <= year);
+  const book = L.rulebook || (entries.length ? entries[entries.length - 1].rulebook : undefined);
+  return (((design.rulebooks || {})[book] || {}).switches || {})[sw["switch.size"] || "DEFAULT"];
+}
 
 // The main track that a section carries, where a band states it: the path of its entry in the band, and the entry.
 function mainOf(design, key) {
@@ -955,7 +963,7 @@ function drawTimetable(design, L, plan) {
     // The speed of each switch's diverging path, passenger and freight, as a track chart writes it: 45/40.
     const speeds = new Map();
     for (const pl of r.places) for (const [n, v] of Object.entries(places[pl].switch || {})) {
-      const fast = v["switch.speed.reverse"] === undefined ? SIZE_MPH[v["switch.size"] || "DEFAULT"] : v["switch.speed.reverse"];
+      const fast = divergingSpeed(design, v);
       if (fast === undefined) continue;
       const pair = `${fast}/${v["switch.freight.reverse"] === undefined ? fast : v["switch.freight.reverse"]}`;
       speeds.set(pair, (speeds.get(pair) || []).concat(n));
