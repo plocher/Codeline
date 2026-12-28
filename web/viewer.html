@@ -871,17 +871,18 @@ function drawTimetable(design, L, plan) {
     const before = k ? here(all[k - 1].pos) : lead.length ? slots(lead[0])
                  : "switch" in (bandPast(L, line.mains, r.pos).from || {}) ? [0] : now;
     const drawn = k > 0 || lead.length > 0;
-    // A line that goes on is straight. One that ends or begins here joins the nearest of those that go on, by a slant.
+    // A line that goes on is straight. One that ends or begins here joins the nearest of those that go on, by a slant
+    // that meets it at the middle of the row, where the dot of the place's switches is.
     const on = before.filter(v => now.includes(v));
     for (const v of last ? [] : now) {
       const begins = on.length && !before.includes(v);
-      svg.append(el("line", {x1: railX(v), y1: begins ? cy + 7 : cy, x2: railX(v), y2: y1, class: "rail"}));
-      if (begins) svg.append(el("line", {x1: railX(near(v, on)), y1: cy - 7, x2: railX(v), y2: cy + 7, class: "rail"}));
+      svg.append(el("line", {x1: railX(v), y1: begins ? cy + 14 : cy, x2: railX(v), y2: y1, class: "rail"}));
+      if (begins) svg.append(el("line", {x1: railX(near(v, on)), y1: cy, x2: railX(v), y2: cy + 14, class: "rail"}));
     }
     for (const v of drawn ? before : []) {
       const ends = on.length && !now.includes(v);
-      svg.append(el("line", {x1: railX(v), y1: y0, x2: railX(v), y2: ends ? cy - 7 : cy, class: "rail"}));
-      if (ends) svg.append(el("line", {x1: railX(v), y1: cy - 7, x2: railX(near(v, on)), y2: cy + 7, class: "rail"}));
+      svg.append(el("line", {x1: railX(v), y1: y0, x2: railX(v), y2: ends ? cy - 14 : cy, class: "rail"}));
+      if (ends) svg.append(el("line", {x1: railX(v), y1: cy - 14, x2: railX(near(v, on)), y2: cy, class: "rail"}));
     }
     const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
