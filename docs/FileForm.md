@@ -113,16 +113,25 @@ its ID, and a station has the ID of its location.
 A person reads and writes the place before the ID: `Carnadero:797`, and with the subdivision `Coast:Carnadero:797`. In the file
 the parts are separate keys (4.1).
 
-### 2.3 An example: CP Corporal
+### 2.3 An example: Corporal, the Beet Loader and Sargent
 
-This is one place of SPCoast, CP Corporal, with the part of Sargent that ends the track between them. Section 3 shows its
-records beside their definitions. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the [Walkthrough](Walkthrough.md) say how the place works.
+This is three places of SPCoast: CP Corporal, CP Sargent and the Beet Loader between them. Section 3 shows records of
+Corporal beside their definitions. [`Object:ROUTE`](DataModelObjects.md#12-objectroute) and the [Walkthrough](Walkthrough.md) say how Corporal works.
 
 ![CP Corporal, with the IDs that the file uses](datamodel/corporal-file.svg)
 
-The thick track is detected, and the hollow track is dark. The main tracks toward Christopher are the next place to draw,
-so joints `J1` and `J2` have no `left`, and the example stops at joint `J2` of Sargent, which has no `right`. Each gives a finding, and the file is
-valid. The band of main track `M3` ends at the location Sargent. The parts `railroads` and `rulebooks` are those of 3.24 and 3.25.
+The picture is of Corporal alone. The thick track is detected, and the hollow track is dark.
+
+| Place | What it holds |
+| :--- | :--- |
+| Corporal | The end of a siding: switch `829` is the dispatcher's, and `827` is `LOCKED`, with its derail `827D`. Dwarf `828WA` protects the reverse leg of `827`. |
+| Beet Loader | A passing siding of dark track between the reverse legs of `827` and of `835`. Its switches `1` and `3` are the crew's. |
+| Sargent | Switch `835` is the dispatcher's. Dwarf `836EB` protects its reverse leg. |
+
+The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
+for each direction at each of the two joints between them. Each joint has an optical track circuit. The track beyond
+Corporal and beyond Sargent ends at edges named "end of layout". The file has no finding. The parts `railroads` and
+`rulebooks` are those of 3.24 and 3.25.
 
 <details>
 <summary><b>The layout and the places</b></summary>
@@ -146,6 +155,7 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
      "Coast": {
       "locations": [
        {"id": "Corporal", "distance": 83.0},
+       {"id": "Beet Loader", "distance": 83.3},
        {"id": "Sargent", "distance": 83.6}
       ],
       "stations": {
@@ -166,25 +176,26 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
     "827T1": {"track circuits": ["827T1"]},
     "829T1": {"track circuits": ["829T1"]},
     "832T": {"track circuits": ["832T", "833T"]},
-    "834T": {"track circuits": ["833T", "834T"]}
+    "834T": {"track circuits": ["833T", "834T", {"at": "Sargent", "track circuit": "835T"}]},
+    "826T": {"track circuits": ["826T"]},
+    "824T": {"track circuits": ["824T"]},
+    "825T": {"track circuits": ["825T"]}
    },
    "derail": {
     "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["Coast", "beet trains"]}
    },
-   "edge": {
-    "B1": {"track": {"section": "S3", "end": "b"}, "leads to": null, "tags": ["Coast"]}
-   },
    "irj": {
-    "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"]},
-    "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"]},
+    "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"], "left": {"section": "S5", "end": "b"}},
+    "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"], "left": {"section": "S6", "end": "b"}},
     "J3": {"left": {"switch": "829", "end": "common"}, "right": {"section": "S1", "end": "a"}, "masts": ["830WAB"]},
     "J4": {"left": {"derail": "827D", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["828WA"]},
     "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}},
-    "J6": {"left": {"section": "S1", "end": "b"}, "right": {"section": "S4", "end": "a"}, "masts": ["831WA", "832EA"], "track circuits": ["833T"]}
+    "J6": {"left": {"section": "S1", "end": "b"}, "right": {"section": "S4", "end": "a"}, "masts": ["831WA", "832EA"], "track circuits": ["833T"]},
+    "J7": {"left": {"section": "S3", "end": "b"}, "right": {"at": "Beet Loader", "section": "S3", "end": "a"}}
    },
    "mast": {
     "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": 1},
-    "828WA": {"kind": "CONTROLLED", "signal": "828", "direction": "left", "heads": 1},
+    "828WA": {"kind": "CONTROLLED", "signal": "828", "direction": "left", "heads": 1, "form": "dwarf"},
     "830EAB": {"kind": "CONTROLLED", "signal": "830", "direction": "right", "heads": 2},
     "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": 2},
     "831WA": {"kind": "PERMISSIVE", "direction": "left", "heads": 1},
@@ -193,8 +204,10 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
    "section": {
     "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
-    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"edge": "B1"}, "tags": ["Coast", "beet trains"]},
-    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
+    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "beet trains"]},
+    "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
+    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track"]},
+    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -209,30 +222,80 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
     "829T1": {"detector": "current-sensing"},
     "832T": {"on": {"section": "S1"}, "detector": "current-sensing"},
     "833T": {"detector": "optical"},
-    "834T": {"on": {"section": "S4"}, "detector": "current-sensing"}
+    "834T": {"on": {"section": "S4"}, "detector": "current-sensing"},
+    "826T": {"on": {"section": "S5"}, "detector": "current-sensing"},
+    "824T": {"on": {"section": "S6"}, "detector": "current-sensing"},
+    "825T": {"on": {"section": "S3"}, "detector": "current-sensing"}
+   },
+   "edge": {
+    "E1": {"name": "end of layout", "track": {"section": "S5", "end": "a"}, "tags": ["Coast", "main track"]},
+    "E2": {"name": "end of layout", "track": {"section": "S6", "end": "a"}, "tags": ["Coast", "main track"]}
+   },
+   "office": {
+    "lamp": {
+     "825TK": {"shows": {"track circuit": "825T"}}
+    }
+   }
+  },
+  "Beet Loader": {
+   "location": {"line": "Coast", "location": "Beet Loader"},
+   "section": {
+    "S1": {"a": {"switch": "1", "end": "normal"}, "b": {"switch": "3", "end": "normal"}, "tags": ["Coast", "beet trains"]},
+    "S2": {"name": "Beet Loader", "a": {"switch": "1", "end": "reverse"}, "b": {"switch": "3", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
+    "S3": {"a": {"at": "Corporal", "irj": "J7", "end": "right"}, "b": {"switch": "1", "end": "common"}, "tags": ["Coast", "beet trains"]},
+    "S4": {"a": {"switch": "3", "end": "common"}, "b": {"at": "Sargent", "irj": "J5", "end": "left"}, "tags": ["Coast", "beet trains"]}
+   },
+   "switch": {
+    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"]},
+    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"]}
    }
   },
   "Sargent": {
    "block": {
-    "836T": {"track circuits": ["836T"]}
+    "836T": {"track circuits": ["835T", "836T"]},
+    "838T": {"track circuits": ["838T"]},
+    "837T": {"track circuits": ["837T"]},
+    "835T1": {"track circuits": ["835T1"]}
    },
    "irj": {
-    "J1": {"left": {"at": "Corporal", "section": "S4", "end": "b"}, "right": {"section": "S1", "end": "a"}, "masts": ["833WA", "834EA"]},
-    "J2": {"left": {"section": "S1", "end": "b"}, "masts": ["836EA"]}
+    "J1": {"left": {"at": "Corporal", "section": "S4", "end": "b"}, "right": {"section": "S1", "end": "a"}, "masts": ["833WA", "834EA"], "track circuits": ["835T"]},
+    "J2": {"left": {"section": "S1", "end": "b"}, "masts": ["836EA"], "right": {"switch": "835", "end": "normal"}},
+    "J3": {"left": {"switch": "835", "end": "common"}, "right": {"section": "S2", "end": "a"}, "masts": ["836WA"]},
+    "J4": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "835", "end": "reverse"}, "masts": ["836EB"]},
+    "J5": {"left": {"at": "Beet Loader", "section": "S4", "end": "b"}, "right": {"section": "S3", "end": "a"}}
    },
    "mast": {
     "833WA": {"kind": "PERMISSIVE", "direction": "left", "heads": 1},
     "834EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1},
-    "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1}
+    "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1},
+    "836WA": {"kind": "CONTROLLED", "signal": "836", "direction": "left", "heads": 1},
+    "836EB": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1, "form": "dwarf"}
    },
    "section": {
-    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
+    "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
+    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"edge": "E1"}, "tags": ["Coast", "main track"]},
+    "S3": {"a": {"irj": "J5", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "signal": {
     "836": {"signal.time": 2000}
    },
    "track circuit": {
-    "836T": {"on": {"section": "S1"}, "detector": "current-sensing"}
+    "836T": {"on": {"section": "S1"}, "detector": "current-sensing"},
+    "838T": {"on": {"section": "S2"}, "detector": "current-sensing"},
+    "837T": {"on": {"section": "S3"}, "detector": "current-sensing"},
+    "835T": {"detector": "optical"},
+    "835T1": {"detector": "current-sensing"}
+   },
+   "switch": {
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"]}
+   },
+   "edge": {
+    "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
+   },
+   "office": {
+    "lamp": {
+     "837TK": {"shows": {"track circuit": "837T"}}
+    }
    }
   }
  }
@@ -241,7 +304,7 @@ valid. The band of main track `M3` ends at the location Sargent. The parts `rail
 
 </details>
 
-[The example file](examples/corporal.design.json) is of the same place, in the form that the note at the head of this document says.
+[The example file](examples/corporal.design.json) holds the same layout and places, with the railroads, the rulebooks, the office, the field units, the processors and the derived part. `prototypes/fileform2/corporal.py` prints it here.
 
 ## 3. The Fields
 

@@ -1,35 +1,18 @@
-"""It writes docs/examples/corporal.design.json. Throwaway, beside convert.py and edges.py.
+"""It prints the example file in File Form 2.3. Throwaway, beside convert.py and edges.py.
 
-The layout and the places are the JSON of docs/FileForm.md 2.3. The railroads, the rulebooks, the offices, the
-field units and the processors are those of the example of the earlier form, at commit 057c71f. The derived part is
-what tools/derive_model.py gives. The text is in the lines of File Form 6.1.
+docs/examples/corporal.design.json is the source: the Studio trial builds it (docs/Studio.md, section 8). This
+script writes that file again in the lines of File Form 6.1, and puts its version, its layout and its places into
+the JSON block of docs/FileForm.md 2.3. It changes no value: the file must hold what tools/derive_model.py gives.
 
     uv run python prototypes/fileform2/corporal.py
 """
 
 import json
-import subprocess
-import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent.parent
 FILE = "docs/examples/corporal.design.json"
-old = json.loads(subprocess.run(["git", "show", f"057c71f:{FILE}"], cwd=ROOT, capture_output=True, text=True,
-                                check=True).stdout)
-form = (ROOT / "docs/FileForm.md").read_text().split("### 2.3 ")[1]
-new = json.loads(form.split("```json\n")[1].split("```")[0])
-
-design = {"version": new["version"], "layout": new["layout"],
-          "railroads": {"SP": {"name": "Southern Pacific", "entries": old["railroads"]["Southern Pacific"]}},
-          "rulebooks": old["rulebooks"], "places": new["places"],
-          **{part: old[part] for part in ("offices", "field units", "processors")}}
-
-with tempfile.TemporaryDirectory() as tmp:
-    f = Path(tmp) / "corporal.design.json"
-    f.write_text(json.dumps(design))
-    subprocess.run([sys.executable, str(ROOT / "tools/derive_model.py"), str(f), "-o", str(f)], check=True)
-    design = json.loads(f.read_text())
+design = json.loads((ROOT / FILE).read_text())
 
 # How deep each part is opened into lines of its own: a dict by key, "*" for any other key, None for one line.
 ROWS = {"*": None}
@@ -57,3 +40,9 @@ def lines(v, how, depth=0):
 text = lines(design, OPEN) + "\n"
 assert json.loads(text) == design
 (ROOT / FILE).write_text(text)
+
+doc = ROOT / "docs/FileForm.md"
+before, after = doc.read_text().split("### 2.3 ", 1)
+top, block = after.split("```json\n", 1)
+printed = lines({k: design[k] for k in ("version", "layout", "places")}, OPEN) + "\n"
+doc.write_text(before + "### 2.3 " + top + "```json\n" + printed + block[block.index("```"):])
