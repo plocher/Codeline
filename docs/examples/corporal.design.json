@@ -431,7 +431,8 @@
      "kind": "CONTROLLED",
      "signal": "828",
      "direction": "left",
-     "heads": 1
+     "heads": 1,
+     "form": "dwarf"
     },
     "830EAB": {
      "kind": "CONTROLLED",
@@ -1018,6 +1019,15 @@
       "main track"
      ]
     }
+   },
+   "office": {
+    "lamp": {
+     "837TK": {
+      "shows": {
+       "track circuit": "837T"
+      }
+     }
+    }
    }
   }
  },
@@ -1456,6 +1466,9 @@
     },
     "0x1B": {
      "type": "MAX7313"
+    },
+    "0x1C": {
+     "type": "MAX7313"
     }
    },
    "transports": {
@@ -1524,6 +1537,34 @@
       "RWK": "0x1B/1",
       "RWS": "0x1B/6"
      }
+    },
+    {
+     "type": "SIGNAL_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "signal control": "836"
+     },
+     "wiring": {
+      "HS": "0x1C/10",
+      "NGK": "0x1C/13",
+      "NGS": "0x1C/9",
+      "SGK": "0x1C/14",
+      "SGS": "0x1C/11",
+      "STOP": "0x1C/15"
+     }
+    },
+    {
+     "type": "SWITCH_LEVER",
+     "serves": {
+      "at": "Sargent",
+      "switch control": "835"
+     },
+     "wiring": {
+      "NWK": "0x1C/0",
+      "NWS": "0x1C/7",
+      "RWK": "0x1C/1",
+      "RWS": "0x1C/6"
+     }
     }
    ],
    "elements": [
@@ -1555,12 +1596,64 @@
      "wiring": {
       "LAMP": "0x1A/4"
      }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "track lamp": "835T1"
+     },
+     "wiring": {
+      "LAMP": "0x1C/3"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "at": "Sargent",
+      "lamp": "837TK"
+     },
+     "wiring": {
+      "LAMP": "0x1C/4"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "line": "Coast",
+      "track lamp": "832T"
+     },
+     "wiring": {
+      "LAMP": "0x1A/5"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "line": "Coast",
+      "traffic lamp": "832T",
+      "direction": "left"
+     },
+     "wiring": {
+      "LAMP": "0x1A/7"
+     }
+    },
+    {
+     "type": "LAMP",
+     "serves": {
+      "line": "Coast",
+      "traffic lamp": "832T",
+      "direction": "right"
+     },
+     "wiring": {
+      "LAMP": "0x1A/8"
+     }
     }
    ]
   }
  },
  "derived": {
-  "of": "sha256:acffa125f2d76d3f",
+  "of": "sha256:5eeb1db96ba98af0",
   "lines": {
    "Coast": {
     "between": {
