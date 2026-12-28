@@ -360,10 +360,8 @@ for name, design in (("coast.design.json", COAST), ("spcoast.design.json", STAND
           f"tools/{name} has the findings that are listed, word for word, and no other{f'; they differ in {odd}' if odd else ''}")
 code, after, err = run(json.dumps(EXAMPLE))
 check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
-check(findings(EXAMPLE["derived"]) == ["processor: Sargent: it runs on no processor", "Corporal: expected field: J1: nothing on its left",
-                                       "Corporal: expected field: J2: nothing on its left",
-                                       "Sargent: expected field: J2: nothing on its right"],
-      "the example ends at three joints with nothing beyond them, and builds one of its two field units")
+check(findings(EXAMPLE["derived"]) == [],
+      "the example has no finding: its track ends at edges, and each of its two field units runs on a processor")
 code, found, errors, warnings, _ = derived(GOOD)
 check(code == 0 and found == [] and not warnings,
       f"a small design that states levels 0 and 1 well derives with no finding and no warning{found or errors or ''}")

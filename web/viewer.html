@@ -896,14 +896,15 @@ function drawLevers(levers, board, W) {
   const [left, , width] = board.getAttribute("viewBox").split(" ");
   let svg = el("svg", {width, height: 150, viewBox: `${left} 0 ${width} 150`});
   levers.forEach((n, k) => {
-    const cx = 70 + (k + 0.5) * W, all = svg;
+    const cx = 70 + n.col * COL, all = svg;       // under its switch
     svg = el("g", {"data-thing": n.id});
     all.append(svg);
     svg.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: 140, rx: 3, class: "col"}));
     svg.append(el("rect", {x: cx - 22, y: 12, width: 44, height: 18, rx: 2, class: "plate"}));
     svg.append(el("text", {x: cx, y: 25, "text-anchor": "middle", class: "platetext"}, n.name));
-    svg.append(el("text", {x: cx - 17, y: 52, "text-anchor": "middle", class: "platetext"}, "N"));
-    svg.append(el("text", {x: cx + 17, y: 52, "text-anchor": "middle", class: "platetext"}, "R"));
+    const lock = n.value["switch.authorization"] === "LOCKED";
+    svg.append(el("text", {x: cx - 17, y: 52, "text-anchor": "middle", class: "platetext"}, lock ? "L" : "N"));
+    svg.append(el("text", {x: cx + 17, y: 52, "text-anchor": "middle", class: "platetext"}, lock ? "U" : "R"));
     svg.append(el("circle", {cx, cy: 78, r: 13, fill: "#20231f", stroke: "#b9b39a"}));
     svg.append(el("line", {x1: cx, y1: 78, x2: cx - 11, y2: 60, stroke: "#e8e2c8", "stroke-width": 4, "stroke-linecap": "round"}));
     svg.append(el("text", {x: cx, y: 112, "text-anchor": "middle", class: "platetext"}, n.place));
@@ -1172,7 +1173,7 @@ function drawTrack(design, plan, axis, L) {
         const keys = (b["track circuits"] || []).flatMap(t => covers.get(keyOf(design, typeof t === "string" ? {"track circuit": t} : t, place)) || []);
         const n = plan.all.find(m => m.kind === "switch" && keys.includes(m.id)), p = !n && plan.pieces.find(pc => pc.sections.some(k => keys.includes(k)));
         const key = `${place}|block|${id}`;
-        if (n) lamps.push({cx: x(n) + plan.side(n, "normal") * 15, cy: y(n.lane), class: "lamp os", key});
+        if (n) lamps.push({cx: x(n), cy: y(n.lane), class: "lamp os", key});     // on the points, where the legs part
         else if (p) { const [lo, hi] = level(p); lamps.push({cx: (lo + hi) / 2, cy: p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2, class: "lamp", key}); }
       }
   for (const [place, rec] of plan.board ? [] : Object.entries((design.derived || {}).places || {}))
@@ -1290,10 +1291,18 @@ function show(design) {
 
   // The machine: each of the dispatcher's switches has a column, 2 inches wide, and stands over it on the board.
   // The plan is the same one, with its columns stretched or squeezed so that each such switch is over its lever.
-  const levers = plan.all.filter(n => n.kind === "switch" && isTheirs(n.value))
+  // A column for each switch that the dispatcher has a lever for: the switch lever, or the lock lever of a LOCKED one.
+  const levers = plan.all.filter(n => n.kind === "switch" && (isTheirs(n.value) || n.value["switch.authorization"] === "LOCKED"))
                          .sort((a, b) => a.col - b.col || a.lane - b.lane);
   if (levers.length && first) {
-    const W = 64, marks = levers.map((n, k) => [n.col + k * 1e-6, (k + 0.5) * W / COL]);
+    // Two levers stand a column apart, and further where the things between them need the room: 1.5 units for each
+    // column of things between, and no more than the plan gives them.
+    const W = 64, marks = [];
+    levers.forEach((n, k) => {
+      if (!k) return marks.push([n.col, 0.5 * W / COL]);
+      const [c0, v0] = marks[k - 1], between = new Set(plan.all.filter(m => m.col > c0 && m.col < n.col).map(m => m.col)).size;
+      marks.push([Math.max(n.col, c0 + 1e-6), v0 + Math.max(W / COL, Math.min(n.col - c0, 1.5 * (between + 1)))]);
+    });
     const stretch = c => {
       if (c <= marks[0][0]) return marks[0][1] - (marks[0][0] - c);
       const z = marks[marks.length - 1];
@@ -1312,7 +1321,7 @@ function show(design) {
     lv.style.display = "block";
     document.getElementById("machine").append(board, lv);
     document.getElementById("machinenotes").textContent =
-      `Switch levers: ${levers.length}, one 2 inch column each. Signal levers are not built.`;
+      `Switch and lock levers: ${levers.length}, one 2 inch column each. Signal levers are not built.`;
   }
   const pick = name => {
     for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === name);

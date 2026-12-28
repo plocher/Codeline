@@ -229,7 +229,7 @@ const Studio = (() => {
     const have = ((design.places || {})[place] || {})[kind] || {};
     for (let n = 1; ; n++) if (!(`${prefix}${n}` in have)) return `${prefix}${n}`;
   };
-  // A switch has an odd number from the distance of its place: 829 is at 82.9 (docs/Studio.md, section 7).
+  // A switch has an odd number from the distance of its place, in tenths (docs/Studio.md, section 7).
   const switchId = place => {
     const L = lineId(), rec = (design.places || {})[place] || {};
     const at = (rec.location || {}).location || (rec.location || {}).station || place;

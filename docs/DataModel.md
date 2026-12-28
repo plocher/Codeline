@@ -985,7 +985,8 @@ the next, so each connection takes as much of the page as any other.
   "Watsonville Yard".
 
 **On a model board each lever has a column, 2 inches wide, and its switch is drawn over it.** The dispatcher checks
-the lever under the hand against the track above it, so the columns keep the order of the line. Track with no lever
+the lever under the hand against the track above it, so the columns keep the order of the line. Two columns stand side by side, or apart by the room that the track between
+their switches needs. Track with no lever
 takes the room that is free: a yard lead or a stub runs out over the next place's columns where that place has no
 track in those lanes. It reaches a unit or two beyond its own columns, and only where it needs to (owner,
 2026-12-20).
