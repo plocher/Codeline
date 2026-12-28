@@ -485,6 +485,12 @@ const Studio = (() => {
     }
     if (kind === "section" && ctx.studio && !Object.values(design.places[place]["track circuit"] || {}).some(t => (t.on || {}).section === id))
       panel.append(node("h3", {}, "Detection"), node("div", {class: "palette"}, button("Add a track circuit on it, with its block", () => detect(selected))));
+    const main = kind === "section" ? mainOf(design, selected) : null;
+    if (main) {                                         // File Form 3.4: the band states it, for the main track of this section
+      const t = node("table"), at = [...main.path, "current of traffic"];
+      row(t, `main track ${main.track.id}`, control(at, SIDE, main.track["current of traffic"]), pending.has(JSON.stringify(at)));
+      panel.append(node("h3", {}, "Current of traffic"), t);
+    }
     if (also.length > 1 && also.includes(selected)) {
       const line = node("div", {}, "Drawn as one track with: ");
       also.filter(k => k !== selected).forEach((k, i) => line.append(i ? ", " : "", link(k, null, place)));

@@ -201,6 +201,19 @@ function locate(design, key) {
   return record !== null && typeof record === "object" ? {path, record} : null;
 }
 
+// The main track that a section carries, where a band states it: the path of its entry in the band, and the entry.
+function mainOf(design, key) {
+  const at = locate(design, key), tags = at && at.record.tags || [];
+  for (const [s, sub] of Object.entries((design.layout || {}).subdivision || {}))
+    for (const [l, line] of Object.entries(sub.line || {}))
+      for (const [b, band] of Object.entries(line.mains || {})) {
+        const i = (band["main tracks"] || []).findIndex(m => tags.includes(m.id));
+        if (i >= 0) return {path: ["layout", "subdivision", s, "line", l, "mains", b, "main tracks", i], track: band["main tracks"][i]};
+      }
+  return null;
+}
+const currentOf = (design, key) => (mainOf(design, key) || {track: {}}).track["current of traffic"];
+
 // The key of the thing that a reference names, read at a place: null where it names no thing of the file.
 function keyOf(design, ref, here) {
   if (!ref || typeof ref !== "object" || Array.isArray(ref)) return null;
@@ -1203,6 +1216,12 @@ function drawTrack(design, plan, axis, L) {
     svg.append(el("path", rail));
     if (isDark(p)) svg.append(el("path", {d: rail.d, class: thin ? "core thin" : "core"}));
     if (p.sections.length) svg.append(el("path", {...rail, class: "hit"}));
+    // The current of traffic of a main track: an arrowhead on the level part of its track. A click selects the section.
+    const way = plan.board ? undefined : p.sections.map(k => currentOf(design, k)).find(Boolean);
+    if (way && (p.flat || y1 === y2)) {
+      const cx = (x1 + x2) / 2, cy = p.flat ? y(p.la) : y1, d = way === "right" ? 1 : -1;
+      svg.append(el("path", {d: `M${cx - 5 * d} ${cy - 5} L${cx - 5 * d} ${cy + 5} L${cx + 5 * d} ${cy} Z`, class: "way", "data-thing": p.sections[0], "data-sections": p.sections.join("\n")}));
+    }
   }
 
   // A platform, under the section that it serves. The platforms of one station stand in line: at the

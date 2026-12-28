@@ -443,6 +443,7 @@ the changes of fields that wait, and the plan is laid out again from the file.
 | The panel of a section | **Add a track circuit on it, with its block** | A current-sensing track circuit on the section, and a block of the same ID that lists it. |
 | An open end of a thing | The list, or **or click it** and a click on the thing that it meets | Both records of the join ([File Form](FileForm.md) 4.3). The list has every open end that the end may meet (4.2), those of its own place first, and **a new section**. A click joins where the thing has one such end. |
 | A joined end | **open it** | Both ends are open again. |
+| A section that carries a main track | **Current of traffic** | The `current of traffic` of that main track in its band of `mains` ([File Form](FileForm.md#34-a-band) 3.4): `left`, `right`, or not stated. A click on the arrowhead of the track plan selects the section. |
 | The foot of the panel | **Give it another ID** | The record under the new ID, and every reference to the thing in the places, the bands, the stations, the offices, the field units and the processors, in one step ([File Form](FileForm.md) 3.0). An ignored finding of the layout that names the thing keeps the earlier ID. |
 | The foot of the panel | **Delete** | The record goes, and so does every mention of it in the things of the places: an end that met it is open, and a list that named it is shorter. A thing that a processor, a band or a platform refers to is not deleted, and the page says who refers to it. A place is deleted when it holds nothing. |
 
