@@ -129,8 +129,8 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 | Sargent | Switch `835` is the dispatcher's. Dwarf `836EB` protects its reverse leg. |
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
-for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, with the current of traffic westward, and `T3`, eastward. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
-Corporal and beyond Sargent ends at edges named "end of layout". The file has no finding. The parts `railroads` and
+for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, the lower one, with the current of traffic eastward, and `T3`, westward. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
+Corporal and beyond Sargent ends at edges named "end of layout". Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Each switch states its frog and the speed of its reverse path: 25 through `829`, a number 6, and 10 through the others, number 4. The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
 <details>
@@ -163,8 +163,15 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
        "Sargent": {}
       },
       "mains": {
-       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
+       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "right"}, {"id": "T3", "current of traffic": "left"}]},
        "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T4"}]}
+      },
+      "passenger speed": {
+       "V1": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "limit": 60},
+       "V2": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "limit": 50}
+      },
+      "freight speed": {
+       "V3": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Sargent", "edge": "E1"}, "limit": 40}
       }
      }
     }
@@ -215,8 +222,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"]},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"]}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.frog": 4, "switch.speed.reverse": 10},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.frog": 6, "switch.speed.reverse": 25}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -247,8 +254,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
     "S4": {"a": {"switch": "3", "end": "common"}, "b": {"at": "Sargent", "irj": "J5", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "switch": {
-    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"]},
-    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"]}
+    "1": {"common": {"section": "S3", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains"], "switch.frog": 4, "switch.speed.reverse": 10},
+    "3": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S1", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "CREW", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains"], "switch.frog": 4, "switch.speed.reverse": 10}
    }
   },
   "Sargent": {
@@ -288,7 +295,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The file has no
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"]}
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.frog": 4, "switch.speed.reverse": 10}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
