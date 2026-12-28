@@ -24,7 +24,7 @@
        "Sargent": {}
       },
       "mains": {
-       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "right"}, {"id": "T3", "current of traffic": "left"}]},
+       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
        "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T4"}]}
       },
       "passenger speed": {
@@ -102,8 +102,8 @@
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "beet trains"]},
     "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
-    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
-    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T2"]}
+    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T2"]},
+    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
@@ -282,7 +282,7 @@
   }
  },
  "derived": {
-  "of": "sha256:4d5f1f1c65a5f50c",
+  "of": "sha256:89a6b24a27b0ac20",
   "lines": {
    "Coast": {
     "between": {

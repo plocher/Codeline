@@ -129,7 +129,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 | Sargent | Switch `835` is the dispatcher's. Dwarf `836EB` protects its reverse leg. |
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
-for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, the lower one, with the current of traffic eastward, and `T3`, westward. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
+for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
 Corporal and beyond Sargent ends at edges named "end of layout". Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Each switch states its frog and the speed of its reverse path: 25 through `829`, a number 6, and 10 through the others, number 4. The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
@@ -163,7 +163,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
        "Sargent": {}
       },
       "mains": {
-       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "right"}, {"id": "T3", "current of traffic": "left"}]},
+       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
        "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T4"}]}
       },
       "passenger speed": {
@@ -214,8 +214,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". Passenger train
     "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "beet trains"]},
     "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
-    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T3"]},
-    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T2"]}
+    "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T2"]},
+    "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
     "828": {"signal.time": 2000},
