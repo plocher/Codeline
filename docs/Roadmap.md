@@ -7,7 +7,7 @@
 
 The documents in this repository describe what Codeline is. This roadmap describes the order in which it gets built, what is taken from earlier work, and what is still undecided.
 
-**Status:** draft for review. Milestones M0–M3 are built. M4, the current work, moves them onto the Functional Data Model. Later work is listed but not sequenced.
+**Status:** draft for review. Milestones M0–M3 are built. M4, the current work, runs a railroad from the Functional Data Model; M5, beside it, is the Smart Appliance ecosystem below the seam. Later work is listed but not sequenced.
 
 ---
 
@@ -118,61 +118,70 @@ Three pieces that do not depend on each other.
 
 **Shown by:** a person lines the Walkthrough route with on-screen levers, presses CODE, and watches lamps and signals follow.
 
-### M4 — The Data Model Takes Over
+### M4 — The Data Model Runs a Railroad
 
-M0 to M3 are built: the engine, the station file and the on-screen panel run all seven places of SPCoast. This is the *as-built chain*. The Functional Data Model ([DataModel](DataModel.md), [File Form](FileForm.md), [Parts](Parts.md)) is the *new chain*. M4 moves every capability of the as-built chain onto the new chain, on the branch of pull request 35, and ends with the as-built chain removed.
+M0 to M3 are built on `main`: the engine, the station file and the on-screen panel run all seven places of the SPCoast layout from its KiCad drawing. M4 does the same from an instance of the Functional Data Model ([DataModel](DataModel.md), [File Form](FileForm.md), [Parts](Parts.md)), on the branch of pull request 35 (owner, 2026-12-29).
 
-**The bar.** Every capability that `main` has is on the new chain, at least as good as before.
+**The scope** is everything above the Smart Appliance seam, and the binding of each appliance to something that answers. Everything below the seam is M5.
 
-**The method.**
+**The bar.** From a design file in the new form:
 
-- Both chains stay on the branch and in the gate, and are compared place by place.
-- Each difference between them is one of three kinds. A fault of the new chain is fixed. A gap or a limit of the as-built chain is recorded as an improvement, with its ruling or its issue. A statement of the layout that the new form says better is changed in the layout file. The new chain is never bent to repeat a fault.
-- The as-built chain shows what `main` can do. It is the measure of what must not be lost, and it is not the judge of which chain is right.
-- The as-built chain is removed on the branch, as the last step. The merge to `main` then changes nothing that runs.
+1. The ideas of M0 to M3 are carried at levels 3 and 4 of the model, with its Smart Appliances.
+2. An office and its field units run as a simulation, with the capability that `main` has for SPCoast. `main` is the measure of capability, and no record of it is reproduced.
 
-**The layout.** The new chain has two design files, and its tools read nothing of `tools/spcoast.layout.json`.
+**Done** when the CATS, JMRI and C/MRI definition of Seth's layout is converted into a design file, levels 0 to 4, and the office of that file operates his layout. His C/MRI nodes are inputs and outputs: the office and the logic of the field units run on a host and reach the nodes through a C/MRI transport below the appliances.
 
-- `tools/coast.design.json` is the design that the work goes on with: the Southern Pacific's Coast line as the prototype had it in 1992, from Gilroy to Watsonville Junction. It is written in the new form from the start, level by level: the givens and the timetable, then the main track and the control points, then detail from the owner's knowledge of the line and the SP track charts. Level 2 and above return what the layout exercised, such as Watsonville's entrance-exit selectors.
-- `tools/spcoast.design.json` is the dismantled layout, converted once from the as-built file by `prototypes/playtest59/convert.py`. It is a stand-in with one job: it is the only layout that both chains hold, so the comparisons run on it. It is kept as it passes and is not developed. At this point it seems correct that the Coast decides whether this effort succeeds, that its level 2 detail comes from the SPCoast layout, and that the stand-in is kept until the Coast reproduces what it holds and the differences between the two are accepted (owner, 2026-12-26). The comparisons run on it until then.
+**The sources.**
 
-**The order of work.** At this point it seems correct that the Coast is the design, that its levels 0 and 1 are done and that level 2 is the next step (owner, 2026-12-26; [Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2):
+| Source | Its part |
+| :--- | :--- |
+| The SPCoast KiCad drawing | The proof of concept: it shows what a real layout needs. `tools/spcoast.design.json` is that drawing converted once into the new form, kept as a reference. Its stated part is the fixture of the scenario cases about things that the example does not have yet. |
+| The Caltrans schematics of the Coast line | The check against the prototype. |
+| `docs/examples/corporal.design.json` | The example, where each level is worked out first. |
+| `tools/coast.design.json` | The design: the Southern Pacific's Coast line as the prototype had it in 1992, from San Jose to Watsonville Junction. The example becomes part of it, level by level, and is then retired. |
 
-| Level | What it is on `tools/coast.design.json` | State |
+**The levels.**
+
+| Level | The example | The Coast |
 | :--- | :--- | :--- |
-| 0 and 1 | The givens, the timetable, the main track and its bands | Stated and checked |
-| 2 | Detection, masts and speed bands | The next step. Each switch has the default OS section ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)), and the track between the switches is dark. Nothing derives a route on the Coast until masts exist. |
+| 0 and 1: the givens, the timetable, the main track and its bands | Stated and checked | Stated and checked |
+| 2: detection, signals, masts and speed bands | Stated and checked | Each switch has the default OS section ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)), and the track between the switches is dark |
+| 3 and 4: offices, field units, processors, elements and devices | Stated, with wiring that is made up | |
+
+**Wiring stays in its own part.** Levels 0 to 2 state the railroad and name nothing of level 4. A change of board, chip or pin changes no route, signal or name. Level 4 is in M4 as data that a simulation runs from; code made from it is M5.
+
+**What the SPCoast drawing holds.** The example carries each of these before the milestone is done. This list is the measure of what the drawing must not lose.
+
+| In the drawing | [File Form](FileForm.md) | In the example |
+| :--- | :--- | :--- |
+| A switch that the dispatcher releases to the crew, with its derail | 3.8, 3.9 | Yes |
+| A spring switch at the end of double track, and crew switches | 3.8 | Yes |
+| Directional double track, and a route against the current of traffic | 3.4 | Yes |
+| Dwarf masts, permissive masts and an optical detector | 3.13, 3.15 | Yes |
+| The lamps of the office's model board | 3.18 | Yes |
+| The code line's encoding and its transport | 3.20, 3.21 | Stated; nothing runs from it |
+| A crossover: two switches on one lever | 3.8 | |
+| A train order signal | 3.26 | |
+| A maintainer call and an instrument house | 3.16, 3.17 | |
+| Lamps and controls on the fascia, beside the track | 3.6 (`field`) | |
+| A yard ladder with one signal and a mast for each track | 3.14, 3.27 | |
+| An entrance-exit selector over two ladders (Watsonville) | 3.27 | |
+| Hidden staging: a reversing loop, and detection on every track | 3.13 | |
+| A junction with another subdivision (Hollister) | 3.12 | |
 
 **The seam.** A consumer reads the layout file, its stated part and its derived part, together with the Parts library. The expander prints every appliance of a place in full by the rules the documents state, and adds no fact of its own: it is a convenience. Every fact the expander has to take from somewhere else is a gap in the data model. Until those rules are a text that a tool can run ([issue 68](https://github.com/plocher/Codeline/issues/68)), a tool reads the expander's printed output, the station host included, so that the rules have one implementation.
 
-**The station file** has no place in the new chain. Its routes are the derived part's, its appliances are the expander's, and each value of its `STOPGAPS` table becomes a statement in the layout file, a default of the model, or a finding.
+**Shown by:** `make check` passes, the launcher runs the example and then the Coast from their design files, and [the Walkthrough](Walkthrough.md) replays on the wire.
 
-**The capabilities.** A capability is *as-built* while only the as-built chain has it, *compared* while both have it and a scenario compares them, and *moved* when the as-built form is removed.
+### M5 — The Smart Appliance Ecosystem *(beside M4)*
 
-| Capability | As-built | New chain | State |
-| :--- | :--- | :--- | :--- |
-| Import from KiCad | `tools/import_kicad.py` | The importer writes the layout file ([issue 64](https://github.com/plocher/Codeline/issues/64)) | as-built |
-| Import from CATS | `tools/cats_import.py` | | as-built |
-| The derived part | `tools/layout_model` | `tools/derive_model.py`; its routes are compared by `scenarios/compare_routes.py` | compared |
-| Every appliance of a place | `tools/station_file.py` | `tools/expand_layout.py` ([issue 63](https://github.com/plocher/Codeline/issues/63)) | as-built |
-| The packets and the panel of an office | `tools/codeline_chart.py`, `tools/panel_file.py` | | as-built |
-| The vital logic | `src/codeline/engine/` | `src/codeline/model/`, CP Corporal built by hand | as-built |
-| The code line and the office | `src/codeline/engine/`, `tools/codeline_office.py` | | as-built |
-| A simulated station | `StationHost`, `tools/run_layout.py` | | as-built |
-| The on-screen panel | `web/` | | as-built |
-| Drawings of the plan | `tools/render_spcoast_svgs.py`, `tools/trackplan.py` | | as-built |
+Everything below the Smart Appliance seam: appliance cores and drivers on microcontrollers, and the generators and libraries that make firmware from level 4 of a design file. The design of the Smart Appliances decides the architecture of those generators.
 
-**The comparisons.** Three points are compared by scenarios in the gate. Each scenario holds its list of differences: the recorded improvements, and the differences that wait for a ruling, each with its issue. A difference outside the list fails the gate.
+- The firmware of the SPCoast CTC machine (the cpNode-Xiao sketch), made from the data model.
+- The firmware of a field unit, made from the data model.
+- The rules and equations as text that a tool runs ([issue 68](https://github.com/plocher/Codeline/issues/68)).
 
-| Point | As-built | New chain |
-| :--- | :--- | :--- |
-| Routes (`scenarios/compare_routes.py`) | The station file's `route` records | The routes of the derived part |
-| Appliances | The station file's appliances | The expander's output |
-| Behaviour on the wire | The engine's host replaying a script | The model's host replaying the same script |
-
-**Shown by:** `make check` passes with the as-built chain removed, the launcher runs all seven places of SPCoast from a layout file in the new form, and [the Walkthrough](Walkthrough.md) replays on the wire.
-
-**After M4:** the field unit constructed for a microcontroller (the cpNode-Xiao sketch of the CTC machine), which prints the same records as calls on the same library, and the rules and equations as text that a tool runs ([issue 68](https://github.com/plocher/Codeline/issues/68)).
+It is proven on the hardware of SPCoast. Its bar is written when the Smart Appliance design is settled.
 
 ### After M3 *(not yet sequenced)*
 

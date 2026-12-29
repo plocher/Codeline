@@ -5,9 +5,12 @@ none (File Form 5).
 Each case runs the public command, `derive_model.py FILE -o FILE`, on a small design with exactly one
 thing changed:
 
-  * both design files, tools/coast.design.json and tools/spcoast.design.json, derive, and each is what
-    the deriver writes from it, with the findings listed here and no other; the example file of CP Corporal
-    holds what the deriver gives for it; the small design derives with no finding;
+  * the design file tools/coast.design.json derives, and is what the deriver writes from it, with the
+    findings listed here and no other; the example file of CP Corporal holds what the deriver gives for
+    it; the small design derives with no finding;
+  * the stated part of tools/spcoast.design.json, the SPCoast layout as it was built, is the fixture of
+    the cases about things that the example file does not have yet (Roadmap, M4): its own findings are
+    not stated here;
   * a file with an error of form (File Form 5.2, and where sections 2 to 4 name one) is refused: the
     deriver exits with an error, prints every error with its path in the file, and writes nothing;
   * a file with only a finding (File Form 5.3) derives, and its derived part holds that finding and no
@@ -135,7 +138,8 @@ LINE = ("layout", "subdivision", "S", "line", "L")
 A = ("places", "A")
 SWITCH = A + ("switch", "1")
 S1 = A + ("section", "S1")
-STAND_IN = json.loads((ROOT / "tools" / "spcoast.design.json").read_text())
+STAND_IN = json.loads((ROOT / "tools" / "spcoast.design.json").read_text())      # its stated part alone: a fixture
+STAND_IN.pop("derived", None)
 COAST = json.loads((ROOT / "tools" / "coast.design.json").read_text())
 EXAMPLE = json.loads((ROOT / "docs" / "examples" / "corporal.design.json").read_text())
 
@@ -322,35 +326,8 @@ KNOWN = {
         "Bird: edge: E1: it names the subdivision \"Vasona Industrial Lead\", which the layout does not define",
         "Carnadero: edge: E1: it names the subdivision \"Hollister Subdivision\", which the layout does not define",
     ],
-    # What SPCoast as built has.
-    "spcoast.design.json": [
-        "reference: SouthCTC: " + "; ".join(f"an element serves {lamp}, which does not exist" for lamp in (
-            '{"line": "Coast", "track lamp": "771T"}',
-            '{"line": "Coast", "track lamp": "772AT"}',
-            '{"line": "Coast", "track lamp": "772BT"}',
-            '{"line": "Coast", "track lamp": "772CT"}',
-            '{"at": "GCaltrain", "track lamp": "773T1K | GCaltrain:775T1"}',
-            '{"line": "Coast", "track lamp": "780T"}',
-            '{"at": "Luchessa", "track lamp": "795T1K | Luchessa:793TK | Luchessa:799T1"}',
-            '{"line": "Coast", "track lamp": "839BT"}',
-            '{"line": "Coast", "track lamp": "841T"}',
-            '{"line": "Coast", "track lamp": "843T"}',
-        )),
-        "Gilroy: expected field: EFLK office: states no `shows`",
-        "Gilroy: expected field: WFLK office: states no `shows`",
-        "Gilroy: signal name: 778: its masts face the points of switch 777 and switch 781, and a train reaches each through the other: "
-        "each is the switch of a signal of its own",
-        "Gilroy: train order method: Gilroy: its station is under CTC, and a train order signal belongs to TT&TO",
-        "Corporal: expected field: EFLK office: states no `shows`",
-        "Corporal: expected field: WFLK office: states no `shows`",
-        "Corporal: track circuit overlap: 1T1: it is current-sensing, and so is 1T1 of Sargent, between the same insulated joints",
-        "Sargent: expected field: 837T1K office: states no `shows`",
-        "Sargent: expected field: HBAK office: states no `shows`",
-        "Sargent: track circuit overlap: 1T1: it is current-sensing, and so is 1T1 of Corporal, between the same insulated joints",
-        "Watsonville: track circuit placement: 841T: it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it",
-        "Watsonville: track circuit placement: 843T: it is placed nowhere: it states no `on`, and no switch, derail or insulated joint lists it",
-    ]}
-for name, design in (("coast.design.json", COAST), ("spcoast.design.json", STAND_IN)):
+}
+for name, design in (("coast.design.json", COAST),):
     text = (ROOT / "tools" / name).read_text()
     code, after, err = run(text)
     check(code == 0 and after == text and not any(": error of form: " in e for e in err),
@@ -359,15 +336,6 @@ for name, design in (("coast.design.json", COAST), ("spcoast.design.json", STAND
     odd = sorted(set(got) ^ set(KNOWN[name]))
     check(not odd and len(got) == len(KNOWN[name]),
           f"tools/{name} has the findings that are listed, word for word, and no other{f'; they differ in {odd}' if odd else ''}")
-ladder = STAND_IN["derived"]["places"]["GCaltrain"]["names"]
-check(ladder == {"signal": {"774": "772"}, "mast": {"774EAB": "772EAB", "774WAB": "772WAB", "774WC": "772WC", "774WD": "772WD",
-                                                     "774WE": "772WE"}},
-      "the signal of a yard ladder is named by its first switch, 771, and its masts are lettered across the tracks from the "
-      f"normal route{'' if len(ladder.get('mast', {})) == 5 else f'; got {ladder}'}")
-end = STAND_IN["derived"]["places"]["Luchessa"]["names"]
-check(end == {"mast": {"784WBC": "784WAB", "784WD": "784WC", "784WA": "784WD"}},
-      "where tracks lie on both sides of the normal route, the letters start on it, go outward away from the reverse leg of the "
-      f"signal's switch, and end on that leg{'' if 'mast' in end else f'; got {end}'}")
 names = {p: r["names"] for p, r in EXAMPLE["derived"]["places"].items() if "names" in r}
 check(names == {"Corporal": {"derail": {"D1": "827D"}, "mast": {"M1": "828EA", "M2": "828WA", "M3": "830EAB", "M4": "830WAB"},
                              "signal": {"SG1": "828", "SG2": "830"}, "switch": {"SW1": "827", "SW2": "829"}},
@@ -794,14 +762,14 @@ for design, expected, rule in FINDINGS:
 
 
 def new_findings(change):
-    """What the stand-in finds after a change, beside what it finds without."""
+    """What SPCoast as built finds after a change, beside what it finds without."""
     d = copy.deepcopy(STAND_IN)
-    d.pop("derived")
     change(d)
     code, found, *_ = derived(d)
-    return sorted(set(found or [f"exit {code}"]) - set(findings(STAND_IN["derived"])))
+    return sorted(set(found or [f"exit {code}"]) - set(AS_BUILT))
 
 
+AS_BUILT = derived(STAND_IN)[1]
 STAND_IN_CASES = [
     (lambda d: d["railroads"]["SP"]["entries"].insert(0, {"from": 1950, "rulebook": "SP-1990", "mast family": "POSITION_LIGHT"}),
      ["mast family: SPCoast: railroad SP has had COLOR_LIGHT and POSITION_LIGHT by 1992, and none is stated"],
