@@ -134,6 +134,12 @@
     "lamp": {
      "825TK": {"shows": {"track circuit": "825T"}}
     }
+   },
+   "house": {
+    "Loader": {}
+   },
+   "maintainer call": {
+    "1MC": {"house": "Loader"}
    }
   },
   "Beet Loader": {
@@ -212,7 +218,8 @@
    "boards": [
     {"type": "cpNode-IOX", "chips": {"0x20": {"type": "MCP23017"}}},
     {"type": "cpNode-IOX", "chips": {"0x21": {"type": "MCP23017"}}},
-    {"type": "cpNode-IOX", "chips": {"0x22": {"type": "MCP23017"}}}
+    {"type": "cpNode-IOX", "chips": {"0x22": {"type": "MCP23017"}}},
+    {"type": "cpNode-IOX", "chips": {"0x23": {"type": "MCP23017"}}}
    ],
    "devices": [
     {"type": "SWITCH", "serves": {"at": "Corporal", "derail": "D1"}, "wiring": {"M": "0x22/4", "N": "0x22/5", "R": "0x22/6"}},
@@ -227,11 +234,16 @@
     {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "SW1"}, {"at": "Corporal", "track circuit": "827T1"}], "wiring": {"M": "0x21/8", "N": "0x21/9", "OCC": "0x21/11", "R": "0x21/10"}},
     {"type": "SWITCH_OS", "serves": [{"at": "Corporal", "switch": "SW2"}, {"at": "Corporal", "track circuit": "829T1"}], "wiring": {"M": "0x21/12", "N": "0x21/13", "OCC": "0x21/15", "R": "0x21/14"}},
     {"type": "LOCK_LEVER", "serves": {"at": "Corporal", "lock control": "SW1"}, "wiring": {"WLK": "0x21/1", "WLQ": "0x21/3", "WLQK": "0x21/2"}},
-    {"type": "SWITCH_LEVER", "serves": {"at": "Corporal", "switch control": "SW1"}, "wiring": {"NWK": "0x21/4", "NWS": "0x21/7", "RWK": "0x21/5", "RWS": "0x21/6"}}
+    {"type": "SWITCH_LEVER", "serves": {"at": "Corporal", "switch control": "SW1"}, "wiring": {"NWK": "0x21/4", "NWS": "0x21/7", "RWK": "0x21/5", "RWS": "0x21/6"}},
+    {"type": "SWITCH", "serves": {"at": "Beet Loader", "switch": "1"}, "wiring": {"M": "0x23/0", "N": "0x23/1", "R": "0x23/2"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Beet Loader", "switch control": "1"}, "wiring": {"NWK": "0x23/3", "NWS": "0x23/4", "RWK": "0x23/5", "RWS": "0x23/6"}},
+    {"type": "SWITCH", "serves": {"at": "Beet Loader", "switch": "3"}, "wiring": {"M": "0x23/8", "N": "0x23/9", "R": "0x23/10"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Beet Loader", "switch control": "3"}, "wiring": {"NWK": "0x23/11", "NWS": "0x23/12", "RWK": "0x23/13", "RWS": "0x23/14"}}
    ],
    "elements": [
     {"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "832T"}, "wiring": {"OCC": "0x22/1"}, "holdoff.dropout_ms": 1500},
-    {"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "834T"}, "wiring": {"OCC": "0x22/2"}, "holdoff.dropout_ms": 1500}
+    {"type": "SENSOR", "serves": {"at": "Corporal", "track circuit": "834T"}, "wiring": {"OCC": "0x22/2"}, "holdoff.dropout_ms": 1500},
+    {"type": "LAMP", "serves": {"at": "Corporal", "maintainer call": "1MC"}, "wiring": {"LAMP": "0x22/3"}}
    ]
   },
   "Sargent": {
@@ -280,12 +292,14 @@
     {"type": "LAMP", "serves": {"line": "Coast", "track lamp": "832T"}, "wiring": {"LAMP": "0x1A/5"}},
     {"type": "LAMP", "serves": {"line": "Coast", "traffic lamp": "832T", "direction": "left"}, "wiring": {"LAMP": "0x1A/7"}},
     {"type": "LAMP", "serves": {"line": "Coast", "traffic lamp": "832T", "direction": "right"}, "wiring": {"LAMP": "0x1A/8"}},
-    {"type": "LAMP", "serves": {"at": "Corporal", "lamp": "825TK"}, "wiring": {"LAMP": "0x1A/2"}}
+    {"type": "LAMP", "serves": {"at": "Corporal", "lamp": "825TK"}, "wiring": {"LAMP": "0x1A/2"}},
+    {"type": "CONTACT", "serves": {"at": "Corporal", "maintainer call": "1MC"}, "wiring": {"CONTACT": "0x1A/12"}},
+    {"type": "LAMP", "serves": {"at": "Corporal", "maintainer call": "1MC"}, "wiring": {"LAMP": "0x1B/8"}}
    ]
   }
  },
  "derived": {
-  "of": "sha256:8eed99426388a464",
+  "of": "sha256:aedfb9f0de8078b6",
   "lines": {
    "Coast": {
     "between": {

@@ -162,8 +162,8 @@ M0 to M3 are built on `main`: the engine, the station file and the on-screen pan
 | The code line's encoding and its transport | 3.20, 3.21 | Stated; nothing runs from it |
 | A crossover: two switches on one lever | 3.8 | Planned: the example goes on east to Logan and Aromas, which have two crossovers before Watsonville Junction |
 | A train order signal | 3.26 | Outside the Coast of 1992. It gets a small example of its own under timetable and train orders. |
-| A maintainer call and an instrument house | 3.16, 3.17 | Planned: at Corporal, near the derail of the beet loader track |
-| Lamps and controls on the fascia, beside the track | 3.6 (`field`) | Planned: the controls of switches 1 and 3 at the Beet Loader |
+| A maintainer call and an instrument house | 3.16, 3.17 | Yes: call `1MC` at house `Loader` of Corporal |
+| Lamps and controls on the fascia, beside the track | 3.19, 3.22 | Yes: a lever with its lamps for each of switches 1 and 3 at the Beet Loader, which drive their motors |
 | A yard ladder with one signal and a mast for each track | 3.14, 3.27 | Set aside for now |
 | An entrance-exit selector over two ladders (Watsonville) | 3.27 | Set aside for now |
 | Hidden staging: a reversing loop, and detection on every track | 3.13 | Set aside for now |

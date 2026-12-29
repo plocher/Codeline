@@ -131,13 +131,14 @@ def expand_place(place, record, derived):
         for name in default:
             out.append(("office", {"track lamp": name}))
 
-    if has_interlocking(record):  # File Form 3.19
-        for name, sw in points:
-            auth, motor = sw.get("switch.authorization"), sw.get("switch.operation") not in (None, "MANUAL")
-            if auth in ("LOCKED", "DUAL") or (auth == "CREW" and motor):
-                out.append(("field", {"switch control": name}))
-        for name in locked:
-            out.append(("field", {"lock control": name}))
+    for name, sw in points:  # File Form 3.19: a crew's control, at a place with an interlocking or without one
+        auth, motor = sw.get("switch.authorization"), sw.get("switch.operation") not in (None, "MANUAL")
+        if auth in ("LOCKED", "DUAL") or (auth == "CREW" and motor):
+            out.append(("field", {"switch control": name}))
+    for name in locked:
+        out.append(("field", {"lock control": name}))
+    for name in record.get("maintainer call", {}):      # File Form 3.16: the lamp at the house
+        out.append(("field", {"maintainer call": name}))
 
     for where in ("office", "field"):
         for kind in ("lever", "lamp"):
@@ -187,7 +188,8 @@ def expand():
         for where, ref in expand_place(place, record, derived):
             kind = kind_of(ref)
             entry = {"at": place, "in": where, **ref, "id": appliance_id(place, where, ref),
-                     "appliance": PLANT.get(kind) or ("lamp" if kind in LAMPS else "control")}
+                     "appliance": PLANT.get(kind) or ("lamp" if kind in LAMPS or (where, kind) == ("field", "maintainer call")
+                                                       else "control")}
             k = (place, where, json.dumps(ref))
             if k in built:
                 entry["built on"] = built[k]

@@ -244,6 +244,12 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     "lamp": {
      "825TK": {"shows": {"track circuit": "825T"}}
     }
+   },
+   "house": {
+    "Loader": {}
+   },
+   "maintainer call": {
+    "1MC": {"house": "Loader"}
    }
   },
   "Beet Loader": {
@@ -2276,7 +2282,7 @@ Where the lamp stands.
 </td></tr>
 </table>
 
-The example is Christopher, with a house at each end. One record stands for the whole call: the lamp at the house, and the lever and lamp on the panel of the office.
+One record stands for the whole call: the lamp at the house, which is in the field (3.19), and the lever and lamp on the panel of the office (3.18). Corporal has call `1MC` at its house `Loader`.
 
 ### 3.17 `house`
 
@@ -2372,14 +2378,16 @@ The interlockings that it holds. An interlocking has the ID of its place (3.6).
 
 Each interlocking is held by one field unit. One that no field unit holds, or that two hold, is a finding, in a design that states a field unit: the check runs because its thing is in the data ([Data Model](DataModel.md#32-the-graph-has-four-levels) 3.2).
 
-**The controls of a field unit follow from its interlockings**, as those of an office do (3.18). They are for a crew,
-on the fascia or on a local panel:
+**The controls of a field unit follow from the places that it works**, as those of an office do (3.18): its
+interlockings, and each place with a switch that a device of its processor serves (3.22), such as the Beet Loader
+beside Corporal. They are for a crew, on the fascia or on a local panel:
 
 | Control | One for each |
 | :--- | :--- |
 | A switch control | Switch or derail that follows no other and that a crew works: the authorization `LOCKED` or `DUAL`, or `CREW` with a motor |
 | A lock control | Switch with the authorization `LOCKED` or `DUAL` whose crew has a lock lever, which is optional ([Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7). The file says that it has one by an element that serves the lock control `in` the `"field"` (3.22). |
 | A train order control | Face of a train order signal (3.26) |
+| The lamp of a maintainer call | `maintainer call` (3.16), at its house |
 
 How a crew asks for the release of a switch, with a lock control or without one, is in [Codeline](Codeline.md#7-one-object-seen-from-the-office-the-code-line-and-the-field-unit) 7. Switch 827 of Corporal has a lock
 control in the office and, in the field, a lock control and a switch control. A place states the levers and the lamps
