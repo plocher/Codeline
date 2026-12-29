@@ -1155,7 +1155,9 @@ function drawTrack(design, plan, axis, L) {
   for (const m of plan.mainNames) nameOn(m.p, m.name);
   if (axis) stations.forEach((s, i) => {              // the stations, over the track
     const sx = axis.xs[i];
-    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|station|${s.id}`}, s.name));
+    // A station has its name alone; where its place is a control point, the name has CP before it (File Form 3.6).
+    const cp = Object.keys(places).some(pl => L.spotOf[pl] && L.spotOf[pl].station && L.at[pl] === i && places[pl]["control point"] === true);
+    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|station|${s.id}`}, (cp ? "CP " : "") + s.name));
     const here = Object.keys(places).find(pl => L.spotOf[pl] && L.spotOf[pl].station && L.at[pl] === i);   // its place
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp", ...(here ? {"data-thing": `|place|${here}`} : {})},
                   s.distance === undefined ? "" : s.distance.toFixed(1)));
@@ -1184,7 +1186,8 @@ function drawTrack(design, plan, axis, L) {
   if (axis) for (const [pl, spot] of Object.entries(L.spotOf)) {   // a place that is at no station, over the track as well
     if (spot.station || !mid[pl]) continue;
     const sx = axis.xAt(spot.pos);
-    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|place|${pl}`}, pl));
+    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|place|${pl}`},
+                  (places[pl]["control point"] === true ? "CP " : "") + pl));
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp", "data-thing": `|place|${pl}`},
                   spot.distance === undefined ? "" : spot.distance.toFixed(1)));
   }
