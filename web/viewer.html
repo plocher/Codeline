@@ -60,7 +60,8 @@
   svg .small { font-size: 7.5px; }
   svg .mast { font-size: 9px; fill: #00603a; }
   svg .traffic path { stroke: #1b1f24; stroke-width: 1.3; fill: none; } svg .traffic circle { fill: #fff; stroke: #1b1f24; stroke-width: 1.2; }
-  svg .way { fill: #1b1f24; stroke: #fbfbf7; stroke-width: 1; }
+  td .svc { font-size: 10px; color: #6b7280; margin-left: 4px; }
+svg .way { fill: #1b1f24; stroke: #fbfbf7; stroke-width: 1; }
   svg .lamp { fill: #f2c200; stroke: #1b1f24; stroke-width: .8; } svg .lamp.os { fill: #d62020; } svg .lamp.sel { stroke: #0a62d0; stroke-width: 2.5; }
   svg .tc { font-size: 8px; fill: #6b3fa0; } svg .tcmark { fill: #fff; stroke: #6b3fa0; stroke-width: 1.2; }
   svg text.tc.sel { fill: #0a62d0; } svg .tcmark.sel { stroke: #0a62d0; fill: #cfe0fa; }
@@ -281,7 +282,7 @@ function lineOf(design) {
   });
   if (!rises) spots = spots.reverse().map(s => ({...s, run: s.run === undefined ? undefined : -s.run}));
   const stops = spots.filter(s => s.id in stations);
-  stops.forEach((s, i) => { s.pos = i; Object.assign(s, {station: true, passenger: stations[s.id].passenger === true, platforms: Object.entries(stations[s.id].platforms || {})}); });
+  stops.forEach((s, i) => { s.pos = i; Object.assign(s, {station: true, service: stations[s.id].service, platforms: Object.entries(stations[s.id].platforms || {})}); });
   for (let i = 0; i < spots.length; i++) {
     if (spots[i].station) continue;
     let a = i, z = i;
@@ -943,10 +944,10 @@ function drawTimetable(design, L, plan) {
       svg.append(el("line", {x1: railX(v), y1: y0, x2: railX(v), y2: ends ? cy - 14 : cy, class: "rail"}));
       if (ends) svg.append(el("line", {x1: railX(v), y1: cy - 14, x2: railX(near(v, on)), y2: cy, class: "rail"}));
     }
-    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => n));
+    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n, v]) => switchName(n, v)));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
     if (held.length) svg.append(el("circle", {cx: railX(0), cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
-    if (r.station && r.station.passenger) svg.append(el("rect", {x: railX(most) - 8, y: cy - 5, width: 16, height: 10, class: "depot"}));
+    if (r.station && r.station.service) svg.append(el("rect", {x: railX(most) - 8, y: cy - 5, width: 16, height: 10, class: "depot"}));
     const lengths = r.station ? r.station.platforms.map(([, p]) => p.length).filter(n => n !== undefined) : [];
     const platform = [...new Set(lengths)].map(n => n + "'"), tracks = [];
     for (const pl of r.places) for (const t of Object.values(places[pl].section || {}))
@@ -962,7 +963,13 @@ function drawTimetable(design, L, plan) {
     const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; };
     if (k === 0) { const td = cell("", "plan"); td.rowSpan = all.length; td.append(svg); }
     cell(r.distance === undefined ? "" : r.distance.toFixed(r.station ? 1 : 2), "mp");
-    cell(r.station ? r.station.name : (cp ? "CP " : "") + r.place, "nm");
+    const nm = cell(r.station ? r.station.name : (cp ? "CP " : "") + r.place, "nm");
+    if (r.station && r.station.service) {               // the service of a station, as a timetable marks its agencies
+      const svc = document.createElement("span");
+      svc.className = "svc";
+      svc.textContent = r.station.service === "both" ? "passenger, freight" : r.station.service;
+      nm.append(" ", svc);
+    }
     cell(platform.join(", "));
     cell((r.station && cp ? "CP: " : "") + held.join(" "));
     // The speed of each switch's diverging path, passenger and freight, as a track chart writes it: 45/40.
@@ -1095,7 +1102,7 @@ function drawTrack(design, plan, axis, L) {
     svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|station|${s.id}`}, s.name));
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp"},
                   s.distance === undefined ? "" : s.distance.toFixed(1)));
-    if (s.passenger && !platforms.some(pf => pf.s === s)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
+    if (s.service && !platforms.some(pf => pf.s === s)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
   });
 
   const span = {};                                    // each place: a control point has its box

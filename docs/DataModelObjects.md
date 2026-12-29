@@ -5963,7 +5963,7 @@ A station is a named type: it has no commands, no events and no operating state.
 | Field | Type | Default | Behavior |
 | :--- | :--- | :--- | :--- |
 | Its location | The ID of a location of the line. At a junction, one of each line | None | Where it is. It gives the station its ID, its name and its distance. |
-| `passenger` | `bool` | `false` | Passenger trains stop here. |
+| `service` | `passenger` \| `freight` \| `both` | None | What the station serves: passenger trains stop here, freight is received here, or both. A station with none is a name of the timetable with no agency. A timetable prints it. |
 | Its platforms | A list of platforms | None | [`Object:PLATFORM`](#30-objectplatform). |
 
 ### BEHAVIOR
@@ -5992,10 +5992,10 @@ The features enter the gate when the type is built.
 
 ### EXAMPLE: Two stations of the Coast Line
 
-| Station | Its location | `passenger` |
+| Station | Its location | `service` |
 | :--- | :--- | :--- |
-| Tamien | Tamien, 48.5 | `true` |
-| Corporal | Corporal, 83.0 | `false` |
+| Tamien | Tamien, 48.5 | `passenger` |
+| Corporal | Corporal, 83.0 | None |
 
 ## 30. `Object:PLATFORM`
 *Where passengers board, beside one section or between two.*

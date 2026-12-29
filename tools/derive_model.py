@@ -581,7 +581,7 @@ LISTS = ("mains", "method", "passenger speed", "freight speed")
 LINE = {**NAMED, "distances rise to": (SIDE, "O"), "track class": (CLASS, "O"),
         **{f: (later, "O") for f in ("locations", "stations", "equations", *LISTS, "office", "annotations")}}
 LOCATION = {"id": (an_id, "R"), **NAMED, "distance": (DISTANCE, "O")}
-STATION = {"tags": NAMED["tags"], "layer": NAMED["layer"], "passenger": (yes_no, "O"), "platforms": (later, "O")}
+STATION = {"tags": NAMED["tags"], "layer": NAMED["layer"], "service": (word("passenger", "freight", "both"), "O"), "platforms": (later, "O")}
 
 
 def platform_section(path, v):

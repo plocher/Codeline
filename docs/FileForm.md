@@ -944,7 +944,7 @@ gives it its name and its distance:
 "stations": {
  "Corporal": {},
  "Tamien": {
-  "passenger": true,
+  "service": "passenger",
   "platforms": { }
  }
 }
@@ -952,8 +952,9 @@ gives it its name and its distance:
 
 </td><td>
 
-**`passenger`** · `true` or `false` · Optional · Default: `false`<br>
-Passenger trains stop here.
+**`service`** · `"passenger"`, `"freight"` or `"both"` · Optional · Default: none<br>
+What the station serves: passenger trains stop here, freight is received here, or both. A station that states none is a
+name of the timetable with no agency.
 
 **`platforms`** · object: ID to platform, below · Optional · Default: none<br>
 Its platforms.
@@ -3589,7 +3590,7 @@ The order of the fields:
 | A line | `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `annotations` |
 | An equation | `after`, `left`, `right` |
 | A location | `distance` |
-| A station | `passenger`, `platforms` |
+| A station | `service`, `platforms` |
 | A platform | `sections`, `length`, `side`, `location` |
 | A band of `mains` | `from`, `to`, `main tracks`. An entry of `main tracks`: `id`, `name`, `current of traffic` |
 | A band of `method` | `from`, `to`, `is`, `DTC blocks` |

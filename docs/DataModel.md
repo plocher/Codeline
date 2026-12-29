@@ -745,7 +745,13 @@ Three facts say where a thing is, and each has one source:
 The name of a switch is the name of its place and its distance in tenths of a mile: `Corporal:829` for 82.9. A switch
 is unique by it within its place. The milepost of a station is one point of reference, a depot or a sign, and the
 switches of its places stand around it: Corporal is at 83.0, and its switches have 82.7 and 82.9. On a layout that
-compresses its line, a distance is nominal.
+compresses its line, a distance is nominal. A milepost that is corrected changes no distance of a switch. A place that
+is moved along the line takes its switches with it ([Studio](Studio.md) 7).
+
+A row of a timetable is a named location, and what stands there is a station, a control point, or both: Morgan Hill
+is a station at 67.50, and CP Morgan Hill North and CP Morgan Hill South are places with locations of their own at
+68.13 and 70.10. A station states what it serves, passenger trains, freight, or both
+([`Object:STATION`](DataModelObjects.md#29-objectstation)).
 
 The dispatcher and the crews call a switch by that name, so the switches with it are the ones the dispatcher sees:
 `DISPATCHER`, `DUAL` and `LOCKED`. A local switch, a crew's on track that is no main track, states no distance and is

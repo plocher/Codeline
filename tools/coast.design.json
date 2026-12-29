@@ -160,7 +160,7 @@
       ],
       "stations": {
        "San Jose": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P1": {
           "sections": [
@@ -246,7 +246,7 @@
         }
        },
        "Tamien": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P10": {
           "sections": [
@@ -270,7 +270,7 @@
        },
        "Lick": {},
        "Capitol": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P12": {
           "sections": [
@@ -284,7 +284,7 @@
         }
        },
        "Blossom Hill": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P13": {
           "sections": [
@@ -300,7 +300,7 @@
        "Coyote": {},
        "Perry": {},
        "Morgan Hill": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P14": {
           "sections": [
@@ -314,7 +314,7 @@
         }
        },
        "San Martin": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P15": {
           "sections": [
@@ -329,7 +329,7 @@
        },
        "Rucker": {},
        "Gilroy": {
-        "passenger": true,
+        "service": "passenger",
         "platforms": {
          "P16": {
           "sections": [
@@ -4065,7 +4065,7 @@
   }
  },
  "derived": {
-  "of": "sha256:268cd89ee64509f1",
+  "of": "sha256:a335ca704fc38580",
   "lines": {},
   "places": {
    "Bird": {

@@ -35,7 +35,7 @@ const Studio = (() => {
     "switch.ceiling.normal": CEILING, "switch.ceiling.reverse": CEILING,
   };
   const FIELDS = {
-    "station": {"passenger": YES_NO},                                                                       // 3.3
+    "station": {"service": {words: ["passenger", "freight", "both"]}},                                                                       // 3.3
     "place": {"control point": YES_NO, "operator": {words: ["DISPATCHER", "TOWER"]}},                      // 3.6
     "section": {"length": {whole: [0]}, "track class": {whole: [1, 9]}},                                    // 3.7
     "switch": MACHINE, "derail": MACHINE,
@@ -358,16 +358,23 @@ const Studio = (() => {
   }
 
   // A place that moves on the line carries its switches: each distance changes by what the milepost changed by.
+  // The location that a station or a place is at, for the milepost in its panel.
+  const locationById = id => {
+    const L = lineId(), i = (L ? L.line.locations || [] : []).findIndex(l => l.id === id);
+    return i < 0 ? null : {L, i, record: L.line.locations[i]};
+  };
   function movePlace(place) {
     const at = locationOf(place);
     if (!at || at.record.distance === undefined) return alert(`${place} has no distance on the line.`);
     const all = at.L.line.locations, was = at.record.distance;
-    const d = (prompt(`The distance of ${at.record.id} on the ${at.L.id} line, now ${was}:`, was) || "").trim();
+    const d = (prompt(`Move ${place} and its switches to this distance on the ${at.L.id} line (now ${was}):`, was) || "").trim();
     if (d === "" || !Number.isFinite(Number(d)) || Number(d) === was) return;
-    const lo = all.slice(0, at.i).reverse().find(l => l.distance !== undefined), hi = all.slice(at.i + 1).find(l => l.distance !== undefined);
-    if ((lo && Number(d) <= lo.distance) || (hi && Number(d) >= hi.distance))
-      return alert(`It stays between its neighbours on the line: ${[lo, hi].filter(Boolean).map(l => `${l.id} ${l.distance}`).join(" and ")}.`);
-    const edits = [{path: [...at.L.path, "locations", at.i, "distance"], value: Number(d)}];
+    const same = all.find(l => l !== at.record && l.distance === Number(d));
+    if (same) return alert(`${same.id} is at ${d}. Two locations with one distance are one point.`);
+    // The list of the locations is in the order of the line: a place that passes another takes its new position in it.
+    const rest = all.filter(l => l !== at.record), before = rest.findIndex(l => l.distance > Number(d));
+    rest.splice(before < 0 ? rest.length : before, 0, {...at.record, distance: Number(d)});
+    const edits = [{path: [...at.L.path, "locations"], value: rest}];
     // Its switches move by the change of the number that the milepost gives, so that two moves of the place move them
     // as one move over the whole way does.
     const number = x => { const n = Math.floor(x * 10 + 1e-6); return tempo() ? n - (((n - (evens() ? 0 : 1)) % 2) + 2) % 2 : n; };
@@ -518,7 +525,7 @@ const Studio = (() => {
       if (ctx.studio) {
         const bar = node("div", {class: "palette"});
         for (const item of PALETTE) bar.append(button(item.label, () => addThing(item, id)));
-        bar.append(button("Move it on the line\u2026", () => movePlace(id)));
+        bar.append(button("Move it, with its switches\u2026", () => movePlace(id)));
         panel.append(node("h3", {}, "Add to it"), bar);
       }
     }
@@ -532,6 +539,13 @@ const Studio = (() => {
     if (kind === "section" && ctx.studio && !Object.values(design.places[place]["track circuit"] || {}).some(t => (t.on || {}).section === id))
       panel.append(node("h3", {}, "Detection"), node("div", {class: "palette"}, button("Add a track circuit on it, with its block", () => detect(selected))));
     const main = kind === "section" ? mainOf(design, selected) : null;
+    // The milepost of a row of the timetable: one number, and nothing follows it (docs/Studio.md, section 7).
+    const spot = kind === "station" ? locationById(id) : kind === "place" ? locationOf(id) : null;
+    if (spot && ctx.studio) {
+      const t = node("table"), at = [...spot.L.path, "locations", spot.i, "distance"];
+      row(t, spot.record.id, control(at, {number: true}, spot.record.distance), pending.has(JSON.stringify(at)));
+      panel.append(node("h3", {}, "Milepost"), t);
+    }
     if (main) {                                         // File Form 3.4: the band states it, for the main track of this section
       const t = node("table"), at = [...main.path, "current of traffic"];
       row(t, `main track ${main.track.id}`, control(at, SIDE, main.track["current of traffic"]), pending.has(JSON.stringify(at)));

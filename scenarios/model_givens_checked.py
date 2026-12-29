@@ -93,7 +93,7 @@ GOOD = {
                               {"id": "B", "distance": 3.0}, {"id": "Tunnel west", "distance": 10.5},
                               {"id": "Limit 1", "distance": 11.0}, {"id": "Tunnel east", "distance": 11.5},
                               {"id": "C", "distance": 12.0}],
-                "stations": {"A": {"passenger": True,
+                "stations": {"A": {"service": "passenger",
                                    "platforms": {"P1": {"sections": [{"at": "A", "section": "S2"}], "length": 600,
                                                         "side": "left"}}},
                              "B": {}, "C": {}},
@@ -388,8 +388,8 @@ ERRORS = [
     (broken(LAYOUT, setter("ignored findings", [{"check": "edge", "item": {"edge": "E1"}}])),
      "ignored findings, 0, item: {\"edge\": \"E1\"} names edge E1 and no `at`", "an ignored finding on a thing of a place, without `at`"),
     # File Form 3.2, 3.3: locations, stations, equations
-    (broken(LINE + ("stations", "A"), setter("passenger", "yes")),
-     "stations, A, passenger: \"yes\" is not true or false", "a station's `passenger` that is not true or false"),
+    (broken(LINE + ("stations", "A"), setter("service", "express")),
+     "stations, A, service: \"express\" is not one of \"passenger\", \"freight\", \"both\"", "a station's `service` that is not one of its words"),
     (broken(LINE + ("locations", 1), dropper("id")), "locations, 1: the location states no `id`", "a location with no ID"),
     (broken(LINE + ("stations", "B"), setter("name", "Bee")), "stations, B, name: a station has no field `name`",
      "a station that states a name of its own"),
@@ -535,7 +535,7 @@ twice = json.dumps(GOOD).replace('"edge": {"B1"', '"edge": {"B1": {"track": {"se
 code, after, err = run(twice)
 check(code != 0 and after == twice and any("places, A, edge, B1: the key is written twice" in e for e in err),
       "a key written twice in one object: refused, and nothing is written")
-d = broken(LINE + ("stations", "A"), setter("passenger", "yes"))
+d = broken(LINE + ("stations", "A"), setter("service", "express"))
 d["places"]["A"]["control point"] = "yes"
 d["places"]["A"]["irj"]["J1"]["right"] = {"switch": "1"}
 d["layout"]["subdivision"]["S"]["line"]["L"]["mains"]["M1"].pop("to")

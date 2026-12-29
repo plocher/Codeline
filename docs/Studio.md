@@ -290,11 +290,13 @@ and that the name of a dispatcher's switch is a number that Studio proposes and 
 | A crew's switch is placed off the main track | Gives it a free ID of its place, and no distance. |
 | The designer types a name for a switch | Sets the distance that gives that name. |
 | The designer nudges the distance of a switch | Changes it by two tenths of a mile where the layout states `switch names`, so that an odd number stays odd and an even one even, and by one tenth where it states none. |
-| The milepost of a place changes, or a group is moved or copied to another place | Changes the distance of each switch by the change of the number that the milepost gives: the tenths of the milepost, and where the layout states `switch names` the odd or the even number at or below them. Two moves of a place move its switches as one move over the whole way does. |
+| The designer changes the milepost of a row of the timetable | Writes that one number. A station is a point of reference, and the switches around it keep their distances. |
+| The designer moves a place on the track plan, or moves or copies a group to another place | Moves the location of the place, and changes the distance of each switch by the change of the number that the milepost gives: the tenths of the milepost, and where the layout states `switch names` the odd or the even number at or below them. Two moves of a place move its switches as one move over the whole way does. A place that passes another takes its new position in the order of the line. |
 | Any other thing is placed, moved or copied | Gives it a free ID of its kind. Nothing reads meaning from it. |
 
 **Not built:** a distance that follows the order of the neighbours of a switch, a name typed for a switch that
-exists, which is its field `switch.distance` (section 8), and a group that is moved or copied.
+exists, which is its field `switch.distance` (section 8), a place that is dragged on the track plan, which is the
+button **Move it, with its switches** in its panel, and a group that is moved or copied.
 
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the
@@ -432,7 +434,7 @@ or a box for a number or a text. `(not stated)` takes the field out of the recor
 | Kind | Fields |
 | :--- | :--- |
 | Every kind but a station | `name`, `tags` (the words, with commas between them) |
-| Station | `passenger` |
+| Station | `service` |
 | Place | `control point`, `operator` |
 | Section | `length`, `track class` |
 | Switch, derail | `follows` (a switch of the place), `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.size`, `switch.distance`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
@@ -454,7 +456,8 @@ the changes of fields that wait, and the plan is laid out again from the file.
 | The box at the top | **Go to a place** | Nothing: it selects the place, which is how a place with no track yet is reached. |
 | The panel of a place | **DISPATCHER**, **DUAL**, **LOCKED switch** | A switch with that authorization and `POWER`. The ID proposed is the first free number from the distance of the place, in tenths, odd or even as `switch names` says. A number that is typed for it is its `switch.distance`, in tenths. |
 | | **CREW switch** | A switch with `CREW` and `MANUAL`, and no distance. The ID proposed is the least odd number that the place has not used. |
-| | **Move it on the line** | The distance of the location of the place, between its neighbours on the line, and the `switch.distance` of each switch of the places at that location, changed by the change of the number that the milepost gives (section 7). |
+| | **Move it, with its switches** | The distance of the location of the place, in its new position among the locations of the line, and the `switch.distance` of each switch of the places at that location, changed by the change of the number that the milepost gives (section 7). |
+| The panel of a station or of a place | **Milepost** | The distance of its location, and nothing else. |
 | | **Derail**, **Insulated joint**, **Section** | The thing, with the next free ID `D`, `J` or `S` and a number. |
 | | **Bumper**, **End of the layout** | An edge: one whose `leads to` is `null`, or one that states none and has the name that the plan writes beyond it. |
 | The panel of an insulated joint | **Controlled** or **Permissive** mast, for trains each way | The mast with one head, in the joint's list. A controlled mast names its signal, which is made where the place has none of that ID. |
