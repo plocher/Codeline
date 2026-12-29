@@ -30,7 +30,7 @@ const Studio = (() => {
     "switch.authorization": {words: ["DISPATCHER", "DUAL", "LOCKED", "CREW"]},
     "switch.operation": {words: ["POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"]},
     "switch.hand": {words: ["LH", "RH", "EQ", "LHC", "RHC"]},
-    "switch.retries": {whole: [0, 255]}, "switch.distance": {number: true}, "switch.size": {words: ["TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"]},
+    "switch.retries": {whole: [0, 255]}, "switch.distance": {number: true, name: true}, "switch.size": {words: ["TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"]},
     "switch.speed.normal": MPH, "switch.speed.reverse": MPH, "switch.freight.normal": MPH, "switch.freight.reverse": MPH,
     "switch.ceiling.normal": CEILING, "switch.ceiling.reverse": CEILING,
   };
@@ -205,8 +205,9 @@ const Studio = (() => {
       return sel;
     }
     const numeric = spec.whole || spec.number;
-    const input = node("input", numeric ? {type: "number", step: spec.whole ? "1" : "any"} : {type: "text"});
+    const input = node("input", numeric ? {type: "number", step: spec.whole ? "1" : spec.name ? String(nudge()) : "any"} : {type: "text"});
     if (spec.whole) { input.min = spec.whole[0]; if (spec.whole[1] !== undefined) input.max = spec.whole[1]; }
+    if (spec.name && tempo()) input.min = evens() ? "0" : "0.1";         // the arrows step through the numbers of its kind
     input.value = shown === undefined ? "" : shown;
     input.placeholder = "not stated";
     input.onchange = () => {
@@ -237,7 +238,11 @@ const Studio = (() => {
     return i < 0 ? null : {L, i, record: L.line.locations[i]};
   };
   const tenths = d => Math.round(d * 10);
+  const tempo = () => ((design.layout || {}).preferences || {})["switch names"] !== undefined;
   const evens = () => ((design.layout || {}).preferences || {})["switch names"] === "milepost, even";
+  // The least change of a distance that a switch is named by: two tenths where the layout names its switches odd or
+  // even, so that a number keeps its kind, else one tenth (docs/Studio.md, section 7).
+  const nudge = () => tempo() ? 0.2 : 0.1;
   // A dispatcher's switch has a number from the distance of its place, in tenths, odd or even as the layout names its
   // switches: the first that no switch of the place has (docs/Studio.md, section 7).
   const switchId = place => {
@@ -363,12 +368,13 @@ const Studio = (() => {
     if ((lo && Number(d) <= lo.distance) || (hi && Number(d) >= hi.distance))
       return alert(`It stays between its neighbours on the line: ${[lo, hi].filter(Boolean).map(l => `${l.id} ${l.distance}`).join(" and ")}.`);
     const edits = [{path: [...at.L.path, "locations", at.i, "distance"], value: Number(d)}];
+    const steps = (Number(d) - was) / nudge(), by = (Math.round(Math.abs(steps)) || 1) * Math.sign(steps) * nudge();   // whole nudges, one at least
     for (const [p, rec] of Object.entries(design.places || {})) {
       if ((locationOf(p) || {}).i !== at.i) continue;
       for (const kind of ["switch", "derail"])
         for (const [id, r] of Object.entries(rec[kind] || {}))
           if (r["switch.distance"] !== undefined)
-            edits.push({path: ["places", p, kind, id, "switch.distance"], value: Math.round((r["switch.distance"] + Number(d) - was) * 1000) / 1000});
+            edits.push({path: ["places", p, kind, id, "switch.distance"], value: Math.round((r["switch.distance"] + by) * 10) / 10});
     }
     send(edits, selected);
   }
