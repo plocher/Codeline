@@ -286,14 +286,14 @@ and that the name of a dispatcher's switch is a number that Studio proposes and 
 
 | When | Studio |
 | :--- | :--- |
-| A dispatcher's switch is placed | Gives it a distance near the milepost of its place, in the order of its neighbours and odd or even as `switch names` says. |
+| A dispatcher's switch is placed | Gives it a distance at the milepost of its place or after it, the first that no switch of the place has, odd or even as `switch names` says. |
 | A crew's switch is placed off the main track | Gives it a free ID of its place, and no distance. |
 | The designer types a name for a switch | Sets the distance that gives that name. |
 | The milepost of a place changes, or a group is moved or copied to another place | Adds the change in milepost to the distance of each switch. |
 | Any other thing is placed, moved or copied | Gives it a free ID of its kind. Nothing reads meaning from it. |
 
-**Not built:** all of this but the free ID. The page shows the distance of a switch as a field that the designer
-changes (section 8), and gives a thing another ID on the designer's word.
+**Not built:** a distance that follows the order of the neighbours of a switch, a name typed for a switch that
+exists, which is its field `switch.distance` (section 8), and a group that is moved or copied.
 
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the
@@ -451,7 +451,9 @@ the changes of fields that wait, and the plan is laid out again from the file.
 | :--- | :--- | :--- |
 | The box at the top | **New place** | A place, after its name and its distance on the first line. A place with the name of a station is at that station. Any other gets a location of its own on the line, in the order of the distances. |
 | The box at the top | **Go to a place** | Nothing: it selects the place, which is how a place with no track yet is reached. |
-| The panel of a place | **DISPATCHER**, **DUAL**, **LOCKED**, **CREW switch** | A switch with that authorization and an operation: `MANUAL` for `CREW`, `POWER` for the others. The ID proposed is the next free odd number from the distance of the place. |
+| The panel of a place | **DISPATCHER**, **DUAL**, **LOCKED switch** | A switch with that authorization and `POWER`. The ID proposed is the first free number from the distance of the place, in tenths, odd or even as `switch names` says. A number that is typed for it is its `switch.distance`, in tenths. |
+| | **CREW switch** | A switch with `CREW` and `MANUAL`, and no distance. The ID proposed is the least odd number that the place has not used. |
+| | **Move it on the line** | The distance of the location of the place, between its neighbours on the line, and the `switch.distance` of each switch of the places at that location, changed by as much. |
 | | **Derail**, **Insulated joint**, **Section** | The thing, with the next free ID `D`, `J` or `S` and a number. |
 | | **Bumper**, **End of the layout** | An edge: one whose `leads to` is `null`, or one that states none and has the name that the plan writes beyond it. |
 | The panel of an insulated joint | **Controlled** or **Permissive** mast, for trains each way | The mast with one head, in the joint's list. A controlled mast names its signal, which is made where the place has none of that ID. |

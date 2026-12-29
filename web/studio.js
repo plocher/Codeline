@@ -229,16 +229,30 @@ const Studio = (() => {
     const have = ((design.places || {})[place] || {})[kind] || {};
     for (let n = 1; ; n++) if (!(`${prefix}${n}` in have)) return `${prefix}${n}`;
   };
-  // A switch has an odd number from the distance of its place, in tenths (docs/Studio.md, section 7).
-  const switchId = place => {
+  // The location of a place on the line: its record in `locations`, and the index of that record.
+  const locationOf = place => {
     const L = lineId(), rec = (design.places || {})[place] || {};
     const at = (rec.location || {}).location || (rec.location || {}).station || place;
-    const d = ((L ? L.line.locations : []).find(l => l.id === at) || {}).distance;
-    if (d === undefined) return "";
-    let n = Math.floor(d * 10 + 1e-6);
-    if (n % 2 === 0) n++;
-    while (String(n) in (rec.switch || {}) || String(n) in (rec.derail || {})) n += 2;
+    const i = (L ? L.line.locations || [] : []).findIndex(l => l.id === at);
+    return i < 0 ? null : {L, i, record: L.line.locations[i]};
+  };
+  const tenths = d => Math.round(d * 10);
+  const evens = () => ((design.layout || {}).preferences || {})["switch names"] === "milepost, even";
+  // A dispatcher's switch has a number from the distance of its place, in tenths, odd or even as the layout names its
+  // switches: the first that no switch of the place has (docs/Studio.md, section 7).
+  const switchId = place => {
+    const rec = (design.places || {})[place] || {}, at = locationOf(place);
+    if (!at || at.record.distance === undefined) return "";
+    const used = new Set(Object.entries({...rec.switch, ...rec.derail}).flatMap(([id, r]) => [id, r["switch.distance"] === undefined ? id : String(tenths(r["switch.distance"]))]));
+    let n = Math.floor(at.record.distance * 10 + 1e-6);
+    if (n % 2 !== (evens() ? 0 : 1)) n++;
+    while (used.has(String(n))) n += 2;
     return String(n);
+  };
+  // A crew's switch has the least odd number that the place has not used (File Form 3.1).
+  const crewId = place => {
+    const rec = (design.places || {})[place] || {};
+    for (let n = 1; ; n += 2) if (!(String(n) in (rec.switch || {})) && !(String(n) in (rec.derail || {}))) return String(n);
   };
   function askId(what, place, kind, proposal) {
     const id = (prompt(`The ID of the new ${what} at ${place}:`, proposal) || "").trim();
@@ -338,6 +352,26 @@ const Studio = (() => {
     send(renameEdits(key, to), `${place}|${kind}|${to}`);
   }
 
+  // A place that moves on the line carries its switches: each distance changes by what the milepost changed by.
+  function movePlace(place) {
+    const at = locationOf(place);
+    if (!at || at.record.distance === undefined) return alert(`${place} has no distance on the line.`);
+    const all = at.L.line.locations, was = at.record.distance;
+    const d = (prompt(`The distance of ${at.record.id} on the ${at.L.id} line, now ${was}:`, was) || "").trim();
+    if (d === "" || !Number.isFinite(Number(d)) || Number(d) === was) return;
+    const lo = all.slice(0, at.i).reverse().find(l => l.distance !== undefined), hi = all.slice(at.i + 1).find(l => l.distance !== undefined);
+    if ((lo && Number(d) <= lo.distance) || (hi && Number(d) >= hi.distance))
+      return alert(`It stays between its neighbours on the line: ${[lo, hi].filter(Boolean).map(l => `${l.id} ${l.distance}`).join(" and ")}.`);
+    const edits = [{path: [...at.L.path, "locations", at.i, "distance"], value: Number(d)}];
+    for (const [p, rec] of Object.entries(design.places || {})) {
+      if ((locationOf(p) || {}).i !== at.i) continue;
+      for (const kind of ["switch", "derail"])
+        for (const [id, r] of Object.entries(rec[kind] || {}))
+          if (r["switch.distance"] !== undefined)
+            edits.push({path: ["places", p, kind, id, "switch.distance"], value: Math.round((r["switch.distance"] + Number(d) - was) * 1000) / 1000});
+    }
+    send(edits, selected);
+  }
   function newPlace() {
     const L = lineId();
     if (!L) return alert("The design has no line to put a place on.");
@@ -362,8 +396,10 @@ const Studio = (() => {
 
   // What the palette places in a place: the label, the kind, a proposal for the ID, and the record.
   const PALETTE = [
-    ...["DISPATCHER", "DUAL", "LOCKED", "CREW"].map(a => ({label: `${a} switch`, kind: "switch", id: switchId,
-      record: line => ({"switch.authorization": a, "switch.operation": a === "CREW" ? "MANUAL" : "POWER", tags: [line]})})),
+    // A switch that the dispatcher sees is named by its distance: a number that is typed for it is that distance in tenths.
+    ...["DISPATCHER", "DUAL", "LOCKED"].map(a => ({label: `${a} switch`, kind: "switch", id: switchId,
+      record: (line, id) => ({"switch.authorization": a, "switch.operation": "POWER", ...(/^\d+$/.test(id) ? {"switch.distance": Number(id) / 10} : {}), tags: [line]})})),
+    {label: "CREW switch", kind: "switch", id: crewId, record: line => ({"switch.authorization": "CREW", "switch.operation": "MANUAL", tags: [line]})},
     {label: "Derail", kind: "derail", id: p => freeId(p, "derail", "D"), record: line => ({"switch.operation": "POWER", tags: [line]})},
     {label: "Insulated joint", kind: "irj", id: p => freeId(p, "irj", "J"), record: () => ({})},
     {label: "Section", kind: "section", id: p => freeId(p, "section", "S"), record: line => ({tags: [line]})},
@@ -373,7 +409,7 @@ const Studio = (() => {
   function addThing(item, where) {
     const id = askId(item.label.toLowerCase(), where, item.kind, item.id(where));
     if (id === null) return;
-    const record = item.record(lineOfPlace(where)), name = item.name ? (prompt(item.name) || "").trim() : "";
+    const record = item.record(lineOfPlace(where), id), name = item.name ? (prompt(item.name) || "").trim() : "";
     send([{path: ["places", where, item.kind, id], value: name ? {name, ...record} : record}], `${where}|${item.kind}|${id}`);
   }
   function addMast(joint, kind, direction) {
@@ -473,6 +509,7 @@ const Studio = (() => {
       if (ctx.studio) {
         const bar = node("div", {class: "palette"});
         for (const item of PALETTE) bar.append(button(item.label, () => addThing(item, id)));
+        bar.append(button("Move it on the line\u2026", () => movePlace(id)));
         panel.append(node("h3", {}, "Add to it"), bar);
       }
     }
