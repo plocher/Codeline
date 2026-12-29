@@ -150,7 +150,7 @@ M0 to M3 are built on `main`: the engine, the station file and the on-screen pan
 
 **Wiring stays in its own part.** Levels 0 to 2 state the railroad and name nothing of level 4. A change of board, chip or pin changes no route, signal or name. Level 4 is in M4 as data that a simulation runs from; code made from it is M5.
 
-**What the SPCoast drawing holds.** The example carries each of these before the milestone is done. This list is the measure of what the drawing must not lose.
+**What the SPCoast drawing holds.** The example carries each of these before the milestone is done, except where the list says otherwise (owner, 2026-12-29). This list is the measure of what the drawing must not lose.
 
 | In the drawing | [File Form](FileForm.md) | In the example |
 | :--- | :--- | :--- |
@@ -160,14 +160,14 @@ M0 to M3 are built on `main`: the engine, the station file and the on-screen pan
 | Dwarf masts, permissive masts and an optical detector | 3.13, 3.15 | Yes |
 | The lamps of the office's model board | 3.18 | Yes |
 | The code line's encoding and its transport | 3.20, 3.21 | Stated; nothing runs from it |
-| A crossover: two switches on one lever | 3.8 | |
-| A train order signal | 3.26 | |
-| A maintainer call and an instrument house | 3.16, 3.17 | |
-| Lamps and controls on the fascia, beside the track | 3.6 (`field`) | |
-| A yard ladder with one signal and a mast for each track | 3.14, 3.27 | |
-| An entrance-exit selector over two ladders (Watsonville) | 3.27 | |
-| Hidden staging: a reversing loop, and detection on every track | 3.13 | |
-| A junction with another subdivision (Hollister) | 3.12 | |
+| A crossover: two switches on one lever | 3.8 | Planned: the example goes on east to Logan and Aromas, which have two crossovers before Watsonville Junction |
+| A train order signal | 3.26 | Outside the Coast of 1992. It gets a small example of its own under timetable and train orders. |
+| A maintainer call and an instrument house | 3.16, 3.17 | Planned: at Corporal, near the derail of the beet loader track |
+| Lamps and controls on the fascia, beside the track | 3.6 (`field`) | Planned: the controls of switches 1 and 3 at the Beet Loader |
+| A yard ladder with one signal and a mast for each track | 3.14, 3.27 | Set aside for now |
+| An entrance-exit selector over two ladders (Watsonville) | 3.27 | Set aside for now |
+| Hidden staging: a reversing loop, and detection on every track | 3.13 | Set aside for now |
+| A junction with another subdivision | 3.12 | Planned: Watsonville Junction, with the crossovers. Luchessa and the Hollister Subdivision is the other candidate. |
 
 **The seam.** A consumer reads the layout file, its stated part and its derived part, together with the Parts library. The expander prints every appliance of a place in full by the rules the documents state, and adds no fact of its own: it is a convenience. Every fact the expander has to take from somewhere else is a gap in the data model. Until those rules are a text that a tool can run ([issue 68](https://github.com/plocher/Codeline/issues/68)), a tool reads the expander's printed output, the station host included, so that the rules have one implementation.
 
