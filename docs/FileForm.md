@@ -2142,9 +2142,9 @@ The length of its time element. Studio suggests one.
 **The name of a signal is the number of its switch and one more.** Its switch is the one whose points a mast of the
 signal faces: the mast that governs the track into the `common` end. Switch 829 gives signal `830`, and that holds
 whether the switches of the layout are odd or even. A follower stands for its leader. Where the masts of a
-signal face the points of several switches, its switch is the first of them that a train meets as it runs up the line:
-signal `778` of Gilroy has masts at the points of `777` and of `781`, and a train reaches `781` through `777`. A signal
-whose switch states no distance keeps its ID, and one with several switches of which none comes first is a finding.
+signal face the points of several switches, its switch is the one that a train passes to reach the others. **The switch
+at each end of a siding has a signal of its own**: a train reaches each through the other, so one signal for the two is
+a finding. A signal whose switch states no distance keeps its ID.
 
 Each mast names its signal. **A signal that a person works has a record.** The automatic signal of an `ABSOLUTE` or a
 `PERMISSIVE` mast is made by the loader, one for each such mast and with its ID.

@@ -2444,21 +2444,12 @@ def derive_names(out):
         return found
 
     def first_of(place, switches):
-        """Of the switches whose points the masts of one signal face, the one that a train meets first as it runs up the
-        line: no route from the points of another reaches it. Masts for trains up the line are read before the others."""
-        for way in ("right", "left"):
-            some = {sw: [m for d, m in ms if d == way] for sw, ms in switches.items()}
-            some = {sw: ms for sw, ms in some.items() if ms}
-            reached = {sw: set().union(*(beyond(place, m) for m in ms)) - {sw} for sw, ms in some.items()}
-            if way == "right":
-                firsts = [sw for sw in some if not any(sw in reached[o] for o in some if o != sw)]
-            else:                                       # down the line, the first up the line is the one met last
-                firsts = [sw for sw in some if not (reached[sw] & set(some))]
-            if len(firsts) == 1:
-                return firsts[0]
-            if some:
-                return None
-        return None
+        """Of the switches whose points the masts of one signal face, the one that a train passes to reach the others: no
+        route from the points of another runs over it. Two that reach each other, as the two ends of a siding do, have
+        no first: each is a control point of its own, with its own signal (owner, 2026-12-28)."""
+        reached = {sw: set().union(*(beyond(place, m) for _, m in ms)) - {sw} for sw, ms in switches.items()}
+        firsts = [sw for sw in switches if not any(sw in reached[o] for o in switches if o != sw)]
+        return firsts[0] if len(firsts) == 1 else None
 
     faced, masts = {}, {}
     for place, jname, mname, m, _ in mast_joints("CONTROLLED"):
@@ -2474,12 +2465,13 @@ def derive_names(out):
                 faced.setdefault((place, sig), {}).setdefault(leader(at, kind, sw), []).append((m["direction"], mname))
         masts.setdefault((place, sig, m["direction"]), []).append((1 if end == "reverse" else 0, mname, m.get("heads", 1)))
     for (place, sig), switches in sorted(faced.items()):
-        if len(switches) > 1:                               # the first of them along the line (owner, 2026-12-28)
+        if len(switches) > 1:                               # the first of them (owner, 2026-12-28)
             first = first_of(place, switches)
             if first is None:
                 if any(number(*sw) is not None for sw in switches):
                     finding("signal name", place, {"signal": sig}, "its masts face the points of "
-                            + " and ".join(f"switch {names.get(s, s[2])}" for s in sorted(switches)) + ", and neither comes first")
+                            + " and ".join(f"switch {names.get(s, s[2])}" for s in sorted(switches))
+                            + ", and a train reaches each through the other: each is the switch of a signal of its own")
                 continue
             switches = [first]
         n = number(*next(iter(switches)))

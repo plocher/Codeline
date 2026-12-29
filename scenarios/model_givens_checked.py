@@ -822,8 +822,11 @@ STAND_IN_CASES = [
     (lambda d: [d["places"]["Corporal"]["switch"][s].update({"switch.distance": 82.9}) for s in ("827", "829")],
      ["Corporal: name: 829: its name is 829, which is that of switch 827",
       "Corporal: name: 830: its name is 830, which is that of signal 828"], "two switches of a place with one distance, and so one name, and their signals with them"),
+    (lambda d: [d["places"]["Luchessa"]["switch"][sw].update({"switch.distance": int(sw) / 10}) for sw in ("783", "795")],
+     [], "a signal whose masts face the points of two switches, which is named by the one that a train passes to reach the other"),
     (lambda d: [d["places"]["Gilroy"]["switch"][sw].update({"switch.distance": int(sw) / 10}) for sw in ("777", "781")],
-     [], "a signal whose masts face the points of two switches, which is named by the first of them along the line"),
+     ["Gilroy: signal name: 778: its masts face the points of switch 777 and switch 781, and a train reaches each through the other: "
+      "each is the switch of a signal of its own"], "one signal for the switches at the two ends of a siding"),
     (lambda d: d["places"]["Christopher"]["switch"]["815A"].update({"switch.distance": 81.5}),
      ["Christopher: switch distance: 815A: it follows 815, and states a distance of its own"], "a follower that states a distance"),
     (lambda d: (d["layout"].update(preferences={"switch names": "milepost"}),
