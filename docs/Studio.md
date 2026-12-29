@@ -286,7 +286,7 @@ and that the name of a dispatcher's switch is a number that Studio proposes and 
 
 | When | Studio |
 | :--- | :--- |
-| A dispatcher's switch is placed | Gives it a distance at the milepost of its place or after it, the first that no switch of the place has, odd or even as `switch names` says. |
+| A dispatcher's switch is placed | Gives it an ID that says nothing, `SW1`, and a distance at the milepost of its place or after it, the first that no switch of the place has, odd or even as `switch names` says. Its followers, its signal and the masts of the signal are named from it by the deriver ([Data Model](DataModel.md#where-a-thing-is-installed) 3.4). |
 | A crew's switch is placed off the main track | Gives it a free ID of its place, and no distance. |
 | The designer types a name for a switch | Sets the distance that gives that name. |
 | The designer nudges the distance of a switch | Changes it by two tenths of a mile where the layout states `switch names`, so that an odd number stays odd and an even one even, and by one tenth where it states none. |
@@ -297,6 +297,14 @@ and that the name of a dispatcher's switch is a number that Studio proposes and 
 **Not built:** a distance that follows the order of the neighbours of a switch, a name typed for a switch that
 exists, which is its field `switch.distance` (section 8), a place that is dragged on the track plan, which is the
 button **Move it, with its switches** in its panel, and a group that is moved or copied.
+
+**A place that passes another is taken out of the line and put back** ([Data Model](DataModel.md#where-a-thing-is-installed) 3.4): Studio opens the
+joins of its main track, joins its two neighbours to each other, moves the place with its switches, opens the join where
+it lands and joins the place in. **Not built:** the page moves the location and the distances, and the designer opens
+and makes the joins.
+
+**The panel calls a thing by its name**, and shows its ID beside it where the two differ: `switch 829 (SW2)`. A signal
+and a mast that the page places are asked for an ID, which is their name until the signal has a switch that states a distance.
 
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the
@@ -454,7 +462,7 @@ the changes of fields that wait, and the plan is laid out again from the file.
 | :--- | :--- | :--- |
 | The box at the top | **New place** | A place, after its name and its distance on the first line. A place with the name of a station is at that station. Any other gets a location of its own on the line, in the order of the distances. |
 | The box at the top | **Go to a place** | Nothing: it selects the place, which is how a place with no track yet is reached. |
-| The panel of a place | **DISPATCHER**, **DUAL**, **LOCKED switch** | A switch with that authorization and `POWER`. The ID proposed is the first free number from the distance of the place, in tenths, odd or even as `switch names` says. A number that is typed for it is its `switch.distance`, in tenths. |
+| The panel of a place | **DISPATCHER**, **DUAL**, **LOCKED switch** | A switch with that authorization and `POWER`, under the next free ID `SW` and a number. The page asks for its number and proposes the first free one from the distance of the place, in tenths, odd or even as `switch names` says. The number is its `switch.distance`, in tenths. |
 | | **CREW switch** | A switch with `CREW` and `MANUAL`, and no distance. The ID proposed is the least odd number that the place has not used. |
 | | **Move it, with its switches** | The distance of the location of the place, in its new position among the locations of the line, and the `switch.distance` of each switch of the places at that location, changed by the change of the number that the milepost gives (section 7). |
 | The panel of a station or of a place | **Milepost** | The distance of its location, and nothing else. |

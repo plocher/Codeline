@@ -500,7 +500,7 @@ MACHINE = {"follows": (to("switch"), "O"), "location": (location_ref, "O"),
            "switch.operation": (word("POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"), "O"),
            "switch.retries": (whole("a whole number from 0 to 255", 0, 255), "O"),
            "switch.hand": (word("LH", "RH", "EQ", "LHC", "RHC"), "O"), "switch.size": (word("TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"), "O"),
-           "switch.distance": (number("a number of miles"), "O"),
+           "switch.distance": (number("a number of miles"), "O"), "switch.letter": (text, "O"),
            **{f"switch.{s}.{e}": (MPH, "O") for s in ("speed", "freight") for e in ("normal", "reverse")},
            **{f"switch.ceiling.{e}": (word(*CEILINGS), "O") for e in ("normal", "reverse")}}
 
@@ -541,7 +541,7 @@ def shown(path, v):
 SETTINGS = {"sense": (word("LOW", "HIGH"), "O")}
 DEFAULTS = fields(SETTINGS, "`defaults`", dotted=True)
 PREFERENCES = fields({
-    "switch names": (word("milepost", "milepost, even"), "O"), "signal names": (word("switch + 1", "switch - 1"), "O"),
+    "switch names": (word("milepost", "milepost, even"), "O"),
     "main track numbers": (word("top down", "bottom up"), "O"), "trains keep to": (SIDE, "O"),
     "new track": (word("detected", "dark"), "O"), "speed limits": (word("stated", "track class", "none"), "O")},
     "`preferences`")
@@ -789,7 +789,9 @@ CHECKS = {
     "track circuit block": ("track circuit", "A track circuit is in one block, or is an optical one at the joint between two (3.13)."),
     "empty block": ("block", "A block lists a track circuit (3.13)."),
     "mast placement": ("mast", "One joint lists a mast (3.15)."),
-    "switch distance": ("switch, derail", "Two switches of a place state two distances, and a follower has that of its leader (3.8)."),
+    "switch distance": ("follower", "A follower has the distance of its leader (3.8)."),
+    "name": ("switch, derail, signal, controlled mast", "Two things of one kind at a place have two names (Data Model 3.4)."),
+    "signal name": ("signal", "The masts of a signal face the points of one switch, which gives the signal its name (3.14)."),
     "switch number": ("switch", "The number that the distance of a switch gives is odd or even as the layout names its switches (3.1, 3.8)."),
     "mast aspects": ("mast", "The rulebook of a mast has an entry for its family and its form (3.25)."),
     "mast family": ("railroad of the layout or of a subdivision", "The family of the masts is one that the railroad has had by the era (3.1)."),
@@ -1852,7 +1854,6 @@ def check_things():
                 check_location_ref(loc, (place_location_of(place) or (None,))[0], place, item)
     names = LAYOUT_REC.get("preferences", {}).get("switch names")
     for place, rec in PLACES.items():                   # File Form 3.8: the distance that a switch is named by
-        by = {}
         for kind in ("switch", "derail"):
             for name, r in rec.get(kind, {}).items():
                 d = r.get("switch.distance")
@@ -1861,9 +1862,6 @@ def check_things():
                 if "follows" in r:
                     finding("switch distance", place, {kind: name}, f"it follows {r['follows']}, and states a distance of its own")
                     continue
-                if d in by:
-                    finding("switch distance", place, {kind: name}, f"its distance is {d:g}, which is that of {by[d]}")
-                by.setdefault(d, f"{kind} {name}")
                 n = round(d * 10)
                 if names and n % 2 != (0 if names == "milepost, even" else 1):
                     finding("switch number", place, {kind: name},
@@ -2386,6 +2384,7 @@ def derive():
     derive_between(lines)
     derive_routes(places)
     derive_automatic(places)
+    derive_names(places)
     bindings = derive_bindings()
     check_interlockings()
     check_limits()
@@ -2394,6 +2393,8 @@ def derive():
     derive_ladders(places)
     for place, rec in places.items():
         ordered = {k: dict(sorted(rec[k].items())) for k in ("route", "automatic", "track circuit") if k in rec}
+        if "names" in rec:
+            ordered["names"] = rec["names"]
         if "ladder" in rec:
             ordered["ladder"] = rec["ladder"]
         if findings_of(place):
@@ -2405,6 +2406,76 @@ def derive():
     if findings_of(None):
         d["findings"] = findings_of(None)
     return d
+
+
+def derive_names(out):
+    """Data Model 3.4: the name of a switch that states a distance, of its followers, of the signal whose masts face its
+    points, and of the controlled masts of that signal. Any other thing is named by its ID, and has no entry."""
+    names = {}
+
+    def leader(place, kind, name):
+        r = PLACES[place].get(kind, {}).get(name, {})
+        if isinstance(r.get("follows"), (str, dict)):
+            at, _, lead = split(place, r["follows"], "switch")
+            if isinstance(lead, str) and lead in PLACES.get(at, {}).get("switch", {}):
+                return at, "switch", lead
+        return place, kind, name
+
+    def number(place, kind, name):
+        d = PLACES[place].get(kind, {}).get(name, {}).get("switch.distance")
+        return round(d * 10) if is_number(d) else None
+
+    for place, kind, name, r in things("switch", "derail"):
+        lead = leader(place, kind, name)
+        n = number(*lead)
+        if lead == (place, kind, name):
+            if n is not None:
+                names[(place, kind, name)] = str(n)
+        elif n is not None or "switch.letter" in r:
+            names[(place, kind, name)] = (str(n) if n is not None else lead[2]) + r.get("switch.letter", "")
+    faced, masts = {}, {}
+    for place, jname, mname, m, _ in mast_joints("CONTROLLED"):
+        sig = SIGNAL_OF.get((place, mname))
+        if sig is None:
+            continue
+        ahead = PLACES[place]["irj"][jname].get(m["direction"])
+        end = ahead.get("end") if isinstance(ahead, dict) else None
+        kind = kind_in(ahead) if isinstance(ahead, dict) else None
+        if end == "common" and kind in ("switch", "derail"):
+            at, _, sw = split(place, ahead)
+            if sw in PLACES.get(at, {}).get(kind, {}):
+                faced.setdefault((place, sig), set()).add(leader(at, kind, sw))
+        masts.setdefault((place, sig, m["direction"]), []).append((1 if end == "reverse" else 0, mname, m.get("heads", 1)))
+    for (place, sig), switches in sorted(faced.items()):
+        if len(switches) > 1:                               # which of them is the first is not ruled: the signal keeps its ID
+            if any(number(*sw) is not None for sw in switches):
+                finding("signal name", place, {"signal": sig},
+                        "its masts face the points of " + " and ".join(f"switch {names.get(s, s[2])}" for s in sorted(switches)))
+            continue
+        n = number(*next(iter(switches)))
+        if n is not None:
+            names[(place, "signal", sig)] = str(n + 1)
+    for (place, sig, direction), ms in masts.items():       # A to the mast at the normal end, then the reverse: a letter a head
+        if (place, "signal", sig) not in names:
+            continue
+        ln = line_of_place(place)
+        words = {**LAYOUT_REC.get("directions", {}), **(SUBDIVISIONS.get(ln.sub, {}).get("directions", {}) if ln else {})}
+        letter = str(words.get(direction) or direction)[:1].upper()
+        at = 0
+        for _, mname, heads in sorted(ms):
+            heads = heads if is_whole(heads) and heads > 0 else 1
+            names[(place, "mast", mname)] = names[(place, "signal", sig)] + letter + "".join(chr(65 + at + i) for i in range(heads))
+            at += heads
+    for place, rec in PLACES.items():
+        for kind in ("switch", "derail", "signal", "mast"):
+            seen = {}
+            for name in rec.get(kind, {}):
+                shown = names.get((place, kind, name), name)
+                if shown in seen and ((place, kind, name) in names or (place, kind, seen[shown]) in names):
+                    finding("name", place, {kind: name}, f"its name is {shown}, which is that of {kind} {seen[shown]}")
+                seen.setdefault(shown, name)
+    for (place, kind, name), shown in sorted(names.items()):
+        out[place].setdefault("names", {}).setdefault(kind, {})[name] = shown
 
 
 def summary():

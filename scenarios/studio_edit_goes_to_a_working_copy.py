@@ -5,7 +5,7 @@ The Studio trial (docs/Studio.md, section 8) changes a design through three requ
 scenario starts the server on a free port with its working copies in a temporary folder, and asks as the page does:
 
   * before any edit the server shows the design file itself;
-  * an edit of switch 827 at Corporal to DISPATCHER and MANUAL is saved and derived: the design that the server then
+  * an edit of switch SW1 (named 827) at Corporal to DISPATCHER and MANUAL is saved and derived: the design that the server then
     shows states both and has the finding `switch operation` on the switch, and it is the working copy;
   * the design file is byte for byte what it was;
   * an edit whose path names a record that the file lacks makes it: a new place with a switch in it, which the
@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "docs/examples/corporal.design.json"
 FILE = ROOT / NAME
-SWITCH = ["places", "Corporal", "switch", "827"]
+SWITCH = ["places", "Corporal", "switch", "SW1"]
 failures = 0
 
 
@@ -70,12 +70,12 @@ with tempfile.TemporaryDirectory() as work:
             {"path": SWITCH + ["switch.authorization"], "value": "DISPATCHER"},
             {"path": SWITCH + ["switch.operation"], "value": "MANUAL"}]})
         _, edited, working = ask(f"/studio/design?file={NAME}")
-        switch = edited["places"]["Corporal"]["switch"]["827"]
+        switch = edited["places"]["Corporal"]["switch"]["SW1"]
         check(status == 200 and answer.get("ok") is True and working
               and (switch["switch.authorization"], switch["switch.operation"]) == ("DISPATCHER", "MANUAL"),
-              "switch 827 changed to DISPATCHER and MANUAL is saved, and the server shows the working copy")
-        check(("switch operation", {"switch": "827"}) in findings(edited) and ("switch operation", {"switch": "827"}) not in findings(first),
-              "the working copy is derived: it has the finding `switch operation` on switch 827, which the file has not")
+              "switch SW1 changed to DISPATCHER and MANUAL is saved, and the server shows the working copy")
+        check(("switch operation", {"switch": "SW1"}) in findings(edited) and ("switch operation", {"switch": "SW1"}) not in findings(first),
+              "the working copy is derived: it has the finding `switch operation` on switch SW1, which the file has not")
         check(FILE.read_bytes() == original, "the design file is byte for byte what it was")
 
         status, answer, _ = ask("/studio/edit", {"file": NAME, "of": edited["derived"]["of"], "edits": [
@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory() as work:
               "a new place with a new switch is saved, and the switch has the finding of its open ends")
 
         status, answer, _ = ask("/studio/edit", {"file": NAME, "of": edited["derived"]["of"], "edits": [
-            {"path": ["places", "Corporal", "mast", "828EA", "heads"], "value": 0}]})
+            {"path": ["places", "Corporal", "mast", "M1", "heads"], "value": 0}]})
         _, after, _ = ask(f"/studio/design?file={NAME}")
         check(answer.get("ok") is False and "error of form" in answer.get("errors", "") and after == edited,
               "a mast of 0 heads is refused with the deriver's words, and the working copy stays as it was")

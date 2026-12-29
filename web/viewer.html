@@ -213,9 +213,10 @@ function divergingSpeed(design, sw) {
   return (((design.rulebooks || {})[book] || {}).switches || {})[sw["switch.size"] || "DEFAULT"];
 }
 
-// What a switch is called: the number that its distance gives, in tenths of a mile, else its ID (File Form 3.8).
-function switchName(id, sw) {
-  return sw["switch.distance"] === undefined ? id : String(Math.round(sw["switch.distance"] * 10));
+// What a thing is called: the name that the deriver gives it, else its ID (Data Model 3.4). The deriver names a switch
+// that states a distance, its followers, its signal and the controlled masts of that signal.
+function nameOf(design, place, kind, id) {
+  return ((((((design.derived || {}).places || {})[place] || {}).names || {})[kind] || {})[id]) || id;
 }
 
 // The main track that a section carries, where a band states it: the path of its entry in the band, and the entry.
@@ -354,7 +355,7 @@ function trackPlan(design, L) {
   for (const [place, rec] of Object.entries(places))
     for (const kind of Object.keys(THROUGH))
       for (const [name, value] of Object.entries(rec[kind] || {}))
-        nodes.set(`${place}|${kind}|${name}`, {id: `${place}|${kind}|${name}`, place, kind, name: kind === "switch" ? switchName(name, value) : name, value});
+        nodes.set(`${place}|${kind}|${name}`, {id: `${place}|${kind}|${name}`, place, kind, name: nameOf(design, place, kind, name), value});
   // The open end of a section is a thing of the plan, so that track which is not finished is drawn and can be selected.
   const opens = new Map();
   for (const [place, rec] of Object.entries(places))
@@ -944,7 +945,7 @@ function drawTimetable(design, L, plan) {
       svg.append(el("line", {x1: railX(v), y1: y0, x2: railX(v), y2: ends ? cy - 14 : cy, class: "rail"}));
       if (ends) svg.append(el("line", {x1: railX(v), y1: cy - 14, x2: railX(near(v, on)), y2: cy, class: "rail"}));
     }
-    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n, v]) => switchName(n, v)));
+    const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => nameOf(design, pl, "switch", n)));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
     if (held.length) svg.append(el("circle", {cx: railX(0), cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
     if (r.station && r.station.service) svg.append(el("rect", {x: railX(most) - 8, y: cy - 5, width: 16, height: 10, class: "depot"}));
@@ -978,7 +979,7 @@ function drawTimetable(design, L, plan) {
       const fast = divergingSpeed(design, v);
       if (fast === undefined) continue;
       const pair = `${fast}/${v["switch.freight.reverse"] === undefined ? fast : v["switch.freight.reverse"]}`;
-      speeds.set(pair, (speeds.get(pair) || []).concat(switchName(n, v)));
+      speeds.set(pair, (speeds.get(pair) || []).concat(nameOf(design, pl, "switch", n)));
     }
     cell([...speeds].map(([pair, ns]) => speeds.size > 1 ? `${ns.join(" ")}: ${pair}` : pair).join(", "));
     cell(tracks.join(", "));
@@ -1376,7 +1377,7 @@ function drawTrack(design, plan, axis, L) {
         g.append(el("line", {x1: cx, y1: my, x2: cx + way * 6, y2: my}));
         for (let h = 0; h < heads; h++)
           g.append(el("circle", {cx: cx + way * (9.5 + 7 * h), cy: my, r: 3, class: rec.kind === "PERMISSIVE" ? "permissive" : "absolute"}));
-        g.append(el("text", {x: cx + way * 8, y: dirn === "left" ? my - 6 : my + 12, "text-anchor": "middle", class: isFound(key) ? "mast found" : "mast"}, id));
+        g.append(el("text", {x: cx + way * 8, y: dirn === "left" ? my - 6 : my + 12, "text-anchor": "middle", class: isFound(key) ? "mast found" : "mast"}, nameOf(design, ref.at || n.place, "mast", id)));
         whole.append(g);
       }
     } else if (n.kind === "open") {                   // the open end of a section: the track is not finished here

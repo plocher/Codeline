@@ -70,7 +70,11 @@ const Studio = (() => {
     return e;
   };
   const parts = key => { const [place, kind, id] = key.split("|"); return {place, kind, id}; };
-  const title = key => { const {kind, id} = parts(key); return `${kind} ${id}`; };
+  // A thing is called by its name, with its ID beside it where the deriver gave it another (Data Model 3.4).
+  const title = key => {
+    const {place, kind, id} = parts(key), name = place ? nameOf(design, place, kind, id) : id;
+    return name === id ? `${kind} ${id}` : `${kind} ${name} (${id})`;
+  };
   const link = (key, text, here) => {
     const {place} = parts(key);
     return node("a", {href: "#", "data-thing": key}, (text || title(key)) + (place && place !== here ? ` at ${place}` : ""));
@@ -413,8 +417,8 @@ const Studio = (() => {
   // What the palette places in a place: the label, the kind, a proposal for the ID, and the record.
   const PALETTE = [
     // A switch that the dispatcher sees is named by its distance: a number that is typed for it is that distance in tenths.
-    ...["DISPATCHER", "DUAL", "LOCKED"].map(a => ({label: `${a} switch`, kind: "switch", id: switchId,
-      record: (line, id) => ({"switch.authorization": a, "switch.operation": "POWER", ...(/^\d+$/.test(id) ? {"switch.distance": Number(id) / 10} : {}), tags: [line]})})),
+    ...["DISPATCHER", "DUAL", "LOCKED"].map(a => ({label: `${a} switch`, kind: "switch", id: p => freeId(p, "switch", "SW"), number: switchId,
+      record: (line, id, n) => ({"switch.authorization": a, "switch.operation": "POWER", ...(/^\d+$/.test(n) ? {"switch.distance": Number(n) / 10} : {}), tags: [line]})})),
     {label: "CREW switch", kind: "switch", id: crewId, record: line => ({"switch.authorization": "CREW", "switch.operation": "MANUAL", tags: [line]})},
     {label: "Derail", kind: "derail", id: p => freeId(p, "derail", "D"), record: line => ({"switch.operation": "POWER", tags: [line]})},
     {label: "Insulated joint", kind: "irj", id: p => freeId(p, "irj", "J"), record: () => ({})},
@@ -423,9 +427,12 @@ const Studio = (() => {
     {label: "End of the layout", kind: "edge", id: p => freeId(p, "edge", "E"), record: line => ({tags: [line]}), name: "What lies beyond it, as the plan writes it (it may stay empty):"},
   ];
   function addThing(item, where) {
-    const id = askId(item.label.toLowerCase(), where, item.kind, item.id(where));
+    // A switch that is named by its distance is asked for its number, and has an ID that says nothing.
+    const number = item.number ? prompt(`The number of the new ${item.label.toLowerCase()} at ${where} (it may stay empty):`, item.number(where)) : undefined;
+    if (number === null) return;
+    const id = item.number ? item.id(where) : askId(item.label.toLowerCase(), where, item.kind, item.id(where));
     if (id === null) return;
-    const record = item.record(lineOfPlace(where), id), name = item.name ? (prompt(item.name) || "").trim() : "";
+    const record = item.record(lineOfPlace(where), id, (number || "").trim()), name = item.name ? (prompt(item.name) || "").trim() : "";
     send([{path: ["places", where, item.kind, id], value: name ? {name, ...record} : record}], `${where}|${item.kind}|${id}`);
   }
   function addMast(joint, kind, direction) {

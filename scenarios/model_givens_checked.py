@@ -820,7 +820,8 @@ STAND_IN_CASES = [
     (lambda d: d["places"]["Gilroy"]["mast"]["778EC"].update(form="2 heads with lunar"),
      ["Gilroy: mast aspects: 778EC: rulebook SP-1990 has no entry for COLOR_LIGHT, 2 heads with lunar"], "a form of mast that the rulebook does not have"),
     (lambda d: [d["places"]["Corporal"]["switch"][s].update({"switch.distance": 82.9}) for s in ("827", "829")],
-     ["Corporal: switch distance: 829: its distance is 82.9, which is that of switch 827"], "two switches of a place with one distance"),
+     ["Corporal: name: 829: its name is 829, which is that of switch 827",
+      "Corporal: name: 830: its name is 830, which is that of signal 828"], "two switches of a place with one distance, and so one name, and their signals with them"),
     (lambda d: d["places"]["Christopher"]["switch"]["815A"].update({"switch.distance": 81.5}),
      ["Christopher: switch distance: 815A: it follows 815, and states a distance of its own"], "a follower that states a distance"),
     (lambda d: (d["layout"].update(preferences={"switch names": "milepost"}),
@@ -1339,12 +1340,12 @@ got = covers(leaving(lambda a: (on_the_leg(a), a["switch"]["1"].update({"switch.
 check(got == ([{"section": "S2"}, {"section": "S3"}, {"switch": "1"}], []), f"where the switch is a crew's, the track circuit covers it and the track beyond{'' if len(got[0]) == 3 else f'; got {got}'}")
 
 design = copy.deepcopy(EXAMPLE)
-shared = ([{"derail": "827D"}, {"section": "S2"}, {"switch": "827"}], [])
+shared = ([{"derail": "D1"}, {"section": "S2"}, {"switch": "SW1"}], [])
 check(covers(design, "Corporal", "827T1") == shared, "a derail that follows a LOCKED switch and states nothing lies in the track circuit of its leader")
-design["places"]["Corporal"]["derail"]["827D"]["track circuits"] = ["827T1"]
+design["places"]["Corporal"]["derail"]["D1"]["track circuits"] = ["827T1"]
 got = covers(design, "Corporal", "827T1")
 check(got == shared, "a derail that lists the track circuit of its leader shares it")
-design["places"]["Corporal"]["switch"]["829"]["track circuits"] = ["827T1"]
+design["places"]["Corporal"]["switch"]["SW2"]["track circuits"] = ["827T1"]
 got = covers(design, "Corporal", "827T1")[1]
 check(len(got) == 2 and "track circuit placement: 827T1: it is placed twice" in got[1] + got[0],
       f"two switches with an insulated joint between them that list one track circuit: a finding on it{'' if len(got) == 2 else f'; got {got}'}")

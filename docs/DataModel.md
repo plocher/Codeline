@@ -748,6 +748,12 @@ switches of its places stand around it: Corporal is at 83.0, and its switches ha
 compresses its line, a distance is nominal. A milepost that is corrected changes no distance of a switch. A place that
 is moved along the line takes its switches with it ([Studio](Studio.md) 7).
 
+**A place that moves past another is taken out of the line and put back.** Its main track is joined to the places
+beside it, so the move has three parts: the joins of its main track to its neighbours are opened, and the two
+neighbours are joined to each other; the place takes its new location, and its switches their new distances; the join
+where it lands is opened, and the place is joined in between. What is inside the place moves as it is: its track, its
+signals, its track circuits. The bands of the line that end at a thing of the place keep that thing as their end.
+
 A row of a timetable is a named location, and what stands there is a station, a control point, or both: Morgan Hill
 is a station at 67.50, and CP Morgan Hill North and CP Morgan Hill South are places with locations of their own at
 68.13 and 70.10. A station states what it serves, passenger trains, freight, or both
@@ -755,8 +761,22 @@ is a station at 67.50, and CP Morgan Hill North and CP Morgan Hill South are pla
 
 The dispatcher and the crews call a switch by that name, so the switches with it are the ones the dispatcher sees:
 `DISPATCHER`, `DUAL` and `LOCKED`. A local switch, a crew's on track that is no main track, states no distance and is
-named by its ID: `Beet Loader:1`. A follower has the distance of its leader, and its ID adds a letter to the leader's
-number: `827D`.
+named by its ID: `Beet Loader:1`.
+
+Three more names follow from the name of a switch, and nothing else is stated for them
+([File Form](FileForm.md#38-switch) 3.8, 3.14, 3.15):
+
+| Thing | Its name | Example |
+| :--- | :--- | :--- |
+| A follower | The number of its leader and the letter that the follower states. | 827D |
+| A signal | The number of its switch and one more. Its switch is the one whose points a mast of the signal faces; on a CTC machine it is the switch in the column of the signal's lever. | 830 |
+| A controlled mast | The name of its signal, the letter of its direction and a letter for each head. The masts of one signal for one direction share the letters, the mast at the normal end first. | 830WAB, 836EA and 836EB |
+
+One more than the switch is right whether the switches of a layout are odd or even. A machine that shows no signal
+levers, as an entrance-exit panel does, has the same names and does not show them.
+
+**The ID of a named thing says nothing**: `SW1`, `SG1`, `M1`. A reference names the ID, so a switch that gets another
+number changes one value, and its followers, its signal and its masts are renamed with it.
 
 The order of the things of a place on a track plan comes from how the track connects, and a distance moves nothing
 there ([The lane of a track](#the-lane-of-a-track)). Two switches of a place state two distances. Where the layout
@@ -764,9 +784,9 @@ states `switch names`, the number that a distance gives is odd or even as that p
 ([File Form](FileForm.md#31-layout-and-subdivision) 3.1).
 
 **Tied to a switch** are its followers, its signal and, through the signal, its masts. They are found by what they
-state of each other and never by their names. Whether the signal of a switch has the next number or the one before is
-the convention of the maker of the plant: Union Switch & Signal numbered switches odd and signals even, and General
-Railway Signal the other way round. A layout states it as a preference.
+state of each other and never by their names. Union Switch & Signal numbered switches odd and signals even, and General
+Railway Signal the other way round. A layout states which as a preference, and the signal is one more than its switch
+under both.
 
 **One model serves every purpose of a layout.** A layout that follows its prototype closely states the distances of
 the prototype. A freelanced layout takes the distances that its design tool suggests, and a place that moves carries

@@ -130,7 +130,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
 for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
-Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher's switches are named by their distances: Corporal is at 83.0, and its switches state 82.7 and 82.9; Sargent is at 83.6, and its switch states 83.5. The two switches of the Beet Loader are a crew's, state no distance, and are named by their IDs, `1` and `3`. Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
+Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher's switches are named by their distances: Corporal is at 83.0, and its switches `SW1` and `SW2` state 82.7 and 82.9, which names them 827 and 829; Sargent is at 83.6, and its switch states 83.5. Their IDs say nothing, and neither do those of the derail, the signals and the controlled masts: the derived part has their names, `827D`, `828`, `830WAB`. The two switches of the Beet Loader are a crew's, state no distance, and are named by their IDs, `1` and `3`. Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
 <details>
@@ -163,12 +163,12 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
        "Sargent": {}
       },
       "mains": {
-       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
-       "M3": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T4"}]}
+       "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "SW2"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
+       "M3": {"from": {"at": "Corporal", "switch": "SW2"}, "to": {"at": "Sargent", "edge": "E1"}, "main tracks": [{"id": "T4"}]}
       },
       "passenger speed": {
-       "V1": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "829"}, "limit": 60},
-       "V2": {"from": {"at": "Corporal", "switch": "829"}, "to": {"at": "Sargent", "edge": "E1"}, "limit": 50}
+       "V1": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "SW2"}, "limit": 60},
+       "V2": {"from": {"at": "Corporal", "switch": "SW2"}, "to": {"at": "Sargent", "edge": "E1"}, "limit": 50}
       },
       "freight speed": {
        "V3": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Sargent", "edge": "E1"}, "limit": 40}
@@ -177,7 +177,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     }
    }
   },
-  "preferences": {"switch names": "milepost", "signal names": "switch + 1"}
+  "preferences": {"switch names": "milepost"}
  },
  "places": {
   "Corporal": {
@@ -191,40 +191,40 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     "825T": {"track circuits": ["825T"]}
    },
    "derail": {
-    "827D": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "827", "switch.operation": "POWER", "tags": ["Coast", "beet trains"]}
+    "D1": {"common": {"irj": "J4", "end": "left"}, "reverse": {"section": "S2", "end": "a"}, "follows": "SW1", "switch.operation": "POWER", "tags": ["Coast", "beet trains"], "switch.letter": "D"}
    },
    "irj": {
-    "J1": {"right": {"switch": "827", "end": "common"}, "masts": ["828EA"], "left": {"section": "S5", "end": "b"}},
-    "J2": {"right": {"switch": "829", "end": "reverse"}, "masts": ["830EAB"], "left": {"section": "S6", "end": "b"}},
-    "J3": {"left": {"switch": "829", "end": "common"}, "right": {"section": "S1", "end": "a"}, "masts": ["830WAB"]},
-    "J4": {"left": {"derail": "827D", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["828WA"]},
-    "J5": {"left": {"switch": "827", "end": "normal"}, "right": {"switch": "829", "end": "normal"}},
+    "J1": {"right": {"switch": "SW1", "end": "common"}, "masts": ["M1"], "left": {"section": "S5", "end": "b"}},
+    "J2": {"right": {"switch": "SW2", "end": "reverse"}, "masts": ["M3"], "left": {"section": "S6", "end": "b"}},
+    "J3": {"left": {"switch": "SW2", "end": "common"}, "right": {"section": "S1", "end": "a"}, "masts": ["M4"]},
+    "J4": {"left": {"derail": "D1", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["M2"]},
+    "J5": {"left": {"switch": "SW1", "end": "normal"}, "right": {"switch": "SW2", "end": "normal"}},
     "J6": {"left": {"section": "S1", "end": "b"}, "right": {"section": "S4", "end": "a"}, "masts": ["831WA", "832EA"], "track circuits": ["833T"]},
     "J7": {"left": {"section": "S3", "end": "b"}, "right": {"at": "Beet Loader", "section": "S3", "end": "a"}}
    },
    "mast": {
-    "828EA": {"kind": "CONTROLLED", "signal": "828", "direction": "right", "heads": 1},
-    "828WA": {"kind": "CONTROLLED", "signal": "828", "direction": "left", "heads": 1, "form": "dwarf"},
-    "830EAB": {"kind": "CONTROLLED", "signal": "830", "direction": "right", "heads": 2},
-    "830WAB": {"kind": "CONTROLLED", "signal": "830", "direction": "left", "heads": 2},
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1, "form": "dwarf"},
+    "M3": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 2},
+    "M4": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 2},
     "831WA": {"kind": "PERMISSIVE", "direction": "left", "heads": 1},
     "832EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1}
    },
    "section": {
     "S1": {"a": {"irj": "J3", "end": "right"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
-    "S2": {"a": {"derail": "827D", "end": "reverse"}, "b": {"switch": "827", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
+    "S2": {"a": {"derail": "D1", "end": "reverse"}, "b": {"switch": "SW1", "end": "reverse"}, "tags": ["Coast", "beet trains"]},
     "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "beet trains"]},
     "S4": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Sargent", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
     "S5": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T2"]},
     "S6": {"a": {"edge": "E2"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T3"]}
    },
    "signal": {
-    "828": {"signal.time": 2000},
-    "830": {"signal.time": 2000}
+    "SG1": {"signal.time": 2000},
+    "SG2": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.distance": 82.7},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "switch.distance": 82.9}
+    "SW1": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.distance": 82.7},
+    "SW2": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "switch.distance": 82.9}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -268,17 +268,17 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
    },
    "irj": {
     "J1": {"left": {"at": "Corporal", "section": "S4", "end": "b"}, "right": {"section": "S1", "end": "a"}, "masts": ["833WA", "834EA"], "track circuits": ["835T"]},
-    "J2": {"left": {"section": "S1", "end": "b"}, "masts": ["836EA"], "right": {"switch": "835", "end": "normal"}},
-    "J3": {"left": {"switch": "835", "end": "common"}, "right": {"section": "S2", "end": "a"}, "masts": ["836WA"]},
-    "J4": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "835", "end": "reverse"}, "masts": ["836EB"]},
+    "J2": {"left": {"section": "S1", "end": "b"}, "masts": ["M1"], "right": {"switch": "SW1", "end": "normal"}},
+    "J3": {"left": {"switch": "SW1", "end": "common"}, "right": {"section": "S2", "end": "a"}, "masts": ["M2"]},
+    "J4": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "SW1", "end": "reverse"}, "masts": ["M3"]},
     "J5": {"left": {"at": "Beet Loader", "section": "S4", "end": "b"}, "right": {"section": "S3", "end": "a"}}
    },
    "mast": {
     "833WA": {"kind": "PERMISSIVE", "direction": "left", "heads": 1},
     "834EA": {"kind": "PERMISSIVE", "direction": "right", "heads": 1},
-    "836EA": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1},
-    "836WA": {"kind": "CONTROLLED", "signal": "836", "direction": "left", "heads": 1},
-    "836EB": {"kind": "CONTROLLED", "signal": "836", "direction": "right", "heads": 1, "form": "dwarf"}
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1},
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1, "form": "dwarf"}
    },
    "section": {
     "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
@@ -286,7 +286,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     "S3": {"a": {"irj": "J5", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "signal": {
-    "836": {"signal.time": 2000}
+    "SG1": {"signal.time": 2000}
    },
    "track circuit": {
     "836T": {"on": {"section": "S1"}, "detector": "current-sensing"},
@@ -296,7 +296,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.distance": 83.5}
+    "SW1": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.distance": 83.5}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
@@ -390,6 +390,10 @@ the line's ([Data Model](DataModel.md#33-level-1-the-main-line-schematic) 3.3).
 **IDs.** An ID is a string with at least one character, and any character is allowed. IDs are compared exactly, so
 `J1` and `j1` are two IDs. An ID is unique within its place and kind, and a program treats it as a whole
 ([Data Model](DataModel.md#42-an-object-owns-its-facts-and-its-logic) 4.2). A program that gives a thing another ID changes the ID and every reference to it in one step.
+
+**An ID is what a reference names, and a name is what people call the thing.** Most things are called by their ID. A switch that
+states a distance, its followers, its signal and the controlled masts of that signal have a name that the deriver gives
+(`derived`, 2.4; [Data Model](DataModel.md#where-a-thing-is-installed) 3.4), and an ID that says nothing: `SW1`, `SG1`, `M1`.
 
 **Every record with an ID can state these fields**, and the tables below do not repeat them. A station takes its name from its
 location. An equation, an assignment, a DTC block, a track of a speed band, an ignored finding, an entry of a railroad, an element,
@@ -594,8 +598,7 @@ importers write what follows from a preference on the things themselves, and eve
 
 ```js
 "preferences": {
- "switch names": "milepost",
- "signal names": "switch + 1"
+ "switch names": "milepost"
 }
 ```
 
@@ -605,10 +608,6 @@ importers write what follows from a preference on the things themselves, and eve
 Whether the number that the distance of a switch gives (3.8) is odd, `"milepost"`, or even, `"milepost, even"`, as on
 a railroad that numbers its signals odd. A switch whose number is of the other kind is a finding. A design tool gives a
 crew's switch the least odd number that the place has not used: `1`, `3`, `5`.
-
-**`signal names`** · `"switch + 1"` or `"switch - 1"` · Optional · Default: none<br>
-The ID of the signal of a switch: the number of the switch that it protects, and one more or one less. The signal of
-switch `829` is `830`.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
@@ -1697,8 +1696,10 @@ How large the switch is. The rulebook gives the speed of its diverging path (3.2
 **`switch.distance`** · number, miles on the line of the place · Optional · Default: none<br>
 What the switch is named by ([Data Model](DataModel.md#where-a-thing-is-installed) 3.4). Its name is the distance in
 tenths of a mile: 82.9 gives `829`. A switch that states none is named by its ID, as a crew's switch off the main
-track is. A follower states none: it has the distance of its leader. Two switches of a place with one distance are a
-finding, and so is a follower that states one.
+track is. A follower states none: it has the distance of its leader, and one that states a distance is a finding.
+
+**`switch.letter`** · text · Optional · Default: none<br>
+What the name of a follower adds to the number of its leader: `D` names the derail of switch 827 `827D`.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2125,8 +2126,8 @@ The masts that are asked for together ([`Object:SIGNAL`](DataModelObjects.md#11-
 <tr valign="top"><td>
 
 ```js
-"828": {"signal.time": 2000},
-"830": {"signal.time": 2000}
+"SG1": {"signal.time": 2000},
+"SG2": {"signal.time": 2000}
 ```
 
 </td><td>
@@ -2136,6 +2137,11 @@ The length of its time element. Studio suggests one.
 
 </td></tr>
 </table>
+
+**The name of a signal is the number of its switch and one more.** Its switch is the one whose points a mast of the
+signal faces: the mast that governs the track into the `common` end. Switch 829 gives signal `830`, and that holds
+whether the switches of the layout are odd or even. A follower stands for its leader. A signal whose masts face the points of two
+switches is a finding and keeps its ID, and so does one whose switch states no distance.
 
 Each mast names its signal. **A signal that a person works has a record.** The automatic signal of an `ABSOLUTE` or a
 `PERMISSIVE` mast is made by the loader, one for each such mast and with its ID.
@@ -2150,7 +2156,7 @@ A post beside the track that carries heads and governs movement in one direction
 <tr valign="top"><td>
 
 ```js
-"830WAB": {
+"M4": {
  "kind": "CONTROLLED",
 ```
 
@@ -2163,7 +2169,7 @@ A post beside the track that carries heads and governs movement in one direction
 <tr valign="top"><td>
 
 ```js
- "signal": "830",
+ "signal": "SG2",
 ```
 
 </td><td>
@@ -2195,6 +2201,12 @@ The way that a train moves past it. The mast governs the track on that side of i
 
 **`heads`** · whole number, 1 or more · Expected<br>
 How many heads it has. A head is known by its order from the top: `A`, `B`, `C` and on.
+
+**The name of a controlled mast** is the name of its signal, the first letter of the direction that it governs, as the
+layout words it (`E`, `W`), and a letter for each of its heads: `830WAB` has two. The masts of one signal for one
+direction share the letters: the mast at the `normal` end of the switch takes the first, then the mast at the `reverse`
+end, so `836EA` stands on the main track and `836EB` on the track that diverges. A mast whose signal has no name of
+that kind is called by its ID, as a permissive mast is.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
@@ -3585,7 +3597,7 @@ The order of the fields:
 | :--- | :--- |
 | Every record | `name` first, unless its row below places it, and `tags` and `layer` last. An entry with an `id` has it before its `name`. |
 | The layout | `name`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `defaults`, `tag table`, `layer table`, `groups`, `recipes`, `disabled checks`, `ignored findings`, `subdivision` |
-| `preferences` | `switch names`, `signal names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
+| `preferences` | `switch names`, `main track numbers`, `trains keep to`, `new track`, `speed limits` |
 | A subdivision | `kind`, `railroad`, `region`, `era`, `rulebook`, `mast family`, `car length`, `directions`, `preferences`, `method`, `office`, `line` |
 | A line | `distances rise to`, `locations`, `stations`, `track class`, `equations`, `mains`, `method`, `passenger speed`, `freight speed`, `office`, `annotations` |
 | An equation | `after`, `left`, `right` |
@@ -3604,8 +3616,8 @@ The order of the fields:
 | A recipe | `shows`, `hides`, `expands`. A selection: `types`, `tags`, `layers`, `groups`, `places` |
 | An ignored finding | `check`, `item`, `reason` |
 | `section` | `a`, `b`, `length`, `track class` |
-| `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.distance`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
-| `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.distance`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.distance`, `switch.letter`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.distance`, `switch.letter`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `location` |
 | `irj` | `left`, `right`, `location`, `masts`, `method`, `track circuits` |
 | `joint` | `left`, `right`, `location` |
@@ -3751,7 +3763,7 @@ is occupied, and its two traffic lamps hold on the same term
 
 </td><td>
 
-**`places`** · object: place to its `route`, its `automatic`, its `track circuit`, its `ladder` and its `findings`
+**`places`** · object: place to its `route`, its `automatic`, its `track circuit`, its `names`, its `ladder` and its `findings`
 
 **`route`** · object: controlled mast to the list of its routes<br>
 The routes of that place, each under the mast where it begins ([`Object:ROUTE`](DataModelObjects.md#12-objectroute)).
@@ -3905,6 +3917,25 @@ The block of the track that the position leads to.
 
 **`switches`** · object: switch to `NORMAL` or `REVERSE`<br>
 Every switch on the way from the start to that track, with the position that it needs.
+
+</td></tr>
+<tr valign="top"><td>
+
+```js
+   "names": {
+    "switch": {"SW2": "829"},
+    "derail": {"D1": "827D"},
+    "signal": {"SG2": "830"},
+    "mast": {"M4": "830WAB"}
+   },
+```
+
+</td><td>
+
+**`names`** · object: kind to its things, each with its name · Left out where the place has none<br>
+What people call a switch that states a distance, its followers, its signal and the controlled masts of that signal
+(3.8, 3.14, 3.15). A thing with no entry is called by its ID. Two things of one kind at a place with one name are a
+finding.
 
 </td></tr>
 <tr valign="top"><td>
