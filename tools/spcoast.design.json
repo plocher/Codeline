@@ -726,7 +726,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 77.1
     },
     "773": {
      "common": {
@@ -750,7 +751,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 77.3
     },
     "775": {
      "common": {
@@ -774,7 +776,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 77.5
     }
    },
    "track circuit": {
@@ -1045,7 +1048,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 77.7
     },
     "781": {
      "common": {
@@ -1071,7 +1075,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 78.1
     }
    },
    "track circuit": {
@@ -1473,7 +1478,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 78.3
     },
     "795": {
      "common": {
@@ -1497,7 +1503,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 79.5
     },
     "799": {
      "common": {
@@ -1521,7 +1528,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 79.9
     }
    },
    "track circuit": {
@@ -1852,7 +1860,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 81.3
     },
     "815": {
      "common": {
@@ -1876,7 +1885,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 81.5
     },
     "815A": {
      "common": {
@@ -1924,7 +1934,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 81.7
     }
    },
    "track circuit": {
@@ -2309,7 +2320,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 82.7
     },
     "829": {
      "common": {
@@ -2333,7 +2345,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 82.9
     }
    },
    "track circuit": {
@@ -2620,7 +2633,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 83.5
     }
    },
    "track circuit": {
@@ -4286,7 +4300,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 83.7
     },
     "9": {
      "common": {
@@ -8537,7 +8552,7 @@
   }
  },
  "derived": {
-  "of": "sha256:b1cd1e8e6c8041fb",
+  "of": "sha256:838a8cab3578cf4a",
   "lines": {
    "Coast": {
     "between": {
@@ -8939,6 +8954,18 @@
        }
       ]
      }
+    },
+    "names": {
+     "mast": {
+      "774EAB": "772EAB",
+      "774WAB": "772WAB",
+      "774WC": "772WD",
+      "774WD": "772WC",
+      "774WE": "772WE"
+     },
+     "signal": {
+      "774": "772"
+     }
     }
    },
    "Gilroy": {
@@ -9101,6 +9128,13 @@
        "in": "office"
       },
       "text": "states no `shows`"
+     },
+     {
+      "check": "signal name",
+      "item": {
+       "signal": "778"
+      },
+      "text": "its masts face the points of switch 777 and switch 781, and a train reaches each through the other: each is the switch of a signal of its own"
      },
      {
       "check": "train order method",
@@ -9369,6 +9403,12 @@
         "switch": "799"
        }
       ]
+     }
+    },
+    "names": {
+     "mast": {
+      "784WA": "784WC",
+      "784WBC": "784WAB"
      }
     }
    },
