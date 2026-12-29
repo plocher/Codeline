@@ -2431,8 +2431,35 @@ def derive_names(out):
         if lead == (place, kind, name):
             if n is not None:
                 names[(place, kind, name)] = str(n)
-        elif n is not None or "switch.letter" in r:
-            names[(place, kind, name)] = (str(n) if n is not None else lead[2]) + r.get("switch.letter", "")
+        elif "switch.letter" in r:                          # a follower that states no letter is called by its ID
+            names[(place, kind, name)] = (str(n) if n is not None else lead[2]) + r["switch.letter"]
+    def beyond(place, mname):
+        """The switches that the routes of a mast run over, each as its leader."""
+        found = set()
+        for route in out.get(place, {}).get("route", {}).get(mname, []):
+            for part in route.get("sections", []):
+                for sw in part.get("switches", {}):
+                    kind = "switch" if sw in PLACES[place].get("switch", {}) else "derail"
+                    found.add(leader(place, kind, sw))
+        return found
+
+    def first_of(place, switches):
+        """Of the switches whose points the masts of one signal face, the one that a train meets first as it runs up the
+        line: no route from the points of another reaches it. Masts for trains up the line are read before the others."""
+        for way in ("right", "left"):
+            some = {sw: [m for d, m in ms if d == way] for sw, ms in switches.items()}
+            some = {sw: ms for sw, ms in some.items() if ms}
+            reached = {sw: set().union(*(beyond(place, m) for m in ms)) - {sw} for sw, ms in some.items()}
+            if way == "right":
+                firsts = [sw for sw in some if not any(sw in reached[o] for o in some if o != sw)]
+            else:                                       # down the line, the first up the line is the one met last
+                firsts = [sw for sw in some if not (reached[sw] & set(some))]
+            if len(firsts) == 1:
+                return firsts[0]
+            if some:
+                return None
+        return None
+
     faced, masts = {}, {}
     for place, jname, mname, m, _ in mast_joints("CONTROLLED"):
         sig = SIGNAL_OF.get((place, mname))
@@ -2444,14 +2471,17 @@ def derive_names(out):
         if end == "common" and kind in ("switch", "derail"):
             at, _, sw = split(place, ahead)
             if sw in PLACES.get(at, {}).get(kind, {}):
-                faced.setdefault((place, sig), set()).add(leader(at, kind, sw))
+                faced.setdefault((place, sig), {}).setdefault(leader(at, kind, sw), []).append((m["direction"], mname))
         masts.setdefault((place, sig, m["direction"]), []).append((1 if end == "reverse" else 0, mname, m.get("heads", 1)))
     for (place, sig), switches in sorted(faced.items()):
-        if len(switches) > 1:                               # which of them is the first is not ruled: the signal keeps its ID
-            if any(number(*sw) is not None for sw in switches):
-                finding("signal name", place, {"signal": sig},
-                        "its masts face the points of " + " and ".join(f"switch {names.get(s, s[2])}" for s in sorted(switches)))
-            continue
+        if len(switches) > 1:                               # the first of them along the line (owner, 2026-12-28)
+            first = first_of(place, switches)
+            if first is None:
+                if any(number(*sw) is not None for sw in switches):
+                    finding("signal name", place, {"signal": sig}, "its masts face the points of "
+                            + " and ".join(f"switch {names.get(s, s[2])}" for s in sorted(switches)) + ", and neither comes first")
+                continue
+            switches = [first]
         n = number(*next(iter(switches)))
         if n is not None:
             names[(place, "signal", sig)] = str(n + 1)

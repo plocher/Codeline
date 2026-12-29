@@ -1699,7 +1699,8 @@ tenths of a mile: 82.9 gives `829`. A switch that states none is named by its ID
 track is. A follower states none: it has the distance of its leader, and one that states a distance is a finding.
 
 **`switch.letter`** · text · Optional · Default: none<br>
-What the name of a follower adds to the number of its leader: `D` names the derail of switch 827 `827D`.
+What the name of a follower adds to the number of its leader: `D` names the derail of switch 827 `827D`. A follower
+that states none is called by its ID.
 
 </td></tr>
 <tr valign="top"><td>
@@ -2140,8 +2141,10 @@ The length of its time element. Studio suggests one.
 
 **The name of a signal is the number of its switch and one more.** Its switch is the one whose points a mast of the
 signal faces: the mast that governs the track into the `common` end. Switch 829 gives signal `830`, and that holds
-whether the switches of the layout are odd or even. A follower stands for its leader. A signal whose masts face the points of two
-switches is a finding and keeps its ID, and so does one whose switch states no distance.
+whether the switches of the layout are odd or even. A follower stands for its leader. Where the masts of a
+signal face the points of several switches, its switch is the first of them that a train meets as it runs up the line:
+signal `778` of Gilroy has masts at the points of `777` and of `781`, and a train reaches `781` through `777`. A signal
+whose switch states no distance keeps its ID, and one with several switches of which none comes first is a finding.
 
 Each mast names its signal. **A signal that a person works has a record.** The automatic signal of an `ABSOLUTE` or a
 `PERMISSIVE` mast is made by the loader, one for each such mast and with its ID.

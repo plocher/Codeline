@@ -769,7 +769,7 @@ Three more names follow from the name of a switch, and nothing else is stated fo
 | Thing | Its name | Example |
 | :--- | :--- | :--- |
 | A follower | The number of its leader and the letter that the follower states. | 827D |
-| A signal | The number of its switch and one more. Its switch is the one whose points a mast of the signal faces; on a CTC machine it is the switch in the column of the signal's lever. | 830 |
+| A signal | The number of its switch and one more. Its switch is the one whose points a mast of the signal faces, and of several the first that a train meets as it runs up the line; on a CTC machine it is the switch in the column of the signal's lever. | 830 |
 | A controlled mast | The name of its signal, the letter of its direction and a letter for each head. The masts of one signal for one direction share the letters, the mast at the normal end first. | 830WAB, 836EA and 836EB |
 
 One more than the switch is right whether the switches of a layout are odd or even. A machine that shows no signal
