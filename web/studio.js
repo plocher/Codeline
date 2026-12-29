@@ -368,12 +368,15 @@ const Studio = (() => {
     if ((lo && Number(d) <= lo.distance) || (hi && Number(d) >= hi.distance))
       return alert(`It stays between its neighbours on the line: ${[lo, hi].filter(Boolean).map(l => `${l.id} ${l.distance}`).join(" and ")}.`);
     const edits = [{path: [...at.L.path, "locations", at.i, "distance"], value: Number(d)}];
-    const steps = (Number(d) - was) / nudge(), by = (Math.round(Math.abs(steps)) || 1) * Math.sign(steps) * nudge();   // whole nudges, one at least
+    // Its switches move by the change of the number that the milepost gives, so that two moves of the place move them
+    // as one move over the whole way does.
+    const number = x => { const n = Math.floor(x * 10 + 1e-6); return tempo() ? n - (((n - (evens() ? 0 : 1)) % 2) + 2) % 2 : n; };
+    const by = (number(Number(d)) - number(was)) / 10;
     for (const [p, rec] of Object.entries(design.places || {})) {
       if ((locationOf(p) || {}).i !== at.i) continue;
       for (const kind of ["switch", "derail"])
         for (const [id, r] of Object.entries(rec[kind] || {}))
-          if (r["switch.distance"] !== undefined)
+          if (by && r["switch.distance"] !== undefined)
             edits.push({path: ["places", p, kind, id, "switch.distance"], value: Math.round((r["switch.distance"] + by) * 10) / 10});
     }
     send(edits, selected);
