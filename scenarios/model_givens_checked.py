@@ -359,6 +359,17 @@ for name, design in (("coast.design.json", COAST), ("spcoast.design.json", STAND
     odd = sorted(set(got) ^ set(KNOWN[name]))
     check(not odd and len(got) == len(KNOWN[name]),
           f"tools/{name} has the findings that are listed, word for word, and no other{f'; they differ in {odd}' if odd else ''}")
+ladder = STAND_IN["derived"]["places"]["GCaltrain"]["names"]
+check(ladder == {"signal": {"774": "772"}, "mast": {"774EAB": "772EAB", "774WAB": "772WAB", "774WC": "772WC", "774WD": "772WD",
+                                                     "774WE": "772WE"}},
+      "the signal of a yard ladder is named by its first switch, 771, and its masts are lettered across the tracks from the "
+      f"normal route{'' if len(ladder.get('mast', {})) == 5 else f'; got {ladder}'}")
+names = {p: r["names"] for p, r in EXAMPLE["derived"]["places"].items() if "names" in r}
+check(names == {"Corporal": {"derail": {"D1": "827D"}, "mast": {"M1": "828EA", "M2": "828WA", "M3": "830EAB", "M4": "830WAB"},
+                             "signal": {"SG1": "828", "SG2": "830"}, "switch": {"SW1": "827", "SW2": "829"}},
+                "Sargent": {"mast": {"M1": "836EA", "M2": "836WA", "M3": "836EB"}, "signal": {"SG1": "836"}, "switch": {"SW1": "835"}}},
+      "the example's switches are named by their distances, the derail by its letter, each signal by its switch and one more, "
+      "and each mast by its signal, its direction and its heads")
 code, after, err = run(json.dumps(EXAMPLE))
 check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
 check(findings(EXAMPLE["derived"]) == [],

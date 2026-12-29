@@ -2451,7 +2451,46 @@ def derive_names(out):
         firsts = [sw for sw in switches if not any(sw in reached[o] for o in switches if o != sw)]
         return firsts[0] if len(firsts) == 1 else None
 
-    faced, masts = {}, {}
+    def from_normal(place, sig, first, way):
+        """The masts of a signal for trains toward its switch, in their order across the tracks: the one on the normal
+        route first, and on from there (owner, 2026-12-28). `way` is the direction from the points to the legs. The hand
+        of each switch says which of its legs lies on which side."""
+        back = "left" if way == "right" else "right"
+
+        def reverse_above(sw):                              # as the plan is read, with `right` to the right
+            return (PLACES[sw[0]]["switch"][sw[2]].get("switch.hand") in ("LH", "LHC")) == (way == "right")
+
+        def along(port, seen):
+            q = onward(port)
+            while q is not None and q not in seen:
+                seen.add(q)
+                at, kind, name, end = q
+                if kind == "irj":
+                    here = sorted(m for m, mm in masts_at(at, name).items()
+                                  if at == place and mm.get("direction") == back and SIGNAL_OF.get((at, m)) == sig)
+                    if here:
+                        return here
+                    q = onward(other_side(q))
+                elif kind == "derail":
+                    q = onward((at, kind, name, "reverse" if end == "common" else "common"))
+                elif kind == "switch" and end == "common":
+                    return legs((at, kind, name), seen)
+                elif kind == "switch":
+                    q = onward((at, kind, name, "common"))
+                else:
+                    return []
+            return []
+
+        def legs(sw, seen):
+            normal, reverse = along(sw + ("normal",), seen), along(sw + ("reverse",), seen)
+            return reverse + normal if reverse_above(sw) else normal + reverse
+
+        if first[1] != "switch":
+            return []
+        found = legs(first, set())
+        return found[::-1] if reverse_above(first) else found
+
+    faced, masts, across = {}, {}, {}
     for place, jname, mname, m, _ in mast_joints("CONTROLLED"):
         sig = SIGNAL_OF.get((place, mname))
         if sig is None:
@@ -2474,17 +2513,22 @@ def derive_names(out):
                             + ", and a train reaches each through the other: each is the switch of a signal of its own")
                 continue
             switches = [first]
-        n = number(*next(iter(switches)))
+        first = next(iter(switches))
+        n = number(*first)
         if n is not None:
             names[(place, "signal", sig)] = str(n + 1)
-    for (place, sig, direction), ms in masts.items():       # A to the mast at the normal end, then the reverse: a letter a head
+            for way in {d for d, _ in faced[(place, sig)][first]}:
+                across[(place, sig, "left" if way == "right" else "right")] = from_normal(place, sig, first, way)
+    for (place, sig, direction), ms in masts.items():       # a letter a head, from the normal route on
         if (place, "signal", sig) not in names:
             continue
         ln = line_of_place(place)
         words = {**LAYOUT_REC.get("directions", {}), **(SUBDIVISIONS.get(ln.sub, {}).get("directions", {}) if ln else {})}
         letter = str(words.get(direction) or direction)[:1].upper()
         at = 0
-        for _, mname, heads in sorted(ms):
+        order = across.get((place, sig, direction), [])     # across the tracks where they were found, then the rest
+        ms = sorted(ms, key=lambda m: (order.index(m[1]) if m[1] in order else len(order), m))
+        for _, mname, heads in ms:
             heads = heads if is_whole(heads) and heads > 0 else 1
             names[(place, "mast", mname)] = names[(place, "signal", sig)] + letter + "".join(chr(65 + at + i) for i in range(heads))
             at += heads

@@ -2142,7 +2142,8 @@ The length of its time element. Studio suggests one.
 **The name of a signal is the number of its switch and one more.** Its switch is the one whose points a mast of the
 signal faces: the mast that governs the track into the `common` end. Switch 829 gives signal `830`, and that holds
 whether the switches of the layout are odd or even. A follower stands for its leader. Where the masts of a
-signal face the points of several switches, its switch is the one that a train passes to reach the others. **The switch
+signal face the points of several switches, its switch is the one that a train passes to reach the others: the first
+switch of a yard ladder names the signal of the ladder. **The switch
 at each end of a siding has a signal of its own**: a train reaches each through the other, so one signal for the two is
 a finding. A signal whose switch states no distance keeps its ID.
 
@@ -2207,8 +2208,11 @@ How many heads it has. A head is known by its order from the top: `A`, `B`, `C` 
 
 **The name of a controlled mast** is the name of its signal, the first letter of the direction that it governs, as the
 layout words it (`E`, `W`), and a letter for each of its heads: `830WAB` has two. The masts of one signal for one
-direction share the letters: the mast at the `normal` end of the switch takes the first, then the mast at the `reverse`
-end, so `836EA` stands on the main track and `836EB` on the track that diverges. A mast whose signal has no name of
+direction share the letters. **The letters start on the normal route and go on across the tracks from there**: the mast
+at the `normal` end of the switch takes the first, then the mast at the `reverse` end, so `836EA` stands on the main
+track and `836EB` on the track that diverges. Behind a ladder of switches the masts follow in the order of their tracks
+beside the normal route, and the hand of each switch says which of its legs lies on which side (3.8). The mast at the
+points has a head for each route, so `828EAB` is one mast. A mast whose signal has no name of
 that kind is called by its ID, as a permissive mast is.
 
 </td></tr>

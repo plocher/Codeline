@@ -770,7 +770,11 @@ Three more names follow from the name of a switch, and nothing else is stated fo
 | :--- | :--- | :--- |
 | A follower | The number of its leader and the letter that the follower states. | 827D |
 | A signal | The number of its switch and one more. Its switch is the one whose points a mast of the signal faces, and of several the one that a train passes to reach the others; on a CTC machine it is the switch in the column of the signal's lever. | 830 |
-| A controlled mast | The name of its signal, the letter of its direction and a letter for each head. The masts of one signal for one direction share the letters, the mast at the normal end first. | 830WAB, 836EA and 836EB |
+| A controlled mast | The name of its signal, the letter of its direction and a letter for each head. The masts of one signal for one direction share the letters, which start on the normal route and go on across the tracks. | 830WAB, 836EA and 836EB |
+
+A railroad that signals routes gives the mast at the points of a switch two heads, the upper for the normal route and
+the lower for the route that diverges. The other way there is one route from each leg, so a mast with one head stands
+at each, and the one on the siding is often a dwarf, which a crew need not see from far off (owner, 2026-12-28).
 
 One more than the switch is right whether the switches of a layout are odd or even. A machine that shows no signal
 levers, as an entrance-exit panel does, has the same names and does not show them.
