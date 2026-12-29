@@ -509,6 +509,9 @@
      }
     }
    }
+  },
+  "preferences": {
+   "switch names": "milepost"
   }
  },
  "railroads": {
@@ -2190,7 +2193,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 47.7
     },
     "475": {
      "common": {
@@ -2214,7 +2218,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 47.5
     }
    }
   },
@@ -2327,7 +2332,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 48.1
     },
     "479": {
      "common": {
@@ -2351,7 +2357,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 47.9
     },
     "477": {
      "common": {
@@ -2374,7 +2381,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 47.7
     }
    }
   },
@@ -2550,7 +2558,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 48.5
     },
     "483": {
      "common": {
@@ -2573,7 +2582,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 48.3
     },
     "481": {
      "common": {
@@ -2596,7 +2606,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 48.1
     },
     "1": {
      "common": {
@@ -2762,7 +2773,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 51.5
     },
     "513": {
      "common": {
@@ -2785,7 +2797,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 51.3
     },
     "511": {
      "common": {
@@ -2809,7 +2822,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 51.1
     },
     "509": {
      "common": {
@@ -2833,7 +2847,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 50.9
     }
    }
   },
@@ -2880,7 +2895,8 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "MEDIUM"
+     "switch.size": "MEDIUM",
+     "switch.distance": 59.9
     }
    }
   },
@@ -2947,7 +2963,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 68.1
     }
    }
   },
@@ -2998,7 +3015,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 70.1
     }
    }
   },
@@ -3060,7 +3078,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 76.9
     }
    }
   },
@@ -3497,7 +3516,8 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "MEDIUM"
+     "switch.size": "MEDIUM",
+     "switch.distance": 78.3
     }
    }
   },
@@ -3568,7 +3588,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 79.7
     }
    }
   },
@@ -3616,7 +3637,8 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "MEDIUM"
+     "switch.size": "MEDIUM",
+     "switch.distance": 82.9
     }
    }
   },
@@ -3679,7 +3701,8 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "MEDIUM"
+     "switch.size": "MEDIUM",
+     "switch.distance": 89.5
     }
    }
   },
@@ -3757,7 +3780,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 90.5
     },
     "903": {
      "common": {
@@ -3779,7 +3803,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 90.3
     }
    }
   },
@@ -3937,7 +3962,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 95.1
     },
     "949": {
      "common": {
@@ -3959,7 +3985,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 94.9
     },
     "953": {
      "common": {
@@ -3980,7 +4007,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 95.3
     },
     "973": {
      "common": {
@@ -4001,7 +4029,8 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 97.3
     }
    }
   },
@@ -4059,13 +4088,14 @@
      "tags": [
       "Coast",
       "main track"
-     ]
+     ],
+     "switch.distance": 97.3
     }
    }
   }
  },
  "derived": {
-  "of": "sha256:a335ca704fc38580",
+  "of": "sha256:93a45828fd733665",
   "lines": {},
   "places": {
    "Bird": {

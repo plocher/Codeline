@@ -2505,7 +2505,8 @@ def derive_names(out):
                     finding("name", place, {kind: name}, f"its name is {shown}, which is that of {kind} {seen[shown]}")
                 seen.setdefault(shown, name)
     for (place, kind, name), shown in sorted(names.items()):
-        out[place].setdefault("names", {}).setdefault(kind, {})[name] = shown
+        if shown != name:                               # a thing with no entry is called by its ID
+                out[place].setdefault("names", {}).setdefault(kind, {})[name] = shown
 
 
 def summary():
