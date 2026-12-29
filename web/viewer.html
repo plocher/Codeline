@@ -30,7 +30,7 @@
   A click on a thing selects it and opens its record beside the plan: its fields, what it is joined to and its
   findings (web/studio.js). A thing that a finding names has an orange ring, and a place has the count of its findings.
   Through tools/studio.py the fields with a closed list of values can be changed and saved (docs/Studio.md, section 8).
-  Not built: signal levers, shortening level track to one unit or steepening a leg
+  Not built: shortening level track to one unit or steepening a leg
   where a place lacks room, leaving out what the dispatcher does not control, detection, signals' aspects, crossings, track that turns around, anything live.
 
   The file holds no drawing instruction. docs/TrackPlanMethod.md states how the plan follows from the
@@ -56,6 +56,7 @@
   svg .band { font-size: 11px; fill: #333; }
   svg .place { fill: #f1efe6; stroke: #b9b6a6; }
   svg .held { font-size: 11px; fill: #444; }
+  svg .house { fill: #fff; stroke: #7a4a2a; stroke-width: 1.2; } svg .calllamp { fill: #e0a030; stroke: #7a4a2a; }
   svg .name { font-size: 10px; fill: #333; }
   svg .small { font-size: 7.5px; }
   svg .mast { font-size: 9px; fill: #00603a; }
@@ -89,7 +90,8 @@ svg .way { fill: #1b1f24; stroke: #fbfbf7; stroke-width: 1; }
   table.tt tr.station td.nm { font-weight: bold; text-transform: uppercase; letter-spacing: .03em; }
   table.tt tr.place td.nm { padding-left: 1.8rem; font-style: italic; }
   table.tt td.mp { text-align: right; font-variant-numeric: tabular-nums; }
-  svg .plate { fill: #20231f; } svg .platetext { fill: #f3f0e2; font-size: 11px; }
+  svg .plate { fill: #111; stroke: #e8e6dc; stroke-width: 1.5; } svg .platetext { fill: #f3f0e2; font-size: 10px; font-weight: bold; }
+  svg .platenum { fill: #f3f0e2; font-size: 12px; font-weight: bold; } svg .plateword { fill: #f3f0e2; font-size: 7px; letter-spacing: 0.5px; }
   svg .col { fill: #3a4a3c; stroke: #1b1f24; }
   /* Selecting a thing, and the marks of the findings (web/studio.js). */
   [data-thing] { cursor: pointer; }
@@ -992,28 +994,76 @@ function drawTimetable(design, L, plan) {
   return table;
 }
 
-// The levers of a machine: a column for each of the dispatcher's switches, in the order of the line, under its
-// switch on the board above.
-function drawLevers(levers, board, W) {
+// The levers of a machine, after the US&S pattern: a column for each of the dispatcher's switches, in the order of
+// the line, under its switch on the board above. From the top of a column: the toggle of a maintainer call, the two
+// lamps and the lever of the switch or lock, the three lamps and the lever of the signal, the CODE button of the
+// station, and the lamp of the maintainer call.
+function drawLevers(design, levers, board, W) {
+  const places = design.places || {};
   const [left, , width] = board.getAttribute("viewBox").split(" ");
-  let svg = el("svg", {width, height: 150, viewBox: `${left} 0 ${width} 150`});
+  const H = 330, all = el("svg", {width, height: H, viewBox: `${left} 0 ${width} ${H}`});
+  // A signal lever stands in the column of its switch: the signal is named one more than that switch (File Form
+  // 3.14). One with no such column takes the first column of its place that has no signal lever.
+  const number = t => (/^\d+/.exec(t) || [NaN])[0] * 1;
+  const signalOf = new Map(), callOf = new Map(), spare = [];
+  for (const [pl, rec] of Object.entries(places))
+    for (const id of Object.keys(rec.signal || {})) {
+      const name = nameOf(design, pl, "signal", id);
+      const at = levers.find(n => n.place === pl && number(n.name) + 1 === number(name) && !signalOf.has(n));
+      at ? signalOf.set(at, {id, name, place: pl}) : spare.push({id, name, place: pl});
+    }
+  for (const sg of spare) { const at = levers.find(n => n.place === sg.place && !signalOf.has(n)); if (at) signalOf.set(at, sg); }
+  for (const [pl, rec] of Object.entries(places))
+    for (const id of Object.keys(rec["maintainer call"] || {})) {
+      const at = levers.find(n => n.place === pl && !callOf.has(n));
+      if (at) callOf.set(at, {id, place: pl});
+    }
+  const lamp = (g, cx, cy, fill) => g.append(el("circle", {cx, cy, r: 6, fill, stroke: "#111", "stroke-width": 1.5}));
+  // The plate of a lever: a shield with its number in the arch, its word, and a letter at each side of the lever.
+  const plate = (g, cx, top, name, word, a, b, to) => {
+    g.append(el("path", {d: `M${cx - 30} ${top + 14} Q${cx} ${top - 10} ${cx + 30} ${top + 14} L${cx + 17} ${top + 62} Q${cx} ${top + 72} ${cx - 17} ${top + 62} Z`,
+                         class: "plate"}));
+    g.append(el("text", {x: cx, y: top + 18, "text-anchor": "middle", class: "platenum"}, name));
+    g.append(el("text", {x: cx, y: top + 29, "text-anchor": "middle", class: "plateword"}, word));
+    g.append(el("text", {x: cx - 16, y: top + 46, "text-anchor": "middle", class: "platetext"}, a));
+    g.append(el("text", {x: cx + 16, y: top + 46, "text-anchor": "middle", class: "platetext"}, b));
+    g.append(el("circle", {cx, cy: top + 52, r: 7, fill: "#8d8d86", stroke: "#111"}));
+    g.append(el("line", {x1: cx, y1: top + 52, x2: cx + to * 12, y2: top + 52 - (to ? 13 : 18), stroke: "#e8e6dc", "stroke-width": 5, "stroke-linecap": "round"}));
+  };
+  const coded = new Set();
   levers.forEach((n, k) => {
-    const cx = 70 + (k + 0.5) * W, all = svg;
-    svg = el("g", {"data-thing": n.id});
-    all.append(svg);
-    svg.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: 140, rx: 3, class: "col"}));
-    svg.append(el("rect", {x: cx - 22, y: 12, width: 44, height: 18, rx: 2, class: "plate"}));
-    svg.append(el("text", {x: cx, y: 25, "text-anchor": "middle", class: "platetext"}, n.name));
-    const lock = n.value["switch.authorization"] === "LOCKED";
-    svg.append(el("text", {x: cx - 17, y: 52, "text-anchor": "middle", class: "platetext"}, lock ? "L" : "N"));
-    svg.append(el("text", {x: cx + 17, y: 52, "text-anchor": "middle", class: "platetext"}, lock ? "U" : "R"));
-    svg.append(el("circle", {cx, cy: 78, r: 13, fill: "#20231f", stroke: "#b9b39a"}));
-    svg.append(el("line", {x1: cx, y1: 78, x2: cx - 11, y2: 60, stroke: "#e8e2c8", "stroke-width": 4, "stroke-linecap": "round"}));
-    svg.append(el("text", {x: cx, y: 112, "text-anchor": "middle", class: "platetext"}, n.place));
-    svg.append(el("circle", {cx, cy: 128, r: 6, fill: "#7a1f1f", stroke: "#b9b39a"}));   // the code button
-    svg = all;
+    const cx = 70 + (k + 0.5) * W;
+    all.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: H - 8, rx: 3, class: "col"}));
+    const call = callOf.get(n), sg = signalOf.get(n);
+    if (call) {                                        // an on/off toggle, at the top of the column
+      const g = el("g", {"data-thing": `${call.place}|maintainer call|${call.id}`});
+      g.append(el("circle", {cx, cy: 26, r: 6, fill: "#8d8d86", stroke: "#111"}));
+      g.append(el("line", {x1: cx, y1: 26, x2: cx - 9, y2: 20, stroke: "#d8d6cc", "stroke-width": 4, "stroke-linecap": "round"}));
+      g.append(el("text", {x: cx + 14, y: 30, class: "plateword"}, call.id));
+      all.append(g);
+    }
+    const g = el("g", {"data-thing": n.id}), lock = n.value["switch.authorization"] === "LOCKED";
+    lamp(g, cx - 14, 54, "#2f8f4e"); lamp(g, cx + 14, 54, lock ? "#b8322a" : "#d9a520");
+    plate(g, cx, 66, n.name, lock ? "LOCK" : "SWITCH", lock ? "L" : "N", lock ? "U" : "R", -1);
+    all.append(g);
+    if (sg) {
+      const h = el("g", {"data-thing": `${sg.place}|signal|${sg.id}`});
+      lamp(h, cx - 18, 166, "#2f8f4e"); lamp(h, cx, 156, "#b8322a"); lamp(h, cx + 18, 166, "#2f8f4e");
+      plate(h, cx, 178, sg.name, "SIGNAL", "L", "R", 0);
+      all.append(h);
+    }
+    if (!coded.has(n.place)) {                         // one CODE button for a station, in its first column
+      coded.add(n.place);
+      all.append(el("circle", {cx, cy: 276, r: 7, fill: "#c9c9c2", stroke: "#111"}));
+      all.append(el("text", {x: cx, y: 296, "text-anchor": "middle", class: "plateword"}, n.place));
+    }
+    if (call) {
+      const g2 = el("g", {"data-thing": `${call.place}|maintainer call|${call.id}`});
+      lamp(g2, cx, 312, "#d98a20");
+      all.append(g2);
+    }
   });
-  return svg;
+  return {svg: all, signals: signalOf.size, calls: callOf.size};
 }
 
 // The axis of the page: where each station of the line stands, from where its places' track is.
@@ -1072,7 +1122,11 @@ function drawTrack(design, plan, axis, L) {
     const held = Object.entries(places[name])
       .filter(([k, v]) => v && typeof v === "object" && !["location", "field", "office"].includes(k))
       .map(([k, v]) => `${Array.isArray(v) ? v.length : Object.keys(v).length} ${k}`);
-    return {name, x: (m.a + m.b) / 2, held, h: 20 + Math.ceil(held.length / 2) * 13 + 4};
+    // A house is drawn in the box, with the lamp of each maintainer call that stands at it (File Form 3.16, 3.17).
+    const calls = Object.entries(places[name]["maintainer call"] || {});
+    const houses = Object.keys(places[name].house || {}).map(h => ({id: h, calls: calls.filter(([, c]) => c.house === h).map(([c]) => c)}));
+    const counted = held.filter(t => !/ (house|maintainer call)$/.test(t));
+    return {name, x: (m.a + m.b) / 2, held: counted, houses, h: 20 + Math.ceil(counted.length / 2) * 13 + 4 + houses.length * 22};
   }).sort((a, b) => a.x - b.x);
   const rowH = Math.max(0, ...boxes.map(b => b.h)) + 8, lastIn = [];
   for (const b of boxes) {                             // the first row where the box is clear of the one before
@@ -1133,6 +1187,19 @@ function drawTrack(design, plan, axis, L) {
     for (let k = 0; k < b.held.length; k += 2)
       svg.append(el("text", {x: b.x, y: by + 28 + (k / 2) * 13, "text-anchor": "middle", class: "held"},
                     b.held.slice(k, k + 2).join(", ")));
+    (b.houses || []).forEach((h, k) => {
+      const hy = by + 20 + Math.ceil(b.held.length / 2) * 13 + 4 + k * 22, hx = b.x - 50;
+      const g = el("g", {"data-thing": `${b.name}|house|${h.id}`});
+      g.append(el("path", {d: `M${hx} ${hy + 8} L${hx + 9} ${hy} L${hx + 18} ${hy + 8} V${hy + 18} H${hx} Z`, class: "house"}));
+      g.append(el("text", {x: hx + 23, y: hy + 14, class: "held"}, h.id));
+      svg.append(g);
+      h.calls.forEach((c, i) => {
+        const cx = b.x + 24 + i * 34, cg = el("g", {"data-thing": `${b.name}|maintainer call|${c}`});
+        cg.append(el("circle", {cx, cy: hy + 10, r: 5, class: "calllamp"}));
+        cg.append(el("text", {x: cx + 8, y: hy + 14, class: "held"}, c));
+        svg.append(cg);
+      });
+    });
   }
 
   if (axis) {                                          // the bands, under the same axis
@@ -1480,11 +1547,11 @@ function show(design) {
     const boardAxis = axisOf(first, plan);
     const board = drawTrack(design, plan, boardAxis, first);
     board.style.display = "block";
-    const lv = drawLevers(levers, board, W);
-    lv.style.display = "block";
-    document.getElementById("machine").append(board, lv);
+    const lv = drawLevers(design, levers, board, W);
+    lv.svg.style.display = "block";
+    document.getElementById("machine").append(board, lv.svg);
     document.getElementById("machinenotes").textContent =
-      `Switch and lock levers: ${levers.length}, one 2 inch column each. Signal levers are not built.`;
+      `Switch and lock levers: ${levers.length}, one 2 inch column each. Signal levers: ${lv.signals}. Maintainer calls: ${lv.calls}.`;
   }
   const pick = name => {
     for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("on", b.dataset.tab === name);
