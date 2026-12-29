@@ -364,6 +364,10 @@ check(ladder == {"signal": {"774": "772"}, "mast": {"774EAB": "772EAB", "774WAB"
                                                      "774WE": "772WE"}},
       "the signal of a yard ladder is named by its first switch, 771, and its masts are lettered across the tracks from the "
       f"normal route{'' if len(ladder.get('mast', {})) == 5 else f'; got {ladder}'}")
+end = STAND_IN["derived"]["places"]["Luchessa"]["names"]
+check(end == {"mast": {"784WBC": "784WAB", "784WD": "784WC", "784WA": "784WD"}},
+      "where tracks lie on both sides of the normal route, the letters start on it, go outward away from the reverse leg of the "
+      f"signal's switch, and end on that leg{'' if 'mast' in end else f'; got {end}'}")
 names = {p: r["names"] for p, r in EXAMPLE["derived"]["places"].items() if "names" in r}
 check(names == {"Corporal": {"derail": {"D1": "827D"}, "mast": {"M1": "828EA", "M2": "828WA", "M3": "830EAB", "M4": "830WAB"},
                              "signal": {"SG1": "828", "SG2": "830"}, "switch": {"SW1": "827", "SW2": "829"}},

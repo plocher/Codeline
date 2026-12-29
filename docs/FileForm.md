@@ -2211,7 +2211,9 @@ layout words it (`E`, `W`), and a letter for each of its heads: `830WAB` has two
 direction share the letters. **The letters start on the normal route and go on across the tracks from there**: the mast
 at the `normal` end of the switch takes the first, then the mast at the `reverse` end, so `836EA` stands on the main
 track and `836EB` on the track that diverges. Behind a ladder of switches the masts follow in the order of their tracks
-beside the normal route, and the hand of each switch says which of its legs lies on which side (3.8). The mast at the
+beside the normal route, and the hand of each switch says which of its legs lies on which side (3.8). Where tracks
+lie on both sides of the normal route, the letters go outward on the side away from the reverse leg of the signal's
+switch, then outward on the side of that leg. The mast at the
 points has a head for each route, so `828EAB` is one mast. A mast whose signal has no name of
 that kind is called by its ID, as a permissive mast is.
 

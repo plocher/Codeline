@@ -2453,7 +2453,8 @@ def derive_names(out):
 
     def from_normal(place, sig, first, way):
         """The masts of a signal for trains toward its switch, in their order across the tracks: the one on the normal
-        route first, and on from there (owner, 2026-12-28). `way` is the direction from the points to the legs. The hand
+        route first, and on from there (owner, 2026-12-28): outward on the side away from the reverse leg of the switch,
+        then outward on the side of that leg. `way` is the direction from the points to the legs. The hand
         of each switch says which of its legs lies on which side."""
         back = "left" if way == "right" else "right"
 
@@ -2469,7 +2470,7 @@ def derive_names(out):
                     here = sorted(m for m, mm in masts_at(at, name).items()
                                   if at == place and mm.get("direction") == back and SIGNAL_OF.get((at, m)) == sig)
                     if here:
-                        return here
+                        return here, here[0]
                     q = onward(other_side(q))
                 elif kind == "derail":
                     q = onward((at, kind, name, "reverse" if end == "common" else "common"))
@@ -2478,17 +2479,21 @@ def derive_names(out):
                 elif kind == "switch":
                     q = onward((at, kind, name, "common"))
                 else:
-                    return []
-            return []
+                    break
+            return [], None
 
-        def legs(sw, seen):
-            normal, reverse = along(sw + ("normal",), seen), along(sw + ("reverse",), seen)
-            return reverse + normal if reverse_above(sw) else normal + reverse
+        def legs(sw, seen):                                 # the masts from the top of the plan down, and the normal one
+            (normal, at), (reverse, _) = along(sw + ("normal",), seen), along(sw + ("reverse",), seen)
+            return (reverse + normal if reverse_above(sw) else normal + reverse), at
 
         if first[1] != "switch":
             return []
-        found = legs(first, set())
-        return found[::-1] if reverse_above(first) else found
+        found, at = legs(first, set())
+        if at is None:
+            return found
+        i = found.index(at)
+        up, down = found[:i][::-1], found[i + 1:]           # outward from the normal route, on each side of it
+        return [at] + (down + up if reverse_above(first) else up + down)
 
     faced, masts, across = {}, {}, {}
     for place, jname, mname, m, _ in mast_joints("CONTROLLED"):
