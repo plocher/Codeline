@@ -11,7 +11,7 @@
   stations of the first line in order with their distances, the bands of main track and of method, the places and
   what each holds, and the findings of the derived part.
   The page follows the prototype's track charts: the stations over the track, each place in
-  a dotted outline with its name and its distance, and the bands of method and speed under the same axis. It is one
+  a dotted outline, its name and its distance over the track, and the bands of method and speed under the same axis. It is one
   drawing: the station names stand at a slant over the track, a house stands beside the milepost of its place
   with the lamp of its maintainer call inside, and a river or a highway of the line's annotations passes under the track where it is. A
   passenger station has a grey box for each platform, beside the section that it serves, with the platform's length.
@@ -1030,7 +1030,11 @@ function drawLevers(design, levers, board, W) {
     g.append(el("circle", {cx, cy: top + 52, r: 7, fill: "#8d8d86", stroke: "#111"}));
     g.append(el("line", {x1: cx, y1: top + 52, x2: cx + to * 12, y2: top + 52 - (to ? 13 : 18), stroke: "#e8e6dc", "stroke-width": 5, "stroke-linecap": "round"}));
   };
-  const coded = new Set();
+  // One CODE button for a station: in the column of its first switch lever, or of its first lever where it has
+  // none but lock levers.
+  const coded = new Map();
+  for (const n of levers) if (!coded.has(n.place)) coded.set(n.place, n);
+  for (const n of levers) if (n.value["switch.authorization"] !== "LOCKED" && coded.get(n.place).value["switch.authorization"] === "LOCKED") coded.set(n.place, n);
   levers.forEach((n, k) => {
     const cx = 70 + (k + 0.5) * W;
     all.append(el("rect", {x: cx - W / 2 + 2, y: 4, width: W - 4, height: H - 8, rx: 3, class: "col"}));
@@ -1052,8 +1056,7 @@ function drawLevers(design, levers, board, W) {
       plate(h, cx, 178, sg.name, "SIGNAL", "L", "R", 0);
       all.append(h);
     }
-    if (!coded.has(n.place)) {                         // one CODE button for a station, in its first column
-      coded.add(n.place);
+    if (coded.get(n.place) === n) {
       all.append(el("circle", {cx, cy: 276, r: 7, fill: "#c9c9c2", stroke: "#111"}));
       all.append(el("text", {x: cx, y: 296, "text-anchor": "middle", class: "plateword"}, n.place));
     }
@@ -1115,25 +1118,24 @@ function drawTrack(design, plan, axis, L) {
   const detects = Object.values(places).some(rec => Object.values(rec["track circuit"] || {}).some(t => t.on));
   const isDark = p => detects && !(p.sections.length ? p.sections.every(k => covered.has(k)) : [p.n, p.q].some(n => covered.has(n.id)));
   const bottom = y(max) + 26;
-  // Each place has a dotted outline around its track, with its name and its distance inside, under the track. What
-  // the place holds is in the panel of the place, when it is selected (web/studio.js).
-  const mid = {};
+  // Each place has a dotted outline around its track. An interlocking reaches to the joints where its controlled
+  // masts stand; any other place reaches a little past its own things. Its name and distance are over the track.
+  const mid = {}, home = n => n.kind === "irj" && (n.value.masts || []).some(m => {
+    const [pl, id] = typeof m === "string" ? [n.place, m] : [m.at || n.place, m.mast];
+    return (((places[pl] || {}).mast || {})[id] || {}).kind === "CONTROLLED";
+  });
   for (const n of plan.own) {
     if (n.dark) continue;                             // on the board, a dark place has its dotted line and its name
-    const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity, top: Infinity};
-    m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); m.top = Math.min(m.top, y(n.lane));
+    const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity, ha: Infinity, hb: -Infinity, all: []};
+    m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); m.all.push(n);
+    if (home(n)) { m.ha = Math.min(m.ha, x(n)); m.hb = Math.max(m.hb, x(n)); }
   }
   const boxes = Object.entries(mid).map(([name, m]) => {
-    const label = (places[name]["control point"] === true ? "CP " : "") + name.toUpperCase();
-    return {name, label, a: m.a - 20, top: m.top - 22, w: Math.max(m.b - m.a + 40, label.length * 7.2 + 12)};
+    const [a, b] = m.hb > m.ha ? [m.ha - 4, m.hb + 4] : [m.a - 20, m.b + 20];
+    const inside = m.all.filter(n => x(n) >= a && x(n) <= b);
+    return {name, a, w: b - a, top: Math.min(...(inside.length ? inside : m.all).map(n => y(n.lane))) - 22};
   }).sort((a, b) => a.a - b.a);
-  const rowH = 32, lastIn = [];
-  for (const b of boxes) {                             // the first row where the name is clear of the one before
-    b.row = 0;
-    while (lastIn[b.row] !== undefined && b.a < lastIn[b.row] + 6) b.row++;
-    lastIn[b.row] = b.a + b.w;
-  }
-  const bandY = bottom + Math.max(1, lastIn.length) * rowH + 16;
+  const bandY = bottom + 24;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   // Room on the left for what stands left of the first thing: its name, or the name of where an edge leads.
   const left = Math.max(0, ...plan.all.map(n => 40 - x(n) + (n.kind === "edge" && plan.side(n, "track") === 1 ? 6.5 * beyond(design, n.value).length : 0)));
@@ -1154,7 +1156,8 @@ function drawTrack(design, plan, axis, L) {
   if (axis) stations.forEach((s, i) => {              // the stations, over the track
     const sx = axis.xs[i];
     svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|station|${s.id}`}, s.name));
-    svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp"},
+    const here = Object.keys(places).find(pl => L.spotOf[pl] && L.spotOf[pl].station && L.at[pl] === i);   // its place
+    svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp", ...(here ? {"data-thing": `|place|${here}`} : {})},
                   s.distance === undefined ? "" : s.distance.toFixed(1)));
     if (s.service && !platforms.some(pf => pf.s === s)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
     // A house stands beside the milepost of its place, with the lamp of its maintainer calls inside it (File Form
@@ -1178,6 +1181,13 @@ function drawTrack(design, plan, axis, L) {
     }
   });
 
+  if (axis) for (const [pl, spot] of Object.entries(L.spotOf)) {   // a place that is at no station, over the track as well
+    if (spot.station || !mid[pl]) continue;
+    const sx = axis.xAt(spot.pos);
+    svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|place|${pl}`}, pl));
+    svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp", "data-thing": `|place|${pl}`},
+                  spot.distance === undefined ? "" : spot.distance.toFixed(1)));
+  }
   const span = {};                                    // each place: a control point has its box
   for (const n of plan.all) {
     if (n.dark) continue;                             // on the board, a dark place has its dotted line and its name
@@ -1190,15 +1200,12 @@ function drawTrack(design, plan, axis, L) {
     }
   }
   for (const b of boxes) {
-    const mp = L && L.spotOf[b.name] && L.spotOf[b.name].distance, by = bottom + b.row * rowH;
-    svg.append(el("rect", {x: b.a, y: b.top, width: b.w, height: by + rowH - b.top, class: "cp"}));
+    svg.append(el("rect", {x: b.a, y: b.top, width: b.w, height: bottom - b.top, class: "cp"}));
     const inPlace = plan.found.filter(f => f.place === b.name).length;   // every finding of the place, drawn or not
     if (inPlace) {
-      svg.append(el("circle", {cx: b.a + b.w, cy: b.top, r: 8, class: "foundcount"}));
+      svg.append(el("circle", {cx: b.a + b.w, cy: b.top, r: 8, class: "foundcount", "data-thing": `|place|${b.name}`}));
       svg.append(el("text", {x: b.a + b.w, y: b.top + 3, "text-anchor": "middle", class: "foundcounttext"}, inPlace));
     }
-    svg.append(el("text", {x: b.a + 6, y: by + 13, class: "placename", "data-thing": `|place|${b.name}`}, b.label));
-    if (mp !== undefined) svg.append(el("text", {x: b.a + 6, y: by + 26, class: "placename", "data-thing": `|place|${b.name}`}, typeof mp === "number" ? mp.toFixed(1) : mp));
   }
 
   if (axis) {                                          // the bands, under the same axis
