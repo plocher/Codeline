@@ -10,10 +10,10 @@
   Built: level 0 (the givens) and level 1 (the main line schematic of Data Model 3.3): the
   stations of the first line in order with their distances, the bands of main track and of method, the places and
   what each holds, and the findings of the derived part.
-  The page follows the prototype's track charts: the stations over the track, each control point in
-  its box with its distance, and the bands of method and speed under the same axis. It is one
-  drawing: the station names stand at a slant over the track, each place has a box under it with what
-  it holds, and a river or a highway of the line's annotations passes under the track where it is. A
+  The page follows the prototype's track charts: the stations over the track, each place in
+  a dotted outline with its name and its distance, and the bands of method and speed under the same axis. It is one
+  drawing: the station names stand at a slant over the track, a house stands beside the milepost of its place
+  with the lamp of its maintainer call inside, and a river or a highway of the line's annotations passes under the track where it is. A
   passenger station has a grey box for each platform, beside the section that it serves, with the platform's length.
   Level 2, the track: every place in one plan, by the lanes of Data Model 3.4. A track stays in its
   lane, the reverse leg of a switch leads one lane up or down by its hand (on a yard lead that slopes
@@ -1115,26 +1115,25 @@ function drawTrack(design, plan, axis, L) {
   const detects = Object.values(places).some(rec => Object.values(rec["track circuit"] || {}).some(t => t.on));
   const isDark = p => detects && !(p.sections.length ? p.sections.every(k => covered.has(k)) : [p.n, p.q].some(n => covered.has(n.id)));
   const bottom = y(max) + 26;
-  // Each place has a box under the track: its name, its distance, and what it holds.
+  // Each place has a dotted outline around its track, with its name and its distance inside, under the track. What
+  // the place holds is in the panel of the place, when it is selected (web/studio.js).
   const mid = {};
-  for (const n of plan.own) { const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity}; m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); }
-  const boxes = Object.entries(mid).map(([name, m]) => {
-    const held = Object.entries(places[name])
-      .filter(([k, v]) => v && typeof v === "object" && !["location", "field", "office"].includes(k))
-      .map(([k, v]) => `${Array.isArray(v) ? v.length : Object.keys(v).length} ${k}`);
-    // A house is drawn in the box, with the lamp of each maintainer call that stands at it (File Form 3.16, 3.17).
-    const calls = Object.entries(places[name]["maintainer call"] || {});
-    const houses = Object.keys(places[name].house || {}).map(h => ({id: h, calls: calls.filter(([, c]) => c.house === h).map(([c]) => c)}));
-    const counted = held.filter(t => !/ (house|maintainer call)$/.test(t));
-    return {name, x: (m.a + m.b) / 2, held: counted, houses, h: 20 + Math.ceil(counted.length / 2) * 13 + 4 + houses.length * 22};
-  }).sort((a, b) => a.x - b.x);
-  const rowH = Math.max(0, ...boxes.map(b => b.h)) + 8, lastIn = [];
-  for (const b of boxes) {                             // the first row where the box is clear of the one before
-    b.row = 0;
-    while (lastIn[b.row] !== undefined && b.x - lastIn[b.row] < 122) b.row++;
-    lastIn[b.row] = b.x;
+  for (const n of plan.own) {
+    if (n.dark) continue;                             // on the board, a dark place has its dotted line and its name
+    const m = mid[n.place] = mid[n.place] || {a: Infinity, b: -Infinity, top: Infinity};
+    m.a = Math.min(m.a, x(n)); m.b = Math.max(m.b, x(n)); m.top = Math.min(m.top, y(n.lane));
   }
-  const bandY = bottom + 14 + Math.max(1, lastIn.length) * rowH + 8;
+  const boxes = Object.entries(mid).map(([name, m]) => {
+    const label = (places[name]["control point"] === true ? "CP " : "") + name.toUpperCase();
+    return {name, label, a: m.a - 20, top: m.top - 22, w: Math.max(m.b - m.a + 40, label.length * 7.2 + 12)};
+  }).sort((a, b) => a.a - b.a);
+  const rowH = 32, lastIn = [];
+  for (const b of boxes) {                             // the first row where the name is clear of the one before
+    b.row = 0;
+    while (lastIn[b.row] !== undefined && b.a < lastIn[b.row] + 6) b.row++;
+    lastIn[b.row] = b.a + b.w;
+  }
+  const bandY = bottom + Math.max(1, lastIn.length) * rowH + 16;
   const width = axis ? axis.width : 140 + Math.max(...plan.all.map(n => n.col)) * COL, height = bandY + 62;
   // Room on the left for what stands left of the first thing: its name, or the name of where an edge leads.
   const left = Math.max(0, ...plan.all.map(n => 40 - x(n) + (n.kind === "edge" && plan.side(n, "track") === 1 ? 6.5 * beyond(design, n.value).length : 0)));
@@ -1158,6 +1157,25 @@ function drawTrack(design, plan, axis, L) {
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp"},
                   s.distance === undefined ? "" : s.distance.toFixed(1)));
     if (s.service && !platforms.some(pf => pf.s === s)) svg.append(el("rect", {x: sx - 15, y: 104, width: 30, height: 9, class: "depot"}));
+    // A house stands beside the milepost of its place, with the lamp of its maintainer calls inside it (File Form
+    // 3.16, 3.17).
+    let hx = sx + 20;
+    for (const [pl, rec] of Object.entries(places)) {
+      if (L.at[pl] !== i) continue;
+      for (const h of Object.keys(rec.house || {})) {
+        const g = el("g", {"data-thing": `${pl}|house|${h}`});
+        g.append(el("path", {d: `M${hx} ${92} L${hx + 10} ${83} L${hx + 20} ${92} V${103} H${hx} Z`, class: "house"}));
+        g.append(el("title", {}, `house ${h}`));
+        svg.append(g);
+        Object.entries(rec["maintainer call"] || {}).filter(([, c]) => c.house === h).forEach(([c], k) => {
+          const cg = el("g", {"data-thing": `${pl}|maintainer call|${c}`});
+          cg.append(el("circle", {cx: hx + 10 + (k ? (k % 2 ? 5 : -5) : 0), cy: 96, r: 3.5, class: "calllamp"}));
+          cg.append(el("title", {}, `maintainer call ${c}`));
+          svg.append(cg);
+        });
+        hx += 26;
+      }
+    }
   });
 
   const span = {};                                    // each place: a control point has its box
@@ -1172,34 +1190,15 @@ function drawTrack(design, plan, axis, L) {
     }
   }
   for (const b of boxes) {
-    if (!span[b.name]) continue;
-    const sp = span[b.name], mp = L && L.spotOf[b.name] && L.spotOf[b.name].distance, by = bottom + 14 + b.row * rowH;
-    if (sp.cp) svg.append(el("rect", {x: sp.ca - 20, y: sp.top - 22, width: sp.cb - sp.ca + 40, height: bottom - sp.top + 22, class: "cp"}));
-    svg.append(el("line", {x1: b.x, y1: bottom, x2: b.x, y2: by, class: "tick"}));
-    svg.append(el("rect", {x: b.x - 58, y: by, width: 116, height: b.h, rx: 3, class: "place", "data-thing": `|place|${b.name}`}));
+    const mp = L && L.spotOf[b.name] && L.spotOf[b.name].distance, by = bottom + b.row * rowH;
+    svg.append(el("rect", {x: b.a, y: b.top, width: b.w, height: by + rowH - b.top, class: "cp"}));
     const inPlace = plan.found.filter(f => f.place === b.name).length;   // every finding of the place, drawn or not
     if (inPlace) {
-      svg.append(el("circle", {cx: b.x + 58, cy: by, r: 8, class: "foundcount"}));
-      svg.append(el("text", {x: b.x + 58, y: by + 3, "text-anchor": "middle", class: "foundcounttext"}, inPlace));
+      svg.append(el("circle", {cx: b.a + b.w, cy: b.top, r: 8, class: "foundcount"}));
+      svg.append(el("text", {x: b.a + b.w, y: b.top + 3, "text-anchor": "middle", class: "foundcounttext"}, inPlace));
     }
-    svg.append(el("text", {x: b.x, y: by + 14, "text-anchor": "middle", class: "placename", "data-thing": `|place|${b.name}`},
-                  (sp.cp ? "CP " : "") + b.name + (mp === undefined ? "" : "  " + mp)));
-    for (let k = 0; k < b.held.length; k += 2)
-      svg.append(el("text", {x: b.x, y: by + 28 + (k / 2) * 13, "text-anchor": "middle", class: "held"},
-                    b.held.slice(k, k + 2).join(", ")));
-    (b.houses || []).forEach((h, k) => {
-      const hy = by + 20 + Math.ceil(b.held.length / 2) * 13 + 4 + k * 22, hx = b.x - 50;
-      const g = el("g", {"data-thing": `${b.name}|house|${h.id}`});
-      g.append(el("path", {d: `M${hx} ${hy + 8} L${hx + 9} ${hy} L${hx + 18} ${hy + 8} V${hy + 18} H${hx} Z`, class: "house"}));
-      g.append(el("text", {x: hx + 23, y: hy + 14, class: "held"}, h.id));
-      svg.append(g);
-      h.calls.forEach((c, i) => {
-        const cx = b.x + 24 + i * 34, cg = el("g", {"data-thing": `${b.name}|maintainer call|${c}`});
-        cg.append(el("circle", {cx, cy: hy + 10, r: 5, class: "calllamp"}));
-        cg.append(el("text", {x: cx + 8, y: hy + 14, class: "held"}, c));
-        svg.append(cg);
-      });
-    });
+    svg.append(el("text", {x: b.a + 6, y: by + 13, class: "placename", "data-thing": `|place|${b.name}`}, b.label));
+    if (mp !== undefined) svg.append(el("text", {x: b.a + 6, y: by + 26, class: "placename", "data-thing": `|place|${b.name}`}, typeof mp === "number" ? mp.toFixed(1) : mp));
   }
 
   if (axis) {                                          // the bands, under the same axis

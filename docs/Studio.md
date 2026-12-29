@@ -419,8 +419,8 @@ The address is `http://127.0.0.1:8090/web/viewer.html?file=docs/examples/corpora
 file of the repository, from its root. The server listens on 127.0.0.1 only. `--port N` takes another port.
 
 **Inspect.** A click on a thing selects it and opens its record in a panel on the right. A thing is a switch, a
-derail, a joint, an edge, a mast or a length of track on the track plan or the machine, a lever of the machine, a
-place's box, a station's name, a row of the timetable, or a finding of the list. The panel shows:
+derail, a joint, an edge, a mast or a length of track on the track plan or the machine, a lever of the machine, a house, a
+place's name, a station's name, a row of the timetable, or a finding of the list. The panel shows:
 
 | Part | What it shows |
 | :--- | :--- |
@@ -432,7 +432,7 @@ place's box, a station's name, a row of the timetable, or a finding of the list.
 | Findings | The findings that name the thing. For a place, every finding at it. |
 
 A thing that a finding names has an orange ring on the plan, a section an orange rail, and a mast an orange name. The
-box of a place carries the count of the findings at it, among them those of things that the plan does not draw.
+outline of a place carries the count of the findings at it, among them those of things that the plan does not draw.
 
 Inspecting works through any HTTP server at the repository root.
 
