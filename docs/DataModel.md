@@ -724,47 +724,52 @@ where it is (owner, 2026-12-15).
 So a signal mast stands at an insulated joint, and that joint lists it. The signal does
 not say where its masts are. A block limit sign is stated by nothing, because it stands at the limit of a DTC block (3.3).
 
-**The number of a switch follows from where it is, or is the designer's.** At this point it seems correct that a design
-grows in three steps (owner, 2026-12-28):
+**A switch that the dispatcher sees is named by its distance.** At this point it seems correct that a design grows in
+three steps (owner, 2026-12-28):
 
 | Level | What the designer does | What follows |
 | :--- | :--- | :--- |
 | 0 | Gives each station its milepost. | The places are fixed on the line. |
-| 1 | Defines places at the stations and places switches in them. | A switch is at its place, and where it stands there comes from what it connects to. |
-| 1 and beyond | Gives a switch an offset from its place, or a location of its own. | The switch has its number from there. |
+| 1 | Defines places at the stations and places switches in them. | A switch is at its place, and its order among the things there comes from what it connects to. A dispatcher's switch has a distance, which a design tool suggests. |
+| 1 and beyond | Changes the distance of a switch. | The name of the switch changes, and nothing else. |
 | 2 | Defines the signals that protect the switches of a control point. | The ID of a signal is tied to its switch, and the masts are tied to their signal. |
 
-A thing says where it is in one of three ways:
+Three facts say where a thing is, and each has one source:
 
-| | The thing states | Where it is | Its number |
-| :--- | :--- | :--- | :--- |
-| Relational | No location. | At its place, where its connections put it. | Its ID is a label, or is tied to another thing. |
-| Relative | An offset from its place. | At its place. | What the milepost of its place and the offset give. |
-| Absolute | A location of its own. | At that location. | What the milepost of that location gives. |
+| Fact | What it says | Its source |
+| :--- | :--- | :--- |
+| Position | The location of the line that the thing is at. Several things share one. | The location of its place, or one that the thing states. |
+| Order | Which thing comes before which along the track. | How the track connects. |
+| Distance | The miles on the line that a switch is named by. | The switch states it. |
 
-Most things are relational: a section, a joint, a track circuit, a block, a permissive mast, and a crew's switch, whose
-number comes from no milepost. A dispatcher's switch is relational until the designer says more. The relative and the
-absolute form give a switch its number by one rule, the layout's preference ([File Form](FileForm.md#31-layout-and-subdivision) 3.1).
-A relative switch is renumbered when the milepost of its place changes, with what is tied to it, and an absolute one
-stays.
+The name of a switch is the name of its place and its distance in tenths of a mile: `Corporal:829` for 82.9. A switch
+is unique by it within its place. The milepost of a station is one point of reference, a depot or a sign, and the
+switches of its places stand around it: Corporal is at 83.0, and its switches have 82.7 and 82.9. On a layout that
+compresses its line, a distance is nominal.
 
-A railroad numbers a switch by its milepost: Corporal is at 83.1, and its switches, 0.4 and 0.2 before it, are 827 and
-829. An offset is an input to that number alone. The order of the things of a place on a track plan comes from how the
-track connects, and an offset moves nothing there ([The lane of a track](#the-lane-of-a-track)). Two things of one kind
-at a place state two offsets.
+The dispatcher and the crews call a switch by that name, so the switches with it are the ones the dispatcher sees:
+`DISPATCHER`, `DUAL` and `LOCKED`. A local switch, a crew's on track that is no main track, states no distance and is
+named by its ID: `Beet Loader:1`. A follower has the distance of its leader, and its ID adds a letter to the leader's
+number: `827D`.
+
+The order of the things of a place on a track plan comes from how the track connects, and a distance moves nothing
+there ([The lane of a track](#the-lane-of-a-track)). Two switches of a place state two distances. Where the layout
+states `switch names`, the number that a distance gives is odd or even as that preference says
+([File Form](FileForm.md#31-layout-and-subdivision) 3.1).
 
 **Tied to a switch** are its followers, its signal and, through the signal, its masts. They are found by what they
 state of each other and never by their names. Whether the signal of a switch has the next number or the one before is
 the convention of the maker of the plant: Union Switch & Signal numbered switches odd and signals even, and General
 Railway Signal the other way round. A layout states it as a preference.
 
-**One model serves every purpose of a layout.** A layout that follows its prototype closely has the mileposts of the
-prototype and offsets chosen to give the prototype's numbers; its places do not move, so its numbers do not. A
-freelanced layout moves its places as it grows, and its numbers follow. A switch with a location of its own is rare in either.
+**One model serves every purpose of a layout.** A layout that follows its prototype closely states the distances of
+the prototype. A freelanced layout takes the distances that its design tool suggests, and a place that moves carries
+its switches with it: each distance changes by what the milepost of the place changed by.
 
-The ID of a thing can change while the design grows: 825 becomes 827, and every reference to it follows. What holds is
-that the design is consistent with itself. The switches and the absolute signals are what a dispatcher and a crew
-call by number. A permissive signal, a block, a section and a track circuit have IDs that nobody reads.
+The ID of a thing is what the references to it name. It can change while the design grows: 825 becomes 827, and
+every reference to it follows. What holds is that the design is consistent with itself. The dispatcher's switches and
+the absolute signals are what a dispatcher and a crew call by name. A permissive signal, a block, a section and a
+track circuit have IDs that nobody reads.
 
 **A place is a named collection of objects**, such as Corporal. It has an ID, everything at a place
 nests under it, and an ID is read within its place ([Layout File](FileForm.md#22-place-kind-id) 2.2). A place

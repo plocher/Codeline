@@ -15,7 +15,7 @@
     "line": {
      "Coast": {
       "locations": [
-       {"id": "Corporal", "distance": 83.1},
+       {"id": "Corporal", "distance": 83.0},
        {"id": "Beet Loader", "distance": 83.3},
        {"id": "Sargent", "distance": 83.6}
       ],
@@ -113,8 +113,8 @@
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "location": {"offset": -0.4}},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "location": {"offset": -0.2}}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.distance": 82.7},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "switch.distance": 82.9}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -186,7 +186,7 @@
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "location": {"offset": -0.1}}
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.distance": 83.5}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
@@ -285,7 +285,7 @@
   }
  },
  "derived": {
-  "of": "sha256:8123d23a35a5942e",
+  "of": "sha256:242185a6757c836d",
   "lines": {
    "Coast": {
     "between": {

@@ -440,11 +440,8 @@ def to(kind):
 
 
 def location_ref(path, v):
-    """File Form 4.4: the ID of a location on the line of the place, an object with `line`, or an offset from the place."""
-    if isinstance(v, dict) and set(v) == {"offset"}:
-        if not is_number(v["offset"]):
-            error(path + ("offset",), "it is not a number")
-    elif not (isinstance(v, str) and v):
+    """File Form 4.4: the ID of a location on the line of the place, or an object with `line`."""
+    if not (isinstance(v, str) and v):
         a_reference(path, v, ("location",), "reference to a location", at=False, line=True)
 
 
@@ -503,6 +500,7 @@ MACHINE = {"follows": (to("switch"), "O"), "location": (location_ref, "O"),
            "switch.operation": (word("POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"), "O"),
            "switch.retries": (whole("a whole number from 0 to 255", 0, 255), "O"),
            "switch.hand": (word("LH", "RH", "EQ", "LHC", "RHC"), "O"), "switch.size": (word("TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"), "O"),
+           "switch.distance": (number("a number of miles"), "O"),
            **{f"switch.{s}.{e}": (MPH, "O") for s in ("speed", "freight") for e in ("normal", "reverse")},
            **{f"switch.ceiling.{e}": (word(*CEILINGS), "O") for e in ("normal", "reverse")}}
 
@@ -791,8 +789,8 @@ CHECKS = {
     "track circuit block": ("track circuit", "A track circuit is in one block, or is an optical one at the joint between two (3.13)."),
     "empty block": ("block", "A block lists a track circuit (3.13)."),
     "mast placement": ("mast", "One joint lists a mast (3.15)."),
-    "offset": ("switch, derail, crossing, joint, edge, house or sign", "Two things of one kind at a place state two offsets (4.4)."),
-    "switch number": ("switch", "A switch that states a location has the number that the location gives (3.1, 4.4)."),
+    "switch distance": ("switch, derail", "Two switches of a place state two distances, and a follower has that of its leader (3.8)."),
+    "switch number": ("switch", "The number that the distance of a switch gives is odd or even as the layout names its switches (3.1, 3.8)."),
     "mast aspects": ("mast", "The rulebook of a mast has an entry for its family and its form (3.25)."),
     "mast family": ("railroad of the layout or of a subdivision", "The family of the masts is one that the railroad has had by the era (3.1)."),
     "era": ("railroad or rulebook of the layout or of a subdivision", "The era is not earlier than the first entry of the railroad, nor than the rulebook (3.24, 3.25)."),
@@ -933,8 +931,6 @@ def location_of(place, kind, name):
                           (kind, name))
     loc = PLACES[place].get(kind, {}).get(name, {}).get("location")
     home = place_location_of(place)
-    if isinstance(loc, dict) and "offset" in loc:       # an offset says how the thing is numbered: it is at its place
-        return home
     if isinstance(loc, dict):
         return loc["line"], loc["location"]
     if loc is not None:
@@ -1514,7 +1510,7 @@ def check_locations(ln):
 
 def check_location_ref(loc, lname, place, item):
     """A reference to a location (File Form 4.4) names one that exists."""
-    if loc is None or (isinstance(loc, dict) and "offset" in loc):
+    if loc is None:
         return
     line, name = (lname, loc) if isinstance(loc, str) else (loc["line"], loc["location"])
     if line is not None and (line not in LINES or name not in LINES[line].index):
@@ -1855,29 +1851,23 @@ def check_things():
             else:
                 check_location_ref(loc, (place_location_of(place) or (None,))[0], place, item)
     names = LAYOUT_REC.get("preferences", {}).get("switch names")
-    for place, _, name, r in things("switch") if names else ():       # File Form 3.1: the number that a location gives
-        loc, at = r.get("location"), location_of(place, "switch", name)
-        if loc is None or "follows" in r or at is None or at[0] not in LINES:
-            continue
-        here = next((l.get("distance") for l in LINES[at[0]].rec.get("locations", []) if l["id"] == at[1]), None)
-        if here is None:
-            continue
-        offset = loc["offset"] if isinstance(loc, dict) and "offset" in loc else None
-        n = math.floor((here + (offset or 0)) * 10 + 1e-6)
-        n -= (n - (0 if names == "milepost, even" else 1)) % 2
-        if name != str(n):
-            finding("switch number", place, {"switch": name},
-                    f"its offset {offset:g} from {here:g} gives {n}" if offset is not None else f"its location {at[1]}, at {here:g}, gives {n}")
-    for place, rec in PLACES.items():                   # two of a kind with one offset would have one number
-        for kind in LOCATED:
-            by = {}
+    for place, rec in PLACES.items():                   # File Form 3.8: the distance that a switch is named by
+        by = {}
+        for kind in ("switch", "derail"):
             for name, r in rec.get(kind, {}).items():
-                loc = r.get("location")
-                if isinstance(loc, dict) and "offset" in loc:
-                    by.setdefault(loc["offset"], []).append(name)
-            for offset, names in by.items():
-                for name in names[1:]:
-                    finding("offset", place, {kind: name}, f"its offset is {offset:g}, which is that of {kind} {names[0]}")
+                d = r.get("switch.distance")
+                if d is None:
+                    continue
+                if "follows" in r:
+                    finding("switch distance", place, {kind: name}, f"it follows {r['follows']}, and states a distance of its own")
+                    continue
+                if d in by:
+                    finding("switch distance", place, {kind: name}, f"its distance is {d:g}, which is that of {by[d]}")
+                by.setdefault(d, f"{kind} {name}")
+                n = round(d * 10)
+                if names and n % 2 != (0 if names == "milepost, even" else 1):
+                    finding("switch number", place, {kind: name},
+                            f"its distance {d:g} gives {n}, and the layout's switches are {'even' if names == 'milepost, even' else 'odd'}")
     for place, _, name, r in things("edge"):
         sub = r.get("leads to")
         if sub is not None and sub not in SUBDIVISIONS:

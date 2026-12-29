@@ -130,7 +130,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
 for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
-Corporal and beyond Sargent ends at edges named "end of layout". The layout numbers its switches by milepost: Corporal is at 83.1, and `827` and `829` state the offsets -0.4 and -0.2 from it; `835` states -0.1 from Sargent's 83.6. Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
+Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher's switches are named by their distances: Corporal is at 83.0, and its switches state 82.7 and 82.9; Sargent is at 83.6, and its switch states 83.5. The two switches of the Beet Loader are a crew's, state no distance, and are named by their IDs, `1` and `3`. Passenger trains have 60 mph west of switch `829` and 50 east of it, and freight trains 40 throughout. Switch `829`, where two main tracks become one, states the size `MEDIUM`, and the two switches of the Beet Loader `SMALL`; `827` and `835` state none. No switch states a speed. The file has no finding. The parts `railroads` and
 `rulebooks` are those of 3.24 and 3.25.
 
 <details>
@@ -154,7 +154,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The layout numb
     "line": {
      "Coast": {
       "locations": [
-       {"id": "Corporal", "distance": 83.1},
+       {"id": "Corporal", "distance": 83.0},
        {"id": "Beet Loader", "distance": 83.3},
        {"id": "Sargent", "distance": 83.6}
       ],
@@ -223,8 +223,8 @@ Corporal and beyond Sargent ends at edges named "end of layout". The layout numb
     "830": {"signal.time": 2000}
    },
    "switch": {
-    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "location": {"offset": -0.4}},
-    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "location": {"offset": -0.2}}
+    "827": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"section": "S2", "end": "b"}, "track circuits": ["827T1"], "switch.authorization": "LOCKED", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "beet trains", "main track"], "switch.distance": 82.7},
+    "829": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J5", "end": "right"}, "reverse": {"irj": "J2", "end": "right"}, "track circuits": ["829T1"], "switch.authorization": "DISPATCHER", "switch.operation": "SPRING", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "switch.distance": 82.9}
    },
    "track circuit": {
     "827T1": {"detector": "current-sensing"},
@@ -296,7 +296,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The layout numb
     "835T1": {"detector": "current-sensing"}
    },
    "switch": {
-    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "location": {"offset": -0.1}}
+    "835": {"common": {"irj": "J3", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J4", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "beet trains", "main track"], "track circuits": ["835T1"], "switch.distance": 83.5}
    },
    "edge": {
     "E1": {"name": "end of layout", "track": {"section": "S2", "end": "b"}, "tags": ["Coast", "main track"]}
@@ -602,18 +602,13 @@ importers write what follows from a preference on the things themselves, and eve
 </td><td>
 
 **`switch names`** · `"milepost"` or `"milepost, even"` · Optional · Default: none<br>
-The number of a dispatcher's switch that states a location (4.4): the distance of its place and its offset, or that of the location that it names, in tenths, as
-the odd number at or below it. Corporal is at 83.1: a switch with the offset -0.2 is `829`, and one with -0.4 is `827`.
-`"milepost, even"` gives the even number at or below it, as a railroad that numbers its signals odd does. A crew's
-switch takes the least odd number that the place has not used: `1`, `3`, `5`.
+Whether the number that the distance of a switch gives (3.8) is odd, `"milepost"`, or even, `"milepost, even"`, as on
+a railroad that numbers its signals odd. A switch whose number is of the other kind is a finding. A design tool gives a
+crew's switch the least odd number that the place has not used: `1`, `3`, `5`.
 
 **`signal names`** · `"switch + 1"` or `"switch - 1"` · Optional · Default: none<br>
 The ID of the signal of a switch: the number of the switch that it protects, and one more or one less. The signal of
 switch `829` is `830`.
-
-**A switch that states a location has the number that the location gives**: the distance of its place and its offset,
-or the distance of the location that it names. One that has another ID is a finding. A switch that states no location
-has the ID that it was given, and so has every switch of a layout that states no `switch names`.
 
 </td></tr>
 <tr><th colspan="2" align="left">Other fields, with example values</th></tr>
@@ -1687,6 +1682,7 @@ The track circuits whose detectors stand at the switch (3.13). An empty list: it
 ```js
 "switch.retries": 3,
 "switch.size": "MEDIUM",
+"switch.distance": 82.9,
 ```
 
 </td><td>
@@ -1696,6 +1692,12 @@ How often a command is repeated to points that do not arrive.
 
 **`switch.size`** · `"TINY"`, `"SMALL"`, `"DEFAULT"`, `"MEDIUM"` or `"LARGE"` · Optional · Default: `"DEFAULT"`<br>
 How large the switch is. The rulebook gives the speed of its diverging path (3.25; [Data Model](DataModel.md#speed) 3.4).
+
+**`switch.distance`** · number, miles on the line of the place · Optional · Default: none<br>
+What the switch is named by ([Data Model](DataModel.md#where-a-thing-is-installed) 3.4). Its name is the distance in
+tenths of a mile: 82.9 gives `829`. A switch that states none is named by its ID, as a crew's switch off the main
+track is. A follower states none: it has the distance of its leader. Two switches of a place with one distance are a
+finding, and so is a follower that states one.
 
 </td></tr>
 <tr valign="top"><td>
@@ -3396,16 +3398,6 @@ A **location** is a named point of a line, with a record in the line (3.3). Thin
 "location": {"line": "Coast", "location": "Beet Loader"}
 ```
 
-A thing of a place can state an offset in its place: a number of miles from the location of its place, negative
-toward the low end of the line.
-
-```json
-"location": {"offset": -0.2}
-```
-
-**An offset says how the thing is numbered.** The thing is at the location of its place for every other purpose
-([Data Model](DataModel.md#where-a-thing-is-installed) 3.4). Two things of one kind at a place with one offset are a finding.
-
 A place states the second form, and so does a thing whose place states no location. **A thing in a place is at the location
 of its place unless it states one of its own.** A thing with neither is a finding. A mast has the location of its joint, and a
 section has none.
@@ -3611,8 +3603,8 @@ The order of the fields:
 | A recipe | `shows`, `hides`, `expands`. A selection: `types`, `tags`, `layers`, `groups`, `places` |
 | An ignored finding | `check`, `item`, `reason` |
 | `section` | `a`, `b`, `length`, `track class` |
-| `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
-| `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `switch` | `common`, `normal`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.distance`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
+| `derail` | `common`, `reverse`, `follows`, `location`, `track circuits`, `switch.authorization`, `switch.operation`, `switch.retries`, `switch.hand`, `switch.size`, `switch.distance`, `switch.speed.normal`, `switch.speed.reverse`, `switch.freight.normal`, `switch.freight.reverse`, `switch.ceiling.normal`, `switch.ceiling.reverse` |
 | `crossing` | `tracks`, `location` |
 | `irj` | `left`, `right`, `location`, `masts`, `method`, `track circuits` |
 | `joint` | `left`, `right`, `location` |

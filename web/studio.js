@@ -30,7 +30,7 @@ const Studio = (() => {
     "switch.authorization": {words: ["DISPATCHER", "DUAL", "LOCKED", "CREW"]},
     "switch.operation": {words: ["POWER", "SPRING", "AUTOMATIC", "VARIABLE", "MANUAL"]},
     "switch.hand": {words: ["LH", "RH", "EQ", "LHC", "RHC"]},
-    "switch.retries": {whole: [0, 255]}, "switch.size": {words: ["TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"]},
+    "switch.retries": {whole: [0, 255]}, "switch.distance": {number: true}, "switch.size": {words: ["TINY", "SMALL", "DEFAULT", "MEDIUM", "LARGE"]},
     "switch.speed.normal": MPH, "switch.speed.reverse": MPH, "switch.freight.normal": MPH, "switch.freight.reverse": MPH,
     "switch.ceiling.normal": CEILING, "switch.ceiling.reverse": CEILING,
   };

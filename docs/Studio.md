@@ -280,21 +280,20 @@ Studio offers from the method of operation of the track that the designer works 
 | Masts and signs are placed on a line that has speed bands | Can move the limits of those bands to the masts and the signs that stand there, and delete each location that nothing refers to any more ([`Object:BAND`](DataModelObjects.md#18-objectband)). |
 | A platform is placed | Takes its side from the side of the track where it is drawn. Its centerline is at the station until the designer moves it. |
 
-**Studio numbers the switches, and renumbers them.** At this point it seems correct that the designer works on the
-symbols, and that Studio keeps the IDs behind them (owner, 2026-12-28; [Data Model](DataModel.md#where-a-thing-is-installed) 3.4):
+**Studio suggests the distance of a switch.** At this point it seems correct that the designer works on the symbols,
+and that the name of a dispatcher's switch is a number that Studio proposes and the designer keeps or changes (owner,
+2026-12-28; [Data Model](DataModel.md#where-a-thing-is-installed) 3.4):
 
 | When | Studio |
 | :--- | :--- |
-| A switch is placed | Gives it a free number of its place, and no location. |
-| The designer gives a switch an offset, or a location of its own | Gives the switch the number that it gives, and changes what is tied to it and every reference to them: its followers, its signal, the masts of the signal. |
-| The designer nudges an offset, or changes the milepost of a place | The same, for each switch that states an offset there. |
-| The designer types a number for a switch that states a location | Sets the offset that gives that number. |
-| A group is moved or copied to another place | Keeps its offsets, and numbers its switches and what is tied to them from the new place. |
+| A dispatcher's switch is placed | Gives it a distance near the milepost of its place, in the order of its neighbours and odd or even as `switch names` says. |
+| A crew's switch is placed off the main track | Gives it a free ID of its place, and no distance. |
+| The designer types a name for a switch | Sets the distance that gives that name. |
+| The milepost of a place changes, or a group is moved or copied to another place | Adds the change in milepost to the distance of each switch. |
 | Any other thing is placed, moved or copied | Gives it a free ID of its kind. Nothing reads meaning from it. |
 
-**Not built:** all of this but the first row. The page
-gives a thing another ID on the designer's word, without what is tied to it (section 8). The deriver finds a switch
-whose ID is not what its location gives.
+**Not built:** all of this but the free ID. The page shows the distance of a switch as a field that the designer
+changes (section 8), and gives a thing another ID on the designer's word.
 
 **A switch comes with its authorization and its operation stated.** At this point it seems correct that Studio places a switch as an object of one kind, whose authorization and
 operation are filled in, and that a check finds a switch that lacks either (owner, 2026-12-26; [File Form](FileForm.md#38-switch) 3.8 and 5.3). A follower has the
@@ -435,7 +434,7 @@ or a box for a number or a text. `(not stated)` takes the field out of the recor
 | Station | `passenger` |
 | Place | `control point`, `operator` |
 | Section | `length`, `track class` |
-| Switch, derail | `follows` (a switch of the place), `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.size`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
+| Switch, derail | `follows` (a switch of the place), `switch.authorization`, `switch.operation`, `switch.hand`, `switch.retries`, `switch.size`, `switch.distance`, `switch.speed.*`, `switch.freight.*`, `switch.ceiling.*` |
 | Track circuit | `detector` |
 | Signal | `signal.time` |
 | Mast | `kind`, `direction`, `heads`, `mast family`, `form`, `grade plate` |
