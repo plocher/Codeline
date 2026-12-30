@@ -1,0 +1,88 @@
+# Handoff, 2026-12-30: the Coast at level 3, and the example parked
+
+For the session that takes this work over. Read `AGENTS.md` first, then milestone M4 in
+`docs/Roadmap.md` section 4, then this note. It says where the work stands on 2026-12-30,
+what was ruled since the notes of 2026-12-26 and where each ruling is written, and where
+the next two pieces of work start. It is a record and is not kept up to date: the
+documents it names are the authority. The earlier notes still hold for what they cover.
+
+Branch `claude/appliance-model-33ad9c`, pull request 35.
+
+## 1. Where things are
+
+| Thing | State |
+| :--- | :--- |
+| `tools/coast.design.json` | 22 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 105 masts, 32 signals, 18 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Yard are at level 1. No level 4. Its 19 findings are those it had at level 1: the sides of 16 platforms, one equation, two subdivisions that edges name. |
+| `docs/examples/corporal.design.json` | The documents' example, parked. 8 places, levels 0 to 3, and level 4 at Corporal and Sargent. No finding. `docs/FileForm.md` 2.3 prints it and `scenarios/model_givens_checked.py` pins it. |
+| `tools/spcoast.design.json` | The stand-in, a reference. Nothing is tuned to it. |
+| `tools/derive_model.py` | Derives both files. A place that states no level 4 is complete. |
+| `web/viewer.html` | Draws both files in its three tabs. `docs/TrackPlanMethod.md` states its rules. |
+| `tools/studio.py`, `web/studio.js` | The Studio trial, as `docs/Studio.md` section 8 describes it. |
+
+## 2. What was built
+
+**The example grew east** from Sargent to Castroville: Logan (the end of double track), Aromas
+(two crossovers), Watsonville Yard, Watsonville Junction (the end of double track and a wye
+to the Santa Cruz Branch) and Castroville (a siding and the junction with the Monterey
+Branch). Each branch is an edge.
+
+**The patterns** that came out of it are written in `docs/Studio.md` section 7, "The
+patterns of a signalled place": a dispatcher's switch, a crossover, a siding, the end of
+double track, a wye, a junction with a branch.
+
+**The fold.** `prototypes/fileform2/fold.py` put the example's places into the Coast in
+place of the Coast's Corporal, Logan, Aromas, Watsonville Yard and Watsonville Junction,
+and applied the patterns to the Coast's own places from Delmas to Carnadero. What it
+changed in the Coast's level 1:
+
+- The switches of the places it signalled have IDs that say nothing (`SW1`), as the
+  example's have. A switch is named by its distance.
+- Mack and Michael repeated the names 477 and 481. Mack's third switch is now 483, and
+  Michael's are 485 and 487 with 487A.
+- The two ends of the Gilroy siding state distances: 777 and 781 (Roadmap section 6, item 29).
+- The follower of each crossover lost its number: 475 is 477A, 479 is 481A, 513 is 515A,
+  509 is 511A.
+- The track east of Corporal is the example's simplification of the prototype: one yard
+  track at Watsonville Yard, the wye off Main 1, switches 979, 1067, 1081 and 1083.
+
+## 3. What was ruled, and where it is written
+
+| Ruling (owner) | Written in |
+| :--- | :--- |
+| A design is complete at level 3. A missing statement of level 4 is no finding. Wiring is not made up. (2026-12-30) | `docs/DataModel.md` 3.6; `docs/FileForm.md` 3.20; `docs/Roadmap.md` M4 |
+| Automatic block signaling is no method of authority: CTC, DTC, track warrants and train orders layer on it. One block between interlockings is the norm on a layout. | `docs/DataModel.md` 3.3; `docs/Studio.md` 7, "Dark, ABS and CTC" |
+| A leg is never flatter than 45 degrees: a unit across for each lane. | `docs/TrackPlanMethod.md` |
+| The timetable draws a crossover, and the arrows of the current of traffic stand where double track begins and ends. | `docs/TrackPlanMethod.md` |
+| The Coast is what a layout could model, and its yards are layout design work. A design need not be at one level everywhere. (2026-12-30) | `docs/Roadmap.md` M4, "The sources" and "The levels" |
+| The example is parked as the documents' example, and development goes on in the Coast. (2026-12-30) | `docs/Roadmap.md` M4, "The sources"; section 6, item 27; `AGENTS.md` |
+
+## 4. Where the next work starts
+
+**The Smart Appliances** (M5's design, and the binding of M4). The Coast states every
+appliance by derivation and nothing below it. `uv run python tools/expand_layout.py
+tools/coast.design.json` prints them. What stands behind an appliance is open: simulated,
+stand-alone over MQTT, a proxy for remote inputs and outputs such as C/MRI, or local over
+I2C (`docs/DataModel.md` 3.6). The example's level 4 at Corporal and Sargent is the one
+worked case of the last kind, with wiring that is made up.
+
+**The simulation** (M4's bar). An office and its field units run from levels 0 to 3 of a
+design file. Nothing in the new chain runs a railroad yet: `src/codeline/model/` builds CP
+Corporal by hand in `testing/CorporalModel.h`, and nothing builds the objects from a
+design file. The Coast is the file to run.
+
+## 5. What is open
+
+- The owner's Studio working copy `build/studio/tools/coast.design.json` is of the Coast
+  before the fold, with one change: band `M5` without its currents of traffic, which he
+  took back the same day. `tools/studio.py` shows it in place of the file until it is
+  discarded on the page.
+- The Coast's speed bands begin at Corporal. The prototype's 34 are at commit 3dce197
+  (Roadmap section 6, item 26).
+- Every track of the Coast west of Corporal carries the tag `main track` (the same item).
+  The patterns took a reverse leg with no main track ID for a dwarf's leg.
+- Switches 1 and 3 of Michael are the dispatcher's and state no distance: each is named by
+  its ID, and so is its signal.
+- In the viewer: mast names crowd at Lick, Aromas and inside the wye; a reversing loop is
+  not drawn (issue 72).
+- Set aside: a yard ladder with one signal, an entrance-exit selector, hidden staging, a
+  second subdivision at a junction, the small example under timetable and train orders.

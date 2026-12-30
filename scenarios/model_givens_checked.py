@@ -1348,6 +1348,8 @@ got = covers(design, "Corporal", "827T1")[1]
 check(len(got) == 2 and "track circuit placement: 827T1: it is placed twice" in got[1] + got[0],
       f"two switches with an insulated joint between them that list one track circuit: a finding on it{'' if len(got) == 2 else f'; got {got}'}")
 
+WORKED = [(p, s) for p, r in COAST["places"].items() for s, sw in r.get("switch", {}).items()      # by the dispatcher: its own
+          if r["switch"][sw.get("follows", s)].get("switch.authorization") in ("DISPATCHER", "DUAL", "LOCKED")]     # or its leader's
 SWITCHES = [(p, s) for p, r in COAST["places"].items() for s in r.get("switch", {})]
 design = copy.deepcopy(COAST)
 at(design, ("places", "Shark"))["track circuit"] = {"X": {"on": {"section": "S1"}, "detector": "current-sensing"}}
@@ -1360,9 +1362,11 @@ for p, s in SWITCHES:
 for method in ("CTC", "TT&TO"):
     at(design, ("layout", "subdivision", "Coast", "method"))["is"] = method
     found = findings(json.loads(run(json.dumps(design))[1])["derived"])
-    expected = sorted(f"{p}: OS section: {s}: it states no track circuit: a switch that the dispatcher works or releases has OS detection" for p, s in SWITCHES)
-    check(sorted(f for f in found if ": OS section: " in f) == expected and set(KNOWN["coast.design.json"]) <= set(found),
-          f"the Coast with an empty list on each of its {len(SWITCHES)} switches has a finding on each, under {method}")
+    expected = sorted(f"{p}: OS section: {s}: it states no track circuit: a switch that the dispatcher works or releases has OS detection" for p, s in WORKED)
+    check(sorted(f for f in found if ": OS section: " in f and ": it states no track circuit: " in f) == expected
+          and set(KNOWN["coast.design.json"]) <= set(found),
+          f"the Coast with an empty list on each of its {len(SWITCHES)} switches has a finding on each of the {len(WORKED)} "
+          f"that the dispatcher works or releases, under {method}")
 
 # ------------------------------------------------------------ warnings (File Form 5.4)
 WARNINGS = [

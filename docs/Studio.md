@@ -318,6 +318,43 @@ authorization of its leader and states only its operation, which is one with a m
 - How the designer groups track circuits into blocks on the screen.
 - What Studio does with the insulated joints of a siding when a line with ABS is made CTC.
 
+### The patterns of a signalled place
+
+The example file states each of these at levels 2 and 3, and `tools/coast.design.json` repeats them from Delmas to
+Castroville. A pattern is what the designer states: the deriver writes the routes, the names and the appliances from it. The
+fields are those of the [Layout File](FileForm.md) 3.8 to 3.15 and 3.19.
+
+**A dispatcher's switch.** One switch states `DISPATCHER` and its distance, and has:
+
+| The thing | What is stated |
+| :--- | :--- |
+| Insulated joints | One at each of its three ends. |
+| A track circuit | One of its own, the OS section, with its block. Its ID is the switch's number and `T1`, such as `895T1`. |
+| A signal | One, with its time. Its name is the switch's number plus one, such as `896`. |
+| A mast at the points | Two heads, for trains toward the switch. |
+| A mast on each leg | One head, for trains toward the switch. A dwarf on a reverse leg that is no main track. |
+| A track circuit on each stretch | One on each section that ends at one of its joints, with its block. |
+
+**A crossover.** Two switches on two tracks whose reverse legs meet. One leads and states the distance. The other states
+`follows` and the letter `A`, and is named by its leader: `905A`. One insulated joint is the leg, and each switch has a track
+circuit of its own: `905T1` and `905T2`. One signal has the four masts: two heads at each common end and one head at each
+normal end.
+
+**A siding.** Two switches whose normal legs and whose reverse legs meet. Each switch is a control point with a signal of its
+own: `777` with `778`, and `781` with `782`.
+
+**The end of double track.** A dispatcher's switch whose two legs are the two main tracks. The `mains` band of the double
+track ends at it, and the band of the single track begins there.
+
+**A wye.** Three dispatcher's switches, each with the pattern of one switch. The track of one leg turns around: both of its
+ends are on the same side of their joints, `left` at both or `right` at both.
+
+**A junction with a branch.** A dispatcher's switch whose reverse leg ends at an edge. The edge states the name of where the
+branch leads. Its mast is a tall one.
+
+**An interlocking.** A place with a controlled mast is one, and one field unit holds it. A place with these patterns is
+complete at level 3 ([Data Model](DataModel.md) 3.6).
+
 ### Main track, groups, patterns, recipes and checks
 
 At this point these seem correct, except where a note is marked as proposed (owner, 2026-12-22).
