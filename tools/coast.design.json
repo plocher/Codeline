@@ -110,7 +110,7 @@
        },
        {
         "id": "Gilroy",
-        "distance": 77.0
+        "distance": 77.46
        },
        {
         "id": "Gilroy Interchange",
@@ -8238,7 +8238,7 @@
   }
  },
  "derived": {
-  "of": "sha256:8e27b72e384c89fc",
+  "of": "sha256:2a67cfcda042d151",
   "lines": {
    "Coast": {
     "between": {
