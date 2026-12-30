@@ -132,7 +132,7 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 | Watsonville Yard | The switches `953` and `971` to the yard, which is beyond two edges. The reverse legs and the edges are yard track: their tags are `Coast` and `yard`, and they are dark. Signals `954` and `972`, each with a dwarf on the yard leg. |
 | Watsonville Junction | Switch `973`, where the two main tracks become one. Signal `974`. |
 
-East of Sargent the file is stated through level 3: each place has its detection, signals, masts and a field unit. The four field units run on no processor, and the deriver has a finding for each.
+Each of the six places with an interlocking has a field unit, and each field unit runs on a processor of its own, named after its place. The office `SouthCTC` has a CODE contact, the levers and the track lamps of each place east of Sargent.
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
 for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond

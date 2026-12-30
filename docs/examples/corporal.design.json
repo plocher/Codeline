@@ -460,7 +460,12 @@
    "chips": {
     "0x1A": {"type": "MAX7313"},
     "0x1B": {"type": "MAX7313"},
-    "0x1C": {"type": "MAX7313"}
+    "0x1C": {"type": "MAX7313"},
+    "0x1D": {"type": "MAX7313"},
+    "0x1E": {"type": "MAX7313"},
+    "0x1F": {"type": "MAX7313"},
+    "0x20": {"type": "MAX7313"},
+    "0x21": {"type": "MAX7313"}
    },
    "transports": {
     "MQTT": {"kind": "MQTT", "broker": "192.168.1.21:1883", "encodings": {"AAR": {"topic": "/layout/SPCoast/codeline"}}}
@@ -471,7 +476,19 @@
     {"type": "SIGNAL_LEVER", "serves": {"at": "Corporal", "signal control": "SG2"}, "wiring": {"HS": "0x1B/10", "NGK": "0x1B/13", "NGS": "0x1B/9", "SGK": "0x1B/14", "SGS": "0x1B/11", "STOP": "0x1B/15"}},
     {"type": "SWITCH_LEVER", "serves": {"at": "Corporal", "switch control": "SW2"}, "wiring": {"NWK": "0x1B/0", "NWS": "0x1B/7", "RWK": "0x1B/1", "RWS": "0x1B/6"}},
     {"type": "SIGNAL_LEVER", "serves": {"at": "Sargent", "signal control": "SG1"}, "wiring": {"HS": "0x1C/10", "NGK": "0x1C/13", "NGS": "0x1C/9", "SGK": "0x1C/14", "SGS": "0x1C/11", "STOP": "0x1C/15"}},
-    {"type": "SWITCH_LEVER", "serves": {"at": "Sargent", "switch control": "SW1"}, "wiring": {"NWK": "0x1C/0", "NWS": "0x1C/7", "RWK": "0x1C/1", "RWS": "0x1C/6"}}
+    {"type": "SWITCH_LEVER", "serves": {"at": "Sargent", "switch control": "SW1"}, "wiring": {"NWK": "0x1C/0", "NWS": "0x1C/7", "RWK": "0x1C/1", "RWS": "0x1C/6"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Logan", "switch control": "SW1"}, "wiring": {"NWK": "0x1D/2", "RWK": "0x1D/3", "RWS": "0x1D/4", "NWS": "0x1D/5"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Logan", "signal control": "SG1"}, "wiring": {"NGS": "0x1D/6", "HS": "0x1D/7", "SGS": "0x1D/8", "NGK": "0x1D/9", "SGK": "0x1D/10", "STOP": "0x1D/11"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Aromas", "switch control": "SW1"}, "wiring": {"NWK": "0x1D/14", "RWK": "0x1D/15", "RWS": "0x1E/0", "NWS": "0x1E/1"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Aromas", "switch control": "SW3"}, "wiring": {"NWK": "0x1E/4", "RWK": "0x1E/5", "RWS": "0x1E/6", "NWS": "0x1E/7"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Aromas", "signal control": "SG1"}, "wiring": {"NGS": "0x1E/9", "HS": "0x1E/10", "SGS": "0x1E/11", "NGK": "0x1E/12", "SGK": "0x1E/13", "STOP": "0x1E/14"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Aromas", "signal control": "SG2"}, "wiring": {"NGS": "0x1E/15", "HS": "0x1F/0", "SGS": "0x1F/1", "NGK": "0x1F/2", "SGK": "0x1F/3", "STOP": "0x1F/4"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Watsonville Yard", "switch control": "SW1"}, "wiring": {"NWK": "0x1F/7", "RWK": "0x1F/8", "RWS": "0x1F/9", "NWS": "0x1F/10"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Watsonville Yard", "switch control": "SW2"}, "wiring": {"NWK": "0x1F/12", "RWK": "0x1F/13", "RWS": "0x1F/14", "NWS": "0x1F/15"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Watsonville Yard", "signal control": "SG1"}, "wiring": {"NGS": "0x20/0", "HS": "0x20/1", "SGS": "0x20/2", "NGK": "0x20/3", "SGK": "0x20/4", "STOP": "0x20/5"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Watsonville Yard", "signal control": "SG2"}, "wiring": {"NGS": "0x20/6", "HS": "0x20/7", "SGS": "0x20/8", "NGK": "0x20/9", "SGK": "0x20/10", "STOP": "0x20/11"}},
+    {"type": "SWITCH_LEVER", "serves": {"at": "Watsonville Junction", "switch control": "SW1"}, "wiring": {"NWK": "0x20/14", "RWK": "0x20/15", "RWS": "0x21/0", "NWS": "0x21/1"}},
+    {"type": "SIGNAL_LEVER", "serves": {"at": "Watsonville Junction", "signal control": "SG1"}, "wiring": {"NGS": "0x21/2", "HS": "0x21/3", "SGS": "0x21/4", "NGK": "0x21/5", "SGK": "0x21/6", "STOP": "0x21/7"}}
    ],
    "elements": [
     {"type": "CONTACT", "serves": {"code": "Corporal"}, "wiring": {"CONTACT": "0x1B/12"}},
@@ -484,12 +501,108 @@
     {"type": "LAMP", "serves": {"line": "Coast", "traffic lamp": "832T", "direction": "right"}, "wiring": {"LAMP": "0x1A/8"}},
     {"type": "LAMP", "serves": {"at": "Corporal", "lamp": "825TK"}, "wiring": {"LAMP": "0x1A/2"}},
     {"type": "CONTACT", "serves": {"at": "Corporal", "maintainer call": "1MC"}, "wiring": {"CONTACT": "0x1A/12"}},
-    {"type": "LAMP", "serves": {"at": "Corporal", "maintainer call": "1MC"}, "wiring": {"LAMP": "0x1B/8"}}
+    {"type": "LAMP", "serves": {"at": "Corporal", "maintainer call": "1MC"}, "wiring": {"LAMP": "0x1B/8"}},
+    {"type": "CONTACT", "serves": {"code": "Logan"}, "wiring": {"CONTACT": "0x1D/0"}},
+    {"type": "LAMP", "serves": {"at": "Logan", "track lamp": "895T1"}, "wiring": {"LAMP": "0x1D/1"}},
+    {"type": "CONTACT", "serves": {"code": "Aromas"}, "wiring": {"CONTACT": "0x1D/12"}},
+    {"type": "LAMP", "serves": {"at": "Aromas", "track lamp": "905T1"}, "wiring": {"LAMP": "0x1D/13"}},
+    {"type": "LAMP", "serves": {"at": "Aromas", "track lamp": "905T2"}, "wiring": {"LAMP": "0x1E/2"}},
+    {"type": "LAMP", "serves": {"at": "Aromas", "track lamp": "951T1"}, "wiring": {"LAMP": "0x1E/3"}},
+    {"type": "LAMP", "serves": {"at": "Aromas", "track lamp": "951T2"}, "wiring": {"LAMP": "0x1E/8"}},
+    {"type": "CONTACT", "serves": {"code": "Watsonville Yard"}, "wiring": {"CONTACT": "0x1F/5"}},
+    {"type": "LAMP", "serves": {"at": "Watsonville Yard", "track lamp": "953T1"}, "wiring": {"LAMP": "0x1F/6"}},
+    {"type": "LAMP", "serves": {"at": "Watsonville Yard", "track lamp": "971T1"}, "wiring": {"LAMP": "0x1F/11"}},
+    {"type": "CONTACT", "serves": {"code": "Watsonville Junction"}, "wiring": {"CONTACT": "0x20/12"}},
+    {"type": "LAMP", "serves": {"at": "Watsonville Junction", "track lamp": "973T1"}, "wiring": {"LAMP": "0x20/13"}}
+   ]
+  },
+  "Logan": {
+   "board": "cpNode-Xiao",
+   "runs": [{"field unit": "Logan"}],
+   "boards": [
+    {"type": "cpNode-IOX", "chips": {"0x20": {"type": "MCP23017"}}}
+   ],
+   "devices": [
+    {"type": "SWITCH_OS", "serves": [{"at": "Logan", "switch": "SW1"}, {"at": "Logan", "track circuit": "895T1"}], "wiring": {"M": "0x20/0", "N": "0x20/1", "R": "0x20/2", "OCC": "0x20/3"}},
+    {"type": "MAST", "serves": {"at": "Logan", "mast": "M1"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/4", "S1": "0x20/5"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/6", "S1": "0x20/7"}}]},
+    {"type": "MAST", "serves": {"at": "Logan", "mast": "M2"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}]},
+    {"type": "MAST", "serves": {"at": "Logan", "mast": "M3"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]}
+   ],
+   "elements": [
+    {"type": "SENSOR", "serves": {"at": "Logan", "track circuit": "896T"}, "wiring": {"OCC": "0x20/12"}, "holdoff.dropout_ms": 1500},
+    {"type": "SENSOR", "serves": {"at": "Logan", "track circuit": "897T"}, "wiring": {"OCC": "0x20/13"}, "holdoff.dropout_ms": 1500}
+   ]
+  },
+  "Aromas": {
+   "board": "cpNode-Xiao",
+   "runs": [{"field unit": "Aromas"}],
+   "boards": [
+    {"type": "cpNode-IOX", "chips": {"0x20": {"type": "MCP23017"}}},
+    {"type": "cpNode-IOX", "chips": {"0x21": {"type": "MCP23017"}}},
+    {"type": "cpNode-IOX", "chips": {"0x22": {"type": "MCP23017"}}}
+   ],
+   "devices": [
+    {"type": "SWITCH_OS", "serves": [{"at": "Aromas", "switch": "SW1"}, {"at": "Aromas", "track circuit": "905T1"}], "wiring": {"M": "0x20/0", "N": "0x20/1", "R": "0x20/2", "OCC": "0x20/3"}},
+    {"type": "SWITCH_OS", "serves": [{"at": "Aromas", "switch": "SW2"}, {"at": "Aromas", "track circuit": "905T2"}], "wiring": {"M": "0x20/4", "N": "0x20/5", "R": "0x20/6", "OCC": "0x20/7"}},
+    {"type": "SWITCH_OS", "serves": [{"at": "Aromas", "switch": "SW3"}, {"at": "Aromas", "track circuit": "951T1"}], "wiring": {"M": "0x20/8", "N": "0x20/9", "R": "0x20/10", "OCC": "0x20/11"}},
+    {"type": "SWITCH_OS", "serves": [{"at": "Aromas", "switch": "SW4"}, {"at": "Aromas", "track circuit": "951T2"}], "wiring": {"M": "0x20/12", "N": "0x20/13", "R": "0x20/14", "OCC": "0x20/15"}},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M1"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/0", "S1": "0x21/1"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x21/2", "S1": "0x21/3"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M2"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/4", "S1": "0x21/5"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M3"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/6", "S1": "0x21/7"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M4"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/8", "S1": "0x21/9"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x21/10", "S1": "0x21/11"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M5"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/12", "S1": "0x21/13"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x21/14", "S1": "0x21/15"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M6"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x22/0", "S1": "0x22/1"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M7"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x22/2", "S1": "0x22/3"}}]},
+    {"type": "MAST", "serves": {"at": "Aromas", "mast": "M8"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x22/4", "S1": "0x22/5"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x22/6", "S1": "0x22/7"}}]}
+   ],
+   "elements": [
+    {"type": "SENSOR", "serves": {"at": "Aromas", "track circuit": "906T"}, "wiring": {"OCC": "0x22/8"}, "holdoff.dropout_ms": 1500},
+    {"type": "SENSOR", "serves": {"at": "Aromas", "track circuit": "907T"}, "wiring": {"OCC": "0x22/9"}, "holdoff.dropout_ms": 1500},
+    {"type": "SENSOR", "serves": {"at": "Aromas", "track circuit": "952T"}, "wiring": {"OCC": "0x22/10"}, "holdoff.dropout_ms": 1500},
+    {"type": "SENSOR", "serves": {"at": "Aromas", "track circuit": "950T"}, "wiring": {"OCC": "0x22/11"}, "holdoff.dropout_ms": 1500}
+   ]
+  },
+  "Watsonville Yard": {
+   "board": "cpNode-Xiao",
+   "runs": [{"field unit": "Watsonville Yard"}],
+   "boards": [
+    {"type": "cpNode-IOX", "chips": {"0x20": {"type": "MCP23017"}}},
+    {"type": "cpNode-IOX", "chips": {"0x21": {"type": "MCP23017"}}}
+   ],
+   "devices": [
+    {"type": "SWITCH_OS", "serves": [{"at": "Watsonville Yard", "switch": "SW1"}, {"at": "Watsonville Yard", "track circuit": "953T1"}], "wiring": {"M": "0x20/0", "N": "0x20/1", "R": "0x20/2", "OCC": "0x20/3"}},
+    {"type": "SWITCH_OS", "serves": [{"at": "Watsonville Yard", "switch": "SW2"}, {"at": "Watsonville Yard", "track circuit": "971T1"}], "wiring": {"M": "0x20/4", "N": "0x20/5", "R": "0x20/6", "OCC": "0x20/7"}},
+    {"type": "MAST", "serves": {"at": "Watsonville Yard", "mast": "M1"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Yard", "mast": "M2"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/12", "S1": "0x20/13"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Yard", "mast": "M3"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/14", "S1": "0x20/15"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Yard", "mast": "M4"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/0", "S1": "0x21/1"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Yard", "mast": "M5"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/2", "S1": "0x21/3"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x21/4", "S1": "0x21/5"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Yard", "mast": "M6"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x21/6", "S1": "0x21/7"}}]}
+   ],
+   "elements": [
+    {"type": "SENSOR", "serves": {"at": "Watsonville Yard", "track circuit": "954T"}, "wiring": {"OCC": "0x21/8"}, "holdoff.dropout_ms": 1500},
+    {"type": "SENSOR", "serves": {"at": "Watsonville Yard", "track circuit": "972T"}, "wiring": {"OCC": "0x21/9"}, "holdoff.dropout_ms": 1500}
+   ]
+  },
+  "Watsonville Junction": {
+   "board": "cpNode-Xiao",
+   "runs": [{"field unit": "Watsonville Junction"}],
+   "boards": [
+    {"type": "cpNode-IOX", "chips": {"0x20": {"type": "MCP23017"}}}
+   ],
+   "devices": [
+    {"type": "SWITCH_OS", "serves": [{"at": "Watsonville Junction", "switch": "SW1"}, {"at": "Watsonville Junction", "track circuit": "973T1"}], "wiring": {"M": "0x20/0", "N": "0x20/1", "R": "0x20/2", "OCC": "0x20/3"}},
+    {"type": "MAST", "serves": {"at": "Watsonville Junction", "mast": "M1"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/4", "S1": "0x20/5"}}, {"type": "HEAD_3MUX2A", "head": "B", "wiring": {"S0": "0x20/6", "S1": "0x20/7"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Junction", "mast": "M2"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/8", "S1": "0x20/9"}}]},
+    {"type": "MAST", "serves": {"at": "Watsonville Junction", "mast": "M3"}, "elements": [{"type": "HEAD_3MUX2A", "head": "A", "wiring": {"S0": "0x20/10", "S1": "0x20/11"}}]}
+   ],
+   "elements": [
+    {"type": "SENSOR", "serves": {"at": "Watsonville Junction", "track circuit": "974T"}, "wiring": {"OCC": "0x20/12"}, "holdoff.dropout_ms": 1500}
    ]
   }
  },
  "derived": {
-  "of": "sha256:a262dc1dde22689d",
+  "of": "sha256:fc412a159e5e2964",
   "lines": {
    "Coast": {
     "between": {
@@ -705,13 +818,11 @@
   },
   "field units": {
    "Corporal": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}},
-   "Sargent": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
-  },
-  "findings": [
-   {"check": "processor", "item": {"field unit": "Aromas"}, "text": "it runs on no processor"},
-   {"check": "processor", "item": {"field unit": "Logan"}, "text": "it runs on no processor"},
-   {"check": "processor", "item": {"field unit": "Watsonville Junction"}, "text": "it runs on no processor"},
-   {"check": "processor", "item": {"field unit": "Watsonville Yard"}, "text": "it runs on no processor"}
-  ]
+   "Sargent": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}},
+   "Logan": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}},
+   "Aromas": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}},
+   "Watsonville Yard": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}},
+   "Watsonville Junction": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
+  }
  }
 }
