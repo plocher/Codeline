@@ -177,7 +177,8 @@ between, the two joints stand in one column, the further right of the two. Their
 3. The along-the-track rules are applied until nothing moves.
 4. Each thing with a right-facing end that names an end in another place stands at least as
    far right as every other thing of the place, except a thing that lies, along the track, to
-   the left of another such thing.
+   the left of another such thing, and except the joint that stands in one column with it and
+   every thing that lies to the right of that joint.
 5. The along-the-track rules are applied again.
 6. The floor becomes 5 units past the rightmost thing of the place in lanes -1 to 1, and no
    less than it was.
@@ -299,7 +300,8 @@ limits of its band, and a run ends where the name changes. On the Coast the name
 **A platform** stands under the piece of the section that it serves, and under the upper one of two. The platforms of one station stand in line:
 at the station's place on the axis, or as near to it as the level part of every one of their pieces allows.
 
-**The axis.** A place stands at the middle of its things, and a station at its position between the places beside it. A station
+**The axis.** A place stands at the middle of its things, and a station at its position between the places beside it: between the last thing of the
+one and the first thing of the other. Two stations with no place stand at least 30 apart. Places that share a location have its name once. A station
 before the first place or past the last stands 2 units from the next. A point ([Layout File](FileForm.md#44-locations-and-points) 4.4) that names a thing of
 the plan is where that thing is drawn, and any other point is at its position on the axis.
 

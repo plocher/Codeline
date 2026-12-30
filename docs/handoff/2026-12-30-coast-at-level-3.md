@@ -42,7 +42,9 @@ changed in the Coast's level 1:
 - The two ends of the Gilroy siding state distances: 777 and 781 (Roadmap section 6, item 29).
   Each is a place of its own, Gilroy Interchange North and Gilroy Interchange South. The
   place Gilroy is gone: its switch 769 is in the interlocking Gilroy Yard, with the six
-  switches of the yard (`prototypes/fileform2/gilroy.py`).
+  switches of the yard (`prototypes/fileform2/gilroy.py`). Gilroy Yard is at 76.35 and both
+  ends of the siding at the location Gilroy Interchange, 77.46; Lonoke is a station before
+  Gilroy with no distance yet (`prototypes/fileform2/gilroy2.py`).
 - The follower of each crossover lost its number: 475 is 477A, 479 is 481A, 513 is 515A,
   509 is 511A.
 - The track east of Corporal is the example's simplification of the prototype: one yard

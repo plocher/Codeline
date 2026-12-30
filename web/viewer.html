@@ -554,7 +554,9 @@ function trackPlan(design, L) {
       // The track that leaves the place to the right leaves it beyond everything else in the place, except what
       // the track itself already puts behind another switch that leaves: that has its order from the track.
       const leaves = n => THROUGH[n.kind].some(end => { const f = far(n, end); return f && f[0].place !== pl && side(n, end) === 1; });
-      const inside = mine.filter(n => !leaves(n) && !mine.some(l => leaves(l) && aheadOf(n).has(l.id)));
+      // Nor what follows the joint that stands in one column with it: that track has its order from the same switch.
+      const twinOf = l => twins.filter(t => t.includes(l)).map(t => t.find(m => m !== l));
+      const inside = mine.filter(n => !leaves(n) && !mine.some(l => leaves(l) && (aheadOf(n).has(l.id) || twinOf(l).some(t => t === n || aheadOf(t).has(n.id)))));
       if (inside.length) for (const n of mine) if (leaves(n)) n.col = Math.max(n.col, Math.max(...inside.map(m => m.col)));
       relax();
       floor = Math.max(...mine.filter(n => Math.abs(n.lane) < 1.5).map(n => n.col), floor - APART) + APART;
@@ -1127,7 +1129,7 @@ function axisOf(L, plan) {
     c.a = Math.min(c.a, 70 + n.col * COL); c.b = Math.max(c.b, 70 + n.col * COL);
   }
   const anchors = Object.keys(cx).filter(pl => L.at[pl] !== undefined)
-    .map(pl => ({pos: L.at[pl], x: (cx[pl].a + cx[pl].b) / 2}))
+    .map(pl => ({pos: L.at[pl], x: (cx[pl].a + cx[pl].b) / 2, a: cx[pl].a, b: cx[pl].b}))
     .sort((a, b) => a.pos - b.pos);
   if (!anchors.length) return null;
   const xs = L.stops.map((_, i) => {
@@ -1135,8 +1137,13 @@ function axisOf(L, plan) {
     if (i <= first.pos) return first.x - (first.pos - i) * STATION * COL;
     if (i >= last.pos) return last.x + (i - last.pos) * STATION * COL;
     const k = anchors.findIndex(a => a.pos >= i), a = anchors[k - 1], b = anchors[k];
-    return a.x + (b.x - a.x) * (i - a.pos) / (b.pos - a.pos);
+    // A station between two places stands between their track: past the last thing of the one, before the first
+    // thing of the other.
+    const [xa, xb] = b.pos > i && a.b < b.a ? [a.b, b.a] : [a.x, b.x];
+    return xa + (xb - xa) * (i - a.pos) / (b.pos - a.pos);
   });
+  // Two stations with no track stand apart by the room of their names.
+  for (let i = 1; i < xs.length; i++) if (!anchors.some(a => a.pos === i) && xs[i] < xs[i - 1] + 30) xs[i] = xs[i - 1] + 30;
   const ends = xs.concat(anchors.map(a => a.x)), x0 = Math.min(...ends), x9 = Math.max(...ends);
   const width = Math.max(x9, ...Object.values(cx).map(c => c.b)) + 120;
   // The x of any position on the line, between the stations and the places beside it.
@@ -1235,9 +1242,12 @@ function drawTrack(design, plan, axis, L) {
 
   if (axis) for (const [pl, spot] of Object.entries(L.spotOf)) {   // a place that is at no station, over the track as well
     if (spot.station || !mid[pl]) continue;
+    // Places that share a location have its name once, over the track.
+    const here = Object.keys(L.spotOf).filter(q => L.spotOf[q] === spot && mid[q]);
+    if (here[0] !== pl) continue;
     const sx = axis.xAt(spot.pos);
     svg.append(el("text", {x: sx, y: 78, transform: `rotate(-35 ${sx} 78)`, class: "station", "data-thing": `|place|${pl}`},
-                  (places[pl]["control point"] === true ? "CP " : "") + pl));
+                  (here.every(q => places[q]["control point"] === true) ? "CP " : "") + (here.length > 1 ? spot.name : pl)));
     svg.append(el("text", {x: sx, y: 96, "text-anchor": "middle", class: "mp", "data-thing": `|place|${pl}`},
                   spot.distance === undefined ? "" : spot.distance.toFixed(1)));
   }

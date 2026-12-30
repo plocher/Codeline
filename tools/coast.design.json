@@ -102,20 +102,19 @@
         "distance": 75.1
        },
        {
+        "id": "Lonoke"
+       },
+       {
+        "id": "Gilroy Yard",
+        "distance": 76.35
+       },
+       {
         "id": "Gilroy",
         "distance": 77.0
        },
        {
-        "id": "Gilroy Yard",
+        "id": "Gilroy Interchange",
         "distance": 77.46
-       },
-       {
-        "id": "Gilroy Interchange North",
-        "distance": 77.7
-       },
-       {
-        "id": "Gilroy Interchange South",
-        "distance": 78.1
        },
        {
         "id": "Luchessa",
@@ -332,6 +331,7 @@
         }
        },
        "Rucker": {},
+       "Lonoke": {},
        "Gilroy": {
         "service": "passenger",
         "platforms": {
@@ -4834,7 +4834,7 @@
   "Gilroy Interchange North": {
    "location": {
     "line": "Coast",
-    "location": "Gilroy Interchange North"
+    "location": "Gilroy Interchange"
    },
    "control point": true,
    "section": {
@@ -5003,7 +5003,7 @@
   "Gilroy Interchange South": {
    "location": {
     "line": "Coast",
-    "location": "Gilroy Interchange South"
+    "location": "Gilroy Interchange"
    },
    "control point": true,
    "section": {
@@ -8238,7 +8238,7 @@
   }
  },
  "derived": {
-  "of": "sha256:774ca49c047c89ee",
+  "of": "sha256:8e27b72e384c89fc",
   "lines": {
    "Coast": {
     "between": {
