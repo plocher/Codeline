@@ -18,7 +18,7 @@ the straight main track route, sizes. This document states the order of work tha
 | lane | A level of the plan. Lane 0 is the lane of the seed. A lane number rises down the page. |
 | column | A position across the plan, in units. One unit is the width of a 45 degree leg from one lane to the next. |
 | turning end | The end of a switch that changes lane: `reverse`, or `normal` for a switch on a sloping lead (3.3). Only a switch has one. A derail is level track at all three ends. |
-| leg | The part of a piece that changes lane, drawn at 45 degrees. |
+| leg | The part of a piece that changes lane, drawn at 45 degrees: one unit across for each lane that it crosses. Where the columns leave it less room it is steeper, down to one unit across in all. It is never flatter: room beyond its width is level track. |
 | end's lane | The lane that an end reaches: the thing's lane, or for a turning end the lane at the far side of its leg. |
 | flat | Said of a piece whose two ends reach one lane. |
 | crossover | A piece whose two ends are both turning ends, of switches that stand in different lanes. An insulated joint with no mast between the two reverse ends is part of the leg: the plan draws the leg as one line and the joint is not drawn. |

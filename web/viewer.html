@@ -1349,7 +1349,9 @@ function drawTrack(design, plan, axis, L) {
     let dpath = `M${x1} ${y1}`;
     if (p.jog) {                                       // a pushed track: level past the switch, then the leg, near the station
       const xo = x(p.jog.outer), xi = x(p.jog.inner), yo = y(p.jog.outer.lane), yi = y(p.jog.inner.lane);
-      const turn = `${xo + (xi - xo) * p.jog.from} ${yo} L${xo + (xi - xo) * p.jog.to} ${yi}`;
+      // The leg is at 45 degrees where the columns leave it room, and never flatter: a unit across for each lane.
+      const xe = xo + (xi - xo) * p.jog.to, xs = xe - Math.sign(xi - xo) * Math.min(Math.abs(yi - yo), Math.abs(xe - xo));
+      const turn = `${xs} ${yo} L${xe} ${yi}`;
       dpath = p.jog.outer === p.n ? `M${x1} ${y1} L${turn}` : `M${x2} ${y2} L${turn} L${x1} ${y1} M${x2} ${y2}`;
     } else if (p.turn) {
       // A track that turns around: out from each end the way that both face, and a 45 degree corner at each lane.
@@ -1365,6 +1367,10 @@ function drawTrack(design, plan, axis, L) {
       const r1 = Math.min(Math.abs(yy - y1), room), r2 = Math.min(Math.abs(yy - y2), room);
       if (yy !== y1) dpath += ` L${x1 + dir * r1} ${yy}`;
       if (yy !== y2) dpath += ` L${x2 - dir * r2} ${yy}`;
+    } else if (Math.abs(x2 - x1) > Math.abs(y2 - y1) && y1 !== y2) {
+      // A leg over several lanes with more room than it needs: 45 degrees from the switch, and level track beyond.
+      const dy = Math.abs(y2 - y1);
+      dpath += p.n.kind === "switch" || p.q.kind !== "switch" ? ` L${x1 + dir * dy} ${y2}` : ` L${x2 - dir * dy} ${y1}`;
     }
     // Track at half size has a thinner line: it is there for reference, and the dispatcher does not work it.
     const ends = [p.n, p.q].filter(n => n.kind === "switch"), thin = ends.length > 0 && ends.every(n => plan.size(n) < 1);
