@@ -128,8 +128,8 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 | Beet Loader | A passing siding of dark track between the reverse legs of `827` and of `835`. Its switches `1` and `3` are the crew's. |
 | Sargent | Switch `835` is the dispatcher's. Dwarf `836EB` protects its reverse leg. |
 | Logan | Switch `895`, where the single track becomes two main tracks (band `M5`). |
-| Aromas | A crossover between the two main tracks: `905` and its follower `905A`, on one lever. |
-| Watsonville Yard | A second crossover, `951` with `951A`, and the switches `953` and `973` to the yard, which is beyond two edges. |
+| Aromas | Two crossovers between the two main tracks, each on one lever: `905` with its follower `905A`, and `951` with `951A`. The place is a control point and no station. |
+| Watsonville Yard | The switches `953` and `971` to the yard, which is beyond two edges. The reverse legs and the edges are yard track: their tags are `Coast` and `yard`. |
 | Watsonville Junction | Switch `973`, where the two main tracks become one. |
 
 East of Sargent the track is at level 1: no detection is stated, and no signals or masts.
@@ -341,36 +341,36 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
    "location": {"line": "Coast", "location": "MP 90.64"},
    "control point": true,
    "section": {
-    "S1": {"a": {"switch": "SW1", "end": "normal"}, "b": {"at": "Watsonville Yard", "switch": "SW1", "end": "common"}, "tags": ["Coast", "main track", "T7"]},
+    "S1": {"a": {"switch": "SW1", "end": "normal"}, "b": {"switch": "SW3", "end": "common"}, "tags": ["Coast", "main track", "T7"]},
     "S2": {"a": {"switch": "SW1", "end": "reverse"}, "b": {"switch": "SW2", "end": "reverse"}, "tags": ["Coast", "main track"]},
-    "S3": {"a": {"switch": "SW2", "end": "common"}, "b": {"at": "Watsonville Yard", "switch": "SW2", "end": "normal"}, "tags": ["Coast", "main track", "T8"]}
+    "S3": {"a": {"switch": "SW2", "end": "common"}, "b": {"switch": "SW4", "end": "normal"}, "tags": ["Coast", "main track", "T8"]},
+    "S4": {"a": {"switch": "SW3", "end": "reverse"}, "b": {"switch": "SW4", "end": "reverse"}, "tags": ["Coast", "main track"]},
+    "S5": {"a": {"switch": "SW3", "end": "normal"}, "b": {"at": "Watsonville Junction", "switch": "SW1", "end": "normal"}, "tags": ["Coast", "main track", "T7"]},
+    "S6": {"a": {"switch": "SW4", "end": "common"}, "b": {"at": "Watsonville Yard", "switch": "SW1", "end": "common"}, "tags": ["Coast", "main track", "T8"]}
    },
    "switch": {
     "SW1": {"common": {"at": "Logan", "section": "S1", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 90.5, "switch.size": "MEDIUM"},
-    "SW2": {"common": {"section": "S3", "end": "a"}, "normal": {"at": "Logan", "section": "S2", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW1", "switch.letter": "A"}
+    "SW2": {"common": {"section": "S3", "end": "a"}, "normal": {"at": "Logan", "section": "S2", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW1", "switch.letter": "A"},
+    "SW3": {"common": {"section": "S1", "end": "b"}, "normal": {"section": "S5", "end": "a"}, "reverse": {"section": "S4", "end": "a"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.1, "switch.size": "MEDIUM"},
+    "SW4": {"common": {"section": "S6", "end": "a"}, "normal": {"section": "S3", "end": "b"}, "reverse": {"section": "S4", "end": "b"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW3", "switch.letter": "A"}
    }
   },
   "Watsonville Yard": {
    "location": {"line": "Coast", "location": "Watsonville Yard"},
    "control point": true,
    "edge": {
-    "E1": {"name": "Watsonville Yard", "track": {"section": "S1", "end": "a"}, "tags": ["Coast", "main track"]},
-    "E2": {"name": "Watsonville Yard", "track": {"section": "S2", "end": "a"}, "tags": ["Coast", "main track"]}
+    "E1": {"name": "Watsonville Yard", "track": {"section": "S1", "end": "a"}, "tags": ["Coast", "yard"]},
+    "E2": {"name": "Watsonville Yard", "track": {"section": "S2", "end": "a"}, "tags": ["Coast", "yard"]}
    },
    "section": {
-    "S1": {"a": {"edge": "E1"}, "b": {"switch": "SW3", "end": "reverse"}, "tags": ["Coast", "main track"]},
-    "S2": {"a": {"edge": "E2"}, "b": {"switch": "SW4", "end": "reverse"}, "tags": ["Coast", "main track"]},
-    "S3": {"a": {"switch": "SW1", "end": "normal"}, "b": {"at": "Watsonville Junction", "switch": "SW1", "end": "normal"}, "tags": ["Coast", "main track", "T7"]},
-    "S4": {"a": {"switch": "SW1", "end": "reverse"}, "b": {"switch": "SW2", "end": "reverse"}, "tags": ["Coast", "main track"]},
-    "S5": {"a": {"switch": "SW2", "end": "common"}, "b": {"switch": "SW3", "end": "common"}, "tags": ["Coast", "main track", "T8"]},
-    "S6": {"a": {"switch": "SW3", "end": "normal"}, "b": {"switch": "SW4", "end": "normal"}, "tags": ["Coast", "main track", "T8"]},
-    "S7": {"a": {"switch": "SW4", "end": "common"}, "b": {"at": "Watsonville Junction", "switch": "SW1", "end": "reverse"}, "tags": ["Coast", "main track", "T8"]}
+    "S1": {"a": {"edge": "E1"}, "b": {"switch": "SW1", "end": "reverse"}, "tags": ["Coast", "yard"]},
+    "S2": {"a": {"edge": "E2"}, "b": {"switch": "SW2", "end": "reverse"}, "tags": ["Coast", "yard"]},
+    "S3": {"a": {"switch": "SW1", "end": "normal"}, "b": {"switch": "SW2", "end": "normal"}, "tags": ["Coast", "main track", "T8"]},
+    "S4": {"a": {"switch": "SW2", "end": "common"}, "b": {"at": "Watsonville Junction", "switch": "SW1", "end": "reverse"}, "tags": ["Coast", "main track", "T8"]}
    },
    "switch": {
-    "SW1": {"common": {"at": "Aromas", "section": "S1", "end": "b"}, "normal": {"section": "S3", "end": "a"}, "reverse": {"section": "S4", "end": "a"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.1, "switch.size": "MEDIUM"},
-    "SW2": {"common": {"section": "S5", "end": "a"}, "normal": {"at": "Aromas", "section": "S3", "end": "b"}, "reverse": {"section": "S4", "end": "b"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW1", "switch.letter": "A"},
-    "SW3": {"common": {"section": "S5", "end": "b"}, "normal": {"section": "S6", "end": "a"}, "reverse": {"section": "S1", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.3, "switch.size": "MEDIUM"},
-    "SW4": {"common": {"section": "S7", "end": "a"}, "normal": {"section": "S6", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM"}
+    "SW1": {"common": {"at": "Aromas", "section": "S6", "end": "b"}, "normal": {"section": "S3", "end": "a"}, "reverse": {"section": "S1", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.3, "switch.size": "MEDIUM"},
+    "SW2": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S3", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.1, "switch.size": "MEDIUM"}
    }
   },
   "Watsonville Junction": {
@@ -382,7 +382,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     "S1": {"a": {"edge": "E1"}, "b": {"switch": "SW1", "end": "common"}, "tags": ["Coast", "main track"]}
    },
    "switch": {
-    "SW1": {"common": {"section": "S1", "end": "b"}, "normal": {"at": "Watsonville Yard", "section": "S3", "end": "b"}, "reverse": {"at": "Watsonville Yard", "section": "S7", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM"}
+    "SW1": {"common": {"section": "S1", "end": "b"}, "normal": {"at": "Aromas", "section": "S5", "end": "b"}, "reverse": {"at": "Watsonville Yard", "section": "S4", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM"}
    }
   }
  }

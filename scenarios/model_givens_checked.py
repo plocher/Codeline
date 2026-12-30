@@ -343,8 +343,8 @@ check(names == {"Corporal": {"derail": {"D1": "827D"}, "mast": {"M1": "828EA", "
       "the example's switches are named by their distances, the derail by its letter, each signal by its switch and one more, "
       "and each mast by its signal, its direction and its heads")
 crossed = {p: EXAMPLE["derived"]["places"][p]["names"]["switch"] for p in ("Aromas", "Watsonville Yard")}
-check(crossed == {"Aromas": {"SW1": "905", "SW2": "905A"}, "Watsonville Yard": {"SW1": "951", "SW2": "951A", "SW3": "953", "SW4": "973"}},
-      "the second switch of a crossover follows the first and is named by it: 905A with 905 at Aromas, 951A with 951 at Watsonville Yard")
+check(crossed == {"Aromas": {"SW1": "905", "SW2": "905A", "SW3": "951", "SW4": "951A"}, "Watsonville Yard": {"SW1": "953", "SW2": "971"}},
+      "the second switch of a crossover follows the first and is named by it: 905A with 905 and 951A with 951, both at Aromas")
 code, after, err = run(json.dumps(EXAMPLE))
 check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
 check(findings(EXAMPLE["derived"]) == [],

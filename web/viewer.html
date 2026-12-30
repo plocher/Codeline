@@ -1301,6 +1301,10 @@ function drawTrack(design, plan, axis, L) {
       const xo = x(p.jog.outer), xi = x(p.jog.inner), yo = y(p.jog.outer.lane), yi = y(p.jog.inner.lane);
       const turn = `${xo + (xi - xo) * p.jog.from} ${yo} L${xo + (xi - xo) * p.jog.to} ${yi}`;
       dpath = p.jog.outer === p.n ? `M${x1} ${y1} L${turn}` : `M${x2} ${y2} L${turn} L${x1} ${y1} M${x2} ${y2}`;
+    } else if (p.cross && Math.abs(x2 - x1) > Math.abs(y2 - y1)) {
+      // A crossover between two columns of the machine: level track from each switch, and the 45 degree leg midway.
+      const mid = (x1 + x2) / 2, half = Math.abs(y2 - y1) / 2;
+      dpath += ` L${mid - dir * half} ${y1} L${mid + dir * half} ${y2}`;
     } else if (p.flat) {
       // Every lane change is a 45 degree leg; the columns left it room.
       const yy = y(p.la), wide = Math.abs(x2 - x1), room = yy !== y1 && yy !== y2 ? wide / 2 : wide;
@@ -1460,7 +1464,16 @@ function drawTrack(design, plan, axis, L) {
       svg.append(el("circle", {cx, cy, r: 3.5, class: "openend"}));
     } else {
       const out = -plan.side(n, "track");             // the side with no track
-      if (isBumper(n)) svg.append(el("line", {x1: cx, y1: cy - 8, x2: cx, y2: cy + 8, stroke: "#1b1f24", "stroke-width": 4}));
+      // Two edges of one place that face each other in one lane and lead to the same thing: one dotted line from
+      // one to the other, and the name once, under the middle of it.
+      const twin = isBumper(n) ? undefined : plan.all.find(m => m !== n && m.kind === "edge" && !isBumper(m) && m.place === n.place && m.lane === n.lane
+                                 && plan.side(m, "track") === out && (x(m) - cx) * out > 0 && beyond(design, m.value) === beyond(design, n.value));
+      if (twin) {
+        if (out > 0) {
+          svg.append(el("line", {x1: cx, y1: cy, x2: x(twin), y2: cy, class: "beyond"}));
+          svg.append(el("text", {x: (cx + x(twin)) / 2, y: cy + 14, "text-anchor": "middle", class: "name"}, beyond(design, n.value)));
+        }
+      } else if (isBumper(n)) svg.append(el("line", {x1: cx, y1: cy - 8, x2: cx, y2: cy + 8, stroke: "#1b1f24", "stroke-width": 4}));
       else {
         svg.append(el("line", {x1: cx, y1: cy, x2: cx + out * 30, y2: cy, class: "beyond"}));
         svg.append(el("text", {x: cx + out * 34, y: cy + 4, "text-anchor": out > 0 ? "start" : "end", class: "name"},
@@ -1543,6 +1556,13 @@ function show(design) {
       return v0 + (v1 - v0) * (c - c0) / (c1 - c0);
     };
     for (const n of plan.all) n.col = stretch(n.col);
+    // A crossover leg is a 45 degree leg on the board too: the end with no lever stands one lane's width from the
+    // end that has the lever. Where both ends have levers, the leg is drawn at 45 degrees between their columns.
+    for (const p of plan.pieces) {
+      if (!p.cross) continue;
+      const [led, free] = levers.includes(p.n) ? [p.n, p.q] : [p.q, p.n];
+      if (levers.includes(led) && !levers.includes(free)) free.col = led.col + Math.sign(free.col - led.col) * Math.abs(free.lane - led.lane);
+    }
     // A dark place stands in the middle: the track on each side of its dotted line, and the line, have equal lengths
     // between the two things that are drawn beyond them.
     const other = (p, n) => p.n === n ? p.q : p.n, ends = {};
