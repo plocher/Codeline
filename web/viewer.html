@@ -1434,6 +1434,11 @@ function drawTrack(design, plan, axis, L) {
         else if (p && !p.n.dark && !p.q.dark) {
           // The blocks of plain track between two things have one lamp among them: the ABS section.
           const [lo, hi] = level(p), span = p.n.span || p.q.span, cy = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
+          if (p.turn) {                                 // on the tip of the dogleg, where the track turns around
+            const out = plan.side(p.n, p.end), xa = x(p.n), xb = x(p.q), half = Math.abs(y(p.q.lane) - y(p.n.lane)) / 2;
+            lamps.push({cx: (out > 0 ? Math.max(xa, xb) : Math.min(xa, xb)) + out * (COL / 2 + half), cy, class: "lamp", key});
+            continue;
+          }
           const one = span && lamps.find(l => l.span === span && l.cy === cy);
           if (one) { one.xs.push((lo + hi) / 2); one.cx = one.xs.reduce((s, v) => s + v, 0) / one.xs.length; }
           else lamps.push({cx: (lo + hi) / 2, xs: [(lo + hi) / 2], cy, class: "lamp", key, span});
