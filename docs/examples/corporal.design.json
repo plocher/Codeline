@@ -189,7 +189,7 @@
    },
    "section": {
     "S1": {"a": {"irj": "J1", "end": "right"}, "b": {"irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
-    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"at": "Logan", "switch": "SW1", "end": "common"}, "tags": ["Coast", "main track", "T4"]},
+    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"at": "Logan", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T4"]},
     "S3": {"a": {"irj": "J5", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "beet trains"]}
    },
    "signal": {
@@ -214,29 +214,96 @@
   "Logan": {
    "control point": true,
    "section": {
-    "S1": {"a": {"switch": "SW1", "end": "normal"}, "b": {"at": "Aromas", "switch": "SW1", "end": "common"}, "tags": ["Coast", "main track", "T7"]},
-    "S2": {"a": {"switch": "SW1", "end": "reverse"}, "b": {"at": "Aromas", "switch": "SW2", "end": "normal"}, "tags": ["Coast", "main track", "T8"]}
+    "S1": {"a": {"irj": "J2", "end": "right"}, "b": {"at": "Aromas", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T7"]},
+    "S2": {"a": {"irj": "J3", "end": "right"}, "b": {"at": "Aromas", "irj": "J3", "end": "left"}, "tags": ["Coast", "main track", "T8"]}
    },
    "switch": {
-    "SW1": {"common": {"at": "Sargent", "section": "S2", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "switch.distance": 89.5}
+    "SW1": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J2", "end": "left"}, "reverse": {"irj": "J3", "end": "left"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "switch.distance": 89.5, "track circuits": ["895T1"]}
+   },
+   "irj": {
+    "J1": {"left": {"at": "Sargent", "section": "S2", "end": "b"}, "right": {"switch": "SW1", "end": "common"}, "masts": ["M1"]},
+    "J2": {"left": {"switch": "SW1", "end": "normal"}, "right": {"section": "S1", "end": "a"}, "masts": ["M2"]},
+    "J3": {"left": {"switch": "SW1", "end": "reverse"}, "right": {"section": "S2", "end": "a"}, "masts": ["M3"]}
+   },
+   "mast": {
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 2},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1},
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1}
+   },
+   "signal": {
+    "SG1": {"signal.time": 2000}
+   },
+   "track circuit": {
+    "895T1": {"detector": "current-sensing"},
+    "896T": {"on": {"section": "S1"}, "detector": "current-sensing"},
+    "897T": {"on": {"section": "S2"}, "detector": "current-sensing"}
+   },
+   "block": {
+    "895T1": {"track circuits": ["895T1"]},
+    "896T": {"track circuits": ["896T"]},
+    "897T": {"track circuits": ["897T"]}
    }
   },
   "Aromas": {
    "location": {"line": "Coast", "location": "MP 90.64"},
    "control point": true,
    "section": {
-    "S1": {"a": {"switch": "SW1", "end": "normal"}, "b": {"switch": "SW3", "end": "common"}, "tags": ["Coast", "main track", "T7"]},
-    "S2": {"a": {"switch": "SW1", "end": "reverse"}, "b": {"switch": "SW2", "end": "reverse"}, "tags": ["Coast", "main track"]},
-    "S3": {"a": {"switch": "SW2", "end": "common"}, "b": {"switch": "SW4", "end": "normal"}, "tags": ["Coast", "main track", "T8"]},
-    "S4": {"a": {"switch": "SW3", "end": "reverse"}, "b": {"switch": "SW4", "end": "reverse"}, "tags": ["Coast", "main track"]},
-    "S5": {"a": {"switch": "SW3", "end": "normal"}, "b": {"at": "Watsonville Junction", "switch": "SW1", "end": "normal"}, "tags": ["Coast", "main track", "T7"]},
-    "S6": {"a": {"switch": "SW4", "end": "common"}, "b": {"at": "Watsonville Yard", "switch": "SW1", "end": "common"}, "tags": ["Coast", "main track", "T8"]}
+    "S1": {"a": {"irj": "J2", "end": "right"}, "b": {"irj": "J5", "end": "left"}, "tags": ["Coast", "main track", "T7"]},
+    "S3": {"a": {"irj": "J4", "end": "right"}, "b": {"irj": "J7", "end": "left"}, "tags": ["Coast", "main track", "T8"]},
+    "S5": {"a": {"irj": "J6", "end": "right"}, "b": {"at": "Watsonville Junction", "irj": "J2", "end": "left"}, "tags": ["Coast", "main track", "T7"]},
+    "S6": {"a": {"irj": "J8", "end": "right"}, "b": {"at": "Watsonville Yard", "irj": "J1", "end": "left"}, "tags": ["Coast", "main track", "T8"]}
    },
    "switch": {
-    "SW1": {"common": {"at": "Logan", "section": "S1", "end": "b"}, "normal": {"section": "S1", "end": "a"}, "reverse": {"section": "S2", "end": "a"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 90.5, "switch.size": "MEDIUM"},
-    "SW2": {"common": {"section": "S3", "end": "a"}, "normal": {"at": "Logan", "section": "S2", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW1", "switch.letter": "A"},
-    "SW3": {"common": {"section": "S1", "end": "b"}, "normal": {"section": "S5", "end": "a"}, "reverse": {"section": "S4", "end": "a"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.1, "switch.size": "MEDIUM"},
-    "SW4": {"common": {"section": "S6", "end": "a"}, "normal": {"section": "S3", "end": "b"}, "reverse": {"section": "S4", "end": "b"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW3", "switch.letter": "A"}
+    "SW1": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J2", "end": "left"}, "reverse": {"irj": "J9", "end": "left"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 90.5, "switch.size": "MEDIUM", "track circuits": ["905T1"]},
+    "SW2": {"common": {"irj": "J4", "end": "left"}, "normal": {"irj": "J3", "end": "right"}, "reverse": {"irj": "J9", "end": "right"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW1", "switch.letter": "A", "track circuits": ["905T2"]},
+    "SW3": {"common": {"irj": "J5", "end": "right"}, "normal": {"irj": "J6", "end": "left"}, "reverse": {"irj": "J10", "end": "left"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.1, "switch.size": "MEDIUM", "track circuits": ["951T1"]},
+    "SW4": {"common": {"irj": "J8", "end": "left"}, "normal": {"irj": "J7", "end": "right"}, "reverse": {"irj": "J10", "end": "right"}, "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.size": "MEDIUM", "follows": "SW3", "switch.letter": "A", "track circuits": ["951T2"]}
+   },
+   "irj": {
+    "J1": {"left": {"at": "Logan", "section": "S1", "end": "b"}, "right": {"switch": "SW1", "end": "common"}, "masts": ["M1"]},
+    "J2": {"left": {"switch": "SW1", "end": "normal"}, "right": {"section": "S1", "end": "a"}, "masts": ["M2"]},
+    "J3": {"left": {"at": "Logan", "section": "S2", "end": "b"}, "right": {"switch": "SW2", "end": "normal"}, "masts": ["M3"]},
+    "J4": {"left": {"switch": "SW2", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["M4"]},
+    "J5": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "SW3", "end": "common"}, "masts": ["M5"]},
+    "J6": {"left": {"switch": "SW3", "end": "normal"}, "right": {"section": "S5", "end": "a"}, "masts": ["M6"]},
+    "J7": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "SW4", "end": "normal"}, "masts": ["M7"]},
+    "J8": {"left": {"switch": "SW4", "end": "common"}, "right": {"section": "S6", "end": "a"}, "masts": ["M8"]},
+    "J9": {"left": {"switch": "SW1", "end": "reverse"}, "right": {"switch": "SW2", "end": "reverse"}},
+    "J10": {"left": {"switch": "SW3", "end": "reverse"}, "right": {"switch": "SW4", "end": "reverse"}}
+   },
+   "mast": {
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 2},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1},
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1},
+    "M4": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 2},
+    "M5": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 2},
+    "M6": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 1},
+    "M7": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 1},
+    "M8": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 2}
+   },
+   "signal": {
+    "SG1": {"signal.time": 2000},
+    "SG2": {"signal.time": 2000}
+   },
+   "track circuit": {
+    "905T1": {"detector": "current-sensing"},
+    "905T2": {"detector": "current-sensing"},
+    "951T1": {"detector": "current-sensing"},
+    "951T2": {"detector": "current-sensing"},
+    "906T": {"on": {"section": "S1"}, "detector": "current-sensing"},
+    "907T": {"on": {"section": "S3"}, "detector": "current-sensing"},
+    "952T": {"on": {"section": "S5"}, "detector": "current-sensing"},
+    "950T": {"on": {"section": "S6"}, "detector": "current-sensing"}
+   },
+   "block": {
+    "905T1": {"track circuits": ["905T1"]},
+    "905T2": {"track circuits": ["905T2"]},
+    "951T1": {"track circuits": ["951T1"]},
+    "951T2": {"track circuits": ["951T2"]},
+    "906T": {"track circuits": ["906T"]},
+    "907T": {"track circuits": ["907T"]},
+    "952T": {"track circuits": ["952T"]},
+    "950T": {"track circuits": ["950T"]}
    }
   },
   "Watsonville Yard": {
@@ -247,14 +314,46 @@
     "E2": {"name": "Watsonville Yard", "track": {"section": "S2", "end": "a"}, "tags": ["Coast", "yard"]}
    },
    "section": {
-    "S1": {"a": {"edge": "E1"}, "b": {"switch": "SW1", "end": "reverse"}, "tags": ["Coast", "yard"]},
-    "S2": {"a": {"edge": "E2"}, "b": {"switch": "SW2", "end": "reverse"}, "tags": ["Coast", "yard"]},
-    "S3": {"a": {"switch": "SW1", "end": "normal"}, "b": {"switch": "SW2", "end": "normal"}, "tags": ["Coast", "main track", "T8"]},
-    "S4": {"a": {"switch": "SW2", "end": "common"}, "b": {"at": "Watsonville Junction", "switch": "SW1", "end": "reverse"}, "tags": ["Coast", "main track", "T8"]}
+    "S1": {"a": {"edge": "E1"}, "b": {"irj": "J3", "end": "right"}, "tags": ["Coast", "yard"]},
+    "S2": {"a": {"edge": "E2"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "yard"]},
+    "S3": {"a": {"irj": "J2", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "main track", "T8"]},
+    "S4": {"a": {"irj": "J5", "end": "right"}, "b": {"at": "Watsonville Junction", "irj": "J3", "end": "left"}, "tags": ["Coast", "main track", "T8"]}
    },
    "switch": {
-    "SW1": {"common": {"at": "Aromas", "section": "S6", "end": "b"}, "normal": {"section": "S3", "end": "a"}, "reverse": {"section": "S1", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.3, "switch.size": "MEDIUM"},
-    "SW2": {"common": {"section": "S4", "end": "a"}, "normal": {"section": "S3", "end": "b"}, "reverse": {"section": "S2", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.1, "switch.size": "MEDIUM"}
+    "SW1": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J2", "end": "left"}, "reverse": {"irj": "J3", "end": "left"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.3, "switch.size": "MEDIUM", "track circuits": ["953T1"]},
+    "SW2": {"common": {"irj": "J5", "end": "left"}, "normal": {"irj": "J4", "end": "right"}, "reverse": {"irj": "J6", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.1, "switch.size": "MEDIUM", "track circuits": ["971T1"]}
+   },
+   "irj": {
+    "J1": {"left": {"at": "Aromas", "section": "S6", "end": "b"}, "right": {"switch": "SW1", "end": "common"}, "masts": ["M1"]},
+    "J2": {"left": {"switch": "SW1", "end": "normal"}, "right": {"section": "S3", "end": "a"}, "masts": ["M2"]},
+    "J3": {"left": {"switch": "SW1", "end": "reverse"}, "right": {"section": "S1", "end": "b"}, "masts": ["M3"]},
+    "J4": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "SW2", "end": "normal"}, "masts": ["M4"]},
+    "J5": {"left": {"switch": "SW2", "end": "common"}, "right": {"section": "S4", "end": "a"}, "masts": ["M5"]},
+    "J6": {"left": {"section": "S2", "end": "b"}, "right": {"switch": "SW2", "end": "reverse"}, "masts": ["M6"]}
+   },
+   "mast": {
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 2},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1},
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1, "form": "dwarf"},
+    "M4": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 1},
+    "M5": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 2},
+    "M6": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 1, "form": "dwarf"}
+   },
+   "signal": {
+    "SG1": {"signal.time": 2000},
+    "SG2": {"signal.time": 2000}
+   },
+   "track circuit": {
+    "953T1": {"detector": "current-sensing"},
+    "971T1": {"detector": "current-sensing"},
+    "954T": {"on": {"section": "S3"}, "detector": "current-sensing"},
+    "972T": {"on": {"section": "S4"}, "detector": "current-sensing"}
+   },
+   "block": {
+    "953T1": {"track circuits": ["953T1"]},
+    "971T1": {"track circuits": ["971T1"]},
+    "954T": {"track circuits": ["954T"]},
+    "972T": {"track circuits": ["972T"]}
    }
   },
   "Watsonville Junction": {
@@ -263,10 +362,31 @@
     "E1": {"name": "Castroville", "track": {"section": "S1", "end": "a"}, "tags": ["Coast", "main track"]}
    },
    "section": {
-    "S1": {"a": {"edge": "E1"}, "b": {"switch": "SW1", "end": "common"}, "tags": ["Coast", "main track"]}
+    "S1": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "right"}, "tags": ["Coast", "main track"]}
    },
    "switch": {
-    "SW1": {"common": {"section": "S1", "end": "b"}, "normal": {"at": "Aromas", "section": "S5", "end": "b"}, "reverse": {"at": "Watsonville Yard", "section": "S4", "end": "b"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM"}
+    "SW1": {"common": {"irj": "J1", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J3", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM", "track circuits": ["973T1"]}
+   },
+   "irj": {
+    "J1": {"left": {"switch": "SW1", "end": "common"}, "right": {"section": "S1", "end": "b"}, "masts": ["M1"]},
+    "J2": {"left": {"at": "Aromas", "section": "S5", "end": "b"}, "right": {"switch": "SW1", "end": "normal"}, "masts": ["M2"]},
+    "J3": {"left": {"at": "Watsonville Yard", "section": "S4", "end": "b"}, "right": {"switch": "SW1", "end": "reverse"}, "masts": ["M3"]}
+   },
+   "mast": {
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 2},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1},
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1}
+   },
+   "signal": {
+    "SG1": {"signal.time": 2000}
+   },
+   "track circuit": {
+    "973T1": {"detector": "current-sensing"},
+    "974T": {"on": {"section": "S1"}, "detector": "current-sensing"}
+   },
+   "block": {
+    "973T1": {"track circuits": ["973T1"]},
+    "974T": {"track circuits": ["974T"]}
    }
   }
  },
@@ -275,7 +395,11 @@
  },
  "field units": {
   "Corporal": {"interlockings": ["Corporal"]},
-  "Sargent": {"interlockings": ["Sargent"]}
+  "Sargent": {"interlockings": ["Sargent"]},
+  "Logan": {"interlockings": ["Logan"]},
+  "Aromas": {"interlockings": ["Aromas"]},
+  "Watsonville Yard": {"interlockings": ["Watsonville Yard"]},
+  "Watsonville Junction": {"interlockings": ["Watsonville Junction"]}
  },
  "processors": {
   "Corporal": {
@@ -365,11 +489,20 @@
   }
  },
  "derived": {
-  "of": "sha256:15e6f444febeb823",
+  "of": "sha256:a262dc1dde22689d",
   "lines": {
    "Coast": {
     "between": {
-     "832T": {"ends": [{"at": "Corporal", "mast": "M4"}, {"at": "Sargent", "mast": "M1"}], "blocks": [{"at": "Corporal", "block": "832T"}, {"at": "Corporal", "block": "834T"}, {"at": "Sargent", "block": "836T"}]}
+     "832T": {"ends": [{"at": "Corporal", "mast": "M4"}, {"at": "Sargent", "mast": "M1"}], "blocks": [{"at": "Corporal", "block": "832T"}, {"at": "Corporal", "block": "834T"}, {"at": "Sargent", "block": "836T"}]},
+     "838T": {"ends": [{"at": "Sargent", "mast": "M2"}, {"at": "Logan", "mast": "M1"}], "blocks": [{"at": "Sargent", "block": "838T"}]},
+     "896T": {"ends": [{"at": "Logan", "mast": "M2"}, {"at": "Aromas", "mast": "M1"}], "blocks": [{"at": "Logan", "block": "896T"}]},
+     "897T": {"ends": [{"at": "Logan", "mast": "M3"}, {"at": "Aromas", "mast": "M3"}], "blocks": [{"at": "Logan", "block": "897T"}]},
+     "906T": {"ends": [{"at": "Aromas", "mast": "M2"}, {"at": "Aromas", "mast": "M5"}], "blocks": [{"at": "Aromas", "block": "906T"}]},
+     "907T": {"ends": [{"at": "Aromas", "mast": "M4"}, {"at": "Aromas", "mast": "M7"}], "blocks": [{"at": "Aromas", "block": "907T"}]},
+     "952T": {"ends": [{"at": "Aromas", "mast": "M6"}, {"at": "Watsonville Junction", "mast": "M2"}], "blocks": [{"at": "Aromas", "block": "952T"}]},
+     "950T": {"ends": [{"at": "Aromas", "mast": "M8"}, {"at": "Watsonville Yard", "mast": "M1"}], "blocks": [{"at": "Aromas", "block": "950T"}]},
+     "954T": {"ends": [{"at": "Watsonville Yard", "mast": "M2"}, {"at": "Watsonville Yard", "mast": "M4"}], "blocks": [{"at": "Watsonville Yard", "block": "954T"}]},
+     "972T": {"ends": [{"at": "Watsonville Yard", "mast": "M5"}, {"at": "Watsonville Junction", "mast": "M3"}], "blocks": [{"at": "Watsonville Yard", "block": "972T"}]}
     }
    }
   },
@@ -441,22 +574,131 @@
     }
    },
    "Logan": {
+    "route": {
+     "M1": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["895T1"]}], "against": "896T", "approach": {"at": "Sargent", "block": "838T"}},
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["895T1"]}], "approach": {"at": "Sargent", "block": "838T"}}
+     ],
+     "M2": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["895T1"]}], "approach": "896T"}
+     ],
+     "M3": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["895T1"]}], "approach": "897T"}
+     ]
+    },
+    "track circuit": {
+     "895T1": {"covers": [{"switch": "SW1"}]},
+     "896T": {"covers": [{"section": "S1"}]},
+     "897T": {"covers": [{"section": "S2"}]}
+    },
     "names": {
+     "mast": {"M1": "896EAB", "M2": "896WA", "M3": "896WB"},
+     "signal": {"SG1": "896"},
      "switch": {"SW1": "895"}
     }
    },
    "Aromas": {
+    "route": {
+     "M1": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["905T1"]}], "against": "906T", "approach": {"at": "Logan", "block": "896T"}},
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["905T1", "905T2"]}], "approach": {"at": "Logan", "block": "896T"}}
+     ],
+     "M2": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["905T1"]}], "approach": "906T"}
+     ],
+     "M3": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["905T2"]}], "approach": {"at": "Logan", "block": "897T"}}
+     ],
+     "M4": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["905T2"]}], "against": "897T", "approach": "907T"},
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["905T2", "905T1"]}], "approach": "907T"}
+     ],
+     "M5": [
+      {"sections": [{"signal": "SG2", "switches": {"SW3": "NORMAL"}, "blocks": ["951T1"]}], "against": "952T", "approach": "906T"},
+      {"sections": [{"signal": "SG2", "switches": {"SW3": "REVERSE"}, "blocks": ["951T1", "951T2"]}], "approach": "906T"}
+     ],
+     "M6": [
+      {"sections": [{"signal": "SG2", "switches": {"SW3": "NORMAL"}, "blocks": ["951T1"]}], "approach": "952T"}
+     ],
+     "M7": [
+      {"sections": [{"signal": "SG2", "switches": {"SW3": "NORMAL"}, "blocks": ["951T2"]}], "approach": "907T"}
+     ],
+     "M8": [
+      {"sections": [{"signal": "SG2", "switches": {"SW3": "NORMAL"}, "blocks": ["951T2"]}], "against": "907T", "approach": "950T"},
+      {"sections": [{"signal": "SG2", "switches": {"SW3": "REVERSE"}, "blocks": ["951T2", "951T1"]}], "approach": "950T"}
+     ]
+    },
+    "track circuit": {
+     "905T1": {"covers": [{"switch": "SW1"}]},
+     "905T2": {"covers": [{"switch": "SW2"}]},
+     "906T": {"covers": [{"section": "S1"}]},
+     "907T": {"covers": [{"section": "S3"}]},
+     "950T": {"covers": [{"section": "S6"}]},
+     "951T1": {"covers": [{"switch": "SW3"}]},
+     "951T2": {"covers": [{"switch": "SW4"}]},
+     "952T": {"covers": [{"section": "S5"}]}
+    },
     "names": {
+     "mast": {"M1": "906EAB", "M2": "906WA", "M3": "906EC", "M4": "906WBC", "M5": "952EAB", "M6": "952WA", "M7": "952EC", "M8": "952WBC"},
+     "signal": {"SG1": "906", "SG2": "952"},
      "switch": {"SW1": "905", "SW2": "905A", "SW3": "951", "SW4": "951A"}
     }
    },
    "Watsonville Yard": {
+    "route": {
+     "M1": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["953T1"]}], "approach": {"at": "Aromas", "block": "950T"}},
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["953T1"]}], "tail": "end of signaled track", "approach": {"at": "Aromas", "block": "950T"}}
+     ],
+     "M2": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["953T1"]}], "against": "950T", "approach": "954T"}
+     ],
+     "M3": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["953T1"]}], "against": "950T"}
+     ],
+     "M4": [
+      {"sections": [{"signal": "SG2", "switches": {"SW2": "NORMAL"}, "blocks": ["971T1"]}], "approach": "954T"}
+     ],
+     "M5": [
+      {"sections": [{"signal": "SG2", "switches": {"SW2": "NORMAL"}, "blocks": ["971T1"]}], "against": "954T", "approach": "972T"},
+      {"sections": [{"signal": "SG2", "switches": {"SW2": "REVERSE"}, "blocks": ["971T1"]}], "tail": "end of signaled track", "approach": "972T"}
+     ],
+     "M6": [
+      {"sections": [{"signal": "SG2", "switches": {"SW2": "REVERSE"}, "blocks": ["971T1"]}]}
+     ]
+    },
+    "track circuit": {
+     "953T1": {"covers": [{"switch": "SW1"}]},
+     "954T": {"covers": [{"section": "S3"}]},
+     "971T1": {"covers": [{"switch": "SW2"}]},
+     "972T": {"covers": [{"section": "S4"}]}
+    },
     "names": {
+     "mast": {"M1": "954EAB", "M2": "954WA", "M3": "954WB", "M4": "972EA", "M5": "972WAB", "M6": "972EB"},
+     "signal": {"SG1": "954", "SG2": "972"},
      "switch": {"SW1": "953", "SW2": "971"}
     }
    },
    "Watsonville Junction": {
+    "route": {
+     "M1": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["973T1"]}], "approach": "974T"},
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["973T1"]}], "against": "972T", "approach": "974T"}
+     ],
+     "M2": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "NORMAL"}, "blocks": ["973T1"]}], "approach": {"at": "Aromas", "block": "952T"}}
+     ],
+     "M3": [
+      {"sections": [{"signal": "SG1", "switches": {"SW1": "REVERSE"}, "blocks": ["973T1"]}], "approach": {"at": "Watsonville Yard", "block": "972T"}}
+     ]
+    },
+    "track circuit": {
+     "973T1": {"covers": [{"switch": "SW1"}]},
+     "974T": {"covers": [{"section": "S1"}]}
+    },
     "names": {
+     "mast": {"M1": "974WAB", "M2": "974EA", "M3": "974EB"},
+     "signal": {"SG1": "974"},
      "switch": {"SW1": "973"}
     }
    }
@@ -464,6 +706,12 @@
   "field units": {
    "Corporal": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}},
    "Sargent": {"code lines": {"SouthCTC": {"processor": "SouthCTC", "transport": "MQTT", "encoding": "AAR"}}}
-  }
+  },
+  "findings": [
+   {"check": "processor", "item": {"field unit": "Aromas"}, "text": "it runs on no processor"},
+   {"check": "processor", "item": {"field unit": "Logan"}, "text": "it runs on no processor"},
+   {"check": "processor", "item": {"field unit": "Watsonville Junction"}, "text": "it runs on no processor"},
+   {"check": "processor", "item": {"field unit": "Watsonville Yard"}, "text": "it runs on no processor"}
+  ]
  }
 }

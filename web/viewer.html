@@ -354,10 +354,13 @@ function beyond(design, edge) {
 function trackPlan(design, L) {
   const at = L ? L.at : {};
   const places = design.places || {}, notes = [], nodes = new Map();
+  // The insulated joint in a crossover leg, between the reverse ends of its two switches, with no mast: it parts the
+  // track circuits of the two main tracks, and the plan draws the leg as one line from switch to switch.
+  const inLeg = (kind, v) => kind === "irj" && !(v.masts || []).length && ["left", "right"].every(e => v[e] && v[e].switch && v[e].end === "reverse");
   for (const [place, rec] of Object.entries(places))
     for (const kind of Object.keys(THROUGH))
       for (const [name, value] of Object.entries(rec[kind] || {}))
-        nodes.set(`${place}|${kind}|${name}`, {id: `${place}|${kind}|${name}`, place, kind, name: nameOf(design, place, kind, name), value});
+        if (!inLeg(kind, value)) nodes.set(`${place}|${kind}|${name}`, {id: `${place}|${kind}|${name}`, place, kind, name: nameOf(design, place, kind, name), value});
   // The open end of a section is a thing of the plan, so that track which is not finished is drawn and can be selected.
   const opens = new Map();
   for (const [place, rec] of Object.entries(places))
@@ -383,10 +386,12 @@ function trackPlan(design, L) {
       const to = target(value[from.end], from.place);
       if (!to) return (passed.length && opens.get(`${from.id}/${from.end}`)) ? [opens.get(`${from.id}/${from.end}`), "track", passed] : null;
       const there = nodes.get(to.id);
-      const record = there ? there.value : to.kind === "section" && ((places[to.place] || {}).section || {})[to.name];
+      const leg = to.kind === "irj" && ((places[to.place] || {}).irj || {})[to.name];
+      const record = there ? there.value : leg || (to.kind === "section" && ((places[to.place] || {}).section || {})[to.name]);
       if (!record || !(same(target(record[to.end], to.place), from) || (node.kind === "open" && !passed.length))) return null;
       if (there) return [there, to.end, passed];
       if (passed.includes(to.id)) return null;
+      if (leg) { from = {id: to.id, place: to.place, end: to.end === "left" ? "right" : "left"}; value = record; continue; }
       passed.push(to.id);
       from = {id: to.id, place: to.place, end: to.end === "a" ? "b" : "a"}; value = record;
     }
@@ -488,8 +493,18 @@ function trackPlan(design, L) {
     for (const a of loose)
       for (const b of loose) {
         if (a === b || a.lane !== b.lane || side(a, THROUGH[a.kind][0]) !== -1 || side(b, THROUGH[b.kind][0]) !== 1) continue;
-        const from = far(a, THROUGH[a.kind][0])[0], to = far(b, THROUGH[b.kind][0])[0];
-        if (aheadOf(from).has(to.id)) pairs.push([a, b, stub(a) + stub(b) + 1]);
+        // From the thing that each leaves: past the joints on its track, to the switch.
+        const back = n => {
+          let f = far(n, THROUGH[n.kind][0]);
+          for (let k = 0; f && (f[0].kind === "irj" || f[0].kind === "joint") && k < 20; k++) {
+            const next = far(f[0], THROUGH[f[0].kind].find(e => e !== f[1]));
+            if (!next) break;
+            f = next;
+          }
+          return f[0];
+        };
+        const from = back(a), to = back(b);
+        if (from === to || aheadOf(from).has(to.id)) pairs.push([a, b, stub(a) + stub(b) + 1]);
       }
     return pairs;
   };

@@ -160,7 +160,7 @@ M0 to M3 are built on `main`: the engine, the station file and the on-screen pan
 | Dwarf masts, permissive masts and an optical detector | 3.13, 3.15 | Yes |
 | The lamps of the office's model board | 3.18 | Yes |
 | The code line's encoding and its transport | 3.20, 3.21 | Stated; nothing runs from it |
-| A crossover: two switches on one lever | 3.8 | Yes, at level 1: `905` with `905A` and `951` with `951A`, both at Aromas. Their detection, signals and masts are next. |
+| A crossover: two switches on one lever | 3.8 | Yes, at level 1: `905` with `905A` and `951` with `951A`, both at Aromas. Stated through level 3: detection, signals, masts and a field unit for each place. Their processors and devices, level 4, are next. |
 | A train order signal | 3.26 | Outside the Coast of 1992. It gets a small example of its own under timetable and train orders. |
 | A maintainer call and an instrument house | 3.16, 3.17 | Yes: call `1MC` at house `Loader` of Corporal |
 | Lamps and controls on the fascia, beside the track | 3.19, 3.22 | Yes: a lever with its lamps for each of switches 1 and 3 at the Beet Loader, which drive their motors |

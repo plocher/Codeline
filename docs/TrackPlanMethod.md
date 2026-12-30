@@ -21,7 +21,7 @@ the straight main track route, sizes. This document states the order of work tha
 | leg | The part of a piece that changes lane, drawn at 45 degrees. |
 | end's lane | The lane that an end reaches: the thing's lane, or for a turning end the lane at the far side of its leg. |
 | flat | Said of a piece whose two ends reach one lane. |
-| crossover | A piece whose two ends are both turning ends, of switches that stand in different lanes. |
+| crossover | A piece whose two ends are both turning ends, of switches that stand in different lanes. An insulated joint with no mast between the two reverse ends is part of the leg: the plan draws the leg as one line and the joint is not drawn. |
 | count | A whole number that each switch has, from 1 to 6. It is 1 until 3.6 raises it. |
 | reach | The number of lanes that a switch's turning end crosses: its count times its size (3.2). |
 | chain | The switches that the way to a thing left by their turning ends, from the first thing of its group. The last one is the switch that the thing's track left by. A piece has the chain of the thing it is listed from, and that thing too where the piece leaves it by its turning end. |

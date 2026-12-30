@@ -347,8 +347,16 @@ check(crossed == {"Aromas": {"SW1": "905", "SW2": "905A", "SW3": "951", "SW4": "
       "the second switch of a crossover follows the first and is named by it: 905A with 905 and 951A with 951, both at Aromas")
 code, after, err = run(json.dumps(EXAMPLE))
 check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
-check(findings(EXAMPLE["derived"]) == [],
-      "the example has no finding: its track ends at edges, and each of its two field units runs on a processor")
+check(findings(EXAMPLE["derived"]) == [f"processor: {fu}: it runs on no processor"
+                                       for fu in ("Aromas", "Logan", "Watsonville Junction", "Watsonville Yard")],
+      "the example's only findings are the four field units east of Sargent, which are stated through level 3 and run on no processor yet")
+routes = {p: sum(len(r) for r in EXAMPLE["derived"]["places"][p]["route"].values()) for p in ("Logan", "Aromas", "Watsonville Yard", "Watsonville Junction")}
+check(routes == {"Logan": 4, "Aromas": 12, "Watsonville Yard": 8, "Watsonville Junction": 4},
+      "a crossover on one lever has six routes, four straight and one over the leg each way, and a switch has four")
+straight = EXAMPLE["derived"]["places"]["Aromas"]["route"]
+check([s["blocks"] for r in straight["M3"] for s in r["sections"]] == [["905T2"]]
+      and [s["blocks"] for r in straight["M2"] for s in r["sections"]] == [["905T1"]],
+      "the two main tracks at a crossover are separate blocks: a route straight along one leaves the other free")
 code, found, errors, warnings, _ = derived(GOOD)
 check(code == 0 and found == [] and not warnings,
       f"a small design that states levels 0 and 1 well derives with no finding and no warning{found or errors or ''}")
