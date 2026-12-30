@@ -944,7 +944,10 @@ function drawTimetable(design, L, plan) {
     }
     const under = k + 1 < all.length && all[k + 1].tail ? all[k + 1].lead : null;
     const mains = listed(r.pos), now = under ? slots(under) : here(r.pos), last = k === all.length - 1;
-    if (!under && !last && mains) arrow(bandPast(L, line.mains, r.pos), y1);
+    // The arrowheads stand where the band's tracks begin and where they end, and nowhere between.
+    const band = bandPast(L, line.mains, r.pos), was = k && !all[k - 1].lead ? bandPast(L, line.mains, all[k - 1].pos) : null;
+    const goesOn = k + 2 < all.length && !all[k + 1].lead && bandPast(L, line.mains, all[k + 1].pos) === band;
+    if (!under && !last && mains && (was !== band || !goesOn)) arrow(band, y1);
     // The first row has one track become more only where the band begins at a switch. (Track Plan Method 3.10)
     const up = k ? all[k - 1].lead : null, lead = up ? [up] : [];
     const before = up ? slots(up) : k ? here(all[k - 1].pos) : "switch" in (bandPast(L, line.mains, r.pos).from || {}) ? [0] : now;
@@ -965,6 +968,15 @@ function drawTimetable(design, L, plan) {
     const held = r.places.flatMap(pl => Object.entries(places[pl].switch || {}).filter(([, v]) => isTheirs(v)).map(([n]) => nameOf(design, pl, "switch", n)));
     const cp = r.places.some(pl => places[pl]["control point"] === true);
     if (held.length) svg.append(el("circle", {cx: railX(0), cy, r: cp ? 5 : 3.5, fill: "#1b1f24"}));
+    // A crossover of this row: a slant from one main track to the other, in the order of the line down the row.
+    const tracks2 = mains && !last ? mains.map((m, i) => ({lane: laneOf(m.id), x: railX(now[i])})).filter(t => t.lane !== undefined) : [];
+    const xOf = lane => tracks2.reduce((best, t) => Math.abs(t.lane - lane) < Math.abs(best.lane - lane) ? t : best, tracks2[0]).x;
+    const over = (plan && tracks2.length > 1 ? plan.pieces : []).filter(p => p.cross && r.places.includes(p.n.place) && r.places.includes(p.q.place))
+                                                               .sort((a, b) => a.c0 - b.c0);
+    over.forEach((p, j) => {
+      const [a, b] = p.n.col <= p.q.col ? [p.n, p.q] : [p.q, p.n], step = (H - 10) / over.length, top = y0 + 6 + j * step;
+      if (xOf(a.lane) !== xOf(b.lane)) svg.append(el("line", {x1: xOf(a.lane), y1: top + 1, x2: xOf(b.lane), y2: top + step - 1, class: "rail"}));
+    });
     if (r.station && r.station.service) svg.append(el("rect", {x: railX(most) - 8, y: cy - 5, width: 16, height: 10, class: "depot"}));
     const lengths = r.station ? r.station.platforms.map(([, p]) => p.length).filter(n => n !== undefined) : [];
     const platform = [...new Set(lengths)].map(n => n + "'"), tracks = [];
