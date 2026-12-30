@@ -72,6 +72,25 @@ design file. The Coast is the file to run.
 
 ## 5. What is open
 
+**Three gaps of level 3 that the example's wiring covered.** The fold showed them, because the
+Coast states no processor. They are the first questions of the Smart Appliance work
+(Roadmap section 6, item 30).
+
+- A field unit states its interlockings and nothing else. The turnouts and crew controls of
+  the Beet Loader, a place with no interlocking, are in no field unit's plant: the example
+  says whose they are only through the devices of Corporal's processor.
+- The expander prints `built on`, the processor, in the line of each appliance, and
+  `scenarios/model_example_appliances.py` checks it. A reader above the seam gets a fact of
+  wiring with every appliance.
+- The transport and the encoding of the code line are fields of a processor
+  (`docs/FileForm.md` 3.20, 3.21). A design with no level 4 cannot state how its office
+  reaches its field units.
+
+The checks of level 4 themselves point upward: an element names the appliance that it
+serves, and nothing of levels 0 to 3 names a pin.
+
+**Other points.**
+
 - The owner's Studio working copy `build/studio/tools/coast.design.json` is of the Coast
   before the fold, with one change: band `M5` without its currents of traffic, which he
   took back the same day. `tools/studio.py` shows it in place of the file until it is

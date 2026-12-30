@@ -1358,8 +1358,15 @@ function drawTrack(design, plan, axis, L) {
       const out = plan.side(p.n, p.end), half = Math.abs(y2 - y1) / 2, tip = (out > 0 ? Math.max(x1, x2) : Math.min(x1, x2)) + out * (COL / 2 + half);
       dpath += ` L${tip - out * half} ${y1} L${tip} ${(y1 + y2) / 2} L${tip - out * half} ${y2}`;
     } else if (p.cross && Math.abs(x2 - x1) > Math.abs(y2 - y1)) {
-      // A crossover between two columns of the machine: level track from each switch, and the 45 degree leg midway.
-      const mid = (x1 + x2) / 2, half = Math.abs(y2 - y1) / 2;
+      // A crossover between two columns of the machine: level track from each switch, and the 45 degree leg midway
+      // between them. A thing that stands between the two in the lane of either switch keeps its side of the leg:
+      // the level track of a lane passes nothing of that lane.
+      const lo = Math.min(x1, x2), hi = Math.max(x1, x2), half = Math.abs(y2 - y1) / 2;
+      const among = lane => plan.all.filter(m => m !== p.n && m !== p.q && !m.hide && m.lane === lane && x(m) > lo && x(m) < hi).map(x);
+      const past = among(p.q.lane), ahead = among(p.n.lane);           // the leg stands after `past`, and before `ahead`
+      const from = past.length ? (dir > 0 ? Math.max(...past) : Math.min(...past)) : x1;
+      const to = ahead.length ? (dir > 0 ? Math.min(...ahead) : Math.max(...ahead)) : x2;
+      const mid = (to - from) * dir > 2 * half ? (from + to) / 2 : (x1 + x2) / 2;
       dpath += ` L${mid - dir * half} ${y1} L${mid + dir * half} ${y2}`;
     } else if (p.flat) {
       // Every lane change is a 45 degree leg; the columns left it room.
