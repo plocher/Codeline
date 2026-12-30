@@ -12,7 +12,7 @@ Branch `claude/appliance-model-33ad9c`, pull request 35.
 
 | Thing | State |
 | :--- | :--- |
-| `tools/coast.design.json` | 22 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 105 masts, 32 signals, 18 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Yard are at level 1. No level 4. Its 19 findings are those it had at level 1: the sides of 16 platforms, one equation, two subdivisions that edges name. |
+| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 105 masts, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Yard are at level 1. No level 4. Its 19 findings are those it had at level 1: the sides of 16 platforms, one equation, two subdivisions that edges name. |
 | `docs/examples/corporal.design.json` | The documents' example, parked. 8 places, levels 0 to 3, and level 4 at Corporal and Sargent. No finding. `docs/FileForm.md` 2.3 prints it and `scenarios/model_givens_checked.py` pins it. |
 | `tools/spcoast.design.json` | The stand-in, a reference. Nothing is tuned to it. |
 | `tools/derive_model.py` | Derives both files. A place that states no level 4 is complete. |
@@ -40,6 +40,9 @@ changed in the Coast's level 1:
 - Mack and Michael repeated the names 477 and 481. Mack's third switch is now 483, and
   Michael's are 485 and 487 with 487A.
 - The two ends of the Gilroy siding state distances: 777 and 781 (Roadmap section 6, item 29).
+  Each is a place of its own, Gilroy Interchange North and Gilroy Interchange South. The
+  place Gilroy is gone: its switch 769 is in the interlocking Gilroy Yard, with the six
+  switches of the yard (`prototypes/fileform2/gilroy.py`).
 - The follower of each crossover lost its number: 475 is 477A, 479 is 481A, 513 is 515A,
   509 is 511A.
 - The track east of Corporal is the example's simplification of the prototype: one yard

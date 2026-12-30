@@ -110,6 +110,14 @@
         "distance": 77.46
        },
        {
+        "id": "Gilroy Interchange North",
+        "distance": 77.7
+       },
+       {
+        "id": "Gilroy Interchange South",
+        "distance": 78.1
+       },
+       {
         "id": "Luchessa",
         "distance": 78.4
        },
@@ -490,32 +498,32 @@
       },
       "annotations": {
        "N1": {
-        "kind": "highway",
-        "name": "Highway 87",
         "at": {
          "location": "MP 48.0"
-        }
+        },
+        "kind": "highway",
+        "name": "Highway 87"
        },
        "N2": {
-        "kind": "river",
-        "name": "Guadalupe River",
         "at": {
          "location": "MP 48.1"
-        }
+        },
+        "kind": "river",
+        "name": "Guadalupe River"
        },
        "N3": {
-        "kind": "highway",
-        "name": "Highway 101",
         "at": {
          "station": "Luchessa"
-        }
+        },
+        "kind": "highway",
+        "name": "Highway 101"
        },
        "N4": {
-        "kind": "highway",
-        "name": "Highway 101",
         "at": {
          "station": "Corporal"
-        }
+        },
+        "kind": "highway",
+        "name": "Highway 101"
        }
       },
       "passenger speed": {
@@ -4246,7 +4254,7 @@
       "end": "right"
      },
      "b": {
-      "at": "Gilroy",
+      "at": "Gilroy Yard",
       "irj": "J1",
       "end": "left"
      },
@@ -4378,16 +4386,15 @@
     }
    }
   },
-  "Gilroy": {
-   "control point": true,
+  "Gilroy Yard": {
    "section": {
-    "S1": {
+    "S13": {
      "a": {
       "irj": "J2",
       "end": "right"
      },
      "b": {
-      "at": "Gilroy Yard",
+      "at": "Gilroy Interchange North",
       "irj": "J1",
       "end": "left"
      },
@@ -4396,13 +4403,12 @@
       "main track"
      ]
     },
-    "S2": {
+    "S14": {
      "a": {
       "irj": "J3",
       "end": "right"
      },
      "b": {
-      "at": "Gilroy Yard",
       "switch": "1",
       "end": "common"
      },
@@ -4410,160 +4416,7 @@
       "Coast",
       "main track"
      ]
-    }
-   },
-   "switch": {
-    "SW1": {
-     "common": {
-      "irj": "J1",
-      "end": "right"
-     },
-     "normal": {
-      "irj": "J2",
-      "end": "left"
-     },
-     "reverse": {
-      "irj": "J3",
-      "end": "left"
-     },
-     "location": "Gilroy",
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "switch.hand": "RH",
-     "switch.speed.reverse": 45,
-     "switch.freight.reverse": 40,
-     "tags": [
-      "Coast",
-      "main track"
-     ],
-     "switch.distance": 76.9,
-     "track circuits": [
-      "769T1"
-     ]
-    }
-   },
-   "irj": {
-    "J1": {
-     "right": {
-      "switch": "SW1",
-      "end": "common"
-     },
-     "left": {
-      "at": "Morgan Hill South",
-      "section": "S1",
-      "end": "b"
-     },
-     "masts": [
-      "M1"
-     ]
     },
-    "J2": {
-     "left": {
-      "switch": "SW1",
-      "end": "normal"
-     },
-     "right": {
-      "section": "S1",
-      "end": "a"
-     },
-     "masts": [
-      "M2"
-     ]
-    },
-    "J3": {
-     "left": {
-      "switch": "SW1",
-      "end": "reverse"
-     },
-     "right": {
-      "section": "S2",
-      "end": "a"
-     },
-     "masts": [
-      "M3"
-     ]
-    }
-   },
-   "mast": {
-    "M1": {
-     "kind": "CONTROLLED",
-     "signal": "SG1",
-     "direction": "right",
-     "heads": 2
-    },
-    "M2": {
-     "kind": "CONTROLLED",
-     "signal": "SG1",
-     "direction": "left",
-     "heads": 1
-    },
-    "M3": {
-     "kind": "CONTROLLED",
-     "signal": "SG1",
-     "direction": "left",
-     "heads": 1,
-     "form": "dwarf"
-    }
-   },
-   "signal": {
-    "SG1": {
-     "signal.time": 2000
-    }
-   },
-   "track circuit": {
-    "769T1": {
-     "detector": "current-sensing"
-    },
-    "770T": {
-     "on": {
-      "section": "S1"
-     },
-     "detector": "current-sensing"
-    },
-    "771T": {
-     "on": {
-      "section": "S2"
-     },
-     "detector": "current-sensing"
-    }
-   },
-   "block": {
-    "769T1": {
-     "track circuits": [
-      "769T1"
-     ]
-    },
-    "770T": {
-     "track circuits": [
-      "770T"
-     ]
-    },
-    "771T": {
-     "track circuits": [
-      "771T"
-     ]
-    }
-   }
-  },
-  "Gilroy Yard": {
-   "location": {
-    "line": "Coast",
-    "location": "Gilroy Yard"
-   },
-   "edge": {
-    "B1": {
-     "track": {
-      "section": "S1",
-      "end": "a"
-     },
-     "leads to": null,
-     "tags": [
-      "Coast",
-      "main track"
-     ]
-    }
-   },
-   "section": {
     "S1": {
      "name": "TK5",
      "a": {
@@ -4693,56 +4546,40 @@
       "Coast",
       "main track"
      ]
-    },
-    "S10": {
-     "a": {
-      "irj": "J2",
-      "end": "right"
-     },
-     "b": {
-      "irj": "J5",
-      "end": "left"
-     },
-     "tags": [
-      "Coast",
-      "main track"
-     ]
-    },
-    "S11": {
-     "a": {
-      "irj": "J3",
-      "end": "right"
-     },
-     "b": {
-      "irj": "J6",
-      "end": "left"
-     },
-     "tags": [
-      "Coast",
-      "main track"
-     ]
-    },
-    "S12": {
-     "a": {
-      "irj": "J4",
-      "end": "right"
-     },
-     "b": {
-      "at": "Luchessa",
-      "irj": "J1",
-      "end": "left"
-     },
-     "tags": [
-      "Coast",
-      "main track"
-     ]
     }
    },
    "switch": {
+    "SW1": {
+     "common": {
+      "irj": "J1",
+      "end": "right"
+     },
+     "normal": {
+      "irj": "J2",
+      "end": "left"
+     },
+     "reverse": {
+      "irj": "J3",
+      "end": "left"
+     },
+     "location": "Gilroy",
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 45,
+     "switch.freight.reverse": 40,
+     "tags": [
+      "Coast",
+      "main track"
+     ],
+     "switch.distance": 76.9,
+     "track circuits": [
+      "769T1"
+     ]
+    },
     "1": {
      "common": {
-      "at": "Gilroy",
-      "section": "S2",
+      "section": "S14",
       "end": "b"
      },
      "normal": {
@@ -4871,7 +4708,168 @@
       "main track"
      ],
      "switch.size": "SMALL"
+    }
+   },
+   "irj": {
+    "J1": {
+     "right": {
+      "switch": "SW1",
+      "end": "common"
+     },
+     "left": {
+      "at": "Morgan Hill South",
+      "section": "S1",
+      "end": "b"
+     },
+     "masts": [
+      "M1"
+     ]
     },
+    "J2": {
+     "left": {
+      "switch": "SW1",
+      "end": "normal"
+     },
+     "right": {
+      "section": "S13",
+      "end": "a"
+     },
+     "masts": [
+      "M2"
+     ]
+    },
+    "J3": {
+     "left": {
+      "switch": "SW1",
+      "end": "reverse"
+     },
+     "right": {
+      "section": "S14",
+      "end": "a"
+     },
+     "masts": [
+      "M3"
+     ]
+    }
+   },
+   "mast": {
+    "M1": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "right",
+     "heads": 2
+    },
+    "M2": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "left",
+     "heads": 1
+    },
+    "M3": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "left",
+     "heads": 1,
+     "form": "dwarf"
+    }
+   },
+   "signal": {
+    "SG1": {
+     "signal.time": 2000
+    }
+   },
+   "track circuit": {
+    "769T1": {
+     "detector": "current-sensing"
+    },
+    "770T": {
+     "on": {
+      "section": "S13"
+     },
+     "detector": "current-sensing"
+    },
+    "771T": {
+     "on": {
+      "section": "S14"
+     },
+     "detector": "current-sensing"
+    }
+   },
+   "block": {
+    "769T1": {
+     "track circuits": [
+      "769T1"
+     ]
+    },
+    "770T": {
+     "track circuits": [
+      "770T"
+     ]
+    },
+    "771T": {
+     "track circuits": [
+      "771T"
+     ]
+    }
+   },
+   "location": {
+    "line": "Coast",
+    "location": "Gilroy Yard"
+   },
+   "edge": {
+    "B1": {
+     "track": {
+      "section": "S1",
+      "end": "a"
+     },
+     "leads to": null,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "control point": true
+  },
+  "Gilroy Interchange North": {
+   "location": {
+    "line": "Coast",
+    "location": "Gilroy Interchange North"
+   },
+   "control point": true,
+   "section": {
+    "S10": {
+     "a": {
+      "irj": "J2",
+      "end": "right"
+     },
+     "b": {
+      "at": "Gilroy Interchange South",
+      "irj": "J5",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S11": {
+     "a": {
+      "irj": "J3",
+      "end": "right"
+     },
+     "b": {
+      "at": "Gilroy Interchange South",
+      "irj": "J6",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
     "SW1": {
      "common": {
       "irj": "J1",
@@ -4897,32 +4895,6 @@
      "track circuits": [
       "777T1"
      ]
-    },
-    "SW2": {
-     "common": {
-      "irj": "J4",
-      "end": "left"
-     },
-     "normal": {
-      "irj": "J5",
-      "end": "right"
-     },
-     "reverse": {
-      "irj": "J6",
-      "end": "right"
-     },
-     "switch.hand": "RH",
-     "switch.authorization": "DISPATCHER",
-     "switch.operation": "POWER",
-     "tags": [
-      "Coast",
-      "main track"
-     ],
-     "switch.size": "SMALL",
-     "switch.distance": 78.1,
-     "track circuits": [
-      "781T1"
-     ]
     }
    },
    "irj": {
@@ -4932,8 +4904,8 @@
       "end": "common"
      },
      "left": {
-      "at": "Gilroy",
-      "section": "S1",
+      "at": "Gilroy Yard",
+      "section": "S13",
       "end": "b"
      },
      "masts": [
@@ -4965,45 +4937,6 @@
      "masts": [
       "M3"
      ]
-    },
-    "J4": {
-     "left": {
-      "switch": "SW2",
-      "end": "common"
-     },
-     "right": {
-      "section": "S12",
-      "end": "a"
-     },
-     "masts": [
-      "M4"
-     ]
-    },
-    "J5": {
-     "right": {
-      "switch": "SW2",
-      "end": "normal"
-     },
-     "left": {
-      "section": "S10",
-      "end": "b"
-     },
-     "masts": [
-      "M5"
-     ]
-    },
-    "J6": {
-     "right": {
-      "switch": "SW2",
-      "end": "reverse"
-     },
-     "left": {
-      "section": "S11",
-      "end": "b"
-     },
-     "masts": [
-      "M6"
-     ]
     }
    },
    "mast": {
@@ -5025,7 +4958,143 @@
      "direction": "left",
      "heads": 1,
      "form": "dwarf"
+    }
+   },
+   "signal": {
+    "SG1": {
+     "signal.time": 2000
+    }
+   },
+   "track circuit": {
+    "777T1": {
+     "detector": "current-sensing"
     },
+    "778T": {
+     "on": {
+      "section": "S10"
+     },
+     "detector": "current-sensing"
+    },
+    "779T": {
+     "on": {
+      "section": "S11"
+     },
+     "detector": "current-sensing"
+    }
+   },
+   "block": {
+    "777T1": {
+     "track circuits": [
+      "777T1"
+     ]
+    },
+    "778T": {
+     "track circuits": [
+      "778T"
+     ]
+    },
+    "779T": {
+     "track circuits": [
+      "779T"
+     ]
+    }
+   }
+  },
+  "Gilroy Interchange South": {
+   "location": {
+    "line": "Coast",
+    "location": "Gilroy Interchange South"
+   },
+   "control point": true,
+   "section": {
+    "S12": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
+      "at": "Luchessa",
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    }
+   },
+   "switch": {
+    "SW2": {
+     "common": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "normal": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "reverse": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "switch.hand": "RH",
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "tags": [
+      "Coast",
+      "main track"
+     ],
+     "switch.size": "SMALL",
+     "switch.distance": 78.1,
+     "track circuits": [
+      "781T1"
+     ]
+    }
+   },
+   "irj": {
+    "J4": {
+     "left": {
+      "switch": "SW2",
+      "end": "common"
+     },
+     "right": {
+      "section": "S12",
+      "end": "a"
+     },
+     "masts": [
+      "M4"
+     ]
+    },
+    "J5": {
+     "right": {
+      "switch": "SW2",
+      "end": "normal"
+     },
+     "left": {
+      "at": "Gilroy Interchange North",
+      "section": "S10",
+      "end": "b"
+     },
+     "masts": [
+      "M5"
+     ]
+    },
+    "J6": {
+     "right": {
+      "switch": "SW2",
+      "end": "reverse"
+     },
+     "left": {
+      "at": "Gilroy Interchange North",
+      "section": "S11",
+      "end": "b"
+     },
+     "masts": [
+      "M6"
+     ]
+    }
+   },
+   "mast": {
     "M4": {
      "kind": "CONTROLLED",
      "signal": "SG2",
@@ -5047,30 +5116,12 @@
     }
    },
    "signal": {
-    "SG1": {
-     "signal.time": 2000
-    },
     "SG2": {
      "signal.time": 2000
     }
    },
    "track circuit": {
-    "777T1": {
-     "detector": "current-sensing"
-    },
     "781T1": {
-     "detector": "current-sensing"
-    },
-    "778T": {
-     "on": {
-      "section": "S10"
-     },
-     "detector": "current-sensing"
-    },
-    "779T": {
-     "on": {
-      "section": "S11"
-     },
      "detector": "current-sensing"
     },
     "782T": {
@@ -5081,24 +5132,9 @@
     }
    },
    "block": {
-    "777T1": {
-     "track circuits": [
-      "777T1"
-     ]
-    },
     "781T1": {
      "track circuits": [
       "781T1"
-     ]
-    },
-    "778T": {
-     "track circuits": [
-      "778T"
-     ]
-    },
-    "779T": {
-     "track circuits": [
-      "779T"
      ]
     },
     "782T": {
@@ -5106,8 +5142,7 @@
       "782T"
      ]
     }
-   },
-   "control point": true
+   }
   },
   "Luchessa": {
    "control point": true,
@@ -5181,7 +5216,7 @@
       "end": "common"
      },
      "left": {
-      "at": "Gilroy Yard",
+      "at": "Gilroy Interchange South",
       "section": "S12",
       "end": "b"
      },
@@ -8176,14 +8211,19 @@
     "Morgan Hill South"
    ]
   },
-  "Gilroy": {
-   "interlockings": [
-    "Gilroy"
-   ]
-  },
   "Gilroy Yard": {
    "interlockings": [
     "Gilroy Yard"
+   ]
+  },
+  "Gilroy Interchange North": {
+   "interlockings": [
+    "Gilroy Interchange North"
+   ]
+  },
+  "Gilroy Interchange South": {
+   "interlockings": [
+    "Gilroy Interchange South"
    ]
   },
   "Luchessa": {
@@ -8198,7 +8238,7 @@
   }
  },
  "derived": {
-  "of": "sha256:e98fc1186c37179b",
+  "of": "sha256:774ca49c047c89ee",
   "lines": {
    "Coast": {
     "between": {
@@ -8533,7 +8573,7 @@
         "mast": "M1"
        },
        {
-        "at": "Gilroy",
+        "at": "Gilroy Yard",
         "mast": "M1"
        }
       ],
@@ -8547,17 +8587,17 @@
      "770T": {
       "ends": [
        {
-        "at": "Gilroy",
+        "at": "Gilroy Yard",
         "mast": "M2"
        },
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange North",
         "mast": "M1"
        }
       ],
       "blocks": [
        {
-        "at": "Gilroy",
+        "at": "Gilroy Yard",
         "block": "770T"
        }
       ]
@@ -8565,17 +8605,17 @@
      "778T": {
       "ends": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange North",
         "mast": "M2"
        },
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange South",
         "mast": "M5"
        }
       ],
       "blocks": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange North",
         "block": "778T"
        }
       ]
@@ -8583,17 +8623,17 @@
      "779T": {
       "ends": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange North",
         "mast": "M3"
        },
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange South",
         "mast": "M6"
        }
       ],
       "blocks": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange North",
         "block": "779T"
        }
       ]
@@ -8601,7 +8641,7 @@
      "782T": {
       "ends": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange South",
         "mast": "M4"
        },
        {
@@ -8611,7 +8651,7 @@
       ],
       "blocks": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange South",
         "block": "782T"
        }
       ]
@@ -10418,7 +10458,7 @@
      }
     }
    },
-   "Gilroy": {
+   "Gilroy Yard": {
     "route": {
      "M1": [
       {
@@ -10500,14 +10540,14 @@
      "770T": {
       "covers": [
        {
-        "section": "S1"
+        "section": "S13"
        }
       ]
      },
      "771T": {
       "covers": [
        {
-        "section": "S2"
+        "section": "S14"
        }
       ]
      }
@@ -10526,7 +10566,7 @@
      }
     }
    },
-   "Gilroy Yard": {
+   "Gilroy Interchange North": {
     "route": {
      "M1": [
       {
@@ -10542,7 +10582,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy",
+        "at": "Gilroy Yard",
         "block": "770T"
        }
       },
@@ -10559,7 +10599,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy",
+        "at": "Gilroy Yard",
         "block": "770T"
        }
       }
@@ -10595,7 +10635,47 @@
        ],
        "approach": "779T"
       }
-     ],
+     ]
+    },
+    "track circuit": {
+     "777T1": {
+      "covers": [
+       {
+        "switch": "SW1"
+       }
+      ]
+     },
+     "778T": {
+      "covers": [
+       {
+        "section": "S10"
+       }
+      ]
+     },
+     "779T": {
+      "covers": [
+       {
+        "section": "S11"
+       }
+      ]
+     }
+    },
+    "names": {
+     "mast": {
+      "M1": "778EAB",
+      "M2": "778WA",
+      "M3": "778WB"
+     },
+     "signal": {
+      "SG1": "778"
+     },
+     "switch": {
+      "SW1": "777"
+     }
+    }
+   },
+   "Gilroy Interchange South": {
+    "route": {
      "M4": [
       {
        "sections": [
@@ -10639,7 +10719,10 @@
          ]
         }
        ],
-       "approach": "778T"
+       "approach": {
+        "at": "Gilroy Interchange North",
+        "block": "778T"
+       }
       }
      ],
      "M6": [
@@ -10655,32 +10738,14 @@
          ]
         }
        ],
-       "approach": "779T"
+       "approach": {
+        "at": "Gilroy Interchange North",
+        "block": "779T"
+       }
       }
      ]
     },
     "track circuit": {
-     "777T1": {
-      "covers": [
-       {
-        "switch": "SW1"
-       }
-      ]
-     },
-     "778T": {
-      "covers": [
-       {
-        "section": "S10"
-       }
-      ]
-     },
-     "779T": {
-      "covers": [
-       {
-        "section": "S11"
-       }
-      ]
-     },
      "781T1": {
       "covers": [
        {
@@ -10698,19 +10763,14 @@
     },
     "names": {
      "mast": {
-      "M1": "778EAB",
-      "M2": "778WA",
-      "M3": "778WB",
       "M4": "782WAB",
       "M5": "782EA",
       "M6": "782EB"
      },
      "signal": {
-      "SG1": "778",
       "SG2": "782"
      },
      "switch": {
-      "SW1": "777",
       "SW2": "781"
      }
     }
@@ -10732,7 +10792,7 @@
        ],
        "against": "784T",
        "approach": {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange South",
         "block": "782T"
        }
       },
@@ -10749,7 +10809,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Interchange South",
         "block": "782T"
        }
       }
