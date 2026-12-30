@@ -148,7 +148,7 @@ M0 to M3 are built on `main`: the engine, the station file and the on-screen pan
 | 2: detection, signals, masts and speed bands | Stated and checked | Each switch has the default OS section ([`Object:SWITCH`](DataModelObjects.md#2-objectswitch)), and the track between the switches is dark |
 | 3 and 4: offices, field units, processors, elements and devices | Stated, with wiring that is made up | |
 
-**Wiring stays in its own part.** Levels 0 to 2 state the railroad and name nothing of level 4. A change of board, chip or pin changes no route, signal or name. Level 4 is in M4 as data that a simulation runs from; code made from it is M5.
+**Wiring stays in its own part.** Levels 0 to 2 state the railroad and name nothing of level 4. A change of board, chip or pin changes no route, signal or name. A design is complete at level 3 (owner, 2026-12-30): every switch, mast, track circuit, lever and lamp is an appliance by derivation, and one that states nothing below it is simulated. The simulation of M4 runs from levels 0 to 3. Level 4 states what stands behind an appliance, and code made from it is M5. A missing statement of level 4 is no finding.
 
 **What the SPCoast drawing holds.** The example carries each of these before the milestone is done, except where the list says otherwise (owner, 2026-12-29). This list is the measure of what the drawing must not lose.
 
@@ -160,14 +160,14 @@ M0 to M3 are built on `main`: the engine, the station file and the on-screen pan
 | Dwarf masts, permissive masts and an optical detector | 3.13, 3.15 | Yes |
 | The lamps of the office's model board | 3.18 | Yes |
 | The code line's encoding and its transport | 3.20, 3.21 | Stated; nothing runs from it |
-| A crossover: two switches on one lever | 3.8 | Yes, at level 1: `905` with `905A` and `951` with `951A`, both at Aromas. Stated through level 4: detection, signals, masts, a field unit and a processor for each place, and their levers in the office. |
+| A crossover: two switches on one lever | 3.8 | Yes, at level 1: `905` with `905A` and `951` with `951A`, both at Aromas. Stated through level 3: detection, signals, masts and a field unit for each place. |
 | A train order signal | 3.26 | Outside the Coast of 1992. It gets a small example of its own under timetable and train orders. |
 | A maintainer call and an instrument house | 3.16, 3.17 | Yes: call `1MC` at house `Loader` of Corporal |
 | Lamps and controls on the fascia, beside the track | 3.19, 3.22 | Yes: a lever with its lamps for each of switches 1 and 3 at the Beet Loader, which drive their motors |
 | A yard ladder with one signal and a mast for each track | 3.14, 3.27 | Set aside for now |
 | An entrance-exit selector over two ladders (Watsonville) | 3.27 | Set aside for now |
 | Hidden staging: a reversing loop, and detection on every track | 3.13 | Set aside for now |
-| A junction with another subdivision | 3.12 | Planned: Watsonville Junction, with the crossovers. Luchessa and the Hollister Subdivision is the other candidate. |
+| A junction with a branch, and a wye | 3.12 | Yes: the wye to the Santa Cruz Branch at Watsonville Junction, switches `973`, `975` and `977`, and the Monterey Branch at Castroville, switch `1083`. Each branch is an edge off the layout. A second subdivision is not stated. |
 
 **The seam.** A consumer reads the layout file, its stated part and its derived part, together with the Parts library. The expander prints every appliance of a place in full by the rules the documents state, and adds no fact of its own: it is a convenience. Every fact the expander has to take from somewhere else is a gap in the data model. Until those rules are a text that a tool can run ([issue 68](https://github.com/plocher/Codeline/issues/68)), a tool reads the expander's printed output, the station host included, so that the rules have one implementation.
 

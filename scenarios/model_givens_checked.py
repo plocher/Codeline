@@ -348,10 +348,11 @@ check(crossed == {"Aromas": {"SW1": "905", "SW2": "905A", "SW3": "951", "SW4": "
 code, after, err = run(json.dumps(EXAMPLE))
 check(code == 0 and json.loads(after) == EXAMPLE, "docs/examples/corporal.design.json holds the derived part that the deriver gives")
 check(findings(EXAMPLE["derived"]) == [],
-      "the example has no finding: each of its six field units runs on a processor of its own")
-routes = {p: sum(len(r) for r in EXAMPLE["derived"]["places"][p]["route"].values()) for p in ("Logan", "Aromas", "Watsonville Yard", "Watsonville Junction")}
-check(routes == {"Logan": 4, "Aromas": 12, "Watsonville Yard": 8, "Watsonville Junction": 4},
-      "a crossover on one lever has six routes, four straight and one over the leg each way, and a switch has four")
+      "the example has no finding: a field unit that states no processor is complete, and five of its seven state none")
+routes = {p: sum(len(r) for r in EXAMPLE["derived"]["places"][p]["route"].values()) for p in ("Logan", "Aromas", "Watsonville Yard", "Watsonville Junction", "Castroville")}
+check(routes == {"Logan": 4, "Aromas": 12, "Watsonville Yard": 8, "Watsonville Junction": 16, "Castroville": 12},
+      "a crossover on one lever has six routes, four straight and one over the leg each way, and a switch has four: "
+      "the three switches of the wye and the end of double track give Watsonville Junction sixteen")
 straight = EXAMPLE["derived"]["places"]["Aromas"]["route"]
 check([s["blocks"] for r in straight["M3"] for s in r["sections"]] == [["905T2"]]
       and [s["blocks"] for r in straight["M2"] for s in r["sections"]] == [["905T1"]],

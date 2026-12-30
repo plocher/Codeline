@@ -1361,6 +1361,12 @@ line or the appliance API to that carrier. The binding that each connection uses
 derived from what the processors state
 ([`Object:TRANSPORT`](DataModelObjects.md#23-objecttransport)).
 
+**A design is complete at level 3.** At this point it seems correct that every switch, mast, track circuit, lever
+and lamp is an appliance by derivation, and that an appliance with nothing stated below it is simulated: a field unit
+or an office that states no processor is hosted by the run (owner, 2026-12-30). Level 4 is a later choice for each
+appliance, and the logic above the Smart Appliance contract is the same with it and without it. A missing statement of
+level 4 is no finding; a contradiction inside level 4 is one.
+
 **A Smart Appliance is simulated or physical, and a physical one is of three kinds**
 ([Smart Appliances](SmartAppliances.md#4-realizing--wiring-smart-appliances) 4). A logic uses all of them through the same
 API. On a layout the physical kinds are:

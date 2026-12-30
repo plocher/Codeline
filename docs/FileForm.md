@@ -130,9 +130,10 @@ The picture is of Corporal alone. The thick track is detected, and the hollow tr
 | Logan | Switch `895`, where the single track becomes two main tracks (band `M5`), each with its current of traffic. Signal `896`. |
 | Aromas | Two crossovers between the two main tracks, each on one lever: `905` with its follower `905A`, and `951` with `951A`. The place is a control point and no station. An insulated joint in each crossover leg parts the two main tracks, so each end has its own track circuit. Signals `906` and `952`, four masts each. |
 | Watsonville Yard | The switches `953` and `971` to the yard, which is beyond two edges. The reverse legs and the edges are yard track: their tags are `Coast` and `yard`, and they are dark. Signals `954` and `972`, each with a dwarf on the yard leg. |
-| Watsonville Junction | Switch `973`, where the two main tracks become one. Signal `974`. |
+| Watsonville Junction | A wye to the Santa Cruz Branch on Main 1: switches `973` and `975` on the main track, whose reverse legs meet at `977`, and beyond it the edge "Santa Cruz". The east leg turns around: both its ends are the left side of a joint. Then switch `979`, where the two main tracks become one (band `M5` ends, `M6` begins). Signals `974`, `976`, `978` and `980`. |
+| Castroville | A siding between switches `1067` and `1081`, then switch `1083`, the junction with the Monterey Branch. The main track goes on to the edge "Salinas" and the branch to the edge "Monterey". Signals `1068`, `1082` and `1084`. |
 
-Each of the six places with an interlocking has a field unit, and each field unit runs on a processor of its own, named after its place. The office `SouthCTC` has a CODE contact, the levers and the track lamps of each place east of Sargent.
+Each of the seven places with an interlocking has a field unit. Corporal and Sargent state level 4: a processor each, with its boards and devices. The five places east of Sargent state none, and the file is complete without it: their appliances are simulated ([Data Model](DataModel.md) 3.6).
 
 The main track between Corporal and Sargent is three automatic blocks, `832T`, `834T` and `836T`, with a permissive mast
 for each direction at each of the two joints between them. Each joint has an optical track circuit. West of switch `829` the line has two main tracks (band `M2`): `T2`, through the normal end of the switch, with the current of traffic westward, and `T3`, through its reverse end, eastward. The switch is a spring switch: eastward trains trail through its points. East of it the line has one, `T4` (band `M3`), for both directions. The track beyond
@@ -167,26 +168,29 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
        {"id": "MP 90.64", "distance": 90.64},
        {"id": "Aromas", "distance": 91.5},
        {"id": "Watsonville Yard", "distance": 95.3},
-       {"id": "Watsonville Junction", "distance": 97.3}
+       {"id": "Watsonville Junction", "distance": 97.3},
+       {"id": "Castroville", "distance": 107.5}
       ],
       "stations": {
        "Corporal": {},
        "Sargent": {},
        "Logan": {},
        "Aromas": {},
-       "Watsonville Junction": {}
+       "Watsonville Junction": {},
+       "Castroville": {}
       },
       "mains": {
        "M2": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "SW2"}, "main tracks": [{"id": "T2", "current of traffic": "left"}, {"id": "T3", "current of traffic": "right"}]},
        "M3": {"from": {"at": "Corporal", "switch": "SW2"}, "to": {"at": "Logan", "switch": "SW1"}, "main tracks": [{"id": "T4"}]},
-       "M5": {"from": {"at": "Logan", "switch": "SW1"}, "to": {"at": "Watsonville Junction", "edge": "E1"}, "main tracks": [{"id": "T7", "name": "Main 2", "current of traffic": "left"}, {"id": "T8", "name": "Main 1", "current of traffic": "right"}]}
+       "M5": {"from": {"at": "Logan", "switch": "SW1"}, "to": {"at": "Watsonville Junction", "switch": "SW1"}, "main tracks": [{"id": "T7", "name": "Main 2", "current of traffic": "left"}, {"id": "T8", "name": "Main 1", "current of traffic": "right"}]},
+       "M6": {"from": {"at": "Watsonville Junction", "switch": "SW1"}, "to": {"at": "Castroville", "edge": "E1"}, "main tracks": [{"id": "T9"}]}
       },
       "passenger speed": {
        "V1": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Corporal", "switch": "SW2"}, "limit": 60},
-       "V2": {"from": {"at": "Corporal", "switch": "SW2"}, "to": {"at": "Watsonville Junction", "edge": "E1"}, "limit": 50}
+       "V2": {"from": {"at": "Corporal", "switch": "SW2"}, "to": {"at": "Castroville", "edge": "E1"}, "limit": 50}
       },
       "freight speed": {
-       "V3": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Watsonville Junction", "edge": "E1"}, "limit": 40}
+       "V3": {"from": {"at": "Corporal", "edge": "E1"}, "to": {"at": "Castroville", "edge": "E1"}, "limit": 40}
       }
      }
     }
@@ -433,7 +437,7 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
     "S1": {"a": {"edge": "E1"}, "b": {"irj": "J3", "end": "right"}, "tags": ["Coast", "yard"]},
     "S2": {"a": {"edge": "E2"}, "b": {"irj": "J6", "end": "left"}, "tags": ["Coast", "yard"]},
     "S3": {"a": {"irj": "J2", "end": "right"}, "b": {"irj": "J4", "end": "left"}, "tags": ["Coast", "main track", "T8"]},
-    "S4": {"a": {"irj": "J5", "end": "right"}, "b": {"at": "Watsonville Junction", "irj": "J3", "end": "left"}, "tags": ["Coast", "main track", "T8"]}
+    "S4": {"a": {"irj": "J5", "end": "right"}, "b": {"at": "Watsonville Junction", "irj": "J4", "end": "left"}, "tags": ["Coast", "main track", "T8"]}
    },
    "switch": {
     "SW1": {"common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J2", "end": "left"}, "reverse": {"irj": "J3", "end": "left"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 95.3, "switch.size": "MEDIUM", "track circuits": ["953T1"]},
@@ -474,35 +478,145 @@ Corporal and beyond Sargent ends at edges named "end of layout". The dispatcher'
   },
   "Watsonville Junction": {
    "control point": true,
-   "edge": {
-    "E1": {"name": "Castroville", "track": {"section": "S1", "end": "a"}, "tags": ["Coast", "main track"]}
-   },
    "section": {
-    "S1": {"a": {"edge": "E1"}, "b": {"irj": "J1", "end": "right"}, "tags": ["Coast", "main track"]}
+    "S1": {"a": {"at": "Castroville", "irj": "J1", "end": "left"}, "b": {"irj": "J1", "end": "right"}, "tags": ["Coast", "main track", "T9"]},
+    "S2": {"tags": ["Coast", "main track", "T8"], "a": {"irj": "J5", "end": "right"}, "b": {"irj": "J7", "end": "left"}},
+    "S3": {"tags": ["Coast", "main track", "T8"], "a": {"irj": "J8", "end": "right"}, "b": {"irj": "J3", "end": "left"}},
+    "S4": {"tags": ["Coast", "Santa Cruz Branch"], "a": {"irj": "J6", "end": "right"}, "b": {"irj": "J10", "end": "left"}},
+    "S5": {"tags": ["Coast", "Santa Cruz Branch"], "a": {"irj": "J9", "end": "left"}, "b": {"irj": "J11", "end": "left"}},
+    "S6": {"tags": ["Coast", "Santa Cruz Branch"], "b": {"irj": "J12", "end": "right"}, "a": {"edge": "E1"}}
    },
    "switch": {
-    "SW1": {"common": {"irj": "J1", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J3", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM", "track circuits": ["973T1"]}
+    "SW1": {"common": {"irj": "J1", "end": "left"}, "normal": {"irj": "J2", "end": "right"}, "reverse": {"irj": "J3", "end": "right"}, "switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.9, "switch.size": "MEDIUM", "track circuits": ["979T1"]},
+    "SW2": {"switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 97.3, "switch.size": "MEDIUM", "common": {"irj": "J4", "end": "right"}, "normal": {"irj": "J5", "end": "left"}, "reverse": {"irj": "J6", "end": "left"}, "track circuits": ["973T1"]},
+    "SW3": {"switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 97.5, "switch.size": "MEDIUM", "normal": {"irj": "J7", "end": "right"}, "common": {"irj": "J8", "end": "left"}, "reverse": {"irj": "J9", "end": "right"}, "track circuits": ["975T1"]},
+    "SW4": {"switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "Santa Cruz Branch"], "switch.distance": 97.7, "switch.size": "MEDIUM", "normal": {"irj": "J10", "end": "right"}, "reverse": {"irj": "J11", "end": "right"}, "common": {"irj": "J12", "end": "left"}, "track circuits": ["977T1"]}
    },
    "irj": {
     "J1": {"left": {"switch": "SW1", "end": "common"}, "right": {"section": "S1", "end": "b"}, "masts": ["M1"]},
     "J2": {"left": {"at": "Aromas", "section": "S5", "end": "b"}, "right": {"switch": "SW1", "end": "normal"}, "masts": ["M2"]},
-    "J3": {"left": {"at": "Watsonville Yard", "section": "S4", "end": "b"}, "right": {"switch": "SW1", "end": "reverse"}, "masts": ["M3"]}
+    "J3": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "SW1", "end": "reverse"}, "masts": ["M3"]},
+    "J4": {"left": {"at": "Watsonville Yard", "section": "S4", "end": "b"}, "right": {"switch": "SW2", "end": "common"}, "masts": ["M4"]},
+    "J5": {"left": {"switch": "SW2", "end": "normal"}, "right": {"section": "S2", "end": "a"}, "masts": ["M5"]},
+    "J6": {"left": {"switch": "SW2", "end": "reverse"}, "right": {"section": "S4", "end": "a"}, "masts": ["M6"]},
+    "J7": {"left": {"section": "S2", "end": "b"}, "right": {"switch": "SW3", "end": "normal"}, "masts": ["M7"]},
+    "J8": {"left": {"switch": "SW3", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["M8"]},
+    "J9": {"left": {"section": "S5", "end": "a"}, "right": {"switch": "SW3", "end": "reverse"}, "masts": ["M9"]},
+    "J10": {"left": {"section": "S4", "end": "b"}, "right": {"switch": "SW4", "end": "normal"}, "masts": ["M10"]},
+    "J11": {"left": {"section": "S5", "end": "b"}, "right": {"switch": "SW4", "end": "reverse"}, "masts": ["M11"]},
+    "J12": {"left": {"switch": "SW4", "end": "common"}, "right": {"section": "S6", "end": "b"}, "masts": ["M12"]}
    },
    "mast": {
     "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 2},
     "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1},
-    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1}
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 1},
+    "M4": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 2},
+    "M5": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 1},
+    "M6": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 1, "form": "dwarf"},
+    "M7": {"kind": "CONTROLLED", "signal": "SG3", "direction": "right", "heads": 1},
+    "M8": {"kind": "CONTROLLED", "signal": "SG3", "direction": "left", "heads": 2},
+    "M9": {"kind": "CONTROLLED", "signal": "SG3", "direction": "right", "heads": 1, "form": "dwarf"},
+    "M10": {"kind": "CONTROLLED", "signal": "SG4", "direction": "right", "heads": 1},
+    "M11": {"kind": "CONTROLLED", "signal": "SG4", "direction": "right", "heads": 1},
+    "M12": {"kind": "CONTROLLED", "signal": "SG4", "direction": "left", "heads": 2}
    },
    "signal": {
-    "SG1": {"signal.time": 2000}
+    "SG1": {"signal.time": 2000},
+    "SG2": {"signal.time": 2000},
+    "SG3": {"signal.time": 2000},
+    "SG4": {"signal.time": 2000}
    },
    "track circuit": {
+    "979T1": {"detector": "current-sensing"},
+    "980T": {"on": {"section": "S1"}, "detector": "current-sensing"},
     "973T1": {"detector": "current-sensing"},
-    "974T": {"on": {"section": "S1"}, "detector": "current-sensing"}
+    "975T1": {"detector": "current-sensing"},
+    "977T1": {"detector": "current-sensing"},
+    "974T": {"on": {"section": "S2"}, "detector": "current-sensing"},
+    "976T": {"on": {"section": "S3"}, "detector": "current-sensing"},
+    "973T": {"on": {"section": "S4"}, "detector": "current-sensing"},
+    "975T": {"on": {"section": "S5"}, "detector": "current-sensing"},
+    "978T": {"on": {"section": "S6"}, "detector": "current-sensing"}
    },
    "block": {
+    "979T1": {"track circuits": ["979T1"]},
+    "980T": {"track circuits": ["980T"]},
     "973T1": {"track circuits": ["973T1"]},
-    "974T": {"track circuits": ["974T"]}
+    "975T1": {"track circuits": ["975T1"]},
+    "977T1": {"track circuits": ["977T1"]},
+    "974T": {"track circuits": ["974T"]},
+    "976T": {"track circuits": ["976T"]},
+    "973T": {"track circuits": ["973T"]},
+    "975T": {"track circuits": ["975T"]},
+    "978T": {"track circuits": ["978T"]}
+   },
+   "edge": {
+    "E1": {"name": "Santa Cruz", "track": {"section": "S6", "end": "a"}, "tags": ["Coast", "Santa Cruz Branch"]}
+   }
+  },
+  "Castroville": {
+   "switch": {
+    "SW1": {"switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 106.7, "switch.size": "MEDIUM", "common": {"irj": "J1", "end": "right"}, "normal": {"irj": "J2", "end": "left"}, "reverse": {"irj": "J3", "end": "left"}, "track circuits": ["1067T1"]},
+    "SW2": {"switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "LH", "tags": ["Coast", "main track"], "switch.distance": 108.1, "switch.size": "MEDIUM", "normal": {"irj": "J4", "end": "right"}, "reverse": {"irj": "J5", "end": "right"}, "common": {"irj": "J6", "end": "left"}, "track circuits": ["1081T1"]},
+    "SW3": {"switch.authorization": "DISPATCHER", "switch.operation": "POWER", "switch.hand": "RH", "tags": ["Coast", "main track"], "switch.distance": 108.3, "switch.size": "MEDIUM", "common": {"irj": "J7", "end": "right"}, "normal": {"irj": "J8", "end": "left"}, "reverse": {"irj": "J9", "end": "left"}, "track circuits": ["1083T1"]}
+   },
+   "section": {
+    "S1": {"tags": ["Coast", "main track", "T9"], "a": {"irj": "J2", "end": "right"}, "b": {"irj": "J4", "end": "left"}},
+    "S2": {"tags": ["Coast", "siding"], "name": "Siding", "a": {"irj": "J3", "end": "right"}, "b": {"irj": "J5", "end": "left"}},
+    "S3": {"tags": ["Coast", "main track", "T9"], "a": {"irj": "J6", "end": "right"}, "b": {"irj": "J7", "end": "left"}},
+    "S4": {"tags": ["Coast", "main track", "T9"], "b": {"irj": "J8", "end": "right"}, "a": {"edge": "E1"}},
+    "S5": {"tags": ["Coast", "Monterey Branch"], "b": {"irj": "J9", "end": "right"}, "a": {"edge": "E2"}}
+   },
+   "irj": {
+    "J1": {"left": {"at": "Watsonville Junction", "section": "S1", "end": "a"}, "right": {"switch": "SW1", "end": "common"}, "masts": ["M1"]},
+    "J2": {"left": {"switch": "SW1", "end": "normal"}, "right": {"section": "S1", "end": "a"}, "masts": ["M2"]},
+    "J3": {"left": {"switch": "SW1", "end": "reverse"}, "right": {"section": "S2", "end": "a"}, "masts": ["M3"]},
+    "J4": {"left": {"section": "S1", "end": "b"}, "right": {"switch": "SW2", "end": "normal"}, "masts": ["M4"]},
+    "J5": {"left": {"section": "S2", "end": "b"}, "right": {"switch": "SW2", "end": "reverse"}, "masts": ["M5"]},
+    "J6": {"left": {"switch": "SW2", "end": "common"}, "right": {"section": "S3", "end": "a"}, "masts": ["M6"]},
+    "J7": {"left": {"section": "S3", "end": "b"}, "right": {"switch": "SW3", "end": "common"}, "masts": ["M7"]},
+    "J8": {"left": {"switch": "SW3", "end": "normal"}, "right": {"section": "S4", "end": "b"}, "masts": ["M8"]},
+    "J9": {"left": {"switch": "SW3", "end": "reverse"}, "right": {"section": "S5", "end": "b"}, "masts": ["M9"]}
+   },
+   "mast": {
+    "M1": {"kind": "CONTROLLED", "signal": "SG1", "direction": "right", "heads": 2},
+    "M2": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1},
+    "M3": {"kind": "CONTROLLED", "signal": "SG1", "direction": "left", "heads": 1, "form": "dwarf"},
+    "M4": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 1},
+    "M5": {"kind": "CONTROLLED", "signal": "SG2", "direction": "right", "heads": 1, "form": "dwarf"},
+    "M6": {"kind": "CONTROLLED", "signal": "SG2", "direction": "left", "heads": 2},
+    "M7": {"kind": "CONTROLLED", "signal": "SG3", "direction": "right", "heads": 2},
+    "M8": {"kind": "CONTROLLED", "signal": "SG3", "direction": "left", "heads": 1},
+    "M9": {"kind": "CONTROLLED", "signal": "SG3", "direction": "left", "heads": 1}
+   },
+   "signal": {
+    "SG1": {"signal.time": 2000},
+    "SG2": {"signal.time": 2000},
+    "SG3": {"signal.time": 2000}
+   },
+   "edge": {
+    "E1": {"name": "Salinas", "track": {"section": "S4", "end": "a"}, "tags": ["Coast", "main track"]},
+    "E2": {"name": "Monterey", "track": {"section": "S5", "end": "a"}, "tags": ["Coast", "Monterey Branch"]}
+   },
+   "track circuit": {
+    "1067T1": {"detector": "current-sensing"},
+    "1081T1": {"detector": "current-sensing"},
+    "1083T1": {"detector": "current-sensing"},
+    "1068T": {"on": {"section": "S1"}, "detector": "current-sensing"},
+    "1069T": {"on": {"section": "S2"}, "detector": "current-sensing"},
+    "1082T": {"on": {"section": "S3"}, "detector": "current-sensing"},
+    "1084T": {"on": {"section": "S4"}, "detector": "current-sensing"},
+    "1085T": {"on": {"section": "S5"}, "detector": "current-sensing"}
+   },
+   "block": {
+    "1067T1": {"track circuits": ["1067T1"]},
+    "1081T1": {"track circuits": ["1081T1"]},
+    "1083T1": {"track circuits": ["1083T1"]},
+    "1068T": {"track circuits": ["1068T"]},
+    "1069T": {"track circuits": ["1069T"]},
+    "1082T": {"track circuits": ["1082T"]},
+    "1084T": {"track circuits": ["1084T"]},
+    "1085T": {"track circuits": ["1085T"]}
    }
   }
  }
@@ -2722,7 +2836,7 @@ Its connections.
 </table>
 
 A processor runs any number of offices and field units, and each of those runs on one processor. One that two
-processors run is a finding. One that no processor runs is a finding too: it is not built, and a run hosts it.
+processors run is a finding. One that no processor runs is complete as it is: a run hosts it, and its appliances are simulated.
 
 The key of a C/MRI node is open.
 
@@ -3745,7 +3859,7 @@ those about the railroad.
 | The track from the start of a ladder meets the points of no dispatcher's switch, or of two. | 3.27 |
 | A switch is on two ladders. | [`Object:SELECTOR`](DataModelObjects.md#17-objectselector) |
 | A switch on a ladder states no hand. | Its legs are taken normal first. |
-| An office or a field unit runs on no processor, or on two, in a design that states a processor. | 3.20 |
+| An office or a field unit runs on two processors. | 3.20 |
 | The era is earlier than the first entry of the railroad, or than the rulebook. | A Southern Pacific layout of 1902. |
 | A `mast family` is one that the railroad has not had by the era, or the railroad has had several and none is stated, in a design that has a mast. | 3.1 |
 | The rulebook of a mast has no entry for the mast's family and form. | A Southern Pacific layout of 1998, under a `GCOR` that has no table. |

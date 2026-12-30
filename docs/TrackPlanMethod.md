@@ -90,8 +90,12 @@ group has reached, with its first end on the left.
 gives two votes: the place later on the line is on the right. A joint gives one vote by its own left and right. A group with more
 votes against than for is mirrored.
 
-A thing reached with two different sides is track that turns around. The view reports it and
-keeps the side first given.
+Track turns around where two joints have one track on the same side of both: the east leg of a wye, which
+leaves one joint to the left and reaches the other from the left. The view takes such a piece out of the walk for sides,
+lanes and columns, and draws it last as a dogleg: out from each end the way that both face, with a 45 degree corner
+at each. Its later end, the one that the lane walk reaches around the turn, stands a lane or more beyond its earlier end;
+the switch by which only the later end's track left its track reaches a lane further until it does (3.6).
+A thing reached with two different sides in any other way is taken the same, by the piece where the walk meets it.
 
 ### 3.2 Sizes
 
@@ -318,7 +322,7 @@ the row where the band begins, as the band lists them, whether or not a section 
 
 | Report | When |
 | :--- | :--- |
-| The track turns around. | A thing is reached with two different sides (3.1). |
+| No room for the track that turns around. | A count has come to 6 and the two ends of a dogleg are still in one lane (3.1). |
 | A place is crowded. | A count has come to 6 and two tracks are still in one lane (3.6). |
 | A section is not drawn. | It is in no piece: an end of it meets a crossing, or names a thing that does not name it back. |
 | A switch states no hand. | Its `switch.hand` begins with neither `LH` nor `RH`. Its reverse leg is drawn below. |
@@ -343,7 +347,7 @@ holds the work.
 
 - A main track that has no switch inside the station has no crossover to take a pushed lane
   from, and keeps its lane through the station's tracks.
-- Track that turns around.
+- A reversing loop: track that turns around and comes back to the switch that it left.
 - Track that is not finished, beyond this: the open end of a section is drawn as a small dashed circle where the section stops, and the section is drawn up to it. The open end of a switch, a derail or a joint has no mark.
 - Aspects and crossings. Detection is a style of the line: in a design that states a track circuit on a section, a piece that a current-sensing track circuit covers is a solid line and any other a hollow one. A current-sensing track circuit has its ID under the level part of the first piece that it covers, seven tenths of the way along it, or beside the name of its switch where it covers no section. An optical one is a small diamond on its joint, with its ID above the joint to the right. The default OS section of a switch that states none has no mark. On the board of the machine these marks are left out, and each block has a lamp in its track, as the dispatcher sees it: a red one on the points for a block that covers a switch, an OS section, and a yellow one in the middle of the level part of the first piece that any other block covers. The blocks of the plain track between two things share one lamp, at the middle of theirs.
 - The current of traffic, built on the track plan: a main track with one has an arrowhead on the level part of each of its pieces, pointing the way that trains run. The board has none.

@@ -2132,9 +2132,8 @@ def derive_bindings():
     for kind in ("office", "field unit"):
         for name in DESIGN.get(f"{kind}s", {}):
             on = runs.get((kind, name), [])
-            if len(on) != 1 and DESIGN.get("processors"):
-                finding("processor", None, {kind: name}, "it runs on no processor" if not on else
-                        f"it runs on {len(on)} processors: {' and '.join(on)}")
+            if len(on) > 1:                 # one that states none is simulated: a design is complete at level 3
+                finding("processor", None, {kind: name}, f"it runs on {len(on)} processors: {' and '.join(on)}")
     for fu in DESIGN.get("field units", {}):
         if ("field unit", fu) not in runs:
             continue
