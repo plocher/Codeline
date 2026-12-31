@@ -944,7 +944,8 @@ function drawTimetable(design, L, plan) {
     const far = i => lanes[i] === undefined || !next.length ? Infinity : Math.min(...next.map(v => Math.abs(v - lanes[i])));
     let shared = order.findIndex(i => bands.some(o => o !== band && (o["main tracks"] || []).some(m => m.id === ids[i])));
     if (shared < 0 && next.length) shared = order.reduce((best, i, at) => far(i) < far(order[best]) ? at : best, 0);
-    const out = order.map((i, at) => at - Math.max(0, shared));
+    const out = [];                                     // by the track's place in the band's list
+    order.forEach((i, at) => { out[i] = at - Math.max(0, shared); });
     slotsOf.set(band, out);
     return out;
   };
