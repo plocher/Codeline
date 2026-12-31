@@ -4699,7 +4699,7 @@
       "edge": "B1"
      },
      "b": {
-      "switch": "9",
+      "switch": "11",
       "end": "common"
      },
      "tags": [
@@ -4742,7 +4742,7 @@
       "end": "right"
      },
      "b": {
-      "switch": "9",
+      "switch": "11",
       "end": "normal"
      },
      "tags": [
@@ -4757,7 +4757,7 @@
       "end": "right"
      },
      "b": {
-      "switch": "3A",
+      "switch": "7",
       "end": "reverse"
      },
      "tags": [
@@ -4772,7 +4772,7 @@
       "end": "right"
      },
      "b": {
-      "switch": "3A",
+      "switch": "7",
       "end": "normal"
      },
      "tags": [
@@ -4787,7 +4787,7 @@
       "end": "right"
      },
      "b": {
-      "switch": "7",
+      "switch": "9",
       "end": "normal"
      },
      "tags": [
@@ -4797,11 +4797,11 @@
     },
     "S8": {
      "a": {
-      "switch": "3A",
+      "switch": "7",
       "end": "common"
      },
      "b": {
-      "switch": "7",
+      "switch": "9",
       "end": "reverse"
      },
      "tags": [
@@ -4811,11 +4811,11 @@
     },
     "S9": {
      "a": {
-      "switch": "7",
+      "switch": "9",
       "end": "common"
      },
      "b": {
-      "switch": "9",
+      "switch": "11",
       "end": "reverse"
      },
      "tags": [
@@ -4942,7 +4942,7 @@
       "769T1"
      ]
     },
-    "3A": {
+    "7": {
      "common": {
       "section": "S8",
       "end": "a"
@@ -4956,16 +4956,15 @@
       "end": "b"
      },
      "switch.hand": "LH",
+     "switch.authorization": "DISPATCHER",
      "switch.operation": "POWER",
      "tags": [
       "Coast",
       "main track"
      ],
-     "switch.size": "SMALL",
-     "follows": "3",
-     "switch.letter": "A"
+     "switch.size": "SMALL"
     },
-    "7": {
+    "9": {
      "common": {
       "section": "S9",
       "end": "a"
@@ -4987,7 +4986,7 @@
      ],
      "switch.size": "SMALL"
     },
-    "9": {
+    "11": {
      "common": {
       "section": "S1",
       "end": "b"
@@ -8806,7 +8805,7 @@
   }
  },
  "derived": {
-  "of": "sha256:5a26c91ebb763b2d",
+  "of": "sha256:97dc4d5a03545361",
   "lines": {
    "Coast": {
     "between": {

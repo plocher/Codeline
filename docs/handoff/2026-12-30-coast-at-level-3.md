@@ -57,8 +57,9 @@ changed in the Coast's level 1:
   circuit misses, such as cars with plastic wheels (owner, 2026-12-30).
 - At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
   the levers of a place are numbered 1, 3, 5 and on in the order of their columns
-  (`prototypes/fileform2/shark.py`). Gilroy Caltrain Yard has the same after switch 769: 1, 3
-  with its follower 3A, 5, 7 and 9 (`prototypes/fileform2/gilroy5.py`, `yardorder.py`).
+  (`prototypes/fileform2/shark.py`). Gilroy Caltrain Yard has the same after switch 769: 1, 3,
+  5, 7, 9 and 11, each its own lever (`prototypes/fileform2/gilroy5.py`, `yardorder.py`,
+  `yardlever.py`).
 - Gilroy Caltrain Yard is a ladder of four tracks. Each has a joint and a dwarf of signal 770
   at its west end, 770WB on TK4 to 770WE on TK1, and the three switches of the ladder are in
   the OS section of 769 (`prototypes/fileform2/yardsignals.py`). The tracks beyond the dwarfs
