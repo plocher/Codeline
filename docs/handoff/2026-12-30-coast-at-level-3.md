@@ -46,6 +46,12 @@ changed in the Coast's level 1:
   ends of the siding at the location Gilroy Interchange, 77.46
   (`prototypes/fileform2/gilroy2.py`); the station Lonoke, of the 1980s, is out of the file. The names are
   those of `prototypes/fileform2/gilroy3.py`.
+- The automatic block signals are those of the single track (`prototypes/fileform2/abs.py`):
+  four between Coyote and Morgan Hill North, two between Morgan Hill South and Gilroy
+  Caltrain Yard, two between Sargent and Logan, and three between Watsonville Junction and
+  Castroville. Each is a joint with a permissive mast each way, in the nearer of the two
+  places, named by a milepost that divides the stretch evenly: at 61.5 the masts are 615WA
+  and 616EA, and the block east of the joint is 616T. Corporal to Sargent is one block.
 - At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
   the levers of a place are numbered 1, 3, 5 and on in the order of their columns
   (`prototypes/fileform2/shark.py`).

@@ -1029,7 +1029,9 @@ function drawTimetable(design, L, plan) {
     tr.dataset.thing = r.places.length === 1 ? `|place|${r.places[0]}` : `|station|${r.station.id}`;
     const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.append(td); return td; };
     if (k === 0) { const td = cell("", "plan"); td.rowSpan = all.length; td.append(svg); }
-    cell(r.distance === undefined ? "" : r.distance.toFixed(r.station ? 1 : 2), "mp");
+    // Tenths or hundredths, as stated: a figure space stands for the hundredth that a distance in tenths lacks.
+    const mp = r.distance === undefined ? "" : r.distance.toFixed(2);
+    cell(mp.endsWith("0") ? mp.slice(0, -1) + "\u2007" : mp, "mp");
     const nm = cell(r.station ? r.station.name : (cp ? "CP " : "") + r.place, "nm");
     if (r.station && r.station.service) {               // the service of a station, as a timetable marks its agencies
       const svc = document.createElement("span");

@@ -305,8 +305,8 @@
          "P14": {
           "sections": [
            {
-            "at": "Coyote",
-            "section": "S1"
+            "at": "Morgan Hill North",
+            "section": "S4"
            }
           ],
           "length": 600
@@ -3941,8 +3941,36 @@
       "end": "right"
      },
      "b": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J5",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "b": {
       "at": "Morgan Hill North",
-      "irj": "J1",
+      "irj": "J4",
       "end": "left"
      },
      "tags": [
@@ -4021,6 +4049,34 @@
      "masts": [
       "M3"
      ]
+    },
+    "J4": {
+     "left": {
+      "section": "S1",
+      "end": "b"
+     },
+     "right": {
+      "section": "S2",
+      "end": "a"
+     },
+     "masts": [
+      "615WA",
+      "616EA"
+     ]
+    },
+    "J5": {
+     "left": {
+      "section": "S2",
+      "end": "b"
+     },
+     "right": {
+      "section": "S3",
+      "end": "a"
+     },
+     "masts": [
+      "631WA",
+      "632EA"
+     ]
     }
    },
    "mast": {
@@ -4041,6 +4097,26 @@
      "signal": "SG1",
      "direction": "right",
      "heads": 1
+    },
+    "615WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "616EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
+    },
+    "631WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "632EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
     }
    },
    "signal": {
@@ -4057,6 +4133,18 @@
       "section": "S1"
      },
      "detector": "current-sensing"
+    },
+    "616T": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
+    },
+    "632T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -4068,6 +4156,16 @@
     "600T": {
      "track circuits": [
       "600T"
+     ]
+    },
+    "616T": {
+     "track circuits": [
+      "616T"
+     ]
+    },
+    "632T": {
+     "track circuits": [
+      "632T"
      ]
     }
    }
@@ -4110,6 +4208,34 @@
       "Coast",
       "main track"
      ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J5",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S4": {
+     "a": {
+      "irj": "J5",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
     }
    },
    "switch": {
@@ -4148,8 +4274,7 @@
       "end": "common"
      },
      "left": {
-      "at": "Coyote",
-      "section": "S1",
+      "section": "S4",
       "end": "b"
      },
      "masts": [
@@ -4181,6 +4306,35 @@
      "masts": [
       "M3"
      ]
+    },
+    "J4": {
+     "left": {
+      "at": "Coyote",
+      "section": "S3",
+      "end": "b"
+     },
+     "right": {
+      "section": "S3",
+      "end": "a"
+     },
+     "masts": [
+      "647WA",
+      "648EA"
+     ]
+    },
+    "J5": {
+     "left": {
+      "section": "S3",
+      "end": "b"
+     },
+     "right": {
+      "section": "S4",
+      "end": "a"
+     },
+     "masts": [
+      "665WA",
+      "666EA"
+     ]
     }
    },
    "mast": {
@@ -4202,6 +4356,26 @@
      "direction": "left",
      "heads": 1,
      "form": "dwarf"
+    },
+    "647WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "648EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
+    },
+    "665WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "666EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
     }
    },
    "signal": {
@@ -4224,6 +4398,18 @@
       "section": "S2"
      },
      "detector": "current-sensing"
+    },
+    "648T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
+    },
+    "666T": {
+     "on": {
+      "section": "S4"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -4241,6 +4427,16 @@
      "track circuits": [
       "683T"
      ]
+    },
+    "648T": {
+     "track circuits": [
+      "648T"
+     ]
+    },
+    "666T": {
+     "track circuits": [
+      "666T"
+     ]
     }
    }
   },
@@ -4257,8 +4453,22 @@
       "end": "right"
      },
      "b": {
+      "irj": "J4",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S2": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
       "at": "Gilroy Caltrain Yard",
-      "irj": "J1",
+      "irj": "J4",
       "end": "left"
      },
      "tags": [
@@ -4337,6 +4547,20 @@
      "masts": [
       "M3"
      ]
+    },
+    "J4": {
+     "left": {
+      "section": "S1",
+      "end": "b"
+     },
+     "right": {
+      "section": "S2",
+      "end": "a"
+     },
+     "masts": [
+      "723WA",
+      "724EA"
+     ]
     }
    },
    "mast": {
@@ -4358,6 +4582,16 @@
      "direction": "right",
      "heads": 1,
      "form": "dwarf"
+    },
+    "723WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "724EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
     }
    },
    "signal": {
@@ -4374,6 +4608,12 @@
       "section": "S1"
      },
      "detector": "current-sensing"
+    },
+    "724T": {
+     "on": {
+      "section": "S2"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -4385,6 +4625,11 @@
     "702T": {
      "track circuits": [
       "702T"
+     ]
+    },
+    "724T": {
+     "track circuits": [
+      "724T"
      ]
     }
    }
@@ -4544,6 +4789,20 @@
      "b": {
       "switch": "9",
       "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "S15": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J1",
+      "end": "left"
      },
      "tags": [
       "Coast",
@@ -4721,8 +4980,7 @@
       "end": "common"
      },
      "left": {
-      "at": "Morgan Hill South",
-      "section": "S1",
+      "section": "S15",
       "end": "b"
      },
      "masts": [
@@ -4754,6 +5012,21 @@
      "masts": [
       "M3"
      ]
+    },
+    "J4": {
+     "left": {
+      "at": "Morgan Hill South",
+      "section": "S2",
+      "end": "b"
+     },
+     "right": {
+      "section": "S15",
+      "end": "a"
+     },
+     "masts": [
+      "745WA",
+      "746EA"
+     ]
     }
    },
    "mast": {
@@ -4775,6 +5048,16 @@
      "direction": "left",
      "heads": 1,
      "form": "dwarf"
+    },
+    "745WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "746EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
     }
    },
    "signal": {
@@ -4797,6 +5080,12 @@
       "section": "S14"
      },
      "detector": "current-sensing"
+    },
+    "746T": {
+     "on": {
+      "section": "S15"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -4813,6 +5102,11 @@
     "771T": {
      "track circuits": [
       "771T"
+     ]
+    },
+    "746T": {
+     "track circuits": [
+      "746T"
      ]
     }
    },
@@ -5506,18 +5800,7 @@
     },
     "832T": {
      "track circuits": [
-      "832T",
-      "833T"
-     ]
-    },
-    "834T": {
-     "track circuits": [
-      "833T",
-      "834T",
-      {
-       "at": "Sargent",
-       "track circuit": "835T"
-      }
+      "832T"
      ]
     },
     "825T": {
@@ -5610,23 +5893,6 @@
       "end": "normal"
      }
     },
-    "J6": {
-     "left": {
-      "section": "S1",
-      "end": "b"
-     },
-     "right": {
-      "section": "S4",
-      "end": "a"
-     },
-     "masts": [
-      "831WA",
-      "832EA"
-     ],
-     "track circuits": [
-      "833T"
-     ]
-    },
     "J7": {
      "left": {
       "section": "S3",
@@ -5664,16 +5930,6 @@
      "signal": "SG2",
      "direction": "left",
      "heads": 2
-    },
-    "831WA": {
-     "kind": "PERMISSIVE",
-     "direction": "left",
-     "heads": 1
-    },
-    "832EA": {
-     "kind": "PERMISSIVE",
-     "direction": "right",
-     "heads": 1
     }
    },
    "section": {
@@ -5683,7 +5939,8 @@
       "end": "right"
      },
      "b": {
-      "irj": "J6",
+      "at": "Sargent",
+      "irj": "J2",
       "end": "left"
      },
      "tags": [
@@ -5718,22 +5975,6 @@
      "tags": [
       "Coast",
       "beet trains"
-     ]
-    },
-    "S4": {
-     "a": {
-      "irj": "J6",
-      "end": "right"
-     },
-     "b": {
-      "at": "Sargent",
-      "irj": "J1",
-      "end": "left"
-     },
-     "tags": [
-      "Coast",
-      "main track",
-      "T6"
      ]
     }
    },
@@ -5809,15 +6050,6 @@
     "832T": {
      "on": {
       "section": "S1"
-     },
-     "detector": "current-sensing"
-    },
-    "833T": {
-     "detector": "optical"
-    },
-    "834T": {
-     "on": {
-      "section": "S4"
      },
      "detector": "current-sensing"
     },
@@ -5962,12 +6194,6 @@
   "Sargent": {
    "control point": true,
    "block": {
-    "836T": {
-     "track circuits": [
-      "835T",
-      "836T"
-     ]
-    },
     "838T": {
      "track circuits": [
       "838T"
@@ -5982,29 +6208,17 @@
      "track circuits": [
       "835T1"
      ]
+    },
+    "856T": {
+     "track circuits": [
+      "856T"
+     ]
     }
    },
    "irj": {
-    "J1": {
-     "left": {
-      "at": "Corporal",
-      "section": "S4",
-      "end": "b"
-     },
-     "right": {
-      "section": "S1",
-      "end": "a"
-     },
-     "masts": [
-      "833WA",
-      "834EA"
-     ],
-     "track circuits": [
-      "835T"
-     ]
-    },
     "J2": {
      "left": {
+      "at": "Corporal",
       "section": "S1",
       "end": "b"
      },
@@ -6052,19 +6266,23 @@
       "section": "S3",
       "end": "a"
      }
+    },
+    "J6": {
+     "left": {
+      "section": "S2",
+      "end": "b"
+     },
+     "right": {
+      "section": "S4",
+      "end": "a"
+     },
+     "masts": [
+      "855WA",
+      "856EA"
+     ]
     }
    },
    "mast": {
-    "833WA": {
-     "kind": "PERMISSIVE",
-     "direction": "left",
-     "heads": 1
-    },
-    "834EA": {
-     "kind": "PERMISSIVE",
-     "direction": "right",
-     "heads": 1
-    },
     "M1": {
      "kind": "CONTROLLED",
      "signal": "SG1",
@@ -6083,32 +6301,26 @@
      "direction": "right",
      "heads": 1,
      "form": "dwarf"
+    },
+    "855WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "856EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
     }
    },
    "section": {
-    "S1": {
-     "a": {
-      "irj": "J1",
-      "end": "right"
-     },
-     "b": {
-      "irj": "J2",
-      "end": "left"
-     },
-     "tags": [
-      "Coast",
-      "main track",
-      "T6"
-     ]
-    },
     "S2": {
      "a": {
       "irj": "J3",
       "end": "right"
      },
      "b": {
-      "at": "Logan",
-      "irj": "J1",
+      "irj": "J6",
       "end": "left"
      },
      "tags": [
@@ -6130,6 +6342,22 @@
       "Coast",
       "beet trains"
      ]
+    },
+    "S4": {
+     "a": {
+      "irj": "J6",
+      "end": "right"
+     },
+     "b": {
+      "at": "Logan",
+      "irj": "J4",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T6"
+     ]
     }
    },
    "signal": {
@@ -6138,12 +6366,6 @@
     }
    },
    "track circuit": {
-    "836T": {
-     "on": {
-      "section": "S1"
-     },
-     "detector": "current-sensing"
-    },
     "838T": {
      "on": {
       "section": "S2"
@@ -6156,10 +6378,13 @@
      },
      "detector": "current-sensing"
     },
-    "835T": {
-     "detector": "optical"
-    },
     "835T1": {
+     "detector": "current-sensing"
+    },
+    "856T": {
+     "on": {
+      "section": "S4"
+     },
      "detector": "current-sensing"
     }
    },
@@ -6235,6 +6460,21 @@
       "main track",
       "T8"
      ]
+    },
+    "S3": {
+     "a": {
+      "irj": "J4",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T6"
+     ]
     }
    },
    "switch": {
@@ -6268,8 +6508,7 @@
    "irj": {
     "J1": {
      "left": {
-      "at": "Sargent",
-      "section": "S2",
+      "section": "S3",
       "end": "b"
      },
      "right": {
@@ -6305,6 +6544,21 @@
      "masts": [
       "M3"
      ]
+    },
+    "J4": {
+     "left": {
+      "at": "Sargent",
+      "section": "S4",
+      "end": "b"
+     },
+     "right": {
+      "section": "S3",
+      "end": "a"
+     },
+     "masts": [
+      "875WA",
+      "876EA"
+     ]
     }
    },
    "mast": {
@@ -6324,6 +6578,16 @@
      "kind": "CONTROLLED",
      "signal": "SG1",
      "direction": "left",
+     "heads": 1
+    },
+    "875WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "876EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
      "heads": 1
     }
    },
@@ -6347,6 +6611,12 @@
       "section": "S2"
      },
      "detector": "current-sensing"
+    },
+    "876T": {
+     "on": {
+      "section": "S3"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -6363,6 +6633,11 @@
     "897T": {
      "track circuits": [
       "897T"
+     ]
+    },
+    "876T": {
+     "track circuits": [
+      "876T"
      ]
     }
    }
@@ -7130,8 +7405,7 @@
    "section": {
     "S1": {
      "a": {
-      "at": "Castroville",
-      "irj": "J1",
+      "irj": "J13",
       "end": "left"
      },
      "b": {
@@ -7214,6 +7488,37 @@
      "a": {
       "edge": "E1"
      }
+    },
+    "S7": {
+     "a": {
+      "irj": "J13",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J14",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T10"
+     ]
+    },
+    "S8": {
+     "a": {
+      "irj": "J14",
+      "end": "right"
+     },
+     "b": {
+      "at": "Castroville",
+      "irj": "J10",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T10"
+     ]
     }
    },
    "switch": {
@@ -7480,6 +7785,34 @@
      "masts": [
       "M12"
      ]
+    },
+    "J13": {
+     "left": {
+      "section": "S1",
+      "end": "a"
+     },
+     "right": {
+      "section": "S7",
+      "end": "a"
+     },
+     "masts": [
+      "1001WA",
+      "1002EA"
+     ]
+    },
+    "J14": {
+     "left": {
+      "section": "S7",
+      "end": "b"
+     },
+     "right": {
+      "section": "S8",
+      "end": "a"
+     },
+     "masts": [
+      "1023WA",
+      "1024EA"
+     ]
     }
    },
    "mast": {
@@ -7556,6 +7889,26 @@
      "signal": "SG4",
      "direction": "left",
      "heads": 2
+    },
+    "1001WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "1002EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
+    },
+    "1023WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "1024EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
+     "heads": 1
     }
    },
    "signal": {
@@ -7620,6 +7973,18 @@
       "section": "S6"
      },
      "detector": "current-sensing"
+    },
+    "1002T": {
+     "on": {
+      "section": "S7"
+     },
+     "detector": "current-sensing"
+    },
+    "1024T": {
+     "on": {
+      "section": "S8"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -7671,6 +8036,16 @@
     "978T": {
      "track circuits": [
       "978T"
+     ]
+    },
+    "1002T": {
+     "track circuits": [
+      "1002T"
+     ]
+    },
+    "1024T": {
+     "track circuits": [
+      "1024T"
      ]
     }
    },
@@ -7841,14 +8216,28 @@
      "a": {
       "edge": "E2"
      }
+    },
+    "S6": {
+     "a": {
+      "irj": "J10",
+      "end": "right"
+     },
+     "b": {
+      "irj": "J1",
+      "end": "left"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T10"
+     ]
     }
    },
    "irj": {
     "J1": {
      "left": {
-      "at": "Watsonville Junction",
-      "section": "S1",
-      "end": "a"
+      "section": "S6",
+      "end": "b"
      },
      "right": {
       "switch": "SW1",
@@ -7961,6 +8350,21 @@
      "masts": [
       "M9"
      ]
+    },
+    "J10": {
+     "left": {
+      "at": "Watsonville Junction",
+      "section": "S8",
+      "end": "b"
+     },
+     "right": {
+      "section": "S6",
+      "end": "a"
+     },
+     "masts": [
+      "1045WA",
+      "1046EA"
+     ]
     }
    },
    "mast": {
@@ -8018,6 +8422,16 @@
      "kind": "CONTROLLED",
      "signal": "SG3",
      "direction": "left",
+     "heads": 1
+    },
+    "1045WA": {
+     "kind": "PERMISSIVE",
+     "direction": "left",
+     "heads": 1
+    },
+    "1046EA": {
+     "kind": "PERMISSIVE",
+     "direction": "right",
      "heads": 1
     }
    },
@@ -8095,6 +8509,12 @@
       "section": "S5"
      },
      "detector": "current-sensing"
+    },
+    "1046T": {
+     "on": {
+      "section": "S6"
+     },
+     "detector": "current-sensing"
     }
    },
    "block": {
@@ -8136,6 +8556,11 @@
     "1085T": {
      "track circuits": [
       "1085T"
+     ]
+    },
+    "1046T": {
+     "track circuits": [
+      "1046T"
      ]
     }
    }
@@ -8242,7 +8667,7 @@
   }
  },
  "derived": {
-  "of": "sha256:ba629de46bec6d50",
+  "of": "sha256:2ce14c4b1565dd98",
   "lines": {
    "Coast": {
     "between": {
@@ -8531,6 +8956,22 @@
        {
         "at": "Coyote",
         "block": "600T"
+       },
+       {
+        "at": "Coyote",
+        "block": "616T"
+       },
+       {
+        "at": "Coyote",
+        "block": "632T"
+       },
+       {
+        "at": "Morgan Hill North",
+        "block": "648T"
+       },
+       {
+        "at": "Morgan Hill North",
+        "block": "666T"
        }
       ]
      },
@@ -8585,6 +9026,14 @@
        {
         "at": "Morgan Hill South",
         "block": "702T"
+       },
+       {
+        "at": "Morgan Hill South",
+        "block": "724T"
+       },
+       {
+        "at": "Gilroy Caltrain Yard",
+        "block": "746T"
        }
       ]
      },
@@ -8729,14 +9178,6 @@
        {
         "at": "Corporal",
         "block": "832T"
-       },
-       {
-        "at": "Corporal",
-        "block": "834T"
-       },
-       {
-        "at": "Sargent",
-        "block": "836T"
        }
       ]
      },
@@ -8755,6 +9196,14 @@
        {
         "at": "Sargent",
         "block": "838T"
+       },
+       {
+        "at": "Sargent",
+        "block": "856T"
+       },
+       {
+        "at": "Logan",
+        "block": "876T"
        }
       ]
      },
@@ -8917,6 +9366,18 @@
        {
         "at": "Watsonville Junction",
         "block": "980T"
+       },
+       {
+        "at": "Watsonville Junction",
+        "block": "1002T"
+       },
+       {
+        "at": "Watsonville Junction",
+        "block": "1024T"
+       },
+       {
+        "at": "Castroville",
+        "block": "1046T"
        }
       ]
      },
@@ -10223,6 +10684,45 @@
       }
      ]
     },
+    "automatic": {
+     "615WA": {
+      "protects": [
+       "600T"
+      ],
+      "approach": "616T",
+      "next": {
+       "mast": "M1"
+      }
+     },
+     "616EA": {
+      "protects": [
+       "616T"
+      ],
+      "approach": "600T",
+      "next": {
+       "mast": "632EA"
+      }
+     },
+     "631WA": {
+      "protects": [
+       "616T"
+      ],
+      "approach": "632T",
+      "next": {
+       "mast": "615WA"
+      }
+     },
+     "632EA": {
+      "protects": [
+       "632T"
+      ],
+      "approach": "616T",
+      "next": {
+       "at": "Morgan Hill North",
+       "mast": "648EA"
+      }
+     }
+    },
     "track circuit": {
      "599T1": {
       "covers": [
@@ -10235,6 +10735,20 @@
       "covers": [
        {
         "section": "S1"
+       }
+      ]
+     },
+     "616T": {
+      "covers": [
+       {
+        "section": "S2"
+       }
+      ]
+     },
+     "632T": {
+      "covers": [
+       {
+        "section": "S3"
        }
       ]
      }
@@ -10268,10 +10782,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Coyote",
-        "block": "600T"
-       }
+       "approach": "666T"
       },
       {
        "sections": [
@@ -10285,10 +10796,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Coyote",
-        "block": "600T"
-       }
+       "approach": "666T"
       }
      ],
      "M2": [
@@ -10324,7 +10832,66 @@
       }
      ]
     },
+    "automatic": {
+     "647WA": {
+      "protects": [
+       {
+        "at": "Coyote",
+        "block": "632T"
+       }
+      ],
+      "approach": "648T",
+      "next": {
+       "at": "Coyote",
+       "mast": "631WA"
+      }
+     },
+     "648EA": {
+      "protects": [
+       "648T"
+      ],
+      "approach": {
+       "at": "Coyote",
+       "block": "632T"
+      },
+      "next": {
+       "mast": "666EA"
+      }
+     },
+     "665WA": {
+      "protects": [
+       "648T"
+      ],
+      "approach": "666T",
+      "next": {
+       "mast": "647WA"
+      }
+     },
+     "666EA": {
+      "protects": [
+       "666T"
+      ],
+      "approach": "648T",
+      "next": {
+       "mast": "M1"
+      }
+     }
+    },
     "track circuit": {
+     "648T": {
+      "covers": [
+       {
+        "section": "S3"
+       }
+      ]
+     },
+     "666T": {
+      "covers": [
+       {
+        "section": "S4"
+       }
+      ]
+     },
      "681T1": {
       "covers": [
        {
@@ -10432,6 +10999,27 @@
       }
      ]
     },
+    "automatic": {
+     "723WA": {
+      "protects": [
+       "702T"
+      ],
+      "approach": "724T",
+      "next": {
+       "mast": "M1"
+      }
+     },
+     "724EA": {
+      "protects": [
+       "724T"
+      ],
+      "approach": "702T",
+      "next": {
+       "at": "Gilroy Caltrain Yard",
+       "mast": "746EA"
+      }
+     }
+    },
     "track circuit": {
      "701T1": {
       "covers": [
@@ -10444,6 +11032,13 @@
       "covers": [
        {
         "section": "S1"
+       }
+      ]
+     },
+     "724T": {
+      "covers": [
+       {
+        "section": "S2"
        }
       ]
      }
@@ -10477,10 +11072,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Morgan Hill South",
-        "block": "702T"
-       }
+       "approach": "746T"
       },
       {
        "sections": [
@@ -10494,10 +11086,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Morgan Hill South",
-        "block": "702T"
-       }
+       "approach": "746T"
       }
      ],
      "M2": [
@@ -10533,7 +11122,41 @@
       }
      ]
     },
+    "automatic": {
+     "745WA": {
+      "protects": [
+       {
+        "at": "Morgan Hill South",
+        "block": "724T"
+       }
+      ],
+      "approach": "746T",
+      "next": {
+       "at": "Morgan Hill South",
+       "mast": "723WA"
+      }
+     },
+     "746EA": {
+      "protects": [
+       "746T"
+      ],
+      "approach": {
+       "at": "Morgan Hill South",
+       "block": "724T"
+      },
+      "next": {
+       "mast": "M1"
+      }
+     }
+    },
     "track circuit": {
+     "746T": {
+      "covers": [
+       {
+        "section": "S15"
+       }
+      ]
+     },
      "769T1": {
       "covers": [
        {
@@ -11129,27 +11752,6 @@
       }
      ]
     },
-    "automatic": {
-     "831WA": {
-      "protects": [
-       "832T"
-      ],
-      "approach": "834T",
-      "next": {
-       "mast": "M4"
-      }
-     },
-     "832EA": {
-      "protects": [
-       "834T"
-      ],
-      "approach": "832T",
-      "next": {
-       "at": "Sargent",
-       "mast": "834EA"
-      }
-     }
-    },
     "track circuit": {
      "825T": {
       "covers": [
@@ -11182,13 +11784,6 @@
       "covers": [
        {
         "section": "S1"
-       }
-      ]
-     },
-     "834T": {
-      "covers": [
-       {
-        "section": "S4"
        }
       ]
      }
@@ -11228,7 +11823,10 @@
          ]
         }
        ],
-       "approach": "836T"
+       "approach": {
+        "at": "Corporal",
+        "block": "832T"
+       }
       }
      ],
      "M2": [
@@ -11279,29 +11877,23 @@
      ]
     },
     "automatic": {
-     "833WA": {
+     "855WA": {
       "protects": [
-       {
-        "at": "Corporal",
-        "block": "834T"
-       }
+       "838T"
       ],
-      "approach": "836T",
+      "approach": "856T",
       "next": {
-       "at": "Corporal",
-       "mast": "831WA"
+       "mast": "M2"
       }
      },
-     "834EA": {
+     "856EA": {
       "protects": [
-       "836T"
+       "856T"
       ],
-      "approach": {
-       "at": "Corporal",
-       "block": "834T"
-      },
+      "approach": "838T",
       "next": {
-       "mast": "M1"
+       "at": "Logan",
+       "mast": "876EA"
       }
      }
     },
@@ -11310,13 +11902,6 @@
       "covers": [
        {
         "switch": "SW1"
-       }
-      ]
-     },
-     "836T": {
-      "covers": [
-       {
-        "section": "S1"
        }
       ]
      },
@@ -11331,6 +11916,13 @@
       "covers": [
        {
         "section": "S2"
+       }
+      ]
+     },
+     "856T": {
+      "covers": [
+       {
+        "section": "S4"
        }
       ]
      }
@@ -11365,10 +11957,7 @@
         }
        ],
        "against": "896T",
-       "approach": {
-        "at": "Sargent",
-        "block": "838T"
-       }
+       "approach": "876T"
       },
       {
        "sections": [
@@ -11382,10 +11971,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Sargent",
-        "block": "838T"
-       }
+       "approach": "876T"
       }
      ],
      "M2": [
@@ -11421,7 +12007,41 @@
       }
      ]
     },
+    "automatic": {
+     "875WA": {
+      "protects": [
+       {
+        "at": "Sargent",
+        "block": "856T"
+       }
+      ],
+      "approach": "876T",
+      "next": {
+       "at": "Sargent",
+       "mast": "855WA"
+      }
+     },
+     "876EA": {
+      "protects": [
+       "876T"
+      ],
+      "approach": {
+       "at": "Sargent",
+       "block": "856T"
+      },
+      "next": {
+       "mast": "M1"
+      }
+     }
+    },
     "track circuit": {
+     "876T": {
+      "covers": [
+       {
+        "section": "S3"
+       }
+      ]
+     },
      "895T1": {
       "covers": [
        {
@@ -12192,7 +12812,60 @@
       }
      ]
     },
+    "automatic": {
+     "1001WA": {
+      "protects": [
+       "980T"
+      ],
+      "approach": "1002T",
+      "next": {
+       "mast": "M1"
+      }
+     },
+     "1002EA": {
+      "protects": [
+       "1002T"
+      ],
+      "approach": "980T",
+      "next": {
+       "mast": "1024EA"
+      }
+     },
+     "1023WA": {
+      "protects": [
+       "1002T"
+      ],
+      "approach": "1024T",
+      "next": {
+       "mast": "1001WA"
+      }
+     },
+     "1024EA": {
+      "protects": [
+       "1024T"
+      ],
+      "approach": "1002T",
+      "next": {
+       "at": "Castroville",
+       "mast": "1046EA"
+      }
+     }
+    },
     "track circuit": {
+     "1002T": {
+      "covers": [
+       {
+        "section": "S7"
+       }
+      ]
+     },
+     "1024T": {
+      "covers": [
+       {
+        "section": "S8"
+       }
+      ]
+     },
      "973T": {
       "covers": [
        {
@@ -12308,10 +12981,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Watsonville Junction",
-        "block": "980T"
-       }
+       "approach": "1046T"
       },
       {
        "sections": [
@@ -12325,10 +12995,7 @@
          ]
         }
        ],
-       "approach": {
-        "at": "Watsonville Junction",
-        "block": "980T"
-       }
+       "approach": "1046T"
       }
      ],
      "M2": [
@@ -12488,7 +13155,41 @@
       }
      ]
     },
+    "automatic": {
+     "1045WA": {
+      "protects": [
+       {
+        "at": "Watsonville Junction",
+        "block": "1024T"
+       }
+      ],
+      "approach": "1046T",
+      "next": {
+       "at": "Watsonville Junction",
+       "mast": "1023WA"
+      }
+     },
+     "1046EA": {
+      "protects": [
+       "1046T"
+      ],
+      "approach": {
+       "at": "Watsonville Junction",
+       "block": "1024T"
+      },
+      "next": {
+       "mast": "M1"
+      }
+     }
+    },
     "track circuit": {
+     "1046T": {
+      "covers": [
+       {
+        "section": "S6"
+       }
+      ]
+     },
      "1067T1": {
       "covers": [
        {
