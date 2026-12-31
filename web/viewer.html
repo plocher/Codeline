@@ -932,17 +932,50 @@ function drawTimetable(design, L, plan) {
     return at.length ? at.reduce((s, v) => s + v, 0) / at.length : undefined;
   };
   const bands = Object.values(line.mains || {}), slotsOf = new Map();
+  // The switches define the track. The track of a band that goes on through a switch at the band's end is the one
+  // on the switch's normal leg: followed from the switch, past joints and through the normal route of each switch
+  // on the way, to the first section that carries the ID of one of the band's tracks. A band of one track has that one.
+  const through = (band, ref) => {
+    const ids = (band["main tracks"] || []).map(m => m.id);
+    if (ids.length === 1) return ids[0];
+    const walk = (place, at) => {
+      for (let n = 0; at && n < 200; n++) {
+        place = at.at || place;
+        const kind = ["section", "irj", "switch"].find(k => k in at), rec = kind && ((places[place] || {})[kind] || {})[at[kind]];
+        if (!rec) return undefined;
+        if (kind === "section" && (rec.tags || []).some(g => ids.includes(g))) return rec.tags.find(g => ids.includes(g));
+        at = rec[kind === "section" ? (at.end === "a" ? "b" : "a") : kind === "irj" ? (at.end === "left" ? "right" : "left") : at.end === "common" ? "normal" : "common"];
+      }
+    };
+    const sw = ref && "switch" in ref && ((places[ref.at] || {}).switch || {})[ref.switch];
+    return sw ? walk(ref.at, sw.normal) || walk(ref.at, sw.common) : undefined;
+  };
+  // One main track goes on where two bands meet at a switch and share no ID. The trunk of the line is the main
+  // tracks that such switches make one, from band to band; an ID that two bands list is one track.
+  const one = new Map(), root = id => { while (one.has(id)) id = one.get(id); return id; };
+  for (const a of bands) for (const b of bands) {
+    if (a === b || L.posOf(a.to) !== L.posOf(b.from) || L.posOf(a.to) === undefined) continue;
+    if ((a["main tracks"] || []).some(m => (b["main tracks"] || []).some(o => o.id === m.id))) continue;
+    const x = through(a, a.to), y = through(b, b.from);
+    if (x && y && root(x) !== root(y)) one.set(root(x), root(y));
+  }
+  const size = new Map();
+  for (const b of bands) for (const m of b["main tracks"] || []) size.set(root(m.id), (size.get(root(m.id)) || 0) + 1);
+  const trunk = [...size].sort((x, y) => y[1] - x[1])[0];
+  const onTrunk = id => one.size > 0 && trunk && root(id) === trunk[0];
   const slots = band => {
     if (!band || !band["main tracks"]) return [0];
     if (slotsOf.has(band)) return slotsOf.get(band);
     const ids = band["main tracks"].map(m => m.id), lanes = ids.map(laneOf);
     const order = lanes.every(v => v !== undefined) ? ids.map((id, i) => i).sort((i, j) => lanes[j] - lanes[i]) : ids.map((id, i) => i);
-    // The trunk: the track that goes on into the band before or after this one. It has that band's ID, or else it
+    // The trunk: the band's track on the trunk of the line. Where the line has none, or the band has no one track
+    // on it, the track that goes on into the band before or after this one. It has that band's ID, or else it
     // lies nearest in the plan to a track of a band that begins where this one ends, or ends where it begins.
     const next = bands.filter(o => o !== band && (L.posOf(o.from) === L.posOf(band.to) || L.posOf(o.to) === L.posOf(band.from)))
                       .flatMap(o => (o["main tracks"] || []).map(m => laneOf(m.id))).filter(v => v !== undefined);
     const far = i => lanes[i] === undefined || !next.length ? Infinity : Math.min(...next.map(v => Math.abs(v - lanes[i])));
-    let shared = order.findIndex(i => bands.some(o => o !== band && (o["main tracks"] || []).some(m => m.id === ids[i])));
+    let shared = ids.filter(onTrunk).length === 1 ? order.findIndex(i => onTrunk(ids[i])) : -1;
+    if (shared < 0) shared = order.findIndex(i => bands.some(o => o !== band && (o["main tracks"] || []).some(m => m.id === ids[i])));
     if (shared < 0 && next.length) shared = order.reduce((best, i, at) => far(i) < far(order[best]) ? at : best, 0);
     const out = [];                                     // by the track's place in the band's list
     order.forEach((i, at) => { out[i] = at - Math.max(0, shared); });
