@@ -302,7 +302,7 @@ leftmost piece of the run that is level, and where none is, on the leftmost piec
 carries, has none on the plan. A main track that two bands list is one, and has one name. Where the two bands give it two, each name holds in the places from the
 limits of its band, and a run ends where the name changes. On the Coast the names Main 1 and Main 2 stand at Shark, past Luchessa and past Logan, and Main 3 at Shark.
 
-**A platform** stands under the piece of the section that it serves, and under the upper one of two. The platforms of one station stand in line:
+**A platform** stands under the piece of the section that it serves, and under the upper one of two. A platform of one section that states the side `left`, looking toward rising distance, stands over it. The platforms of one station stand in line:
 at the station's place on the axis, or as near to it as the level part of every one of their pieces allows.
 
 **The axis.** A place stands at the middle of its things, and a station at its position between the places beside it: between the last thing of the
@@ -346,7 +346,6 @@ holds the work.
 - A switch off main track that states `LOCKED`, or no authorization, is half size.
 - A cut that economy has made needless stays.
 - The mover's counter is read from the mover's chain, which may be the through piece's own.
-- A platform's `side` moves nothing: it stands under its track.
 - A switch with hand `EQ` is reported as stating no hand.
 - A step that reaches its limit of rounds or passes ends with no report.
 - The lanes follow the order in which a place lists its switches. At Alameda the same switches in another order put

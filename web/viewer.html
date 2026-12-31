@@ -1492,8 +1492,11 @@ function drawTrack(design, plan, axis, L) {
   for (const {p, t, s} of platforms) {
     const {mx, w, label} = platformAt(p, t, s);
     const my = p.flat ? y(p.la) : (y(p.n.lane) + y(p.q.lane)) / 2;
-    svg.append(el("rect", {x: mx - w / 2, y: my + 4, width: w, height: 12, class: "depot"}));
-    svg.append(el("text", {x: mx, y: my + 13.5, "text-anchor": "middle", class: "mast", fill: "#1b1f24"}, label));
+    // Under its track, and under the upper one of two. A platform of one section that states the left side, looking
+    // toward rising distance, stands over its track.
+    const top = t.side === "left" && (t.sections || []).length === 1 ? my - 16 : my + 4;
+    svg.append(el("rect", {x: mx - w / 2, y: top, width: w, height: 12, class: "depot"}));
+    svg.append(el("text", {x: mx, y: top + 9.5, "text-anchor": "middle", class: "mast", fill: "#1b1f24"}, label));
   }
 
   for (const [p, texts] of names) {                   // the names of a track, over its level part

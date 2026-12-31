@@ -167,80 +167,52 @@
            {
             "at": "Alameda",
             "section": "S16"
-           }
-          ],
-          "length": 740,
-          "side": "right"
-         },
-         "P2": {
-          "sections": [
+           },
            {
             "at": "Alameda",
             "section": "S15"
            }
           ],
-          "length": 740,
-          "side": "right"
+          "length": 740
          },
          "P3": {
           "sections": [
            {
             "at": "Alameda",
             "section": "S9"
-           }
-          ],
-          "length": 1200,
-          "side": "right"
-         },
-         "P4": {
-          "sections": [
+           },
            {
             "at": "Alameda",
             "section": "S10"
            }
           ],
-          "length": 1200,
-          "side": "right"
+          "length": 1200
          },
          "P5": {
           "sections": [
            {
             "at": "Alameda",
             "section": "S14"
-           }
-          ],
-          "length": 1255,
-          "side": "right"
-         },
-         "P6": {
-          "sections": [
+           },
            {
             "at": "Alameda",
             "section": "S13"
            }
           ],
-          "length": 1255,
-          "side": "right"
+          "length": 1255
          },
          "P7": {
           "sections": [
            {
             "at": "Alameda",
             "section": "S17"
-           }
-          ],
-          "length": 1255,
-          "side": "right"
-         },
-         "P8": {
-          "sections": [
+           },
            {
             "at": "Alameda",
             "section": "S18"
            }
           ],
-          "length": 1255,
-          "side": "right"
+          "length": 1255
          },
          "P9": {
           "sections": [
@@ -250,7 +222,7 @@
            }
           ],
           "length": 1150,
-          "side": "right"
+          "side": "left"
          }
         }
        },
@@ -8783,7 +8755,7 @@
   }
  },
  "derived": {
-  "of": "sha256:3bde904050fb433e",
+  "of": "sha256:0f395f695a498ca3",
   "lines": {
    "Coast": {
     "between": {
