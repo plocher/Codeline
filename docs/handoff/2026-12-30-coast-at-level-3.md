@@ -12,11 +12,11 @@ Branch `claude/appliance-model-33ad9c`, pull request 35.
 
 | Thing | State |
 | :--- | :--- |
-| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 105 masts, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Caltrain Yard are at level 1. No level 4. Its 19 findings are those it had at level 1: the sides of 16 platforms, one equation, two subdivisions that edges name. |
+| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 123 masts, 22 of them permissive, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Caltrain Yard are at level 1. No level 4. Its 19 findings are those it had at level 1: the sides of 16 platforms, one equation, two subdivisions that edges name. |
 | `docs/examples/corporal.design.json` | The documents' example, parked. 8 places, levels 0 to 3, and level 4 at Corporal and Sargent. No finding. `docs/FileForm.md` 2.3 prints it and `scenarios/model_givens_checked.py` pins it. |
 | `tools/spcoast.design.json` | The stand-in, a reference. Nothing is tuned to it. |
 | `tools/derive_model.py` | Derives both files. A place that states no level 4 is complete. |
-| `web/viewer.html` | Draws both files in its three tabs. `docs/TrackPlanMethod.md` states its rules. |
+| `web/viewer.html` | Draws both files in its three tabs. `docs/TrackPlanMethod.md` states its rules. Parked on 2026-12-30 with the Studio trial: the owner turned to the Smart Appliances and the simulation. |
 | `tools/studio.py`, `web/studio.js` | The Studio trial, as `docs/Studio.md` section 8 describes it. |
 
 ## 2. What was built
@@ -55,12 +55,10 @@ changed in the Coast's level 1:
   Each joint has an optical detector, 615T at 61.5, in the block on each side
   (`prototypes/fileform2/abs2.py`): on a layout it sees the rolling stock that a track
   circuit misses, such as cars with plastic wheels (owner, 2026-12-30).
-- For the Smart Appliance work, the owner's thought (2026-12-30): one appliance for such a
-  joint, two automatic block masts, a current-sensing track circuit and an optical
-  detector, would make these joints easy to build.
 - At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
   the levers of a place are numbered 1, 3, 5 and on in the order of their columns
-  (`prototypes/fileform2/shark.py`).
+  (`prototypes/fileform2/shark.py`). Gilroy Caltrain Yard has the same after switch 769: 1, 3,
+  5 with its follower 5A, 7 and 9 (`prototypes/fileform2/gilroy5.py`).
 - The follower of each crossover lost its number: 475 is 477A, 479 is 481A, 513 is 515A,
   509 is 511A.
 - The track east of Corporal is the example's simplification of the prototype: one yard
@@ -75,6 +73,8 @@ changed in the Coast's level 1:
 | A leg is never flatter than 45 degrees: a unit across for each lane. | `docs/TrackPlanMethod.md` |
 | The timetable draws a crossover, and the arrows of the current of traffic stand where double track begins and ends. | `docs/TrackPlanMethod.md` |
 | The Coast is what a layout could model, and its yards are layout design work. A design need not be at one level everywhere. (2026-12-30) | `docs/Roadmap.md` M4, "The sources" and "The levels" |
+| The switches define the track. The main track that goes on where two bands meet is the one on the switch's normal leg, and the timetable draws it as one straight line while its name changes. The plan and the machine draw each switch's legs as the designer stated them. (2026-12-30) | `docs/TrackPlanMethod.md` |
+| An intermediate signal on a layout has an optical detector at its joint: it sees rolling stock that a track circuit misses. (2026-12-30) | This note, section 2; the pattern is `docs/FileForm.md` 3.13 |
 | The example is parked as the documents' example, and development goes on in the Coast. (2026-12-30) | `docs/Roadmap.md` M4, "The sources"; section 6, item 27; `AGENTS.md` |
 
 ## 4. Where the next work starts
@@ -85,6 +85,11 @@ tools/coast.design.json` prints them. What stands behind an appliance is open: s
 stand-alone over MQTT, a proxy for remote inputs and outputs such as C/MRI, or local over
 I2C (`docs/DataModel.md` 3.6). The example's level 4 at Corporal and Sargent is the one
 worked case of the last kind, with wiring that is made up.
+
+The owner's thought for this work (2026-12-30): one appliance for the joint of an
+intermediate signal, with two automatic block masts, a current-sensing track circuit and an
+optical detector, would make such a joint easy to build. The Coast has eleven of them to
+try it on. Not designed, and not in any document but this note.
 
 **The simulation** (M4's bar). An office and its field units run from levels 0 to 3 of a
 design file. Nothing in the new chain runs a railroad yet: `src/codeline/model/` builds CP
@@ -112,10 +117,11 @@ serves, and nothing of levels 0 to 3 names a pin.
 
 **Other points.**
 
-- The owner's Studio working copy `build/studio/tools/coast.design.json` is of the Coast
-  before the fold, with one change: band `M5` without its currents of traffic, which he
-  took back the same day. `tools/studio.py` shows it in place of the file until it is
-  discarded on the page.
+- The Studio holds no working copy of the Coast: the page shows the file itself.
+- The viewer's known weak points, for whoever takes it up again: the lanes of a place's side
+  tracks follow the order in which the place lists its switches (`docs/TrackPlanMethod.md`
+  section 5); the plan and the machine print a distance in tenths over the track, so 77.46
+  reads 77.5; the plan draws no detector, so the optical ones are not seen.
 - The Coast's speed bands begin at Corporal. The prototype's 34 are at commit 3dce197
   (Roadmap section 6, item 26).
 - Every track of the Coast west of Corporal carries the tag `main track` (the same item).
