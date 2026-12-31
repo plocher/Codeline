@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="132" viewBox="0 0 680 132" font-family="Helvetica, Arial, sans-serif">
+<title>The ways to say where</title>
+<desc>A line from its left end to its right end. From the left: the left end of the line, the station Corporal, switch 829, milepost 86.4 at a river with nothing to mark it, and the right end.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="132" rx="4" fill="#F1EFE8"/>
+<path d="M40 70 H640" fill="none" stroke="#0F6E56" stroke-width="3"/>
+<path d="M40 60 V80" fill="none" stroke="#2C2C2A" stroke-width="2.5"/>
+<path d="M640 60 V80" fill="none" stroke="#2C2C2A" stroke-width="2.5"/>
+<path d="M290 70 L310 50 H380" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="170" cy="70" r="5" fill="#2C2C2A"/>
+<circle cx="290" cy="70" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M462 50 C470 62 454 78 462 94" fill="none" stroke="#2A78D6" stroke-width="3"/>
+<text x="462" y="44" text-anchor="middle" font-size="12" fill="#5F5E5A">river</text>
+<text x="40" y="108" text-anchor="start" font-size="12" fill="#5F5E5A">end</text>
+<text x="40" y="124" text-anchor="start" font-size="12" fill="#2C2C2A" font-weight="bold">left</text>
+<text x="170" y="108" text-anchor="middle" font-size="12" fill="#5F5E5A">station</text>
+<text x="170" y="124" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">Corporal</text>
+<text x="290" y="108" text-anchor="middle" font-size="12" fill="#5F5E5A">at and switch</text>
+<text x="290" y="124" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">Corporal, 829</text>
+<text x="462" y="108" text-anchor="middle" font-size="12" fill="#5F5E5A">milepost</text>
+<text x="462" y="124" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">86.4</text>
+<text x="640" y="108" text-anchor="end" font-size="12" fill="#5F5E5A">end</text>
+<text x="640" y="124" text-anchor="end" font-size="12" fill="#2C2C2A" font-weight="bold">right</text>
+</svg>

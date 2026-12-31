@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="96" viewBox="0 0 680 96" font-family="Helvetica, Arial, sans-serif">
+<title>The track</title>
+<desc>The rails at the station. A switch leads from the main track to a spur, which ends at a bumper.</desc>
+<rect width="680" height="96" rx="4" fill="#F1EFE8"/>
+<g stroke="#2C2C2A" stroke-width="1.5" fill="none"><path d="M30 66 H650"/><path d="M245 66 L301 26 H470"/><path d="M470 17 V35"/></g>
+<text x="262" y="84" text-anchor="middle" font-size="12" fill="#2C2C2A">switch</text>
+<text x="415" y="18" text-anchor="middle" font-size="12" fill="#2C2C2A">spur</text>
+<text x="502" y="30" text-anchor="middle" font-size="12" fill="#2C2C2A">bumper</text>
+</svg>

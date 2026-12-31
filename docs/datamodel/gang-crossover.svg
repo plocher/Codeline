@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="120" viewBox="0 0 680 120" font-family="Helvetica, Arial, sans-serif">
+<title>A crossover is a gang of two switches</title>
+<desc>Main track 1 is above main track 2. Switch 3, the leader, is in main track 1. Its reverse end is joined to the reverse end of switch 3A, which is in main track 2 and follows 3.</desc>
+<rect width="680" height="120" rx="4" fill="#F1EFE8"/>
+<g stroke="#2C2C2A" stroke-width="1.5" fill="none"><path d="M30 40 H650"/><path d="M30 84 H650"/><path d="M290 40 L390 84"/></g>
+<g fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"><circle cx="290" cy="40" r="6"/><circle cx="390" cy="84" r="6"/></g>
+<text x="290" y="24" text-anchor="middle" font-size="12" fill="#3C3489">3: leader</text>
+<text x="390" y="108" text-anchor="middle" font-size="12" fill="#3C3489">3A: follows 3</text>
+<text x="100" y="32" text-anchor="middle" font-size="12" fill="#2C2C2A">MT1 west</text>
+<text x="580" y="32" text-anchor="middle" font-size="12" fill="#2C2C2A">MT1 east</text>
+<text x="100" y="102" text-anchor="middle" font-size="12" fill="#2C2C2A">MT2 west</text>
+<text x="580" y="102" text-anchor="middle" font-size="12" fill="#2C2C2A">MT2 east</text>
+<text x="356" y="60" text-anchor="start" font-size="12" fill="#5F5E5A">reverse to reverse</text>
+</svg>

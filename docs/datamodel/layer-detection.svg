@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="100" viewBox="0 0 680 100" font-family="Helvetica, Arial, sans-serif">
+<title>Detection added to the track</title>
+<desc>The same track. Insulated joints cut the rails on each side of the switch, at the spur, and once more to the right. Detected track is drawn thick and solid: one block on the left, one over the switch, and one on the right that has two sections. The spur is dark and is drawn hollow.</desc>
+<rect width="680" height="100" rx="4" fill="#F1EFE8"/>
+<g stroke="#2C2C2A" stroke-width="6" fill="none"><path d="M30 70 H650"/><path d="M245 70 L301 30 H360"/></g>
+<path d="M360 30 H470" stroke="#2C2C2A" stroke-width="7"/><path d="M361 30 H469" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M470 21 V39" stroke="#2C2C2A" stroke-width="2"/>
+<g stroke="#F1EFE8" stroke-width="8"><path d="M210 60 V80"/><path d="M360 60 V80"/><path d="M510 60 V80"/><path d="M360 20 V40"/></g>
+<g stroke="#993C1D" stroke-width="2.5"><path d="M210 60 V80"/><path d="M360 60 V80"/><path d="M510 60 V80"/><path d="M360 20 V40"/></g>
+<text x="120" y="57" text-anchor="middle" font-size="12" fill="#2C2C2A">block</text>
+<text x="285" y="92" text-anchor="middle" font-size="12" fill="#2C2C2A">block</text>
+<text x="510" y="92" text-anchor="middle" font-size="12" fill="#2C2C2A">one block, two sections</text>
+<text x="415" y="20" text-anchor="middle" font-size="12" fill="#2C2C2A">dark</text>
+<text x="510" y="54" text-anchor="middle" font-size="12" fill="#993C1D">insulated joint</text>
+</svg>

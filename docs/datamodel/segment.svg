@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="158" viewBox="0 0 680 158" font-family="Helvetica, Arial, sans-serif">
+<title>A siding of three sections</title>
+<desc>The track between two switches is cut by two insulated joints, at the clearance points, into three sections. The siding is under automatic block signals. The middle section has the length 1200, and it holds 24 cars. The other two are fouling pieces.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="158" rx="4" fill="#F1EFE8"/>
+<path d="M30 122 H650" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<path d="M130 122 L180 72 H500 L550 122" fill="none" stroke="#2C2C2A" stroke-width="5"/>
+<circle cx="130" cy="122" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="550" cy="122" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M230 63 V81" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<path d="M450 63 V81" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<text x="204" y="94" text-anchor="middle" font-size="12" fill="#2C2C2A">fouling</text>
+<text x="340" y="94" text-anchor="middle" font-size="12" fill="#2C2C2A" font-weight="bold">1200 feet, 24 cars</text>
+<text x="476" y="94" text-anchor="middle" font-size="12" fill="#2C2C2A">fouling</text>
+<path d="M140 36 V28 H540 V36" fill="none" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="340" y="22" text-anchor="middle" font-size="12" fill="#2C2C2A">a siding under ABS</text>
+<text x="340" y="58" text-anchor="middle" font-size="12" fill="#3C3489">the section that holds the cars</text>
+<text x="130" y="146" text-anchor="middle" font-size="12" fill="#2C2C2A">switch</text>
+<text x="550" y="146" text-anchor="middle" font-size="12" fill="#2C2C2A">switch</text>
+<text x="340" y="146" text-anchor="middle" font-size="12" fill="#5F5E5A">main track</text>
+</svg>

@@ -6,7 +6,7 @@
 
 **Codeline** is a system for designing, simulating, and operating period-correct model railroads—bridging the gap between a prototype trackplan and live trackside hardware without the complexity and time-sink of doing it yourself.
 
-Model a subdivision using real railroad operating regimes (CTC, Rule 251, ABS/APB, Yard Limits, DTC/TWC), operate it immediately in simulation, and connect physical layout hardware incrementally across a clean, hardware-agnostic MQTT boundary.
+Model a subdivision using real railroad methods of operation (CTC, Yard Limits, DTC/TWC) and block signaling (ABS/APB, Rule 251), operate it immediately in simulation, and connect physical layout hardware incrementally across a clean, hardware-agnostic MQTT boundary.
 
 ![From Layout Vision to Operating Railroad](docs/images/00-codeline-overview.svg)
 

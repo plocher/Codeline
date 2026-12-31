@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="118" viewBox="0 0 680 118" font-family="Helvetica, Arial, sans-serif">
+<title>The ends of a switch, and its hand</title>
+<desc>On the left, a switch with its common end at the left, its normal end straight on and its reverse end on the diverging track. In the middle a left-hand switch and on the right a right-hand one, each seen from the points.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="118" rx="4" fill="#F1EFE8"/>
+<path d="M30 78 H260" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M110 78 L150 38 H260" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="110" cy="78" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="56" y="68" text-anchor="middle" font-size="12" fill="#3C3489">common</text>
+<text x="226" y="96" text-anchor="middle" font-size="12" fill="#3C3489">normal</text>
+<text x="226" y="30" text-anchor="middle" font-size="12" fill="#3C3489">reverse</text>
+<text x="110" y="102" text-anchor="middle" font-size="12" fill="#2C2C2A">points</text>
+<path d="M320 66 H350" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M320 66 H460" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M375 66 L401 40 H460" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="375" cy="66" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="390" y="112" text-anchor="middle" font-size="12" fill="#5F5E5A">LH: leaves to the left</text>
+<path d="M500 66 H530" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M500 66 H640" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M555 66 L581 92 H640" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<circle cx="555" cy="66" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<text x="570" y="112" text-anchor="middle" font-size="12" fill="#5F5E5A">RH: leaves to the right</text>
+</svg>

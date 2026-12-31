@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="196" viewBox="0 0 680 196" font-family="Helvetica, Arial, sans-serif">
+<title>Line, station and place</title>
+<desc>At the top, the Coast line with the station Corporal at 83.0 and a second location at 83.2. Below, two places: Corporal, which holds the main track and a switch, and the Beet Loader, which holds two loading tracks. A dashed line joins each place to its location on the line.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="#5F5E5A"/></marker></defs>
+<rect width="680" height="196" rx="4" fill="#F1EFE8"/>
+<path d="M40 34 H640" fill="none" stroke="#5F5E5A" stroke-width="2"/>
+<text x="40" y="22" text-anchor="start" font-size="12" fill="#5F5E5A">the Coast line</text>
+<circle cx="220" cy="34" r="5" fill="#2C2C2A"/>
+<path d="M470 28 V40" fill="none" stroke="#5F5E5A" stroke-width="2"/>
+<text x="220" y="20" text-anchor="middle" font-size="12" fill="#2C2C2A">station Corporal, 83.0</text>
+<text x="470" y="20" text-anchor="middle" font-size="12" fill="#2C2C2A">83.2</text>
+<path d="M220 40 V70" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M470 42 V70" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-dasharray="4 3"/>
+<rect x="70" y="70" width="300" height="112" rx="4" fill="#FAECE7" stroke="#993C1D" stroke-dasharray="4 4"/>
+<rect x="390" y="70" width="220" height="74" rx="4" fill="#E1F5EE" stroke="#0F6E56" stroke-dasharray="4 4"/>
+<text x="82" y="88" text-anchor="start" font-size="12" fill="#993C1D" font-weight="bold">place Corporal</text>
+<text x="402" y="88" text-anchor="start" font-size="12" fill="#085041" font-weight="bold">place Beet Loader</text>
+<path d="M40 164 H640" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M200 164 L246 118 H570" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M430 118 L446 102 H570" fill="none" stroke="#2C2C2A" stroke-width="1.5"/>
+<path d="M570 96 V124" fill="none" stroke="#2C2C2A" stroke-width="2.5"/>
+<circle cx="200" cy="164" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<circle cx="430" cy="118" r="6" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+<path d="M380 109 V127" fill="none" stroke="#993C1D" stroke-width="2.5"/>
+<text x="500" y="136" text-anchor="middle" font-size="12" fill="#5F5E5A">Loader 1, Loader 2</text>
+</svg>
