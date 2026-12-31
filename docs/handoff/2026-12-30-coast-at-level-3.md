@@ -52,6 +52,12 @@ changed in the Coast's level 1:
   Castroville. Each is a joint with a permissive mast each way, in the nearer of the two
   places, named by a milepost that divides the stretch evenly: at 61.5 the masts are 615WA
   and 616EA, and the block east of the joint is 616T. Corporal to Sargent is one block.
+  Each joint has an optical detector, 615T at 61.5, in the block on each side
+  (`prototypes/fileform2/abs2.py`): on a layout it sees the rolling stock that a track
+  circuit misses, such as cars with plastic wheels (owner, 2026-12-30).
+- For the Smart Appliance work, the owner's thought (2026-12-30): one appliance for such a
+  joint, two automatic block masts, a current-sensing track circuit and an optical
+  detector, would make these joints easy to build.
 - At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
   the levers of a place are numbered 1, 3, 5 and on in the order of their columns
   (`prototypes/fileform2/shark.py`).

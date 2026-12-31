@@ -4062,6 +4062,9 @@
      "masts": [
       "615WA",
       "616EA"
+     ],
+     "track circuits": [
+      "615T"
      ]
     },
     "J5": {
@@ -4076,6 +4079,9 @@
      "masts": [
       "631WA",
       "632EA"
+     ],
+     "track circuits": [
+      "631T"
      ]
     }
    },
@@ -4145,6 +4151,12 @@
       "section": "S3"
      },
      "detector": "current-sensing"
+    },
+    "615T": {
+     "detector": "optical"
+    },
+    "631T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -4155,17 +4167,25 @@
     },
     "600T": {
      "track circuits": [
-      "600T"
+      "600T",
+      "615T"
      ]
     },
     "616T": {
      "track circuits": [
-      "616T"
+      "615T",
+      "616T",
+      "631T"
      ]
     },
     "632T": {
      "track circuits": [
-      "632T"
+      "631T",
+      "632T",
+      {
+       "at": "Morgan Hill North",
+       "track circuit": "647T"
+      }
      ]
     }
    }
@@ -4320,6 +4340,9 @@
      "masts": [
       "647WA",
       "648EA"
+     ],
+     "track circuits": [
+      "647T"
      ]
     },
     "J5": {
@@ -4334,6 +4357,9 @@
      "masts": [
       "665WA",
       "666EA"
+     ],
+     "track circuits": [
+      "665T"
      ]
     }
    },
@@ -4410,6 +4436,12 @@
       "section": "S4"
      },
      "detector": "current-sensing"
+    },
+    "647T": {
+     "detector": "optical"
+    },
+    "665T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -4430,11 +4462,14 @@
     },
     "648T": {
      "track circuits": [
-      "648T"
+      "647T",
+      "648T",
+      "665T"
      ]
     },
     "666T": {
      "track circuits": [
+      "665T",
       "666T"
      ]
     }
@@ -4560,6 +4595,9 @@
      "masts": [
       "723WA",
       "724EA"
+     ],
+     "track circuits": [
+      "723T"
      ]
     }
    },
@@ -4614,6 +4652,9 @@
       "section": "S2"
      },
      "detector": "current-sensing"
+    },
+    "723T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -4624,12 +4665,18 @@
     },
     "702T": {
      "track circuits": [
-      "702T"
+      "702T",
+      "723T"
      ]
     },
     "724T": {
      "track circuits": [
-      "724T"
+      "723T",
+      "724T",
+      {
+       "at": "Gilroy Caltrain Yard",
+       "track circuit": "745T"
+      }
      ]
     }
    }
@@ -5026,6 +5073,9 @@
      "masts": [
       "745WA",
       "746EA"
+     ],
+     "track circuits": [
+      "745T"
      ]
     }
    },
@@ -5086,6 +5136,9 @@
       "section": "S15"
      },
      "detector": "current-sensing"
+    },
+    "745T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -5106,6 +5159,7 @@
     },
     "746T": {
      "track circuits": [
+      "745T",
       "746T"
      ]
     }
@@ -6196,7 +6250,8 @@
    "block": {
     "838T": {
      "track circuits": [
-      "838T"
+      "838T",
+      "855T"
      ]
     },
     "837T": {
@@ -6211,7 +6266,12 @@
     },
     "856T": {
      "track circuits": [
-      "856T"
+      "855T",
+      "856T",
+      {
+       "at": "Logan",
+       "track circuit": "875T"
+      }
      ]
     }
    },
@@ -6279,6 +6339,9 @@
      "masts": [
       "855WA",
       "856EA"
+     ],
+     "track circuits": [
+      "855T"
      ]
     }
    },
@@ -6386,6 +6449,9 @@
       "section": "S4"
      },
      "detector": "current-sensing"
+    },
+    "855T": {
+     "detector": "optical"
     }
    },
    "switch": {
@@ -6558,6 +6624,9 @@
      "masts": [
       "875WA",
       "876EA"
+     ],
+     "track circuits": [
+      "875T"
      ]
     }
    },
@@ -6617,6 +6686,9 @@
       "section": "S3"
      },
      "detector": "current-sensing"
+    },
+    "875T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -6637,6 +6709,7 @@
     },
     "876T": {
      "track circuits": [
+      "875T",
       "876T"
      ]
     }
@@ -7798,6 +7871,9 @@
      "masts": [
       "1001WA",
       "1002EA"
+     ],
+     "track circuits": [
+      "1001T"
      ]
     },
     "J14": {
@@ -7812,6 +7888,9 @@
      "masts": [
       "1023WA",
       "1024EA"
+     ],
+     "track circuits": [
+      "1023T"
      ]
     }
    },
@@ -7985,6 +8064,12 @@
       "section": "S8"
      },
      "detector": "current-sensing"
+    },
+    "1001T": {
+     "detector": "optical"
+    },
+    "1023T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -7995,7 +8080,8 @@
     },
     "980T": {
      "track circuits": [
-      "980T"
+      "980T",
+      "1001T"
      ]
     },
     "973T1": {
@@ -8040,12 +8126,19 @@
     },
     "1002T": {
      "track circuits": [
-      "1002T"
+      "1001T",
+      "1002T",
+      "1023T"
      ]
     },
     "1024T": {
      "track circuits": [
-      "1024T"
+      "1023T",
+      "1024T",
+      {
+       "at": "Castroville",
+       "track circuit": "1045T"
+      }
      ]
     }
    },
@@ -8364,6 +8457,9 @@
      "masts": [
       "1045WA",
       "1046EA"
+     ],
+     "track circuits": [
+      "1045T"
      ]
     }
    },
@@ -8515,6 +8611,9 @@
       "section": "S6"
      },
      "detector": "current-sensing"
+    },
+    "1045T": {
+     "detector": "optical"
     }
    },
    "block": {
@@ -8560,6 +8659,7 @@
     },
     "1046T": {
      "track circuits": [
+      "1045T",
       "1046T"
      ]
     }
@@ -8667,7 +8767,7 @@
   }
  },
  "derived": {
-  "of": "sha256:2ce14c4b1565dd98",
+  "of": "sha256:2c1744b1a224b2ed",
   "lines": {
    "Coast": {
     "between": {
