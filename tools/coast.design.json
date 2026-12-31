@@ -801,6 +801,28 @@
       "Coast",
       "main track"
      ]
+    },
+    "B1": {
+     "track": {
+      "section": "S11",
+      "end": "a"
+     },
+     "leads to": null,
+     "tags": [
+      "Coast",
+      "industry"
+     ]
+    },
+    "B2": {
+     "track": {
+      "section": "S12",
+      "end": "a"
+     },
+     "leads to": null,
+     "tags": [
+      "Coast",
+      "industry"
+     ]
     }
    },
    "section": {
@@ -810,7 +832,7 @@
      },
      "b": {
       "switch": "1",
-      "end": "common"
+      "end": "normal"
      },
      "tags": [
       "Coast",
@@ -823,7 +845,7 @@
       "edge": "E2"
      },
      "b": {
-      "switch": "1A",
+      "switch": "5A",
       "end": "normal"
      },
      "tags": [
@@ -837,7 +859,7 @@
       "edge": "E3"
      },
      "b": {
-      "switch": "3A",
+      "switch": "3",
       "end": "normal"
      },
      "tags": [
@@ -848,11 +870,11 @@
     },
     "S4": {
      "a": {
-      "switch": "1",
+      "switch": "5",
       "end": "reverse"
      },
      "b": {
-      "switch": "1A",
+      "switch": "5A",
       "end": "reverse"
      },
      "tags": [
@@ -862,11 +884,11 @@
     },
     "S5": {
      "a": {
-      "switch": "1A",
+      "switch": "5A",
       "end": "common"
      },
      "b": {
-      "switch": "3",
+      "switch": "7",
       "end": "common"
      },
      "tags": [
@@ -877,7 +899,7 @@
     },
     "S6": {
      "a": {
-      "switch": "3",
+      "switch": "7",
       "end": "normal"
      },
      "b": {
@@ -893,11 +915,11 @@
     },
     "S7": {
      "a": {
-      "switch": "3",
+      "switch": "7",
       "end": "reverse"
      },
      "b": {
-      "switch": "3A",
+      "switch": "7A",
       "end": "reverse"
      },
      "tags": [
@@ -907,7 +929,7 @@
     },
     "S8": {
      "a": {
-      "switch": "3A",
+      "switch": "7A",
       "end": "common"
      },
      "b": {
@@ -920,12 +942,114 @@
       "main track",
       "T9"
      ]
+    },
+    "S9": {
+     "a": {
+      "switch": "1",
+      "end": "common"
+     },
+     "b": {
+      "switch": "5",
+      "end": "common"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T1"
+     ]
+    },
+    "S11": {
+     "a": {
+      "edge": "B1"
+     },
+     "b": {
+      "switch": "1",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "industry"
+     ]
+    },
+    "S10": {
+     "a": {
+      "switch": "3",
+      "end": "common"
+     },
+     "b": {
+      "switch": "7A",
+      "end": "normal"
+     },
+     "tags": [
+      "Coast",
+      "main track",
+      "T9"
+     ]
+    },
+    "S12": {
+     "a": {
+      "edge": "B2"
+     },
+     "b": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "tags": [
+      "Coast",
+      "industry"
+     ]
     }
    },
    "switch": {
     "1": {
      "common": {
+      "section": "S9",
+      "end": "a"
+     },
+     "normal": {
       "section": "S1",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S11",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "RH",
+     "switch.speed.reverse": 10,
+     "switch.freight.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "3": {
+     "common": {
+      "section": "S10",
+      "end": "a"
+     },
+     "normal": {
+      "section": "S3",
+      "end": "b"
+     },
+     "reverse": {
+      "section": "S12",
+      "end": "b"
+     },
+     "switch.authorization": "DISPATCHER",
+     "switch.operation": "POWER",
+     "switch.hand": "LH",
+     "switch.speed.reverse": 10,
+     "switch.freight.reverse": 10,
+     "tags": [
+      "Coast",
+      "main track"
+     ]
+    },
+    "5": {
+     "common": {
+      "section": "S9",
       "end": "b"
      },
      "normal": {
@@ -946,7 +1070,7 @@
      ],
      "switch.size": "SMALL"
     },
-    "1A": {
+    "5A": {
      "common": {
       "section": "S5",
       "end": "a"
@@ -966,10 +1090,10 @@
       "main track"
      ],
      "switch.size": "SMALL",
-     "follows": "1",
+     "follows": "5",
      "switch.letter": "A"
     },
-    "3": {
+    "7": {
      "common": {
       "section": "S5",
       "end": "b"
@@ -991,13 +1115,13 @@
      ],
      "switch.size": "SMALL"
     },
-    "3A": {
+    "7A": {
      "common": {
       "section": "S8",
       "end": "a"
      },
      "normal": {
-      "section": "S3",
+      "section": "S10",
       "end": "b"
      },
      "reverse": {
@@ -1011,7 +1135,7 @@
       "main track"
      ],
      "switch.size": "SMALL",
-     "follows": "3",
+     "follows": "7",
      "switch.letter": "A"
     }
    }
@@ -1551,7 +1675,7 @@
      "name": "Track 1",
      "a": {
       "at": "Shark",
-      "switch": "1",
+      "switch": "5",
       "end": "normal"
      },
      "b": {
@@ -8805,7 +8929,7 @@
   }
  },
  "derived": {
-  "of": "sha256:97dc4d5a03545361",
+  "of": "sha256:c77b590d00e22258",
   "lines": {
    "Coast": {
     "between": {
