@@ -233,21 +233,14 @@
           "sections": [
            {
             "at": "Mack",
+            "section": "S4"
+           },
+           {
+            "at": "Mack",
             "section": "S5"
            }
           ],
-          "length": 989,
-          "side": "right"
-         },
-         "P11": {
-          "sections": [
-           {
-            "at": "Mack",
-            "section": "S4"
-           }
-          ],
-          "length": 989,
-          "side": "right"
+          "length": 989
          }
         }
        },
@@ -259,11 +252,11 @@
           "sections": [
            {
             "at": "Lick",
-            "section": "S5"
+            "section": "S1"
            }
           ],
           "length": 600,
-          "side": "right"
+          "side": "left"
          }
         }
        },
@@ -274,11 +267,11 @@
           "sections": [
            {
             "at": "Lick",
-            "section": "S5"
+            "section": "S1"
            }
           ],
           "length": 600,
-          "side": "right"
+          "side": "left"
          }
         }
        },
@@ -295,7 +288,7 @@
            }
           ],
           "length": 600,
-          "side": "right"
+          "side": "left"
          }
         }
        },
@@ -8755,7 +8748,7 @@
   }
  },
  "derived": {
-  "of": "sha256:0f395f695a498ca3",
+  "of": "sha256:fa9ecfc8685a4b84",
   "lines": {
    "Coast": {
     "between": {
