@@ -102,9 +102,6 @@
         "distance": 75.1
        },
        {
-        "id": "Lonoke"
-       },
-       {
         "id": "Gilroy Caltrain Yard",
         "distance": 76.35
        },
@@ -331,7 +328,6 @@
         }
        },
        "Rucker": {},
-       "Lonoke": {},
        "Gilroy": {
         "service": "passenger",
         "platforms": {
@@ -8246,7 +8242,7 @@
   }
  },
  "derived": {
-  "of": "sha256:18c39b154ef3e750",
+  "of": "sha256:ba629de46bec6d50",
   "lines": {
    "Coast": {
     "between": {

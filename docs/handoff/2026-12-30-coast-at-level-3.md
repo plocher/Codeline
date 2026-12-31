@@ -43,8 +43,8 @@ changed in the Coast's level 1:
   Each is a place of its own, Gilroy North and Gilroy South. The
   place Gilroy is gone: its switch 769 is in the interlocking Gilroy Caltrain Yard, with the six
   switches of the yard (`prototypes/fileform2/gilroy.py`). Gilroy Caltrain Yard is at 76.35 and both
-  ends of the siding at the location Gilroy Interchange, 77.46; Lonoke is a station before
-  Gilroy with no distance yet (`prototypes/fileform2/gilroy2.py`). The names are
+  ends of the siding at the location Gilroy Interchange, 77.46
+  (`prototypes/fileform2/gilroy2.py`); the station Lonoke, of the 1980s, is out of the file. The names are
   those of `prototypes/fileform2/gilroy3.py`.
 - At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
   the levers of a place are numbered 1, 3, 5 and on in the order of their columns
