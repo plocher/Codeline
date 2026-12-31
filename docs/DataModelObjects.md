@@ -6111,7 +6111,7 @@ The features enter the gate when the type is built.
 | Place | `location` | `control point` |
 | :--- | :--- | :--- |
 | Corporal | That of the station Corporal, 83.0 | `true` |
-| Gilroy Yard | A location at 77.46 | `false` |
+| Gilroy Caltrain Yard | A location at 76.35 | `false` |
 
 ## 32. `Object:GROUP`
 *A named set of objects that a designer handles as one.*

@@ -105,7 +105,7 @@
         "id": "Lonoke"
        },
        {
-        "id": "Gilroy Yard",
+        "id": "Gilroy Caltrain Yard",
         "distance": 76.35
        },
        {
@@ -338,7 +338,7 @@
          "P16": {
           "sections": [
            {
-            "at": "Gilroy Yard",
+            "at": "Gilroy Caltrain Yard",
             "section": "S4"
            }
           ],
@@ -4254,7 +4254,7 @@
       "end": "right"
      },
      "b": {
-      "at": "Gilroy Yard",
+      "at": "Gilroy Caltrain Yard",
       "irj": "J1",
       "end": "left"
      },
@@ -4386,7 +4386,7 @@
     }
    }
   },
-  "Gilroy Yard": {
+  "Gilroy Caltrain Yard": {
    "section": {
     "S13": {
      "a": {
@@ -4394,7 +4394,7 @@
       "end": "right"
      },
      "b": {
-      "at": "Gilroy Interchange North",
+      "at": "Gilroy North",
       "irj": "J1",
       "end": "left"
      },
@@ -4814,7 +4814,7 @@
    },
    "location": {
     "line": "Coast",
-    "location": "Gilroy Yard"
+    "location": "Gilroy Caltrain Yard"
    },
    "edge": {
     "B1": {
@@ -4828,10 +4828,9 @@
       "main track"
      ]
     }
-   },
-   "control point": true
+   }
   },
-  "Gilroy Interchange North": {
+  "Gilroy North": {
    "location": {
     "line": "Coast",
     "location": "Gilroy Interchange"
@@ -4844,7 +4843,7 @@
       "end": "right"
      },
      "b": {
-      "at": "Gilroy Interchange South",
+      "at": "Gilroy South",
       "irj": "J5",
       "end": "left"
      },
@@ -4854,12 +4853,13 @@
      ]
     },
     "S11": {
+     "name": "Gilroy Interchange",
      "a": {
       "irj": "J3",
       "end": "right"
      },
      "b": {
-      "at": "Gilroy Interchange South",
+      "at": "Gilroy South",
       "irj": "J6",
       "end": "left"
      },
@@ -4904,7 +4904,7 @@
       "end": "common"
      },
      "left": {
-      "at": "Gilroy Yard",
+      "at": "Gilroy Caltrain Yard",
       "section": "S13",
       "end": "b"
      },
@@ -5000,7 +5000,7 @@
     }
    }
   },
-  "Gilroy Interchange South": {
+  "Gilroy South": {
    "location": {
     "line": "Coast",
     "location": "Gilroy Interchange"
@@ -5071,7 +5071,7 @@
       "end": "normal"
      },
      "left": {
-      "at": "Gilroy Interchange North",
+      "at": "Gilroy North",
       "section": "S10",
       "end": "b"
      },
@@ -5085,7 +5085,7 @@
       "end": "reverse"
      },
      "left": {
-      "at": "Gilroy Interchange North",
+      "at": "Gilroy North",
       "section": "S11",
       "end": "b"
      },
@@ -5216,7 +5216,7 @@
       "end": "common"
      },
      "left": {
-      "at": "Gilroy Interchange South",
+      "at": "Gilroy South",
       "section": "S12",
       "end": "b"
      },
@@ -8211,19 +8211,19 @@
     "Morgan Hill South"
    ]
   },
-  "Gilroy Yard": {
+  "Gilroy Caltrain Yard": {
    "interlockings": [
-    "Gilroy Yard"
+    "Gilroy Caltrain Yard"
    ]
   },
-  "Gilroy Interchange North": {
+  "Gilroy North": {
    "interlockings": [
-    "Gilroy Interchange North"
+    "Gilroy North"
    ]
   },
-  "Gilroy Interchange South": {
+  "Gilroy South": {
    "interlockings": [
-    "Gilroy Interchange South"
+    "Gilroy South"
    ]
   },
   "Luchessa": {
@@ -8238,7 +8238,7 @@
   }
  },
  "derived": {
-  "of": "sha256:2a67cfcda042d151",
+  "of": "sha256:0855f8e1d41421ee",
   "lines": {
    "Coast": {
     "between": {
@@ -8573,7 +8573,7 @@
         "mast": "M1"
        },
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Caltrain Yard",
         "mast": "M1"
        }
       ],
@@ -8587,17 +8587,17 @@
      "770T": {
       "ends": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Caltrain Yard",
         "mast": "M2"
        },
        {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "mast": "M1"
        }
       ],
       "blocks": [
        {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Caltrain Yard",
         "block": "770T"
        }
       ]
@@ -8605,17 +8605,17 @@
      "778T": {
       "ends": [
        {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "mast": "M2"
        },
        {
-        "at": "Gilroy Interchange South",
+        "at": "Gilroy South",
         "mast": "M5"
        }
       ],
       "blocks": [
        {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "block": "778T"
        }
       ]
@@ -8623,17 +8623,17 @@
      "779T": {
       "ends": [
        {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "mast": "M3"
        },
        {
-        "at": "Gilroy Interchange South",
+        "at": "Gilroy South",
         "mast": "M6"
        }
       ],
       "blocks": [
        {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "block": "779T"
        }
       ]
@@ -8641,7 +8641,7 @@
      "782T": {
       "ends": [
        {
-        "at": "Gilroy Interchange South",
+        "at": "Gilroy South",
         "mast": "M4"
        },
        {
@@ -8651,7 +8651,7 @@
       ],
       "blocks": [
        {
-        "at": "Gilroy Interchange South",
+        "at": "Gilroy South",
         "block": "782T"
        }
       ]
@@ -10458,7 +10458,7 @@
      }
     }
    },
-   "Gilroy Yard": {
+   "Gilroy Caltrain Yard": {
     "route": {
      "M1": [
       {
@@ -10566,7 +10566,7 @@
      }
     }
    },
-   "Gilroy Interchange North": {
+   "Gilroy North": {
     "route": {
      "M1": [
       {
@@ -10582,7 +10582,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Caltrain Yard",
         "block": "770T"
        }
       },
@@ -10599,7 +10599,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy Yard",
+        "at": "Gilroy Caltrain Yard",
         "block": "770T"
        }
       }
@@ -10674,7 +10674,7 @@
      }
     }
    },
-   "Gilroy Interchange South": {
+   "Gilroy South": {
     "route": {
      "M4": [
       {
@@ -10720,7 +10720,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "block": "778T"
        }
       }
@@ -10739,7 +10739,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy Interchange North",
+        "at": "Gilroy North",
         "block": "779T"
        }
       }
@@ -10792,7 +10792,7 @@
        ],
        "against": "784T",
        "approach": {
-        "at": "Gilroy Interchange South",
+        "at": "Gilroy South",
         "block": "782T"
        }
       },
@@ -10809,7 +10809,7 @@
         }
        ],
        "approach": {
-        "at": "Gilroy Interchange South",
+        "at": "Gilroy South",
         "block": "782T"
        }
       }
