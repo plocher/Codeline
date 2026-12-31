@@ -7,7 +7,7 @@
 
 The documents in this repository describe what Codeline is. This roadmap describes the order in which it gets built, what is taken from earlier work, and what is still undecided.
 
-**Status:** draft for review. Milestones M0–M3 are built. M4, the current work, runs a railroad from the Functional Data Model; M5, beside it, is the Smart Appliance ecosystem below the seam. Later work is listed but not sequenced.
+**Status:** draft for review. Milestones M0–M3 are built. M4, the current work, runs a railroad from the Functional Data Model; M5, beside it, is the Smart Appliance ecosystem below the seam. Four tasks lead to the first milestone (section 4); the current one is the Smart Appliance data model. Later work is listed but not sequenced.
 
 ---
 
@@ -68,6 +68,17 @@ On a US&S machine, each panel column was one code-line transaction, and the slot
 ## 4. Milestones
 
 Each milestone ends in something that can be run and shown.
+
+### The four tasks
+
+Codeline and its Studio reach their first milestone through four tasks (owner, 2026-12-31). M4 and M5 below state the bars.
+
+| Task | Its parts | State |
+| :--- | :--- | :--- |
+| 1. The layout data model | Created, and proven by representing a large railroad. | Reached: [the Coast](../tools/coast.design.json), stated and checked at levels 0 to 3. |
+| 2. The Smart Appliance data model | Created, and proven by representing its four instantiations. **2A** Simulated appliances. **2B** Stand-alone appliances, such as Dave's Smart Signal Mast. **2C** Proxied appliances over distributed I/O: CMRInet, LocoNet, LCC, JMRI over MQTT. **2D** Local appliances over directly connected I/O: sensors and actuators on a processor's pins and I2C. | Partly done. It is done when the data model represents all four, each is proven on a worked case, and the logic above the Smart Appliance seam is the same for all of them. |
+| 3. A data model editor | **3A** A simple proof of concept. **3B** The importer from KiCad and the earlier model. **3C** The importer from CATS, JMRI and C/MRI. **3D** The Studio application. | 3A is partly done ([Studio](Studio.md) 8). 3B is done, with SPCoast. 3C is a spike on `main`. |
+| 4. A layout simulator | An office and its field units run from a design file. | Exists on `main` for the as-built chain. It reads nothing of the new data model. |
 
 ### M0 — Minimal Process
 

@@ -6,7 +6,8 @@ Branch `claude/appliance-model-33ad9c`, pull request 35.
 
 ## 1. The four tasks
 
-Codeline and its Studio reach their first milestone through four tasks (owner, 2026-12-31).
+Codeline and its Studio reach their first milestone through four tasks. `docs/Roadmap.md`
+section 4, "The four tasks", states them; this is their state on 2026-12-31.
 
 | Task | State |
 | :--- | :--- |
@@ -15,7 +16,7 @@ Codeline and its Studio reach their first milestone through four tasks (owner, 2
 | 3. A data model editor: a simple proof of concept, the KiCad importer, a CATS, JMRI and C/MRI importer, the Studio application | The proof of concept is partly done and parked (`docs/Studio.md` section 8). The KiCad importer is done. The CATS importer is a spike on `main`. |
 | 4. A layout simulator | Exists on `main` for the as-built chain. It reads nothing of the new data model. |
 
-`docs/Roadmap.md` section 4 states the milestones M4 and M5 and their bars.
+The same section states the milestones M4 and M5 and their bars.
 
 ## 2. Task 2: the Smart Appliance data model
 
