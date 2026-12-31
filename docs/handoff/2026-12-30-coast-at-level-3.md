@@ -12,7 +12,7 @@ Branch `claude/appliance-model-33ad9c`, pull request 35.
 
 | Thing | State |
 | :--- | :--- |
-| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 123 masts, 22 of them permissive, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Caltrain Yard are at level 1. No level 4. Its 3 findings are of level 1: one equation and two subdivisions that edges name. Each platform of one section states its side, `right`, where the plan drew it (`prototypes/fileform2/sides.py`). The owner's (`prototypes/fileform2/sanjose.py`, `platforms.py`): at San Jose the platform of Track 1 on the left, over it, and four island platforms that each serve two tracks; at Tamien one platform between Main 2 and the siding; Capitol and Blossom Hill on the left of Main 1, the upper track; Morgan Hill on the left; San Martin and Gilroy on the right. |
+| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 126 masts, 22 of them permissive, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda and Bird are at level 1. No level 4. Its 3 findings are of level 1: one equation and two subdivisions that edges name. Each platform of one section states its side, `right`, where the plan drew it (`prototypes/fileform2/sides.py`). The owner's (`prototypes/fileform2/sanjose.py`, `platforms.py`): at San Jose the platform of Track 1 on the left, over it, and four island platforms that each serve two tracks; at Tamien one platform between Main 2 and the siding; Capitol and Blossom Hill on the left of Main 1, the upper track; Morgan Hill on the left; San Martin and Gilroy on the right. |
 | `docs/examples/corporal.design.json` | The documents' example, parked. 8 places, levels 0 to 3, and level 4 at Corporal and Sargent. No finding. `docs/FileForm.md` 2.3 prints it and `scenarios/model_givens_checked.py` pins it. |
 | `tools/spcoast.design.json` | The stand-in, a reference. Nothing is tuned to it. |
 | `tools/derive_model.py` | Derives both files. A place that states no level 4 is complete. |
@@ -57,8 +57,12 @@ changed in the Coast's level 1:
   circuit misses, such as cars with plastic wheels (owner, 2026-12-30).
 - At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
   the levers of a place are numbered 1, 3, 5 and on in the order of their columns
-  (`prototypes/fileform2/shark.py`). Gilroy Caltrain Yard has the same after switch 769: 1, 3,
-  5 with its follower 5A, 7 and 9 (`prototypes/fileform2/gilroy5.py`).
+  (`prototypes/fileform2/shark.py`). Gilroy Caltrain Yard has the same after switch 769: 1, 3
+  with its follower 3A, 5, 7 and 9 (`prototypes/fileform2/gilroy5.py`, `yardorder.py`).
+- Gilroy Caltrain Yard is a ladder of four tracks. Each has a joint and a dwarf of signal 770
+  at its west end, 770WB on TK4 to 770WE on TK1, and the three switches of the ladder are in
+  the OS section of 769 (`prototypes/fileform2/yardsignals.py`). The tracks beyond the dwarfs
+  are dark.
 - The follower of each crossover lost its number: 475 is 477A, 479 is 481A, 513 is 515A,
   509 is 511A.
 - The track east of Corporal is the example's simplification of the prototype: one yard

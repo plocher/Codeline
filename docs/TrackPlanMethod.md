@@ -110,13 +110,15 @@ long ([Data Model](DataModel.md) 3.4).
 A lead is track that slopes away from the main track with a switch at each lane it passes,
 as a yard ladder does. A switch is on a lead where three things hold:
 
-1. Its `common` end meets a turning end of a switch.
+1. Its `common` end meets a turning end of a switch, with plain track between them or an
+   insulated joint, where the signals of the interlocking stand.
 2. Its reverse leg goes the opposite way from the leg of that switch.
 3. That switch is itself on a lead, or this switch's `reverse` end meets no `reverse` end of a
    switch.
 
 On a lead the `normal` end goes on down the slope and the `reverse` end runs level as a track
-of the yard. The test runs over all switches in the file's order, 8 times at the most, until
+of the yard. A track that runs level from a lead to the `reverse` end of a switch on another
+track has a lane of its own; "a crossover is short" (3.5) leaves a switch on a lead where it is. The test runs over all switches in the file's order, 8 times at the most, until
 nothing changes.
 
 ### 3.4 Lanes

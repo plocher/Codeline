@@ -4681,8 +4681,8 @@
     },
     "S14": {
      "a": {
-      "irj": "J3",
-      "end": "right"
+      "switch": "SW1",
+      "end": "reverse"
      },
      "b": {
       "switch": "1",
@@ -4713,7 +4713,7 @@
       "end": "normal"
      },
      "b": {
-      "switch": "5",
+      "switch": "3",
       "end": "common"
      },
      "tags": [
@@ -4727,7 +4727,7 @@
       "end": "reverse"
      },
      "b": {
-      "switch": "3",
+      "switch": "5",
       "end": "common"
      },
      "tags": [
@@ -4738,8 +4738,8 @@
     "S4": {
      "name": "TK1",
      "a": {
-      "switch": "5",
-      "end": "normal"
+      "irj": "J7",
+      "end": "right"
      },
      "b": {
       "switch": "9",
@@ -4753,11 +4753,11 @@
     "S5": {
      "name": "TK2",
      "a": {
-      "switch": "5",
-      "end": "reverse"
+      "irj": "J6",
+      "end": "right"
      },
      "b": {
-      "switch": "5A",
+      "switch": "3A",
       "end": "reverse"
      },
      "tags": [
@@ -4768,11 +4768,11 @@
     "S6": {
      "name": "TK3",
      "a": {
-      "switch": "3",
-      "end": "normal"
+      "irj": "J5",
+      "end": "right"
      },
      "b": {
-      "switch": "5A",
+      "switch": "3A",
       "end": "normal"
      },
      "tags": [
@@ -4783,8 +4783,8 @@
     "S7": {
      "name": "TK4",
      "a": {
-      "switch": "3",
-      "end": "reverse"
+      "irj": "J3",
+      "end": "right"
      },
      "b": {
       "switch": "7",
@@ -4797,7 +4797,7 @@
     },
     "S8": {
      "a": {
-      "switch": "5A",
+      "switch": "3A",
       "end": "common"
      },
      "b": {
@@ -4849,8 +4849,8 @@
       "end": "left"
      },
      "reverse": {
-      "irj": "J3",
-      "end": "left"
+      "section": "S14",
+      "end": "a"
      },
      "location": "Gilroy",
      "switch.authorization": "DISPATCHER",
@@ -4887,20 +4887,23 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "SMALL"
+     "switch.size": "SMALL",
+     "track circuits": [
+      "769T1"
+     ]
     },
-    "5": {
+    "3": {
      "common": {
       "section": "S2",
       "end": "b"
      },
      "normal": {
-      "section": "S4",
-      "end": "a"
+      "irj": "J7",
+      "end": "left"
      },
      "reverse": {
-      "section": "S5",
-      "end": "a"
+      "irj": "J6",
+      "end": "left"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
@@ -4909,20 +4912,23 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "SMALL"
+     "switch.size": "SMALL",
+     "track circuits": [
+      "769T1"
+     ]
     },
-    "3": {
+    "5": {
      "common": {
       "section": "S3",
       "end": "b"
      },
      "normal": {
-      "section": "S6",
-      "end": "a"
+      "irj": "J5",
+      "end": "left"
      },
      "reverse": {
-      "section": "S7",
-      "end": "a"
+      "irj": "J3",
+      "end": "left"
      },
      "switch.hand": "LH",
      "switch.authorization": "DISPATCHER",
@@ -4931,9 +4937,12 @@
       "Coast",
       "main track"
      ],
-     "switch.size": "SMALL"
+     "switch.size": "SMALL",
+     "track circuits": [
+      "769T1"
+     ]
     },
-    "5A": {
+    "3A": {
      "common": {
       "section": "S8",
       "end": "a"
@@ -4953,7 +4962,7 @@
       "main track"
      ],
      "switch.size": "SMALL",
-     "follows": "5",
+     "follows": "3",
      "switch.letter": "A"
     },
     "7": {
@@ -5028,19 +5037,6 @@
       "M2"
      ]
     },
-    "J3": {
-     "left": {
-      "switch": "SW1",
-      "end": "reverse"
-     },
-     "right": {
-      "section": "S14",
-      "end": "a"
-     },
-     "masts": [
-      "M3"
-     ]
-    },
     "J4": {
      "left": {
       "at": "Morgan Hill South",
@@ -5058,6 +5054,58 @@
      "track circuits": [
       "745T"
      ]
+    },
+    "J3": {
+     "left": {
+      "switch": "5",
+      "end": "reverse"
+     },
+     "right": {
+      "section": "S7",
+      "end": "a"
+     },
+     "masts": [
+      "M3"
+     ]
+    },
+    "J5": {
+     "left": {
+      "switch": "5",
+      "end": "normal"
+     },
+     "right": {
+      "section": "S6",
+      "end": "a"
+     },
+     "masts": [
+      "M4"
+     ]
+    },
+    "J6": {
+     "left": {
+      "switch": "3",
+      "end": "reverse"
+     },
+     "right": {
+      "section": "S5",
+      "end": "a"
+     },
+     "masts": [
+      "M5"
+     ]
+    },
+    "J7": {
+     "left": {
+      "switch": "3",
+      "end": "normal"
+     },
+     "right": {
+      "section": "S4",
+      "end": "a"
+     },
+     "masts": [
+      "M6"
+     ]
     }
    },
    "mast": {
@@ -5073,13 +5121,6 @@
      "direction": "left",
      "heads": 1
     },
-    "M3": {
-     "kind": "CONTROLLED",
-     "signal": "SG1",
-     "direction": "left",
-     "heads": 1,
-     "form": "dwarf"
-    },
     "745WA": {
      "kind": "PERMISSIVE",
      "direction": "left",
@@ -5089,6 +5130,34 @@
      "kind": "PERMISSIVE",
      "direction": "right",
      "heads": 1
+    },
+    "M3": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "left",
+     "heads": 1,
+     "form": "dwarf"
+    },
+    "M4": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "left",
+     "heads": 1,
+     "form": "dwarf"
+    },
+    "M5": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "left",
+     "heads": 1,
+     "form": "dwarf"
+    },
+    "M6": {
+     "kind": "CONTROLLED",
+     "signal": "SG1",
+     "direction": "left",
+     "heads": 1,
+     "form": "dwarf"
     }
    },
    "signal": {
@@ -5103,12 +5172,6 @@
     "770T": {
      "on": {
       "section": "S13"
-     },
-     "detector": "current-sensing"
-    },
-    "771T": {
-     "on": {
-      "section": "S14"
      },
      "detector": "current-sensing"
     },
@@ -5131,11 +5194,6 @@
     "770T": {
      "track circuits": [
       "770T"
-     ]
-    },
-    "771T": {
-     "track circuits": [
-      "771T"
      ]
     },
     "746T": {
@@ -8748,7 +8806,7 @@
   }
  },
  "derived": {
-  "of": "sha256:fa9ecfc8685a4b84",
+  "of": "sha256:5a26c91ebb763b2d",
   "lines": {
    "Coast": {
     "between": {
@@ -11160,13 +11218,67 @@
         {
          "signal": "SG1",
          "switches": {
-          "SW1": "REVERSE"
+          "SW1": "REVERSE",
+          "1": "NORMAL",
+          "3": "NORMAL"
          },
          "blocks": [
           "769T1"
          ]
         }
        ],
+       "tail": "end of signaled track",
+       "approach": "746T"
+      },
+      {
+       "sections": [
+        {
+         "signal": "SG1",
+         "switches": {
+          "SW1": "REVERSE",
+          "1": "NORMAL",
+          "3": "REVERSE"
+         },
+         "blocks": [
+          "769T1"
+         ]
+        }
+       ],
+       "tail": "end of signaled track",
+       "approach": "746T"
+      },
+      {
+       "sections": [
+        {
+         "signal": "SG1",
+         "switches": {
+          "SW1": "REVERSE",
+          "1": "REVERSE",
+          "5": "NORMAL"
+         },
+         "blocks": [
+          "769T1"
+         ]
+        }
+       ],
+       "tail": "end of signaled track",
+       "approach": "746T"
+      },
+      {
+       "sections": [
+        {
+         "signal": "SG1",
+         "switches": {
+          "SW1": "REVERSE",
+          "1": "REVERSE",
+          "5": "REVERSE"
+         },
+         "blocks": [
+          "769T1"
+         ]
+        }
+       ],
+       "tail": "end of signaled track",
        "approach": "746T"
       }
      ],
@@ -11192,14 +11304,66 @@
         {
          "signal": "SG1",
          "switches": {
+          "5": "REVERSE",
+          "1": "REVERSE",
           "SW1": "REVERSE"
          },
          "blocks": [
           "769T1"
          ]
         }
-       ],
-       "approach": "771T"
+       ]
+      }
+     ],
+     "M4": [
+      {
+       "sections": [
+        {
+         "signal": "SG1",
+         "switches": {
+          "5": "NORMAL",
+          "1": "REVERSE",
+          "SW1": "REVERSE"
+         },
+         "blocks": [
+          "769T1"
+         ]
+        }
+       ]
+      }
+     ],
+     "M5": [
+      {
+       "sections": [
+        {
+         "signal": "SG1",
+         "switches": {
+          "3": "REVERSE",
+          "1": "NORMAL",
+          "SW1": "REVERSE"
+         },
+         "blocks": [
+          "769T1"
+         ]
+        }
+       ]
+      }
+     ],
+     "M6": [
+      {
+       "sections": [
+        {
+         "signal": "SG1",
+         "switches": {
+          "3": "NORMAL",
+          "1": "NORMAL",
+          "SW1": "REVERSE"
+         },
+         "blocks": [
+          "769T1"
+         ]
+        }
+       ]
       }
      ]
     },
@@ -11241,6 +11405,24 @@
      "769T1": {
       "covers": [
        {
+        "section": "S14"
+       },
+       {
+        "section": "S2"
+       },
+       {
+        "section": "S3"
+       },
+       {
+        "switch": "1"
+       },
+       {
+        "switch": "3"
+       },
+       {
+        "switch": "5"
+       },
+       {
         "switch": "SW1"
        }
       ]
@@ -11251,20 +11433,16 @@
         "section": "S13"
        }
       ]
-     },
-     "771T": {
-      "covers": [
-       {
-        "section": "S14"
-       }
-      ]
      }
     },
     "names": {
      "mast": {
       "M1": "770EAB",
       "M2": "770WA",
-      "M3": "770WB"
+      "M3": "770WB",
+      "M4": "770WC",
+      "M5": "770WD",
+      "M6": "770WE"
      },
      "signal": {
       "SG1": "770"

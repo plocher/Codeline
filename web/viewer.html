@@ -595,7 +595,7 @@ function trackPlan(design, L) {
     // as far as what its other ends meet leaves it room.
     for (const n of all) {
       const f = n.kind === "switch" && side(n, "reverse") === 1 && far(n, "reverse");
-      if (!f || f[1] !== "reverse" || f[0].kind !== "switch" || f[0].place !== n.place || f[0].lane === n.lane || f[2].length > 1) continue;
+      if (!f || f[1] !== "reverse" || f[0].kind !== "switch" || f[0].place !== n.place || f[0].lane === n.lane || f[2].length > 1 || n.slope) continue;
       const room = THROUGH[n.kind].filter(e => e !== "reverse" && side(n, e) === 1).map(e => [e, far(n, e)]).filter(([, g]) => g)
                                   .map(([e, g]) => g[0].col - gap(n, e, g[0], g[1]));
       const want = Math.min(f[0].col - Math.abs(f[0].lane - n.lane), ...room);
@@ -629,7 +629,9 @@ function trackPlan(design, L) {
     moved = false;
     for (const q of all) {
       if (!reverses(q)) continue;
-      const f = far(q, "common");
+      // An insulated joint on the lead, where the signals of the interlocking stand, does not end the lead.
+      let f = far(q, "common");
+      if (f && f[0].kind === "irj") f = far(f[0], f[1] === "left" ? "right" : "left");
       let slope = 0;
       if (f && reverses(f[0]) && turns(f[0], f[1])) {
         const p = f[0], way = p.slope || Math.sign(d(p));
