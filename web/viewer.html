@@ -538,7 +538,7 @@ function trackPlan(design, L) {
   const cols = () => {
     for (const n of all) { n.col = 0; n.between = false; n.span = null; }
     relax();
-    let floor = 0, before = -1, done = [], reachOf = 0;   // a place stands clear of the place before it on the line
+    let floor = 0, before = -1, done = [], reachOf = 0, boxOf = -Infinity;   // a place stands clear of the place before it on the line
     for (const pl of along) {
       const mine = all.filter(n => n.place === pl);
       if (!mine.length) continue;
@@ -548,7 +548,7 @@ function trackPlan(design, L) {
       // Clear of the place before it in the lanes that both use; elsewhere it may reach two units over it.
       for (const n of mine) {
         const near = done.filter(m => Math.abs(m.lane - n.lane) < 1.5);
-        n.col = Math.max(n.col, floor, near.length ? Math.max(...near.map(m => m.col)) + APART : 0, reachOf - 2);
+        n.col = Math.max(n.col, floor, near.length ? Math.max(...near.map(m => m.col)) + APART : 0, reachOf - 2, boxOf + 2);
       }
       relax();
       // The track that leaves the place to the right leaves it beyond everything else in the place, except what
@@ -561,6 +561,8 @@ function trackPlan(design, L) {
       relax();
       floor = Math.max(...mine.filter(n => Math.abs(n.lane) < 1.5).map(n => n.col), floor - APART) + APART;
       reachOf = Math.max(reachOf, ...mine.map(n => n.col));
+      // The outline of a place reaches around its switches, derails and bumpers: the next place stands clear of it.
+      boxOf = Math.max(boxOf, ...mine.filter(n => n.kind === "switch" || n.kind === "derail" || isBumper(n)).map(n => n.col));
       done = mine;
     }
     // The joints of plain track between two other things stand evenly between them: automatic signals are spaced
@@ -588,6 +590,16 @@ function trackPlan(design, L) {
       if (!f || f[0].place === n.place) continue;
       const w = gap(n, "common", f[0], f[1]), want = f[0].col - side(n, "common") * w;
       if (side(n, "common") === 1 ? want > n.col : want < n.col) n.col = want;
+    }
+    // A crossover is short: the switch on its left stands by the switch on its right, a unit across for each lane,
+    // as far as what its other ends meet leaves it room.
+    for (const n of all) {
+      const f = n.kind === "switch" && side(n, "reverse") === 1 && far(n, "reverse");
+      if (!f || f[1] !== "reverse" || f[0].kind !== "switch" || f[0].place !== n.place || f[0].lane === n.lane || f[2].length > 1) continue;
+      const room = THROUGH[n.kind].filter(e => e !== "reverse" && side(n, e) === 1).map(e => [e, far(n, e)]).filter(([, g]) => g)
+                                  .map(([e, g]) => g[0].col - gap(n, e, g[0], g[1]));
+      const want = Math.min(f[0].col - Math.abs(f[0].lane - n.lane), ...room);
+      if (want > n.col) n.col = want;
     }
   };
 
@@ -1295,7 +1307,7 @@ function drawTrack(design, plan, axis, L) {
       sp.ca = Math.min(sp.ca === undefined ? Infinity : sp.ca, x(n)); sp.cb = Math.max(sp.cb === undefined ? -Infinity : sp.cb, x(n));
     }
   }
-  for (const b of boxes) {
+  for (const b of plan.board ? [] : boxes) {             // the board of a machine has no outlines
     svg.append(el("path", {d: "M" + b.pts.map(q => q.join(" ")).join(" L") + " Z", class: "cp"}));
     const inPlace = plan.found.filter(f => f.place === b.name).length;   // every finding of the place, drawn or not
     if (inPlace) {

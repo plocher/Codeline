@@ -33,8 +33,8 @@ for place in PLACES:
     for key, lead in follower.items():
         NEW[place, key] = NEW[place, lead] + "A"
     switches = {}
-    for key in sorted(rec["switch"], key=lambda k: (int(NEW[place, k].rstrip("A")), NEW[place, k])):
-        sw = rec["switch"][key]
+    for key, sw in rec["switch"].items():                # in the order of the file: the plan follows it
+
         if key in follower:
             sw.pop("switch.authorization")
             sw = {**sw, "follows": NEW[place, follower[key]], "switch.letter": "A"}
@@ -66,7 +66,7 @@ for place, order in COLUMNS.items():
     for sw in rec["switch"].values():
         if "follows" in sw:
             sw["follows"] = again[sw["follows"]]
-    rec["switch"] = {again[k]: rec["switch"][k] for k in sorted(rec["switch"], key=lambda k: (int(again[k].rstrip("A")), again[k]))}
+    rec["switch"] = {again[k]: sw for k, sw in rec["switch"].items()}
 
 for name in places:
     for kind, things in places[name].items():

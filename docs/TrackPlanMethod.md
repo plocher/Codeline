@@ -173,7 +173,8 @@ between, the two joints stand in one column, the further right of the two. Their
 1. The floor rises by 2 units for each station whose position lies between those of this place and of the place before it.
 2. Each thing of the place stands at least at: the floor; 5 units past the rightmost thing of
    the place before it that is within 1.5 lanes of it; and 2 units short of the rightmost
-   thing of every earlier place.
+   thing of every earlier place; and 2 units past the rightmost switch, derail and bumper of
+   every earlier place, which its outline reaches around.
 3. The along-the-track rules are applied until nothing moves.
 4. Each thing with a right-facing end that names an end in another place stands at least as
    far right as every other thing of the place, except a thing that lies, along the track, to
@@ -191,6 +192,10 @@ Such a joint does not move the box of its place or the station over it, where th
 place stands by what that end meets, at the along-the-track distance and no further. It is the one rule that moves a
 thing to the left. The track beyond its points has the length: a siding between two such switches is drawn long, and
 the leads into it short.
+
+**A crossover is short.** Then a switch whose `reverse` end, on its right, meets the `reverse` end of a switch of its
+place in another lane stands by that switch: a unit to its left for each lane between them, and no further right
+than what its other right-facing ends meet allows.
 
 ### 3.6 Room
 
@@ -344,6 +349,8 @@ holds the work.
 - A platform's `side` moves nothing: it stands under its track.
 - A switch with hand `EQ` is reported as stating no hand.
 - A step that reaches its limit of rounds or passes ends with no report.
+- The lanes follow the order in which a place lists its switches. At Alameda the same switches in another order put
+  Track 1 across Track 3.
 
 ## 6. Not built
 
@@ -355,7 +362,7 @@ holds the work.
 - The current of traffic, built on the track plan: a main track with one has an arrowhead on the level part of each of its pieces, pointing the way that trains run. The board has none.
 - The board of the machine, beyond this: the page draws it at 64 to the inch. The things between two levers stand evenly between their columns, in their order. Two edges of one place that face each other in one lane and lead to the same thing have one dotted line between them, with the name once under its middle, on the plan and on the board. A crossover leg is a 45 degree leg here too: the end that has no lever stands one lane's width from the end that has the lever, and between two ends that each have a lever the leg stands midway, with level track to each. Where a thing stands between those two ends in the lane of either, the leg stands midway in the room that such things leave: the level track of a lane passes nothing of that lane. A joint of plain track with no mast but a permissive one, and a permissive mast, are not drawn. In a design that states a track circuit on a section, a place with no lever, signal or track circuit is one dotted line between the things that its track meets, with its name over it; where a joint that is not drawn stands at each end of the line, the line and the track on each side of it have equal lengths between the two things drawn beyond them. Over plain track that runs from one place to another, the traffic indication stands in the row of the mileposts: two lamps between arrows. The lamps and the traffic indication show no state; an office that serves no lamp for a block still has one drawn. A mast is drawn at its joint, on the right of the engineer that it faces: above the track where it faces left and below where it faces right. It lies along the track with its foot at the joint and a circle for each head toward where the train goes, hollow for a `PERMISSIVE` mast and filled for any other, with its ID beside it. The masts of one joint on one side stand in rows, in the order of the joint's list.
 - The columns of the machine follow the pattern of a US&S machine. From the top of a column: the toggle of a maintainer call; the two lamps of the switch and its lever on a plate with the number, the word `SWITCH` or `LOCK` and a letter at each side; the three lamps of the signal and its lever on a plate with the word `SIGNAL`; the CODE button of the station; and the lamp of the maintainer call. A column is one control point of the machine: at most one switch, one signal and one maintainer call. The columns of one interlocking stand side by side, in the order of the plan: a place is one interlocking, and the plan draws place after place. A station with several columns has one CODE button, in the column of its last switch lever, or of its last lever where it has none but lock levers. A signal lever stands in the column of the switch whose name is one less than its own ([File Form](FileForm.md) 3.14), and one with no such column takes the first column of its place that has no signal lever. A maintainer call takes the first column of its place that has none. The levers and lamps show no state.
-- A place has a dotted outline around its track. The outline of an interlocking reaches to the joints where its controlled masts stand; that of any other place reaches a little past its own things. An outline holds the lanes of its place's own things, and of no other track. Where the place has a switch, a derail or a bumper beyond those joints, the outline steps out around them, in their lanes. The name and the distance of every place stand over the track, those of a place at no station beside those of the stations. What a place holds is in the panel of the place when it is selected.
+- A place has a dotted outline around its track. The outline of an interlocking reaches to the joints where its controlled masts stand; that of any other place reaches a little past its own things. The board of a machine has no outlines. An outline holds the lanes of its place's own things, and of no other track. Where the place has a switch, a derail or a bumper beyond those joints, the outline steps out around them, in their lanes. The name and the distance of every place stand over the track, those of a place at no station beside those of the stations. What a place holds is in the panel of the place when it is selected.
 - A house stands beside the milepost of its place, under the station's name, with the lamp of each maintainer call that stands at it inside.
 - Lines other than the first. Their track is drawn, in the order of the connections, and their stations and bands are not.
 - The timetable's plan at half size.
