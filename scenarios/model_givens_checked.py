@@ -321,7 +321,6 @@ def joined(start, change=lambda d: None):
 KNOWN = {
     # What the Coast of 1992 does not say yet. The subdivisions that two of its edges lead to are not designed.
     "coast.design.json": [
-        *(f"expected field: P{n}: serves one section, and states no `side`" for n in range(1, 17)),
         "equation: Coast MP 51.63: its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64",
         "Bird: edge: E1: it names the subdivision \"Vasona Industrial Lead\", which the layout does not define",
         "Carnadero: edge: E1: it names the subdivision \"Hollister Subdivision\", which the layout does not define",

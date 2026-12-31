@@ -169,7 +169,8 @@
             "section": "S16"
            }
           ],
-          "length": 740
+          "length": 740,
+          "side": "right"
          },
          "P2": {
           "sections": [
@@ -178,7 +179,8 @@
             "section": "S15"
            }
           ],
-          "length": 740
+          "length": 740,
+          "side": "right"
          },
          "P3": {
           "sections": [
@@ -187,7 +189,8 @@
             "section": "S9"
            }
           ],
-          "length": 1200
+          "length": 1200,
+          "side": "right"
          },
          "P4": {
           "sections": [
@@ -196,7 +199,8 @@
             "section": "S10"
            }
           ],
-          "length": 1200
+          "length": 1200,
+          "side": "right"
          },
          "P5": {
           "sections": [
@@ -205,7 +209,8 @@
             "section": "S14"
            }
           ],
-          "length": 1255
+          "length": 1255,
+          "side": "right"
          },
          "P6": {
           "sections": [
@@ -214,7 +219,8 @@
             "section": "S13"
            }
           ],
-          "length": 1255
+          "length": 1255,
+          "side": "right"
          },
          "P7": {
           "sections": [
@@ -223,7 +229,8 @@
             "section": "S17"
            }
           ],
-          "length": 1255
+          "length": 1255,
+          "side": "right"
          },
          "P8": {
           "sections": [
@@ -232,7 +239,8 @@
             "section": "S18"
            }
           ],
-          "length": 1255
+          "length": 1255,
+          "side": "right"
          },
          "P9": {
           "sections": [
@@ -241,7 +249,8 @@
             "section": "S1"
            }
           ],
-          "length": 1150
+          "length": 1150,
+          "side": "right"
          }
         }
        },
@@ -255,7 +264,8 @@
             "section": "S5"
            }
           ],
-          "length": 989
+          "length": 989,
+          "side": "right"
          },
          "P11": {
           "sections": [
@@ -264,7 +274,8 @@
             "section": "S4"
            }
           ],
-          "length": 989
+          "length": 989,
+          "side": "right"
          }
         }
        },
@@ -279,7 +290,8 @@
             "section": "S5"
            }
           ],
-          "length": 600
+          "length": 600,
+          "side": "right"
          }
         }
        },
@@ -293,7 +305,8 @@
             "section": "S5"
            }
           ],
-          "length": 600
+          "length": 600,
+          "side": "right"
          }
         }
        },
@@ -309,7 +322,8 @@
             "section": "S4"
            }
           ],
-          "length": 600
+          "length": 600,
+          "side": "right"
          }
         }
        },
@@ -323,7 +337,8 @@
             "section": "S1"
            }
           ],
-          "length": 600
+          "length": 600,
+          "side": "right"
          }
         }
        },
@@ -338,7 +353,8 @@
             "section": "S4"
            }
           ],
-          "length": 600
+          "length": 600,
+          "side": "right"
          }
         }
        },
@@ -8767,7 +8783,7 @@
   }
  },
  "derived": {
-  "of": "sha256:2c1744b1a224b2ed",
+  "of": "sha256:3bde904050fb433e",
   "lines": {
    "Coast": {
     "between": {
@@ -13380,118 +13396,6 @@
      "location": "MP 51.63"
     },
     "text": "its distance 51.63 falls on neither side of the equation after Lick, 50.94 = 51.64"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P1"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P10"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P11"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P12"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P13"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P14"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P15"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P16"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P2"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P3"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P4"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P5"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P6"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P7"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P8"
-    },
-    "text": "serves one section, and states no `side`"
-   },
-   {
-    "check": "expected field",
-    "item": {
-     "platform": "P9"
-    },
-    "text": "serves one section, and states no `side`"
    }
   ]
  }

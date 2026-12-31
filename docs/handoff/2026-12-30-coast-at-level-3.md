@@ -12,7 +12,7 @@ Branch `claude/appliance-model-33ad9c`, pull request 35.
 
 | Thing | State |
 | :--- | :--- |
-| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 123 masts, 22 of them permissive, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Caltrain Yard are at level 1. No level 4. Its 19 findings are those it had at level 1: the sides of 16 platforms, one equation, two subdivisions that edges name. |
+| `tools/coast.design.json` | 23 places, San Jose to Castroville. Levels 0 to 3 from Delmas to Castroville: 123 masts, 22 of them permissive, 32 signals, 19 field units, one office, routes at every interlocking. Shark, Alameda, Bird and the ladder of Gilroy Caltrain Yard are at level 1. No level 4. Its 3 findings are of level 1: one equation and two subdivisions that edges name. Each platform states its side, `right`, where the plan draws it (`prototypes/fileform2/sides.py`). |
 | `docs/examples/corporal.design.json` | The documents' example, parked. 8 places, levels 0 to 3, and level 4 at Corporal and Sargent. No finding. `docs/FileForm.md` 2.3 prints it and `scenarios/model_givens_checked.py` pins it. |
 | `tools/spcoast.design.json` | The stand-in, a reference. Nothing is tuned to it. |
 | `tools/derive_model.py` | Derives both files. A place that states no level 4 is complete. |
