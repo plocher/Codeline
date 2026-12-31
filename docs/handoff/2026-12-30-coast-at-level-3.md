@@ -46,6 +46,9 @@ changed in the Coast's level 1:
   ends of the siding at the location Gilroy Interchange, 77.46; Lonoke is a station before
   Gilroy with no distance yet (`prototypes/fileform2/gilroy2.py`). The names are
   those of `prototypes/fileform2/gilroy3.py`.
+- At Shark, Alameda and Bird each crossover is a leader and its follower on one lever, and
+  the levers of a place are numbered 1, 3, 5 and on in the order of their columns
+  (`prototypes/fileform2/shark.py`).
 - The follower of each crossover lost its number: 475 is 477A, 479 is 481A, 513 is 515A,
   509 is 511A.
 - The track east of Corporal is the example's simplification of the prototype: one yard
