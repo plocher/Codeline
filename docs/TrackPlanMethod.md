@@ -258,8 +258,9 @@ search goes on.
 ### 3.7 Return
 
 **A place has a station's track** where a piece that is not cut and no crossover, with neither
-of its things pushed, has in its chain a switch of the place of either of its things. Both of
-those places then have a station's track.
+of its things pushed and neither of them an edge where the track ends, has in its chain a
+switch of the place of either of its things. Both of those places then have a station's
+track. A stub that ends at a bumper is no station's track.
 
 When a round finds no fault, the pushed main track is brought back. The first piece, in the
 order of the pieces, that is not cut, turns at neither end, has both things pushed, and has

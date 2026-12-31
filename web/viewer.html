@@ -707,7 +707,7 @@ function trackPlan(design, L) {
   for (let round = 0; round < 600; round++) {
     let bumped = false, off = lay();
     const stationPlaces = () => {
-      station = new Set(pieces.filter(pc => !pc.cross && !pc.swing && !pc.n.pushed && !pc.q.pushed && pc.chain.some(x => x.place === pc.n.place || x.place === pc.q.place))
+      station = new Set(pieces.filter(pc => !pc.cross && !pc.swing && !pc.n.pushed && !pc.q.pushed && !isBumper(pc.n) && !isBumper(pc.q) && pc.chain.some(x => x.place === pc.n.place || x.place === pc.q.place))
                                     .flatMap(pc => [pc.n.place, pc.q.place]));
     };
     stationPlaces();
