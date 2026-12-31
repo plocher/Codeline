@@ -289,6 +289,9 @@ lane from the outer thing's to the inner thing's but not the inner thing's own, 
 at the outer thing. The leg ends at least its own width and 1 unit past the outer thing, and
 this comes first where the two differ.
 
+The end of the leg is a column of the plan. On the machine, where the columns are stretched
+to stand each switch over its lever, the end of the leg moves with the things around it.
+
 The name of the track stands over the level part at the inner thing, three tenths of the way
 along it from the leg.
 
